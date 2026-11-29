@@ -10,7 +10,7 @@
  *
  * Le numéro __VERSION__ est remplacé à chaque mise en ligne (outils/build.sh) :
  * l'ancienne copie est alors effacée et la nouvelle version s'installe toute seule.
- * js/pwa.js détecte ensuite la nouvelle version (à l'ouverture, au retour sur l'appli, toutes les 30 min)
+ * js/pwa.js détecte ensuite la nouvelle version (à l'ouverture, au retour sur l'appli, toutes les 5 min)
  * et recharge l'appli ou affiche le bandeau « Nouvelle version disponible ».
  */
 const VERSION = '__VERSION__';

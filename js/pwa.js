@@ -36,7 +36,7 @@
   /* ---------- Mise à jour automatique de l'appli installée (téléphone, tablette, ordinateur) ----------
    * À chaque mise en ligne, outils/build.sh change le numéro de version (sw.js, version.json, ?v= des scripts).
    * L'appli vérifie s'il existe une version plus récente : à l'ouverture, quand on revient dessus
-   * (retour au premier plan, très important sur iPhone où l'appli reste en veille) et toutes les 30 minutes.
+   * (retour au premier plan, très important sur iPhone où l'appli reste en veille) et toutes les 5 minutes.
    * - Nouvelle version trouvée juste à l'ouverture ou au retour, et personne n'est en train d'écrire :
    *   l'appli se recharge toute seule (on ne voit presque rien).
    * - Sinon : petit bandeau « Nouvelle version disponible » avec le bouton « Mettre à jour ».
@@ -109,13 +109,22 @@
       if (!navigator.serviceWorker.controller) return;           // toute première visite : rien à mettre à jour
       navigator.serviceWorker.addEventListener('controllerchange', function () { prete(); });
     }
+    // Une nouvelle version attend (bandeau affiché) : on l'installe sans rien demander dès que possible,
+    // c'est-à-dire au retour sur l'appli ou dès que la personne n'est plus en train d'écrire.
+    function appliquerSiLibre() {
+      if (enAttente && !occupe() && !dejaRecharge()) recharger();
+    }
     document.addEventListener('visibilitychange', function () {
-      if (document.visibilityState === 'visible') { reveil = Date.now(); verifier(); }
+      if (document.visibilityState === 'visible') { reveil = Date.now(); appliquerSiLibre(); verifier(); }
     });
     window.addEventListener('focus', function () { reveil = Date.now(); verifier(); });
     window.addEventListener('online', function () { verifier(); });
     window.addEventListener('pageshow', function (e) { if (e.persisted) { reveil = Date.now(); verifier(); } });
-    setInterval(function () { verifier(); }, 30 * 60 * 1000);
+    setInterval(function () { verifier(); }, 5 * 60 * 1000);
+    // Bandeau affiché et personne ne touche l'appli depuis 2 minutes (ni clic, ni défilement, ni écriture) : mise à jour automatique
+    var geste = Date.now();
+    ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(function (ev) { window.addEventListener(ev, function () { geste = Date.now(); }, { passive: true, capture: true }); });
+    setInterval(function () { if (enAttente && Date.now() - geste > 120000 && document.visibilityState === 'visible') appliquerSiLibre(); }, 20000);
     window.addEventListener('load', function () { setTimeout(verifier, 2000); });
     return { surveiller: surveiller, verifier: verifier, version: actuelle };
   })();

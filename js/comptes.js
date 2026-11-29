@@ -354,12 +354,76 @@
     document.head.appendChild(s);
   });
   ready.catch(function () {});
-  // Version en ligne des contenus (lecture publique de la table site_contenu)
-  ready.then(function (c) {
-    return c.from('site_contenu').select('cle, valeur').then(function (r) {
+  // ---------- Version en ligne des contenus (lecture publique de la table site_contenu) ----------
+  // Chargée à l'ouverture, puis tenue à jour TOUTE SEULE chez chaque visiteur et dans l'appli installée :
+  // - tout de suite quand l'administrateur publie (canal temps réel, si supabase/contenus-direct.sql a été lancé) ;
+  // - à chaque retour sur le site ou l'appli (premier plan, réseau retrouvé) ;
+  // - toutes les 60 secondes tant que la page est affichée.
+  // Pour ne pas charger tout le contenu à chaque fois, on lit d'abord seulement les dates de modification
+  // (quelques octets) et on ne télécharge le contenu que si l'une d'elles a changé.
+  // On n'interrompt jamais quelqu'un en train d'écrire, l'admin en train de modifier ou de retoucher :
+  // la mise à jour attend qu'il ait fini.
+  var contenuSig = null, contenuEnCours = false, contenuAttente = false, contenuDernier = 0;
+  function signature(rows) {
+    return (rows || []).filter(function (r) { return CONTENT_KEYS.indexOf(r.cle) >= 0; })
+      .map(function (r) { return r.cle + '@' + (r.modifie_le || ''); }).sort().join('|');
+  }
+  function occupeContenu() {
+    var a = document.activeElement;
+    if (a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable)) return true;
+    var b = document.body;
+    if (b && (b.classList.contains('rt-on') || b.classList.contains('rt-drag'))) return true;   // mode « Retoucher »
+    if (document.querySelector('.rt-bar')) return true;                                         // retouches non publiées en cours
+    try { if (window.CasaAdmin && window.CasaAdmin.isOpen && window.CasaAdmin.isOpen()) return true; } catch (e) {}
+    return !!window.CASA_APERCU;                                                                // aperçu avant publication
+  }
+  function chargerContenus(c) {
+    return c.from('site_contenu').select('cle, valeur, modifie_le').then(function (r) {
       if (r.error || !Array.isArray(r.data)) return;
       var map = {}; r.data.forEach(function (row) { if (CONTENT_KEYS.indexOf(row.cle) >= 0) map[row.cle] = row.valeur; });
+      contenuSig = signature(r.data);
       if (JSON.stringify(map) !== JSON.stringify(readCache())) applyContent(map);
     });
-  }).catch(function () {});
+  }
+  function verifierContenus(force) {
+    if (contenuEnCours || (typeof navigator !== 'undefined' && navigator.onLine === false)) return;
+    if (document.visibilityState === 'hidden') { contenuAttente = true; return; }
+    if (!force && Date.now() - contenuDernier < 15000) return;
+    if (occupeContenu()) { contenuAttente = true; return; }
+    contenuEnCours = true; contenuDernier = Date.now(); contenuAttente = false;
+    ready.then(function (c) {
+      if (contenuSig == null) return chargerContenus(c);
+      return c.from('site_contenu').select('cle, modifie_le').then(function (r) {
+        if (r.error || !Array.isArray(r.data)) return;
+        if (signature(r.data) === contenuSig) return;
+        if (occupeContenu()) { contenuAttente = true; return; }
+        return chargerContenus(c);
+      });
+    }).then(function () { contenuEnCours = false; }, function () { contenuEnCours = false; });
+  }
+  A.verifierContenus = function () { verifierContenus(true); };
+  verifierContenus(true);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') verifierContenus(true); });
+  window.addEventListener('focus', function () { verifierContenus(); });
+  window.addEventListener('online', function () { verifierContenus(true); });
+  window.addEventListener('pageshow', function (e) { if (e.persisted) verifierContenus(true); });
+  setInterval(function () { verifierContenus(contenuAttente); }, 60000);
+  // Mise à jour reportée (quelqu'un écrivait) : on réessaie dès qu'il a fini
+  setInterval(function () { if (contenuAttente && !occupeContenu() && document.visibilityState !== 'hidden') verifierContenus(true); }, 5000);
+  // Temps réel : prévenu dès qu'une publication a lieu (actif après supabase/contenus-direct.sql ; sinon les vérifications ci-dessus suffisent).
+  // Réservé aux personnes connectées (abonnés, équipe) pour rester dans la limite de connexions simultanées du forfait gratuit Supabase ;
+  // les simples visiteurs reçoivent les mêmes mises à jour par les vérifications ci-dessus.
+  var canal = null, canalT = null;
+  A.onChange(function (u) {
+    ready.then(function (c) {
+      if (!c.channel) return;
+      if (u && !canal) {
+        canal = c.channel('site-contenu-direct')
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'site_contenu' }, function () {
+            clearTimeout(canalT); canalT = setTimeout(function () { verifierContenus(true); }, 800);
+          })
+          .subscribe();
+      } else if (!u && canal) { try { c.removeChannel(canal); } catch (e) {} canal = null; }
+    }).catch(function () {});
+  });
 })();

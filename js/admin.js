@@ -30,7 +30,7 @@
     { key: 'CASA_LIEUX', label: 'Lieux', desc: 'Les lieux du territoire : textes et vraies photos (champ « Photo »).', item: 'name' },
     { key: 'CASA_BOUTIQUE', label: 'Boutique : présentation', desc: 'Bandeau de la boutique, affiches des collections et « Vos maillots de cœur » (les boutiques officielles des clubs du Cotentin : nom, club lié, logo, adresse de la boutique).' },
     { key: 'CASA_PRODUITS', label: 'Boutique : produits', desc: 'Fiches produits : nom, prix, photos, tailles, couleurs.', item: 'name' },
-    { key: 'CASA_VIDEOS', label: 'Vidéos', desc: 'Vidéos et vignettes.', item: 'title' },
+    { key: 'CASA_VIDEOS', label: 'Vidéos', desc: 'Les vidéos de la page Vidéos : « + Ajouter une vidéo » en haut, puis envoyez un fichier vidéo ou collez un lien YouTube, Vimeo ou Facebook. La vidéo se lit directement sur le site et dans l’application.', item: 'title' },
     { key: 'CASA_PODCAST', label: 'Podcast · Casa Studio', desc: 'Les épisodes du podcast BE+ (page « Le podcast », lecteur Casa Studio). Fichier audio ou vidéo, ambiance (4 fonds Casa Besports ou votre image), invité, chapitres, extraits, transcription, partenaire (affiché « Contenu sponsorisé ») et date de publication programmée. Type : « Émission » ou « Réaction » (après-match). Qui : Joueur, Coach, Staff ou Supporter. Date au format 2026-11-16. Envoyez le fichier audio (.mp3 ou .m4a, 50 Mo maximum). Publiez une réaction seulement avec l’accord de la personne enregistrée.', item: 'title' },
     { key: 'CASA_QUIZ', label: 'Jeux : questions du quiz', desc: 'Vos questions pour le « Quiz du bus » (rubrique Jeux). Une bonne réponse et trois mauvaises ; l’explication s’affiche après la réponse. Elles forment le thème « Questions de la rédaction » et passent aussi dans « Tous les sports ». « sport » : Football, Basket, Handball, Volley-ball ou Hockey (affiché en grand pendant la question ; vide = « Culture sport »). N’ajoutez que des faits vérifiés.', item: 'question' },
     { key: 'CASA_CULTURE', label: 'Culture', desc: 'Œuvres et photographies des salles Culture.', item: 'title' },
@@ -53,7 +53,7 @@
       emission: '', invite: '', inviteRole: '', description: '', video: '', sousTitres: '', fond: 'auto', fondPerso: '', fondVideo: '',
       chapitres: [], extraits: [], transcription: '', sponsor: '', sponsorLien: '', publierLe: '' },
     CASA_QUIZ: { id: '', sport: '', question: '', bonne: '', faux1: '', faux2: '', faux3: '', explication: '', actif: true },
-    CASA_VIDEOS: { id: '', tag: '', date: '', img: '', alt: '', title: '', dek: '', url: '', dur: '' },
+    CASA_VIDEOS: { url: '', title: '', dek: '', tag: '', date: '', dur: '', img: '', alt: '', id: '' },
     CASA_CLUBS: { id: '', name: '', sport: 'Football', city: '', niveau: '', fondation: '', stade: '', logo: '', img: '', handi: '', handiInfos: '' },
     CASA_JOUEURS: { id: '', num: '', name: '', role: 'Attaquant', club: '', clubLabel: '', sport: '', img: '', masquer: false, statsSaisonNom: '', statsSaison: [{ k: '', v: '' }], statsSource: '', statsMaj: '' },
     CASA_ENCARTS: { id: '', nom: '', img: '', site: '', texte: '', actif: true },
@@ -688,6 +688,7 @@
   function mark() { draftLater(); if (!S.dirty) { S.dirty = true; var b = root && root.querySelector('.cba-save'); if (b) b.disabled = false; } }
   function save() {
     var k = S.key, v = S.work;
+    if (k === 'CASA_VIDEOS' && Array.isArray(v)) videosCleanup(v);
     if (Array.isArray(v)) {
       var ids = {}, dup = null, miss = false;
       v.forEach(function (x) { if (x && typeof x === 'object' && !Array.isArray(x) && 'id' in x) { if (!x.id) { var base = x.title || x.name || x.titre || ''; x.id = slug(base) + (k === 'CASA_ARTICLES' ? '-' + new Date().toISOString().slice(0, 10) : ''); if (!base) miss = true; } if (ids[x.id]) dup = x.id; ids[x.id] = 1; } });
@@ -848,6 +849,7 @@
     else if (S.key === 'CASA_GAZETTE' && Array.isArray(v)) add(ed, viewGazette());
     else if (S.key === 'CASA_FONDS' && v && typeof v === 'object') add(ed, viewFonds());
     else if (S.key === 'CASA_RETOUCHES' && v && typeof v === 'object') add(ed, viewRetouches());
+    else if (S.key === 'CASA_VIDEOS' && Array.isArray(v)) add(ed, viewVideos());
     else if (Array.isArray(v) || (v && typeof v === 'object')) add(ed, field({ v: v }, 'v', S.key, S.key, true));
     else add(ed, field(S, 'work', S.key, S.key, true));
     return [E('div', { class: 'cba-bar' },
@@ -970,7 +972,8 @@
     if (Array.isArray(v)) return listField(parent, k, label, path, top);
     if (v && typeof v === 'object') {
       var keys = Object.keys(v).filter(function (x) { return x.slice(0, 2) !== '__'; });
-      var inner = keys.map(function (x) { return field(v, x, LABELS[x] || x, path + '.' + x); });
+      var LB = S.key === 'CASA_VIDEOS' ? Object.assign({}, LABELS, VIDEO_LABELS) : LABELS;
+      var inner = keys.map(function (x) { return field(v, x, LB[x] || x, path + '.' + x); });
       return top ? E('div', {}, inner) : E('fieldset', {}, E('legend', {}, label), inner);
     }
     return prim(parent, k, label);
@@ -990,6 +993,7 @@
       return [lab, sel];
     }
     if (k === 'audio') return [lab, audioField(parent, k)];
+    if (S.key === 'CASA_VIDEOS' && k === 'url') return [lab, videoUrlField(parent, k)];
     if (S.key === 'CASA_PODCAST' && (k === 'video' || k === 'fondVideo')) return [lab, audioField(parent, k, 'video')];
     if (S.key === 'CASA_PODCAST' && k === 'fond') return [lab, fondStudioField(parent, k)];
     if (S.key === 'CASA_PODCAST' && k === 'fondPerso') return [lab, imgField(parent, k)];
@@ -1081,6 +1085,105 @@
     if (typeof x !== 'object') return String(x).slice(0, 80) || '(vide)';
     if (Array.isArray(x)) return String(x[0] || '').slice(0, 80) || 'Élément ' + (i + 1);
     return String(x.title || x.titre || x.name || x.nom || x.annee || x.label || x.id || x.t || ('Élément ' + (i + 1))).slice(0, 80);
+  }
+  // ================= VIDÉOS : ajout simple (fichier envoyé ou lien YouTube / Vimeo / Facebook) =================
+  var VIDEO_LABELS = {
+    url: 'La vidéo : fichier envoyé ou lien YouTube, Vimeo, Facebook…', title: 'Titre de la vidéo', dek: 'Résumé en une phrase (facultatif)',
+    tag: 'Rubrique ou discipline (ex. Football, Interview)', date: 'Date affichée (ex. 29 novembre)', dur: 'Durée (ex. 2:35, facultatif)',
+    img: 'Vignette (facultatif : celle de YouTube est prise automatiquement)', alt: 'Description de la vignette (facultatif)',
+    id: 'Identifiant (laissez vide : rempli automatiquement)'
+  };
+  function vSrc(u) { return typeof window.cbVideoSource === 'function' ? window.cbVideoSource(u) : { kind: u ? 'lien' : 'vide', thumb: '', embed: '' }; }
+  function dateFr() { try { return new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }); } catch (e) { return ''; } }
+  // Avant publication : on retire les fiches restées vides et on complète ce qui manque
+  function videosCleanup(arr) {
+    for (var i = arr.length - 1; i >= 0; i--) {
+      var x = arr[i];
+      if (!x || typeof x !== 'object') { arr.splice(i, 1); continue; }
+      var vide = !String(x.url || '').trim() && !String(x.title || '').trim() && !String(x.dek || '').trim() && !String(x.img || '').trim();
+      if (vide) { arr.splice(i, 1); continue; }
+      x.url = String(x.url || '').trim();
+      if (!x.title) x.title = 'Vidéo du ' + (x.date || dateFr());
+      if (!x.date) x.date = dateFr();
+      if (!x.id) x.id = slug(x.title) + '-' + Math.random().toString(36).slice(2, 6);
+    }
+  }
+  // Titre d'une vidéo YouTube / Vimeo (service public oEmbed) : rempli seulement si le champ Titre est vide
+  function videoTitle(url) {
+    var s = vSrc(url), api = s.kind === 'youtube' ? 'https://www.youtube.com/oembed?format=json&url=' : s.kind === 'vimeo' ? 'https://vimeo.com/api/oembed.json?url=' : '';
+    if (!api) return Promise.resolve(null);
+    return fetch(api + encodeURIComponent(url)).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { return d || null; }, function () { return null; });
+  }
+  function newVideo(url, extra) {
+    var it = Object.assign(clone(TEMPLATES.CASA_VIDEOS), { url: url || '', date: dateFr() }, extra || {});
+    S.work.unshift(it); S.openCards = {}; S.openCards[S.key + '[0]'] = true; mark(); render();
+    var b = root && root.querySelector('.cba-vid-list'); if (b) b.scrollIntoView({ block: 'start' });
+    return it;
+  }
+  var VIDEO_ORDER = ['url', 'title', 'dek', 'tag', 'date', 'dur', 'img', 'alt', 'id'];
+  function videoOrdered(x) {
+    if (!x || typeof x !== 'object' || Array.isArray(x)) return x;
+    var keys = Object.keys(x), want = VIDEO_ORDER.filter(function (f) { return f in x; }).concat(keys.filter(function (f) { return VIDEO_ORDER.indexOf(f) < 0; }));
+    if (want.join() === keys.join()) return x;
+    var o = {}; want.forEach(function (f) { o[f] = x[f]; }); return o;
+  }
+  function viewVideos() {
+    var arr = S.work;
+    for (var i = 0; i < arr.length; i++) arr[i] = videoOrdered(arr[i]);
+    var linkIn = E('input', { class: 'cba-in', type: 'url', inputmode: 'url', placeholder: 'Collez ici le lien (https://youtu.be/…, https://vimeo.com/…, Facebook…)', style: 'flex:1 1 260px' });
+    var addLink = function () {
+      var u = String(linkIn.value || '').trim();
+      if (!/^https?:\/\//i.test(u)) { toast('Collez un lien complet qui commence par https://', true); linkIn.focus(); return; }
+      var it = newVideo(u);
+      toast('Vidéo ajoutée en tête : ajoutez un titre puis « Enregistrer et publier »');
+      videoTitle(u).then(function (d) { if (d && d.title && !it.title) { it.title = d.title; if (!it.img && d.thumbnail_url && vSrc(u).kind === 'vimeo') it.img = d.thumbnail_url; render(); } });
+    };
+    linkIn.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); addLink(); } });
+    var upBtn = E('button', { type: 'button', class: 'cba-btn pri' }, 'Envoyer un fichier vidéo');
+    var file = E('input', { type: 'file', accept: 'video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov', style: 'display:none', onchange: function (e) {
+      var f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
+      upBtn.disabled = true; upBtn.textContent = 'Envoi de la vidéo…';
+      uploadVideo(f).then(function (u) {
+        upBtn.disabled = null; upBtn.textContent = 'Envoyer un fichier vidéo';
+        newVideo(u, { title: String(f.name || '').replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim() });
+        toast('Vidéo envoyée et ajoutée en tête : vérifiez le titre puis « Enregistrer et publier »');
+      }, function (er) { upBtn.disabled = null; upBtn.textContent = 'Envoyer un fichier vidéo'; err(er); });
+    } });
+    upBtn.addEventListener('click', function () { file.click(); });
+    var vides = arr.filter(function (x) { return x && typeof x === 'object' && !x.url && !x.title; }).length;
+    return E('div', {},
+      E('div', { class: 'cba-card', style: 'border-width:2px' },
+        E('strong', { style: 'display:block;font-size:1.1rem;margin-bottom:.3rem' }, '+ Ajouter une vidéo'),
+        E('p', { class: 'cba-sub', style: 'margin:0 0 .7rem' }, 'Deux façons, au choix. La vidéo s’ajoute en tête de liste, se lit directement sur la page Vidéos du site et de l’application, puis cliquez sur « Enregistrer et publier ».'),
+        E('label', { class: 'cba-lbl', style: 'margin-top:0' }, '1. Un fichier de votre ordinateur ou de votre téléphone (.mp4, 50 Mo maximum)'),
+        E('div', { class: 'cba-row' }, upBtn, file),
+        E('label', { class: 'cba-lbl' }, '2. Ou un lien YouTube, Vimeo, Dailymotion, Facebook, Instagram…'),
+        E('div', { class: 'cba-row' }, linkIn, E('button', { type: 'button', class: 'cba-btn pri', onclick: addLink }, 'Ajouter ce lien')),
+        E('p', { class: 'cba-sub', style: 'margin:.6rem 0 0' }, 'Vidéo plus lourde que 50 Mo : publiez-la sur la chaîne YouTube de Casa Besports (même en « non répertoriée ») et collez son lien ici.')),
+      vides ? E('p', { class: 'cba-sub' }, vides + ' fiche' + (vides > 1 ? 's' : '') + ' vide' + (vides > 1 ? 's' : '') + ' : elle' + (vides > 1 ? 's seront retirées' : ' sera retirée') + ' automatiquement à la publication.') : null,
+      E('div', { class: 'cba-vid-list' }, arr.length ? E('div', { class: 'cba-lbl' }, 'Vidéos en ligne (' + arr.length + ')') : E('p', { class: 'cba-sub' }, 'Aucune vidéo pour l’instant.'), field({ v: arr }, 'v', S.key, S.key, true)));
+  }
+  // Champ « La vidéo » : lien collé ou fichier envoyé, avec aperçu
+  function videoUrlField(parent, k) {
+    var box = E('div', { style: 'margin-top:.4rem' });
+    var show = function () {
+      box.innerHTML = '';
+      var u = String(parent[k] || '').trim(), s = vSrc(u);
+      if (s.kind === 'fichier') box.appendChild(E('video', { controls: true, preload: 'metadata', playsinline: true, src: u, style: 'width:100%;max-width:360px;background:#000' }));
+      else if (s.embed) box.appendChild(E('iframe', { src: s.embed, title: 'Aperçu', loading: 'lazy', allow: 'encrypted-media; picture-in-picture; fullscreen', allowfullscreen: true, style: 'width:100%;max-width:360px;aspect-ratio:16/9;border:0;background:#000;display:block' }));
+      else if (s.kind === 'lien') box.appendChild(E('p', { class: 'cba-sub', style: 'margin:0' }, 'Lien externe : sur le site, la vignette ouvre la vidéo dans un nouvel onglet.'));
+    };
+    var inp = E('input', { class: 'cba-in', value: parent[k] || '', placeholder: 'Lien YouTube / Vimeo, ou bouton « Envoyer un fichier vidéo »', onchange: show, oninput: function (e) { parent[k] = e.target.value.trim(); mark(); } });
+    var btn = E('button', { type: 'button', class: 'cba-btn sm' }, 'Envoyer un fichier vidéo');
+    var file = E('input', { type: 'file', accept: 'video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov', style: 'display:none', onchange: function (e) {
+      var f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
+      btn.disabled = true; btn.textContent = 'Envoi…';
+      uploadVideo(f).then(function (u) { parent[k] = u; inp.value = u; mark(); show(); btn.disabled = null; btn.textContent = 'Envoyer un fichier vidéo'; toast('Vidéo envoyée : pensez à « Enregistrer et publier »'); },
+        function (er) { btn.disabled = null; btn.textContent = 'Envoyer un fichier vidéo'; err(er); });
+    } });
+    btn.addEventListener('click', function () { file.click(); });
+    show();
+    return E('div', {}, inp, E('div', { class: 'cba-row', style: 'margin-top:.35rem' }, btn, file), box);
   }
   function listField(parent, k, label, path, top) {
     var arr = parent[k];
@@ -1975,11 +2078,14 @@
         P('Contenus du site › choisissez la section › modifiez › « Enregistrer et publier ». La modification est en ligne tout de suite, pour tous les visiteurs. « Version d’origine » efface vos changements et rétablit le fichier du dépôt GitHub.'),
         P('Les articles déposés par la Rédaction quotidienne continuent d’apparaître en plus de ceux que vous modifiez ici.')),
       E('div', { class: 'cba-card' }, E('strong', {}, 'Retoucher n’importe quel texte ou image'),
-        P('Sur le site (espace admin fermé), bouton « ✎ Retoucher » en bas à gauche : cliquez sur un titre, un paragraphe, un bouton ou une image, modifiez, « Appliquer » pour voir le résultat, puis « Publier » dans la barre noire. « Naviguer » permet de changer de page sans perdre vos retouches. Tout se retrouve dans Contenus du site › Retouches des pages.')),
+        P('Sur le site (espace admin fermé), bouton « ✎ Retoucher » en bas à gauche : cliquez sur un titre, un paragraphe, un bouton ou une image, modifiez, « Appliquer » pour voir le résultat, puis « Publier » dans la barre noire. « Naviguer » permet de changer de page sans perdre vos retouches. Tout se retrouve dans Contenus du site › Retouches des pages.'),
+        P('Mise à jour automatique : tout ce que vous publiez (retouches, articles, vidéos, n’importe quelle section) arrive tout seul chez les visiteurs et dans l’application installée des abonnés, en moins d’une minute et dès qu’ils reviennent sur le site ou l’appli. Personne n’a rien à faire. Pour que ce soit instantané (une seconde), lancez une fois supabase/contenus-direct.sql. Une nouvelle version du site lui-même (après une PR fusionnée) s’installe aussi seule, au retour sur l’appli ou après 2 minutes sans toucher l’écran.')),
       E('div', { class: 'cba-card' }, E('strong', {}, 'Résultats et classements'),
         P('Onglet Résultats : ajoutez une compétition, remplissez son classement et ses matchs, puis « Enregistrer et publier ». Ce que vous publiez ici remplace le fichier contenus/sport.js tant que vous ne cliquez pas sur « Version d’origine ».')),
       E('div', { class: 'cba-card' }, E('strong', {}, 'Images'),
         P('Envoyez une photo depuis n’importe quel champ image, ou depuis l’onglet Images. Elle est réduite automatiquement puis stockée en ligne ; son adresse est remplie à votre place.')),
+      E('div', { class: 'cba-card' }, E('strong', {}, 'Vidéos'),
+        P('Contenus du site › Vidéos › « + Ajouter une vidéo » : envoyez un fichier .mp4 (50 Mo maximum) depuis l’ordinateur ou le téléphone, ou collez un lien YouTube, Vimeo, Dailymotion, Facebook… Ajoutez un titre puis « Enregistrer et publier ». Les vidéos YouTube, Vimeo et les fichiers envoyés se lisent directement sur la page Vidéos ; la vignette YouTube est prise automatiquement. Une vidéo plus lourde : mettez-la sur YouTube (même « non répertoriée ») et collez le lien.')),
       E('div', { class: 'cba-card' }, E('strong', {}, 'Messagerie'),
         P('Toutes les demandes du site arrivent ici. Pour répondre directement depuis le site et recevoir les e-mails des adresses suivies, deux réglages sont à faire une fois (Brevo et l’adresse de réception) : suivez docs/ESPACE-ADMIN.md. En attendant, « Répondre » ouvre votre messagerie habituelle.')),
       E('div', { class: 'cba-card' }, E('strong', {}, 'Notifications'),
