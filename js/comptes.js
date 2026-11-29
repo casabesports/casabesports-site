@@ -167,6 +167,11 @@
       return use(function (c) { return c.rpc('mon_acces'); }).then(function (d) { var r = Array.isArray(d) ? d[0] : d; return r && r.role ? { role: r.role, club: r.club || null } : null; },
         function () { return A.myRole().then(function (r) { return r ? { role: r, club: null } : null; }); });
     },
+    // Outils réservés de la rédaction accordés par l'administrateur (supabase/outils-redaction.sql) :
+    // tableau parmi 'reseau', 'certifications', 'crm', 'exports' ; [] si rien n'est accordé ou si le fichier n'est pas lancé.
+    myTools: function () {
+      return use(function (c) { return c.rpc('mes_outils'); }).then(function (d) { return Array.isArray(d) ? d.filter(function (x) { return typeof x === 'string'; }) : []; }, function () { return []; });
+    },
     // Demande d'accès à l'espace rédaction (abonné connecté)
     requestAccess: function (nom, motif) {
       return use(function (c) { return c.from('demandes_acces').insert({ nom: nom || null, email: A.user && A.user.email ? A.user.email.toLowerCase() : null, motif: motif }).select().single(); });

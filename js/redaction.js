@@ -606,7 +606,7 @@ var CasaRedac = (function () {
     var isAdmin = c.isAdmin, isChef = c.staffRole === 'collaborateur' || isAdmin;
     var V = {};
     var tab = s.studioTab;
-    V.isUne = tab === 'une'; V.isProd = tab === 'prod'; V.isFil = tab === 'fil'; V.isIa = tab === 'ia'; V.isExports = tab === 'exports';
+    V.isUne = tab === 'une'; V.isProd = tab === 'prod'; V.isFil = tab === 'fil'; V.isIa = tab === 'ia'; V.isExports = tab === 'exports' && !!c.canExports;
 
     /* ----- aide en ligne ----- */
     // fiches de la rédaction pour tous ; fiches d’administration (comptes, CRM, santé…) pour l’administrateur et les chefs d’édition

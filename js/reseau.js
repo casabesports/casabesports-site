@@ -620,6 +620,9 @@ var CasaReseau = (function () {
   /* ================= ADMINISTRATION : onglet « Réseau » ================= */
   function admVals(self, c) {
     var u = U(self), sub = u.adm || 'mr', set = function (p) { ui(self, p); };
+    // Sous-onglets selon les outils accordés par l'administrateur : « reseau » (mises en relation, annuaire, fiches clubs), « certifications »
+    var permisSub = function (k) { return k === 'cv' ? c.canCertif !== false : c.canMR !== false; };
+    if (!permisSub(sub)) sub = c.canMR !== false ? 'mr' : 'cv';
     var md = mrData(self), list = md.list || [], cfg = md.cfg || { taux: 10 };
     var filt = u.mrFiltre || 'actives';
     var actives = function (m) { return ['demande', 'transmise', 'discussion'].indexOf(m.statut) >= 0; };
@@ -710,7 +713,7 @@ var CasaReseau = (function () {
         note: (u.ficheNote || {})[k] || '', onNote: function (e) { var o = Object.assign({}, U(self).ficheNote || {}); o[k] = ev(e); ui(self, { ficheNote: o }); } };
     });
     return {
-      subs: [['mr', 'Mises en relation'], ['annuaire', 'Annuaire des commerces'], ['cv', 'Certifications'], ['fiches', 'Fiches clubs']].map(function (x) { var on = sub === x[0]; var n = x[0] === 'mr' ? list.filter(function (m) { return m.statut === 'demande'; }).length : x[0] === 'fiches' ? fichesDem.length : x[0] === 'cv' ? (c.cvPending || 0) : 0; return Object.assign(pill(on), { label: x[1], n: n ? String(n) : '', hasN: n > 0, pick: function () { set({ adm: x[0] }); } }); }),
+      subs: [['mr', 'Mises en relation'], ['annuaire', 'Annuaire des commerces'], ['cv', 'Certifications'], ['fiches', 'Fiches clubs']].filter(function (x) { return permisSub(x[0]); }).map(function (x) { var on = sub === x[0]; var n = x[0] === 'mr' ? list.filter(function (m) { return m.statut === 'demande'; }).length : x[0] === 'fiches' ? fichesDem.length : x[0] === 'cv' ? (c.cvPending || 0) : 0; return Object.assign(pill(on), { label: x[1], n: n ? String(n) : '', hasN: n > 0, pick: function () { set({ adm: x[0] }); } }); }),
       isMr: sub === 'mr', isAnnuaire: sub === 'annuaire', isCv: sub === 'cv', isFiches: sub === 'fiches',
       kpis: kpis, filtres: [['actives', 'En cours'], ['demande', 'À valider'], ['conclu', 'Conclues'], ['tout', 'Toutes']].map(function (x) { return Object.assign(pill(filt === x[0]), { label: x[1], pick: function () { set({ mrFiltre: x[0] }); } }); }),
       rows: fl.map(function (m) { return { ref: m.ref, commerce: m.commerce, qui: m.nom + (m.club ? ' · ' + m.club : ''), objet: m.objet, statut: R.MR_LABEL[m.statut] || m.statut, stCls: 'mr-' + m.statut, at: R.fmtDate(m.at), cur: m.ref === u.mrSel ? 'true' : 'false', pick: function () { set({ mrSel: m.ref, mrEdit: null }); } }; }),
