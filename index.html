@@ -2932,6 +2932,8 @@ html[data-decor="papier"] .art-txt { font-family: 'Source Serif 4', Georgia, ser
 .hdr-pro:hover { background: var(--sun); color: var(--rade); }
 /* Bandeau Casa × Cherwood : toujours sur fond nuit, donc bouton et surtitre couleur soleil */
 .cw-band { --acc: #f2b33d; --on-acc: #10283a; --gold-text: #f2b33d; }
+/* Sur téléphone, les boutons flottants (lieu, Casa IA) ne cachent plus les réponses d’un jeu ni le bouton de paiement */
+@media (max-width: 760px) { html[data-cb-view="jeux"] .fab-lieu, html[data-cb-view="jeux"] .fab-ia, html[data-cb-view="checkout"] .fab-lieu, html[data-cb-view="checkout"] .fab-ia, html[data-cb-view="order"] .fab-lieu, html[data-cb-view="order"] .fab-ia { display: none !important; } }
 .fab-ia { background: var(--rade) !important; box-shadow: 0 0 0 2px #ffffff, 0 0 0 3.5px var(--rade) !important; }
 </style>
 <style>
@@ -10012,7 +10014,7 @@ img, video, canvas, svg { max-width: 100%; }
       </sc-for>
     </div>
     <div style="padding: .75rem; display: flex; gap: .5rem">
-      <label style="flex: 1"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Votre question</span><input class="field" value="{{aiInput}}" onChange="{{onAiInput}}" placeholder="Une question de sport, un club, un joueur…" style="border-radius: 0"></label>
+      <label style="flex: 1"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Votre question</span><input class="field" value="{{aiInput}}" onChange="{{onAiInput}}" onKeyDown="{{onAiKey}}" placeholder="Une question de sport, un club, un joueur…" style="border-radius: 0"></label>
       <button type="button" onClick="{{aiSend}}" aria-label="Envoyer" style="width: 48px; height: 48px; border-radius: 50%; border: 0; background: {{accent}}; color: var(--on-acc); cursor: pointer; display: flex; align-items: center; justify-content: center; flex: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
     </div>
   </div>

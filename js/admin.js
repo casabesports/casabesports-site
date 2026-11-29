@@ -2257,29 +2257,88 @@
   }
   function spLoadKeep() { var f = spAllComps()[0]; S.spComp = f ? f.id : null; }
 
+  // Aide : une fiche par onglet, dans l'ordre du panneau, avec un bouton qui ouvre l'onglet concerné et une recherche
+  var AIDE = [
+    { t: 'Pour commencer', p: [
+      'Le panneau de gauche liste les onglets (sur téléphone, bouton ☰ en haut à gauche). Un chiffre à côté d’un onglet = quelque chose vous attend (message non lu, demande à valider…).',
+      'Pour revenir au site : « Voir le site ✕ » en haut à droite. Vous ne perdez rien : une section modifiée mais pas publiée reste gardée en brouillon sur cet appareil.',
+      'Seul votre compte administrateur voit cet espace. Même si quelqu’un trouvait l’adresse …/#/admin, Supabase refuse toute lecture ou modification qui ne vient pas de vous.'] },
+    { t: 'Messagerie', tab: 'msg', p: [
+      'Toutes les demandes du site arrivent ici : contact, OlistO, newsletter, commandes, demandes d’accès. Filtres en haut (Non lus, Demandes du site, E-mails, Envoyés, Traités) et recherche par nom, e-mail ou mot.',
+      '« Par personne » regroupe les messages d’une même personne en un seul fil avec vos réponses ; « Un par un » remet la liste détaillée. « Nouveau message » pour écrire à quelqu’un, « 📎 Joindre un fichier » pour ajouter des pièces jointes.',
+      '« Répondre » envoie l’e-mail directement depuis le site (Brevo, expéditeur kader.allou.pro@outlook.fr). Si l’envoi échoue, le site propose d’ouvrir votre messagerie habituelle avec le texte déjà rempli.',
+      'Recevoir ici les e-mails des adresses que vous suivez demande un réglage du domaine casabesports.fr : à faire quand le domaine sera branché (docs/ESPACE-ADMIN.md, partie 5).'] },
+    { t: 'Contenus du site', tab: 'content', p: [
+      'Choisissez une section (Articles, Clubs, Joueurs, Partenaires, Abonnements, Boutique, Vidéos, Podcast, Gazette, Fonds de page, Pages légales…) puis « Modifier ». Chaque élément se déplie en cliquant sur son titre : ↑ ↓ pour l’ordre, « Dupliquer », « Supprimer », « + Ajouter ».',
+      '« Aperçu sur le site » montre la page telle que les visiteurs la verront, sans rien publier (« Revenir à l’édition » pour continuer). « Enregistrer le brouillon » garde votre travail sur cet appareil, sans le publier ; « Enregistrer et publier » le met en ligne pour tout le monde.',
+      'Vos changements sont aussi gardés automatiquement en brouillon sur cet appareil : en revenant sur la section, « Reprendre le brouillon ». « Annuler les modifications » revient à la dernière version publiée, « Version d’origine » efface vos changements de la section et rétablit le fichier du dépôt GitHub.',
+      'Écrire un article : Articles › Modifier › « + Rédiger un article », choisissez un format (article, brève, compte rendu, portrait, interview…). Brouillon, en ligne tout de suite ou programmé à une date. Les articles de la Rédaction quotidienne s’ajoutent aux vôtres.',
+      'Dans La Gazette, le bouton « Modifier cette page » ouvre directement la bonne page ici.'] },
+    { t: 'Vidéos et podcast', tab: 'content', sec: 'CASA_VIDEOS', btn: 'Ouvrir les vidéos', p: [
+      'Contenus du site › Vidéos › « + Ajouter une vidéo » : envoyez un fichier .mp4 (50 Mo maximum) depuis l’ordinateur ou le téléphone, ou collez un lien YouTube, Vimeo, Dailymotion, Facebook, Instagram, TikTok… Vérifiez le titre puis « Enregistrer et publier ».',
+      'YouTube, Vimeo, Dailymotion et les fichiers envoyés se lisent directement sur la page Vidéos ; la vignette YouTube est prise toute seule. Vidéo plus lourde : mettez-la sur YouTube (même « non répertoriée ») et collez le lien.',
+      'Les épisodes du podcast se gèrent dans la section « Podcast · Casa Studio », de la même façon.'] },
+    { t: 'Retoucher n’importe quel texte ou image', p: [
+      'Sur le site (espace admin fermé), bouton « ✎ Retoucher » en bas à gauche : cliquez sur un titre, un paragraphe, un bouton ou une image, modifiez, « Appliquer » pour voir le résultat, puis « Publier » dans la barre noire. « Naviguer » permet de changer de page sans perdre vos retouches.',
+      'Dans le panneau de retouche : déplacer un élément, changer la police, les couleurs, masquer, ajouter un lien. Tout se retrouve dans Contenus du site › Retouches des pages, où vous pouvez annuler une retouche.'] },
+    { t: 'Mise à jour chez les visiteurs et dans l’appli', p: [
+      'Tout ce que vous publiez (retouches, articles, vidéos, n’importe quelle section) arrive tout seul chez les visiteurs et dans l’application installée des abonnés : dès qu’ils reviennent sur le site ou l’appli, sinon en moins d’une minute. Personne n’a rien à faire.',
+      'Pour que ce soit instantané (une seconde) chez les personnes connectées, lancez une fois supabase/contenus-direct.sql (Supabase › SQL Editor › New query › coller › Run).',
+      'Une nouvelle version du site lui-même (après une PR fusionnée) s’installe aussi seule, au retour sur l’appli ou après quelques minutes.'] },
+    { t: 'Résultats et classements', tab: 'sport', p: [
+      'Les sites des fédérations de foot et de basket refusent la lecture automatique : saisissez ici. Ajoutez une compétition, remplissez le classement (l’ordre se fait seul par points) et les matchs (scores vides = à venir), puis « Enregistrer et publier » : c’est visible tout de suite dans Le Terrain.',
+      '« Importer un calendrier » : collez le calendrier copié depuis le site de la fédération, cochez les matchs à ajouter. Le handball se met à jour tout seul.',
+      'Ce que vous publiez ici remplace le fichier contenus/sport.js tant que vous ne cliquez pas sur « Version d’origine ».'] },
+    { t: 'Images', tab: 'img', p: [
+      'Envoyez une photo depuis n’importe quel champ image (« Envoyer une photo »), ou depuis cet onglet. Elle est réduite automatiquement puis stockée en ligne ; son adresse est remplie à votre place.',
+      '« Rogner » propose les formats 16:9 (articles), 4:3, carré, 4:5, 9:16… La photo rognée est enregistrée à part : l’originale n’est jamais abîmée. « Bibliothèque » reprend une photo déjà envoyée.'] },
+    { t: 'Abonnés, offres et postes', tab: 'subs', p: [
+      'Toutes les personnes inscrites, avec coordonnées et abonnement. Recherche par nom, e-mail, téléphone, club, offre ou poste ; le filtre « Doublons possibles » repère les comptes créés deux fois.',
+      'Étiquettes de la rédaction : Rédacteur, Chef d’édition, Correspondant de club (rattaché à un club).',
+      '« Offres et postes » : offrir une formule (BE+, La Gazette, Club PRO, Analyse vidéo…) sans paiement, pour 1, 3, 6, 12 mois ou sans fin, et placer la personne dans le Vestiaire d’un club comme joueur, parent, encadrant ou coach / staff. L’accès s’applique à sa prochaine ouverture du site.',
+      'Ces coordonnées sont réservées à Casa Besports (RGPD) : ne les copiez pas ailleurs.'] },
+    { t: 'Clics boutiques', tab: 'clics', p: [
+      'Combien de visiteurs Casa Besports a envoyés vers la boutique de chaque club (« Vos maillots de cœur »), mois par mois. C’est votre preuve chiffrée pour proposer un partenariat à un club ou à son équipementier. Aucun nom, e-mail ni adresse IP n’est enregistré.'] },
+    { t: 'Notifications', tab: 'notif', p: [
+      'Écrivez un titre et une phrase courte (ou partez d’un article), choisissez la page qui s’ouvre au toucher, puis les destinataires : tout le monde, une ou plusieurs personnes (tapez leur nom), ou un groupe (abonnés BE+, une formule, la rédaction, un club, ses coachs…).',
+      'Faites d’abord « M’envoyer un essai », puis « Envoyer ». Seules les personnes qui ont touché « Activer les notifications » (page Application ou Mon espace) les reçoivent ; sur iPhone, uniquement dans l’application installée.'] },
+    { t: 'Demandes à valider', tab: 'valid', p: [
+      'Les badges BE+ envoyés par les correspondants et les demandes de certification des CV. Ouvrez, vérifiez, puis validez ou refusez : rien n’est publié sans vous. Les badges validés apparaissent dans le Trombinoscope (lien en bas de chaque page).'] },
+    { t: 'Équipe et accès', tab: 'team', p: [
+      'Vous seul décidez qui accède à l’espace rédaction. Les abonnés demandent l’accès depuis Mon espace (« Écrire pour Casa Besports ») ; vous acceptez ou refusez en un clic. Vous pouvez aussi habiliter quelqu’un directement par son e-mail, ou lui retirer l’accès.',
+      'Dans l’espace rédaction, chaque membre (rédacteur, chef d’édition, correspondant) ne voit que ses propres articles ; vous seul voyez tout. L’accès s’applique à la prochaine connexion de la personne.'] },
+    { t: 'Ce qui se gère sur le site, hors de cet espace', p: [
+      'Le Vestiaire (barre du bas) : planning, présences, fil des équipes, covoiturage et Causeries des coachs. Les coachs y ajoutent joueurs et staff en tapant leur nom.',
+      'Club House › Discussions : groupes ouverts, huis clos ou privés ; en tant qu’administrateur vous voyez tous les groupes.',
+      'Mon espace : votre compte, l’Apparence (thèmes), Mon quotidien, le CV et le badge BE+.'] },
+    { t: 'Si quelque chose ne marche pas', p: [
+      'Un encadré « Une étape à faire une seule fois » en haut d’un onglet : un fichier supabase/….sql n’a pas encore été lancé. L’encadré indique lequel ; collez-le dans Supabase › SQL Editor › New query, puis Run, et revenez sur l’onglet.',
+      '« Votre compte n’est pas reconnu comme administrateur » : vous n’êtes pas connecté avec l’adresse administrateur, ou elle n’est pas confirmée. Déconnectez-vous et reconnectez-vous avec la bonne adresse.',
+      'Une modification ne s’affiche pas : attendez une minute ou rechargez la page. Guides détaillés dans le dossier docs/ du dépôt (docs/ESPACE-ADMIN.md en premier).'] }
+  ];
   function viewHelp() {
-    var P = function (t) { return E('p', { style: 'line-height:1.6' }, t); };
+
+    var norm = function (t) { return String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); };
+    var list = E('div', {});
+    var draw = function () {
+      list.textContent = '';
+      var nq2 = norm((S.helpQ || '').trim());
+      var hits = AIDE.filter(function (a) { return !nq2 || norm(a.t + ' ' + a.p.join(' ')).indexOf(nq2) >= 0; });
+      if (!hits.length) list.appendChild(E('div', { class: 'cba-card' }, E('p', { style: 'margin:0' }, 'Rien trouvé pour « ' + S.helpQ + ' ». Essayez un autre mot (vidéo, notification, abonné, photo…).')));
+      hits.forEach(function (a) {
+        var tab = a.tab && AIDE_TABS[a.tab];
+        list.appendChild(E('div', { class: 'cba-card' }, E('strong', {}, a.t),
+          a.p.map(function (t) { return E('p', { style: 'line-height:1.6' }, t); }),
+          tab ? E('button', { type: 'button', class: 'cba-btn', style: 'margin-top:.2rem', onclick: function () { setTab(a.tab); if (a.sec) editSection(a.sec); } }, a.btn || ('Ouvrir « ' + tab + ' »')) : null));
+      });
+    };
+    draw();
     return [E('h1', { class: 'cba-h' }, 'Aide'),
-      E('div', { class: 'cba-card' }, E('strong', {}, 'Modifier le site'),
-        P('Avant de publier, « Aperçu sur le site » montre la page telle que les visiteurs la verront, sans rien publier : « Revenir à l’édition » pour continuer, « Publier » pour mettre en ligne. Vos changements sont aussi gardés automatiquement en brouillon sur cet appareil : en revenant sur la section, « Reprendre le brouillon ». Dans la Gazette, le bouton « Modifier cette page » ouvre directement la bonne page ici.'),
-        P('Contenus du site › choisissez la section › modifiez › « Enregistrer et publier ». La modification est en ligne tout de suite, pour tous les visiteurs. « Version d’origine » efface vos changements et rétablit le fichier du dépôt GitHub.'),
-        P('Les articles déposés par la Rédaction quotidienne continuent d’apparaître en plus de ceux que vous modifiez ici.')),
-      E('div', { class: 'cba-card' }, E('strong', {}, 'Retoucher n’importe quel texte ou image'),
-        P('Sur le site (espace admin fermé), bouton « ✎ Retoucher » en bas à gauche : cliquez sur un titre, un paragraphe, un bouton ou une image, modifiez, « Appliquer » pour voir le résultat, puis « Publier » dans la barre noire. « Naviguer » permet de changer de page sans perdre vos retouches. Tout se retrouve dans Contenus du site › Retouches des pages.'),
-        P('Mise à jour automatique : tout ce que vous publiez (retouches, articles, vidéos, n’importe quelle section) arrive tout seul chez les visiteurs et dans l’application installée des abonnés, en moins d’une minute et dès qu’ils reviennent sur le site ou l’appli. Personne n’a rien à faire. Pour que ce soit instantané (une seconde), lancez une fois supabase/contenus-direct.sql. Une nouvelle version du site lui-même (après une PR fusionnée) s’installe aussi seule, au retour sur l’appli ou après 2 minutes sans toucher l’écran.')),
-      E('div', { class: 'cba-card' }, E('strong', {}, 'Résultats et classements'),
-        P('Onglet Résultats : ajoutez une compétition, remplissez son classement et ses matchs, puis « Enregistrer et publier ». Ce que vous publiez ici remplace le fichier contenus/sport.js tant que vous ne cliquez pas sur « Version d’origine ».')),
-      E('div', { class: 'cba-card' }, E('strong', {}, 'Images'),
-        P('Envoyez une photo depuis n’importe quel champ image, ou depuis l’onglet Images. Elle est réduite automatiquement puis stockée en ligne ; son adresse est remplie à votre place.')),
-      E('div', { class: 'cba-card' }, E('strong', {}, 'Vidéos'),
-        P('Contenus du site › Vidéos › « + Ajouter une vidéo » : envoyez un fichier .mp4 (50 Mo maximum) depuis l’ordinateur ou le téléphone, ou collez un lien YouTube, Vimeo, Dailymotion, Facebook… Ajoutez un titre puis « Enregistrer et publier ». Les vidéos YouTube, Vimeo et les fichiers envoyés se lisent directement sur la page Vidéos ; la vignette YouTube est prise automatiquement. Une vidéo plus lourde : mettez-la sur YouTube (même « non répertoriée ») et collez le lien.')),
-      E('div', { class: 'cba-card' }, E('strong', {}, 'Messagerie'),
-        P('Toutes les demandes du site arrivent ici. Pour répondre directement depuis le site et recevoir les e-mails des adresses suivies, deux réglages sont à faire une fois (Brevo et l’adresse de réception) : suivez docs/ESPACE-ADMIN.md. En attendant, « Répondre » ouvre votre messagerie habituelle.')),
-      E('div', { class: 'cba-card' }, E('strong', {}, 'Notifications'),
-        P('Onglet Notifications : écrivez un titre et une phrase, choisissez la page à ouvrir, faites « M’envoyer un essai », puis « Envoyer à tous ». Les visiteurs les activent sur la page Application ou dans Mon espace (sur iPhone : seulement dans l’application installée). Mise en place une seule fois : docs/NOTIFICATIONS.md.')),
-      E('div', { class: 'cba-card' }, E('strong', {}, 'Accès à la rédaction'),
-        P('Seules les personnes listées dans Équipe et accès voient l’espace rédaction. Un abonné peut vous envoyer une demande depuis Mon espace ; vous l’acceptez ou la refusez en un clic.'))];
+      E('p', { class: 'cba-sub' }, 'Une fiche par onglet, dans l’ordre du menu. Le bouton sous chaque fiche ouvre l’onglet concerné.'),
+      E('input', { class: 'cba-in', type: 'search', placeholder: 'Chercher dans l’aide (vidéo, notification, abonné, photo…)', 'aria-label': 'Chercher dans l’aide', value: S.helpQ || '', style: 'margin:.2rem 0 1rem;max-width:520px', oninput: function (e) { S.helpQ = e.target.value; draw(); } }),
+      list];
   }
+  var AIDE_TABS = { msg: 'Messagerie', content: 'Contenus du site', sport: 'Résultats', img: 'Images', subs: 'Abonnés', clics: 'Clics boutiques', notif: 'Notifications', valid: 'Demandes à valider', team: 'Équipe et accès' };
 
   window.CasaAdmin = { open: open, close: close, uploadFile: uploadFile, uploadVideo: uploadVideo, ensureCss: function () { if (!document.getElementById('cba-css')) document.head.appendChild(E('style', { id: 'cba-css', text: CSS })); }, editGazette: editGazette, editSection: function (k, i) { if (!S.open) open(); editSection(k, i == null ? null : i); }, wantOpen: wantOpen, cropImage: cropImage, isOpen: function () { return S.open; } };
 })();

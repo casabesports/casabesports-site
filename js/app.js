@@ -121,6 +121,8 @@ function cbParsePath(p) {
 function cbParseRoute(h) {
   if (!h || h === '#' || h === '#/') { try { if (location.pathname && location.pathname !== '/' && location.pathname !== '/index.html') return cbParsePath(location.pathname); } catch (e) {} }
   const m = String(h || '').match(/^#\/([a-z]+)(?:\/(.+))?$/); if (!m) return null;
+  // Adresse inconnue (ancien lien, faute de frappe) : on ouvre l'accueil plutôt qu'une page vide
+  if (!(m[1] in CB_TITLES) && !(m[1] in CB_ROUTE_ID) && ['admin', 'studio', 'order', 'checkout'].indexOf(m[1]) < 0) return null;
   const r = { view: m[1] }; const k = CB_ROUTE_ID[m[1]]; if (k && m[2]) r[k] = decodeURIComponent(m[2]);
   return r;
 }
@@ -1801,6 +1803,8 @@ class Component extends DCLogic {
   }
   // Titre de l'onglet du navigateur selon la page affichée
   setTitle(st) {
+    // Page affichée, lue par la feuille de style (ex. masquer les boutons flottants pendant un jeu ou un paiement sur téléphone)
+    try { document.documentElement.setAttribute('data-cb-view', st.view || 'home'); } catch (e) {}
     try {
       let t = CB_TITLES[st.view];
       try {
@@ -3964,7 +3968,7 @@ class Component extends DCLogic {
       aiOpen: s.aiOpen, aiClosed: !s.aiOpen, aiAria: s.aiOpen ? 'Fermer Casa IA' : 'Ouvrir Casa IA, l’assistant', toggleAi: () => this.setState({ aiOpen: !s.aiOpen }),
       aiMode: (typeof window !== 'undefined' && window.CASA_IA_CONNECTEE && s.loggedIn) ? 'Mode connecté · sport du monde entier, sources citées' : 'Sport local à international · répond et agit sur le site',
       aiMsgs: s.aiMsgs.map((m) => ({ isBot: m.role !== 'user', text: m.text, actions: m.actions || [], align: m.role === 'user' ? 'flex-end' : 'flex-start', bg: m.role === 'user' ? 'var(--inv-bg)' : 'var(--surface)', fg: m.role === 'user' ? 'var(--on-inv)' : 'var(--text)', border: m.role === 'user' ? 'var(--ink)' : 'var(--line)' })),
-      aiTyping: s.aiTyping, aiInput: s.aiInput, onAiInput: (e) => this.setState({ aiInput: e.target.value }), aiSend: () => this.aiAsk(s.aiInput),
+      aiTyping: s.aiTyping, aiInput: s.aiInput, onAiInput: (e) => this.setState({ aiInput: e.target.value }), onAiKey: (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); this.aiAsk(e.target.value); } }, aiSend: () => this.aiAsk(s.aiInput),
       aiReset: () => this.setState({ aiMsgs: [{ role: 'bot', text: 'Nouvelle conversation. Que puis-je faire pour vous ?', actions: [] }] }),
       aiSuggest: ((typeof window !== 'undefined' && window.CASA_IA && window.CASA_IA.suggestions) || ['Qui est Casa Besports ?', 'Scores en direct', 'Météo à Cherbourg']).map((l) => ({ label: l, run: () => this.aiAsk(l) })),
       openAdmin: () => this.go('admin'),
