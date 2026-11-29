@@ -205,6 +205,26 @@ Deno.serve(async (req) => {
       return json({ ok: true, envoyees: r.envoyees });
     }
 
+    // ----- Recherche de personnes : une demande d'ajout (ou un ajout direct) vient d'être faite, on prévient la personne -----
+    if (action === 'invitation') {
+      const moi = await utilisateur(req);
+      if (!moi) return json({ error: 'Connexion requise' }, 401);
+      const id = String(body.invitation ?? '');
+      if (!/^[0-9a-f-]{36}$/i.test(id)) return json({ error: 'Invitation invalide' }, 400);
+      const { data: i } = await service.from('invitations').select('id, de, pour, type, statut, de_nom, libelle, club, groupe_id, notifie').eq('id', id).maybeSingle();
+      if (!i || i.de !== moi || i.notifie) return json({ ok: true, envoyees: 0 }); // seul l'expéditeur prévient, une seule fois
+      await service.from('invitations').update({ notifie: true }).eq('id', id);
+      const qui = String(i.de_nom || 'Un membre BE+').slice(0, 60);
+      const ajoute = i.statut === 'ajoute';
+      const ou = i.type === 'vestiaire' ? 'le Vestiaire du club' : i.type === 'groupe' ? 'le groupe « ' + String(i.libelle || '').slice(0, 60) + ' »' : '';
+      const titre = i.type === 'prive' ? qui + ' veut discuter avec vous' : ajoute ? qui + ' vous a ajouté' : qui + ' vous invite';
+      const texte = i.type === 'prive' ? 'Acceptez sa demande pour ouvrir la conversation privée.' : (ajoute ? 'Vous êtes maintenant dans ' : 'Rejoindre ') + ou + (ajoute ? '.' : ' ? Répondez dans Mon espace.');
+      const lien = ajoute && i.type === 'groupe' ? '/?discussion=' + i.groupe_id : ajoute && i.type === 'vestiaire' ? '/#/vestiaire/' + encodeURIComponent(i.club || '') : '/?invitations=1';
+      const { data: appareils } = await service.from('push_abonnements').select('endpoint, p256dh, auth').eq('user_id', i.pour).limit(20);
+      const r = await pousser(appareils ?? [], titre, texte, lien, 'inv-' + i.id);
+      return json({ ok: true, envoyees: r.envoyees });
+    }
+
     // ----- Club PRO : le staff envoie un message à tout le club (ou à une section) -----
     if (action === 'club') {
       const moi = await utilisateur(req);

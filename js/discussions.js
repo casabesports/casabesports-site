@@ -25,6 +25,13 @@ var CasaDiscussions = (function () {
   var D = { user: null, profil: undefined, groupes: null, ouverts: null, msgs: {}, membres: {}, signal: null, adminGroupes: null, urls: {}, nonLus: 0, sqlMissing: false, err: '' };
   var NOTIFS = { tout: 'Tous les messages', mentions: 'Seulement quand on me cite', rien: 'Aucune notification' };
   var MAX_PIECES = 4;
+  // Émojis proposés sous le message (les émojis du clavier du téléphone marchent aussi)
+  var EMOJIS = [
+    ['Sport', '⚽ 🏀 🏐 🏉 🎾 🏓 🤾 🏃 🚴 🏊 🥇 🏆 🎯 🥅 🧤 👟 🎽 📣 🏟️ ⏱️'],
+    ['Émotions', '😀 😂 🤣 😍 🥳 😎 🤩 😮 😅 😉 🙂 😢 😭 😡 🤯 🥶 😴 🤔 🙏 💪'],
+    ['Gestes', '👍 👎 👏 🙌 🤝 ✌️ 👊 🫶 👋 ☝️ 👀 💯 🔥 ⚡ ⭐ ✨ ❤️ 💙 💚 💛'],
+    ['Supporters', '🎉 🎊 🍻 🥤 🍕 🌭 🎶 🥁 📸 🎥 🚌 🚗 📍 📅 ⏰ ☀️ 🌧️ 🌊 ⚓ 🐬']
+  ].map(function (c) { return { titre: c[0], liste: c[1].split(' ') }; });
   var busy = {}, timer = null, app0 = null, dernierTour = 0;
   function missing(e) { return /does not exist|schema cache|PGRST20|42P01|42883|Could not find/i.test(String(e && e.message || e)); }
   function msgErr(e) { return String(e && e.message || e || 'Erreur').replace(/^.*?ERROR:\s*/, ''); }
@@ -221,7 +228,7 @@ var CasaDiscussions = (function () {
   function envoyer(app) {
     var U = ui(app), g = U.g, t = String(U.texte || '').trim(), att = (U.pieces || []).slice();
     if (!g || (!t && !att.length) || busy.envoi) return; busy.envoi = 1;
-    set(app, { texte: '', envoiPieces: att.length ? 'Envoi de ' + (att.length > 1 ? att.length + ' fichiers' : '« ' + att[0].nom + ' »') + '…' : '' });
+    set(app, { texte: '', emojiOpen: false, envoiPieces: att.length ? 'Envoi de ' + (att.length > 1 ? att.length + ' fichiers' : '« ' + att[0].nom + ' »') + '…' : '' });
     var A = C();
     // 1. les fichiers vont dans le dossier privé du groupe, 2. le message les cite
     var depot = att.length ? Promise.all(att.map(function (p) { return A.uploadPiece('discussions/' + g, p.file); })) : Promise.resolve([]);
@@ -339,10 +346,17 @@ var CasaDiscussions = (function () {
             sep: sep, jour: j, canDel: mine || anim || s.role === 'admin', canReport: !mine,
             supprimer: function () { supprimerMsg(app, g, m.id); }, signaler: function () { signaler(app, m.id); } };
         }),
-        texte: U.texte || '', onTexte: function (e) { set(app, { texte: val(e) }); }, reste: String(1000 - String(U.texte || '').length),
+        texte: U.texte || '', onTexte: function (e) { set(app, { texte: val(e) }); },
+        emojiOpen: !!U.emojiOpen, pEmoji: U.emojiOpen ? 'true' : 'false', toggleEmoji: function () { set(app, { emojiOpen: !U.emojiOpen }); },
+        emojis: EMOJIS.map(function (c) { return { titre: c.titre, liste: c.liste.map(function (e) { return { e: e, pick: function () {
+          var t = String(ui(app).texte || ''); if (t.length + e.length > 1000) return; set(app, { texte: t + e });
+          try { var ta = document.querySelector('.dc-compo-l textarea'); if (ta) setTimeout(function () { ta.focus(); ta.selectionStart = ta.selectionEnd = ta.value.length; }, 0); } catch (er) {} } }; }) }; }), reste: String(1000 - String(U.texte || '').length),
         onTouche: function (e) { if (e && e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); envoyer(app); } },
         envoyer: function () { envoyer(app); }, retour: function () { set(app, { g: null, panel: null }); },
         panelMembres: U.panel === 'membres', panelInviter: U.panel === 'inviter',
+        // Ajouter par son nom (js/annuaire.js) : ajout direct si la personne l'a autorisé, sinon demande
+        trouver: window.CasaAnnuaire && U.panel === 'inviter' ? window.CasaAnnuaire.finder(app, 'dc-g-' + g, { exclure: membres.map(function (p) { return p.user_id; }),
+          action: function (p) { return window.CasaAnnuaire.inviterGroupe(g, p).then(function (m) { loadMembres(app, g); loadGroupes(app); return m; }); } }) : {},
         voirMembres: function () { set(app, { panel: U.panel === 'membres' ? null : 'membres' }); loadMembres(app, g); },
         voirInviter: function () { set(app, { panel: U.panel === 'inviter' ? null : 'inviter' }); },
         fermerPanel: function () { set(app, { panel: null }); },
@@ -395,6 +409,10 @@ var CasaDiscussions = (function () {
       code: U.code || '', onCode: function (e) { set(app, { code: String(val(e) || '').toUpperCase() }); }, rejoindreCode: function () { rejoindreCode(app, U.code); },
       onToucheCode: function (e) { if (e && e.key === 'Enter') rejoindreCode(app, U.code); },
       amiOpen: !!U.amiOpen, toggleAmi: function () { set(app, { amiOpen: !U.amiOpen, joinOpen: false, creer: { open: false } }); },
+      amiTrouver: window.CasaAnnuaire && U.amiOpen ? window.CasaAnnuaire.finder(app, 'dc-ami', { label: function (p) { return p.direct ? 'Écrire' : 'Envoyer une demande'; },
+        action: function (p) { return window.CasaAnnuaire.contacter(p).then(function (r) { if (r.groupe) { set(app, { amiOpen: false }); loadGroupes(app); ouvrirLien(app, r.groupe); } return r.msg; }); } }) : {},
+      reglage: function () { app.go('account', { anReg: true }); setTimeout(function () { try { var el = document.getElementById('an-reglages'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} }, 300); },
+      reglageTxt: window.CasaAnnuaire && window.CasaAnnuaire._D.reglages ? (window.CasaAnnuaire._D.reglages.visible === false ? 'Vous êtes introuvable.' : window.CasaAnnuaire._D.reglages.ajout === 'direct' ? 'Ajout direct autorisé.' : 'Sur demande.') : 'Sur demande (par défaut).',
       numero: U.numero || '', onNumero: function (e) { set(app, { numero: String(val(e) || '').toUpperCase() }); }, ecrireNumero: function () { ecrireNumero(app); },
       monNumero: ctx.memberNo || '', hasNumero: !!ctx.memberNo,
       q: U.q || '', onQ: function (e) { set(app, { q: val(e) }); },

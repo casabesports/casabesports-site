@@ -306,8 +306,38 @@ var CasaCauseries = (function () {
     body.appendChild(el('h3', { class: 'cz-h3s' }, 'Personnes choisies', el('small', {}, ' d’autres membres du club')));
     var ajoutes = autres.filter(function (m) { return autorise(z, m, st.acces, st.pres); });
     if (ajoutes.length) body.appendChild(el('div', { class: 'cz-pers' }, ajoutes.map(ligne)));
-    var q = el('input', { class: 'cz-in', id: 'cz-q', placeholder: 'Ajouter un membre du club (nom)…', 'aria-label': 'Rechercher un membre' }), res = el('div', { class: 'cz-pers' });
-    q.addEventListener('input', function () { var t = q.value.trim().toLowerCase(); res.innerHTML = ''; if (t.length < 2) return; autres.filter(function (m) { return m.nom.toLowerCase().indexOf(t) >= 0 && !autorise(z, m, st.acces, st.pres); }).slice(0, 8).forEach(function (m) { res.appendChild(el('button', { type: 'button', class: 'cz-chip', onclick: function () { setA(m, true); } }, '+ ' + m.nom + ' · ' + (SECTIONS[m.section] || '') + (m.equipe ? ' ' + m.equipe : ''))); }); if (!res.children.length) res.appendChild(el('span', { class: 'cz-aide' }, 'Personne d’autre à ce nom dans le Vestiaire du club.')); });
+    // Taper un nom ou un prénom : les membres du Vestiaire d'abord, puis les membres BE+ qui n'y sont pas encore (js/annuaire.js)
+    var AN = window.CasaAnnuaire;
+    var trouve = function (txt, t) { return AN ? AN.trouve(txt, t) : String(txt || '').toLowerCase().indexOf(t.toLowerCase()) >= 0; };
+    var q = el('input', { class: 'cz-in', id: 'cz-q', type: 'search', placeholder: 'Ajouter une personne : nom ou prénom…', 'aria-label': 'Rechercher une personne', autocomplete: 'off' }), res = el('div', { class: 'cz-pers' }), tq = null;
+    var dessinRes = function () {
+      var t = q.value.trim(); res.innerHTML = ''; clearTimeout(tq); if (t.length < 2) return;
+      var dejaClub = {}; mem.forEach(function (m) { dejaClub[m.user_id] = 1; });
+      mem.filter(function (m) { return !m.staff && trouve(m.nom, t) && !autorise(z, m, st.acces, st.pres); }).slice(0, 8).forEach(function (m) { res.appendChild(el('button', { type: 'button', class: 'cz-chip', onclick: function () { setA(m, true); } }, '+ ' + m.nom + ' · ' + (SECTIONS[m.section] || '') + (m.equipe ? ' ' + m.equipe : ''))); });
+      var attente = el('span', { class: 'cz-aide' }, AN ? 'Recherche parmi les membres BE+…' : ''); if (AN) res.appendChild(attente);
+      if (!AN) { if (!res.children.length) res.appendChild(el('span', { class: 'cz-aide' }, 'Personne d’autre à ce nom dans le Vestiaire du club.')); return; }
+      tq = setTimeout(function () {
+        AN.chercher(t).then(function (rows) {
+          if (q.value.trim() !== t) return; attente.remove();
+          var hors = (rows || []).filter(function (p) { return !dejaClub[p.id]; }).slice(0, 6);
+          hors.forEach(function (p) {
+            res.appendChild(el('button', { type: 'button', class: 'cz-chip', title: p.direct ? 'Ajouté tout de suite au Vestiaire (il l’a autorisé)' : 'Il reçoit une demande à accepter', onclick: function (ev) {
+              var b = ev.currentTarget; b.disabled = true;
+              AN.inviterVestiaire(st.club, p, 'joueur', z.equipe || null).then(function (r) {
+                say(r.msg);
+                if (r.membre) {
+                  var m = mem.find(function (x) { return x.id === r.membre; });
+                  if (!m) { m = { id: r.membre, user_id: p.id, nom: p.nom.slice(0, 40), section: 'seniors', equipe: z.equipe || null, qualite: 'joueur', statut: 'valide', staff: false }; mem.push(m); st.membres = mem; }
+                  setA(m, true);
+                } else { b.textContent = '✓ ' + p.nom + ' · demande envoyée (cochez-le quand il aura accepté)'; }
+              }, function (e) { b.disabled = false; say(AN.msgErr(e)); });
+            } }, '+ ' + p.nom + ' · ' + (p.direct ? 'ajouter au Vestiaire' : 'inviter au Vestiaire')));
+          });
+          if (!res.children.length) res.appendChild(el('span', { class: 'cz-aide' }, 'Personne à ce nom, ni dans le Vestiaire du club ni parmi les membres BE+ qui acceptent d’être retrouvés.'));
+        });
+      }, 300);
+    };
+    q.addEventListener('input', dessinRes);
     body.appendChild(q); body.appendChild(res);
     var users = {}; mem.forEach(function (m) { if (!m.staff && autorise(z, m, st.acces, st.pres)) users[m.user_id] = 1; });
     var n = Object.keys(users).length;
