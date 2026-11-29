@@ -88,8 +88,10 @@ Deno.serve(async (req) => {
       if (!validEmail(email)) return json({ error: 'Adresse e-mail invalide.' }, 400);
       if (plan.paper && !txt(b.adresse, 300)) return json({ error: 'Adresse postale requise pour le magazine papier.' }, 400);
       if (!cadeau) {
-        const { data: deja } = await sb.from('abonnements').select('id').eq('formule', plan.id).in('statut', ['active', 'trialing', 'past_due']).or(`email.eq.${email}${user ? ',user_id.eq.' + user.id : ''}`).limit(1);
-        if (deja?.length) return json({ error: 'Vous êtes déjà abonné à cette formule : retrouvez-la dans Mon espace.', code: 'deja_abonne' }, 409);
+        // (une offre donnée par l'administrateur et arrivée à sa date de fin ne compte plus : supabase/postes-notifications.sql)
+        const { data: deja0 } = await sb.from('abonnements').select('*').eq('formule', plan.id).in('statut', ['active', 'trialing', 'past_due']).or(`email.eq.${email}${user ? ',user_id.eq.' + user.id : ''}`).limit(20);
+        const deja = (deja0 || []).filter((s: any) => !(s.offert_admin && s.fin && new Date(s.fin) <= new Date()));
+        if (deja.length) return json({ error: 'Vous êtes déjà abonné à cette formule : retrouvez-la dans Mon espace.', code: 'deja_abonne' }, 409);
       }
       const md: Record<string, string> = {
         type: 'abonnement', formule: plan.id, periode, cadeau: cadeau ? '1' : '0', email, nom: txt(b.nom, 100),
@@ -126,9 +128,9 @@ Deno.serve(async (req) => {
       // Remise abonnés BE+ (−10 %) : vérifiée côté serveur
       let remise = false;
       if (user) {
-        const { data: subs } = await sb.from('abonnements').select('formule, statut, fin, cadeau').or(`email.eq.${user.email},user_id.eq.${user.id}`);
+        const { data: subs } = await sb.from('abonnements').select('*').or(`email.eq.${user.email},user_id.eq.${user.id}`);
         const plans = await contenu(sb, 'CASA_ABONNEMENTS', 'abonnements.js');
-        remise = (subs || []).some((s: any) => plans.find((p) => p.id === s.formule)?.casab && (s.cadeau ? s.fin && new Date(s.fin) > new Date() : ['active', 'trialing', 'past_due'].includes(s.statut)));
+        remise = (subs || []).some((s: any) => plans.find((p) => p.id === s.formule)?.casab && (s.cadeau && !s.offert_admin ? s.fin && new Date(s.fin) > new Date() : ['active', 'trialing', 'past_due'].includes(s.statut) && !(s.offert_admin && s.fin && new Date(s.fin) <= new Date())));
       }
       const items: any[] = [];
       let net = 0;

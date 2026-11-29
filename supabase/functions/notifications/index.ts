@@ -10,7 +10,9 @@
 //   inscrire  public  → enregistre l'appareil qui vient d'accepter les notifications
 //   retirer   public  → supprime un appareil (la personne a désactivé les notifications)
 //   etat      admin   → nombre d'appareils inscrits + 20 derniers envois
-//   envoyer   admin   → { titre, texte, lien, essai? } : envoie à tous les appareils (ou au seul appareil « essai »)
+//   envoyer   admin   → { titre, texte, lien, essai?, personnes?, cible? } : envoie à tous les appareils, au seul appareil « essai »,
+//                       ou seulement aux appareils des comptes listés dans « personnes » (une personne ou un groupe choisi
+//                       dans Admin › Notifications ; « cible » = le libellé gardé dans l'historique, supabase/postes-notifications.sql)
 //   lineup    connecté → { envoi } : prévient les destinataires d'une composition envoyée (Casa Lineup),
 //                       ou l'expéditeur quand on lui a répondu. Tables : supabase/lineups.sql
 //   causerie  staff   → { causerie } : prévient les joueurs autorisés d'une causerie publiée (supabase/causeries.sql)
@@ -253,15 +255,39 @@ Deno.serve(async (req) => {
       const essai = typeof body.essai === 'string' ? body.essai : null;
       if (essai !== null && !endpointValide(essai)) return json({ error: 'Cet appareil n’a pas activé les notifications' }, 400);
 
-      let q = service.from('push_abonnements').select('endpoint, p256dh, auth, langue');
-      if (essai) q = q.eq('endpoint', essai);
-      const { data: liste, error } = await q.limit(50000);
-      if (error) return json({ error: error.message }, 500);
-      if (essai && !(liste ?? []).length) return json({ error: 'Cet appareil n’est pas inscrit : touchez d’abord « Activer les notifications » sur le site.' }, 400);
+      // Destinataires choisis : une personne ou un groupe (identifiants des comptes)
+      let personnes: string[] | null = null;
+      if (!essai && Array.isArray(body.personnes)) {
+        personnes = [...new Set((body.personnes as unknown[]).filter((x): x is string => typeof x === 'string' && /^[0-9a-f-]{36}$/i.test(x)))];
+        if (!personnes.length) return json({ error: 'Choisissez au moins une personne' }, 400);
+        if (personnes.length > 20000) return json({ error: 'Trop de destinataires d’un coup' }, 400);
+      }
+      const cible = personnes ? String(body.cible ?? '').trim().slice(0, 200) || personnes.length + ' personne(s)' : null;
 
-      const { envoyees, echecs, perimes, erreurs } = await pousser(liste ?? [], titre, texte, lien);
-      await service.from('notifications_envoyees').insert({ titre, texte: texte || null, lien, essai: !!essai, envoyees, echecs, retirees: perimes.length, par: await utilisateur(req) });
-      return json({ ok: true, envoyees, echecs, retirees: perimes.length, erreurs });
+      let liste: { endpoint: string; p256dh: string; auth: string }[] = [];
+      if (personnes) {
+        for (let i = 0; i < personnes.length; i += 150) { // par paquets, pour ne pas dépasser la longueur d'une adresse
+          const { data, error } = await service.from('push_abonnements').select('endpoint, p256dh, auth, user_id').in('user_id', personnes.slice(i, i + 150)).limit(5000);
+          if (error) return json({ error: error.message }, 500);
+          liste = liste.concat(data ?? []);
+        }
+      } else {
+        let q = service.from('push_abonnements').select('endpoint, p256dh, auth, langue');
+        if (essai) q = q.eq('endpoint', essai);
+        const { data, error } = await q.limit(50000);
+        if (error) return json({ error: error.message }, 500);
+        liste = data ?? [];
+      }
+      if (essai && !liste.length) return json({ error: 'Cet appareil n’est pas inscrit : touchez d’abord « Activer les notifications » sur le site.' }, 400);
+      const joignables = personnes ? new Set(liste.map((l: any) => l.user_id)).size : null;
+      if (personnes && !liste.length) return json({ error: 'Aucune des personnes choisies n’a activé les notifications sur son téléphone ou son ordinateur. Écrivez-leur plutôt un e-mail (Messagerie).' }, 400);
+
+      const { envoyees, echecs, perimes, erreurs } = await pousser(liste, titre, texte, lien);
+      const histo: Record<string, unknown> = { titre, texte: texte || null, lien, essai: !!essai, envoyees, echecs, retirees: perimes.length, par: await utilisateur(req) };
+      if (cible) histo.cible = cible;
+      const ins = await service.from('notifications_envoyees').insert(histo);
+      if (ins.error && cible) { delete histo.cible; histo.titre = titre + ' (à : ' + cible + ')'; await service.from('notifications_envoyees').insert(histo); } // colonne « cible » pas encore créée
+      return json({ ok: true, envoyees, echecs, retirees: perimes.length, erreurs, personnes: joignables });
     }
 
     return json({ error: 'Action inconnue' }, 400);
