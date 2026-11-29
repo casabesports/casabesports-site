@@ -140,7 +140,7 @@ class Component extends DCLogic {
       shopLine: 'Tout', proTab: 'clubs', shopSort: 'pop', color: 0, size: null, qty: 1, persoName: '', persoNum: '', prodError: '', sizeGuide: false,
       cart: [], cartOpen: false, ship: 'home', giftWrap: false, orderDone: false, orderNo: '', orders: [], payBusy: false, subPending: false, paidSubs: false, orderPaid: false,
       offerTab: 'Tout', readerOpen: false, page: 0, nlEmail: '', nlDone: false, tick: 0,
-      hdrY: '0', scrolled: false, placeOverride: null, placeOpen: false, placeIdx: 0, partnerId: null, claimed: [],
+      hdrY: '0', scrolled: false, placeOverride: null, placeOpen: false, placeIdx: 0, partnerId: null, boardSel: null, sponsorFmt: 'a3', claimed: [],
       aiOpen: false, aiInput: '', aiTyping: false, aiMsgs: [{ role: 'bot', text: (typeof window !== 'undefined' && window.CASA_IA && window.CASA_IA.accueil) || 'Bonjour, je suis Casa IA. Posez-moi vos questions de sport et sur Casa Besports.', actions: [] }],
       readerFont: 1, quizAns: {}, gzVote: this.readLS('cb-gz-vote', null), theme: this.loadTheme(), homeLayout: this.readLS('cb-home-layout', 'dashboard'), mods: this.readLS('cb-accueil-v2', null), favSports: this.readLS('cb-fav-sports', []), favClubs: this.readLS('cb-fav-clubs', []), cfQ: '', bgCouleur: this.readLS('cb-bg-couleur', null), bgTeinte: this.readLS('cb-bg-teinte', null), customizeOpen: false, wxExtra: this.readLS('cb-wx-extra', []), wxCity: this.readLS('cb-wx-city', 'Cherbourg'), wxLive: {}, wxLoading: false, priv: null, privFor: null, pvTab: 'jour', pvList: 'courses', pf: {}, pvMember: 'all', chTab: 'fil', bgMode: this.readLS('cb-bg-mode', null), crmTab: 'home', crmSel: null, crmType: 'Tous', crmOwner: 'Tous', crmRev: 0, prodImg: 0, cardColor: this.readLS('cb-card-color', 'noir'), chRoom: 'Tous', chAdCat: 'Tout', chOpen: {}, chf: {}, chRev: 0, cuTab: 'expo', cuKind: 'Tous', workIdx: null, votes: this.readLS('cb-votes', {}), cuf: {}, cuSent: false, tmWork: 40, tmRest: 20, tmRounds: 8, tmRunning: false, tmPhase: 'ready', tmLeft: 40, tmRound: 1, sysDark: this.sysDark(), themeMenuOpen: false, themeAnim: false, legalDoc: 'mentions', role: null, accReq: null, accMotif: '', accBusy: false, studioTab: 'dash', posts: null, editId: 'p1', edMode: 'write', reviewNote: '', commentDraft: '', aiOutKind: null, stQ: '', stFilter: 'all', inviteEmail: '',
       rx: null, rxu: {}, rxServer: null, staffRole: 'redacteur',
@@ -1554,6 +1554,18 @@ class Component extends DCLogic {
     window.CasaCauseries.open({ club: o.club, clubs: D.clubs, isAdmin: s.role === 'admin', say: (m) => this.say(m), connect: () => this.setState({ loginOpen: true, linkSent: false }) }, { id: o.id || null, nouvelle: !!o.nouvelle });
   }
   // Ma trajectoire (js/trajectoire.js) : le suivi de l'athlète (stats par discipline, forme, objectifs, projection), chargé à la demande
+  // Tableau des partenaires en affiche (js/sponsors.js, chargé à la demande) : PNG, JPEG, PDF, SVG ou impression
+  exportSponsors(type) {
+    if (typeof window === 'undefined') return;
+    if (!window.CasaSponsors && window.CasaCharge && !this._spLoad) {
+      this._spLoad = true; this.say('Préparation de l’affiche…');
+      window.CasaCharge(window.CASA_LIBS.sponsors).then(() => { this._spLoad = false; this.exportSponsors(type); }).catch(() => { this._spLoad = false; this.say('L’export n’a pas pu se charger. Vérifiez votre connexion.'); });
+      return;
+    }
+    if (!window.CasaSponsors) return;
+    this.say('Préparation de l’affiche…');
+    window.CasaSponsors.exporter(this.more().partners, { format: this.state.sponsorFmt || 'a3', type, say: (t) => this.say(t) });
+  }
   openTrajectoire(o) {
     o = o || {};
     if (typeof window === 'undefined') return;
@@ -2456,6 +2468,33 @@ class Component extends DCLogic {
       carteGo: () => this.go('contact', { subject: 'Partenariat — à la carte', profile: 'Entreprise', contactSent: false, formError: '' })
     };
     const partnerTiers = tiersDef.map(([id, label, line, min, h]) => ({ label, line, min, h, items: partners.filter((p) => tierOf(p) === id) })).filter((t) => t.items.length);
+    // Tableau des partenaires : tous les logos sur un grand fond blanc ; survol, toucher ou clavier = fiche du partenaire à côté
+    const boardTaille = { Platinum: 'is-plat', Or: 'is-or', Club: 'is-club' };
+    const boardOrdre = (p) => tiersDef.findIndex((t) => t[0] === tierOf(p));
+    const boardSel = partners.find((p) => p.id === s.boardSel) || null;
+    const pBoard = {
+      logos: partners.slice().sort((a, b) => boardOrdre(a) - boardOrdre(b)).map((p) => ({
+        id: p.id, name: p.name, logo: p.logo, hasLogo: p.hasLogo, noLogo: p.noLogo, mono: p.mono, color: p.color, logoFond: p.logoFond,
+        cls: 'pb-logo ' + boardTaille[tierOf(p)] + (boardSel && boardSel.id === p.id ? ' is-on' : ''), on: boardSel && boardSel.id === p.id ? 'true' : 'false',
+        voir: () => { if (this.state.boardSel !== p.id) this.setState({ boardSel: p.id }); },
+        choisir: () => this.setState({ boardSel: p.id })
+      })),
+      has: !!boardSel, vide: !boardSel,
+      sel: boardSel ? (() => {
+        const ct = this.partnerContact(boardSel);
+        const tels = String(boardSel.telephone || '').split('\n').map((l) => l.trim()).filter(Boolean);
+        return {
+          name: boardSel.name, tier: 'Partenaire ' + tierOf(boardSel), sector: [boardSel.sector, boardSel.city].filter(Boolean).join(' · '),
+          desc: boardSel.desc || '', hasDesc: !!boardSel.desc, perk: boardSel.perk || '', hasPerk: !!boardSel.perk,
+          adresse: boardSel.adresse || '', hasAdresse: !!boardSel.adresse,
+          tel: tels.join(' · '), hasTel: tels.length > 0, email: ct.email || '', hasEmail: !!ct.email,
+          logo: boardSel.logo, hasLogo: boardSel.hasLogo, noLogo: boardSel.noLogo, mono: boardSel.mono, color: boardSel.color, logoFond: boardSel.logoFond,
+          fiche: () => this.setState({ partnerId: boardSel.id })
+        };
+      })() : {},
+      formats: [['a3', 'Affiche A3 portrait'], ['a3p', 'Affiche A3 paysage'], ['ecran', 'Écran 16:9'], ['carre', 'Carré réseaux']].map(([id, label]) => ({ id, label, cls: 'pb-fmt' + (s.sponsorFmt === id ? ' is-on' : ''), on: s.sponsorFmt === id ? 'true' : 'false', pick: () => this.setState({ sponsorFmt: id }) })),
+      png: () => this.exportSponsors('png'), jpg: () => this.exportSponsors('jpg'), pdf: () => this.exportSponsors('pdf'), svg: () => this.exportSponsors('svg'), print: () => this.exportSponsors('print')
+    };
     const ptRaw = X.partners.find((p) => p.id === s.partnerId);
     const claimed = ptRaw && s.claimed.indexOf(ptRaw.id) >= 0;
     const ptBase = ptRaw || X.partners[0] || {};
@@ -3837,7 +3876,7 @@ class Component extends DCLogic {
       pvGroups, pvTitle, tm, isCulture: V === 'culture', cuTabs, cu, cuf, workOpen: !!woRaw, wo, closeWork: () => this.setState({ workIdx: null }), oeuvre, cultureHome, goCulture: () => this.go('culture'),
       hdrY: s.hdrY, showToTop: s.scrolled, toTop: () => { try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {} },
       bg, bgModes, bgColorOpts, teintes, teinteLibre, place, places, placeOpacity, placeOpen: s.placeOpen, pp, togglePlace: () => this.setState({ placeOpen: !s.placeOpen, placeIdx: X.places.indexOf(placeRaw) }), closePlace: () => this.setState({ placeOpen: false }),
-      partners, partnerTiers, partnerOpen: !!ptRaw, pt, closePartner: () => this.setState({ partnerId: null }),
+      partners, partnerTiers, pboard: pBoard, partnerOpen: !!ptRaw, pt, closePartner: () => this.setState({ partnerId: null }),
       aiOpen: s.aiOpen, aiClosed: !s.aiOpen, aiAria: s.aiOpen ? 'Fermer Casa IA' : 'Ouvrir Casa IA, l’assistant', toggleAi: () => this.setState({ aiOpen: !s.aiOpen }),
       aiMode: (typeof window !== 'undefined' && window.CASA_IA_CONNECTEE && s.loggedIn) ? 'Mode connecté · sport du monde entier, sources citées' : 'Sport local à international · répond et agit sur le site',
       aiMsgs: s.aiMsgs.map((m) => ({ isBot: m.role !== 'user', text: m.text, actions: m.actions || [], align: m.role === 'user' ? 'flex-end' : 'flex-start', bg: m.role === 'user' ? 'var(--inv-bg)' : 'var(--surface)', fg: m.role === 'user' ? 'var(--on-inv)' : 'var(--text)', border: m.role === 'user' ? 'var(--ink)' : 'var(--line)' })),
