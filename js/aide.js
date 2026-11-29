@@ -111,8 +111,8 @@ var CASA_AIDE = [
   { id: 'fil', titre: 'Le Fil : échanger des contenus entre rédactions', espaces: ['redaction', 'admin', 'atelier'], ecrans: ['fil', 'atelier-fil'], motscles: 'fil échange partenaire rédaction instance envoyer recevoir reprendre activation clé',
     resume: 'Envoyer et recevoir des contenus bruts avec d’autres rédactions, y compris sur d’autres plateformes.',
     sections: [
-      { h: 'Envoyer', p: ['Depuis un article : « Envoyer sur le Fil », choisissez les partenaires. Partent le titre, le chapeau, le texte, les crédits et, si ses droits le permettent pour les partenaires, la photo. Depuis l’Atelier : un visuel et sa légende.'] },
-      { h: 'Recevoir', p: ['Les contenus reçus arrivent dans « Le Fil » avec leur source. « Reprendre en brouillon » crée un article qui suit la relecture normale ; la source est citée en fin de texte. Rien n’est publié automatiquement.'] },
+      { h: 'Envoyer', p: ['Onglet « Mes envois » : choisissez un de vos articles. Ou, depuis l’éditeur : « Envoyer sur le Fil ». Toutes les rédactions partenaires sont cochées d’office. Partent le titre, le chapeau, le texte, les crédits et, si ses droits le permettent pour les partenaires, la photo. Depuis l’Atelier : un visuel et sa légende.'] },
+      { h: 'Recevoir', p: ['Les contenus reçus arrivent dans « Le Fil › À traiter » avec leur source. « Reprendre en brouillon » crée un article qui suit la relecture normale ; la source est citée en fin de texte. Rien n’est publié automatiquement.'] },
       { h: 'Activation (administrateur)', p: ['Dans le fichier .env du serveur :'], code: 'FIL_NOM=Casa Besports\nFIL_PARTENAIRES=Rédaction A|https://rédaction-a.fr|clé-partagée-A;Rédaction B|https://rédaction-b.fr|clé-partagée-B' },
       { h: 'Sécurité', p: ['Chaque envoi est signé avec la clé partagée (HMAC-SHA256) : un contenu dont la signature ne correspond à aucun partenaire est refusé. Communiquez la clé à votre partenaire par un canal sûr.'] }
     ] },
