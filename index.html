@@ -1437,6 +1437,18 @@ body:has(.mn-side) .rt-fab { display: none !important; } /* le bouton Retoucher 
 /* ---- fil ---- */
 .rx-fil { background: var(--surface); border: 1px solid var(--line); border-radius: 0; padding: .9rem 1rem; }
 .rx-fil-h { display: flex; justify-content: space-between; align-items: center; gap: .5rem; flex-wrap: wrap; font-size: 12.5px; }
+.rx-fil-steps { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; }
+.rx-fil-steps li { display: flex; gap: .6rem; align-items: flex-start; background: var(--surface); border: 1px solid var(--line); padding: .7rem .8rem; font-size: 14px; line-height: 1.45; color: var(--text-2); }
+.rx-fil-steps b { flex: none; width: 1.7rem; height: 1.7rem; display: grid; place-items: center; background: var(--inv-bg); color: var(--on-inv); font-size: 13px; }
+.rx-fil-steps strong { color: var(--text); }
+.rx-fil-off { display: flex; align-items: center; justify-content: space-between; gap: .6rem 1rem; flex-wrap: wrap; background: color-mix(in srgb, var(--gold-text) 10%, var(--surface)); border-left: 3px solid var(--gold-text); color: var(--text); padding: .7rem .9rem; margin: 0 0 1rem; font-size: 14px; line-height: 1.5; }
+.rx-fil-t { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 0; margin: .2rem 0 .3rem; font-size: 1.35rem; color: var(--text); cursor: pointer; }
+.rx-fil-t:hover { text-decoration: underline; }
+.rx-fil-act { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; margin-top: .3rem; }
+.rx-fil-link { background: none; border: 0; padding: .4rem .3rem; color: var(--muted); text-decoration: underline; cursor: pointer; font: inherit; font-size: 14px; }
+.rx-fil-empty { margin: .4rem 0; padding: 1.2rem; text-align: center; color: var(--muted); border: 1px dashed var(--line-2); }
+.rx-fil-send { display: block; max-width: 28rem; margin: 0 0 1rem; }
+@media (max-width: 640px) { .rx-fil-steps { grid-template-columns: 1fr; gap: .35rem; } .rx-fil-steps li { padding: .45rem .6rem; font-size: 13.5px; align-items: center; } .rx-fil-steps b { width: 1.4rem; height: 1.4rem; font-size: 12px; } .rx-fil-act .btn { flex: 1 1 100%; } }
 
 /* ---- dialogues, plein écran, aide ---- */
 .rx-modal { position: fixed; inset: 0; z-index: 80; background: rgba(8, 15, 26, .58); display: flex; align-items: flex-start; justify-content: center; padding: max(5vh, 16px) 16px 16px; overflow: auto; }
@@ -7395,19 +7407,28 @@ img, video, canvas, svg { max-width: 100%; }
           </div>
         </sc-if>
 
-        <!-- LE FIL : ÉCHANGES ENTRE RÉDACTIONS -->
+        <!-- LE FIL : ÉCHANGES ENTRE RÉDACTIONS (version simplifiée : à traiter / déjà traités / mes envois) -->
         <sc-if value="{{rx.isFil}}" hint-placeholder-val="{{ false }}">
           <div class="glass rx-card">
             <div class="rx-head"><div><div class="eb">Échanges entre rédactions</div><h1 class="h2">Le Fil</h1></div><span class="rx-badge" style="background: var(--surface); color: {{rx.fil.stateColor}}; border: 1px solid var(--line)">{{rx.fil.state}}</span></div>
-            <p class="rx-muted" style="margin: -.4rem 0 1rem; max-width: 52rem">{{rx.fil.info}}</p>
-            <div class="rx-tabs"><sc-for list="{{rx.fil.tabs}}" as="ft" hint-placeholder-count="3"><button type="button" class="rx-tab" onClick="{{ft.pick}}" aria-pressed="{{ft.pressed}}" style="background: {{ft.bg}}; color: {{ft.fg}}; border-color: {{ft.border}}">{{ft.label}}<sc-if value="{{ft.hasBadge}}" hint-placeholder-val="{{ false }}"><span class="rx-count">{{ft.badge}}</span></sc-if></button></sc-for><span style="flex: 1"></span><button type="button" class="rx-tbtn" onClick="{{rx.fil.refresh}}">Actualiser</button></div>
-            <sc-if value="{{rx.fil.isIn}}" hint-placeholder-val="{{ true }}">
+            <ol class="rx-fil-steps">
+              <li><b>1</b><span><strong>Lisez</strong> ce qu’une rédaction partenaire vous propose.</span></li>
+              <li><b>2</b><span><strong>Reprenez-le</strong> en brouillon, ou <strong>ignorez-le</strong>.</span></li>
+              <li><b>3</b><span>Il suit la <strong>relecture normale</strong> : rien n’est publié tout seul.</span></li>
+            </ol>
+            <sc-if value="{{rx.fil.off}}" hint-placeholder-val="{{ true }}">
+              <div class="rx-fil-off"><span>{{rx.fil.offText}}</span><sc-if value="{{rx.fil.canHelp}}" hint-placeholder-val="{{ true }}"><button type="button" class="rx-tbtn" onClick="{{rx.fil.help}}">Comment le brancher ?</button></sc-if></div>
+            </sc-if>
+            <div class="rx-tabs"><sc-for list="{{rx.fil.tabs}}" as="ft" hint-placeholder-count="3"><button type="button" class="rx-tab" onClick="{{ft.pick}}" aria-pressed="{{ft.pressed}}" style="background: {{ft.bg}}; color: {{ft.fg}}; border-color: {{ft.border}}">{{ft.label}}<sc-if value="{{ft.hasBadge}}" hint-placeholder-val="{{ false }}"><span class="rx-count">{{ft.badge}}</span></sc-if></button></sc-for><sc-if value="{{rx.fil.canRefresh}}" hint-placeholder-val="{{ false }}"><span style="flex: 1"></span><button type="button" class="rx-tbtn" onClick="{{rx.fil.refresh}}">Actualiser</button></sc-if></div>
+
+            <sc-if value="{{rx.fil.isTodo}}" hint-placeholder-val="{{ true }}">
               <div class="rx-list">
-                <sc-for list="{{rx.fil.inbox}}" as="fi" hint-placeholder-count="2">
+                <sc-for list="{{rx.fil.todo}}" as="fi" hint-placeholder-count="2">
                   <div class="rx-fil">
-                    <div class="rx-fil-h"><span class="cond" style="color: var(--gold-text)">{{fi.kind}} · {{fi.from}} · {{fi.when}}</span><span class="rx-badge" style="background: {{fi.stBg}}; color: {{fi.stFg}}">{{fi.stLabel}}</span></div>
-                    <div class="ttl" style="font-size: 1.35rem; margin: .2rem 0 .3rem">{{fi.title}}</div>
+                    <div class="rx-fil-h"><span class="cond" style="color: var(--gold-text)">{{fi.kind}} · {{fi.from}} · {{fi.when}}</span></div>
+                    <button type="button" class="rx-fil-t ttl" onClick="{{fi.toggle}}" aria-expanded="{{fi.open}}">{{fi.title}}</button>
                     <p style="margin: 0 0 .5rem; color: var(--text-2)">{{fi.dek}}</p>
+                    <sc-if value="{{fi.hasNote}}" hint-placeholder-val="{{ false }}"><p class="rx-muted" style="margin: 0 0 .5rem; font-style: italic">Mot du partenaire : {{fi.note}}</p></sc-if>
                     <sc-if value="{{fi.open}}" hint-placeholder-val="{{ false }}">
                       <div class="rx-paper" style="margin-bottom: .6rem">
                         <sc-if value="{{fi.hasPhoto}}" hint-placeholder-val="{{ false }}"><img src="{{fi.photo}}" alt="" style="width: 100%; max-height: 240px; object-fit: cover; border-radius: 0"><div class="rx-muted" style="margin-bottom: .6rem">{{fi.photoCredit}}</div></sc-if>
@@ -7415,19 +7436,30 @@ img, video, canvas, svg { max-width: 100%; }
                         <div class="rx-muted">{{fi.credit}}</div>
                       </div>
                     </sc-if>
-                    <div class="rx-item-act"><button type="button" class="rx-tbtn" onClick="{{fi.toggle}}">{{fi.toggleLabel}}</button><sc-if value="{{fi.isNew}}" hint-placeholder-val="{{ true }}"><button type="button" class="rx-tbtn rx-tbtn-dark" onClick="{{fi.take}}">Reprendre en brouillon</button><button type="button" class="rx-tbtn" onClick="{{fi.ignore}}">Ignorer</button></sc-if></div>
+                    <div class="rx-fil-act"><button type="button" class="btn btn-dark rx-sm" onClick="{{fi.take}}">Reprendre en brouillon</button><button type="button" class="rx-tbtn" onClick="{{fi.toggle}}">{{fi.toggleLabel}}</button><button type="button" class="rx-fil-link" onClick="{{fi.ignore}}">Ignorer</button></div>
                   </div>
                 </sc-for>
               </div>
-              <sc-if value="{{rx.fil.noIn}}" hint-placeholder-val="{{ false }}"><p class="rx-muted">Rien de reçu pour l’instant.</p></sc-if>
+              <sc-if value="{{rx.fil.noTodo}}" hint-placeholder-val="{{ false }}"><p class="rx-fil-empty">Rien à traiter. Les propositions des partenaires arriveront ici.</p></sc-if>
             </sc-if>
-            <sc-if value="{{rx.fil.isOut}}" hint-placeholder-val="{{ false }}">
+
+            <sc-if value="{{rx.fil.isDone}}" hint-placeholder-val="{{ false }}">
+              <div class="rx-list">
+                <sc-for list="{{rx.fil.done}}" as="fi" hint-placeholder-count="2">
+                  <div class="rx-item"><div><strong style="display: block">{{fi.title}}</strong><span class="rx-muted">{{fi.from}} · {{fi.when}}</span></div><div class="rx-fil-act" style="margin: 0"><span class="rx-badge" style="background: {{fi.stBg}}; color: {{fi.stFg}}">{{fi.stLabel}}</span><sc-if value="{{fi.isIgnored}}" hint-placeholder-val="{{ false }}"><button type="button" class="rx-fil-link" onClick="{{fi.restore}}">Remettre à traiter</button></sc-if></div></div>
+                </sc-for>
+              </div>
+              <sc-if value="{{rx.fil.noDone}}" hint-placeholder-val="{{ false }}"><p class="rx-fil-empty">Les contenus repris ou ignorés se rangent ici.</p></sc-if>
+            </sc-if>
+
+            <sc-if value="{{rx.fil.isSent}}" hint-placeholder-val="{{ false }}">
+              <sc-if value="{{rx.fil.canSend}}" hint-placeholder-val="{{ true }}">
+                <label class="lbl rx-fil-send">Proposer un article aux partenaires<select class="field" onChange="{{rx.fil.onSendPick}}"><sc-for list="{{rx.fil.sendOpts}}" as="o" hint-placeholder-count="3"><option value="{{o.v}}">{{o.l}}</option></sc-for></select></label>
+              </sc-if>
               <sc-if value="{{rx.fil.hasOut}}" hint-placeholder-val="{{ true }}"><div class="rx-list"><sc-for list="{{rx.fil.outbox}}" as="fo" hint-placeholder-count="2"><div class="rx-item"><div><strong style="display: block">{{fo.title}}</strong><span class="rx-muted">À : {{fo.to}} · {{fo.when}}</span></div><span class="rx-badge" style="background: var(--surface-2); color: var(--text)">{{fo.status}}</span></div></sc-for></div></sc-if>
-              <sc-if value="{{rx.fil.noOut}}" hint-placeholder-val="{{ false }}"><p class="rx-muted">Aucun envoi. Depuis un article : « Envoyer sur le Fil ».</p></sc-if>
+              <sc-if value="{{rx.fil.noOut}}" hint-placeholder-val="{{ false }}"><p class="rx-fil-empty">Vous n’avez encore rien proposé.</p></sc-if>
             </sc-if>
-            <sc-if value="{{rx.fil.isPart}}" hint-placeholder-val="{{ false }}">
-              <div class="rx-list"><sc-for list="{{rx.fil.partners}}" as="fp" hint-placeholder-count="2"><div class="rx-item"><div><strong style="display: block">{{fp.name}}</strong><span class="rx-muted">{{fp.url}}</span></div><span class="rx-muted">{{fp.etat}}</span></div></sc-for></div>
-            </sc-if>
+            <sc-if value="{{rx.fil.on}}" hint-placeholder-val="{{ false }}"><p class="rx-muted" style="margin: 1rem 0 0">{{rx.fil.partnersLine}}</p></sc-if>
           </div>
         </sc-if>
 
@@ -9472,6 +9504,7 @@ img, video, canvas, svg { max-width: 100%; }
         </sc-if>
 
         <sc-if value="{{rx.dlg.isFil}}" hint-placeholder-val="{{ false }}">
+          <sc-if value="{{rx.dlg.noPartners}}" hint-placeholder-val="{{ false }}"><p class="rx-fil-off" style="margin: 0 0 .6rem">Aucune rédaction partenaire n’est encore reliée : l’envoi sera un simple essai, noté dans « Mes envois ».</p></sc-if>
           <sc-if value="{{rx.dlg.hasPartners}}" hint-placeholder-val="{{ true }}"><div class="rx-checks"><sc-for list="{{rx.dlg.partners}}" as="fp" hint-placeholder-count="2"><label class="rx-check"><input type="checkbox" checked="{{fp.checked}}" onChange="{{fp.toggle}}">{{fp.name}} <span class="rx-muted">· {{fp.sub}}</span></label></sc-for></div></sc-if>
           <p class="rx-muted" style="margin: .6rem 0">{{rx.dlg.photoInfo}} Le contenu part brut : titre, chapeau, texte et crédits. La rédaction qui le reçoit le relit avant toute publication.</p>
           <label class="lbl" style="margin-bottom: .8rem">Mot pour la rédaction partenaire<input class="field" value="{{rx.dlg.note}}" onChange="{{rx.dlg.onNote}}" placeholder="Facultatif"></label>
