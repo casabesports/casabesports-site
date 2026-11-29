@@ -1461,12 +1461,11 @@ body:has(.mn-side) .rt-fab { display: none !important; } /* le bouton Retoucher 
 }
 @media (prefers-reduced-motion: reduce) { .rx-mini { transition: none; } }
 
-/* ---- espace rédaction sur téléphone : menu en bandeau défilant ---- */
+/* ---- espace rédaction sur téléphone : toutes les rubriques visibles d'un coup, en grille (sans bandeau défilant) ---- */
 @media (max-width: 760px) {
   .rx-aside { position: static !important; max-width: none !important; min-width: 0 !important; flex: 1 1 100% !important; padding: .85rem .85rem .7rem !important; }
-  .rx-nav { min-width: 0; max-width: calc(100% + 1.7rem); }
-  .rx-nav { flex-direction: row !important; overflow-x: auto; gap: .35rem !important; margin: 0 -.85rem; padding: 0 .85rem .35rem; scroll-snap-type: x proximity; scrollbar-width: thin; }
-  .rx-nav > .rx-navbtn { flex: none; white-space: nowrap; gap: .45rem; min-height: 40px !important; scroll-snap-align: start; border: 1px solid var(--line) !important; }
+  .rx-nav { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem !important; min-width: 0; }
+  .rx-nav > .rx-navbtn { min-width: 0; white-space: normal; line-height: 1.2; gap: .45rem; min-height: 48px !important; padding: .45rem .7rem !important; font-size: 15px; border: 1px solid var(--line) !important; }
   .rx-aside .btn-gold { margin-top: .7rem !important; min-height: 44px; }
 }
 

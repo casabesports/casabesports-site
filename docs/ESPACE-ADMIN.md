@@ -93,6 +93,27 @@ Ce fichier se lance **après** `supabase/administration.sql` (déjà fait le 202
 - Le compte administrateur ne peut pas être modifié depuis le site.
 - Utilisez ces coordonnées uniquement pour Casa Besports ; ne les exportez pas et ne les transmettez à personne.
 
+## 4 quater. Outils réservés de la rédaction (Réseau, Certifications, CRM & agents, Exports)
+
+Dans l'espace Rédaction, ces quatre outils ne sont visibles **que par vous**. Personne d'autre ne les voit, même un chef d'édition, tant que vous ne l'avez pas autorisé.
+
+Pour autoriser quelqu'un :
+
+1. Espace admin › **Abonnés**, retrouvez la personne.
+2. Elle doit avoir l'étiquette **Rédacteur** ou **Chef d'édition**.
+3. Sous « Outils réservés de la rédaction », touchez l'outil à lui ouvrir (Réseau, Certifications, CRM & agents ou Exports). Touchez-le à nouveau pour le retirer.
+4. L'outil apparaît à sa prochaine ouverture du site.
+
+Ce qui change selon l'outil :
+
+- **Réseau** : mises en relation, annuaire des commerces et fiches clubs.
+- **Certifications** : vérifier et certifier les CV. Supabase lui donne aussi le droit de lire et de décider les demandes (sinon, la liste resterait vide pour elle).
+- **CRM & agents** et **Exports** : l'onglet apparaît dans sa rédaction.
+
+### Installation (une seule fois, 1 minute)
+
+Supabase › SQL Editor › New query, collez tout le fichier `supabase/outils-redaction.sql`, cliquez **Run**. À lancer après `administration.sql`, `abonnes.sql` et `badges.sql` (déjà faits). Tant que ce fichier n'est pas lancé, vous seul voyez ces outils et l'onglet Abonnés vous le rappelle.
+
 ## 4 ter. Rédaction : articles enregistrés en ligne et accès cloisonnés
 
 Jusqu'ici, les articles écrits dans l'espace **Rédaction** restaient dans la page ouverte : ils disparaissaient en rechargeant. Désormais ils sont enregistrés dans Supabase, quelques secondes après chaque modification.

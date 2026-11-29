@@ -435,7 +435,7 @@ var CasaCV = (function () {
       }
 
       /* ---------- administration : certifications ---------- */
-      if (c.V === 'studio' && c.canReseau && self.state.studioTab === 'reseau') out.adm = admCv(self, c);
+      if (c.V === 'studio' && c.canCertif && self.state.studioTab === 'reseau') out.adm = admCv(self, c);
     } catch (e) { if (typeof console !== 'undefined') console.error('[cv]', e); }
     return out;
   };

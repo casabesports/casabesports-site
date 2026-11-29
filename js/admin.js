@@ -1734,8 +1734,38 @@
         E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { if (!ed.club) { toast('Choisissez le club', true); return; } placerVs(u, ed.club, ed.sec, ed.poste); } }, 'Ajouter'))
     ];
   }
+  // ---------- Outils réservés de la rédaction (supabase/outils-redaction.sql) ----------
+  // Réseau, Certifications, CRM & agents, Exports : visibles par vous seul, sauf pour les personnes que vous autorisez ici.
+  var OUTILS = [['reseau', 'Réseau', 'mises en relation, annuaire des commerces, fiches clubs'], ['certifications', 'Certifications', 'vérifier et certifier les CV'], ['crm', 'CRM & agents', 'contacts, pipeline, agents'], ['exports', 'Exports', 'données de la rédaction en tableur']];
+  function loadOutils() {
+    return db(function (c) { return c.rpc('liste_outils'); }).then(function (d) {
+      S.outils = {}; (d || []).forEach(function (r) { S.outils[r.email] = r.outils || []; }); S.outilsErr = null; render();
+    }, function (e) { var m = (e && e.message) || ''; S.outils = null; S.outilsErr = /liste_outils|function|schema cache|PGRST202/i.test(m) && !/Réservé/.test(m) ? 'sql' : m || 'Erreur'; render(); });
+  }
+  function basculerOutil(u, o) {
+    var cur = ((S.outils || {})[u.email] || []).slice(), i = cur.indexOf(o[0]), lab = o[1];
+    if (i >= 0) cur.splice(i, 1); else cur.push(o[0]);
+    if (!confirm(i >= 0 ? 'Retirer « ' + lab + ' » à ' + (u.nom || u.email) + ' ?' : 'Autoriser ' + (u.nom || u.email) + ' à utiliser « ' + lab + ' » dans l’espace Rédaction ?')) return;
+    db(function (c) { return c.rpc('definir_outils', { adresse: u.email, liste: cur }); }).then(function (r) {
+      S.outils = S.outils || {}; S.outils[u.email] = Array.isArray(r) ? r : cur; render();
+      toast(i >= 0 ? '« ' + lab + ' » retiré : effet à sa prochaine ouverture du site' : '« ' + lab + ' » autorisé : visible à sa prochaine ouverture du site');
+    }, err);
+  }
+  function outilsBloc(u) {
+    if (u.etiquette !== 'redacteur' && u.etiquette !== 'collaborateur') return null;
+    var head = [E('div', { class: 'cba-lbl', style: 'margin-top:.8rem' }, 'Outils réservés de la rédaction'),
+      E('p', { style: 'color:var(--muted);margin:.1rem 0 .45rem;font-size:.9rem' }, 'Par défaut, vous seul les voyez. Touchez un outil pour l’autoriser ou le retirer à cette personne.')];
+    if (S.outilsErr === 'sql') return head.concat(E('p', { class: 'cba-note', style: 'margin:0' }, E('strong', {}, 'Une étape à faire une seule fois. '), 'Supabase › SQL Editor › New query, collez supabase/outils-redaction.sql, Run, puis « Actualiser ».'));
+    if (S.outilsErr) return head.concat(E('p', { class: 'cba-note', style: 'margin:0' }, 'Outils non chargés : ' + S.outilsErr));
+    if (!S.outils) return head.concat(E('p', { style: 'color:var(--muted);margin:0' }, 'Chargement…'));
+    var mine = S.outils[u.email] || [];
+    return head.concat(E('div', { class: 'cba-row' }, OUTILS.map(function (o) {
+      var on = mine.indexOf(o[0]) >= 0;
+      return E('button', { type: 'button', class: 'cba-chip', 'aria-pressed': String(on), title: o[2], onclick: function () { basculerOutil(u, o); } }, (on ? '✓ ' : '+ ') + o[1]);
+    })));
+  }
   function loadSubs() {
-    S.subsErr = null;
+    S.subsErr = null; loadOutils();
     return db(function (c) { return c.rpc('liste_abonnes'); }).then(function (d) { S.subs = d || []; S.loaded.subs = true; render(); }, function (e) {
       var m = (e && e.message) || ''; S.subsErr = /liste_abonnes|function|schema cache|PGRST202/i.test(m) && !/Réservé/.test(m) ? 'sql' : m || 'Erreur'; S.loaded.subs = true; render();
     });
@@ -1811,7 +1841,8 @@
         cur === 'correspondant' ? E('div', { class: 'cba-row', style: 'margin-top:.5rem' },
           E('select', { class: 'cba-in', style: 'flex:1 1 220px;width:auto', 'aria-label': 'Club du correspondant', onchange: function (e) { if (e.target.value) setEtiquette(u, 'correspondant', e.target.value); } },
             E('option', { value: '' }, u.club ? 'Changer de club…' : 'Choisir son club…'),
-            clubsList().map(function (c) { return E('option', { value: c.id, selected: c.id === u.club ? true : null }, c.name + (c.sport ? ' · ' + c.sport : '')); }))) : null],
+            clubsList().map(function (c) { return E('option', { value: c.id, selected: c.id === u.club ? true : null }, c.name + (c.sport ? ' · ' + c.sport : '')); }))) : null,
+        outilsBloc(u)],
       u.etiquette === 'admin' ? null : E('button', { type: 'button', class: 'cba-btn sm', style: 'margin-top:.8rem', 'aria-expanded': String(ouvert), onclick: function () { S.subOpen = S.subOpen || {}; S.subOpen[u.id] = !ouvert; render(); } }, ouvert ? 'Masquer les offres et postes' : 'Offres et postes (BE+, Vestiaire, coach…)'),
       ouvert ? postesBloc(u) : null);
   }
@@ -1823,7 +1854,7 @@
   }
   function viewSubs() {
     var head = [E('h1', { class: 'cba-h' }, 'Abonnés'),
-      E('p', { class: 'cba-sub' }, 'Toutes les personnes inscrites sur le site, avec leurs coordonnées et leur abonnement. Donnez ou retirez un accès à la rédaction avec les étiquettes : Rédacteur, Chef d’édition ou Correspondant de club (rattaché à un seul club). Le bouton « Offres et postes » permet d’offrir une formule BE+ (ou Club PRO, Analyse vidéo, La Gazette…) et de placer la personne dans le Vestiaire d’un club comme joueur, parent, encadrant ou coach / staff. L’accès s’applique à leur prochaine ouverture du site.'),
+      E('p', { class: 'cba-sub' }, 'Toutes les personnes inscrites sur le site, avec leurs coordonnées et leur abonnement. Donnez ou retirez un accès à la rédaction avec les étiquettes : Rédacteur, Chef d’édition ou Correspondant de club (rattaché à un seul club). Les outils Réseau, Certifications, CRM & agents et Exports restent visibles par vous seul : autorisez-les une personne à la fois avec « Outils réservés ». Le bouton « Offres et postes » permet d’offrir une formule BE+ (ou Club PRO, Analyse vidéo, La Gazette…) et de placer la personne dans le Vestiaire d’un club comme joueur, parent, encadrant ou coach / staff. L’accès s’applique à leur prochaine ouverture du site.'),
       E('div', { class: 'cba-note' }, E('strong', {}, 'Données personnelles. '), 'Cette liste n’est visible que par vous (vérifié par Supabase). Utilisez ces coordonnées uniquement pour Casa Besports (RGPD) : ne les copiez pas ailleurs et ne les transmettez à personne.')];
     if (!S.loaded.subs) return head.concat(E('p', {}, 'Chargement…'));
     if (S.subsErr === 'sql') return head.concat(E('div', { class: 'cba-note' }, E('strong', {}, 'Une étape à faire une seule fois. '), 'Ouvrez Supabase › SQL Editor › New query, collez le contenu du fichier supabase/abonnes.sql du dépôt, puis cliquez « Run ». Revenez ensuite ici et cliquez « Actualiser ». (Guide : docs/ESPACE-ADMIN.md, partie « Abonnés »)'), E('button', { type: 'button', class: 'cba-btn', onclick: function () { S.loaded.subs = false; render(); loadSubs(); } }, 'Actualiser'));

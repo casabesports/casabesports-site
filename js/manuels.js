@@ -105,27 +105,27 @@ var CasaManuels = (function () {
       astuces: ['Avec une règle en « Alerte », le membre peut passer outre ; l’historique de l’article le note.'],
       aide: ['regles', 'roles', 'comptes'] },
 
-    { id: 'reseau', nom: 'Réseau', onglet: 'reseau', roles: ['admin', 'chef'],
+    { id: 'reseau', nom: 'Réseau', onglet: 'reseau', roles: ['admin', 'chef', 'redacteur'], outil: ['reseau', 'certifications'],
       pitch: 'Les mises en relation avec les commerces, l’annuaire, les certifications de CV et les fiches des clubs à valider.',
-      pour: 'Administrateur et chef d’édition.',
+      pour: 'Administrateur, et les personnes qu’il autorise (Espace admin › Abonnés › Outils réservés).',
       etapes: ['« Mises en relation » : une demande arrive (club ou membre vers un commerce). « Valider et transmettre » l’envoie au commerce, « Ne pas transmettre » la classe.', 'Suivez la réponse : « en discussion », « Partenariat conclu » ou « Sans suite » ; la traçabilité garde chaque étape.', '« Annuaire des commerces » se met à jour depuis SIRENE et OpenStreetMap.', '« Certifications » : vérifiez un CV, puis « Certifier », « Demander un complément » ou « Refuser ».', '« Fiches clubs » : les fiches envoyées par les correspondants, à « Valider et mettre en ligne ».'],
       exemple: { type: 'tableau', titre: 'Exemple : le parcours d’une mise en relation', colonnes: ['Étape', 'Ce qui se passe'],
         lignes: [['Demande', 'L’US Exemple veut remercier une boulangerie qui offre le goûter des U9.'], ['Validée et transmise', 'Le commerce reçoit le message de Casa Besports.'], ['En discussion', 'Le commerce a répondu.'], ['Partenariat conclu', 'Le montant et la commission sont enregistrés.']] },
       astuces: ['Ne transmettez jamais un message sans avoir vérifié qui l’envoie.'],
       aide: ['reseau-mr', 'reseau-annuaire', 'reseau-cv', 'carte-hors-connexion'] },
 
-    { id: 'exports', nom: 'Exports', onglet: 'exports', roles: ['admin'],
+    { id: 'exports', nom: 'Exports', onglet: 'exports', roles: ['admin', 'chef', 'redacteur'], outil: ['exports'],
       pitch: 'Récupérer les données éditoriales (articles, auteurs, canaux) dans un tableur.',
-      pour: 'Administrateur.',
+      pour: 'Administrateur, et les personnes qu’il autorise.',
       etapes: ['Choisissez les données, le canal et la période.', 'Cliquez sur « Préparer l’export », vérifiez l’aperçu, puis « Télécharger ».', '« Exporter l’année en cours (CSV) » donne tout d’un coup.'],
       exemple: { type: 'tableau', titre: 'Exemple : un export « articles publiés en novembre »', colonnes: ['Titre', 'Auteur', 'Discipline', 'Publié le'],
         lignes: [['US Exemple 2-1 FC Démo', 'Rédacteur A', 'Football', '9 nov.'], ['Le tournoi de Noël des U11', 'Correspondant US Exemple', 'Football', '14 nov.'], ['Natation : le meeting de décembre', 'Rédacteur B', 'Natation', '21 nov.']] },
       astuces: ['Le fichier CSV s’ouvre dans Excel, Numbers ou Google Sheets.'],
       aide: ['exports'] },
 
-    { id: 'crm', nom: 'CRM et agents', onglet: 'crm', roles: ['admin'],
+    { id: 'crm', nom: 'CRM et agents', onglet: 'crm', roles: ['admin', 'chef', 'redacteur'], outil: ['crm'],
       pitch: 'La relation avec les supporters, les clubs et les partenaires : contacts, pipeline, tâches et agents automatiques.',
-      pour: 'Administrateur.',
+      pour: 'Administrateur, et les personnes qu’il autorise.',
       etapes: ['« Vue d’ensemble » résume ce qui demande votre attention.', '« Contacts » : chaque personne ou structure, avec son type (club, partenaire, abonné…).', '« Pipeline » : où en est chaque partenariat, étape par étape.', '« Tâches » : vos rappels ; « Agents » : les automatismes, à lancer ou mettre en pause.'],
       exemple: { type: 'tableau', titre: 'Exemple : un partenaire dans le pipeline', colonnes: ['Étape', 'Partenaire', 'Prochaine action'],
         lignes: [['Premier contact', 'Commerce A', 'Envoyer la grille des offres'], ['Proposition', 'Commerce B', 'Relancer vendredi'], ['Signé', 'Commerce C', 'Ajouter son logo sur le site']] },
@@ -191,10 +191,12 @@ var CasaManuels = (function () {
     }).filter(function (x) { return x.t || x.items; });
   }
 
-  /* c = { isAdmin, staffRole, clubRole, tab, go(tab), lineup(), copier(kind, article, clubChamps), aideOpen(id) } */
+  /* c = { isAdmin, staffRole, clubRole, outils, tab, go(tab), lineup(), copier(kind, article, clubChamps), aideOpen(id) } */
   function vals(self, c) {
     var s = self.state, rk = roleKey(c);
-    var liste = FICHES.filter(function (f) { return f.roles.indexOf(rk) >= 0; });
+    // Outils réservés (Réseau, Certifications, CRM, Exports) : seulement l'administrateur et les personnes qu'il autorise
+    var permis = function (f) { return !f.outil || c.isAdmin || f.outil.some(function (o) { return (c.outils || []).indexOf(o) >= 0; }); };
+    var liste = FICHES.filter(function (f) { return f.roles.indexOf(rk) >= 0 && permis(f); });
     var cur = liste.find(function (f) { return f.id === s.manId; }) || null;
     var AIDE = (typeof window !== 'undefined' && window.CASA_AIDE) || [];
     var V = {
