@@ -4455,24 +4455,31 @@ img, video, canvas, svg { max-width: 100%; }
 <!-- ================= VIDÉO ================= -->
 <sc-if value="{{isVideo}}" hint-placeholder-val="{{ false }}">
   <section class="wrap" style="padding-top: 1.5rem; padding-bottom: 5rem">
-    <div class="cb-deep" style="position: relative; aspect-ratio: 16 / 9; background: var(--inv-bg); border-radius: 0; overflow: hidden">
-      <img src="{{vid.img}}" alt="{{vid.alt}}" style="width: 100%; height: 100%; object-fit: cover; display: block; opacity: {{vidDim}}">
-      <div class="veilB" style="position: absolute; inset: 0"></div>
-      <button type="button" onClick="{{togglePlay}}" aria-label="{{playLabel}}" style="position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); width: 92px; height: 92px; border-radius: 50%; background: {{accent}}; border: 0; cursor: pointer; color: var(--on-acc); display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 30px rgba(0,0,0,.35)">
-        <sc-if value="{{notPlaying}}" hint-placeholder-val="{{ true }}"><svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"></path></svg></sc-if>
-        <sc-if value="{{playing}}" hint-placeholder-val="{{ false }}"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h4v14H7zM13 5h4v14h-4z"></path></svg></sc-if>
-      </button>
-      <div style="position: absolute; left: 1.25rem; right: 1.25rem; bottom: 1.1rem">
-        <div style="height: 4px; background: rgba(255,255,255,.25); border-radius: 0; overflow: hidden; margin-bottom: .6rem"><sc-if value="{{playing}}" hint-placeholder-val="{{ false }}"><div class="run" style="height: 4px; background: {{accent}}"></div></sc-if></div>
-        <div class="cond" style="font-size: 13px; color: var(--on-inv)">{{playState}}</div>
-      </div>
+    <div class="cb-deep" style="position: relative; aspect-ratio: 16 / 9; background: #000; border-radius: 0; overflow: hidden">
+      <sc-if value="{{vidIsEmbed}}" hint-placeholder-val="{{ false }}">
+        <iframe src="{{vidEmbed}}" title="{{vid.title}}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen; web-share" allowfullscreen="true" referrerpolicy="strict-origin-when-cross-origin" style="position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block"></iframe>
+      </sc-if>
+      <sc-if value="{{vidIsFile}}" hint-placeholder-val="{{ false }}">
+        <video src="{{vid.url}}" poster="{{vid.img}}" controls="true" playsinline="true" preload="metadata" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: #000; object-fit: contain"></video>
+      </sc-if>
+      <sc-if value="{{vidIsLink}}" hint-placeholder-val="{{ false }}">
+        <a href="{{vid.url}}" target="_blank" rel="noopener" aria-label="{{vidOpenLabel}}" style="position: absolute; inset: 0; display: block; color: var(--on-acc)">
+          <img src="{{vid.img}}" alt="{{vid.alt}}" style="width: 100%; height: 100%; object-fit: cover; display: block; opacity: .8">
+          <span class="veilB" style="position: absolute; inset: 0"></span>
+          <span style="position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); width: 92px; height: 92px; border-radius: 50%; background: {{accent}}; display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 30px rgba(0,0,0,.35)"><svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"></path></svg></span>
+        </a>
+      </sc-if>
+      <sc-if value="{{vidIsNone}}" hint-placeholder-val="{{ false }}">
+        <img src="{{vid.img}}" alt="{{vid.alt}}" style="width: 100%; height: 100%; object-fit: cover; display: block; opacity: .6">
+        <div style="position: absolute; left: 1.25rem; right: 1.25rem; bottom: 1.1rem" class="cond"><span style="font-size: 13px; color: var(--on-inv)">Vidéo bientôt disponible</span></div>
+      </sc-if>
     </div>
     <div style="display: flex; flex-wrap: wrap; gap: 2rem; margin-top: 2rem; align-items: flex-start; justify-content: space-between">
       <div style="flex: 1 1 480px">
         <div class="cond" style="font-size: 14px; color: var(--gold-text); margin-bottom: .5rem">{{vid.tag}} · <span style="color: var(--muted)">{{vid.date}}</span></div>
         <h1 class="h1 bn-casse" style="font-size: clamp(2rem, 4vw, 3.2rem); margin-bottom: 1rem">{{vid.title}}</h1>
         <p style="color: var(--text-2); line-height: 1.65; margin: 0 0 1.5rem; font-size: 1.05rem">{{vid.dek}}</p>
-        <div style="display: flex; gap: .6rem; flex-wrap: wrap"><a class="btn btn-dark" href="{{vid.url}}" target="_blank" rel="noopener">Voir sur casabesports.fr</a><button type="button" class="btn btn-ghost" onClick="{{share}}">Partager</button></div>
+        <div style="display: flex; gap: .6rem; flex-wrap: wrap"><sc-if value="{{vidHasOpen}}" hint-placeholder-val="{{ false }}"><a class="btn btn-dark" href="{{vid.url}}" target="_blank" rel="noopener">{{vidOpenLabel}}</a></sc-if><button type="button" class="btn btn-ghost" onClick="{{share}}">Partager</button></div>
       </div>
       <div style="flex: 0 1 360px; width: 100%">
         <div class="eb" style="margin-bottom: .75rem">À suivre</div>

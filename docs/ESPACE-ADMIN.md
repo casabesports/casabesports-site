@@ -178,6 +178,28 @@ Les sites des fédérations (FFF, FFBB…) refusent la lecture automatique : la 
 Ce qui est publié ici remplace le fichier `contenus/sport.js` du dépôt (y compris ce que l'automatisation y écrit) tant que vous ne cliquez pas sur « Version d'origine ». Les équipes dont le nom correspond exactement à une fiche club sont reliées automatiquement à leur club.
 
 
+## Ajouter une vidéo (page Vidéos)
+
+Contenus du site › **Vidéos** › encadré « + Ajouter une vidéo » :
+
+1. **Un fichier** : bouton « Envoyer un fichier vidéo » (depuis l'ordinateur ou le téléphone, .mp4, 50 Mo maximum). Il est stocké en ligne et se lit directement sur le site et dans l'application.
+2. **Ou un lien** : collez un lien YouTube, Vimeo, Dailymotion (lecture directe sur le site, vignette YouTube prise automatiquement), ou Facebook, Instagram, TikTok (la vignette ouvre la vidéo dans un nouvel onglet), puis « Ajouter ce lien ».
+3. La vidéo s'ajoute en tête de liste : vérifiez le titre (rempli tout seul pour YouTube et Vimeo quand c'est possible), ajoutez la rubrique si vous voulez, puis « **Enregistrer et publier** ».
+
+Les fiches restées vides sont retirées automatiquement à la publication ; l'identifiant et la date se remplissent seuls. Vidéo plus lourde que 50 Mo : publiez-la sur YouTube (même « non répertoriée ») et collez le lien. Le stockage des fichiers vidéo utilise le même réglage que les vidéos en arrière-plan (`supabase/videos.sql`, déjà lancé).
+
+## Mises à jour automatiques chez les visiteurs et dans l'application
+
+Tout ce que vous publiez (retouches « ✎ Retoucher », articles, vidéos, n'importe quelle section de Contenus du site) arrive **tout seul** chez chaque visiteur et dans l'application installée des abonnés, sans qu'ils aient à recharger ou réinstaller :
+
+- dès qu'ils reviennent sur le site ou l'appli (retour au premier plan, réseau retrouvé) ;
+- sinon en moins d'une minute tant que la page est ouverte ;
+- **en une seconde** pour les personnes connectées, après avoir lancé une fois `supabase/contenus-direct.sql` (Supabase › SQL Editor › New query › coller › Run).
+
+La mise à jour attend poliment qu'une personne ait fini d'écrire dans un champ, et ne s'applique pas pendant que vous retouchez ou modifiez une section (vos changements non publiés ne sont jamais écrasés).
+
+Une nouvelle version du site lui-même (après la fusion d'une PR) est vérifiée toutes les 5 minutes et au retour sur l'appli : elle s'installe seule au retour, ou après 2 minutes sans toucher l'écran ; sinon le bandeau « Nouvelle version disponible » propose « Mettre à jour ».
+
 ## Vidéos en arrière-plan
 
 Sur le site, bouton « ✎ Retoucher », cliquez sur une grande image (par exemple en haut de l’accueil ou de la page Culture), puis « Envoyer une vidéo ». La vidéo remplace l’image à cet endroit : sans le son, en boucle, lancée toute seule, aussi sur iPhone. L’image reste visible le temps du chargement et pour les visiteurs qui ont demandé moins d’animations.

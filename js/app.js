@@ -64,6 +64,24 @@ function cbPartnerLink(url, id, kind) {
     return u.toString();
   } catch (e) { return ''; }
 }
+// Vidéos (section Vidéos de l'admin) : reconnaît un lien YouTube, Vimeo, Dailymotion ou un fichier vidéo envoyé
+// et donne l'adresse du lecteur intégré et une vignette. Utilisé par la page Vidéo et par l'espace admin.
+function cbVideoSource(url) {
+  const u = String(url || '').trim();
+  if (!u) return { kind: 'vide', embed: '', thumb: '', label: '' };
+  let m = u.match(/(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/|v\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/i);
+  if (m) {
+    const t = (u.match(/[?&#](?:t|start)=(\d+)/) || [])[1];
+    return { kind: 'youtube', id: m[1], embed: 'https://www.youtube-nocookie.com/embed/' + m[1] + '?rel=0&modestbranding=1&playsinline=1' + (t ? '&start=' + t : ''), thumb: 'https://i.ytimg.com/vi/' + m[1] + '/hqdefault.jpg', label: 'Voir sur YouTube' };
+  }
+  m = u.match(/vimeo\.com\/(?:video\/)?(\d{6,})/i);
+  if (m) return { kind: 'vimeo', id: m[1], embed: 'https://player.vimeo.com/video/' + m[1] + '?dnt=1', thumb: '', label: 'Voir sur Vimeo' };
+  m = u.match(/(?:dailymotion\.com\/video\/|dai\.ly\/)([a-z0-9]+)/i);
+  if (m) return { kind: 'dailymotion', id: m[1], embed: 'https://www.dailymotion.com/embed/video/' + m[1], thumb: 'https://www.dailymotion.com/thumbnail/video/' + m[1], label: 'Voir sur Dailymotion' };
+  if (/\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(u) || /\/storage\/v1\/object\/public\/site\/(videos|podcast)\//i.test(u)) return { kind: 'fichier', embed: '', thumb: '', label: '' };
+  return { kind: 'lien', embed: '', thumb: '', label: /facebook|fb\.watch/i.test(u) ? 'Voir sur Facebook' : /instagram/i.test(u) ? 'Voir sur Instagram' : /tiktok/i.test(u) ? 'Voir sur TikTok' : 'Ouvrir la vidéo' };
+}
+if (typeof window !== 'undefined') window.cbVideoSource = cbVideoSource;
 function cbRouteOf(st) { const k = CB_ROUTE_ID[st.view]; return '#/' + st.view + (k && st[k] != null ? '/' + encodeURIComponent(st[k]) : ''); }
 // Adresses lisibles (pour Google et le partage) : /actualites/mon-article, /clubs/fceh, /a-propos…
 // Le site reste piloté par les adresses « #/… » ; ces adresses-là ouvrent simplement la bonne page.
@@ -210,7 +228,11 @@ class Component extends DCLogic {
     const A = (id, sport, tag, date, read, premium, img, alt, title, dek, clubs, points) => ({ id, sport, tag, date, read, premium, img, alt, title, dek, clubs, points });
     const articles = [];
     // Vidéos : contenus/videos.js
-    const videos = ((typeof window !== 'undefined' && window.CASA_VIDEOS) || []).slice();
+    // Une fiche vide (ajoutée puis jamais remplie) n'apparaît pas ; la vignette YouTube sert d'image si aucune n'est choisie
+    const videos = (((typeof window !== 'undefined' && window.CASA_VIDEOS) || []).filter((v) => v && typeof v === 'object' && (v.url || v.title))).map((v, i) => {
+      const src = cbVideoSource(v.url);
+      return Object.assign({}, v, { id: v.id || ('video-' + (i + 1)), title: v.title || 'Vidéo', img: v.img || src.thumb || 'assets/hero.jpg', alt: v.alt || v.title || 'Vidéo', tag: v.tag || 'Vidéo', date: v.date || '', dek: v.dek || '' });
+    });
     const C = (id, name, sport, city, img) => ({ id, name, sport, city, img: img || null });
     // Clubs : contenus/clubs.js (modifiable dans l'espace administrateur)
     const clubs = ((typeof window !== 'undefined' && Array.isArray(window.CASA_CLUBS)) ? window.CASA_CLUBS : []).filter((c) => c && c.id && c.name).map((c) => Object.assign(C(c.id, c.name, c.sport || 'Football', c.city || '', c.img || null), { logo: c.logo || '', niveau: c.niveau || '', fondation: c.fondation || '', stade: c.stade || '',
@@ -1999,6 +2021,7 @@ class Component extends DCLogic {
     // ---------- vidéos ----------
     const videos = D.videos.map(vidV);
     const curV = D.videos.find((v) => v.id === s.videoId) || D.videos[0] || EMPTY_VID;
+    const curVS = cbVideoSource(curV.url);
 
     // ---------- disciplines ----------
     const disciplines = D.sports.map((sp) => {
@@ -3520,6 +3543,7 @@ class Component extends DCLogic {
         try { navigator.clipboard.writeText(url).then(() => this.say('Lien copié'), () => this.say(url)); } catch (e) { this.say(url); }
       },
       vid: curV, otherVideos: videos.filter((v) => v.id !== curV.id), playing: s.playing, notPlaying: !s.playing, togglePlay: () => this.setState({ playing: !s.playing }),
+      vidEmbed: curVS.embed || '', vidIsEmbed: !!curVS.embed, vidIsFile: curVS.kind === 'fichier', vidIsLink: curVS.kind === 'lien', vidIsNone: curVS.kind === 'vide', vidOpenLabel: curVS.label, vidHasOpen: !!curVS.label,
       playLabel: s.playing ? 'Pause' : 'Lire la vidéo', playState: s.playing ? 'Lecture en cours' : 'Prêt à lire', vidDim: s.playing ? 0.9 : 0.75,
       isHandisport: V === 'handisport', hs, goHandisport: () => this.go('handisport'),
       disciplines, disc, clubChips, clubList, clubDisc, goClubsAll: () => this.go('clubs', { clubSport: 'Tous' }), club, clubTabs, tabArticles: s.clubTab === 'articles', tabPlayers: s.clubTab === 'players', tabInfos: s.clubTab === 'infos', tabMatches: s.clubTab === 'matchs', tabAlbum: s.clubTab === 'album',
