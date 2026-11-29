@@ -733,6 +733,46 @@ button.b-card:hover{transform:translateY(-3px);box-shadow:0 20px 40px -26px var(
 .gz-mini-t{font-family:var(--bn-font);font-weight:800;text-transform:uppercase;letter-spacing:-.03em;line-height:1.16;font-size:1.3rem}
 .gz-mini-t span{background:#000;color:#fff;padding:.08em .22em 0}
 
+/* ---------- Partenaires : le grand tableau blanc des logos (toujours blanc, même en thème sombre) ---------- */
+.pb { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 1.25rem; align-items: start; margin-bottom: 1.5rem }
+.pb-board { background: #ffffff; color: #10283a; border: 1px solid #dfe3e8; box-shadow: 0 18px 50px rgba(8,15,26,.12); padding: clamp(1rem, 3vw, 2.25rem); min-height: 340px; position: relative }
+.pb-board::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 6px; background: #10283a }
+.pb-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem }
+.pb-be { height: 34px; width: auto; display: block }
+.pb-eb { font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700; font-size: 13px; letter-spacing: .2em; text-transform: uppercase; color: #9a6410; display: flex; align-items: center; gap: .6rem }
+.pb-eb::before { content: ''; width: 24px; height: 2px; background: #e8a830; flex: none }
+.pb-grid { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: clamp(.75rem, 2vw, 1.5rem) }
+.pb-logo { appearance: none; border: 1px solid #e3e6ea; padding: 0; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; flex: none }
+.pb-logo img { width: 100%; height: 100%; object-fit: contain; padding: 8%; box-sizing: border-box; display: block; pointer-events: none }
+.pb-logo.is-plat { width: min(100%, 340px); aspect-ratio: 16 / 10 }
+.pb-logo.is-or { width: min(46%, 250px); aspect-ratio: 16 / 10 }
+.pb-logo.is-club { width: min(46%, 200px); aspect-ratio: 16 / 10 }
+.pb-logo:hover, .pb-logo:focus-visible, .pb-logo.is-on { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(16,40,58,.18); border-color: #e8a830; outline: none }
+.pb-logo.is-on { box-shadow: 0 0 0 3px #e8a830, 0 14px 30px rgba(16,40,58,.18) }
+.pb-mono { width: 42%; aspect-ratio: 1; display: flex; align-items: center; justify-content: center; color: #fff; font-family: 'League Spartan', 'Arial Black', sans-serif; font-weight: 900; font-size: 28px }
+.pb-nom { font-family: 'League Spartan', 'Arial Black', sans-serif; font-weight: 800; font-size: 15px; color: #10283a; margin-top: .4rem }
+.pb-info { background: var(--surface); border: 1px solid var(--line); padding: 1.25rem 1.35rem; position: sticky; top: 90px; color: var(--text) }
+.pb-info .pb-eb { color: var(--gold-text) }
+.pb-hint p { margin: .7rem 0 0; color: var(--text-2); line-height: 1.6 }
+.pb-name { font-family: 'League Spartan', 'Arial Black', sans-serif; font-weight: 900; font-size: 28px; line-height: 1.05; color: var(--ink); margin: .45rem 0 .25rem; text-transform: uppercase; letter-spacing: -.01em }
+.pb-sector { font-size: 13.5px; color: var(--muted); margin-bottom: .75rem }
+.pb-perk { font-weight: 700; color: var(--success); font-size: 14px; margin-bottom: .6rem }
+.pb-desc { margin: 0 0 .8rem; line-height: 1.6; font-size: 14.5px; color: var(--text-2) }
+.pb-dl { margin: 0 0 1rem; font-size: 14px; line-height: 1.45 }
+.pb-dl dt { font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-top: .55rem }
+.pb-dl dd { margin: .1rem 0 0; font-weight: 600 }
+.pb-exp { border-top: 1px solid var(--line); padding-top: 1.25rem; margin-bottom: 1rem }
+.pb-exp p { margin: .6rem 0 .9rem; color: var(--text-2); max-width: 44rem; line-height: 1.55 }
+.pb-fmts { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .8rem }
+.pb-fmt { appearance: none; border: 1px solid var(--line-2); background: var(--surface); color: var(--text); padding: .5rem .85rem; font: inherit; font-size: 14px; cursor: pointer; min-height: 40px }
+.pb-fmt.is-on { background: var(--ink); color: var(--surface); border-color: var(--ink); font-weight: 700 }
+.pb-btns { display: flex; flex-wrap: wrap; gap: .5rem }
+@media (max-width: 860px) {
+  .pb { grid-template-columns: 1fr }
+  .pb-info { position: static }
+  .pb-board { min-height: 0 }
+  .pb-be { height: 26px }
+}
 </style>
 <style>
 /*!
@@ -6209,20 +6249,51 @@ img, video, canvas, svg { max-width: 100%; }
     <div class="eb" style="margin-bottom: .5rem">Partenaires</div>
     <h1 class="h1" style="font-size: clamp(2.4rem, 5vw, 4.2rem); margin-bottom: 1rem; max-width: 820px">Ils font briller le sport du Cotentin</h1>
     <p style="color: var(--text-2); font-size: 1.05rem; margin: 0 0 2rem; max-width: 40rem">Chaque partenaire offre un avantage aux abonnés BE+. <span style="color: var(--gold-text); font-weight: 700">OlistO est partenaire officiel de Casa Besports.</span></p>
-    <sc-for list="{{partnerTiers}}" as="tier" hint-placeholder-count="3">
-      <div style="margin-bottom: 2rem">
-        <div class="cond" style="font-size: 14px; color: var(--muted); margin-bottom: .75rem; display: flex; align-items: center; gap: .6rem"><span style="width: 24px; height: 2px; background: {{tier.line}}"></span>{{tier.label}}</div>
-        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, {{tier.min}}), 1fr)); gap: 1rem">
-          <sc-for list="{{tier.items}}" as="ptn" hint-placeholder-count="2">
-            <button type="button" class="card" onClick="{{ptn.open}}" style="text-align: left; cursor: pointer; padding: 1.25rem; display: flex; gap: 1rem; align-items: center; min-height: {{tier.h}}">
-              <sc-if value="{{ptn.hasLogo}}" hint-placeholder-val="{{ false }}"><span style="width: 112px; height: 76px; background: {{ptn.logoFond}}; display: flex; align-items: center; justify-content: center; flex: none; overflow: hidden"><img src="{{ptn.logo}}" alt="Logo {{ptn.name}}" loading="lazy" style="width: 100%; height: 100%; object-fit: contain"></span></sc-if>
-              <sc-if value="{{ptn.noLogo}}" hint-placeholder-val="{{ true }}"><span class="ttl" style="width: 64px; height: 64px; border-radius: 0; background: {{ptn.color}}; color: #fdf6df; display: flex; align-items: center; justify-content: center; font-size: 26px; flex: none">{{ptn.mono}}</span></sc-if>
-              <span style="flex: 1"><span class="ttl" style="display: block; font-size: 22px">{{ptn.name}}</span><span style="display: block; font-size: 13px; color: var(--muted)">{{ptn.sector}} · {{ptn.city}}</span><span style="display: block; font-size: 13.5px; color: var(--success); font-weight: 700; margin-top: .35rem">{{ptn.perk}}</span></span>
+    <!-- Le tableau des partenaires : tous les logos sur un grand fond blanc ; survoler ou toucher un logo affiche sa fiche à côté -->
+    <div class="pb">
+      <div class="pb-board" role="group" aria-label="Tableau des partenaires">
+        <div class="pb-head"><span class="pb-eb">Nos partenaires</span><img src="assets/logo-be.svg" alt="BE+" class="pb-be"></div>
+        <div class="pb-grid">
+          <sc-for list="{{pboard.logos}}" as="bl" hint-placeholder-count="3">
+            <button type="button" class="{{bl.cls}}" aria-pressed="{{bl.on}}" aria-label="{{bl.name}}" title="{{bl.name}}" onMouseEnter="{{bl.voir}}" onFocus="{{bl.voir}}" onClick="{{bl.choisir}}" style="background: {{bl.logoFond}}">
+              <sc-if value="{{bl.hasLogo}}" hint-placeholder-val="{{ true }}"><img src="{{bl.logo}}" alt="Logo {{bl.name}}" loading="lazy"></sc-if>
+              <sc-if value="{{bl.noLogo}}" hint-placeholder-val="{{ false }}"><span class="pb-mono" style="background: {{bl.color}}">{{bl.mono}}</span><span class="pb-nom">{{bl.name}}</span></sc-if>
             </button>
           </sc-for>
         </div>
       </div>
-    </sc-for>
+      <aside class="pb-info" aria-live="polite">
+        <sc-if value="{{pboard.vide}}" hint-placeholder-val="{{ true }}">
+          <div class="pb-hint"><span class="pb-eb">Le tableau des partenaires</span><p>Passez la souris sur un logo, ou touchez-le sur téléphone, pour voir qui il est, ce qu’il propose et comment le joindre.</p></div>
+        </sc-if>
+        <sc-if value="{{pboard.has}}" hint-placeholder-val="{{ false }}">
+          <div class="pb-eb">{{pboard.sel.tier}}</div>
+          <div class="pb-name">{{pboard.sel.name}}</div>
+          <div class="pb-sector">{{pboard.sel.sector}}</div>
+          <sc-if value="{{pboard.sel.hasPerk}}" hint-placeholder-val="{{ false }}"><div class="pb-perk">{{pboard.sel.perk}}</div></sc-if>
+          <sc-if value="{{pboard.sel.hasDesc}}" hint-placeholder-val="{{ true }}"><p class="pb-desc">{{pboard.sel.desc}}</p></sc-if>
+          <dl class="pb-dl">
+            <sc-if value="{{pboard.sel.hasAdresse}}" hint-placeholder-val="{{ false }}"><dt>Adresse</dt><dd>{{pboard.sel.adresse}}</dd></sc-if>
+            <sc-if value="{{pboard.sel.hasTel}}" hint-placeholder-val="{{ false }}"><dt>Téléphone</dt><dd>{{pboard.sel.tel}}</dd></sc-if>
+            <sc-if value="{{pboard.sel.hasEmail}}" hint-placeholder-val="{{ false }}"><dt>E-mail</dt><dd>{{pboard.sel.email}}</dd></sc-if>
+          </dl>
+          <button type="button" class="btn btn-dark" onClick="{{pboard.sel.fiche}}">Voir la fiche complète</button>
+        </sc-if>
+      </aside>
+    </div>
+    <!-- Export du tableau en affiche (js/sponsors.js) -->
+    <div class="pb-exp">
+      <div class="pb-eb">Exporter le tableau en affiche</div>
+      <p>Pour les matchs et les événements couverts par BE+ : choisissez le format, puis le type de fichier. Le PDF est à la taille réelle, prêt pour l’imprimeur.</p>
+      <div class="pb-fmts" role="radiogroup" aria-label="Format de l’affiche"><sc-for list="{{pboard.formats}}" as="bf" hint-placeholder-count="4"><button type="button" role="radio" class="{{bf.cls}}" aria-checked="{{bf.on}}" onClick="{{bf.pick}}">{{bf.label}}</button></sc-for></div>
+      <div class="pb-btns">
+        <button type="button" class="btn btn-dark" onClick="{{pboard.png}}">PNG</button>
+        <button type="button" class="btn btn-dark" onClick="{{pboard.pdf}}">PDF</button>
+        <button type="button" class="btn btn-ghost" onClick="{{pboard.jpg}}">JPEG</button>
+        <button type="button" class="btn btn-ghost" onClick="{{pboard.svg}}">SVG</button>
+        <button type="button" class="btn btn-ghost" onClick="{{pboard.print}}">Imprimer</button>
+      </div>
+    </div>
   </section>
   <sc-if value="{{partTarifs.has}}" hint-placeholder-val="{{ true }}">
     <section class="wrap tf" id="partenaires-tarifs" style="padding-bottom: 3rem">
@@ -10106,7 +10177,7 @@ img, video, canvas, svg { max-width: 100%; }
 <script>
   /* Chargement à la demande : la 3D (réalité augmentée) et la carte de Normandie ne sont téléchargées
      que lorsqu'on ouvre ces fonctions, pour que le site s'affiche plus vite. */
-  window.CASA_LIBS = { ar: ['js/three.min.js', 'js/analyse-video.js?v=__VERSION__', 'js/ar-main.js?v=__VERSION__', 'js/realite-augmentee.js?v=__VERSION__'], carte: ['js/leaflet.js?v=__VERSION__', 'js/carte-normandie.js?v=__VERSION__'], parcours: ['js/leaflet.js?v=__VERSION__', 'js/parcours.js?v=__VERSION__'], lineup: ['contenus/droits.js?v=__VERSION__', 'js/lineup.js?v=__VERSION__'], studio: ['js/studio.js?v=__VERSION__'], causeries: ['js/causeries-tableau.js?v=__VERSION__', 'js/causeries.js?v=__VERSION__'], trajectoire: ['js/trajectoire.js?v=__VERSION__'] };
+  window.CASA_LIBS = { ar: ['js/three.min.js', 'js/analyse-video.js?v=__VERSION__', 'js/ar-main.js?v=__VERSION__', 'js/realite-augmentee.js?v=__VERSION__'], carte: ['js/leaflet.js?v=__VERSION__', 'js/carte-normandie.js?v=__VERSION__'], parcours: ['js/leaflet.js?v=__VERSION__', 'js/parcours.js?v=__VERSION__'], lineup: ['contenus/droits.js?v=__VERSION__', 'js/lineup.js?v=__VERSION__'], studio: ['js/studio.js?v=__VERSION__'], causeries: ['js/causeries-tableau.js?v=__VERSION__', 'js/causeries.js?v=__VERSION__'], trajectoire: ['js/trajectoire.js?v=__VERSION__'], sponsors: ['js/sponsors.js?v=__VERSION__'] };
   window.CasaCharge = (function () {
     var done = {};
     function one(src) {
