@@ -113,7 +113,7 @@ class Component extends DCLogic {
     this.state = {
       view: 'home', hist: [], articleId: null, videoId: null, discId: null, clubId: null, playerId: null, productId: null,
       q: '', cat: 'Tous', premiumOnly: false, savedOnly: false, clubSport: 'Tous', plRole: 'Tous', clubTab: 'articles',
-      city: 'Cherbourg', menuOpen: false, moreOpen: false, searchOpen: false, sq: '', pwShow: false, loginOpen: false, linkSent: false, loginMode: 'password', pw: '', pw2: '', loginId: '', pwOpen: false, pwDone: false, resetSent: false, hasPassword: false, phone: '', smsCode: '', codeSent: false, authBusy: false,
+      city: 'Cherbourg', menuOpen: false, moreOpen: false, searchOpen: false, sq: '', an: {}, anFiche: null, anF: {}, pwShow: false, loginOpen: false, linkSent: false, loginMode: 'password', pw: '', pw2: '', loginId: '', pwOpen: false, pwDone: false, resetSent: false, hasPassword: false, phone: '', smsCode: '', codeSent: false, authBusy: false,
       loggedIn: false, subs: { casab: false, gazette: null }, name: '', email: '', address: '', subject: '', profile: '', message: '', contactSent: false,
       formError: '', step: 1, period: 'mois', subPlan: 'casab', isGift: false, saved: [], follows: [], followPlayers: [], remind: false,
       summary: false, listening: false, radioT: '', wkDay: '', fontStep: 1, reaction: null, playing: false, goal: 'Visibilité',
@@ -199,6 +199,7 @@ class Component extends DCLogic {
     try { const dq = new URLSearchParams(location.search).get('discussion'); if (dq && typeof CasaDiscussions !== 'undefined') setTimeout(() => { this.go('clubhouse', { chTab: 'discussions' }); CasaDiscussions.ouvrirLien(this, dq); }, 0); } catch (e) {}
     try { const gq = new URLSearchParams(location.search).get('groupe'); if (gq && typeof CasaDiscussions !== 'undefined') setTimeout(() => { this.go('clubhouse', { chTab: 'discussions' }); CasaDiscussions.invitation(this, gq); }, 0); } catch (e) {}
     try { const mq = new URLSearchParams(location.search).get('membre'); if (mq) setTimeout(() => { this.go('verifier', { mbQ: mq.slice(0, 20) }); this.checkMember(mq); }, 0); } catch (e) {}
+    try { if (new URLSearchParams(location.search).has('invitations')) setTimeout(() => this.go('account'), 0); } catch (e) {}
     try { const vq = new URLSearchParams(location.search).get('verifier'); if (vq) setTimeout(() => this.go('verifier', { verifId: vq.slice(0, 20) }), 0); } catch (e) {}
     this.creaInit();
     this.fetchWeather(this.state.wxCity); this._wxIv = setInterval(() => { const c = this.state.wxCity; const w = (this.state.wxLive || {})[c]; if (w) { this.setState({ wxLive: Object.assign({}, this.state.wxLive, { [c]: Object.assign({}, w, { at: 0 }) }) }); } this.fetchWeather(c); if (this.state.view === 'live' && this._wxTerrain) this.meteoTerrain(this._wxTerrain, true); }, 10 * 60 * 1000);
@@ -2638,11 +2639,52 @@ class Component extends DCLogic {
     const subStatus = [s.subs.casab ? 'BE+' : null, gazLabel || null].filter(Boolean).join(' · ') || 'Compte gratuit';
 
     // ---------- recherche ----------
+    // Tout ce qui a un lien avec les lettres tapées : personnes (membres BE+, correspondants, joueurs), rubriques, contenus.
+    // Chaque mot tapé doit se retrouver, dans n'importe quel ordre (« martin elo » trouve « Élodie Martin »), sans tenir compte des accents.
     const sq = norm(s.sq.trim());
     let sResults = [];
+    // Clubs où je peux ajouter quelqu'un au Vestiaire (correspondant, encadrant, administrateur)
+    const VSD = (typeof CasaVestiaire !== 'undefined' && CasaVestiaire._data) || {};
+    const staffClubs = [];
+    if (s.role === 'club' && s.clubRoleId) staffClubs.push(s.clubRoleId);
+    (VSD.mine || []).forEach((m) => { if (m.statut === 'valide' && m.staff && staffClubs.indexOf(m.club) < 0) staffClubs.push(m.club); });
+    Object.keys(VSD.clubs || {}).forEach((k) => { if (VSD.clubs[k] && VSD.clubs[k].staff && staffClubs.indexOf(k) < 0) staffClubs.push(k); });
+    const AN = typeof CasaAnnuaire !== 'undefined' ? CasaAnnuaire.vals(this, { staffClubs }) : { on: false, invit: [], hasInvit: false, reg: {}, fiche: { open: false } };
+    // Toutes les rubriques du site et de l'appli, avec les mots qu'on tape pour les chercher
+    const rubSearch = [
+      ['Le Terrain', 'live', 'scores direct résultats classements calendrier matchs championnat'], ['Calendrier de toute la saison', 'live', 'calendrier saison matchs dates'],
+      ['Actualités', 'news', 'articles infos news'], ['Vidéos', 'videos', 'video replay résumé'], ['Clubs et disciplines', 'disciplines', 'clubs sports disciplines'],
+      ['Clubs', 'clubs', 'club équipe'], ['Joueurs', 'players', 'joueurs joueuses effectif'], ['Le Vestiaire', 'vestiaire', 'vestiaire planning entraînement convocation présence covoiturage club'],
+      ['Causeries d’avant-match', 'vestiaire', 'causerie coach compo tactique vestiaire'], ['Club House', 'clubhouse', 'club house fil entraide communauté'],
+      ['Discussions', 'clubhouse:discussions', 'discussions chat messages groupe privé huis clos amis'], ['Ma carte membre', 'clubhouse:carte', 'carte membre numéro qr'],
+      ['Le podcast', 'podcast', 'podcast émission audio casa studio'], ['Jeux', 'jeux', 'jeux quiz devine le joueur cartes'], ['Ma compo AR', 'ar:lineup', 'compo réalité augmentée ar caméra terrain'],
+      ['Casa Line Up', 'lineup', 'line up compo composition équipe terrain tactique'], ['Culture', 'culture', 'culture exposition œuvres patrimoine'],
+      ['Les Escales du Cotentin', 'culture:parcours', 'escales parcours randonnée gps balade patrimoine'], ['Handisport et sport adapté', 'handisport', 'handisport handicap adapté'],
+      ['Autour de moi', 'map', 'carte autour de moi territoire proche'], ['Météo', 'meteo', 'météo temps prévisions'], ['Boutique', 'shop', 'boutique maillots achats cherwood atelier'],
+      ['Abonnements et offres', 'offers', 'abonnement offres be+ prix tarif'], ['La Gazette du Cotentin', 'offers:gazette', 'gazette magazine journal papier'],
+      ['Partenaires', 'partners', 'partenaires sponsors'], ['Casa PRO', 'work', 'pro clubs marques collectivités analyse vidéo'], ['À propos', 'about', 'à propos histoire équipe'],
+      ['Contact', 'contact', 'contact écrire message'], ['Mon espace', 'account', 'mon espace compte profil réglages invitations confidentialité'],
+      ['Me retrouver et m’ajouter', 'account', 'confidentialité invitations ajout direct demande retrouver nom'], ['Mon quotidien', 'private', 'quotidien agenda listes budget journée'],
+      ['Mon CV', 'cv', 'cv curriculum certification'], ['Ma trajectoire', 'trajectoire', 'trajectoire stats statistiques progression athlète'],
+      ['Mon badge BE+', 'badge:mon', 'badge correspondant'], ['Trombinoscope des correspondants', 'badge:trombi', 'trombinoscope correspondants badges'],
+      ['Vérifier une carte membre', 'verifier', 'vérifier carte certificat'], ['L’application', 'app', 'application installer téléphone'], ['Informations légales', 'legal', 'mentions légales cgv confidentialité']
+    ].concat(s.role === 'admin' ? [['Espace administrateur', 'admin', 'admin administration abonnés gestion']] : []).concat(s.role ? [['Espace rédaction', 'studio', 'rédaction articles écrire']] : []);
+    const goRub = (v) => () => {
+      this.setState({ searchOpen: false });
+      if (v === 'clubhouse:discussions') this.go('clubhouse', { chTab: 'discussions' }); else if (v === 'clubhouse:carte') this.go('clubhouse', { chTab: 'carte' });
+      else if (v === 'ar:lineup') this.openAR('lineup'); else if (v === 'lineup') this.openLineup({}); else if (v === 'trajectoire') this.openTrajectoire({});
+      else if (v === 'culture:parcours') this.go('culture', { cuTab: 'parcours' }); else if (v === 'offers:gazette') this.go('offers', { offerTab: 'La Gazette' });
+      else if (v === 'badge:mon') { if (window.CasaBadge) window.CasaBadge.ouvrir(); } else if (v === 'badge:trombi') { if (window.CasaBadge) window.CasaBadge.trombinoscope(); }
+      else this.go(v);
+    };
     if (sq) {
-      const m = (t) => norm(t).includes(sq);
+      const mots = sq.split(/\s+/).filter(Boolean);
+      const m = (t) => { const n = norm(String(t || '').replace(/[’'-]/g, ' ')); return mots.every((w) => n.includes(w)); };
+      const mesConv = ((typeof CasaDiscussions !== 'undefined' && CasaDiscussions._D && CasaDiscussions._D.groupes) || []);
       sResults = []
+        .concat(typeof CasaAnnuaire !== 'undefined' ? CasaAnnuaire.global(this, s.sq) : [])
+        .concat(rubSearch.filter(([label, , mk]) => m(label + ' ' + mk)).map(([label, v]) => ({ label, sub: 'Rubrique', kind: 'Rubrique', go: goRub(v) })))
+        .concat(mesConv.filter((g) => m((g.type === 'prive' ? g.autre_pseudo : g.nom) || '')).slice(0, 6).map((g) => ({ label: g.type === 'prive' ? (g.autre_pseudo || 'Conversation privée') : g.nom, sub: g.type === 'prive' ? 'Conversation privée' : 'Groupe de discussion · ' + g.membres + ' membre' + (g.membres > 1 ? 's' : ''), kind: 'Discussion', go: () => { this.setState({ searchOpen: false }); this.go('clubhouse', { chTab: 'discussions' }); CasaDiscussions.ouvrirLien(this, g.id); } })))
         .concat(ARTS.filter((a) => m(a.title + ' ' + a.dek + ' ' + a.tag)).map((a) => ({ label: a.title, sub: a.tag + ' · ' + a.date, kind: 'Article', go: () => this.go('article', { articleId: a.id }) })))
         .concat(X.products.filter((p) => m(p.name + ' ' + p.short + ' ' + lineName[p.line])).map((p) => ({ label: p.name, sub: lineName[p.line] + ' · ' + eur0(p.price), kind: 'Boutique', go: () => this.go('product', { productId: p.id, color: 0, size: null, qty: 1 }) })))
         .concat(allM.filter((x) => m(x.home + ' ' + x.away)).map((x) => ({ label: cbNomEquipe(x.home) + ' – ' + cbNomEquipe(x.away), sub: x.compLabel + ' · ' + x.dateLabel + ' · ' + x.scoreMid, kind: 'Match', go: () => this.go('live', { dSport: x.sport, dComp: x.compId, dTab: x.status === 'up' ? 'agenda' : 'results', matchId: x.id }) })))
@@ -2660,7 +2702,7 @@ class Component extends DCLogic {
         .concat(this.chData().posts.filter((p) => m(p.text + ' ' + p.author)).map((p) => ({ label: p.text.slice(0, 60), sub: 'Club House · ' + p.author, kind: 'Club House', go: () => this.go('clubhouse', { chTab: 'fil' }) })))
         .concat(this.chData().ads.filter((a) => m(a.title + ' ' + a.text + ' ' + a.where)).map((a) => ({ label: a.title, sub: 'Annonce · ' + a.where, kind: 'Annonce', go: () => this.go('clubhouse', { chTab: 'annonces' }) })))
         .concat(this.chData().events.filter((e) => m(e.title + ' ' + e.place)).map((e) => ({ label: e.title, sub: 'Événement · ' + e.place, kind: 'Événement', go: () => this.go('clubhouse', { chTab: 'fil' }) })))
-        .slice(0, 22);
+        .slice(0, 40);
     }
     const quick = [['Scores en direct', 'Le Terrain', () => this.go('live', { dTab: 'live' })], ['Classement Régional 2', 'Le Terrain', () => this.go('live', { dSport: 'Football', dComp: 'r2', dTab: 'table' })], ['Maillot personnalisé', 'Boutique', () => this.go('product', { productId: 'maillot-retro', color: 0, size: null, qty: 1 })], ['La Gazette du Cotentin', 'Abonnement', () => this.go('offers', { offerTab: 'La Gazette' })], ['Pointe-Hague défie Goliath', 'Article', () => this.go('article', { articleId: 'pointe-hague' })], ['Carte des clubs', 'Territoire', () => this.go('map')]].map(([label, kind, go]) => ({ label, kind, go }));
 
@@ -3757,8 +3799,9 @@ class Component extends DCLogic {
       },
       resetSms: () => this.setState({ codeSent: false, smsCode: '', formError: '' }),
       doLogin: () => { this.setState({ loggedIn: true, loginOpen: false }); this.applyProfileTheme(s.email.trim().toLowerCase() || 'compte'); this.say('Connecté. Bienvenue !'); },
-      searchOpen: s.searchOpen, openSearch: () => this.setState({ searchOpen: true, sq: '', menuOpen: false, moreOpen: false }), closeSearch: () => this.setState({ searchOpen: false }),
-      sq: s.sq, onSq: (e) => this.setState({ sq: e.target.value }), noSq: !sq, sResults, sEmpty: !!sq && sResults.length === 0, quick,
+      searchOpen: s.searchOpen, openSearch: () => this.setState({ searchOpen: true, sq: '', anFiche: null, anF: {}, menuOpen: false, moreOpen: false }), closeSearch: () => this.setState({ searchOpen: false, anFiche: null }),
+      sq: s.sq, onSq: (e) => this.setState({ sq: e.target.value, anFiche: null }), noSq: !sq, sResults, sEmpty: !!sq && sResults.length === 0 && !(typeof CasaAnnuaire !== 'undefined' && CasaAnnuaire.attente(s.sq)), quick,
+      an: AN, sPending: !!sq && typeof CasaAnnuaire !== 'undefined' && CasaAnnuaire.attente(s.sq), sPeopleHint: !!sq && sq.length >= 2 && !s.loggedIn, sLogin: () => this.setState({ searchOpen: false, loginOpen: true, linkSent: false }), noFiche: !AN.fiche.open,
       footLinks, reseaux, hasToast: !!s.toast, toast: s.toast,
       themeAttr: curTheme, themingClass: s.themeAnim ? 'cb-theming' : '', themes, themeName, themeCur: themes.find((t) => t.isOn) || themes[0], themeMenuOpen: s.themeMenuOpen, themeMenuExp: s.themeMenuOpen ? 'true' : 'false',
       toggleThemeMenu: () => this.setState({ themeMenuOpen: !s.themeMenuOpen, moreOpen: false }),

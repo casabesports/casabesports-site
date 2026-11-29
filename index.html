@@ -3295,6 +3295,45 @@ img, video, canvas, svg { max-width: 100%; }
 <style>
 /* ===== Club House › Discussions : le chat entre amis BE+ (js/discussions.js) — thème Marée ===== */
 .dc { display: block; }
+/* ===== Retrouver les personnes par leur nom (js/annuaire.js) ===== */
+.an-av { flex: none; width: 36px; height: 36px; display: inline-grid; place-items: center; color: #fff; font: 700 13px/1 'Barlow Condensed', sans-serif; letter-spacing: .04em; }
+.an-av.is-lg { width: 56px; height: 56px; font-size: 20px; }
+.an-fiche { padding: .5rem .75rem 1rem; display: flex; flex-direction: column; gap: .8rem; }
+.an-back { align-self: flex-start; border: 0; background: none; color: var(--text-2); font: inherit; font-size: 14px; cursor: pointer; padding: .4rem 0; min-height: 40px; }
+.an-fh { display: flex; gap: .9rem; align-items: center; }
+.an-fn { display: block; font-size: 20px; color: var(--text); }
+.an-fs { display: block; font-size: 13.5px; color: var(--muted); }
+.an-aide { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--text-2); }
+.an-fb { border-top: 1px solid var(--line); padding-top: .8rem; display: flex; flex-direction: column; gap: .5rem; align-items: flex-start; }
+.an-k { font: 700 11.5px/1.2 'Barlow Condensed', sans-serif; text-transform: uppercase; letter-spacing: .1em; color: var(--gold-text, #8a6d1f); }
+.an-row { width: 100%; display: flex; gap: .75rem; align-items: center; justify-content: space-between; padding: .35rem 0; border-bottom: 1px solid var(--line); }
+.an-rt { min-width: 0; display: flex; flex-direction: column; }
+.an-rt b { color: var(--text); font-size: 15px; overflow-wrap: anywhere; }
+.an-rt span { color: var(--muted); font-size: 12.5px; }
+.an-btn { flex: none; border: 1.5px solid var(--line-2); background: var(--surface); color: var(--text); font: 800 12.5px/1.1 var(--bn-font, sans-serif); text-transform: uppercase; letter-spacing: .03em; min-height: 40px; padding: .45rem .8rem .38rem; cursor: pointer; border-radius: 0; }
+.an-btn.is-dark { background: var(--rade, #10283a); border-color: var(--rade, #10283a); color: #fff; }
+.an-btn.is-sun { background: var(--sun, #f2b33d); border-color: var(--sun, #f2b33d); color: #10283a; }
+.an-btn[disabled] { opacity: .65; cursor: default; }
+.an-wait { padding: .8rem .75rem; font-size: 13.5px; color: var(--muted); }
+.an-hint { width: 100%; text-align: left; border: 1px dashed var(--line-2); background: var(--surface-2, var(--surface)); color: var(--text-2); font: inherit; font-size: 14px; padding: .8rem .75rem; margin-top: .5rem; cursor: pointer; }
+.an-find { display: flex; flex-direction: column; gap: .45rem; width: 100%; }
+.an-find .field { width: 100%; }
+.an-res { display: flex; flex-direction: column; }
+.an-it { display: flex; align-items: center; gap: .7rem; padding: .5rem 0; border-bottom: 1px solid var(--line); }
+.an-it-b { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.an-it-b b { color: var(--text); font-size: 15px; overflow-wrap: anywhere; }
+.an-it-b span { color: var(--muted); font-size: 12.5px; }
+.an-mode { display: inline-block; margin-left: .35rem; padding: 1px 6px; border: 1px solid var(--line-2); font-size: 11px; color: var(--text-2); }
+.an-mode.is-direct { border-color: var(--success, #2f6b4f); color: var(--success, #2f6b4f); }
+.an-choix { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: .5rem; }
+.an-opt { text-align: left; border: 1.5px solid var(--line-2); background: var(--surface); color: var(--text); font: inherit; padding: .75rem .85rem; cursor: pointer; display: flex; flex-direction: column; gap: .2rem; min-height: 56px; }
+.an-opt b { font-size: 15px; }
+.an-opt span { font-size: 12.5px; color: var(--text-2); line-height: 1.4; }
+.an-opt.is-on { border-color: var(--rade, #10283a); box-shadow: inset 0 0 0 1.5px var(--rade, #10283a); background: var(--surface-2, var(--surface)); }
+.an-inv { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; justify-content: space-between; padding: .7rem 0; border-bottom: 1px solid var(--line); }
+.an-inv-t { flex: 1 1 220px; font-size: 14.5px; color: var(--text); line-height: 1.4; }
+.an-inv-t small { display: block; color: var(--muted); font-size: 12px; }
+.an-pill { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; background: var(--danger, #b5532f); color: #fff; font-size: 12px; font-weight: 700; margin-left: .35rem; }
 .dc-k { display: block; font: 700 11.5px/1.2 'Barlow Condensed', sans-serif; text-transform: uppercase; letter-spacing: .1em; color: var(--sun, #f2b33d); }
 .dc-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .dc-info { margin: 0 0 1rem; padding: .8rem 1rem; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--rade, #10283a); font-size: 14.5px; line-height: 1.5; color: var(--text); }
@@ -4722,6 +4761,27 @@ img, video, canvas, svg { max-width: 100%; }
           <sc-if value="{{vs.gestion.is}}" hint-placeholder-val="{{ false }}">
             <section class="vs-box" aria-labelledby="vs-ge">
               <span class="vs-k">Réservé au club</span><h3 id="vs-ge" class="vs-box-t" style="margin-bottom: .4rem">Les membres</h3>
+              <p style="margin: .2rem 0 .5rem"><button type="button" class="vs-lnk" onClick="{{vs.gestion.toggleAjout}}" aria-expanded="{{vs.gestion.pAjout}}">+ Ajouter un joueur ou un encadrant par son nom</button></p>
+              <sc-if value="{{vs.gestion.ajoutOuvert}}" hint-placeholder-val="{{ false }}"><div class="an-vs">
+                <p class="an-aide" style="margin-bottom: .5rem">Tapez son nom ou son prénom : s’il l’a autorisé, il entre tout de suite dans le Vestiaire (section seniors) ; sinon il reçoit une demande à accepter. Les jeunes restent inscrits par leurs parents.</p>
+                <div class="an-choix" role="group" aria-label="Ajouter comme">
+                  <button type="button" class="an-opt {{vs.gestion.clsJoueur}}" aria-pressed="{{vs.gestion.pJoueur}}" onClick="{{vs.gestion.commeJoueur}}"><b>Joueur ou joueuse</b><span>Répond aux convocations</span></button>
+                  <button type="button" class="an-opt {{vs.gestion.clsEncadrant}}" aria-pressed="{{vs.gestion.pEncadrant}}" onClick="{{vs.gestion.commeEncadrant}}"><b>Encadrant</b><span>Coach, dirigeant (nommez-le encadrant ensuite pour qu’il gère le planning)</span></button>
+                </div>
+                <label class="dc-l" style="margin-top: .5rem">Équipe (facultatif)<input class="field" value="{{vs.gestion.equipe}}" onChange="{{vs.gestion.onEquipe}}" maxlength="30" placeholder="ex. Seniors A"></label>
+                <div class="an-find">
+                  <label class="dc-l">Nom ou prénom<input class="field" type="search" value="{{vs.gestion.trouver.q}}" onChange="{{vs.gestion.trouver.onQ}}" placeholder="{{vs.gestion.trouver.placeholder}}" autocomplete="off"></label>
+                  <sc-if value="{{vs.gestion.trouver.court}}" hint-placeholder-val="{{ false }}"><p class="an-aide">{{vs.gestion.trouver.aide}}</p></sc-if>
+                  <sc-if value="{{vs.gestion.trouver.busy}}" hint-placeholder-val="{{ false }}"><p class="an-aide">Recherche…</p></sc-if>
+                  <sc-if value="{{vs.gestion.trouver.vide}}" hint-placeholder-val="{{ false }}"><p class="an-aide">Personne à ce nom parmi les membres qui acceptent d’être retrouvés. Essayez le prénom seul, ou son pseudo.</p></sc-if>
+                  <sc-if value="{{vs.gestion.trouver.sql}}" hint-placeholder-val="{{ false }}"><p class="an-aide">{{vs.gestion.trouver.sqlTxt}}</p></sc-if>
+                  <div class="an-res">
+                    <sc-for list="{{vs.gestion.trouver.res}}" as="p" hint-placeholder-count="0">
+                      <div class="an-it"><span class="an-av" style="background: {{p.color}}">{{p.ini}}</span><span class="an-it-b"><b>{{p.nom}}<span class="an-mode {{p.modeCls}}">{{p.mode}}</span></b><span>{{p.sous}}</span></span><button type="button" class="an-btn is-sun" disabled="{{p.fait}}" onClick="{{p.go}}">{{p.label}}</button></div>
+                    </sc-for>
+                  </div>
+                </div>
+              </div></sc-if>
               <sc-if value="{{vs.gestion.hasPending}}" hint-placeholder-val="{{ false }}">
                 <p class="vs-jour" style="margin-top: .2rem">Demandes à valider · {{vs.gestion.nPending}}</p>
                 <sc-for list="{{vs.gestion.pending}}" as="m" hint-placeholder-count="2">
@@ -7617,6 +7677,43 @@ img, video, canvas, svg { max-width: 100%; }
         </div>
       </div>
     </sc-if>
+    <sc-if value="{{an.on}}" hint-placeholder-val="{{ false }}">
+      <sc-if value="{{an.hasInvit}}" hint-placeholder-val="{{ false }}">
+        <section style="margin: 0 0 1.5rem; border: 2px solid var(--sun, #f2b33d); padding: 1.1rem 1.3rem" aria-labelledby="an-inv-t">
+          <div class="eb" id="an-inv-t" style="margin-bottom: .3rem">Mes invitations<sc-if value="{{an.hasDemandes}}" hint-placeholder-val="{{ false }}"><span class="an-pill">{{an.nInvit}}</span></sc-if></div>
+          <sc-for list="{{an.invit}}" as="i" hint-placeholder-count="1">
+            <div class="an-inv"><span class="an-inv-t">{{i.titre}}<small>{{i.type}}</small></span>
+              <sc-if value="{{i.demande}}" hint-placeholder-val="{{ true }}"><span class="tr-row"><button type="button" class="an-btn is-sun" onClick="{{i.oui}}">Accepter</button><button type="button" class="an-btn" onClick="{{i.non}}">Refuser</button></span></sc-if>
+              <sc-if value="{{i.ajoute}}" hint-placeholder-val="{{ false }}"><button type="button" class="an-btn" onClick="{{i.ok}}">OK</button></sc-if>
+            </div>
+          </sc-for>
+        </section>
+      </sc-if>
+      <section id="an-reglages" style="margin: 0 0 1.5rem; border: 1px solid var(--line); padding: 1.3rem 1.4rem; display: flex; flex-direction: column; gap: .8rem" aria-labelledby="an-reg-t">
+        <div><div class="eb" style="margin-bottom: .3rem">Confidentialité</div><h2 id="an-reg-t" class="ttl" style="font-size: 26px; margin: 0">Me retrouver et m’ajouter</h2>
+          <p class="an-aide" style="margin-top: .35rem">Les membres connectés peuvent taper votre nom dans la recherche, les Discussions, le Vestiaire ou les Causeries pour vous ajouter. Seuls votre nom et votre pseudo apparaissent : jamais votre e-mail ni votre téléphone.</p></div>
+        <sc-if value="{{an.sqlMissing}}" hint-placeholder-val="{{ false }}"><p class="an-aide" style="border-left: 4px solid var(--sun, #f2b33d); padding-left: .6rem">{{an.sqlTxt}}</p></sc-if>
+        <div class="an-k">Peut-on me retrouver par mon nom ?</div>
+        <div class="an-choix" role="group" aria-label="Être retrouvé par mon nom">
+          <button type="button" class="an-opt {{an.reg.clsVisible}}" aria-pressed="{{an.reg.pVisible}}" onClick="{{an.reg.montrer}}"><b>Oui</b><span>Les membres BE+ me trouvent en tapant mon nom ou mon prénom</span></button>
+          <button type="button" class="an-opt {{an.reg.clsCache}}" aria-pressed="{{an.reg.pCache}}" onClick="{{an.reg.cacher}}"><b>Non, je reste introuvable</b><span>On ne peut m’inviter qu’avec un code ou mon numéro de membre</span></button>
+        </div>
+        <div class="an-k">Quand quelqu’un veut m’ajouter</div>
+        <div class="an-choix" role="group" aria-label="Quand quelqu’un veut m’ajouter">
+          <button type="button" class="an-opt {{an.reg.clsDemande}}" aria-pressed="{{an.reg.pDemande}}" onClick="{{an.reg.choisirDemande}}"><b>Je reçois une demande</b><span>J’accepte ou je refuse (conseillé)</span></button>
+          <button type="button" class="an-opt {{an.reg.clsDirect}}" aria-pressed="{{an.reg.pDirect}}" onClick="{{an.reg.choisirDirect}}"><b>On peut m’ajouter directement</b><span>Groupes de discussion, Vestiaire de mon club (seniors), conversation privée</span></button>
+        </div>
+        <div class="an-k">Le nom sous lequel on me trouve</div>
+        <div class="tr-row" style="align-items: flex-end; flex-wrap: wrap; gap: .5rem">
+          <label class="dc-l" style="flex: 1 1 240px">Prénom et nom (facultatif)<input class="field" value="{{an.reg.nom}}" onChange="{{an.reg.onNom}}" maxlength="60" placeholder="ex. Camille Durand"></label>
+          <button type="button" class="an-btn is-dark" onClick="{{an.reg.enregistrerNom}}">Enregistrer</button>
+        </div>
+        <p class="an-aide">On vous trouve en tapant : <b>{{an.reg.apercu}}</b><sc-if value="{{an.reg.pseudoEnPlus}}" hint-placeholder-val="{{ false }}"> (et votre pseudo de discussion « {{an.reg.pseudo}} »)</sc-if>.</p>
+        <sc-if value="{{an.reg.sansProfil}}" hint-placeholder-val="{{ true }}">
+          <label class="dc-c"><input type="checkbox" checked="{{an.reg.age}}" onChange="{{an.reg.onAge}}"><span>J’ai 15 ans ou plus. <small>Obligatoire pour apparaître dans la recherche. Les plus jeunes restent dans le Vestiaire de leur club, inscrits par leurs parents.</small></span></label>
+        </sc-if>
+      </section>
+    </sc-if>
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 1.5rem">
       <div style="border: 1px solid var(--line); border-radius: 0; padding: 1.5rem">
         <div class="eb" style="margin-bottom: .75rem">Abonnement</div>
@@ -8598,10 +8695,11 @@ img, video, canvas, svg { max-width: 100%; }
                   <button type="button" class="dc-btn" onClick="{{dc.pf.valider}}">Enregistrer</button>
                 </div>
               </sc-if>
+              <p class="dc-aide"><button type="button" class="dc-lk" onClick="{{dc.reglage}}">Qui peut me retrouver et m’ajouter ?</button> {{dc.reglageTxt}}</p>
               <div class="dc-acts">
                 <button type="button" class="dc-btn is-sun" onClick="{{dc.cr.toggle}}">+ Créer un groupe</button>
                 <button type="button" class="dc-btn" onClick="{{dc.toggleJoin}}">J’ai un code</button>
-                <button type="button" class="dc-btn" onClick="{{dc.toggleAmi}}">Écrire à un ami</button>
+                <button type="button" class="dc-btn" onClick="{{dc.toggleAmi}}">Écrire à quelqu’un</button>
               </div>
               <sc-if value="{{dc.cr.open}}" hint-placeholder-val="{{ false }}">
                 <div class="dc-form">
@@ -8623,6 +8721,19 @@ img, video, canvas, svg { max-width: 100%; }
               </sc-if>
               <sc-if value="{{dc.amiOpen}}" hint-placeholder-val="{{ false }}">
                 <div class="dc-form">
+                  <div class="an-find">
+                    <label class="dc-l">Nom ou prénom de votre ami<input class="field" type="search" value="{{dc.amiTrouver.q}}" onChange="{{dc.amiTrouver.onQ}}" placeholder="{{dc.amiTrouver.placeholder}}" autocomplete="off"></label>
+                    <sc-if value="{{dc.amiTrouver.court}}" hint-placeholder-val="{{ false }}"><p class="an-aide">{{dc.amiTrouver.aide}}</p></sc-if>
+                    <sc-if value="{{dc.amiTrouver.busy}}" hint-placeholder-val="{{ false }}"><p class="an-aide">Recherche…</p></sc-if>
+                    <sc-if value="{{dc.amiTrouver.vide}}" hint-placeholder-val="{{ false }}"><p class="an-aide">Personne à ce nom parmi les membres qui acceptent d’être retrouvés. Essayez le prénom seul, ou son pseudo.</p></sc-if>
+                    <sc-if value="{{dc.amiTrouver.sql}}" hint-placeholder-val="{{ false }}"><p class="an-aide">{{dc.amiTrouver.sqlTxt}}</p></sc-if>
+                    <div class="an-res">
+                      <sc-for list="{{dc.amiTrouver.res}}" as="p" hint-placeholder-count="0">
+                        <div class="an-it"><span class="an-av" style="background: {{p.color}}">{{p.ini}}</span><span class="an-it-b"><b>{{p.nom}}<span class="an-mode {{p.modeCls}}">{{p.mode}}</span></b><span>{{p.sous}}</span></span><button type="button" class="an-btn is-sun" disabled="{{p.fait}}" onClick="{{p.go}}">{{p.label}}</button></div>
+                      </sc-for>
+                    </div>
+                  </div>
+                  <p class="dc-aide">Ou avec son numéro de membre :</p>
                   <label class="dc-l">Numéro de membre de votre ami<input class="field dc-code-in" value="{{dc.numero}}" onChange="{{dc.onNumero}}" maxlength="20" placeholder="CB-XXXX-XXXX-X" autocomplete="off"></label>
                   <p class="dc-aide">Il figure sur sa carte du Club House (onglet Ma carte).<sc-if value="{{dc.hasNumero}}" hint-placeholder-val="{{ true }}"> Le vôtre : <b>{{dc.monNumero}}</b></sc-if></p>
                   <button type="button" class="dc-btn is-dark" onClick="{{dc.ecrireNumero}}">Ouvrir la conversation</button>
@@ -8742,7 +8853,21 @@ img, video, canvas, svg { max-width: 100%; }
                 </sc-if>
                 <sc-if value="{{dc.conv.panelInviter}}" hint-placeholder-val="{{ false }}">
                   <div class="dc-panel">
-                    <span class="dc-k">Inviter des amis</span>
+                    <span class="dc-k">Ajouter quelqu’un par son nom</span>
+                    <p class="dc-aide">Tapez son nom ou son prénom. S’il l’a autorisé, il est ajouté tout de suite ; sinon il reçoit une demande à accepter.</p>
+                    <div class="an-find">
+                      <label class="dc-l"><span class="dc-sr">Nom ou prénom</span><input class="field" type="search" value="{{dc.conv.trouver.q}}" onChange="{{dc.conv.trouver.onQ}}" placeholder="{{dc.conv.trouver.placeholder}}" autocomplete="off"></label>
+                      <sc-if value="{{dc.conv.trouver.court}}" hint-placeholder-val="{{ false }}"><p class="an-aide">{{dc.conv.trouver.aide}}</p></sc-if>
+                      <sc-if value="{{dc.conv.trouver.busy}}" hint-placeholder-val="{{ false }}"><p class="an-aide">Recherche…</p></sc-if>
+                      <sc-if value="{{dc.conv.trouver.vide}}" hint-placeholder-val="{{ false }}"><p class="an-aide">Personne à ce nom parmi les membres qui acceptent d’être retrouvés. Essayez le prénom seul, ou son pseudo.</p></sc-if>
+                      <sc-if value="{{dc.conv.trouver.sql}}" hint-placeholder-val="{{ false }}"><p class="an-aide">{{dc.conv.trouver.sqlTxt}}</p></sc-if>
+                      <div class="an-res">
+                        <sc-for list="{{dc.conv.trouver.res}}" as="p" hint-placeholder-count="0">
+                          <div class="an-it"><span class="an-av" style="background: {{p.color}}">{{p.ini}}</span><span class="an-it-b"><b>{{p.nom}}<span class="an-mode {{p.modeCls}}">{{p.mode}}</span></b><span>{{p.sous}}</span></span><button type="button" class="an-btn is-sun" disabled="{{p.fait}}" onClick="{{p.go}}">{{p.label}}</button></div>
+                        </sc-for>
+                      </div>
+                    </div>
+                    <span class="dc-k">Ou avec le code d’invitation</span>
                     <div class="dc-code">{{dc.conv.code}}</div>
                     <p class="dc-aide">Donnez ce code, ou envoyez le lien : votre ami arrive directement dans le groupe après s’être connecté.<sc-if value="{{dc.conv.huisClos}}" hint-placeholder-val="{{ true }}"> Sans ce code, le groupe reste invisible.</sc-if></p>
                     <div class="dc-acts"><button type="button" class="dc-btn is-sun" onClick="{{dc.conv.copierLien}}">Partager le lien</button><button type="button" class="dc-btn" onClick="{{dc.conv.copierCode}}">Copier le code</button>
@@ -9326,7 +9451,7 @@ img, video, canvas, svg { max-width: 100%; }
     <div role="dialog" aria-label="Recherche" style="width: 100%; max-width: 720px; background: var(--surface); border-radius: 0; box-shadow: 0 30px 80px rgba(8,15,26,.4); overflow: hidden">
       <div style="display: flex; align-items: center; gap: .75rem; padding: 0 1rem; border-bottom: 1px solid var(--line)">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
-        <input type="search" aria-label="Rechercher partout" value="{{sq}}" onChange="{{onSq}}" placeholder="Article, club, joueur, ville, vidéo…" style="flex: 1; border: 0; outline: none; font-family: inherit; font-size: 18px; min-height: 64px; color: var(--text)">
+        <input type="search" aria-label="Rechercher partout" value="{{sq}}" onChange="{{onSq}}" placeholder="Nom, prénom, rubrique, club, article…" style="flex: 1; border: 0; outline: none; font-family: inherit; font-size: 18px; min-height: 64px; color: var(--text)">
         <button type="button" onClick="{{closeSearch}}" class="cond" style="border: 1px solid var(--line-2); background: var(--surface); border-radius: 0; min-height: 36px; padding: 0 .7rem; cursor: pointer; font-size: 13px; color: var(--text-2)">Fermer</button>
       </div>
       <div style="max-height: 60vh; overflow-y: auto; padding: .5rem">
@@ -9336,9 +9461,41 @@ img, video, canvas, svg { max-width: 100%; }
             <button type="button" onClick="{{r.go}}" style="width: 100%; display: flex; justify-content: space-between; align-items: center; text-align: left; background: var(--surface); border: 0; border-radius: 0; padding: .8rem .75rem; cursor: pointer; min-height: 48px"><span style="font-weight: 700; color: var(--text)">{{r.label}}</span><span class="cond" style="font-size: 12px; color: var(--gold-text)">{{r.kind}}</span></button>
           </sc-for>
         </sc-if>
+        <sc-if value="{{an.fiche.open}}" hint-placeholder-val="{{ false }}">
+          <div class="an-fiche" role="region" aria-label="Fiche de la personne">
+            <button type="button" class="an-back" onClick="{{an.fiche.retour}}">← Retour aux résultats</button>
+            <div class="an-fh"><span class="an-av is-lg" style="background: {{an.fiche.color}}">{{an.fiche.ini}}</span><span><b class="an-fn">{{an.fiche.nom}}</b><span class="an-fs">{{an.fiche.sous}}</span></span></div>
+            <p class="an-aide">{{an.fiche.mode}} Son e-mail et son téléphone ne sont jamais montrés.</p>
+            <div class="an-fb">
+              <div class="an-k">Discuter</div>
+              <sc-if value="{{an.fiche.avecProfil}}" hint-placeholder-val="{{ true }}"><button type="button" class="an-btn is-dark" onClick="{{an.fiche.ecrire}}">Écrire en privé</button></sc-if>
+              <sc-if value="{{an.fiche.sansProfil}}" hint-placeholder-val="{{ false }}"><p class="an-aide">Pour écrire, créez d’abord votre profil de discussion (pseudo, 15 ans ou plus).</p><button type="button" class="an-btn" onClick="{{an.fiche.profilDiscussion}}">Ouvrir les Discussions</button></sc-if>
+            </div>
+            <sc-if value="{{an.fiche.hasGroupes}}" hint-placeholder-val="{{ false }}">
+              <div class="an-fb">
+                <div class="an-k">Ajouter à un de mes groupes</div>
+                <sc-for list="{{an.fiche.groupes}}" as="g" hint-placeholder-count="2">
+                  <div class="an-row"><span class="an-rt"><b>{{g.nom}}</b><span>{{g.type}}</span></span><button type="button" class="an-btn is-sun" disabled="{{g.fait}}" onClick="{{g.go}}">{{g.label}}</button></div>
+                </sc-for>
+              </div>
+            </sc-if>
+            <sc-if value="{{an.fiche.hasClubs}}" hint-placeholder-val="{{ false }}">
+              <div class="an-fb">
+                <div class="an-k">Ajouter au Vestiaire (seniors)</div>
+                <sc-for list="{{an.fiche.clubs}}" as="c" hint-placeholder-count="1">
+                  <div class="an-row"><span class="an-rt"><b>{{c.nom}}</b><span>Joueur ou joueuse · réglable ensuite dans le Vestiaire</span></span><button type="button" class="an-btn is-sun" disabled="{{c.fait}}" onClick="{{c.go}}">{{c.label}}</button></div>
+                </sc-for>
+              </div>
+            </sc-if>
+          </div>
+        </sc-if>
+        <sc-if value="{{noFiche}}" hint-placeholder-val="{{ true }}">
         <sc-for list="{{sResults}}" as="r" hint-placeholder-count="0">
           <button type="button" onClick="{{r.go}}" style="width: 100%; display: flex; justify-content: space-between; gap: 1rem; align-items: center; text-align: left; background: var(--surface); border: 0; border-bottom: 1px solid var(--line); padding: .8rem .75rem; cursor: pointer; min-height: 52px"><span><span style="display: block; font-weight: 700; color: var(--text)">{{r.label}}</span><span style="font-size: 13px; color: var(--muted)">{{r.sub}}</span></span><span class="cond" style="font-size: 12px; color: var(--gold-text); flex: none">{{r.kind}}</span></button>
         </sc-for>
+        <sc-if value="{{sPending}}" hint-placeholder-val="{{ false }}"><div class="an-wait">Recherche des membres…</div></sc-if>
+        <sc-if value="{{sPeopleHint}}" hint-placeholder-val="{{ false }}"><button type="button" class="an-hint" onClick="{{sLogin}}">Connectez-vous pour retrouver aussi les membres BE+ par leur nom ou prénom.</button></sc-if>
+        </sc-if>
         <sc-if value="{{sEmpty}}" hint-placeholder-val="{{ false }}"><div style="padding: 2rem; text-align: center; color: var(--text-2)">Aucun résultat pour « {{sq}} ».</div></sc-if>
       </div>
     </div>
@@ -10301,6 +10458,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 <script src="js/jeux.js?v=__VERSION__"></script>
 <script src="js/vestiaire.js?v=__VERSION__"></script>
 <script src="js/discussions.js?v=__VERSION__"></script>
+<script src="js/annuaire.js?v=__VERSION__"></script>
 <script src="js/offres.js?v=__VERSION__"></script>
 <script src="js/profil.js?v=__VERSION__"></script>
 <script src="js/config.js?v=__VERSION__"></script>

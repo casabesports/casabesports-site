@@ -369,7 +369,16 @@ var CasaVestiaire = (function () {
     var info = function (m) { return [SECTIONS[m.section], m.equipe, QUAL[m.qualite]].filter(Boolean).join(' · '); };
     var pend = (cd.membres || []).filter(function (m) { return m.statut === 'en_attente'; });
     var val0 = (cd.membres || []).filter(function (m) { return m.statut === 'valide'; });
+    // Ajouter par son nom (js/annuaire.js) : seniors seulement, ajout direct si la personne l'a autorisé, sinon demande
+    var aj = ui(app).ajout || {}, comme = aj.comme === 'encadrant' ? 'encadrant' : 'joueur';
+    var trouver = window.CasaAnnuaire && cd.staff ? window.CasaAnnuaire.finder(app, 'vs-' + club, {
+      exclure: (cd.membres || []).filter(function (m) { return m.statut !== 'refuse' && m.section === 'seniors'; }).map(function (m) { return m.user_id; }),
+      label: function (p) { return p.direct ? 'Ajouter' : 'Envoyer une demande'; },
+      action: function (p) { return window.CasaAnnuaire.inviterVestiaire(club, p, comme, aj.equipe || null).then(function (r) { refresh(app, club); return r.msg; }); } }) : {};
     return {
+      trouver: trouver, ajoutOuvert: !!aj.open, pAjout: aj.open ? 'true' : 'false', toggleAjout: function () { setForm(app, 'ajout', { open: !aj.open }); }, equipe: aj.equipe || '', onEquipe: function (e) { setForm(app, 'ajout', { equipe: val(e) }); },
+      clsJoueur: comme === 'joueur' ? 'is-on' : '', clsEncadrant: comme === 'encadrant' ? 'is-on' : '', pJoueur: comme === 'joueur' ? 'true' : 'false', pEncadrant: comme === 'encadrant' ? 'true' : 'false',
+      commeJoueur: function () { setForm(app, 'ajout', { comme: 'joueur' }); }, commeEncadrant: function () { setForm(app, 'ajout', { comme: 'encadrant' }); },
       is: !!cd.staff, hasPending: pend.length > 0, nPending: String(pend.length),
       pending: pend.map(function (m) { return { nom: m.nom, info: info(m), quand: ilya(m.cree_le), ok: function () { upd(m, { statut: 'valide' }, m.nom + ' rejoint le vestiaire.'); }, no: function () { upd(m, { statut: 'refuse' }, 'Demande refusée.'); } }; }),
       hasMembres: val0.length > 0, nMembres: String(val0.length), open: !!ui(app).membresOpen, toggle: function () { set(app, { membresOpen: !ui(app).membresOpen }); },
