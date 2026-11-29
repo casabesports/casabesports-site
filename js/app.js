@@ -121,6 +121,8 @@ function cbParsePath(p) {
 function cbParseRoute(h) {
   if (!h || h === '#' || h === '#/') { try { if (location.pathname && location.pathname !== '/' && location.pathname !== '/index.html') return cbParsePath(location.pathname); } catch (e) {} }
   const m = String(h || '').match(/^#\/([a-z]+)(?:\/(.+))?$/); if (!m) return null;
+  // Adresse inconnue (ancien lien, faute de frappe) : on ouvre l'accueil plutôt qu'une page vide
+  if (!(m[1] in CB_TITLES) && !(m[1] in CB_ROUTE_ID) && ['admin', 'studio', 'order', 'checkout'].indexOf(m[1]) < 0) return null;
   const r = { view: m[1] }; const k = CB_ROUTE_ID[m[1]]; if (k && m[2]) r[k] = decodeURIComponent(m[2]);
   return r;
 }
@@ -210,7 +212,7 @@ class Component extends DCLogic {
     try { document.documentElement.setAttribute('data-cb-theme', this.state.theme); } catch (e) {}
     try {
       const r0 = cbParseRoute(location.hash); if (r0 && r0.view !== 'home' && r0.view !== 'admin' && r0.view !== 'studio') setTimeout(() => this.go(r0.view, r0), 0);
-      this._onPop = () => { const r = cbParseRoute(location.hash) || { view: 'home' }; if (r.view === 'admin') return; if (r.view === 'studio' && !this.state.role) r.view = 'home'; this.setState(Object.assign({ menuOpen: false, moreOpen: false, searchOpen: false }, r)); this.setTitle(Object.assign({}, this.state, r)); try { window.scrollTo(0, 0); } catch (e) {} };
+      this._onPop = () => { let r = cbParseRoute(location.hash) || { view: 'home' }; if (r.view === 'product' && !this.prodExists(r.productId)) r = { view: 'shop' }; if (r.view === 'admin') return; if (r.view === 'studio' && !this.state.role) r.view = 'home'; this.setState(Object.assign({ menuOpen: false, moreOpen: false, searchOpen: false }, r)); this.setTitle(Object.assign({}, this.state, r)); try { window.scrollTo(0, 0); } catch (e) {} };
       window.addEventListener('popstate', this._onPop);
     } catch (e) {}
     this.stripeReturn();
@@ -1711,6 +1713,8 @@ class Component extends DCLogic {
   }
   go(view, extra) {
     if (view === 'disciplines') view = 'clubs'; // Disciplines est fusionnée dans Clubs
+    // Produit introuvable (retiré de la boutique, ancien lien) : on ouvre la boutique plutôt qu’une fiche vide à 0 €
+    if (view === 'product' && !this.prodExists((extra || {}).productId)) { view = 'shop'; extra = {}; }
     if (this.state.listening && !this.state.radioT) this.stopVoix();
     if (view === 'admin') {
       if (this.state.role === 'admin' && window.CasaAdmin) { window.CasaAdmin.open(); return; }
@@ -1788,6 +1792,7 @@ class Component extends DCLogic {
     if (A && A.requestAccess) A.requestAccess(s.name, motif).then(done, () => { viaLead(); done(null); });
     else { viaLead(); done(null); }
   }
+  prodExists(id) { try { return id != null && (this.more().products || []).some((p) => p.id === id); } catch (e) { return true; } }
   // Rechargement après une modification faite dans l'espace administrateur
   refreshContent() { this._d = null; this._m = null; this._g = null; this._cu = null; this.setState({ tick: (this.state.tick || 0) + 1 }); }
   syncRoute(st, replace) {
@@ -1801,6 +1806,8 @@ class Component extends DCLogic {
   }
   // Titre de l'onglet du navigateur selon la page affichée
   setTitle(st) {
+    // Page affichée, lue par la feuille de style (ex. masquer les boutons flottants pendant un jeu ou un paiement sur téléphone)
+    try { document.documentElement.setAttribute('data-cb-view', st.view || 'home'); } catch (e) {}
     try {
       let t = CB_TITLES[st.view];
       try {
@@ -1959,7 +1966,7 @@ class Component extends DCLogic {
     // Barre épurée : Clubs et Club House ne font qu'une rubrique, Culture passe dans « Plus », les offres et les partenaires sont en accès direct
     // Ordre en trois familles : Attirer (Terrain, actualités, vidéos) · Fidéliser (Clubs, Vestiaire) (Partenaires et Offres dans « Plus », Casa PRO = bouton PRO, boutique = icône panier)
     const navDefs = [['Le Terrain', 'live', 'Attirer'], ['Actualités', 'news', 'Attirer'], ['Vidéos', 'videos', 'Attirer'], ['Clubs', 'clubs', 'Fidéliser'], ['Vestiaire', 'vestiaire', 'Fidéliser']];
-    const sectionOf = { map: 'live', handisport: 'clubs', clubhouse: 'clubs', players: 'clubs', jeux: 'app', article: 'news', video: 'videos', discipline: 'clubs', disciplines: 'clubs', club: 'clubs', player: 'players', checkout: 'offers', product: 'shop', order: 'shop', cv: 'account' };
+    const sectionOf = { map: 'live', handisport: 'clubs', clubhouse: 'clubs', players: 'clubs', article: 'news', video: 'videos', discipline: 'clubs', disciplines: 'clubs', club: 'clubs', player: 'players', checkout: 'offers', product: 'shop', order: 'shop', cv: 'account' };
     const activeSec = sectionOf[s.view] || s.view;
     const nav = navDefs.map(([label, v, groupe], i) => ({ label, groupe, cls: i > 0 && navDefs[i - 1][2] !== groupe ? 'nav-sep' : '', color: activeSec === v ? 'var(--ink)' : 'var(--muted)', line: activeSec === v ? accent : 'transparent', go: () => this.go(v) }));
     // Menu « Plus » regroupé en trois familles (les mêmes rubriques alimentent l'accès direct de l'accueil)
@@ -2769,10 +2776,14 @@ class Component extends DCLogic {
         .concat(this.chData().events.filter((e) => m(e.title + ' ' + e.place)).map((e) => ({ label: e.title, sub: 'Événement · ' + e.place, kind: 'Événement', go: () => this.go('clubhouse', { chTab: 'fil' }) })))
         .slice(0, 40);
     }
-    const quick = [['Scores en direct', 'Le Terrain', () => this.go('live', { dTab: 'live' })], ['Classement Régional 2', 'Le Terrain', () => this.go('live', { dSport: 'Football', dComp: 'r2', dTab: 'table' })], ['Maillot personnalisé', 'Boutique', () => this.go('product', { productId: 'maillot-retro', color: 0, size: null, qty: 1 })], ['La Gazette du Cotentin', 'Abonnement', () => this.go('offers', { offerTab: 'La Gazette' })], ['Pointe-Hague défie Goliath', 'Article', () => this.go('article', { articleId: 'pointe-hague' })], ['Carte des clubs', 'Territoire', () => this.go('map')]].map(([label, kind, go]) => ({ label, kind, go }));
+    const quick = [['Scores en direct', 'Le Terrain', () => this.go('live', { dTab: 'live' })], ['Classement Régional 2', 'Le Terrain', () => this.go('live', { dSport: 'Football', dComp: 'r2', dTab: 'table' })], ['La Gazette du Cotentin', 'Abonnement', () => this.go('offers', { offerTab: 'La Gazette' })], ['Carte des clubs', 'Territoire', () => this.go('map')]]
+      // Raccourcis vers le dernier article et le premier produit réellement en ligne (plus de lien vers un contenu disparu)
+      .concat((() => { const a0 = (this.allArticles() || [])[0]; return a0 ? [[a0.title, 'Article', () => this.go('article', { articleId: a0.id })]] : []; })())
+      .concat((() => { const p0 = (X.products || [])[0]; return p0 ? [[p0.name, 'Boutique', () => this.go('product', { productId: p0.id, color: 0, size: null, qty: 1 })]] : []; })())
+      .map(([label, kind, go]) => ({ label, kind, go }));
 
     // ---------- fil d'Ariane ----------
-    const labelOf = { handisport: 'Handisport', podcast: 'Le podcast', jeux: 'Jeux', news: 'Actualités', videos: 'Vidéos', disciplines: 'Disciplines', clubs: 'Clubs', players: 'Joueurs', map: 'Territoire', offers: 'Abonnements', partners: 'Partenaires', about: 'À propos', work: 'Casa PRO', contact: 'Contact', account: 'Mon espace', live: 'Le Terrain', shop: 'Boutique', studio: 'Espace rédaction', legal: 'Informations juridiques', meteo: 'Météo', private: 'Mon quotidien', culture: 'Culture', clubhouse: 'Club House', olisto: 'Partenaires', app: 'L’application', verifier: 'Vérification' };
+    const labelOf = { handisport: 'Handisport', podcast: 'Le podcast', jeux: 'Jeux', vestiaire: 'Le Vestiaire', news: 'Actualités', videos: 'Vidéos', disciplines: 'Disciplines', clubs: 'Clubs', players: 'Joueurs', map: 'Territoire', offers: 'Abonnements', partners: 'Partenaires', about: 'À propos', work: 'Casa PRO', contact: 'Contact', account: 'Mon espace', live: 'Le Terrain', shop: 'Boutique', studio: 'Espace rédaction', legal: 'Informations juridiques', meteo: 'Météo', private: 'Mon quotidien', culture: 'Culture', clubhouse: 'Club House', olisto: 'Partenaires', app: 'L’application', verifier: 'Vérification' };
     const crumbsRaw = [['Accueil', () => this.go('home')]];
     if (labelOf[activeSec] && activeSec !== 'home') crumbsRaw.push([labelOf[activeSec], () => this.go(activeSec)]);
     const leaf = { article: curA.tag, video: curV.title, discipline: dName, club: curC.name, player: curP.name, checkout: sp.name, product: curPr.name, order: 'Commande', live: s.dSport, cv: 'Mon CV' }[s.view];
@@ -3964,7 +3975,7 @@ class Component extends DCLogic {
       aiOpen: s.aiOpen, aiClosed: !s.aiOpen, aiAria: s.aiOpen ? 'Fermer Casa IA' : 'Ouvrir Casa IA, l’assistant', toggleAi: () => this.setState({ aiOpen: !s.aiOpen }),
       aiMode: (typeof window !== 'undefined' && window.CASA_IA_CONNECTEE && s.loggedIn) ? 'Mode connecté · sport du monde entier, sources citées' : 'Sport local à international · répond et agit sur le site',
       aiMsgs: s.aiMsgs.map((m) => ({ isBot: m.role !== 'user', text: m.text, actions: m.actions || [], align: m.role === 'user' ? 'flex-end' : 'flex-start', bg: m.role === 'user' ? 'var(--inv-bg)' : 'var(--surface)', fg: m.role === 'user' ? 'var(--on-inv)' : 'var(--text)', border: m.role === 'user' ? 'var(--ink)' : 'var(--line)' })),
-      aiTyping: s.aiTyping, aiInput: s.aiInput, onAiInput: (e) => this.setState({ aiInput: e.target.value }), aiSend: () => this.aiAsk(s.aiInput),
+      aiTyping: s.aiTyping, aiInput: s.aiInput, onAiInput: (e) => this.setState({ aiInput: e.target.value }), onAiKey: (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); this.aiAsk(e.target.value); } }, aiSend: () => this.aiAsk(s.aiInput),
       aiReset: () => this.setState({ aiMsgs: [{ role: 'bot', text: 'Nouvelle conversation. Que puis-je faire pour vous ?', actions: [] }] }),
       aiSuggest: ((typeof window !== 'undefined' && window.CASA_IA && window.CASA_IA.suggestions) || ['Qui est Casa Besports ?', 'Scores en direct', 'Météo à Cherbourg']).map((l) => ({ label: l, run: () => this.aiAsk(l) })),
       openAdmin: () => this.go('admin'),

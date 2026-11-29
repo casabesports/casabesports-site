@@ -2932,6 +2932,8 @@ html[data-decor="papier"] .art-txt { font-family: 'Source Serif 4', Georgia, ser
 .hdr-pro:hover { background: var(--sun); color: var(--rade); }
 /* Bandeau Casa × Cherwood : toujours sur fond nuit, donc bouton et surtitre couleur soleil */
 .cw-band { --acc: #f2b33d; --on-acc: #10283a; --gold-text: #f2b33d; }
+/* Sur téléphone, les boutons flottants (lieu, Casa IA) ne cachent plus les réponses d’un jeu ni le bouton de paiement */
+@media (max-width: 760px) { html[data-cb-view="jeux"] .fab-lieu, html[data-cb-view="jeux"] .fab-ia, html[data-cb-view="checkout"] .fab-lieu, html[data-cb-view="checkout"] .fab-ia, html[data-cb-view="order"] .fab-lieu, html[data-cb-view="order"] .fab-ia { display: none !important; } }
 .fab-ia { background: var(--rade) !important; box-shadow: 0 0 0 2px #ffffff, 0 0 0 3.5px var(--rade) !important; }
 </style>
 <style>
@@ -7779,6 +7781,14 @@ img, video, canvas, svg { max-width: 100%; }
 <!-- ================= MON ESPACE ================= -->
 <sc-if value="{{isAccount}}" hint-placeholder-val="{{ false }}">
   <section class="wrap" style="padding-top: 2rem; padding-bottom: 5rem">
+    <sc-if value="{{loggedOut}}" hint-placeholder-val="{{ false }}">
+      <div style="max-width: 560px; margin: 2rem auto; text-align: center; background: var(--surface); border: 1px solid var(--line); border-radius: 0; padding: 2.5rem 1.75rem">
+        <h1 class="h2" style="font-size: 2.2rem; margin-bottom: .6rem">Mon espace</h1>
+        <p style="color: var(--text-2); line-height: 1.6; margin: 0 0 1.5rem">Votre compte BE+ : abonnements, commandes, notifications, apparence, CV et Mon quotidien. Connectez-vous ou créez votre compte gratuit.</p>
+        <button type="button" class="btn btn-dark" onClick="{{openLogin}}">Se connecter ou créer un compte</button>
+      </div>
+    </sc-if>
+    <sc-if value="{{loggedIn}}" hint-placeholder-val="{{ true }}">
     <div class="eb" style="margin-bottom: .5rem">Mon espace</div>
     <h1 class="h1" style="font-size: clamp(2.4rem, 5vw, 4rem); margin-bottom: 1rem">Bonjour {{displayName}}</h1>
     <p style="margin: 0 0 1.2rem; color: var(--text-2); font-size: 14px">Connecté avec : <strong>{{acctId}}</strong> · {{acctRole}}</p>
@@ -7827,6 +7837,7 @@ img, video, canvas, svg { max-width: 100%; }
               <sc-if value="{{i.ajoute}}" hint-placeholder-val="{{ false }}"><button type="button" class="an-btn" onClick="{{i.ok}}">OK</button></sc-if>
             </div>
           </sc-for>
+    </sc-if>
         </section>
       </sc-if>
       <section id="an-reglages" style="margin: 0 0 1.5rem; border: 1px solid var(--line); padding: 1.3rem 1.4rem; display: flex; flex-direction: column; gap: .8rem" aria-labelledby="an-reg-t">
@@ -10012,7 +10023,7 @@ img, video, canvas, svg { max-width: 100%; }
       </sc-for>
     </div>
     <div style="padding: .75rem; display: flex; gap: .5rem">
-      <label style="flex: 1"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Votre question</span><input class="field" value="{{aiInput}}" onChange="{{onAiInput}}" placeholder="Une question de sport, un club, un joueur…" style="border-radius: 0"></label>
+      <label style="flex: 1"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Votre question</span><input class="field" value="{{aiInput}}" onChange="{{onAiInput}}" onKeyDown="{{onAiKey}}" placeholder="Une question de sport, un club, un joueur…" style="border-radius: 0"></label>
       <button type="button" onClick="{{aiSend}}" aria-label="Envoyer" style="width: 48px; height: 48px; border-radius: 50%; border: 0; background: {{accent}}; color: var(--on-acc); cursor: pointer; display: flex; align-items: center; justify-content: center; flex: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
     </div>
   </div>
