@@ -27,7 +27,7 @@ var CasaCV = (function () {
     IDENT.forEach(function (f) { o[f.k] = str(cv[f.k], f.k === 'titre' ? 140 : 120); });
     o.accroche = str(cv.accroche, 700); o.competences = str(cv.competences, 600); o.interets = str(cv.interets, 300);
     LISTES.forEach(function (l) { o[l.id] = (Array.isArray(cv[l.id]) ? cv[l.id] : []).slice(0, 12).map(function (it) { var r = {}; LIST_KEYS[l.id].forEach(function (k) { r[k] = str(it && it[k], k === 'detail' ? 600 : 140); }); return r; }); });
-    var op = cv.options || {}; o.options = { photo: op.photo !== false, contact: op.contact !== false, nb: op.nb !== false, theme: op.theme === 'or' ? 'or' : 'classique' };
+    var op = cv.options || {}; o.options = { photo: op.photo !== false, contact: op.contact !== false, nb: op.nb !== false, theme: op.theme === 'or' ? 'or' : op.theme === 'nb' ? 'nb' : 'be' };
     return o;
   }
   /* forme canonique : ce que la certification atteste (le contenu, pas l’affichage ni les coordonnées) */
@@ -208,17 +208,18 @@ var CasaCV = (function () {
       for (var i = 0; i < words.length; i++) { var t = line ? line + ' ' + words[i] : words[i]; if (g.measureText(t).width > maxW && line) { g.fillText(line, x, y); y += lh; n++; line = words[i]; if (maxLines && n >= maxLines) return y; } else line = t; }
       if (line) { g.fillText(line, x, y); y += lh; } return y;
     };
-    var GOLD = '#c9a24a', BK = v.or ? '#0b0b0b' : '#000', FG = v.or ? GOLD : '#fff', INK = v.or ? '#a8822c' : '#1a1a1a';
+    /* Thème BE+ (par défaut) : bleu nuit #10283a, liseré or #f2b33d ; « Or et noir » et « Noir et blanc » restent au choix */
+    var GOLD = v.be ? '#f2b33d' : '#c9a24a', BK = v.or ? '#0b0b0b' : v.be ? '#10283a' : '#000', FG = v.or ? GOLD : '#fff', INK = v.or ? '#a8822c' : v.be ? '#10283a' : '#1a1a1a', LIS = v.or || v.be, TIT = v.be ? '#10283a' : '#000';
     var band = function (txt, x, y, size) { g.font = '800 ' + size + 'px ' + SP; var w = g.measureText(txt).width; g.fillStyle = BK; g.fillRect(x, y - size * 0.92, w + size * 0.5, size * 1.12); g.fillStyle = FG; g.fillText(txt, x + size * 0.25, y); return y + size * 1.2; };
     var draw = function (photo, logo) {
       g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
-      g.fillStyle = BK; g.fillRect(0, 0, W, 120); if (v.or) { g.fillStyle = GOLD; g.fillRect(0, 120, W, 8); }
+      g.fillStyle = BK; g.fillRect(0, 0, W, 120); if (LIS) { g.fillStyle = GOLD; g.fillRect(0, 120, W, 8); }
       if (logo && !v.or) g.drawImage(logo, M, 30, 60 * 300 / 179, 60); else { g.font = '800 40px ' + SP; g.fillStyle = FG; g.fillText('BE+', M, 76); }
-      g.font = '700 22px ' + SP; g.fillStyle = FG; g.textAlign = 'right'; g.fillText('CURRICULUM VITÆ', W - M, 70); g.textAlign = 'left';
+      g.font = '700 22px ' + SP; g.fillStyle = v.be ? GOLD : FG; g.textAlign = 'right'; g.fillText('CURRICULUM VITÆ', W - M, 70); g.textAlign = 'left';
       var y = 210, x0 = M;
       if (photo) { var ps = 250; g.drawImage(photo, M, 170, ps, ps); x0 = M + ps + 44; }
       y = band(String(v.prenom || '').toUpperCase(), x0, y + 30, 64); y = band(String(v.nom || '').toUpperCase(), x0, y + 4, 64);
-      y = wrap(v.titre, x0, y + 34, W - x0 - M - (v.certOk ? 220 : 0), 38, '700 30px ' + SP, '#000', 2);
+      y = wrap(v.titre, x0, y + 34, W - x0 - M - (v.certOk ? 220 : 0), 38, '700 30px ' + SP, TIT, 2);
       y += 6; String(v.contact || '').split('\n').filter(Boolean).forEach(function (line) { y = wrap(line, x0, y, W - x0 - M - (v.certOk ? 230 : 0), 28, '600 21px ' + BODY, '#444', 1); });
       if (v.certOk) { /* tampon rond, légèrement penché */
         var cx = W - M - 105, cy = 265, R0 = 100; g.save(); g.translate(cx, cy); g.rotate(-12 * Math.PI / 180); g.globalAlpha = .9; g.strokeStyle = INK; g.fillStyle = INK;
@@ -233,7 +234,7 @@ var CasaCV = (function () {
         g.font = '800 22px ' + SP; var tw = g.measureText(sec.title.toUpperCase()).width; g.fillStyle = BK; g.fillRect(M, y, tw + 24, 36); g.fillStyle = FG; g.fillText(sec.title.toUpperCase(), M + 12, y + 26); y += 58;
         sec.items.forEach(function (it) {
           if (y > H - 260) return;
-          g.font = '800 22px ' + SP; g.fillStyle = '#000'; g.fillText(it.t, M, y); if (it.per) { g.font = '600 18px ' + BODY; g.fillStyle = '#555'; g.textAlign = 'right'; g.fillText(it.per, M + colW, y); g.textAlign = 'left'; }
+          g.font = '800 22px ' + SP; g.fillStyle = TIT; g.fillText(it.t, M, y); if (it.per) { g.font = '600 18px ' + BODY; g.fillStyle = '#555'; g.textAlign = 'right'; g.fillText(it.per, M + colW, y); g.textAlign = 'left'; }
           y += 28; if (it.s) y = wrap(it.s, M, y, colW, 26, '700 18px ' + BODY, '#333', 2);
           if (it.d) y = wrap(it.d, M, y, colW, 26, '500 18px ' + BODY, '#333', 4); y += 16;
         });
@@ -244,7 +245,7 @@ var CasaCV = (function () {
       if (v.competences.length) { sideTitle('COMPÉTENCES'); v.competences.forEach(function (c) { yy = wrap('— ' + c.t, sideX, yy, sideW, 26, '600 18px ' + BODY, '#222', 2); }); yy += 18; }
       if (v.langues.length) { sideTitle('LANGUES'); v.langues.forEach(function (l) { yy = wrap(l.t + (l.n ? ' · ' + l.n : ''), sideX, yy, sideW, 26, '600 18px ' + BODY, '#222', 2); }); yy += 18; }
       if (v.interets) { sideTitle('CENTRES D’INTÉRÊT'); yy = wrap(v.interets, sideX, yy, sideW, 26, '600 18px ' + BODY, '#222', 5); }
-      g.fillStyle = BK; g.fillRect(0, H - 150, W, 150); if (v.or) { g.fillStyle = GOLD; g.fillRect(0, H - 158, W, 8); }
+      g.fillStyle = BK; g.fillRect(0, H - 150, W, 150); if (LIS) { g.fillStyle = GOLD; g.fillRect(0, H - 158, W, 8); }
       if (v.qr && v.qr.q) { var n = v.qr.n, cell = Math.floor(110 / (n + 2)), qx = W - M - cell * (n + 2), qy = H - 135; g.fillStyle = '#fff'; g.fillRect(qx, qy, cell * (n + 2), cell * (n + 2)); g.fillStyle = '#000'; for (var r = 0; r < n; r++) for (var c2 = 0; c2 < n; c2++) if (v.qr.q.isDark(r, c2)) g.fillRect(qx + (c2 + 1) * cell, qy + (r + 1) * cell, cell, cell); }
       wrap(v.pied, M, H - 92, W - 2 * M - 150, 28, '600 19px ' + BODY, FG, 3);
       return cv;
@@ -361,7 +362,7 @@ var CasaCV = (function () {
           accroche: cv.accroche, onAccroche: on('accroche'), competences: cv.competences, onCompetences: on('competences'), interets: cv.interets, onInterets: on('interets'),
           lists: lists,
           optPhoto: cv.options.photo, optContact: cv.options.contact, optNb: cv.options.nb,
-          themes: [['classique', 'Noir et blanc'], ['or', 'Or et noir']].map(function (x) { return Object.assign(pill((cv.options.theme || 'classique') === x[0]), { label: x[1], pick: function () { setCv({ options: Object.assign({}, cv.options, { theme: x[0] }) }); } }); }),
+          themes: [['be', 'BE+ (bleu nuit et or)'], ['nb', 'Noir et blanc'], ['or', 'Or et noir']].map(function (x) { return Object.assign(pill((cv.options.theme || 'be') === x[0]), { label: x[1], pick: function () { setCv({ options: Object.assign({}, cv.options, { theme: x[0] }) }); } }); }),
           onOptPhoto: function (e) { setCv({ options: Object.assign({}, cv.options, { photo: !!ev(e) }) }); }, onOptContact: function (e) { setCv({ options: Object.assign({}, cv.options, { contact: !!ev(e) }) }); }, onOptNb: function (e) { setCv({ options: Object.assign({}, cv.options, { nb: !!ev(e) }) }); },
           r: r, statut: statutTxt, stCls: stCls,
           segs: [['form', 'Formulaire'], ['apercu', 'Aperçu']].map(function (x) { return Object.assign(pill(seg === x[0]), { label: x[1], pick: function () { ui(self, { seg: x[0] }); } }); }),
@@ -457,7 +458,7 @@ var CasaCV = (function () {
       prenom: cv.prenom || 'Prénom', nom: cv.nom || 'Nom', fullname: ((cv.prenom || '') + ' ' + (cv.nom || '')).trim() || 'Prénom Nom', titre: cv.titre || 'Titre du CV : poste, spécialité, objectif',
       contact: (o.contact !== false ? [cv.ville, cv.email, cv.tel, cv.mobilite] : [cv.ville, cv.mobilite]).filter(Boolean).join('\n'),
       contacts: (o.contact !== false ? [cv.ville, cv.email, cv.tel, cv.mobilite] : [cv.ville, cv.mobilite]).filter(Boolean).map(function (t) { return { t: t }; }),
-      themeCls: o.theme === 'or' ? 'cv-or' : '', or: o.theme === 'or',
+      themeCls: o.theme === 'or' ? 'cv-or' : o.theme === 'nb' ? '' : 'cv-be', or: o.theme === 'or', be: o.theme !== 'or' && o.theme !== 'nb',
       hasPhoto: !!(P.photo && o.photo !== false), photo: P.photo || '', nb: o.nb !== false, photoCls: o.nb !== false ? 'is-nb' : '',
       accroche: cv.accroche || '', hasAccroche: !!cv.accroche, sections: sections, noSections: !sections.length,
       competences: comp, hasComp: comp.length > 0, langues: lang, hasLang: lang.length > 0, interets: cv.interets || '', hasInterets: !!cv.interets, hasSide: comp.length > 0 || lang.length > 0 || !!cv.interets,
