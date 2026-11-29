@@ -7781,6 +7781,14 @@ img, video, canvas, svg { max-width: 100%; }
 <!-- ================= MON ESPACE ================= -->
 <sc-if value="{{isAccount}}" hint-placeholder-val="{{ false }}">
   <section class="wrap" style="padding-top: 2rem; padding-bottom: 5rem">
+    <sc-if value="{{loggedOut}}" hint-placeholder-val="{{ false }}">
+      <div style="max-width: 560px; margin: 2rem auto; text-align: center; background: var(--surface); border: 1px solid var(--line); border-radius: 0; padding: 2.5rem 1.75rem">
+        <h1 class="h2" style="font-size: 2.2rem; margin-bottom: .6rem">Mon espace</h1>
+        <p style="color: var(--text-2); line-height: 1.6; margin: 0 0 1.5rem">Votre compte BE+ : abonnements, commandes, notifications, apparence, CV et Mon quotidien. Connectez-vous ou créez votre compte gratuit.</p>
+        <button type="button" class="btn btn-dark" onClick="{{openLogin}}">Se connecter ou créer un compte</button>
+      </div>
+    </sc-if>
+    <sc-if value="{{loggedIn}}" hint-placeholder-val="{{ true }}">
     <div class="eb" style="margin-bottom: .5rem">Mon espace</div>
     <h1 class="h1" style="font-size: clamp(2.4rem, 5vw, 4rem); margin-bottom: 1rem">Bonjour {{displayName}}</h1>
     <p style="margin: 0 0 1.2rem; color: var(--text-2); font-size: 14px">Connecté avec : <strong>{{acctId}}</strong> · {{acctRole}}</p>
@@ -7829,6 +7837,7 @@ img, video, canvas, svg { max-width: 100%; }
               <sc-if value="{{i.ajoute}}" hint-placeholder-val="{{ false }}"><button type="button" class="an-btn" onClick="{{i.ok}}">OK</button></sc-if>
             </div>
           </sc-for>
+    </sc-if>
         </section>
       </sc-if>
       <section id="an-reglages" style="margin: 0 0 1.5rem; border: 1px solid var(--line); padding: 1.3rem 1.4rem; display: flex; flex-direction: column; gap: .8rem" aria-labelledby="an-reg-t">
