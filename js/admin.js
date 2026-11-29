@@ -1657,9 +1657,83 @@
   function etiquetteLabel(r) { if (r === 'admin') return 'Administrateur'; var f = ETIQUETTES.filter(function (x) { return x[0] === r; })[0]; return f ? f[1] : (r || ''); }
   function clubsList() { return (Array.isArray(window.CASA_CLUBS) ? window.CASA_CLUBS : []).filter(function (c) { return c && c.id && c.name; }); }
   function clubName(id) { var c = clubsList().filter(function (k) { return k.id === id; })[0]; return c ? c.name : (id || ''); }
-  function formuleLabel(id) { var f = (Array.isArray(window.CASA_ABONNEMENTS) ? window.CASA_ABONNEMENTS : []).filter(function (a) { return a && a.id === id; })[0]; return f ? String(f.name || id).replace(/Casa B\+/g, 'BE+') : id; }
+  function toutesFormules() { return (Array.isArray(window.CASA_ABONNEMENTS) ? window.CASA_ABONNEMENTS : []).concat(Array.isArray(window.CASA_OFFRES_PRO) ? window.CASA_OFFRES_PRO : []).filter(function (a) { return a && a.id; }); }
+  function formuleLabel(id) { var f = toutesFormules().filter(function (a) { return a.id === id; })[0]; return f ? String(f.name || id).replace(/Casa B\+/g, 'BE+') : id; }
   var STATUTS_ABO = { active: 'actif', trialing: 'essai', past_due: 'paiement en retard', unpaid: 'impayé', canceled: 'résilié', incomplete: 'paiement à finir', incomplete_expired: 'expiré' };
-  function aboActif(u) { return u.formule && (u.statut_abonnement === 'active' || u.statut_abonnement === 'trialing'); }
+  function aboActif(u) {
+    if (Array.isArray(u.offres)) return u.offres.some(function (o) { return o.actif; });
+    return u.formule && (u.statut_abonnement === 'active' || u.statut_abonnement === 'trialing');
+  }
+  // ---------- Postes et offres d'un abonné (supabase/postes-notifications.sql) ----------
+  // Vestiaire : « Coach / staff » = encadrant avec les droits du staff (planning, causeries, membres, Club PRO)
+  var POSTES_VS = [['joueur', 'Joueur ou joueuse', false], ['parent', 'Parent', false], ['encadrant', 'Encadrant ou bénévole', false], ['staff', 'Coach / staff', true]];
+  function posteVs(m) { return m.staff ? 'Coach / staff' : ({ joueur: 'Joueur', parent: 'Parent', encadrant: 'Encadrant' })[m.qualite] || m.qualite; }
+  var DUREES = [['1', '1 mois'], ['3', '3 mois'], ['6', '6 mois'], ['12', '1 an'], ['', 'Sans date de fin']];
+  function postesPrets() { return S.subs.some(function (u) { return Array.isArray(u.offres); }); }
+  function dateFr(d) { try { return new Date(d).toLocaleDateString('fr-FR'); } catch (e) { return ''; } }
+  function offrir(u, f, mois) {
+    var fin = null; if (mois) { var d = new Date(); d.setMonth(d.getMonth() + parseInt(mois, 10)); fin = d.toISOString(); }
+    if (!confirm('Offrir « ' + formuleLabel(f) + ' » à ' + (u.nom || u.email || 'ce compte') + (fin ? ' jusqu’au ' + dateFr(fin) : ', sans date de fin') + ' ?\nAucun paiement ne lui sera demandé.')) return;
+    db(function (c) { return c.rpc('admin_offrir', { u: u.id, formule: f, fin: fin }); }).then(function () { toast('Offre activée : elle apparaît à sa prochaine ouverture du site'); loadSubs(); }, err);
+  }
+  function retirerOffre(u, o) {
+    if (!confirm('Retirer « ' + formuleLabel(o.formule) + ' » à ' + (u.nom || u.email || 'ce compte') + ' ?')) return;
+    db(function (c) { return c.rpc('admin_retirer_offre', { a: o.id }); }).then(function () { toast('Offre retirée'); loadSubs(); }, err);
+  }
+  function placerVs(u, club, section, poste) {
+    var p = POSTES_VS.filter(function (x) { return x[0] === poste; })[0]; if (!p || !club) return;
+    var nom = u.nom || (u.email ? u.email.split('@')[0] : '');
+    db(function (c) { return c.rpc('admin_vestiaire', { u: u.id, club: club, section: section, qualite: p[2] ? 'encadrant' : p[0], staff: p[2], nom: nom }); }).then(function () {
+      toast(p[1] + ' · ' + clubName(club) + ' : enregistré et validé'); loadSubs();
+    }, err);
+  }
+  function retirerVs(u, m) {
+    if (!confirm('Retirer ' + (u.nom || u.email || 'ce compte') + ' du Vestiaire de ' + clubName(m.club) + ' ?')) return;
+    db(function (c) { return c.from('vestiaire_membres').delete().eq('id', m.id); }).then(function () { toast('Retiré du Vestiaire'); loadSubs(); }, err);
+  }
+  function versNotif(ids, libelle) {
+    NF.mode = 'personnes'; NF.ids = ids.slice(); NF.groupe = ''; NF.libelle = libelle || '';
+    S.tab = 'notif'; loadTab('notif');
+  }
+  function postesBloc(u) {
+    if (!Array.isArray(u.offres)) return E('p', { class: 'cba-note', style: 'margin:.6rem 0 0' }, E('strong', {}, 'Une étape à faire une seule fois. '), 'Pour donner des offres et des postes du Vestiaire : Supabase › SQL Editor › New query, collez supabase/postes-notifications.sql, Run, puis « Actualiser ». Guide : docs/POSTES-ET-NOTIFICATIONS.md.');
+    var ed = (S.postEd = S.postEd || {})[u.id] || (S.postEd[u.id] = { f: '', d: '12', club: '', sec: 'seniors', poste: 'joueur' });
+    var formules = toutesFormules().filter(function (f) { return !f.masque; });
+    var offres = u.offres.filter(function (o) { return o.actif || o.offert_admin; }).slice(0, 8);
+    var vs = Array.isArray(u.vestiaires) ? u.vestiaires : [];
+    return [
+      E('div', { class: 'cba-lbl', style: 'margin-top:.9rem' }, 'Offres BE+ et abonnements'),
+      offres.length ? E('ul', { style: 'margin:.2rem 0 .5rem;padding-left:1.1rem' }, offres.map(function (o) {
+        return E('li', { style: 'margin:.2rem 0' }, E('strong', {}, formuleLabel(o.formule)), ' · ',
+          o.offert_admin ? 'offert par vous' : o.cadeau ? 'carte cadeau' : 'payé par carte', ' · ',
+          o.actif ? (o.fin ? 'jusqu’au ' + dateFr(o.fin) : 'sans date de fin') : 'terminé',
+          o.offert_admin && o.actif ? E('button', { type: 'button', class: 'cba-btn sm', style: 'margin-left:.5rem', onclick: function () { retirerOffre(u, o); } }, 'Retirer') : null);
+      })) : E('p', { style: 'color:var(--muted);margin:.2rem 0 .5rem' }, 'Aucune offre en cours.'),
+      E('div', { class: 'cba-row' },
+        E('select', { class: 'cba-in', style: 'flex:2 1 200px;width:auto', 'aria-label': 'Offre à donner', onchange: function (e) { ed.f = e.target.value; } },
+          E('option', { value: '' }, 'Offrir une formule…'),
+          formules.map(function (f) { return E('option', { value: f.id, selected: f.id === ed.f ? true : null }, formuleLabel(f.id)); })),
+        E('select', { class: 'cba-in', style: 'flex:1 1 130px;width:auto', 'aria-label': 'Durée', onchange: function (e) { ed.d = e.target.value; } },
+          DUREES.map(function (d) { return E('option', { value: d[0], selected: d[0] === ed.d ? true : null }, d[1]); })),
+        E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { if (!ed.f) { toast('Choisissez une formule', true); return; } offrir(u, ed.f, ed.d); } }, 'Offrir')),
+      E('div', { class: 'cba-lbl', style: 'margin-top:.9rem' }, 'Vestiaire des clubs (joueur, parent, encadrant, coach / staff)'),
+      vs.length ? E('ul', { style: 'margin:.2rem 0 .5rem;padding-left:1.1rem' }, vs.map(function (m) {
+        return E('li', { style: 'margin:.2rem 0' }, E('strong', {}, clubName(m.club)), ' · ', posteVs(m), ' · ', m.section === 'jeunes' ? 'jeunes' : 'seniors',
+          m.statut !== 'valide' ? ' · ' + (m.statut === 'en_attente' ? 'demande en attente' : 'refusé') : '',
+          m.statut !== 'valide' ? E('button', { type: 'button', class: 'cba-btn sm', style: 'margin-left:.5rem', onclick: function () { placerVs(u, m.club, m.section, m.staff ? 'staff' : m.qualite); } }, 'Valider') : null,
+          E('button', { type: 'button', class: 'cba-btn sm', style: 'margin-left:.5rem', onclick: function () { retirerVs(u, m); } }, 'Retirer'));
+      })) : E('p', { style: 'color:var(--muted);margin:.2rem 0 .5rem' }, 'Dans aucun vestiaire.'),
+      E('div', { class: 'cba-row' },
+        E('select', { class: 'cba-in', style: 'flex:2 1 200px;width:auto', 'aria-label': 'Club', onchange: function (e) { ed.club = e.target.value; } },
+          E('option', { value: '' }, 'Choisir le club…'),
+          clubsList().map(function (c) { return E('option', { value: c.id, selected: c.id === ed.club ? true : null }, c.name + (c.sport ? ' · ' + c.sport : '')); })),
+        E('select', { class: 'cba-in', style: 'flex:1 1 150px;width:auto', 'aria-label': 'Poste', onchange: function (e) { ed.poste = e.target.value; } },
+          POSTES_VS.map(function (p) { return E('option', { value: p[0], selected: p[0] === ed.poste ? true : null }, p[1]); })),
+        E('select', { class: 'cba-in', style: 'flex:1 1 110px;width:auto', 'aria-label': 'Section', onchange: function (e) { ed.sec = e.target.value; } },
+          [['seniors', 'Seniors'], ['jeunes', 'Jeunes']].map(function (x) { return E('option', { value: x[0], selected: x[0] === ed.sec ? true : null }, x[1]); })),
+        E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { if (!ed.club) { toast('Choisissez le club', true); return; } placerVs(u, ed.club, ed.sec, ed.poste); } }, 'Ajouter'))
+    ];
+  }
   function loadSubs() {
     S.subsErr = null;
     return db(function (c) { return c.rpc('liste_abonnes'); }).then(function (d) { S.subs = d || []; S.loaded.subs = true; render(); }, function (e) {
@@ -1681,31 +1755,51 @@
     var k = nomCle(u); if (!k || k.indexOf(' ') < 0) return false;
     return S.subs.some(function (v) { return v.id !== u.id && nomCle(v) === k; });
   }
+  function sansAccent(v) { return String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+  // Tout ce qui permet de retrouver quelqu'un : nom, e-mail, téléphone, carte, étiquette, club, offres, postes du Vestiaire
+  function motsAbonne(u) {
+    var m = [u.nom, u.email, u.telephone, u.numero_membre, u.etiquette ? etiquetteLabel(u.etiquette) : '', u.club ? clubName(u.club) : ''];
+    (u.offres || []).forEach(function (o) { if (o.actif) m.push(formuleLabel(o.formule)); });
+    if (!u.offres && u.formule) m.push(formuleLabel(u.formule));
+    (u.vestiaires || []).forEach(function (v) { m.push(clubName(v.club), posteVs(v)); });
+    return sansAccent(m.filter(Boolean).join(' | '));
+  }
   function subMatches(u) {
     var f = S.subF || 'tous';
     if (f === 'doublons' && !doublon(u)) return false;
     if (f === 'payants' && !aboActif(u)) return false;
     if (f === 'redaction' && !u.etiquette) return false;
     if (f === 'demandes' && u.demande !== 'en_attente') return false;
+    if (f === 'vestiaire' && !(u.vestiaires || []).length) return false;
+    if (f === 'offerts' && !(u.offres || []).some(function (o) { return o.actif && o.offert_admin; })) return false;
     var q = (S.subQ || '').trim().toLowerCase(); if (!q) return true;
-    return [u.nom, u.email, u.telephone, u.numero_membre].some(function (v) { return v && String(v).toLowerCase().indexOf(q) >= 0; });
+    return motsAbonne(u).indexOf(sansAccent(q)) >= 0;
   }
   function subCard(u) {
     var mailOk = u.email && u.email_confirme;
     var cur = (S.subEdit && S.subEdit[u.id]) || u.etiquette || '';
     var abo = u.formule ? formuleLabel(u.formule) + (u.periode ? ' · ' + (u.periode === 'an' ? 'à l’année' : 'au mois') : '') + ' · ' + (STATUTS_ABO[u.statut_abonnement] || u.statut_abonnement || '') + (u.fin_abonnement ? ' jusqu’au ' + new Date(u.fin_abonnement).toLocaleDateString('fr-FR') : '') : 'Compte gratuit';
+    if (Array.isArray(u.offres)) {
+      var act = u.offres.filter(function (o) { return o.actif; });
+      abo = act.length ? act.map(function (o) { return formuleLabel(o.formule) + (o.offert_admin ? ' (offert)' : ''); }).join(' · ') : 'Compte gratuit';
+    }
     var kv = [['E-mail', u.email ? E('a', { href: 'mailto:' + u.email }, u.email) : '—', u.email && !u.email_confirme ? ' (non confirmée)' : ''],
       ['Téléphone', u.telephone ? E('a', { href: 'tel:+' + String(u.telephone).replace(/^\+/, '') }, '+' + String(u.telephone).replace(/^\+/, '')) : '—'],
       ['Abonnement', abo], ['Carte membre', u.numero_membre || '—'],
       ['Inscrit le', u.inscrit_le ? new Date(u.inscrit_le).toLocaleDateString('fr-FR') : '—'], ['Vu le', u.derniere_connexion ? fmtDate(u.derniere_connexion) : '—']];
+    if (u.appareils != null) kv.push(['Notifications', u.appareils ? 'activées sur ' + u.appareils + ' appareil' + (u.appareils > 1 ? 's' : '') : 'pas activées']);
+    var ouvert = !!(S.subOpen && S.subOpen[u.id]);
     return E('div', { class: 'cba-card' },
       E('div', { class: 'cba-row', style: 'justify-content:space-between' },
         E('strong', { style: 'font-size:1.05rem' }, u.nom || u.email || (u.telephone ? '+' + String(u.telephone).replace(/^\+/, '') : 'Sans nom'),
           u.etiquette ? E('span', { class: 'cba-tag', style: 'background:#1d5e3a' }, etiquetteLabel(u.etiquette) + (u.club ? ' · ' + clubName(u.club) : '')) : null,
           aboActif(u) ? E('span', { class: 'cba-tag dr' }, 'abonné') : null,
+          (u.vestiaires || []).filter(function (m) { return m.statut === 'valide'; }).slice(0, 3).map(function (m) { return E('span', { class: 'cba-tag', style: 'background:#2a4a6b' }, posteVs(m) + ' · ' + clubName(m.club)); }),
           u.demande === 'en_attente' ? E('span', { class: 'cba-tag' }, 'demande en attente') : null,
           doublon(u) ? E('span', { class: 'cba-tag', style: 'background:#a3471b' }, 'doublon possible') : null),
-        u.email ? E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { S.tab = 'msg'; S.compose = { to: u.email, subject: 'Casa Besports', text: '', replyTo: null }; loadTab('msg'); } }, 'Lui écrire') : null),
+        E('div', { class: 'cba-row' },
+          u.email ? E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { S.tab = 'msg'; S.compose = { to: u.email, subject: 'Casa Besports', text: '', replyTo: null }; loadTab('msg'); } }, 'Lui écrire') : null,
+          E('button', { type: 'button', class: 'cba-btn sm', title: u.appareils === 0 ? 'Cette personne n’a pas encore activé les notifications' : '', onclick: function () { versNotif([u.id], u.nom || u.email || ''); } }, 'Notifier'))),
       E('dl', { class: 'cba-kv', style: 'margin:.6rem 0' }, kv.map(function (r) { return [E('dt', {}, r[0]), E('dd', {}, r[1], r[2] || null)]; })),
       doublon(u) ? E('p', { class: 'cba-note', style: 'margin:0 0 .6rem' }, 'Un autre compte porte le même nom. Si c’est la même personne, gardez celui qui a l’abonnement ou l’e-mail confirmé, et supprimez l’autre dans Supabase › Authentication › Users (guide : docs/COMPTES-ABONNES.md, partie « Doublons »).') : null,
       u.etiquette === 'admin' ? E('p', { style: 'color:var(--muted);margin:0' }, 'Compte administrateur : il ne se modifie pas ici.')
@@ -1717,7 +1811,9 @@
         cur === 'correspondant' ? E('div', { class: 'cba-row', style: 'margin-top:.5rem' },
           E('select', { class: 'cba-in', style: 'flex:1 1 220px;width:auto', 'aria-label': 'Club du correspondant', onchange: function (e) { if (e.target.value) setEtiquette(u, 'correspondant', e.target.value); } },
             E('option', { value: '' }, u.club ? 'Changer de club…' : 'Choisir son club…'),
-            clubsList().map(function (c) { return E('option', { value: c.id, selected: c.id === u.club ? true : null }, c.name + (c.sport ? ' · ' + c.sport : '')); }))) : null]);
+            clubsList().map(function (c) { return E('option', { value: c.id, selected: c.id === u.club ? true : null }, c.name + (c.sport ? ' · ' + c.sport : '')); }))) : null],
+      u.etiquette === 'admin' ? null : E('button', { type: 'button', class: 'cba-btn sm', style: 'margin-top:.8rem', 'aria-expanded': String(ouvert), onclick: function () { S.subOpen = S.subOpen || {}; S.subOpen[u.id] = !ouvert; render(); } }, ouvert ? 'Masquer les offres et postes' : 'Offres et postes (BE+, Vestiaire, coach…)'),
+      ouvert ? postesBloc(u) : null);
   }
   function subList() {
     var list = S.subs.filter(subMatches);
@@ -1727,19 +1823,20 @@
   }
   function viewSubs() {
     var head = [E('h1', { class: 'cba-h' }, 'Abonnés'),
-      E('p', { class: 'cba-sub' }, 'Toutes les personnes inscrites sur le site, avec leurs coordonnées et leur abonnement. Donnez ou retirez un accès à la rédaction avec les étiquettes : Rédacteur, Chef d’édition ou Correspondant de club (rattaché à un seul club). L’accès s’applique à leur prochaine connexion.'),
+      E('p', { class: 'cba-sub' }, 'Toutes les personnes inscrites sur le site, avec leurs coordonnées et leur abonnement. Donnez ou retirez un accès à la rédaction avec les étiquettes : Rédacteur, Chef d’édition ou Correspondant de club (rattaché à un seul club). Le bouton « Offres et postes » permet d’offrir une formule BE+ (ou Club PRO, Analyse vidéo, La Gazette…) et de placer la personne dans le Vestiaire d’un club comme joueur, parent, encadrant ou coach / staff. L’accès s’applique à leur prochaine ouverture du site.'),
       E('div', { class: 'cba-note' }, E('strong', {}, 'Données personnelles. '), 'Cette liste n’est visible que par vous (vérifié par Supabase). Utilisez ces coordonnées uniquement pour Casa Besports (RGPD) : ne les copiez pas ailleurs et ne les transmettez à personne.')];
     if (!S.loaded.subs) return head.concat(E('p', {}, 'Chargement…'));
     if (S.subsErr === 'sql') return head.concat(E('div', { class: 'cba-note' }, E('strong', {}, 'Une étape à faire une seule fois. '), 'Ouvrez Supabase › SQL Editor › New query, collez le contenu du fichier supabase/abonnes.sql du dépôt, puis cliquez « Run ». Revenez ensuite ici et cliquez « Actualiser ». (Guide : docs/ESPACE-ADMIN.md, partie « Abonnés »)'), E('button', { type: 'button', class: 'cba-btn', onclick: function () { S.loaded.subs = false; render(); loadSubs(); } }, 'Actualiser'));
     if (S.subsErr) return head.concat(E('div', { class: 'cba-note' }, 'La liste n’a pas pu être chargée : ' + S.subsErr), E('button', { type: 'button', class: 'cba-btn', onclick: function () { S.loaded.subs = false; render(); loadSubs(); } }, 'Réessayer'));
     var n = function (f) { return S.subs.filter(f).length; };
     var chips = [['tous', 'Tous (' + S.subs.length + ')'], ['payants', 'Abonnés payants (' + n(aboActif) + ')'], ['redaction', 'Rédaction (' + n(function (u) { return u.etiquette; }) + ')'], ['demandes', 'Demandes en attente (' + n(function (u) { return u.demande === 'en_attente'; }) + ')']];
+    if (postesPrets()) { chips.push(['vestiaire', 'Dans un vestiaire (' + n(function (u) { return (u.vestiaires || []).length; }) + ')']); chips.push(['offerts', 'Offres offertes (' + n(function (u) { return (u.offres || []).some(function (o) { return o.actif && o.offert_admin; }); }) + ')']); }
     var nd = n(doublon); if (nd) chips.push(['doublons', 'Doublons possibles (' + nd + ')']);
     var holder = E('div', {}, subList());
     return head.concat(
       E('div', { class: 'cba-row', style: 'margin-bottom:.6rem' }, chips.map(function (c) { return E('button', { type: 'button', class: 'cba-chip', 'aria-pressed': String((S.subF || 'tous') === c[0]), onclick: function () { S.subF = c[0]; render(); } }, c[1]); }),
         E('button', { type: 'button', class: 'cba-btn sm', style: 'margin-left:auto', onclick: function () { loadSubs(); } }, 'Actualiser')),
-      E('input', { class: 'cba-in', type: 'search', placeholder: 'Rechercher un nom, un e-mail, un téléphone, une carte membre…', value: S.subQ || '', 'aria-label': 'Rechercher un abonné', oninput: function (e) { S.subQ = e.target.value; holder.textContent = ''; add(holder, subList()); } }),
+      E('input', { class: 'cba-in', type: 'search', placeholder: 'Rechercher un nom, un e-mail, un téléphone, un club, une offre, un poste…', value: S.subQ || '', 'aria-label': 'Rechercher un abonné', oninput: function (e) { S.subQ = e.target.value; holder.textContent = ''; add(holder, subList()); } }),
       holder);
   }
 
@@ -1779,7 +1876,47 @@
 
 
   // ================= NOTIFICATIONS (supabase/notifications.sql + fonction « notifications », docs/NOTIFICATIONS.md) =================
-  var NF = { titre: '', texte: '', lien: '/', art: '' };
+  // mode : 'tous' (tous les appareils inscrits), 'personnes' (choisies une à une) ou 'groupe' (un groupe ciblé)
+  var NF = { titre: '', texte: '', lien: '/', art: '', mode: 'tous', ids: [], groupe: '', q: '', libelle: '' };
+  // Les groupes possibles, calculés depuis la liste des abonnés (onglet Abonnés)
+  function groupesNotif() {
+    var g = [], subs = S.subs || [];
+    var add = function (id, label, f) { var ids = subs.filter(f).map(function (u) { return u.id; }); if (ids.length) g.push({ id: id, label: label, ids: ids }); };
+    add('payants', 'Abonnés BE+ et payants', aboActif);
+    add('gratuits', 'Comptes gratuits', function (u) { return !aboActif(u); });
+    toutesFormules().forEach(function (f) { add('formule:' + f.id, 'Formule : ' + formuleLabel(f.id), function (u) { return (u.offres || []).some(function (o) { return o.actif && o.formule === f.id; }) || (!u.offres && u.formule === f.id && aboActif(u)); }); });
+    add('redaction', 'Toute la rédaction', function (u) { return u.etiquette && u.etiquette !== 'admin'; });
+    var PLURIELS = { redacteur: 'Rédacteurs', collaborateur: 'Chefs d’édition', correspondant: 'Correspondants de club' };
+    ETIQUETTES.forEach(function (t) { if (t[0]) add('etiquette:' + t[0], 'Rédaction : ' + (PLURIELS[t[0]] || t[1]), function (u) { return u.etiquette === t[0]; }); });
+    add('vestiaire', 'Tous les membres des vestiaires', function (u) { return (u.vestiaires || []).some(function (m) { return m.statut === 'valide'; }); });
+    add('coachs', 'Tous les coachs / staffs', function (u) { return (u.vestiaires || []).some(function (m) { return m.statut === 'valide' && m.staff; }) || u.etiquette === 'correspondant'; });
+    var clubs = {}; subs.forEach(function (u) { (u.vestiaires || []).forEach(function (m) { if (m.statut === 'valide') clubs[m.club] = 1; }); if (u.etiquette === 'correspondant' && u.club) clubs[u.club] = 1; });
+    Object.keys(clubs).sort(function (a, b) { return clubName(a).localeCompare(clubName(b), 'fr'); }).forEach(function (c) {
+      var dans = function (u, f) { return (u.vestiaires || []).some(function (m) { return m.club === c && m.statut === 'valide' && (!f || f(m)); }); };
+      add('club:' + c, clubName(c) + ' : tout le club', function (u) { return dans(u) || (u.etiquette === 'correspondant' && u.club === c); });
+      add('club-staff:' + c, clubName(c) + ' : coachs et staff', function (u) { return dans(u, function (m) { return m.staff; }) || (u.etiquette === 'correspondant' && u.club === c); });
+      add('club-joueurs:' + c, clubName(c) + ' : joueurs', function (u) { return dans(u, function (m) { return m.qualite === 'joueur'; }); });
+      add('club-seniors:' + c, clubName(c) + ' : section seniors', function (u) { return dans(u, function (m) { return m.section === 'seniors'; }); });
+      add('club-jeunes:' + c, clubName(c) + ' : section jeunes (parents)', function (u) { return dans(u, function (m) { return m.section === 'jeunes'; }); });
+    });
+    return g;
+  }
+  function nomAbonne(u) { return u.nom || u.email || (u.telephone ? '+' + String(u.telephone).replace(/^\+/, '') : 'Sans nom'); }
+  // Destinataires choisis : { ids, libelle } (null = tous les appareils)
+  function cibleNotif() {
+    if (NF.mode === 'personnes') {
+      var noms = NF.ids.map(function (id) { var u = (S.subs || []).filter(function (x) { return x.id === id; })[0]; return u ? nomAbonne(u) : 'un compte'; });
+      return { ids: NF.ids.slice(), libelle: noms.length <= 3 ? noms.join(', ') : noms.slice(0, 3).join(', ') + ' et ' + (noms.length - 3) + ' autre' + (noms.length > 4 ? 's' : '') };
+    }
+    if (NF.mode === 'groupe') { var g = groupesNotif().filter(function (x) { return x.id === NF.groupe; })[0]; return g ? { ids: g.ids, libelle: g.label } : { ids: [], libelle: '' }; }
+    return null;
+  }
+  // Combien de personnes choisies recevront vraiment la notification (celles qui l'ont activée)
+  function joignables(ids) {
+    if (!postesPrets()) return null;
+    var set = {}; ids.forEach(function (id) { set[id] = 1; });
+    return (S.subs || []).filter(function (u) { return set[u.id] && u.appareils > 0; }).length;
+  }
   function appelNotif(body) { return A.appel ? A.appel('notifications', body) : Promise.reject(new Error('Comptes non configurés')); }
   function loadNotif() {
     S.loaded.notif = false; S.notifErr = '';
@@ -1789,27 +1926,76 @@
       S.loaded.notif = true; render();
     });
     if (window.CasaNotif) window.CasaNotif.monAppareil().then(function (ep) { S.notifMoi = ep; if (S.tab === 'notif') render(); });
+    if (!S.loaded.subs) loadSubs(); // pour choisir les destinataires
   }
   function envoyerNotif(essai) {
     var t = NF.titre.trim();
     if (!t) { toast('Écrivez un titre', true); return; }
+    var cible = essai ? null : cibleNotif();
+    if (cible && !cible.ids.length) { toast(NF.mode === 'groupe' ? 'Choisissez un groupe' : 'Ajoutez au moins une personne', true); return; }
     if (!essai) {
       var n = (S.notif && S.notif.inscrits) || 0;
-      if (!confirm('Envoyer « ' + t + ' » à ' + n + ' appareil' + (n > 1 ? 's' : '') + ' maintenant ?\nUne notification envoyée ne peut pas être reprise.')) return;
+      var qui = cible ? cible.ids.length + ' personne' + (cible.ids.length > 1 ? 's' : '') + ' (' + cible.libelle + ')' : 'tous les appareils inscrits (' + n + ')';
+      if (!confirm('Envoyer « ' + t + ' » à ' + qui + ' maintenant ?\nUne notification envoyée ne peut pas être reprise.')) return;
     }
     S.busy = true; render();
-    appelNotif({ action: 'envoyer', titre: t, texte: NF.texte.trim(), lien: NF.lien.trim() || '/', essai: essai || undefined }).then(function (r) {
+    appelNotif({ action: 'envoyer', titre: t, texte: NF.texte.trim(), lien: NF.lien.trim() || '/', essai: essai || undefined, personnes: cible ? cible.ids : undefined, cible: cible ? cible.libelle.slice(0, 200) : undefined }).then(function (r) {
       S.busy = false;
-      var msg = (essai ? 'Essai envoyé à cet appareil' : 'Notification envoyée à ' + r.envoyees + ' appareil' + (r.envoyees > 1 ? 's' : '')) + (r.echecs ? ' · ' + r.echecs + ' échec(s)' : '') + (r.retirees ? ' · ' + r.retirees + ' appareil(s) désinscrit(s) retiré(s)' : '');
+      var msg = (essai ? 'Essai envoyé à cet appareil' : 'Notification envoyée à ' + r.envoyees + ' appareil' + (r.envoyees > 1 ? 's' : '') + (cible && r.personnes != null ? ' (' + r.personnes + ' personne' + (r.personnes > 1 ? 's' : '') + ' joignable' + (r.personnes > 1 ? 's' : '') + ')' : '')) + (r.echecs ? ' · ' + r.echecs + ' échec(s)' : '') + (r.retirees ? ' · ' + r.retirees + ' appareil(s) désinscrit(s) retiré(s)' : '');
       toast(msg, !!r.echecs && !r.envoyees);
       if (r.erreurs && r.erreurs.length) console.warn('Notifications : ', r.erreurs);
-      if (!essai) { NF.titre = ''; NF.texte = ''; NF.lien = '/'; NF.art = ''; }
+      if (!essai) { NF.titre = ''; NF.texte = ''; NF.lien = '/'; NF.art = ''; NF.mode = 'tous'; NF.ids = []; NF.groupe = ''; NF.q = ''; }
       loadNotif();
     }, function (e) { S.busy = false; render(); err(e); });
   }
+  // Choix des destinataires : tout le monde, une ou plusieurs personnes (recherche par nom), ou un groupe
+  function destinatairesBloc() {
+    var modes = [['tous', 'Tout le monde'], ['personnes', 'Une ou plusieurs personnes'], ['groupe', 'Un groupe']];
+    var out = [E('label', { class: 'cba-lbl', style: 'margin-top:1rem' }, 'Destinataires'),
+      E('div', { class: 'cba-row' }, modes.map(function (m) { return E('button', { type: 'button', class: 'cba-chip', 'aria-pressed': String(NF.mode === m[0]), onclick: function () { NF.mode = m[0]; render(); } }, m[1]); }))];
+    if (NF.mode === 'tous') return out;
+    if (!S.loaded.subs) return out.concat(E('p', {}, 'Chargement de la liste des abonnés…'));
+    if (S.subsErr) return out.concat(E('p', { class: 'cba-note' }, 'La liste des abonnés n’a pas pu être chargée (onglet Abonnés) : ' + (S.subsErr === 'sql' ? 'lancez d’abord supabase/abonnes.sql.' : S.subsErr)));
+    var note = postesPrets() ? null : E('p', { style: 'font-size:13px;color:var(--muted,#666);margin:.5rem 0 0' }, 'Pour voir qui a activé les notifications et cibler les clubs et les offres, lancez supabase/postes-notifications.sql (guide : docs/POSTES-ET-NOTIFICATIONS.md).');
+    if (NF.mode === 'groupe') {
+      var gs = groupesNotif(), g = gs.filter(function (x) { return x.id === NF.groupe; })[0];
+      var j = g ? joignables(g.ids) : null;
+      return out.concat(
+        E('select', { class: 'cba-in', style: 'margin-top:.5rem', 'aria-label': 'Groupe', onchange: function (e) { NF.groupe = e.target.value; render(); } },
+          E('option', { value: '' }, '— Choisir un groupe —'),
+          gs.map(function (x) { return E('option', { value: x.id, selected: x.id === NF.groupe ? true : null }, x.label + ' (' + x.ids.length + ')'); })),
+        g ? E('p', { style: 'margin:.5rem 0 0' }, g.ids.length + ' personne' + (g.ids.length > 1 ? 's' : '') + (j != null ? ' · ' + j + ' ' + (j > 1 ? 'ont' : 'a') + ' activé les notifications' : '')) : null, note);
+    }
+    // Une ou plusieurs personnes : on tape un nom, un prénom, un e-mail, un club…
+    var choisis = NF.ids.map(function (id) { return (S.subs || []).filter(function (u) { return u.id === id; })[0]; }).filter(Boolean);
+    var q = sansAccent(NF.q.trim());
+    var res = q.length < 2 ? [] : (S.subs || []).filter(function (u) { return NF.ids.indexOf(u.id) < 0 && motsAbonne(u).indexOf(q) >= 0; }).slice(0, 8);
+    var j2 = joignables(NF.ids);
+    var liste = E('div', {});
+    var dessine = function () {
+      liste.textContent = '';
+      var qq = sansAccent(NF.q.trim());
+      var rr = qq.length < 2 ? [] : (S.subs || []).filter(function (u) { return NF.ids.indexOf(u.id) < 0 && motsAbonne(u).indexOf(qq) >= 0; }).slice(0, 8);
+      add(liste, qq.length >= 2 && !rr.length ? E('p', { style: 'color:var(--muted,#666);margin:.4rem 0' }, 'Personne ne correspond.') : rr.map(ligne));
+    };
+    var ligne = function (u) {
+      return E('div', { class: 'cba-row', style: 'justify-content:space-between;border-bottom:1px solid var(--line,#eee);padding:.35rem 0' },
+        E('span', {}, E('strong', {}, nomAbonne(u)), E('span', { style: 'font-size:13px;color:var(--muted,#666)' }, ' ' + [u.email, (u.vestiaires || []).map(function (m) { return clubName(m.club); }).join(', ')].filter(Boolean).join(' · ') + (u.appareils === 0 ? ' · notifications pas activées' : ''))),
+        E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { NF.ids.push(u.id); NF.q = ''; render(); var el = root && root.querySelector('[data-nf="q"]'); if (el) el.focus(); } }, 'Ajouter'));
+    };
+    add(liste, res.map(ligne));
+    return out.concat(
+      choisis.length ? E('div', { class: 'cba-row', style: 'margin-top:.5rem' }, choisis.map(function (u) {
+        return E('button', { type: 'button', class: 'cba-chip', 'aria-pressed': 'true', title: 'Retirer', onclick: function () { NF.ids = NF.ids.filter(function (x) { return x !== u.id; }); render(); } }, nomAbonne(u) + (u.appareils === 0 ? ' (pas activées)' : '') + ' ✕');
+      })) : null,
+      E('input', { class: 'cba-in', type: 'search', 'data-nf': 'q', style: 'margin-top:.5rem', value: NF.q, placeholder: 'Tapez un nom, un prénom, un e-mail, un club…', 'aria-label': 'Rechercher une personne', oninput: function (e) { NF.q = e.target.value; dessine(); } }),
+      liste,
+      NF.ids.length ? E('p', { style: 'margin:.5rem 0 0' }, NF.ids.length + ' personne' + (NF.ids.length > 1 ? 's' : '') + ' choisie' + (NF.ids.length > 1 ? 's' : '') + (j2 != null ? ' · ' + j2 + ' ' + (j2 > 1 ? 'ont' : 'a') + ' activé les notifications' : '')) : null,
+      note);
+  }
   function viewNotif() {
     var head = [E('h1', { class: 'cba-h' }, 'Notifications'),
-      E('p', { class: 'cba-sub' }, 'Envoyez une notification sur le téléphone et l’ordinateur de toutes les personnes qui ont touché « Activer les notifications » (page Application, ou Mon espace). Elle s’affiche même site fermé ; un toucher ouvre la page que vous choisissez. Sur iPhone, seules les personnes qui ont installé l’application la reçoivent.')];
+      E('p', { class: 'cba-sub' }, 'Envoyez une notification sur le téléphone et l’ordinateur des personnes qui ont touché « Activer les notifications » (page Application, ou Mon espace) : à tout le monde, à une seule personne, à quelques personnes choisies ou à un groupe (abonnés BE+, rédaction, un club, ses coachs…). Elle s’affiche même site fermé ; un toucher ouvre la page que vous choisissez. Sur iPhone, seules les personnes qui ont installé l’application la reçoivent.')];
     if (!S.loaded.notif) return head.concat(E('p', {}, 'Chargement…'));
     if (S.notifErr === 'fonction' || S.notifErr === 'sql') return head.concat(E('div', { class: 'cba-note' }, E('strong', {}, 'Deux étapes à faire une seule fois. '),
       '1) Supabase › SQL Editor › New query : collez le contenu du fichier supabase/notifications.sql du dépôt, puis Run. 2) Supabase › Edge Functions › Deploy a new function › Via Editor : nom « notifications », collez supabase/functions/notifications/index.ts, Deploy, puis désactivez « Verify JWT ». Guide pas à pas : docs/NOTIFICATIONS.md.'),
@@ -1825,7 +2011,7 @@
     var champ = function (k, tag, max, extra) {
       return E(tag, Object.assign({ class: 'cba-in', 'data-nf': k, value: NF[k], maxlength: max ? String(max) : null, oninput: function (e) { NF[k] = e.target.value; maj.k = k; maj(); } }, extra || {}));
     };
-    var moi = S.notifMoi;
+    var moi = S.notifMoi, cible = cibleNotif();
     return head.concat(
       E('div', { class: 'cba-row', style: 'margin-bottom:.8rem;align-items:baseline' }, E('strong', { style: 'font-size:1.3rem' }, n + ' appareil' + (n > 1 ? 's' : '') + ' inscrit' + (n > 1 ? 's' : '')),
         E('span', { style: 'color:var(--muted,#666);font-size:14px' }, Object.keys(ap).map(function (k) { return k + ' : ' + ap[k]; }).join(' · ')),
@@ -1842,13 +2028,14 @@
         E('label', { class: 'cba-lbl' }, 'Texte (facultatif)', lim(NF.texte, 160)), champ('texte', 'textarea', 160, { style: 'min-height:80px', placeholder: 'Une phrase courte. Au-delà de 2 lignes, le téléphone coupe le texte.' }),
         E('label', { class: 'cba-lbl' }, 'Page ouverte au toucher'), champ('lien', 'input', 500, { placeholder: '/ (accueil), /#/article/…, ou une adresse https://…' }),
         E('label', { class: 'cba-lbl' }, 'Aperçu'), apercu,
+        destinatairesBloc(),
         E('div', { class: 'cba-row', style: 'margin-top:1rem' },
-          E('button', { type: 'button', class: 'cba-btn pri', disabled: S.busy || !n || !NF.titre.trim() ? true : null, onclick: function () { envoyerNotif(null); } }, S.busy ? 'Envoi…' : 'Envoyer à tous (' + n + ')'),
+          E('button', { type: 'button', class: 'cba-btn pri', disabled: S.busy || !n || !NF.titre.trim() || (cible && !cible.ids.length) ? true : null, onclick: function () { envoyerNotif(null); } }, S.busy ? 'Envoi…' : cible ? 'Envoyer à ' + cible.ids.length + ' personne' + (cible.ids.length > 1 ? 's' : '') : 'Envoyer à tous (' + n + ')'),
           E('button', { type: 'button', class: 'cba-btn', disabled: S.busy || !moi || !NF.titre.trim() ? true : null, title: moi ? '' : 'Activez d’abord les notifications sur cet appareil', onclick: function () { envoyerNotif(moi); } }, 'M’envoyer un essai')),
         moi ? null : E('p', { style: 'font-size:13px;color:var(--muted,#666);margin:.6rem 0 0' }, 'Pour recevoir un essai sur cet appareil : fermez l’espace admin, page Application (ou Mon espace) › « Activer les notifications ».')),
       E('h2', { style: 'margin:1.6rem 0 .5rem' }, 'Derniers envois'),
       (d.envois || []).length ? E('table', { class: 'cba-tbl' }, E('tbody', {}, d.envois.map(function (x) {
-        return E('tr', {}, E('td', { style: 'white-space:nowrap' }, fmtDate(x.cree_le)), E('td', {}, E('strong', {}, x.titre), x.texte ? E('div', { style: 'font-size:13px;color:var(--muted,#666)' }, x.texte) : null),
+        return E('tr', {}, E('td', { style: 'white-space:nowrap' }, fmtDate(x.cree_le)), E('td', {}, E('strong', {}, x.titre), x.texte ? E('div', { style: 'font-size:13px;color:var(--muted,#666)' }, x.texte) : null, x.cible ? E('div', { style: 'font-size:12px;color:var(--muted,#666)' }, 'À : ' + x.cible) : null),
           E('td', { style: 'white-space:nowrap;text-align:right' }, (x.essai ? 'Essai · ' : '') + x.envoyees + ' reçue' + (x.envoyees > 1 ? 's' : '') + (x.echecs ? ' · ' + x.echecs + ' échec(s)' : '')));
       }))) : E('p', {}, 'Aucune notification envoyée pour l’instant.'),
       E('div', { class: 'cba-note', style: 'margin-top:1.2rem' }, E('strong', {}, 'Bon usage. '), 'Deux ou trois notifications par semaine au maximum (grands résultats, nouvelle Gazette, info importante d’un club) : au-delà, les gens les coupent. Une notification ne peut pas être reprise une fois envoyée : faites d’abord un essai sur votre téléphone.'));

@@ -78,3 +78,7 @@ notifications une fois sur la nouvelle adresse (comme pour réinstaller l'applic
 - `js/admin.js` : onglet Notifications de l'espace administrateur.
 - `supabase/notifications.sql` : tables `push_abonnements`, `push_reglages`, `notifications_envoyees`.
 - `supabase/functions/notifications/index.ts` : fonction serveur (clé publique, inscription, envoi chiffré).
+
+## Envoyer à une personne ou à un groupe
+
+Depuis le 2026-11-29, Admin › Notifications permet de choisir les destinataires (une ou plusieurs personnes, ou un groupe : abonnés BE+, rédaction, un club, ses coachs…). Mise en place et mode d’emploi : [POSTES-ET-NOTIFICATIONS.md](POSTES-ET-NOTIFICATIONS.md).
