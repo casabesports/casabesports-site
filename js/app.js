@@ -3986,7 +3986,7 @@ class Component extends DCLogic {
         const bloque = nEtat === 'bloque' || nEtat === 'installer' || nEtat === 'non-supporte';
         return {
           bellCls: s.notifBusy ? 'is-busy' : nEtat === 'actif' ? 'is-on' : bloque ? 'is-blocked' : 'is-off',
-          bellEtat: s.notifBusy ? 'Un instant…' : nEtat === 'actif' ? 'Activées' : nEtat === 'bloque' ? 'Bloquées' : nEtat === 'installer' ? 'Appli à installer' : nEtat === 'non-supporte' ? 'Indisponibles' : 'Touchez pour activer',
+          bellEtat: s.notifBusy ? 'Un instant…' : nEtat === 'actif' ? 'Activées' : nEtat === 'bloque' ? 'Bloquées' : nEtat === 'installer' ? 'À installer' : nEtat === 'non-supporte' ? 'Indisponibles' : 'Activer',
           bellAria: nEtat === 'actif' ? 'Notifications activées : toucher pour les couper' : 'Activer les notifications',
           bellHint: !s.notifBusy && bloque,
           profil: [CVV.prof && CVV.prof.hasPhoto ? 'Photo ajoutée' : 'Ajouter une photo', CVV.prof && CVV.prof.cvStatut ? 'CV : ' + String(CVV.prof.cvStatut).toLowerCase() : '', AN.on ? 'qui peut me trouver' : ''].filter(Boolean).join(' · '),
