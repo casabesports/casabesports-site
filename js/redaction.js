@@ -1197,15 +1197,16 @@ var CasaRedac = (function () {
       var m = p && rx.media.find(function (x) { return x.src === p.img || x.id === p.img; });
       var partners = (rx.fil.partners || []);
       D.title = 'Envoyer sur le Fil' + (p ? ' · ' + p.title : '');
-      D.partners = partners.map(function (x) { var on = (d.to || []).indexOf(x.id) >= 0; return { name: x.name, sub: x.etat || x.url || '', checked: on, toggle: function () { var to = (d.to || []).slice(); var i = to.indexOf(x.id); if (i >= 0) to.splice(i, 1); else to.push(x.id); setD({ to: to }); } }; });
-      D.hasPartners = partners.length > 0;
+      var to0 = d.to || partners.map(function (x) { return x.id; });
+      D.partners = partners.map(function (x) { var on = to0.indexOf(x.id) >= 0; return { name: x.name, sub: x.etat || x.url || '', checked: on, toggle: function () { var to = to0.slice(); var i = to.indexOf(x.id); if (i >= 0) to.splice(i, 1); else to.push(x.id); setD({ to: to }); } }; });
+      D.hasPartners = partners.length > 0; D.noPartners = !D.hasPartners;
       D.photoOk = !!m && R.droitOk(m, 'partenaires');
       D.photoInfo = !p || !p.img ? 'Pas de photo.' : D.photoOk ? 'La photo part avec son crédit (© ' + (m.credit || 'à préciser') + ').' : 'La photo n’est pas autorisée pour les partenaires : l’article part sans elle.';
       D.note = d.note || ''; D.onNote = function (e) { setD({ note: e.target.value }); };
       D.send = function () {
-        if (!p) return; var to = d.to || []; if (!to.length) { self.say('Choisissez au moins un partenaire'); return; }
+        if (!p) return; var to = to0; if (!to.length && partners.length) { self.say('Cochez au moins une rédaction'); return; }
         var item = { kind: 'article', title: p.title, dek: p.dek, body: p.body, sport: p.sport, tag: p.tag, credit: 'Casa Besports · ' + p.author, photo: D.photoOk ? { src: p.img, credit: m.credit, alt: p.alt } : null, note: d.note || '', sourceId: p.id };
-        var done = function (sent) { var ob = (rx.fil.outbox || []).concat([{ id: nid('out'), at: new Date().toISOString(), to: to.map(function (id) { return (partners.find(function (x) { return x.id === id; }) || { name: id }).name; }).join(', '), title: p.title, status: sent ? 'envoyé' : 'démonstration' }]); R.put(self, { fil: Object.assign({}, rx.fil, { outbox: ob }) }); self.setPost(p.id, {}, 'Envoyé sur le Fil : ' + to.length + ' partenaire(s).'); R.ui(self, { dlg: null }); self.say(sent ? 'Envoyé sur le Fil' : 'Démonstration : envoi simulé (activez le Fil sur le serveur)'); };
+        var done = function (sent) { var ob = (rx.fil.outbox || []).concat([{ id: nid('out'), at: new Date().toISOString(), to: to.length ? to.map(function (id) { return (partners.find(function (x) { return x.id === id; }) || { name: id }).name; }).join(', ') : 'aucun partenaire relié', title: p.title, status: sent ? 'envoyé' : 'démonstration' }]); R.put(self, { fil: Object.assign({}, rx.fil, { outbox: ob }) }); self.setPost(p.id, {}, 'Envoyé sur le Fil : ' + to.length + ' partenaire(s).'); R.ui(self, { dlg: null }); self.say(sent ? 'Envoyé sur le Fil' : 'Essai noté dans « Mes envois » : le Fil n’est pas encore branché'); };
         if (R.serverOn() && rx.fil.active) R.call('POST', '/fil/envoyer', { to: to, item: item }).then(function (r) { if (r && r.fil) R.put(self, { fil: r.fil }); done(true); }).catch(function (e) { self.say(e.message); });
         else done(false);
       };
@@ -1275,18 +1276,29 @@ var CasaRedac = (function () {
 
   /* ================= fil d’échange entre rédactions ================= */
   function filVals(self, c, rx, u) {
-    var F = {}; var fil = rx.fil || {}; var t = u.filTab || 'in';
+    var F = {}; var fil = rx.fil || {}; var t = u.filTab || 'todo'; if (['todo', 'done', 'sent'].indexOf(t) < 0) t = 'todo';
+    var isAdmin = c.isAdmin || (self.state && self.state.role === 'admin');
     var inbox = (fil.inbox || []).slice().sort(function (a, b) { return (b.at || '').localeCompare(a.at || ''); });
-    F.tabs = [['in', 'Reçus', inbox.filter(function (x) { return x.status === 'nouveau'; }).length], ['out', 'Envoyés', 0], ['part', 'Partenaires', 0]].map(function (x) { return Object.assign(pill(t === x[0]), { label: x[1], badge: x[2] ? String(x[2]) : '', hasBadge: x[2] > 0, pick: function () { R.ui(self, { filTab: x[0] }); } }); });
-    F.isIn = t === 'in'; F.isOut = t === 'out'; F.isPart = t === 'part';
-    F.state = fil.active ? 'Activé · ' + (fil.partners || []).length + ' rédaction(s) partenaire(s)' : (R.serverOn() ? 'Non activé sur ce serveur' : 'Démonstration');
-    F.stateColor = fil.active ? 'var(--success)' : 'var(--gold-text)';
-    F.info = fil.active ? 'Les contenus bruts (titre, chapeau, texte, crédits et droits de la photo) s’échangent entre rédactions, y compris entre plateformes différentes. Rien n’est publié sans relecture.' : 'L’activation se fait par l’administrateur de la plateforme : nom de la rédaction et liste des partenaires (adresse et clé partagée) dans le fichier .env. Voir la fiche d’aide « Le Fil ».';
+    var todo = inbox.filter(function (x) { return x.status === 'nouveau'; }), done = inbox.filter(function (x) { return x.status !== 'nouveau'; });
+    var outbox = (fil.outbox || []).slice().reverse();
+    var partners = fil.partners || [];
+    // Trois onglets parlants : ce qui attend une décision, ce qui est réglé, ce que j’ai proposé.
+    F.tabs = [['todo', 'À traiter', todo.length], ['done', 'Déjà traités', 0], ['sent', 'Mes envois', 0]].map(function (x) { return Object.assign(pill(t === x[0]), { label: x[1], badge: x[2] ? String(x[2]) : '', hasBadge: x[2] > 0, pick: function () { R.ui(self, { filTab: x[0], filOpen: null }); } }); });
+    F.isTodo = t === 'todo'; F.isDone = t === 'done'; F.isSent = t === 'sent';
+    // État en mots simples, sans jargon technique.
+    F.on = !!fil.active && partners.length > 0; F.off = !F.on;
+    F.state = F.on ? 'Branché · ' + partners.length + ' rédaction' + (partners.length > 1 ? 's' : '') + ' partenaire' + (partners.length > 1 ? 's' : '') : 'Pas encore branché';
+    F.stateColor = F.on ? 'var(--success)' : 'var(--gold-text)';
+    F.partnersLine = F.on ? 'Partenaires : ' + partners.map(function (x) { return x.name; }).join(', ') + '.' : '';
+    F.offText = 'Aucune rédaction partenaire n’est encore reliée : rien ne peut arriver ici pour le moment.' + (isAdmin ? ' Le branchement se fait une seule fois, côté serveur.' : ' C’est l’administrateur qui s’en occupe.');
+    F.canHelp = isAdmin; F.help = function () { R.ui(self, { aideOpen: true, aideId: 'fil', aideQ: '' }); };
+    F.canRefresh = R.serverOn();
     var setStatus = function (it, st) { var ib = (fil.inbox || []).map(function (x) { return x.id === it.id ? Object.assign({}, x, { status: st }) : x; }); R.put(self, { fil: Object.assign({}, fil, { inbox: ib }) }); if (R.serverOn()) R.call('POST', '/fil/' + encodeURIComponent(it.id) + '/statut', { status: st }).catch(function () {}); };
-    F.inbox = inbox.map(function (it) {
-      var open = u.filOpen === it.id; var st = { nouveau: ['Nouveau', '#fff1d6', '#7a5208'], repris: ['Repris en brouillon', '#d8efe6', '#11583f'], ignore: ['Ignoré', '#e6e6e6', '#555'] }[it.status] || ['', '', ''];
+    var card = function (it) {
+      var open = u.filOpen === it.id; var st = { nouveau: ['À traiter', '#fff1d6', '#7a5208'], repris: ['Repris en brouillon', '#d8efe6', '#11583f'], ignore: ['Ignoré', '#e6e6e6', '#555'] }[it.status] || ['', '', ''];
       return { from: it.from, when: R.fmtDateTime(it.at), kind: it.kind === 'visuel' ? 'Visuel' : it.kind === 'page' ? 'Page' : 'Article', title: it.title, dek: it.dek || '', body: c.blocksOf(it.body || ''), credit: it.credit ? 'Crédit : ' + it.credit : '', photo: it.photo && it.photo.src ? it.photo.src : '', hasPhoto: !!(it.photo && it.photo.src), photoCredit: it.photo && it.photo.credit ? '© ' + it.photo.credit : '',
-        stLabel: st[0], stBg: st[1], stFg: st[2], open: open, toggle: function () { R.ui(self, { filOpen: open ? null : it.id }); }, toggleLabel: open ? 'Masquer le texte' : 'Lire le texte', isNew: it.status === 'nouveau',
+        note: it.note ? '« ' + it.note + ' »' : '', hasNote: !!it.note,
+        stLabel: st[0], stBg: st[1], stFg: st[2], open: open, toggle: function () { R.ui(self, { filOpen: open ? null : it.id }); }, toggleLabel: open ? 'Refermer' : 'Lire', isNew: it.status === 'nouveau', isIgnored: it.status === 'ignore',
         take: function () {
           var id = 'f' + Date.now(); var who = self.me().name;
           var p = { id: id, author: who, status: 'draft', updated: 'à l’instant', updatedAt: new Date().toISOString(), sport: it.sport || 'Autre', tag: it.tag || 'Fil', clubs: [], img: it.photo && it.photo.src ? it.photo.src : 'assets/hero.jpg', alt: it.photo && it.photo.alt ? it.photo.alt : '', premium: false, schedule: '', type: 'article', title: it.title, dek: it.dek || '', body: (it.body || '') + '\n\n*Source : ' + it.from + (it.credit ? ' · ' + it.credit : '') + '*', log: [{ who: who, when: 'à l’instant', at: new Date().toISOString(), what: 'Repris du Fil : ' + it.from + '.' }] };
@@ -1295,12 +1307,18 @@ var CasaRedac = (function () {
           self.setState({ posts: [p].concat(self.posts()) }); setStatus(it, 'repris');
           c.openEditById(id); self.say('Repris en brouillon : il suivra la relecture normale');
         },
-        ignore: function () { setStatus(it, 'ignore'); } };
-    });
-    F.hasIn = F.inbox.length > 0; F.noIn = !F.hasIn;
-    F.outbox = (fil.outbox || []).slice().reverse().map(function (x) { return { title: x.title, to: x.to, when: R.fmtDateTime(x.at), status: x.status }; }); F.hasOut = F.outbox.length > 0; F.noOut = !F.hasOut;
-    F.partners = (fil.partners || []).map(function (x) { return { name: x.name, url: x.url || '', etat: x.etat || (x.last ? 'Dernier échange : ' + R.fmtDateTime(x.last) : 'Configuré') }; }); F.hasPart = F.partners.length > 0;
-    F.refresh = function () { if (!R.serverOn()) { self.say('Démonstration : pas de serveur'); return; } R.call('GET', '/fil').then(function (r) { R.put(self, { fil: r }); self.say('Fil à jour'); }).catch(function (e) { self.say(e.message); }); };
+        ignore: function () { setStatus(it, 'ignore'); self.say('Classé dans « Déjà traités »'); },
+        restore: function () { setStatus(it, 'nouveau'); self.say('Remis dans « À traiter »'); } };
+    };
+    F.todo = todo.map(card); F.hasTodo = F.todo.length > 0; F.noTodo = !F.hasTodo;
+    F.done = done.map(card); F.hasDone = F.done.length > 0; F.noDone = !F.hasDone;
+    F.outbox = outbox.map(function (x) { return { title: x.title, to: x.to, when: R.fmtDateTime(x.at), status: x.status === 'démonstration' ? 'Essai (non parti)' : 'Envoyé' }; }); F.hasOut = F.outbox.length > 0; F.noOut = !F.hasOut;
+    // Proposer un article directement depuis le Fil, sans passer par l’éditeur.
+    var mine = (c.posts || []).filter(function (p) { return String(p.title || '').trim() && p.status !== 'rejected'; }).slice(0, 40);
+    F.sendOpts = [opt('', 'Choisir un de vos articles…')].concat(mine.map(function (p) { return opt(p.id, p.title); }));
+    F.canSend = mine.length > 0;
+    F.onSendPick = function (e) { var id = e.target.value; if (!id) return; e.target.value = ''; R.ui(self, { dlg: { kind: 'fil', post: id } }); };
+    F.refresh = function () { R.call('GET', '/fil').then(function (r) { R.put(self, { fil: r }); self.say('Fil à jour'); }).catch(function (e) { self.say(e.message); }); };
     return F;
   }
 
