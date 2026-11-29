@@ -3616,11 +3616,30 @@ class Component extends DCLogic {
       fond: e.fondPerso || ('assets/studio/' + (['gold-edition', 'classic-microphone', 'studio-session', 'warm-studio'].indexOf(e.fond) >= 0 ? e.fond : (e.cat === 'emission' ? 'studio-session' : 'warm-studio')) + '-paysage.jpg'),
       sponsor: e.sponsor ? 'Contenu sponsorisé · avec ' + e.sponsor : '', hasSponsor: !!e.sponsor, invite: e.invite ? 'Invité : ' + [e.invite, e.inviteRole].filter(Boolean).join(', ') : '', hasInvite: !!e.invite }; };
     const podList = podAll.filter((e) => podF === 'tout' || (podF === 'reactions' ? e.cat !== 'emission' : e.cat === podF));
+    // Le livre audio de la semaine (contenus/livres-audio.js, admin › « Podcast · Livre audio de la semaine ») :
+    // affiché seulement si les droits sont vérifiés (domaine public ou accord écrit), écoute et téléchargement gratuits pour tous
+    const today = new Date(); const todayK = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
+    const livAll = (Array.isArray(window.CASA_LIVRES_AUDIO) ? window.CASA_LIVRES_AUDIO : [])
+      .filter((l) => l && l.titre && l.actif !== false && l.droitsVerifies === true && (l.audio || l.telecharger) && (!l.semaine || String(l.semaine) <= todayK))
+      .sort((a, b) => String(b.semaine || '') > String(a.semaine || '') ? 1 : -1);
+    const livItem = (l, i) => { const id = 'livre-' + (l.id || i), on = s.podId === id; const d = l.semaine ? pd(l.semaine) : null;
+      return { titre: l.titre, auteur: l.auteur || '', hasAuteur: !!l.auteur, lu: [l.lecteur ? 'Lu par ' + l.lecteur : '', l.duree || ''].filter(Boolean).join(' · '), hasLu: !!(l.lecteur || l.duree),
+        semaine: d ? 'Semaine du ' + d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }) : '', resume: l.resume || '', hasResume: !!l.resume, pourquoi: l.pourquoi || '', hasPourquoi: !!l.pourquoi,
+        img: l.img || 'assets/studio/gold-edition-portrait.jpg', hasAudio: !!l.audio, hasDl: !!l.telecharger, dl: l.telecharger || '',
+        droits: [l.licence || 'Libre de droits', l.source ? 'enregistrement ' + l.source : ''].filter(Boolean).join(' · '), lienSource: l.lienSource || '', hasSource: !!l.lienSource,
+        on, cls: on ? 'is-on' : '', playLabel: on && s.podPlaying ? 'Pause' : 'Écouter', pressed: on && s.podPlaying ? 'true' : 'false',
+        play: () => this.podPlay({ id, title: l.titre + (l.auteur ? ' · ' + l.auteur : ''), audio: l.audio }) }; };
+    const livres = livAll.map(livItem);
     const podcast = {
-      has: podAll.length > 0, none: !podAll.length, une: podAll[0] ? podEp(podAll[0]) : {}, hasUne: !!podAll[0],
-      list: (podF === 'tout' ? podList.slice(1) : podList).map(podEp), hasList: (podF === 'tout' ? podList.length > 1 : podList.length > 0), vide: podAll.length > 0 && !podList.length,
-      filtres: [['tout', 'Tout'], ['emission', 'Émissions'], ['reactions', 'Réactions d’après-match'], ['joueur', 'Joueurs'], ['coach', 'Coachs'], ['staff', 'Staffs'], ['supporter', 'Supporters']]
-        .filter(([id]) => id === 'tout' || id === 'emission' || id === 'reactions' || podAll.some((e) => e.cat === id)).map(([id, label]) => ({ label, sel: podF === id ? 'true' : 'false', cls: podF === id ? 'is-on' : '', pick: () => this.setState({ podF: id }) })),
+      une: podAll[0] ? podEp(podAll[0]) : {}, hasUne: !!podAll[0] && podF !== 'livres',
+      list: podF === 'livres' ? [] : (podF === 'tout' ? podList.slice(1) : podList).map(podEp), hasList: podF !== 'livres' && (podF === 'tout' ? podList.length > 1 : podList.length > 0), vide: podF !== 'livres' && podAll.length > 0 && !podList.length,
+      has: podAll.length > 0 || livAll.length > 0, none: !podAll.length && !livAll.length,
+      livre: livres[0] || {}, hasLivre: livres.length > 0 && (podF === 'tout' || podF === 'livres'), livresAvant: podF === 'livres' ? livres.slice(1) : [], hasLivresAvant: podF === 'livres' && livres.length > 1,
+      admin: s.role === 'admin' && !window.CASA_APERCU,
+      ajoutEpisode: () => { if (window.CasaAdmin && window.CasaAdmin.editSection) window.CasaAdmin.editSection('CASA_PODCAST'); },
+      ajoutLivre: () => { if (window.CasaAdmin && window.CasaAdmin.editSection) window.CasaAdmin.editSection('CASA_LIVRES_AUDIO'); },
+      filtres: [['tout', 'Tout'], ['livres', 'Livres audio'], ['emission', 'Émissions'], ['reactions', 'Réactions d’après-match'], ['joueur', 'Joueurs'], ['coach', 'Coachs'], ['staff', 'Staffs'], ['supporter', 'Supporters']]
+        .filter(([id]) => id === 'tout' || id === 'emission' || id === 'reactions' || (id === 'livres' ? livAll.length > 0 : podAll.some((e) => e.cat === id))).map(([id, label]) => ({ label, sel: podF === id ? 'true' : 'false', cls: podF === id ? 'is-on' : '', pick: () => this.setState({ podF: id }) })),
       envoyer: () => this.go('contact'),
       mini: { on: !!s.podId, titre: s.podT || '', pct: s.podPct || '0%', playing: !!s.podPlaying, paused: !s.podPlaying, toggle: () => this.podToggle(), stop: () => this.podStop(), label: s.podPlaying ? 'Pause' : 'Reprendre' }
     };

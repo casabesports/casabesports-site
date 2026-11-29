@@ -235,6 +235,14 @@ Contenus du site › **Podcast** : un épisode = un titre, une phrase de présen
 
 À faire une seule fois avant le premier envoi : Supabase › SQL Editor › New query, collez le contenu de `supabase/podcast.sql`, puis « Run ». Sans cette étape, le stockage refuse les fichiers audio. Publiez une réaction seulement avec l'accord de la personne enregistrée.
 
+### Le livre audio de la semaine
+
+Contenus du site › **Podcast · Livre audio de la semaine** (ou, sur la page « Le podcast », bouton administrateur « + Livre audio de la semaine »). Un livre = la semaine (le lundi, 2026-12-07), le titre, l'auteur, la voix, la durée, un résumé, « pourquoi BE+ le suggère », une image (facultatif : sinon le disque or), le fichier à écouter (.mp3), le lien de téléchargement gratuit (.zip ou page de la source), la source, la licence et la page de la source.
+
+Droits : seulement des livres libres de droits. Domaine public (LibriVox, Littérature audio : vérifiez la licence affichée sur la page du livre) ou accord écrit de l'auteur ou de l'éditeur. Jamais un livre acheté (Audible…) ni un fichier trouvé sans licence. Cochez « Droits vérifiés » : sans cette case, le livre ne s'affiche pas.
+
+Le livre de la semaine en cours s'affiche en grand sur la page « Le podcast » ; les anciens restent dans le filtre « Livres audio ». Un livre daté d'une semaine à venir n'apparaît qu'à partir de son lundi. Pour retirer un livre : décochez « Affiché sur le site » ou « Supprimer », puis « Enregistrer et publier ».
+
 ## Accueil épuré et couleurs des fonds
 
 - **Mon essentiel** : un abonné connecté voit d'abord six raccourcis (mes clubs, le podcast, la Gazette, ma compo AR, mon quotidien, mon abonnement) ; la porte « passionné / pro » ne lui est plus montrée.
