@@ -2473,6 +2473,20 @@ textarea.field { min-height: 92px; padding: .7rem .9rem; line-height: 1.5; resiz
 .cv-or .cv-per { color: #8a6a1f; }
 .cv-or .cv-sceau { --ink: #a8822c; }
 .cv-or .cv-logo { filter: brightness(.6) sepia(1) saturate(2.6) hue-rotate(-14deg); }
+/* Thème BE+ (par défaut) : bleu nuit #10283a, liseré or #f2b33d, League Spartan, comme le site et l'appli */
+.cv-be { --be-nuit: #10283a; --be-or: #f2b33d; color: #142b3b; }
+.cv-be .cv-top, .cv-be .cv-foot { background: var(--be-nuit); color: #fff; border-bottom: .25em solid var(--be-or); }
+.cv-be .cv-foot { border-bottom: 0; border-top: .25em solid var(--be-or); }
+.cv-be .cv-kind { color: var(--be-or); }
+.cv-be .cv-band, .cv-be .cv-h span { background: var(--be-nuit); color: #fff; }
+.cv-be .cv-h span { box-shadow: inset 0 -.22em 0 var(--be-or); }
+.cv-be .cv-titre, .cv-be .cv-item-h strong { color: var(--be-nuit); }
+.cv-be .cv-contact, .cv-be .cv-per { color: #587080; }
+.cv-be .cv-item-s, .cv-be .cv-item-d { color: #3b5566; }
+.cv-be .cv-accroche { border-left-color: var(--be-or); color: #142b3b; }
+.cv-be .cv-tags span { border-color: var(--be-nuit); color: var(--be-nuit); }
+.cv-be .cv-sceau { --ink: #10283a; }
+.cv-be .cv-sceau-k { background: var(--be-or); }
 .cv-accroche { margin: 0 3.6em 1.2em; font-size: 1.08em; font-weight: 600; color: #222; border-left: .35em solid #000; padding-left: .9em; }
 .cv-cols { display: grid; grid-template-columns: minmax(0, 1fr) 15em; gap: 2.4em; padding: .6em 3.6em 2em; flex: 1; }
 .cv-cols:has(> .cv-main:only-child) { grid-template-columns: minmax(0, 1fr); }
@@ -2503,6 +2517,53 @@ textarea.field { min-height: 92px; padding: .7rem .9rem; line-height: 1.5; resiz
   html.cv-print #cv-print-root { display: block; }
   html.cv-print #cv-print-root .cv-page { width: 210mm; min-height: 297mm; --cvk: 4.3mm; font-size: var(--cvk); border: 0; box-shadow: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; break-inside: avoid; }
 }
+
+/* ---------- Mon quotidien : Victoire de la journée (couleurs BE+ : bleu nuit, or) ---------- */
+.vj { display: flex; flex-direction: column; gap: 1rem; max-width: 860px; }
+.vj-hero { background: var(--rade, #10283a); color: #fff; padding: 1.4rem 1.5rem 1.3rem; border-bottom: 4px solid var(--sun, #f2b33d); }
+.vj-eb { font-family: var(--bn-font); font-weight: 700; font-size: 11.5px; letter-spacing: .2em; text-transform: uppercase; color: var(--sun, #f2b33d); }
+.vj-score { display: flex; align-items: baseline; gap: .2rem; margin: .35rem 0 .5rem; font-family: var(--bn-font); font-weight: 800; line-height: 1; }
+.vj-big { font-size: 64px; letter-spacing: -.04em; }
+.vj-sur { font-size: 26px; color: #a9bcc6; }
+.vj-segs, .vj-mini-segs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.vj-segs span { height: 8px; }
+.vj-mini-segs span { height: 6px; }
+.vj-t { font-family: var(--bn-font); font-weight: 800; text-transform: uppercase; letter-spacing: -.01em; font-size: clamp(1.25rem, 3vw, 1.7rem); line-height: 1.1; margin: 1rem 0 .4rem; color: #fff; }
+.vj-sub { margin: 0; color: #c9d6dc; font-size: 14.5px; max-width: 56ch; }
+.vj-stats { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; margin-top: .9rem; font-size: 13.5px; color: #c9d6dc; }
+.vj-stats strong { color: var(--sun, #f2b33d); font-family: var(--bn-font); }
+.vj-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .8rem; }
+.vj-step { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--line-2); padding: 1rem 1.1rem; }
+.vj-step.is-cur { border-left-color: var(--sun, #f2b33d); }
+.vj-step.is-ok { border-left-color: var(--rade, #10283a); }
+.vj-step-h { display: flex; gap: .85rem; align-items: center; }
+.vj-n { width: 40px; height: 40px; flex: none; display: inline-flex; align-items: center; justify-content: center; font-family: var(--bn-font); font-weight: 800; font-size: 18px; border: 2px solid var(--ink); color: var(--ink); }
+.vj-step.is-ok .vj-n { background: var(--sun, #f2b33d); border-color: var(--sun, #f2b33d); color: #10283a; }
+.vj-k { font-family: var(--bn-font); font-weight: 700; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+.vj-st { margin: .1rem 0 0; font-family: var(--bn-font); font-weight: 800; text-transform: uppercase; font-size: 1.15rem; letter-spacing: -.01em; color: var(--ink); line-height: 1.1; }
+.vj-dek { font-size: 13.5px; color: var(--text-2); }
+.vj-ico { color: var(--ink); opacity: .55; flex: none; }
+.vj-choix { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .45rem; margin: .85rem 0 .7rem; }
+.vj-c { min-height: 48px; padding: .4rem .5rem; border: 1.5px solid var(--line-2); background: var(--surface-2); color: var(--text); font-family: var(--bn-font); font-weight: 700; font-size: 14.5px; cursor: pointer; border-radius: 0; line-height: 1.15; }
+.vj-c:hover { border-color: var(--ink); }
+.vj-c.is-on { background: var(--rade, #10283a); border-color: var(--rade, #10283a); color: #fff; box-shadow: inset 0 -4px 0 var(--sun, #f2b33d); }
+[data-cb-theme="dark"] .vj-c.is-on, [data-cb-theme="noir"] .vj-c.is-on, [data-cb-theme="oled"] .vj-c.is-on, [data-cb-theme="maree-sombre"] .vj-c.is-on { background: var(--sun, #f2b33d); border-color: var(--sun, #f2b33d); color: #10283a; box-shadow: none; }
+.vj-note { display: flex; flex-direction: column; gap: .3rem; }
+.vj-etat { font-family: var(--bn-font); font-weight: 700; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--gold-text); }
+.vj-note .field { min-height: 42px; font-size: 14px; }
+.vj-hist { background: var(--surface); border: 1px solid var(--line); padding: 1rem 1.1rem; }
+.vj-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .35rem; }
+.vj-day { display: flex; flex-direction: column; align-items: center; gap: .35rem; padding: .5rem .2rem; border: 1px solid var(--line); }
+.vj-day.is-today { border-color: var(--ink); }
+.vj-day.is-full { background: var(--rade, #10283a); border-color: var(--rade, #10283a); }
+.vj-day.is-full .vj-dl { color: #fff; }
+.vj-dl { font-family: var(--bn-font); font-weight: 700; font-size: 12px; color: var(--muted); white-space: nowrap; }
+.vj-dots { display: flex; gap: 3px; }
+.vj-dots i { width: 8px; height: 8px; background: var(--line-2); display: block; }
+.vj-dots i.is-on { background: var(--sun, #f2b33d); }
+.vj-mini { text-align: left; cursor: pointer; width: 100%; }
+.vj-mini-t { font-family: var(--bn-font); font-weight: 800; text-transform: uppercase; color: var(--ink); font-size: 1.05rem; line-height: 1.15; margin: .7rem 0 .2rem; }
+@media (max-width: 560px) { .vj-hero { padding: 1.1rem 1rem; } .vj-big { font-size: 52px; } .vj-c { font-size: 13px; padding: .35rem .3rem; } .vj-step { padding: .9rem .85rem; } .vj-dl { font-size: 10.5px; } }
 
 /* ---------- Vérifier un certificat ---------- */
 .vf-wrap { padding-top: 1.75rem; padding-bottom: 5rem; max-width: 860px; }
@@ -6561,7 +6622,7 @@ img, video, canvas, svg { max-width: 100%; }
                 <sc-if value="{{cvv.adm.hasDetail}}" hint-placeholder-val="{{ false }}">
                   <div class="rs-detail">
                     <div class="tr-row" style="justify-content: space-between"><span class="bn-etiq">{{cvv.adm.detail.ref}}</span><button type="button" class="tr-x2" onClick="{{cvv.adm.detail.close}}" aria-label="Fermer">×</button></div>
-                    <div class="rs-cvprev"><div class="cv-page" id="cv-page-adm">
+                    <div class="rs-cvprev"><div class="cv-page {{cvv.adm.detail.r.themeCls}}" id="cv-page-adm">
   <header class="cv-top"><img class="cv-logo" src="assets/logo-be.svg" alt="BE+" width="67" height="40"><span class="cv-kind">Curriculum vitæ</span></header>
   <div class="cv-id">
     <sc-if value="{{cvv.adm.detail.r.hasPhoto}}" hint-placeholder-val="{{ false }}"><div class="cv-photo {{cvv.adm.detail.r.photoCls}}"><img src="{{cvv.adm.detail.r.photo}}" alt="Photo de {{cvv.adm.detail.r.fullname}}"></div></sc-if>
@@ -8000,7 +8061,7 @@ img, video, canvas, svg { max-width: 100%; }
       <div style="max-width: 560px; margin: 2rem auto; text-align: center; background: var(--surface); border: 1px solid var(--line); border-radius: 0; padding: 2.5rem 1.75rem">
         <span style="width: 64px; height: 64px; border-radius: 50%; background: var(--surface-2); color: var(--gold-text); display: inline-flex; align-items: center; justify-content: center; margin-bottom: 1rem"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg></span>
         <h1 class="h2" style="font-size: 2.2rem; margin-bottom: .6rem">Mon quotidien</h1>
-        <p style="color: var(--text-2); line-height: 1.6; margin: 0 0 1.5rem">Votre espace privé, à l’essentiel : ma journée, agenda, listes, activité et budget sport.</p>
+        <p style="color: var(--text-2); line-height: 1.6; margin: 0 0 1.5rem">Votre espace privé, à l’essentiel : ma journée, la victoire du jour, agenda, listes, activité et budget sport.</p>
         <button type="button" class="btn btn-dark" onClick="{{openLogin}}">Se connecter pour y accéder</button>
       </div>
     </sc-if>
@@ -8029,6 +8090,7 @@ img, video, canvas, svg { max-width: 100%; }
             <sc-for list="{{pv.today}}" as="ev" hint-placeholder-count="3"><div style="display: flex; gap: .75rem; align-items: center; padding: .55rem 0; border-bottom: 1px solid var(--line)"><span class="num" style="width: 52px; color: var(--ink)">{{ev.time}}</span><span style="width: 8px; height: 8px; border-radius: 50%; background: {{ev.color}}; flex: none"></span><span style="flex: 1; font-weight: 700; color: var(--text)">{{ev.title}}</span><span class="cond" style="font-size: 11px; color: var(--muted)">{{ev.cat}}</span></div></sc-for>
             <sc-if value="{{pv.noToday}}" hint-placeholder-val="{{ false }}"><p style="color: var(--muted); margin: 0">Rien de prévu aujourd’hui.</p></sc-if>
           </div></div>
+          <div class="bento-item s2"><button type="button" class="b-card vj-mini" onClick="{{pv.win.go}}"><div class="b-head"><span class="cond" style="color: var(--gold-text)">Victoire de la journée</span><span class="b-more">{{pv.win.n}}/3</span></div><div class="vj-mini-segs" aria-hidden="true"><sc-for list="{{pv.win.segs}}" as="sg" hint-placeholder-count="3"><span style="background: {{sg.bg}}"></span></sc-for></div><div class="vj-mini-t">{{pv.win.titre}}</div><div style="font-size: 13px; color: var(--muted)">Physique · Mentale · Spirituelle · {{pv.win.streak}}</div></button></div>
           <div class="bento-item"><button type="button" onClick="{{goMeteo}}" class="b-card" style="text-align: left; cursor: pointer"><div class="b-head"><span class="cond" style="color: var(--gold-text)">Météo · {{wx.city}}</span></div><div style="display: flex; align-items: center; gap: .6rem"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--gold-text)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{wx.nowIco}}"></path></svg><span class="num" style="font-size: 40px; color: var(--ink)">{{wx.nowTemp}}</span></div><div style="font-size: 13.5px; color: var(--text-2); margin-top: .3rem">{{wx.nowLabel}} · {{wx.adviceShort}}</div></button></div>
           <div class="bento-item"><div class="b-card"><div class="b-head"><span class="cond" style="color: var(--gold-text)">À faire</span><button type="button" class="b-more" onClick="{{pv.goListes}}">Listes</button></div>
             <sc-for list="{{pv.todoTop}}" as="it" hint-placeholder-count="3"><label style="display: flex; gap: .6rem; align-items: center; min-height: 38px; cursor: pointer; color: var(--text); font-size: 14px"><input type="checkbox" checked="{{it.done}}" onChange="{{it.toggle}}" style="width: 18px; height: 18px; accent-color: var(--ink)"><span style="text-decoration: {{it.deco}}">{{it.text}}</span></label></sc-for>
@@ -8036,6 +8098,38 @@ img, video, canvas, svg { max-width: 100%; }
           </div></div>
           <div class="bento-item"><div class="b-card"><div class="b-head"><span class="cond" style="color: var(--gold-text)">Activité · 7 jours</span><button type="button" class="b-more" onClick="{{pv.goActivite}}">Suivi</button></div><div class="num" style="font-size: 34px; color: var(--ink)">{{pv.weekMin}}</div><div style="font-size: 13px; color: var(--muted)">minutes de sport · objectif {{pv.goal}} min</div><div style="height: 8px; background: var(--surface-2); border-radius: 0; margin-top: .6rem; overflow: hidden"><div style="height: 8px; width: {{pv.goalPct}}; background: var(--acc)"></div></div></div></div>
           <div class="bento-item"><div class="b-card"><div class="b-head"><span class="cond" style="color: var(--gold-text)">Budget sport · {{pv.monthLabel}}</span><button type="button" class="b-more" onClick="{{pv.goBudget}}">Détail</button></div><div class="num" style="font-size: 34px; color: var(--ink)">{{pv.monthTotal}}</div><div style="font-size: 13px; color: var(--muted)">dépensés ce mois-ci</div></div></div>
+        </div>
+      </sc-if>
+
+      <!-- VICTOIRE DE LA JOURNÉE (3 étapes) -->
+      <sc-if value="{{pv.tVictoire}}" hint-placeholder-val="{{ false }}">
+        <div class="vj">
+          <div class="vj-hero">
+            <div class="vj-eb">{{todayLabel}}</div>
+            <div class="vj-score"><span class="vj-big">{{pv.win.n}}</span><span class="vj-sur">/3</span></div>
+            <div class="vj-segs" aria-hidden="true"><sc-for list="{{pv.win.segs}}" as="sg" hint-placeholder-count="3"><span style="background: {{sg.bg}}"></span></sc-for></div>
+            <h3 class="vj-t" role="status">{{pv.win.titre}}</h3>
+            <p class="vj-sub">{{pv.win.sub}}</p>
+            <div class="vj-stats"><span><strong>{{pv.win.streak}}</strong></span><span>Journées gagnées : <strong>{{pv.win.total}}</strong></span></div>
+          </div>
+          <ol class="vj-steps">
+            <sc-for list="{{pv.win.steps}}" as="st" hint-placeholder-count="3">
+              <li class="vj-step {{st.cur}} {{st.okCls}}">
+                <div class="vj-step-h">
+                  <span class="vj-n" aria-hidden="true">{{st.mark}}</span>
+                  <div style="flex: 1; min-width: 0"><div class="vj-k">Étape {{st.n}}</div><h4 class="vj-st">{{st.titre}}</h4><div class="vj-dek">{{st.dek}}</div></div>
+                  <svg class="vj-ico" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{st.ico}}"></path></svg>
+                </div>
+                <div class="vj-choix" role="group" aria-label="{{st.titre}}"><sc-for list="{{st.choix}}" as="c" hint-placeholder-count="3"><button type="button" class="vj-c {{c.cls}}" aria-pressed="{{c.pressed}}" onClick="{{c.pick}}">{{c.label}}</button></sc-for></div>
+                <label class="vj-note"><span class="vj-etat">{{st.etat}}</span><input class="field" value="{{st.note}}" onChange="{{st.onNote}}" maxlength="140" placeholder="{{st.ph}}" aria-label="{{st.aria}}"></label>
+              </li>
+            </sc-for>
+          </ol>
+          <div class="vj-hist">
+            <div class="cond" style="font-size: 12px; color: var(--muted); margin-bottom: .5rem">Mes 7 derniers jours</div>
+            <div class="vj-days"><sc-for list="{{pv.win.hist}}" as="h" hint-placeholder-count="7"><div class="vj-day {{h.today}} {{h.full}}" role="img" aria-label="{{h.aria}}"><span class="vj-dl">{{h.l}}</span><span class="vj-dots"><sc-for list="{{h.dots}}" as="d" hint-placeholder-count="3"><i class="{{d.cls}}"></i></sc-for></span></div></sc-for></div>
+            <p class="tr-muted" style="margin: .8rem 0 0; font-size: 13px">Chaque point doré est une étape gagnée (physique, mentale, spirituelle). Vos victoires restent sur cet appareil. <button type="button" class="lnk" onClick="{{pv.win.reset}}">Remettre la journée à zéro</button></p>
+          </div>
         </div>
       </sc-if>
 

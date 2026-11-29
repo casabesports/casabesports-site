@@ -832,7 +832,7 @@ class Component extends DCLogic {
       }
     }
     // navigation
-    const pagesMap = [['jeu|quiz|devine', 'jeux', 'les Jeux'], ['boutique|shop|magasin', 'shop', 'Boutique'], ['tableau de bord|dashboard', 'home', 'l’accueil'], ['terrain', 'live', 'Le Terrain'], ['actu|article|news', 'news', 'Actualités'], ['video', 'videos', 'Vidéos'], ['handi|fauteuil|sport adapte|paralymp|cecifoot', 'handisport', 'la rubrique Handisport'], ['club', 'clubs', 'Clubs'], ['joueur', 'players', 'Joueurs'], ['discipline|sport', 'clubs', 'Clubs et disciplines'], ['carte|territoire', 'map', 'Territoire'], ['abonnement|offre', 'offers', 'Abonnements'], ['partenaire|sponsor', 'partners', 'Partenaires'], ['contact|ecrire', 'contact', 'Contact'], ['propos|histoire de casa', 'about', 'À propos'], ['panier', 'cart', 'Panier'], ['espace|compte', 'account', 'Mon espace'], ['redaction|studio|relecture', 'studio', 'Espace rédaction'], ['club ?house|communaute', 'clubhouse', 'le Club House'], ['culture|musee|exposition', 'culture', 'Culture'], ['meteo|temps', 'meteo', 'Météo'], ['quotidien|agenda|liste', 'private', 'Mon quotidien'], ['curriculum|mon cv|\\bcv\\b', 'cv', 'votre CV'], ['certificat|verifier', 'verifier', 'la vérification des certificats'], ['accueil|home', 'home', 'Accueil']];
+    const pagesMap = [['jeu|quiz|devine', 'jeux', 'les Jeux'], ['boutique|shop|magasin', 'shop', 'Boutique'], ['tableau de bord|dashboard', 'home', 'l’accueil'], ['terrain', 'live', 'Le Terrain'], ['actu|article|news', 'news', 'Actualités'], ['video', 'videos', 'Vidéos'], ['handi|fauteuil|sport adapte|paralymp|cecifoot', 'handisport', 'la rubrique Handisport'], ['club', 'clubs', 'Clubs'], ['joueur', 'players', 'Joueurs'], ['discipline|sport', 'clubs', 'Clubs et disciplines'], ['carte|territoire', 'map', 'Territoire'], ['abonnement|offre', 'offers', 'Abonnements'], ['partenaire|sponsor', 'partners', 'Partenaires'], ['contact|ecrire', 'contact', 'Contact'], ['propos|histoire de casa', 'about', 'À propos'], ['panier', 'cart', 'Panier'], ['espace|compte', 'account', 'Mon espace'], ['redaction|studio|relecture', 'studio', 'Espace rédaction'], ['club ?house|communaute', 'clubhouse', 'le Club House'], ['culture|musee|exposition', 'culture', 'Culture'], ['meteo|temps', 'meteo', 'Météo'], ['quotidien|agenda|liste|victoire', 'private', 'Mon quotidien'], ['curriculum|mon cv|\\bcv\\b', 'cv', 'votre CV'], ['certificat|verifier', 'verifier', 'la vérification des certificats'], ['accueil|home', 'home', 'Accueil']];
     if (has(/\b(ouvre|ouvrir|va |aller|emmene|montre|affiche|direction|navigue)/)) {
       if (has(/gazette|mag/)) { const pm = q.match(/page\s*(\d+)/); const pg = pm ? Math.min(this.gazette().pages.length, Math.max(1, +pm[1])) - 1 : 0; this.setState({ aiOpen: false }); this.gzGo(pg); return { text: 'J’ouvre La Gazette du Cotentin' + (pm ? ' à la page ' + (pg + 1) : '') + '.', actions: [] }; }
       const m = pagesMap.find(([re]) => new RegExp(re).test(q));
@@ -1112,7 +1112,7 @@ class Component extends DCLogic {
       events: [], lists: { courses: [], sac: [], todo: [] },
       notes: [{ id: 'n1', title: 'Mes notes', text: '' }],
       rides: [], budget: [], docs: [], sessions: [], contacts: [],
-      goal: 150, noteId: 'n1', meals: {}, habits: [], recurs: [],
+      goal: 150, noteId: 'n1', meals: {}, habits: [], recurs: [], wins: {},
       members: [{ id: 'me', name: 'Moi', role: '', color: '#0f2236' }]
     };
   }
@@ -1122,7 +1122,7 @@ class Component extends DCLogic {
     if (!this._pc || this._pc.k !== k) {
       const stored = this.readLS(k, null); const seed = this.privSeed();
       const v = stored ? Object.assign({}, stored) : seed;
-      ['meals', 'habits', 'recurs', 'members'].forEach((f) => { if (!(f in v)) v[f] = seed[f]; });
+      ['meals', 'habits', 'recurs', 'members', 'wins'].forEach((f) => { if (!(f in v)) v[f] = seed[f]; });
       this._pc = { k, v };
     }
     return this._pc.v;
@@ -1975,7 +1975,7 @@ class Component extends DCLogic {
     // « Toutes les rubriques » (bloc facultatif de l'accueil) reste le plan complet du site
     const planGroups = [
       { titre: 'À voir, à écouter', items: mapGo([['Le podcast', 'podcast', 'Émissions et réactions d’après-match'], ['Ma compo AR', 'ar:lineup', 'Votre équipe posée sur le vrai terrain, en réalité augmentée'], ['Culture', 'culture', 'Œuvres, parcours et patrimoine']]) },
-      { titre: 'Au quotidien', items: mapGo([['Le Vestiaire', 'vestiaire', 'Planning, présences et fil de mon club'], ['Discussions', 'clubhouse:discussions', 'Le chat entre amis : groupes ouverts ou à huis clos'], ['Mon quotidien', 'private', 'Agenda, listes, activité, budget sport'], ['Météo', 'meteo', 'Prévisions et conditions de jeu'], ['Jeux', 'jeux', 'Le quiz du bus, devine le joueur']]) },
+      { titre: 'Au quotidien', items: mapGo([['Le Vestiaire', 'vestiaire', 'Planning, présences et fil de mon club'], ['Discussions', 'clubhouse:discussions', 'Le chat entre amis : groupes ouverts ou à huis clos'], ['Mon quotidien', 'private', 'Victoire du jour, agenda, listes, activité, budget sport'], ['Météo', 'meteo', 'Prévisions et conditions de jeu'], ['Jeux', 'jeux', 'Le quiz du bus, devine le joueur']]) },
       { titre: 'Casa Besports', items: mapGo([['Offres', 'offers', 'Les abonnements BE+'], ['Partenaires', 'partners', 'Commerces et marques partenaires'], ['À propos', 'about', 'Notre histoire'], ['Trombinoscope', 'badge:trombi', 'Les correspondants agréés BE+'], ['Contact', 'contact', 'Écrire à la rédaction']]) }
     ];
     const moreNav = [].concat(...menuGroups.map((g) => g.items));
@@ -3232,16 +3232,57 @@ class Component extends DCLogic {
     // navigation groupée
     const PVI = { jour: 'M12 3v2M12 19v2M5 12H3M21 12h-2M7 7l-1.4-1.4M17 7l1.4-1.4M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0', agenda: 'M4 5h16v15H4z M4 9h16 M8 3v4 M16 3v4', rappels: 'M12 8v5l3 2 M5 3L2 6 M19 3l3 3 M12 21a8 8 0 1 0 0-16a8 8 0 0 0 0 16z', famille: 'M9 11a3 3 0 1 0 0-6a3 3 0 0 0 0 6z M17 11a2.5 2.5 0 1 0 0-5 M3 20c.8-3.5 3.2-5 6-5s5.2 1.5 6 5 M16 15c2.6 0 4.4 1.4 5 4',
       listes: 'M9 6h11 M9 12h11 M9 18h11 M4 6h.01 M4 12h.01 M4 18h.01', repas: 'M7 3v8 M5 3v4a2 2 0 0 0 4 0V3 M7 11v10 M17 3c-2 2-2 6 0 8v10', notes: 'M5 4h14v16H5z M8 9h8 M8 13h8 M8 17h5', budget: 'M3 7h18v12H3z M3 11h18 M7 15h3', docs: 'M6 3h8l4 4v14H6z M14 3v4h4',
-      activite: 'M3 12h4l3-8 4 16 3-8h4', minuteur: 'M10 2h4 M12 14l3-3 M12 22a8 8 0 1 0 0-16a8 8 0 0 0 0 16z', habitudes: 'M4 12l5 5L20 6', covoit: 'M5 16l1.5-5h11L19 16 M4 16h16v3H4z M7 19v2 M17 19v2 M7.5 13.5h.01 M16.5 13.5h.01', contacts: 'M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2z M12 11a2.5 2.5 0 1 0 0-5 M8.5 15c.6-1.8 2-2.6 3.5-2.6s2.9.8 3.5 2.6' };
-    const PVL = { jour: 'Ma journée', agenda: 'Agenda', listes: 'Listes', activite: 'Activité', budget: 'Budget sport' };
+      activite: 'M3 12h4l3-8 4 16 3-8h4', minuteur: 'M10 2h4 M12 14l3-3 M12 22a8 8 0 1 0 0-16a8 8 0 0 0 0 16z', habitudes: 'M4 12l5 5L20 6', victoire: 'M8 21h8 M12 17v4 M7 4h10v5a5 5 0 0 1-10 0z M7 6H4v1a3 3 0 0 0 3 3 M17 6h3v1a3 3 0 0 1-3 3', covoit: 'M5 16l1.5-5h11L19 16 M4 16h16v3H4z M7 19v2 M17 19v2 M7.5 13.5h.01 M16.5 13.5h.01', contacts: 'M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2z M12 11a2.5 2.5 0 1 0 0-5 M8.5 15c.6-1.8 2-2.6 3.5-2.6s2.9.8 3.5 2.6' };
+    const PVL = { jour: 'Ma journée', victoire: 'Victoire du jour', agenda: 'Agenda', listes: 'Listes', activite: 'Activité', budget: 'Budget sport' };
     const pvTab2 = PVL[s.pvTab] ? s.pvTab : 'jour';
     ['tRepas', 'tHabitudes', 'tRappels', 'tMinuteur', 'tFamille', 'tNotes', 'tDocs', 'tContacts', 'tCovoit'].forEach((k) => { pv[k] = false; });
     Object.keys(PVL).forEach((k) => { pv['t' + k[0].toUpperCase() + k.slice(1)] = pvTab2 === k; });
     const badges = { listes: todoLeft };
-    // L'essentiel : 5 outils seulement (les autres données restent gardées sur l'appareil, simplement plus affichées)
-    const pvGroups = [['Ma semaine', ['jour', 'agenda', 'listes']], ['Mon sport', ['activite', 'budget']]]
+    // L'essentiel : 6 outils seulement (les autres données restent gardées sur l'appareil, simplement plus affichées)
+    const pvGroups = [['Ma semaine', ['jour', 'victoire', 'agenda', 'listes']], ['Mon sport', ['activite', 'budget']]]
       .map(([label, ids]) => ({ label, tabs: ids.map((id) => ({ label: PVL[id], ico: PVI[id], cur: id === pvTab2 ? 'page' : 'false', bg: id === pvTab2 ? 'var(--inv-bg)' : 'transparent', fg: id === pvTab2 ? 'var(--on-inv)' : 'var(--text)', hasBadge: !!badges[id], badge: String(badges[id] || 0), pick: () => this.setState({ pvTab: id }) })) }));
     const pvTitle = PVL[pvTab2];
+
+    // ---------- Victoire de la journée : 3 étapes (physique, mentale, spirituelle) ----------
+    // Une victoire par étape suffit. Gardé sur l'appareil, comme le reste de Mon quotidien (P.wins[date]).
+    const WIN_STEPS = [
+      { id: 'physique', n: '1', titre: 'Victoire physique', dek: 'Bouger, même un peu.', ico: 'M6 7v10 M18 7v10 M3 10v4 M21 10v4 M6 12h12', ph: '5 km, 30 min, séance haut du corps…',
+        choix: [['course', 'Course'], ['marche', 'Marche'], ['entrainement', 'Entraînement']] },
+      { id: 'mentale', n: '2', titre: 'Victoire mentale', dek: 'Nourrir la tête.', ico: 'M9 18h6 M10 21h4 M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z', ph: '20 pages, un dessin, une leçon…',
+        choix: [['lecture', 'Lecture'], ['creation', 'Création'], ['apprentissage', 'Apprentissage']] },
+      { id: 'spirituelle', n: '3', titre: 'Victoire spirituelle', dek: 'Prendre un temps pour soi.', ico: 'M12 3c2 3 4 4.5 4 8a4 4 0 0 1-8 0c0-3.5 2-5 4-8z M5 21h14', ph: '10 min, une gratitude, une pensée…',
+        choix: [['priere', 'Prière'], ['meditation', 'Méditation'], ['journal', 'Écriture du journal']] }
+    ];
+    const wins = P1.wins || {};
+    const winOf = (iso) => wins[iso] || {};
+    const winCount = (iso) => WIN_STEPS.filter((st) => winOf(iso)[st.id]).length;
+    const setWin = (patch) => this.setPriv({ wins: Object.assign({}, wins, { [tIso]: Object.assign({}, winOf(tIso), patch) }) });
+    const wToday = winOf(tIso);
+    const wN = winCount(tIso);
+    const wCur = WIN_STEPS.findIndex((st) => !wToday[st.id]);
+    const wStreak = (() => { let n = 0; let i = wN === 3 ? 0 : 1; while (winCount(this.addDays(-i)) === 3) { n++; i++; } return n; })();
+    const wTotal = Object.keys(wins).filter((iso) => winCount(iso) === 3).length;
+    const wNotes = wToday.notes || {};
+    pv.win = {
+      n: String(wN), done: wN === 3, notDone: wN < 3,
+      titre: wN === 3 ? 'Victoire de la journée remportée' : wN === 0 ? 'Trois étapes pour gagner votre journée' : 'Encore ' + (3 - wN) + ' étape' + (3 - wN > 1 ? 's' : '') + ' pour gagner la journée',
+      sub: wN === 3 ? 'Physique, mentale et spirituelle : les trois sont cochées. Bravo, à demain.' : 'Une activité par étape suffit. Touchez celle que vous avez faite aujourd’hui.',
+      streak: wStreak ? wStreak + ' jour' + (wStreak > 1 ? 's' : '') + ' de suite' : 'Première série à lancer', total: String(wTotal),
+      segs: WIN_STEPS.map((st) => ({ bg: wToday[st.id] ? 'var(--sun, #f2b33d)' : 'var(--line-2)' })),
+      steps: WIN_STEPS.map((st, i) => {
+        const pick = wToday[st.id] || '';
+        const ok = !!pick;
+        return { n: st.n, titre: st.titre, dek: st.dek, ico: st.ico, ok, okCls: ok ? 'is-ok' : '', mark: ok ? '✓' : st.n, cur: i === wCur ? 'is-cur' : '', etat: ok ? 'Gagnée · ' + st.choix.find((c) => c[0] === pick)[1] : i === wCur ? 'À faire maintenant' : 'À faire',
+          choix: st.choix.map(([id, label]) => ({ label, pressed: pick === id ? 'true' : 'false', cls: pick === id ? 'is-on' : '',
+            pick: () => { const pa = { [st.id]: pick === id ? '' : id }; setWin(pa); if (pick !== id && winCount(tIso) + (ok ? 0 : 1) === 3) this.say('Victoire de la journée remportée'); } })),
+          note: wNotes[st.id] || '', ph: st.ph, aria: 'Précision pour la ' + st.titre.toLowerCase(),
+          onNote: (e) => setWin({ notes: Object.assign({}, wNotes, { [st.id]: String(e.target.value || '').slice(0, 140) }) }) };
+      }),
+      hist: last7.map((iso) => { const dd = pd(iso); const w = winOf(iso); return { l: DOW[dd.getDay()].slice(0, 2) + ' ' + dd.getDate(), today: iso === tIso ? 'is-today' : '', full: winCount(iso) === 3 ? 'is-full' : '',
+        aria: fmtDay(iso) + ' : ' + winCount(iso) + ' victoire(s) sur 3', dots: WIN_STEPS.map((st) => ({ cls: w[st.id] ? 'is-on' : '' })) }; }),
+      reset: () => { const c = Object.assign({}, wins); delete c[tIso]; this.setPriv({ wins: c }); this.say('Journée remise à zéro'); },
+      go: () => this.setState({ pvTab: 'victoire' })
+    };
     // ---------- Club House ----------
     const CHD = this.chData();
     const chState = CHD;
