@@ -3979,6 +3979,22 @@ class Component extends DCLogic {
       aiReset: () => this.setState({ aiMsgs: [{ role: 'bot', text: 'Nouvelle conversation. Que puis-je faire pour vous ?', actions: [] }] }),
       aiSuggest: ((typeof window !== 'undefined' && window.CASA_IA && window.CASA_IA.suggestions) || ['Qui est Casa Besports ?', 'Scores en direct', 'Météo à Cherbourg']).map((l) => ({ label: l, run: () => this.aiAsk(l) })),
       openAdmin: () => this.go('admin'),
+      // Mon espace : cloche des notifications et résumés d'une ligne des rubriques repliées
+      esp: (() => {
+        const pl = (n, un, plur) => n + ' ' + (n > 1 ? plur : un);
+        const nF = followList.length, nS = savedArticles.length, nO = s.orders.length, nM = ((CVV.prof && CVV.prof.mrs) || []).length;
+        const bloque = nEtat === 'bloque' || nEtat === 'installer' || nEtat === 'non-supporte';
+        return {
+          bellCls: s.notifBusy ? 'is-busy' : nEtat === 'actif' ? 'is-on' : bloque ? 'is-blocked' : 'is-off',
+          bellEtat: s.notifBusy ? 'Un instant…' : nEtat === 'actif' ? 'Activées' : nEtat === 'bloque' ? 'Bloquées' : nEtat === 'installer' ? 'Appli à installer' : nEtat === 'non-supporte' ? 'Indisponibles' : 'Touchez pour activer',
+          bellAria: nEtat === 'actif' ? 'Notifications activées : toucher pour les couper' : 'Activer les notifications',
+          bellHint: !s.notifBusy && bloque,
+          profil: [CVV.prof && CVV.prof.hasPhoto ? 'Photo ajoutée' : 'Ajouter une photo', CVV.prof && CVV.prof.cvStatut ? 'CV : ' + String(CVV.prof.cvStatut).toLowerCase() : '', AN.on ? 'qui peut me trouver' : ''].filter(Boolean).join(' · '),
+          abo: subStatus + (nO ? ' · ' + pl(nO, 'commande', 'commandes') : ''),
+          suivis: [nF ? pl(nF, 'suivi', 'suivis') : 'Aucun suivi', nS ? pl(nS, 'favori', 'favoris') : 'aucun favori', nM ? pl(nM, 'mise en relation', 'mises en relation') : ''].filter(Boolean).join(' · '),
+          ecrire: s.accReq && s.accReq.statut === 'en_attente' ? 'Demande envoyée, en attente' : 'Demander l’accès à l’espace rédaction'
+        };
+      })(),
       acctId: s.email || s.phone || '—', acctRole: s.role === 'admin' ? 'administrateur' : s.role === 'writer' ? (s.staffRole === 'collaborateur' ? 'rédaction · chef d’édition' : 'rédaction · rédacteur') : s.role === 'club' ? 'correspondant de club' : 'abonné' + (s.srvRole === 'erreur' ? ' (rôle non vérifié par le serveur)' : ''),
       accShow: s.loggedIn && !s.role, accNone: !s.accReq || s.accReq.statut === 'refusee', accPending: !!s.accReq && s.accReq.statut === 'en_attente', accRefused: !!s.accReq && s.accReq.statut === 'refusee',
       accMotif: s.accMotif, onAccMotif: (e) => this.setState({ accMotif: e.target.value }), accSend: () => this.requestAccess(), accBtn: s.accBusy ? 'Envoi…' : 'Demander l’accès',
