@@ -1017,10 +1017,6 @@ html.cb-app .tabbar.bn-scope { left: 0 !important; right: 0 !important; bottom: 
 .mn-acc-t span { font-size: 13px; color: var(--muted); }
 .mn-acc .mn-sl-a { grid-column: 3; grid-row: auto; }
 .mn-acc:hover .mn-sl-a { opacity: 1; }
-.mn-themes { display: flex; flex-wrap: wrap; align-items: center; gap: .1rem .85rem; }
-.mn-th-l { flex-basis: 100%; font-family: var(--bn-font); font-weight: 700; font-size: 10.5px; letter-spacing: .24em; text-transform: uppercase; color: var(--muted); }
-.mn-tb { background: none; border: 0; padding: .35rem 0; min-height: 40px; font: inherit; font-size: 13.5px; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; }
-.mn-tb[aria-checked="true"] { color: var(--text); font-weight: 800; border-bottom-color: var(--gold-text); }
 body:has(.mn-side) .rt-fab { display: none !important; } /* le bouton Retoucher se range pendant que le menu est ouvert */
 @media (prefers-reduced-motion: reduce) { .mn-side, .mn-ov, .mn-sg { animation: none; } }
 @media (min-width: 1061px) { .mn-navs { display: none; } } /* sur ordinateur, ces rubriques sont déjà dans la barre du haut */
@@ -3782,7 +3778,6 @@ img, video, canvas, svg { max-width: 100%; }
         <span class="mn-acc-t"><strong>{{accountLabel}}</strong><sc-if value="{{loggedIn}}" hint-placeholder-val="{{ false }}"><span>Profil, abonnements et réglages</span></sc-if><sc-if value="{{loggedOut}}" hint-placeholder-val="{{ true }}"><span>Se connecter ou créer un compte</span></sc-if></span>
         <span class="mn-sl-a" aria-hidden="true">→</span>
       </button>
-      <div class="mn-themes" role="radiogroup" aria-label="Thème"><span class="mn-th-l">Thème</span><sc-for list="{{themes}}" as="th" hint-placeholder-count="5"><button type="button" class="mn-tb" role="radio" aria-checked="{{th.checked}}" onClick="{{th.pick}}">{{th.short}}</button></sc-for></div>
     </div>
   </aside>
 </sc-if>

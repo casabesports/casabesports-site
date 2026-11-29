@@ -592,6 +592,9 @@ class Component extends DCLogic {
   // quelques instants plus tard. Supabase ne renvoie à chacun QUE ses propres articles (l'administrateur voit tout)
   // et refuse toute action non autorisée : publier sans être administrateur, toucher à l'article d'un autre…
   setState(patch, cb) {
+    // Ouvrir la connexion / création de compte ferme d'abord le panneau « Plus » (☰) : sinon la fenêtre
+    // de connexion restait cachée derrière le panneau et il fallait le fermer à la main.
+    if (patch && typeof patch === 'object' && patch.loginOpen === true && (this.state.menuOpen || this.state.moreOpen)) patch = Object.assign({}, patch, { menuOpen: false, moreOpen: false });
     super.setState(patch, cb);
     if (patch && typeof patch === 'object' && Object.prototype.hasOwnProperty.call(patch, 'posts') && !this._rxApplying) this.rxQueue();
   }
