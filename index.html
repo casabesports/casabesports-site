@@ -3334,6 +3334,12 @@ img, video, canvas, svg { max-width: 100%; }
 .an-inv-t { flex: 1 1 220px; font-size: 14.5px; color: var(--text); line-height: 1.4; }
 .an-inv-t small { display: block; color: var(--muted); font-size: 12px; }
 .an-pill { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; background: var(--danger, #b5532f); color: #fff; font-size: 12px; font-weight: 700; margin-left: .35rem; }
+.dc-emo-b { flex: none; width: 44px; min-height: 44px; border: 0; background: none; font-size: 22px; line-height: 1; cursor: pointer; display: grid; place-items: center; }
+.dc-emo { border: 1px solid var(--line); background: var(--surface); padding: .6rem .7rem; margin: 0 0 .4rem; max-height: 240px; overflow-y: auto; display: flex; flex-direction: column; gap: .5rem; }
+.dc-emo-t { display: block; font: 700 11px/1.2 'Barlow Condensed', sans-serif; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin-bottom: .2rem; }
+.dc-emo-l { display: grid; grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); }
+.dc-emo-x { border: 0; background: none; font-size: 24px; min-height: 42px; cursor: pointer; border-radius: 0; }
+.dc-emo-x:hover, .dc-emo-x:focus-visible { background: var(--surface-2, #eef2f3); }
 .dc-k { display: block; font: 700 11.5px/1.2 'Barlow Condensed', sans-serif; text-transform: uppercase; letter-spacing: .1em; color: var(--sun, #f2b33d); }
 .dc-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .dc-info { margin: 0 0 1rem; padding: .8rem 1rem; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--rade, #10283a); font-size: 14.5px; line-height: 1.5; color: var(--text); }
@@ -8921,8 +8927,16 @@ img, video, canvas, svg { max-width: 100%; }
                   </div>
                 </sc-if>
                 <sc-if value="{{dc.conv.hasEnvoiPieces}}" hint-placeholder-val="{{ false }}"><p class="dc-envoi">{{dc.conv.envoiPieces}}</p></sc-if>
+                <sc-if value="{{dc.conv.emojiOpen}}" hint-placeholder-val="{{ false }}">
+                  <div class="dc-emo" role="dialog" aria-label="Émojis">
+                    <sc-for list="{{dc.conv.emojis}}" as="c" hint-placeholder-count="4">
+                      <div class="dc-emo-c"><span class="dc-emo-t">{{c.titre}}</span><div class="dc-emo-l"><sc-for list="{{c.liste}}" as="x" hint-placeholder-count="20"><button type="button" class="dc-emo-x" onClick="{{x.pick}}">{{x.e}}</button></sc-for></div></div>
+                    </sc-for>
+                  </div>
+                </sc-if>
                 <div class="dc-compo">
                   <label class="dc-clip" title="Joindre une photo ou un document (10 Mo au plus)"><span class="dc-sr">Joindre une photo ou un document</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l8.6-8.6a3.7 3.7 0 0 1 5.2 5.2l-8.6 8.6a1.8 1.8 0 0 1-2.6-2.6l7.9-7.9"></path></svg><input type="file" multiple="multiple" accept="{{dc.conv.accept}}" onChange="{{dc.conv.onFichiers}}"></label>
+                  <button type="button" class="dc-emo-b" onClick="{{dc.conv.toggleEmoji}}" aria-expanded="{{dc.conv.pEmoji}}" title="Émojis"><span class="dc-sr">Ajouter un émoji</span><span aria-hidden="true">🙂</span></button>
                   <label class="dc-compo-l"><span class="dc-sr">Votre message</span><textarea class="field" value="{{dc.conv.texte}}" onChange="{{dc.conv.onTexte}}" onKeyDown="{{dc.conv.onTouche}}" maxlength="1000" rows="1" placeholder="Écrire un message…"></textarea></label>
                   <button type="button" class="dc-send" onClick="{{dc.conv.envoyer}}" aria-label="Envoyer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l16-8-6 16-2.5-6.5z"></path></svg></button>
                 </div>

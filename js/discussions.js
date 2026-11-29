@@ -25,6 +25,13 @@ var CasaDiscussions = (function () {
   var D = { user: null, profil: undefined, groupes: null, ouverts: null, msgs: {}, membres: {}, signal: null, adminGroupes: null, urls: {}, nonLus: 0, sqlMissing: false, err: '' };
   var NOTIFS = { tout: 'Tous les messages', mentions: 'Seulement quand on me cite', rien: 'Aucune notification' };
   var MAX_PIECES = 4;
+  // Émojis proposés sous le message (les émojis du clavier du téléphone marchent aussi)
+  var EMOJIS = [
+    ['Sport', '⚽ 🏀 🏐 🏉 🎾 🏓 🤾 🏃 🚴 🏊 🥇 🏆 🎯 🥅 🧤 👟 🎽 📣 🏟️ ⏱️'],
+    ['Émotions', '😀 😂 🤣 😍 🥳 😎 🤩 😮 😅 😉 🙂 😢 😭 😡 🤯 🥶 😴 🤔 🙏 💪'],
+    ['Gestes', '👍 👎 👏 🙌 🤝 ✌️ 👊 🫶 👋 ☝️ 👀 💯 🔥 ⚡ ⭐ ✨ ❤️ 💙 💚 💛'],
+    ['Supporters', '🎉 🎊 🍻 🥤 🍕 🌭 🎶 🥁 📸 🎥 🚌 🚗 📍 📅 ⏰ ☀️ 🌧️ 🌊 ⚓ 🐬']
+  ].map(function (c) { return { titre: c[0], liste: c[1].split(' ') }; });
   var busy = {}, timer = null, app0 = null, dernierTour = 0;
   function missing(e) { return /does not exist|schema cache|PGRST20|42P01|42883|Could not find/i.test(String(e && e.message || e)); }
   function msgErr(e) { return String(e && e.message || e || 'Erreur').replace(/^.*?ERROR:\s*/, ''); }
@@ -221,7 +228,7 @@ var CasaDiscussions = (function () {
   function envoyer(app) {
     var U = ui(app), g = U.g, t = String(U.texte || '').trim(), att = (U.pieces || []).slice();
     if (!g || (!t && !att.length) || busy.envoi) return; busy.envoi = 1;
-    set(app, { texte: '', envoiPieces: att.length ? 'Envoi de ' + (att.length > 1 ? att.length + ' fichiers' : '« ' + att[0].nom + ' »') + '…' : '' });
+    set(app, { texte: '', emojiOpen: false, envoiPieces: att.length ? 'Envoi de ' + (att.length > 1 ? att.length + ' fichiers' : '« ' + att[0].nom + ' »') + '…' : '' });
     var A = C();
     // 1. les fichiers vont dans le dossier privé du groupe, 2. le message les cite
     var depot = att.length ? Promise.all(att.map(function (p) { return A.uploadPiece('discussions/' + g, p.file); })) : Promise.resolve([]);
@@ -339,7 +346,11 @@ var CasaDiscussions = (function () {
             sep: sep, jour: j, canDel: mine || anim || s.role === 'admin', canReport: !mine,
             supprimer: function () { supprimerMsg(app, g, m.id); }, signaler: function () { signaler(app, m.id); } };
         }),
-        texte: U.texte || '', onTexte: function (e) { set(app, { texte: val(e) }); }, reste: String(1000 - String(U.texte || '').length),
+        texte: U.texte || '', onTexte: function (e) { set(app, { texte: val(e) }); },
+        emojiOpen: !!U.emojiOpen, pEmoji: U.emojiOpen ? 'true' : 'false', toggleEmoji: function () { set(app, { emojiOpen: !U.emojiOpen }); },
+        emojis: EMOJIS.map(function (c) { return { titre: c.titre, liste: c.liste.map(function (e) { return { e: e, pick: function () {
+          var t = String(ui(app).texte || ''); if (t.length + e.length > 1000) return; set(app, { texte: t + e });
+          try { var ta = document.querySelector('.dc-compo-l textarea'); if (ta) setTimeout(function () { ta.focus(); ta.selectionStart = ta.selectionEnd = ta.value.length; }, 0); } catch (er) {} } }; }) }; }), reste: String(1000 - String(U.texte || '').length),
         onTouche: function (e) { if (e && e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); envoyer(app); } },
         envoyer: function () { envoyer(app); }, retour: function () { set(app, { g: null, panel: null }); },
         panelMembres: U.panel === 'membres', panelInviter: U.panel === 'inviter',
