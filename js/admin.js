@@ -2026,7 +2026,7 @@
   }
   function viewNotif() {
     var head = [E('h1', { class: 'cba-h' }, 'Notifications'),
-      E('p', { class: 'cba-sub' }, 'Envoyez une notification sur le téléphone et l’ordinateur des personnes qui ont touché « Activer les notifications » (page Application, ou Mon espace) : à tout le monde, à une seule personne, à quelques personnes choisies ou à un groupe (abonnés BE+, rédaction, un club, ses coachs…). Elle s’affiche même site fermé ; un toucher ouvre la page que vous choisissez. Sur iPhone, seules les personnes qui ont installé l’application la reçoivent.')];
+      E('p', { class: 'cba-sub' }, 'Envoyez une notification sur le téléphone et l’ordinateur des personnes qui ont activé les notifications (page Application, ou la cloche de Mon espace) : à tout le monde, à une seule personne, à quelques personnes choisies ou à un groupe (abonnés BE+, rédaction, un club, ses coachs…). Elle s’affiche même site fermé ; un toucher ouvre la page que vous choisissez. Sur iPhone, seules les personnes qui ont installé l’application la reçoivent.')];
     if (!S.loaded.notif) return head.concat(E('p', {}, 'Chargement…'));
     if (S.notifErr === 'fonction' || S.notifErr === 'sql') return head.concat(E('div', { class: 'cba-note' }, E('strong', {}, 'Deux étapes à faire une seule fois. '),
       '1) Supabase › SQL Editor › New query : collez le contenu du fichier supabase/notifications.sql du dépôt, puis Run. 2) Supabase › Edge Functions › Deploy a new function › Via Editor : nom « notifications », collez supabase/functions/notifications/index.ts, Deploy, puis désactivez « Verify JWT ». Guide pas à pas : docs/NOTIFICATIONS.md.'),
@@ -2063,7 +2063,7 @@
         E('div', { class: 'cba-row', style: 'margin-top:1rem' },
           E('button', { type: 'button', class: 'cba-btn pri', disabled: S.busy || !n || !NF.titre.trim() || (cible && !cible.ids.length) ? true : null, onclick: function () { envoyerNotif(null); } }, S.busy ? 'Envoi…' : cible ? 'Envoyer à ' + cible.ids.length + ' personne' + (cible.ids.length > 1 ? 's' : '') : 'Envoyer à tous (' + n + ')'),
           E('button', { type: 'button', class: 'cba-btn', disabled: S.busy || !moi || !NF.titre.trim() ? true : null, title: moi ? '' : 'Activez d’abord les notifications sur cet appareil', onclick: function () { envoyerNotif(moi); } }, 'M’envoyer un essai')),
-        moi ? null : E('p', { style: 'font-size:13px;color:var(--muted,#666);margin:.6rem 0 0' }, 'Pour recevoir un essai sur cet appareil : fermez l’espace admin, page Application (ou Mon espace) › « Activer les notifications ».')),
+        moi ? null : E('p', { style: 'font-size:13px;color:var(--muted,#666);margin:.6rem 0 0' }, 'Pour recevoir un essai sur cet appareil : fermez l’espace admin, page Application › « Activer les notifications », ou la cloche de Mon espace.')),
       E('h2', { style: 'margin:1.6rem 0 .5rem' }, 'Derniers envois'),
       (d.envois || []).length ? E('table', { class: 'cba-tbl' }, E('tbody', {}, d.envois.map(function (x) {
         return E('tr', {}, E('td', { style: 'white-space:nowrap' }, fmtDate(x.cree_le)), E('td', {}, E('strong', {}, x.titre), x.texte ? E('div', { style: 'font-size:13px;color:var(--muted,#666)' }, x.texte) : null, x.cible ? E('div', { style: 'font-size:12px;color:var(--muted,#666)' }, 'À : ' + x.cible) : null),
