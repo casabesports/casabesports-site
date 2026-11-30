@@ -3230,12 +3230,11 @@ html[data-decor="papier"] .art-txt { font-family: 'Source Serif 4', Georgia, ser
 /* Le podcast */
 .pod-adm { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: -0.6rem 0 1.4rem; padding: .7rem .9rem; border: 1px dashed var(--line); }
 .pod-adm .pod-k { margin-right: .3rem; }
-.pod-livre { display: grid; grid-template-columns: minmax(0, 1fr); background: #17130a; color: #fff; margin-bottom: 1.4rem; border-left: 4px solid var(--sun, #f2b33d); }
-@media (min-width: 760px) { .pod-livre { grid-template-columns: 220px minmax(0, 1fr); } }
-.pod-livre-img { width: 100%; height: 190px; object-fit: cover; object-position: center 40%; display: block; }
-@media (min-width: 760px) { .pod-livre-img { height: 100%; min-height: 240px; contain: size; } }
-.pod-livre-txt { padding: 1.3rem 1.3rem 1.2rem; display: flex; flex-direction: column; gap: .5rem; align-items: flex-start; }
-.pod-livre .pod-k { color: var(--sun, #f2b33d); }
+.pod-livre { display: flex; min-height: 340px; margin-bottom: 1.4rem; border-left: 4px solid var(--sun, #f2b33d); }
+.pod-livre.pod-studio::before { background: linear-gradient(180deg, rgba(0,0,0,.25) 0%, rgba(0,0,0,.72) 45%, rgba(0,0,0,.9) 100%); }
+@media (min-width: 760px) { .pod-livre { min-height: 380px; } .pod-livre.pod-studio::before { background: linear-gradient(90deg, rgba(0,0,0,.9) 0%, rgba(0,0,0,.65) 55%, rgba(0,0,0,.2) 100%); } }
+.pod-livre-txt { padding: 9rem 1.3rem 1.2rem; display: flex; flex-direction: column; gap: .5rem; align-items: flex-start; justify-content: flex-end; max-width: 46rem; }
+@media (min-width: 760px) { .pod-livre-txt { padding: 2rem 2rem 1.6rem; justify-content: center; } }
 .pod-livre-aut { margin: 0; font-weight: 700; color: #fff; }
 .pod-livre .pod-dek, .pod-livre .pod-pourquoi { color: rgba(255, 255, 255, .84); margin: 0; line-height: 1.55; }
 .pod-livre .pod-meta, .pod-droits { color: rgba(255, 255, 255, .68); font-size: .85rem; margin: 0; }
@@ -3899,6 +3898,7 @@ img, video, canvas, svg { max-width: 100%; }
 /* Casa Studio : l'ambiance de l'épisode derrière la une du podcast (fonds dessinés pour Casa Besports, assets/studio/) */
 .pod-studio { position: relative; overflow: hidden; background: #0b0b0b; color: #f4f1ea; }
 .pod-studio .pod-fond { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .9; }
+.pod-studio video.pod-fond { z-index: 0; }
 .pod-studio::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,.88) 0%, rgba(0,0,0,.55) 55%, rgba(0,0,0,.15) 100%); z-index: 1; }
 .pod-studio > *:not(.pod-fond) { position: relative; z-index: 2; }
 .pod-studio .pod-k, .pod-studio .pod-meta { color: #f2b33d; }
@@ -5117,6 +5117,7 @@ img, video, canvas, svg { max-width: 100%; }
     <sc-if value="{{podcast.hasUne}}" hint-placeholder-val="{{ false }}">
       <article class="pod-une pod-studio {{podcast.une.cls}}">
         <img class="pod-fond" src="{{podcast.une.fond}}" alt="" loading="lazy" aria-hidden="true">
+        <sc-if value="{{podcast.une.hasFondVideo}}" hint-placeholder-val="{{ false }}"><video class="pod-fond" src="{{podcast.une.fondVideo}}" autoplay muted loop playsinline aria-hidden="true"></video></sc-if>
         <sc-if value="{{podcast.une.hasImg}}" hint-placeholder-val="{{ false }}"><img class="pod-une-img" src="{{podcast.une.img}}" alt="" loading="lazy"></sc-if>
         <div class="pod-une-txt">
           <span class="pod-k">Casa Studio · <sc-if value="{{podcast.une.hasEmission}}" hint-placeholder-val="{{ false }}">{{podcast.une.emission}} · </sc-if>{{podcast.une.kind}}</span>
@@ -5132,8 +5133,9 @@ img, video, canvas, svg { max-width: 100%; }
     <sc-if value="{{podcast.has}}" hint-placeholder-val="{{ false }}">
       <div class="pod-f" role="tablist" aria-label="Filtrer les épisodes"><sc-for list="{{podcast.filtres}}" as="f" hint-placeholder-count="4"><button type="button" role="tab" class="wk-jour {{f.cls}}" aria-selected="{{f.sel}}" onClick="{{f.pick}}">{{f.label}}</button></sc-for></div>
       <sc-if value="{{podcast.hasLivre}}" hint-placeholder-val="{{ false }}">
-        <article class="pod-livre {{podcast.livre.cls}}">
-          <img class="pod-livre-img" src="{{podcast.livre.img}}" alt="" loading="lazy">
+        <article class="pod-livre pod-studio {{podcast.livre.cls}}">
+          <img class="pod-fond" src="{{podcast.livre.img}}" alt="" loading="lazy" aria-hidden="true">
+          <sc-if value="{{podcast.livre.hasFondVideo}}" hint-placeholder-val="{{ false }}"><video class="pod-fond" src="{{podcast.livre.fondVideo}}" autoplay muted loop playsinline aria-hidden="true"></video></sc-if>
           <div class="pod-livre-txt">
             <span class="pod-k">Le livre audio de la semaine<sc-if value="{{podcast.livre.semaine}}" hint-placeholder-val="{{ false }}"> · {{podcast.livre.semaine}}</sc-if></span>
             <sc-if value="{{podcast.livre.hasAlerte}}" hint-placeholder-val="{{ false }}"><p class="pod-alerte">{{podcast.livre.alerte}}</p></sc-if>
@@ -5144,6 +5146,7 @@ img, video, canvas, svg { max-width: 100%; }
             <sc-if value="{{podcast.livre.hasPourquoi}}" hint-placeholder-val="{{ false }}"><p class="pod-pourquoi"><strong>Pourquoi BE+ le suggère :</strong> {{podcast.livre.pourquoi}}</p></sc-if>
             <div class="pod-act">
               <sc-if value="{{podcast.livre.hasAudio}}" hint-placeholder-val="{{ true }}"><button type="button" class="wk-radio" onClick="{{podcast.livre.play}}" aria-pressed="{{podcast.livre.pressed}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg><span>{{podcast.livre.playLabel}}</span></button></sc-if>
+              <button type="button" class="pod-ouvrir" onClick="{{podcast.livre.studio}}"><sc-if value="{{podcast.livre.hasVideo}}" hint-placeholder-val="{{ false }}">Regarder</sc-if><sc-if value="{{podcast.livre.noVideo}}" hint-placeholder-val="{{ true }}">Ouvrir le lecteur</sc-if></button>
               <sc-if value="{{podcast.livre.hasDl}}" hint-placeholder-val="{{ true }}"><a class="pod-ouvrir" href="{{podcast.livre.dl}}" target="_blank" rel="noopener" download>Télécharger gratuitement</a></sc-if>
             </div>
             <p class="pod-droits">{{podcast.livre.droits}}<sc-if value="{{podcast.livre.hasSource}}" hint-placeholder-val="{{ false }}"> · <a href="{{podcast.livre.lienSource}}" target="_blank" rel="noopener">voir la source</a></sc-if></p>

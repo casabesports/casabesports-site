@@ -1699,9 +1699,18 @@ class Component extends DCLogic {
       return;
     }
     if (!window.CasaStudio) return;
-    const eps = this.podEpisodes(), ep = eps.find((e) => e.id === id);
+    const eps = this.podEpisodes().concat(this.podLivres()), ep = eps.find((e) => e.id === id);
     if (!ep) { this.say('Cet épisode n’est pas (ou plus) disponible.'); return; }
     window.CasaStudio.open(ep, { episodes: eps, audio: () => this._pod || (this._pod = new Audio()), play: (e) => this.podPlay(e), currentId: () => this.state.podId, stopAudio: () => { if (this._pod && !this._pod.paused) this._pod.pause(); }, siteUrl: cbSiteUrl() }, o || {});
+  }
+  // Livres audio vus comme des épisodes du lecteur Casa Studio (fond, vidéo, résumé)
+  podLivres() {
+    const t = new Date(), k = t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0');
+    return (Array.isArray(window.CASA_LIVRES_AUDIO) ? window.CASA_LIVRES_AUDIO : [])
+      .filter((l) => l && l.titre && (window.CASA_APERCU || (l.actif !== false && l.droitsVerifies === true && (l.audio || l.telecharger) && !(cbIso(l.semaine) > k) && !(l.semaine && !cbIso(l.semaine)))))
+      .map((l, i) => ({ id: 'livre-' + (l.id || i), cat: 'livre', kind: '', emission: 'Le livre audio de la semaine', title: l.titre, dek: [l.auteur, l.lecteur ? 'lu par ' + l.lecteur : ''].filter(Boolean).join(', '),
+        description: [l.resume, l.pourquoi ? 'Pourquoi BE+ le suggère : ' + l.pourquoi : '', [l.licence, l.source].filter(Boolean).join(' · ')].filter(Boolean).join('\n'),
+        date: cbIso(l.semaine), duree: l.duree || '', audio: l.audio || '', video: l.video || '', fondPerso: l.img || '', fond: 'gold-edition', fondVideo: l.fondVideo || '', img: l.img || '' }));
   }
   // Épisodes affichés : actifs, et dont l'heure de publication (programmation) est passée
   podEpisodes() {
@@ -3620,6 +3629,7 @@ class Component extends DCLogic {
       on, playLabel: on && s.podPlaying ? 'Pause' : 'Écouter', pressed: on && s.podPlaying ? 'true' : 'false', cls: on ? 'is-on' : '', play: () => this.podPlay(e),
       // Casa Studio : lecteur plein écran, ambiance de l'épisode (fond maison par défaut ou image choisie), contenu sponsorisé signalé
       studio: () => { if (e.audio && !e.video && s.podId !== e.id) this.podPlay(e); this.openStudio(e.id); }, hasVideo: !!e.video, noVideo: !e.video, emission: e.emission || '', hasEmission: !!e.emission,
+      fondVideo: e.fondVideo || '', hasFondVideo: !!e.fondVideo,
       fond: e.fondPerso || ('assets/studio/' + (['gold-edition', 'classic-microphone', 'studio-session', 'warm-studio'].indexOf(e.fond) >= 0 ? e.fond : (e.cat === 'emission' ? 'studio-session' : 'warm-studio')) + '-paysage.jpg'),
       sponsor: e.sponsor ? 'Contenu sponsorisé · avec ' + e.sponsor : '', hasSponsor: !!e.sponsor, invite: e.invite ? 'Invité : ' + [e.invite, e.inviteRole].filter(Boolean).join(', ') : '', hasInvite: !!e.invite }; };
     const podList = podAll.filter((e) => podF === 'tout' || (podF === 'reactions' ? e.cat !== 'emission' : e.cat === podF));
@@ -3636,7 +3646,7 @@ class Component extends DCLogic {
       const pb = window.CASA_APERCU ? livPb(l) : [];
       return { alerte: pb.length ? 'Aperçu seulement, pas encore visible par le public : ' + pb.join(' ; ') + '.' : '', hasAlerte: pb.length > 0, titre: l.titre, auteur: l.auteur || '', hasAuteur: !!l.auteur, lu: [l.lecteur ? 'Lu par ' + l.lecteur : '', l.duree || ''].filter(Boolean).join(' · '), hasLu: !!(l.lecteur || l.duree),
         semaine: d ? 'Semaine du ' + d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }) : '', resume: l.resume || '', hasResume: !!l.resume, pourquoi: l.pourquoi || '', hasPourquoi: !!l.pourquoi,
-        img: l.img || 'assets/studio/gold-edition-portrait.jpg', hasAudio: !!l.audio, hasDl: !!l.telecharger, dl: l.telecharger || '',
+        img: l.img || 'assets/studio/gold-edition-paysage.jpg', fondVideo: l.fondVideo || '', hasFondVideo: !!l.fondVideo, hasVideo: !!l.video, noVideo: !l.video, studio: () => { if (l.audio && !l.video && s.podId !== id) this.podPlay({ id, title: l.titre + (l.auteur ? ' · ' + l.auteur : ''), audio: l.audio }); this.openStudio(id); }, hasAudio: !!l.audio, hasDl: !!l.telecharger, dl: l.telecharger || '',
         droits: [l.licence || 'Libre de droits', l.source ? 'enregistrement ' + l.source : ''].filter(Boolean).join(' · '), lienSource: l.lienSource || '', hasSource: !!l.lienSource,
         on, cls: on ? 'is-on' : '', playLabel: on && s.podPlaying ? 'Pause' : 'Écouter', pressed: on && s.podPlaying ? 'true' : 'false',
         play: () => this.podPlay({ id, title: l.titre + (l.auteur ? ' · ' + l.auteur : ''), audio: l.audio }) }; };
