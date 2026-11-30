@@ -3242,6 +3242,7 @@ html[data-decor="papier"] .art-txt { font-family: 'Source Serif 4', Georgia, ser
 .pod-droits a { color: inherit; text-decoration: underline; }
 .pod-livre .pod-act { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
 .pod-livre .pod-ouvrir { text-decoration: none; display: inline-flex; align-items: center; margin-left: 0; }
+.pod-alerte { margin: 0; padding: .5rem .7rem; background: #fff3cd; color: #5c4400; font-size: .85rem; line-height: 1.4; border-left: 3px solid #e0a800; }
 .pod-sous { font: 800 1.1rem/1.2 var(--bn-font, sans-serif); margin: 0 0 .6rem; }
 a.pod-ouvrir.sm { text-decoration: none; display: inline-flex; align-items: center; }
 .pod-intro { max-width: 40rem; font-size: 1.02rem; line-height: 1.6; color: var(--text-2); margin: 0 0 1.6rem; }
@@ -5135,6 +5136,7 @@ img, video, canvas, svg { max-width: 100%; }
           <img class="pod-livre-img" src="{{podcast.livre.img}}" alt="" loading="lazy">
           <div class="pod-livre-txt">
             <span class="pod-k">Le livre audio de la semaine<sc-if value="{{podcast.livre.semaine}}" hint-placeholder-val="{{ false }}"> · {{podcast.livre.semaine}}</sc-if></span>
+            <sc-if value="{{podcast.livre.hasAlerte}}" hint-placeholder-val="{{ false }}"><p class="pod-alerte">{{podcast.livre.alerte}}</p></sc-if>
             <h2 class="pod-une-t">{{podcast.livre.titre}}</h2>
             <sc-if value="{{podcast.livre.hasAuteur}}" hint-placeholder-val="{{ false }}"><p class="pod-livre-aut">{{podcast.livre.auteur}}</p></sc-if>
             <sc-if value="{{podcast.livre.hasLu}}" hint-placeholder-val="{{ false }}"><p class="pod-meta">{{podcast.livre.lu}}</p></sc-if>
