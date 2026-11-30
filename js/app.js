@@ -31,6 +31,13 @@ function cbQr(text) {
     return { d, vb: '-2 -2 ' + (n + 4) + ' ' + (n + 4) };
   } catch (e) { return null; }
 }
+// Date saisie à la main : 2026-11-30, 30-11-2026, 30/11/2026 ou 30.11.2026 → 2026-11-30 (vide si illisible)
+function cbIso(v) {
+  const t = String(v == null ? '' : v).trim(); let m;
+  if ((m = /^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/.exec(t))) return m[1] + '-' + m[2].padStart(2, '0') + '-' + m[3].padStart(2, '0');
+  if ((m = /^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})/.exec(t))) return m[3] + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0');
+  return '';
+}
 function cbSiteUrl() { return String(window.CASA_SITE_URL || (/^https?:/.test(location.protocol) ? location.origin + location.pathname : 'https://casabesports.fr/')).replace(/index\.html$/, ''); }
 
 // ---------- adresses partageables : #/page ou #/page/identifiant ----------
@@ -1703,7 +1710,7 @@ class Component extends DCLogic {
     const LAB = { emission: 'Émission', joueur: 'Réaction joueur', coach: 'Réaction coach', staff: 'Réaction staff', supporter: 'Réaction supporter' };
     const now = Date.now();
     return (Array.isArray(window.CASA_PODCAST) ? window.CASA_PODCAST : []).filter((e) => e && e.title && e.actif !== false && (!e.publierLe || !(new Date(e.publierLe).getTime() > now)))
-      .map((e, i) => { const c = cat(e); return Object.assign({}, e, { id: e.id || 'ep' + i, cat: c, kind: LAB[c] }); }).sort((a, b) => String(b.date || '') > String(a.date || '') ? 1 : -1);
+      .map((e, i) => { const c = cat(e); return Object.assign({}, e, { id: e.id || 'ep' + i, cat: c, kind: LAB[c], date: cbIso(e.date) || e.date || '' }); }).sort((a, b) => cbIso(b.date) > cbIso(a.date) ? 1 : -1);
   }
   podToggle() { const A = this._pod; if (!A || !A.getAttribute('src')) return; if (A.paused) A.play().catch(() => {}); else A.pause(); }
   podStop() { const A = this._pod; if (A) { A.pause(); A.removeAttribute('src'); try { A.load(); } catch (e) {} } this.setState({ podId: null, podPlaying: false, podT: '', podPct: '0%' }); }
@@ -1883,7 +1890,7 @@ class Component extends DCLogic {
     const MONTHS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
     const MONTHS_L = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
     const DOW = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'];
-    const pd = (iso) => { if (!iso) return null; const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d); };
+    const pd = (iso) => { iso = cbIso(iso); if (!iso) return null; const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d); };
     const dateLabel = (iso) => { const d = pd(iso); return d ? DOW[d.getDay()] + ' ' + d.getDate() + ' ' + MONTHS[d.getMonth()] : 'Date à confirmer'; };
 
     // ---------- articles / clubs / joueurs ----------
@@ -3619,11 +3626,15 @@ class Component extends DCLogic {
     // Le livre audio de la semaine (contenus/livres-audio.js, admin › « Podcast · Livre audio de la semaine ») :
     // affiché seulement si les droits sont vérifiés (domaine public ou accord écrit), écoute et téléchargement gratuits pour tous
     const today = new Date(); const todayK = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
+    // Raisons pour lesquelles un livre n'est pas montré au public (affichées seulement dans l'aperçu de l'admin)
+    const livPb = (l) => [l.droitsVerifies !== true ? 'cochez « Droits vérifiés »' : '', !(l.audio || l.telecharger) ? 'ajoutez le fichier à écouter ou le lien de téléchargement' : '',
+      l.semaine && !cbIso(l.semaine) ? 'date de semaine illisible (écrivez 30-11-2026 ou utilisez le calendrier)' : '', cbIso(l.semaine) > todayK ? 'semaine à venir : visible à partir du ' + cbIso(l.semaine).split('-').reverse().join('/') : '', l.actif === false ? 'cochez « Affiché sur le site »' : ''].filter(Boolean);
     const livAll = (Array.isArray(window.CASA_LIVRES_AUDIO) ? window.CASA_LIVRES_AUDIO : [])
-      .filter((l) => l && l.titre && l.actif !== false && l.droitsVerifies === true && (l.audio || l.telecharger) && (!l.semaine || String(l.semaine) <= todayK))
-      .sort((a, b) => String(b.semaine || '') > String(a.semaine || '') ? 1 : -1);
+      .filter((l) => l && l.titre && (window.CASA_APERCU || !livPb(l).length))
+      .sort((a, b) => cbIso(b.semaine) > cbIso(a.semaine) ? 1 : -1);
     const livItem = (l, i) => { const id = 'livre-' + (l.id || i), on = s.podId === id; const d = l.semaine ? pd(l.semaine) : null;
-      return { titre: l.titre, auteur: l.auteur || '', hasAuteur: !!l.auteur, lu: [l.lecteur ? 'Lu par ' + l.lecteur : '', l.duree || ''].filter(Boolean).join(' · '), hasLu: !!(l.lecteur || l.duree),
+      const pb = window.CASA_APERCU ? livPb(l) : [];
+      return { alerte: pb.length ? 'Aperçu seulement, pas encore visible par le public : ' + pb.join(' ; ') + '.' : '', hasAlerte: pb.length > 0, titre: l.titre, auteur: l.auteur || '', hasAuteur: !!l.auteur, lu: [l.lecteur ? 'Lu par ' + l.lecteur : '', l.duree || ''].filter(Boolean).join(' · '), hasLu: !!(l.lecteur || l.duree),
         semaine: d ? 'Semaine du ' + d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }) : '', resume: l.resume || '', hasResume: !!l.resume, pourquoi: l.pourquoi || '', hasPourquoi: !!l.pourquoi,
         img: l.img || 'assets/studio/gold-edition-portrait.jpg', hasAudio: !!l.audio, hasDl: !!l.telecharger, dl: l.telecharger || '',
         droits: [l.licence || 'Libre de droits', l.source ? 'enregistrement ' + l.source : ''].filter(Boolean).join(' · '), lienSource: l.lienSource || '', hasSource: !!l.lienSource,

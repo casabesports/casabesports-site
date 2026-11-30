@@ -32,7 +32,7 @@
     { key: 'CASA_PRODUITS', label: 'Boutique : produits', desc: 'Fiches produits : nom, prix, photos, tailles, couleurs.', item: 'name' },
     { key: 'CASA_VIDEOS', label: 'Vidéos', desc: 'Les vidéos de la page Vidéos : « + Ajouter une vidéo » en haut, puis envoyez un fichier vidéo ou collez un lien YouTube, Vimeo ou Facebook. La vidéo se lit directement sur le site et dans l’application.', item: 'title' },
     { key: 'CASA_PODCAST', label: 'Podcast · Casa Studio', desc: 'Les épisodes du podcast BE+ (page « Le podcast », lecteur Casa Studio). Fichier audio ou vidéo, ambiance (4 fonds Casa Besports ou votre image), invité, chapitres, extraits, transcription, partenaire (affiché « Contenu sponsorisé ») et date de publication programmée. Type : « Émission » ou « Réaction » (après-match). Qui : Joueur, Coach, Staff ou Supporter. Date au format 2026-11-16. Envoyez le fichier audio (.mp3 ou .m4a, 50 Mo maximum). Publiez une réaction seulement avec l’accord de la personne enregistrée.', item: 'title' },
-    { key: 'CASA_LIVRES_AUDIO', label: 'Podcast · Livre audio de la semaine', desc: 'Chaque semaine, un livre audio suggéré par BE+, à écouter et à télécharger gratuitement (page « Le podcast »). Uniquement des livres libres de droits : domaine public (LibriVox, Littérature audio…) ou accord écrit de l’auteur ou de l’éditeur. Jamais un livre acheté. Collez l’adresse du fichier à écouter (.mp3) et celle du téléchargement (.zip ou page de la source), puis cochez « droits vérifiés » : sans cette case, le livre ne s’affiche pas. « Semaine » = le lundi (2026-12-07).', item: 'titre' },
+    { key: 'CASA_LIVRES_AUDIO', label: 'Podcast · Livre audio de la semaine', desc: 'Chaque semaine, un livre audio suggéré par BE+, à écouter et à télécharger gratuitement (page « Le podcast »). Uniquement des livres libres de droits : domaine public (LibriVox, Littérature audio…) ou accord écrit de l’auteur ou de l’éditeur. Jamais un livre acheté. Collez l’adresse du fichier à écouter (.mp3) et celle du téléchargement (.zip ou page de la source), puis cochez « droits vérifiés » : sans cette case, le livre ne s’affiche pas. « Semaine » = le lundi, à choisir dans le calendrier. « Aperçu sur le site » montre le livre même s’il manque quelque chose, avec la raison écrite en jaune.', item: 'titre' },
     { key: 'CASA_QUIZ', label: 'Jeux : questions du quiz', desc: 'Vos questions pour le « Quiz du bus » (rubrique Jeux). Une bonne réponse et trois mauvaises ; l’explication s’affiche après la réponse. Elles forment le thème « Questions de la rédaction » et passent aussi dans « Tous les sports ». « sport » : Football, Basket, Handball, Volley-ball ou Hockey (affiché en grand pendant la question ; vide = « Culture sport »). N’ajoutez que des faits vérifiés.', item: 'question' },
     { key: 'CASA_CULTURE', label: 'Culture', desc: 'Œuvres et photographies des salles Culture.', item: 'title' },
     { key: 'CASA_FONDS', label: 'Fonds de page', desc: 'L’image derrière chaque page du site.' },
@@ -106,7 +106,7 @@
     color: 'Couleur du logo (#xxxxxx)', since: 'Partenaire depuis (année)', perk: 'Avantage offert', real: 'Vrai partenaire (affiché)', mois: 'Prix par mois (€)', an: 'Prix par an (€)', perks: 'Avantages', casab: 'Donne accès à BE+',
     gazette: 'Gazette incluse (num, pap, duo ou vide)', paper: 'Envoi papier', bienvenue: 'Message de bienvenue (épinglé)', sondage: 'Sondage de la semaine', question: 'Question (vide = pas de sondage)', options: 'Réponses possibles',
     actif: 'Affiché sur le site',
-    semaine: 'Semaine (le lundi, ex. 2026-12-07)', auteur: 'Auteur du livre', lecteur: 'Lu par (voix du livre audio)', resume: 'Résumé du livre', pourquoi: 'Pourquoi BE+ le suggère cette semaine',
+    semaine: 'Semaine (choisissez le lundi dans le calendrier)', auteur: 'Auteur du livre', lecteur: 'Lu par (voix du livre audio)', resume: 'Résumé du livre', pourquoi: 'Pourquoi BE+ le suggère cette semaine',
     telecharger: 'Lien de téléchargement gratuit (.zip, .mp3 ou page de la source)', source: 'Source (LibriVox, Littérature audio, accord de l’éditeur…)', licence: 'Licence (Domaine public, Creative Commons…)', lienSource: 'Page du livre chez la source (preuve des droits)', droitsVerifies: 'Droits vérifiés : livre libre de droits ou accord écrit (obligatoire pour l’afficher)',
     emission: 'Nom de l’émission (ex. « Le Banc », « Masterclass »)', invite: 'Invité (prénom et nom, avec son accord)', inviteRole: 'Fonction de l’invité', description: 'Description longue (affichée dans le lecteur)',
     video: 'Fichier vidéo (.mp4, 50 Mo maximum) : remplace l’illustration', sousTitres: 'Sous-titres de la vidéo (adresse d’un fichier .vtt, facultatif)', fond: 'Ambiance du lecteur (fond par défaut)', fondPerso: 'Votre image de fond (remplace l’ambiance)', fondVideo: 'Votre vidéo de fond en boucle, muette (facultatif)',
@@ -996,6 +996,7 @@
       } }, opts.map(function (o) { return E('option', { value: o[0], selected: o[0] === str || null }, o[1]); }));
       return [lab, sel];
     }
+    if ((S.key === 'CASA_LIVRES_AUDIO' && k === 'semaine') || (S.key === 'CASA_PODCAST' && k === 'date')) return [lab, dateField(parent, k)];
     if (k === 'audio') return [lab, audioField(parent, k)];
     if (S.key === 'CASA_VIDEOS' && k === 'url') return [lab, videoUrlField(parent, k)];
     if (S.key === 'CASA_PODCAST' && (k === 'video' || k === 'fondVideo')) return [lab, audioField(parent, k, 'video')];
@@ -1006,6 +1007,19 @@
     var inp = long ? E('textarea', { class: 'cba-in', value: str, rows: String(Math.min(18, Math.max(3, Math.ceil(str.length / 90) + (str.match(/\n/g) || []).length))) }) : E('input', { class: 'cba-in', value: str });
     inp.addEventListener('input', function (e) { parent[k] = (v === null && e.target.value === '') ? null : e.target.value; mark(); });
     return [lab, inp];
+  }
+  // Date avec calendrier (téléphone et ordinateur) : enregistrée au format 2026-11-30, accepte aussi 30-11-2026 ou 30/11/2026 tapé à la main
+  function isoDate(v) {
+    var t = String(v == null ? '' : v).trim(), m;
+    if ((m = /^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/.exec(t))) return m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2);
+    if ((m = /^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})/.exec(t))) return m[3] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[1]).slice(-2);
+    return '';
+  }
+  function dateField(parent, k) {
+    var iso = isoDate(parent[k]);
+    if (iso && iso !== parent[k]) { parent[k] = iso; mark(); }
+    var inp = E('input', { class: 'cba-in', type: 'date', value: iso || null, onchange: function (e) { parent[k] = e.target.value || ''; mark(); } });
+    return E('div', {}, inp, parent[k] && !iso ? E('p', { class: 'cba-sub', style: 'margin:.3rem 0 0;color:#b3261e' }, 'Date illisible (« ' + parent[k] + ' ») : choisissez-la dans le calendrier.') : null);
   }
   // Photo d'origine d'une photo rognée : gardée à côté du champ (ou sur cet appareil pour les listes simples)
   function origMap() { try { return JSON.parse(localStorage.getItem('cba-orig-photos') || '{}') || {}; } catch (e) { return {}; } }
