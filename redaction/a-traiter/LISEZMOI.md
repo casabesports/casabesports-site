@@ -1,7 +1,11 @@
 # Boîte de dépôt de la rédaction
 
-Déposez ici ce que vous voulez transformer en article. Chaque matin, l'automatisation
-« Rédaction quotidienne » écrit et publie un article complet par sujet déposé.
+Déposez ici ce que vous voulez transformer en article (ou en page de la Gazette). Chaque matin vers 6 h 45, l'automatisation
+« Rédaction quotidienne » écrit un article complet par sujet déposé, **en brouillon** : vous le relisez et le publiez
+dans Espace admin › Contenus du site › Articles. C'est la version gratuite de l'assistant IA (avec votre abonnement Claude).
+
+Le plus simple : dans l'admin, « ✦ Rédiger avec l'IA », remplissez la fenêtre, puis « Télécharger mes consignes » (notes.txt)
+et déposez ce fichier avec vos photos.
 
 ## Comment déposer un sujet (depuis github.com, même sur téléphone)
 
@@ -18,8 +22,10 @@ Déposez ici ce que vous voulez transformer en article. Chaque matin, l'automati
 - L'article est rédigé en français, dans le ton Casa Besports, uniquement à partir de vos notes
   (les faits manquants ne sont jamais inventés : ils sont signalés dans le compte rendu).
 - Les photos sont redimensionnées, placées dans `assets/articles/` et intégrées dans l'article.
-- L'article apparaît en tête du site (Actualités, page d'accueil et vue magazine).
+- L'article arrive dans l'admin en **Brouillon**, avec les sources, la liste « À vérifier » et une proposition de notification aux abonnés.
+- Vous le relisez, choisissez qui prévenir, puis « En ligne dès l'enregistrement » et « Enregistrer et publier ».
 - Le sujet traité est déplacé dans `redaction/traite/`.
 - Le dimanche, l'automatisation compose aussi « Le magazine de la semaine » à partir des articles de la semaine.
 
-Écrivez `brouillon` dans les notes pour que l'article soit préparé sans être publié (`redaction/brouillons/`).
+Écrivez `publier` seul sur une ligne des notes pour publier directement, sans brouillon (déconseillé).
+Pour une page de la Gazette : écrivez `gazette : Le visage` (ou Article, L'histoire, L'entretien) en première ligne.

@@ -2,6 +2,18 @@
 
 Des photos en vrac et quelques notes, même écrites vite : l'assistant rédige un article complet au ton Casa Besports, qui met en avant les femmes et les hommes du territoire. Vous validez tout avant que quoi que ce soit n'apparaisse sur le site.
 
+## 0. La version gratuite (sans clé, avec votre abonnement Claude)
+
+Tant qu'aucune clé n'est créée, l'assistant fonctionne **gratuitement** grâce à la tâche planifiée « Rédaction quotidienne » (voir `docs/AUTOMATISATIONS.md`) :
+
+1. Admin › Articles › **✦ Rédiger avec l'IA** (ou Gazette › **✦ Écrire une page avec l'IA**) : ajoutez vos photos, vos notes, l'angle, la longueur, les clubs.
+2. Cliquez **1 · Télécharger mes consignes** : un fichier `notes.txt` est créé avec tous vos réglages.
+3. Cliquez **2 · Déposer photos + consignes sur GitHub** : glissez **un dossier par sujet** (photos + `notes.txt`), puis « Commit changes ».
+4. Le lendemain vers 6 h 45, Claude rédige (recherche web, recadrages, sources, liste « À vérifier ») et l'article arrive dans Admin › Articles en **Brouillon**. Une page de Gazette arrive masquée en brouillon.
+5. Vous relisez, cochez « En ligne », enregistrez : la notification part aux abonnés selon votre choix.
+
+Plus rapide : envoyez photos et notes à Claude dans votre projet, il prépare le brouillon tout de suite.
+
 ## 1. Ce qu'il fait
 
 - **Grand titre, surtitre, chapeau, intertitres, chute**, à la longueur choisie (brève 150 mots → grand format 1 300 mots, ou un nombre précis).

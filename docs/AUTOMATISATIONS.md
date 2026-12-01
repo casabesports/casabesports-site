@@ -6,7 +6,7 @@ changer l'heure ou les lancer tout de suite** (« Run now »).
 
 | Tâche | Quand | Ce qu'elle fait | Consignes (modifiables) |
 |---|---|---|---|
-| Rédaction quotidienne | chaque jour vers 6 h 45 | transforme vos photos + notes déposées dans `redaction/a-traiter/` en articles publiés ; le dimanche, compose « Le magazine de la semaine » | `automatisations/redaction-quotidienne.md` |
+| Rédaction quotidienne | chaque jour vers 6 h 45 | transforme vos photos + notes déposées dans `redaction/a-traiter/` en articles (ou pages de Gazette) **en brouillon**, à valider dans l'admin (version gratuite de l'assistant IA) ; le dimanche, compose « Le magazine de la semaine » | `automatisations/redaction-quotidienne.md` |
 | Résultats et classements | chaque jour vers 7 h 15 et 22 h 15 | récupère classements, résultats et calendriers sur les sites officiels gratuits (FFF, FFBB, FFHB, FFR…) | `automatisations/resultats-classements.md` |
 
 - Pour changer le comportement (ton, longueur, disciplines…), modifiez simplement le fichier de consignes sur GitHub.

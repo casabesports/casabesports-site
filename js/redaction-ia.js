@@ -120,8 +120,9 @@
     out.push(E('p', { class: 'cba-sub', style: 'margin:0 0 .6rem' }, W.gz
       ? 'Déposez vos photos et vos notes : l’IA écrit la page dans le carton choisi, au ton de la Gazette. Vous validez la photo et son recadrage, puis la page s’ajoute au chemin de fer, à relire avant publication.'
       : 'Déposez vos photos (en vrac ou dans l’ordre) et écrivez vos notes, même rapidement. L’IA rédige un article complet au ton Casa Besports, qui met en avant les femmes et les hommes du territoire. Vous validez chaque recadrage, puis l’article s’ouvre en brouillon : rien n’est publié sans vous.'));
-    if (cfg && (cfg.erreur || cfg.cle === false)) out.push(E('div', { class: 'cba-note', style: 'margin-bottom:.8rem' }, E('strong', {}, 'Une étape à faire une seule fois. '),
-      cfg.erreur === 'fonction' || cfg.cle === false ? 'L’assistant a besoin de la fonction serveur « redaction-ia » et d’une clé API Claude (payante à l’usage, 10 à 40 centimes par article). Suivez le guide docs/REDACTION-IA.md : 1) créer la clé, 2) l’ajouter dans Supabase, 3) déployer la fonction, 4) lancer supabase/redaction-ia.sql.' : 'Assistant injoignable : ' + cfg.erreur));
+    var gratuit = !!(cfg && (cfg.erreur || cfg.cle === false));
+    if (gratuit) out.push(E('div', { class: 'cba-note', style: 'margin-bottom:.8rem' }, E('strong', {}, 'Version gratuite, avec votre abonnement Claude. '),
+      'Remplissez la fenêtre comme d’habitude, puis : 1) « Télécharger mes consignes » (un fichier notes.txt), 2) « Déposer sur GitHub » vos photos et ce fichier, dans un dossier par sujet. Chaque matin vers 6 h 45, Claude rédige l’article (recherche web, recadrages, sources) et il arrive ici en Brouillon, avec la liste « À vérifier ». Plus rapide : envoyez photos et notes à Claude dans votre projet. (La rédaction instantanée demande une clé API payante : docs/REDACTION-IA.md.)'));
     else if (cfg && cfg.sql === false) out.push(E('div', { class: 'cba-note', style: 'margin-bottom:.8rem' }, E('strong', {}, 'Presque prêt. '), 'Lancez supabase/redaction-ia.sql (Supabase › SQL Editor) pour suivre le coût et prévenir les abonnés selon leurs choix.'));
     else if (cfg && cfg.mois) out.push(E('p', { class: 'cba-ia-cout' }, 'Ce mois-ci : ' + cfg.mois.articles + ' rédaction' + (cfg.mois.articles > 1 ? 's' : '') + ' · ' + eur(cfg.mois.cout_eur) + ' dépensés'));
 
@@ -178,10 +179,39 @@
       W.gz ? null : E('label', { class: 'cba-radio', style: 'display:flex' }, E('input', { type: 'checkbox', checked: W.premium || null, onchange: function (e) { W.premium = e.target.checked; } }), 'Article réservé aux abonnés BE+')));
 
     if (W.err) out.push(E('div', { class: 'cba-note', role: 'alert', style: 'border-left-color:var(--danger,#c22);margin-bottom:.6rem' }, E('strong', {}, 'Pas de rédaction : '), W.err));
+    if (gratuit) {
+      out.push(E('div', { class: 'cba-row cba-ia-go' },
+        E('button', { type: 'button', class: 'cba-btn pri', onclick: telechargerConsignes }, '1 · Télécharger mes consignes'),
+        E('a', { class: 'cba-btn cba-btn-ia', href: 'https://github.com/casabesports/casabesports-site/upload/main/redaction/a-traiter', target: '_blank', rel: 'noopener noreferrer' }, '2 · Déposer photos + consignes sur GitHub'),
+        E('span', { class: 'cba-ia-aide', style: 'margin:0' }, 'Gratuit · article en brouillon le lendemain matin')));
+      return out;
+    }
     out.push(E('div', { class: 'cba-row cba-ia-go' },
       E('button', { type: 'button', class: 'cba-btn pri', onclick: lancer }, W.gz ? '✦ Écrire la page' : '✦ Rédiger l’article'),
       E('span', { class: 'cba-ia-aide', style: 'margin:0' }, 'Environ 1 à 2 minutes' + (W.recherche ? ' avec la recherche' : '') + ' · ' + (W.recherche ? '20 à 40' : '10 à 15') + ' centimes environ · brouillon à valider')));
     return out;
+  }
+
+  // Version gratuite : les consignes de la fenêtre dans un fichier notes.txt, lu par la tâche « Rédaction quotidienne »
+  function telechargerConsignes() {
+    if (W.notes.trim().length < 10) { W.err = 'écrivez d’abord quelques lignes de notes.'; rendre(); return; }
+    var clubs = clubsDuSite(), noms = W.clubs.map(function (id) { var c = clubs.filter(function (k) { return k.id === id; })[0]; return c ? c.name + ' (' + c.id + ')' : id; });
+    var fmt = FORMATS.filter(function (f) { return f[0] === W.format; })[0], cart = CARTONS.filter(function (c) { return c[0] === W.carton; })[0];
+    var lignes = [
+      W.gz ? 'gazette : ' + (cart ? cart[1] : W.carton) + ' (' + W.signes + ' signes)' : 'type : ' + (fmt ? fmt[1] : W.format) + ' · ' + W.mots + ' mots',
+      W.angle.trim() ? 'angle : ' + W.angle.trim() : '',
+      W.sport.trim() ? 'discipline : ' + W.sport.trim() : '',
+      noms.length ? 'clubs : ' + noms.join(', ') : '',
+      W.photos.length > 1 ? 'photos : ' + (W.ordre === 'libre' ? 'pêle-mêle, choisis l’ordre' : 'dans l’ordre des noms de fichiers') : '',
+      'recherche web : ' + (W.recherche ? 'oui' : 'non'),
+      W.premium ? 'premium' : '',
+      'brouillon',
+      '',
+      W.notes.trim()
+    ].filter(function (l, i) { return l !== '' || i === 8; });
+    var b = new Blob(['\ufeff' + lignes.join('\n') + '\n'], { type: 'text/plain;charset=utf-8' }), u = URL.createObjectURL(b);
+    var a = document.createElement('a'); a.href = u; a.download = 'notes.txt'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 5000);
+    W.err = ''; toast('notes.txt téléchargé : déposez-le avec vos photos (étape 2)');
   }
 
   // ---------- 2. Le travail (recherche web, puis rédaction) ----------
