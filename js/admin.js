@@ -466,7 +466,7 @@
     if (!root) return;
     var y = body ? body.scrollTop : 0;
     root.textContent = '';
-    var tabs = [['msg', 'Messagerie', unread()], ['content', 'Contenus du site', 0], ['sport', 'Résultats', 0], ['img', 'Images', 0], ['subs', 'Abonnés', 0], ['clics', 'Clics boutiques', 0], ['notif', 'Notifications', 0], ['valid', 'Demandes à valider', pendingVal()], ['team', 'Équipe et accès', pendingReqs()], ['help', 'Aide', 0]];
+    var tabs = [['msg', 'Messagerie', unread()], ['content', 'Contenus du site', 0], ['sport', 'Résultats', 0], ['direct', 'Direct BE+', 0], ['img', 'Images', 0], ['subs', 'Abonnés', 0], ['clics', 'Clics boutiques', 0], ['notif', 'Notifications', 0], ['valid', 'Demandes à valider', pendingVal()], ['team', 'Équipe et accès', pendingReqs()], ['help', 'Aide', 0]];
     // Onglets en panneau latéral gauche (même style que le menu « Plus » du site) : toujours visible sur grand écran, tiroir sur téléphone
     var cur = tabs.filter(function (t) { return t[0] === S.tab; })[0] || tabs[0];
     var alerts = tabs.reduce(function (n, t) { return n + (t[2] || 0); }, 0);
@@ -494,7 +494,7 @@
     var w = E('div', { class: 'cba-wrap' });
     if (S.setup === 'sql') add(w, E('div', { class: 'cba-note' }, E('strong', {}, 'Une étape à faire une seule fois. '), 'La base de l’espace administrateur n’est pas encore installée : ouvrez Supabase › SQL Editor › New query, collez le contenu du fichier supabase/administration.sql du dépôt, puis cliquez « Run ». Rechargez ensuite cette page. (Guide : docs/ESPACE-ADMIN.md)'));
     else if (S.setup === 'norole') add(w, E('div', { class: 'cba-note' }, 'Votre compte n’est pas reconnu comme administrateur par Supabase : vérifiez que votre adresse e-mail est confirmée et qu’elle figure dans la table « equipe » avec le rôle admin.'));
-    add(w, ({ msg: viewMsg, content: viewContent, sport: viewSport, img: viewImages, subs: viewSubs, clics: viewClics, notif: viewNotif, valid: viewValid, team: viewTeam, help: viewHelp })[S.tab]());
+    add(w, ({ msg: viewMsg, content: viewContent, sport: viewSport, direct: viewDirect, img: viewImages, subs: viewSubs, clics: viewClics, notif: viewNotif, valid: viewValid, team: viewTeam, help: viewHelp })[S.tab]());
     add(body, w); add(main, body);
     body.scrollTop = y;
   }
@@ -2294,6 +2294,20 @@
   }
 
   // ================= AIDE =================
+  // ---------- Le Direct BE+ (js/direct.js) : la régie s'ouvre par-dessus le site ----------
+  function viewDirect() {
+    var ok = !!window.CasaDirect;
+    return [E('h1', { class: 'cba-h' }, 'Le Direct BE+'),
+      E('p', { class: 'cba-sub' }, 'Retransmettez un match en direct dans la rubrique Vidéos : lecteur haute qualité, tribune des supporters, stats, compositions, changements et infos de l’équipe, tout se pilote depuis la régie pendant la rencontre.'),
+      E('div', { class: 'cba-card' },
+        E('strong', {}, 'La régie'),
+        E('p', { class: 'cba-sub', style: 'font-size:14px;margin:.3rem 0 .8rem' }, 'Créez un direct (équipes, date, lien du flux vidéo), publiez-le, puis pendant le match : score, chrono, buts, cartons, changements, stats, compositions, infos et sondages.'),
+        E('div', { class: 'cba-row' },
+          E('button', { type: 'button', class: 'cba-btn pri', disabled: !ok, onclick: function () { close(); setTimeout(function () { window.CasaDirect.regie(); }, 50); } }, 'Ouvrir la régie'),
+          E('button', { type: 'button', class: 'cba-btn', disabled: !ok, onclick: function () { close(); setTimeout(function () { window.CasaDirect.ouvrir('apercu', { regie: true }); }, 50); } }, 'Voir l’aperçu (match fictif)'))),
+      E('div', { class: 'cba-note', style: 'margin-top:1rem' }, E('strong', {}, 'Une étape à faire une seule fois. '), 'Lancez supabase/direct.sql dans Supabase › SQL Editor › New query › coller › Run. Guide complet : docs/DIRECT.md (sources vidéo possibles, réglages OBS, coûts).')];
+  }
+
   // ---------- Résultats et classements (saisie à la main) ----------
   var SP_SPORTS = ['Football', 'Basketball', 'Rugby', 'Handball', 'Volley-ball', 'Water-polo', 'Natation', 'Judo', 'Tennis', 'Trail'];
   function spBlank() { return { maj: null, sources: [], comps: {}, tables: {}, matches: [], teamClub: {}, clubs: [] }; }
@@ -2541,6 +2555,10 @@
       'Les sites des fédérations de foot et de basket refusent la lecture automatique : saisissez ici. Ajoutez une compétition, remplissez le classement (l’ordre se fait seul par points) et les matchs (scores vides = à venir), puis « Enregistrer et publier » : c’est visible tout de suite dans Le Terrain.',
       '« Importer un calendrier » : collez le calendrier copié depuis le site de la fédération, cochez les matchs à ajouter. Le handball se met à jour tout seul.',
       'Ce que vous publiez ici remplace le fichier contenus/sport.js tant que vous ne cliquez pas sur « Version d’origine ».'] },
+    { t: 'Le Direct BE+', tab: 'direct', p: [
+      '« Ouvrir la régie » : choisissez ou créez un direct. Dans « Réglages », remplissez les équipes, la date et collez le lien du flux (HLS .m3u8, DASH .mpd, WebRTC/WHEP, YouTube, Twitch, Facebook, Vimeo, Dailymotion, Kick, Cloudflare Stream…), puis cochez « Publié ».',
+      'Pendant le match : « Match » (statut, chrono, score et buteurs), « Événement » (cartons, changements, temps forts), « Stats », « Compos », « Info BE+ » (bandeau sur l’image) et « Sondage ».',
+      'À lancer une fois : supabase/direct.sql. Guide : docs/DIRECT.md.'] },
     { t: 'Images', tab: 'img', p: [
       'Envoyez une photo depuis n’importe quel champ image (« Envoyer une photo »), ou depuis cet onglet. Elle est réduite automatiquement puis stockée en ligne ; son adresse est remplie à votre place.',
       '« Rogner » propose les formats 16:9 (articles), 4:3, carré, 4:5, 9:16… La photo rognée est enregistrée à part : l’originale n’est jamais abîmée. « Bibliothèque » reprend une photo déjà envoyée.'] },
@@ -2590,7 +2608,7 @@
       E('input', { class: 'cba-in', type: 'search', placeholder: 'Chercher dans l’aide (vidéo, notification, abonné, photo…)', 'aria-label': 'Chercher dans l’aide', value: S.helpQ || '', style: 'margin:.2rem 0 1rem;max-width:520px', oninput: function (e) { S.helpQ = e.target.value; draw(); } }),
       list];
   }
-  var AIDE_TABS = { msg: 'Messagerie', content: 'Contenus du site', sport: 'Résultats', img: 'Images', subs: 'Abonnés', clics: 'Clics boutiques', notif: 'Notifications', valid: 'Demandes à valider', team: 'Équipe et accès' };
+  var AIDE_TABS = { msg: 'Messagerie', content: 'Contenus du site', sport: 'Résultats', direct: 'Direct BE+', img: 'Images', subs: 'Abonnés', clics: 'Clics boutiques', notif: 'Notifications', valid: 'Demandes à valider', team: 'Équipe et accès' };
 
   window.CasaAdmin = { open: open, close: close, uploadFile: uploadFile, uploadVideo: uploadVideo, ensureCss: function () { if (!document.getElementById('cba-css')) document.head.appendChild(E('style', { id: 'cba-css', text: CSS })); }, editGazette: editGazette, editSection: function (k, i) { if (!S.open) open(); editSection(k, i == null ? null : i); }, wantOpen: wantOpen, cropImage: cropImage, isOpen: function () { return S.open; } };
 })();

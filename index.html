@@ -3909,6 +3909,35 @@ img, video, canvas, svg { max-width: 100%; }
 .pod-spons { display: inline-block; margin: .3rem 0; border: 1px solid #f2b33d; color: #f2b33d; font-size: 11.5px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; padding: .15rem .5rem; }
 .pod-ouvrir { min-height: 40px; padding: 0 .9rem; border: 1.5px solid currentColor; background: transparent; color: inherit; font: 700 13px/1 Mulish, sans-serif; cursor: pointer; margin-left: .4rem; }
 .pod-ouvrir.sm { min-height: 32px; padding: 0 .6rem; font-size: 12px; margin-left: auto; flex: none; }
+/* ===== Le Direct BE+ (rubrique Vidéos) : bandeau des matchs retransmis, le lecteur est dans js/direct.js ===== */
+.cdv { background: #10283a; color: #e9efee; border-top: 4px solid #f2b33d; padding: 1.3rem 1.3rem 1.4rem; margin: 0 0 2.5rem; }
+.cdv-h { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; margin-bottom: 1rem; }
+.cdv-k { display: inline-flex; align-items: center; gap: .55rem; font: 800 clamp(1.3rem, 3vw, 1.9rem)/1 'League Spartan', 'Arial Black', sans-serif; text-transform: uppercase; letter-spacing: .01em; color: #fff; }
+.cdv-k i { width: 11px; height: 11px; border-radius: 50%; background: #e5484d; box-shadow: 0 0 0 4px rgba(229,72,77,.25); animation: cdvPulse 1.6s infinite; }
+@keyframes cdvPulse { 50% { box-shadow: 0 0 0 8px rgba(229,72,77,0); } }
+.cdv-s { color: rgba(233,239,238,.75); font-size: 14.5px; flex: 1 1 260px; }
+.cdv-b { min-height: 40px; padding: 0 .95rem; border: 1.5px solid #f2b33d; background: #f2b33d; color: #10283a; font: 800 13px/1 'League Spartan', 'Arial Black', sans-serif; text-transform: uppercase; letter-spacing: .04em; cursor: pointer; }
+.cdv-b.ghost { background: transparent; color: #f2b33d; }
+.cdv-live { position: relative; display: block; width: 100%; aspect-ratio: 21 / 9; min-height: 220px; border: 0; padding: 0; margin: 0 0 .8rem; overflow: hidden; cursor: pointer; color: #fff; background: #05101a; text-align: left; }
+.cdv-live img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .6s; }
+.cdv-live:hover img { transform: scale(1.03); }
+.cdv-live .veil { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11,29,43,.15), rgba(11,29,43,.92)); }
+.cdv-pill { position: absolute; top: 14px; left: 14px; background: #e5484d; color: #fff; padding: .38rem .6rem; font: 800 12px/1 'League Spartan', sans-serif; text-transform: uppercase; letter-spacing: .06em; }
+.cdv-teams { position: absolute; left: 1.1rem; right: 1.1rem; bottom: 3.3rem; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: .8rem; }
+.cdv-teams b { font: 800 clamp(1.05rem, 2.8vw, 1.9rem)/1.05 'League Spartan', sans-serif; text-transform: uppercase; }
+.cdv-teams b:last-child { text-align: right; }
+.cdv-teams strong { font: 900 clamp(1.7rem, 4.6vw, 3rem)/1 'League Spartan', sans-serif; background: #f2b33d; color: #10283a; padding: .3rem .7rem; letter-spacing: .05em; }
+.cdv-etat { position: absolute; left: 1.1rem; bottom: 1.1rem; font: 800 12.5px/1 'League Spartan', sans-serif; text-transform: uppercase; letter-spacing: .06em; color: #f2b33d; }
+.cdv-go { position: absolute; right: 1.1rem; bottom: .85rem; background: #fff; color: #10283a; padding: .55rem .8rem; font: 800 13px/1 'League Spartan', sans-serif; text-transform: uppercase; }
+.cdv-t { font: 800 12.5px/1 'League Spartan', sans-serif; text-transform: uppercase; letter-spacing: .07em; color: #f2b33d; margin: 1rem 0 .55rem; }
+.cdv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: .6rem; }
+.cdv-m { display: flex; flex-direction: column; gap: .35rem; text-align: left; border: 1px solid rgba(233,239,238,.15); background: rgba(11,29,43,.6); color: #e9efee; padding: .8rem .9rem; cursor: pointer; }
+.cdv-m:hover { border-color: #f2b33d; }
+.cdv-m b { font: 800 15px/1.15 'League Spartan', sans-serif; text-transform: uppercase; }
+.cdv-m small { color: rgba(233,239,238,.7); font-size: 12.5px; }
+.cdv-m .q { color: #f2b33d; font: 800 12px/1 'League Spartan', sans-serif; text-transform: uppercase; letter-spacing: .05em; }
+.cdv-vide { margin: 0; color: rgba(233,239,238,.75); font-size: 14.5px; }
+@media (max-width: 640px) { .cdv { margin-left: -16px; margin-right: -16px; padding: 1.1rem 16px 1.2rem; } .cdv-live { aspect-ratio: 4 / 3; } .cdv-go { left: 1.1rem; right: auto; bottom: .9rem; } .cdv-etat { bottom: 3.1rem; } .cdv-teams { bottom: 4.6rem; } }
 </style>
 </head>
 <body>
@@ -4702,6 +4731,24 @@ img, video, canvas, svg { max-width: 100%; }
     <div class="eb" style="margin-bottom: .5rem">Vidéos</div>
     <h1 class="h1" style="font-size: clamp(2.4rem, 5vw, 4.2rem); margin-bottom: 1rem">Les vidéos du sport manchois</h1>
     <p style="color: var(--text-2); font-size: 1.1rem; margin: 0 0 2.5rem">Highlights, interviews et reportages en images.</p>
+    <section class="cdv" aria-label="Le Direct BE+">
+      <div class="cdv-h"><span class="cdv-k"><i aria-hidden="true"></i>Le Direct BE+</span><span class="cdv-s">Les matchs retransmis en direct, en haute qualité, avec la tribune, les stats et les compos.</span>
+        <sc-if value="{{dir.isAdmin}}" hint-placeholder-val="{{ false }}"><button type="button" class="cdv-b" onClick="{{dir.regie}}">Régie du direct</button><button type="button" class="cdv-b ghost" onClick="{{dir.apercu}}">Voir l’aperçu</button></sc-if>
+      </div>
+      <sc-for list="{{dir.enDirect}}" as="m" hint-placeholder-count="0">
+        <button type="button" class="cdv-live" onClick="{{m.open}}"><img src="{{m.img}}" alt=""><span class="veil"></span><span class="cdv-pill">● En direct</span>
+          <span class="cdv-teams"><b>{{m.dom}}</b><strong>{{m.score}}</strong><b>{{m.ext}}</b></span><span class="cdv-etat">{{m.comp}} · {{m.etat}}</span><span class="cdv-go">Regarder le direct →</span></button>
+      </sc-for>
+      <sc-if value="{{dir.hasProchains}}" hint-placeholder-val="{{ false }}">
+        <div class="cdv-t">Prochains directs</div>
+        <div class="cdv-grid"><sc-for list="{{dir.prochains}}" as="m" hint-placeholder-count="0"><button type="button" class="cdv-m" onClick="{{m.open}}"><span class="q">{{m.etat}}</span><b>{{m.dom}} – {{m.ext}}</b><small>{{m.comp}}</small></button></sc-for></div>
+      </sc-if>
+      <sc-if value="{{dir.hasTermines}}" hint-placeholder-val="{{ false }}">
+        <div class="cdv-t">Derniers directs</div>
+        <div class="cdv-grid"><sc-for list="{{dir.termines}}" as="m" hint-placeholder-count="0"><button type="button" class="cdv-m" onClick="{{m.open}}"><span class="q">{{m.etat}}</span><b>{{m.dom}} {{m.score}} {{m.ext}}</b><small>{{m.comp}}</small></button></sc-for></div>
+      </sc-if>
+      <sc-if value="{{dir.vide}}" hint-placeholder-val="{{ false }}"><p class="cdv-vide">Aucun match en direct pour le moment. Les prochaines retransmissions BE+ s’afficheront ici, avec leur date.</p></sc-if>
+    </section>
     <div class="grid3">
       <sc-for list="{{videos}}" as="v" hint-placeholder-count="3">
         <div class="card cb-deep" style="border: 0; background: var(--inv-bg)"><button type="button" class="hit" onClick="{{v.open}}" style="aspect-ratio: 16 / 10; position: relative; color: var(--on-inv)">
@@ -10851,6 +10898,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 <script src="js/jeux.js?v=__VERSION__"></script>
 <script src="js/vestiaire.js?v=__VERSION__"></script>
 <script src="js/discussions.js?v=__VERSION__"></script>
+<script src="js/direct.js?v=__VERSION__"></script>
 <script src="js/annuaire.js?v=__VERSION__"></script>
 <script src="js/offres.js?v=__VERSION__"></script>
 <script src="js/profil.js?v=__VERSION__"></script>

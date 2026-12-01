@@ -51,6 +51,7 @@ self.addEventListener('fetch', (e) => {
   if (url.pathname === '/version.json' || url.pathname === '/sw.js') return;   // numéro de version : toujours lu en direct
   if (req.headers.has('range')) return;                           // vidéos lues par morceaux
   if (/\.(mp4|webm|mov|m4v|mp3)$/i.test(url.pathname)) return;     // vidéos et sons : trop lourds pour la copie
+  if (/\.(m3u8|mpd|ts|m4s|aac|cmfv|cmfa)$/i.test(url.pathname)) return; // le direct (js/direct.js) : jamais de copie, toujours la dernière image
 
   // Pages : d'abord le réseau (contenu frais), sinon la dernière copie, sinon la page « hors ligne »
   if (req.mode === 'navigate') {
