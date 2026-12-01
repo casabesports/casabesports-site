@@ -3688,7 +3688,7 @@ class Component extends DCLogic {
       drawerOpen: !!(s.menuOpen || s.moreOpen), closeDrawer: () => this.setState({ menuOpen: false, moreOpen: false }),
       gateways,
       // Le Direct BE+ (js/direct.js) : bandeau des matchs en direct en haut de la rubrique Vidéos
-      dir: typeof window !== 'undefined' && window.CasaDirect ? window.CasaDirect.vals(this, { isAdmin: () => this.state.role === 'admin', connect: () => this.setState({ loginOpen: true, linkSent: false }), offres: () => this.go('offers', { offerTab: 'BE+' }) })
+      dir: typeof window !== 'undefined' && window.CasaDirect ? window.CasaDirect.vals(this, { isAdmin: () => this.state.role === 'admin' || (this.state.role === 'writer' && Array.isArray(this.state.outils) && this.state.outils.indexOf('direct') >= 0), adminSeul: () => this.state.role === 'admin', connect: () => this.setState({ loginOpen: true, linkSent: false }), offres: () => this.go('offers', { offerTab: 'BE+' }) })
         : { enDirect: [], hasLive: false, prochains: [], hasProchains: false, termines: [], hasTermines: false, vide: true, isAdmin: false, regie: () => {}, apercu: () => {} },
       isHome: V === 'home', isNews: V === 'news', isArticle: V === 'article', isVideos: V === 'videos', isVideo: V === 'video',
       isDisciplines: V === 'disciplines', isDiscipline: V === 'discipline', isClubs: V === 'clubs', isClub: V === 'club',

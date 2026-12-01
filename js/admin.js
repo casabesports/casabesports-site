@@ -1957,7 +1957,7 @@
   }
   // ---------- Outils réservés de la rédaction (supabase/outils-redaction.sql) ----------
   // Réseau, Certifications, CRM & agents, Exports : visibles par vous seul, sauf pour les personnes que vous autorisez ici.
-  var OUTILS = [['reseau', 'Réseau', 'mises en relation, annuaire des commerces, fiches clubs'], ['certifications', 'Certifications', 'vérifier et certifier les CV'], ['crm', 'CRM & agents', 'contacts, pipeline, agents'], ['exports', 'Exports', 'données de la rédaction en tableur']];
+  var OUTILS = [['reseau', 'Réseau', 'mises en relation, annuaire des commerces, fiches clubs'], ['certifications', 'Certifications', 'vérifier et certifier les CV'], ['crm', 'CRM & agents', 'contacts, pipeline, agents'], ['exports', 'Exports', 'données de la rédaction en tableur'], ['direct', 'Régie du direct', 'piloter les matchs en direct (score, fil, stats, compos, infos)']];
   function loadOutils() {
     return db(function (c) { return c.rpc('liste_outils'); }).then(function (d) {
       S.outils = {}; (d || []).forEach(function (r) { S.outils[r.email] = r.outils || []; }); S.outilsErr = null; render();

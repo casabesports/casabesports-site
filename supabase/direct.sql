@@ -6,11 +6,13 @@
 --   • la tribune (discussion des spectateurs) et les votes des sondages
 -- Les émojis envoyés pendant le match ne sont PAS enregistrés : ils passent en temps réel, sans rien stocker.
 --
+-- À lancer APRÈS supabase/administration.sql (et outils-redaction.sql si vous l'avez lancé).
 -- À lancer UNE fois : Supabase › SQL Editor › New query › coller tout le fichier › Run (« Success » attendu).
 -- Le script peut être relancé sans risque. Guide : docs/DIRECT.md
 --
 -- Règles :
---   • Seul l'administrateur (table « equipe », rôle admin) crée et pilote un direct (la « régie »).
+--   • La régie (créer et piloter un direct) : l'administrateur, et les membres de l'équipe qu'il autorise
+--     dans Espace admin › Abonnés › « Outils réservés » › Régie du direct. Vérifié ici, côté serveur.
 --   • Un direct n'est visible qu'une fois « publié ».
 --   • Accès au flux vidéo : tout le monde, membres connectés, ou abonnés seulement (au choix, par match).
 --   • Tribune : lecture pour tous, écriture pour les membres connectés (280 caractères, 1 message toutes les 3 secondes).
@@ -93,11 +95,24 @@ create table if not exists public.directs_votes (
 );
 
 -- ========== 2. Les vérifications ==========
+-- La régie : l'administrateur, et les membres de l'équipe qu'il autorise un par un
+-- (Espace admin › Abonnés › « Outils réservés » › Régie du direct). Personne d'autre.
+do $$
+begin
+  if to_regclass('public.equipe') is not null and exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'equipe' and column_name = 'outils') then
+    alter table public.equipe drop constraint if exists equipe_outils_check;
+    alter table public.equipe add constraint equipe_outils_check
+      check (outils <@ array['reseau', 'certifications', 'crm', 'exports', 'direct']::text[]);
+  end if;
+end $$;
+
 create or replace function public.direct_admin() returns boolean
 language plpgsql stable security definer set search_path = public as $$
 begin
   if auth.uid() is null or to_regprocedure('public.est_admin()') is null then return false; end if;
-  return public.est_admin();
+  if public.est_admin() then return true; end if;
+  if to_regprocedure('public.a_outil(text)') is not null then return public.a_outil('direct'); end if;
+  return false;
 end $$;
 
 -- La personne connectée a-t-elle un abonnement actif ?
