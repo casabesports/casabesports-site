@@ -44,6 +44,7 @@ create table if not exists public.directs (
   stats jsonb not null default '{}'::jsonb,    -- { "Tirs": [3, 1], … }
   compo jsonb not null default '{}'::jsonb,    -- { "dom": { schema, titulaires, remplacants, coach }, "ext": { … } }
   sondage jsonb,                               -- { id, question, options: [...], ouvert }
+  pubs jsonb not null default '{}'::jsonb,     -- partenaires : { campagnes, presente, but, auto_mitemps, antenne, offre }
   affiche text,
   acces text not null default 'tous' check (acces in ('tous', 'membres', 'abonnes')),
   publie boolean not null default false,
@@ -92,6 +93,18 @@ create table if not exists public.directs_votes (
   choix int not null check (choix between 0 and 9),
   cree_le timestamptz not null default now(),
   primary key (direct_id, sondage, user_id)
+);
+
+-- Si la table existait déjà (version précédente), on ajoute la colonne des partenaires.
+alter table public.directs add column if not exists pubs jsonb not null default '{}'::jsonb;
+
+-- Mesure des partenaires : combien de fois chaque message a été vu et cliqué (nombres seulement, personne n'est suivi)
+create table if not exists public.directs_pub_stats (
+  direct_id uuid not null references public.directs(id) on delete cascade,
+  pub text not null,
+  vues bigint not null default 0,
+  clics bigint not null default 0,
+  primary key (direct_id, pub)
 );
 
 -- ========== 2. Les vérifications ==========
@@ -238,6 +251,35 @@ language sql stable security definer set search_path = public as $$
   group by v.choix;
 $$;
 grant execute on function public.direct_resultats(uuid, text) to anon, authenticated;
+
+-- ========== 5 bis. Partenaires : mesure des vues et des clics ==========
+alter table public.directs_pub_stats enable row level security;
+drop policy if exists "directs_pub_stats lecture regie" on public.directs_pub_stats;
+create policy "directs_pub_stats lecture regie" on public.directs_pub_stats for select using (public.direct_admin());
+
+-- Un spectateur compte une vue ou un clic (aucune donnée personnelle enregistrée)
+create or replace function public.direct_pub_compter(d uuid, p text, t text)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if p is null or length(p) > 80 or t not in ('vue', 'clic') then return; end if;
+  if not exists (select 1 from public.directs where id = d and publie) then return; end if;
+  insert into public.directs_pub_stats (direct_id, pub, vues, clics)
+  values (d, p, case when t = 'vue' then 1 else 0 end, case when t = 'clic' then 1 else 0 end)
+  on conflict (direct_id, pub) do update set
+    vues = public.directs_pub_stats.vues + excluded.vues,
+    clics = public.directs_pub_stats.clics + excluded.clics;
+end $$;
+grant execute on function public.direct_pub_compter(uuid, text, text) to anon, authenticated;
+
+-- Le bilan pour la régie (admin et équipe autorisée seulement)
+create or replace function public.direct_pub_stats(d uuid)
+returns table (pub text, vues bigint, clics bigint)
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.direct_admin() then raise exception 'Réservé à la régie'; end if;
+  return query select s.pub, s.vues, s.clics from public.directs_pub_stats s where s.direct_id = d;
+end $$;
+grant execute on function public.direct_pub_stats(uuid) to authenticated;
 
 -- ========== 6. Temps réel ==========
 do $$

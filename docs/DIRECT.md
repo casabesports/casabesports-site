@@ -9,7 +9,7 @@ Le Direct BE+ se trouve en haut de la rubrique **Vidéos**. Les spectateurs y re
 - **Compos** : les deux équipes sur un terrain, avec les changements (↑ entrée, ↓ sortie) qui s'ajoutent tout seuls ;
 - **Infos BE+** : les messages de l'équipe Casa Besports, qui s'affichent aussi en bandeau sur l'image.
 
-Pour regarder : **plein écran** (la tribune reste accessible par un volet), **coin d'écran** (le match continue dans un coin pendant qu'on navigue sur le site), **image dans l'image** (le match reste à l'écran quand on ouvre une autre application du téléphone, selon le modèle).
+Pour regarder : les boutons du lecteur sont petits et discrets (son, qualité, plein écran…), **sur la TV** (bouton écran : Chromecast depuis Chrome ou Android, AirPlay depuis un iPhone, iPad ou Mac ; « Reprendre ici » ramène l'image sur le téléphone), **plein écran** (la tribune reste accessible par un volet), **coin d'écran** (le match continue dans un coin pendant qu'on navigue sur le site), **image dans l'image** (le match reste à l'écran quand on ouvre une autre application du téléphone, selon le modèle).
 
 Aperçu sans rien installer : ouvrez le site avec `?direct=apercu` à la fin de l'adresse (match fictif, images de synthèse).
 
@@ -41,9 +41,22 @@ Rien d'autre : pas de fonction à déployer.
 - **Compos** : un joueur par ligne, « 10 Prénom Nom », « (C) » pour le capitaine, le gardien en premier, et le schéma (ex. 4-3-3) pour le dessin du terrain.
 - **Info BE+** : un message de la rédaction (bandeau sur l'image + onglet Infos). « Épingler » le garde en haut.
 - **Sondage** : une question, 2 à 6 réponses ; un vote par personne connectée.
+- **Partenaires** : voir la partie suivante.
 - Dans la Tribune, le bouton **Masquer** retire un message déplacé.
 
 Astuce : la régie marche très bien sur un téléphone pendant qu'une autre personne filme.
+
+## 3 bis. Les partenaires pendant le direct (régie › Partenaires)
+
+1. **Ajouter un partenaire** : choisissez-le dans « Depuis la page Partenaires… » puis « Importer » (nom, logo, avantage et lien repris), ou remplissez à la main. Un code promo est facultatif. Seulement des partenaires qui ont donné leur accord.
+2. **Habillage du direct** : « Présenté par » (petit logo permanent à côté du score), « But présenté par » (logo dans l'animation de chaque but), et la **mi-temps automatique** : quand vous mettez le match en « Pause », les partenaires tournent tout seuls en plein écran (9 s chacun) jusqu'à la reprise.
+3. **Diffuser un partenaire** maintenant, au choix :
+   - **Bandeau** (15 s) : bandeau blanc en bas de l'image, le match continue ;
+   - **Écran partagé** (30 s) : l'image du match rétrécit, le partenaire s'affiche à droite et en bas (format des grandes chaînes) ;
+   - **Plein écran** (20 s) : idéal pendant un arrêt de jeu ou la mi-temps ;
+   - **Offre en tribune** (15 min) : une carte « Offre du direct » en haut de la tribune, avec son bouton.
+   « Rendre l'antenne » arrête tout de suite.
+4. **Mesure** : vues et clics de chaque partenaire, et « Copier le rapport » pour l'envoyer au partenaire. Les clics partent vers son site avec la marque Casa Besports (utm_source=casabesports, ref=casabesports). Rien de personnel n'est enregistré : seulement des nombres.
 
 ## 4. Quelle source vidéo ?
 
@@ -73,6 +86,7 @@ Important : on ne retransmet que des matchs pour lesquels on a l'accord (club, l
 - Le temps réel (score, fil, tribune) passe par Supabase. Le forfait gratuit accepte environ 200 connexions simultanées : au-delà, les spectateurs voient quand même tout, avec une mise à jour toutes les 45 secondes. Pour un très gros match, passer au forfait Pro de Supabase.
 - Les émojis ne sont pas enregistrés (ils passent en direct seulement).
 - Sur iPhone, le « plein écran » est celui du site (l'iPhone ne permet pas mieux pour un lecteur intégré) ; avec une source HLS, l'image dans l'image de l'iPhone fonctionne.
+- La diffusion sur la TV par le bouton du site marche avec le lecteur BE+ (HLS, DASH, fichier). Avec YouTube, Twitch… utilisez leur propre bouton TV.
 - Les lecteurs YouTube, Twitch, Facebook… gardent leurs propres boutons ; le choix de qualité et l'image dans l'image se font alors dans leur lecteur.
 
 Fichiers : `js/direct.js` (lecteur, tribune, régie), `supabase/direct.sql` (base), `assets/direct/apercu/` (vidéo de synthèse de l'aperçu), `js/vendor/hls-1.7.3` et `js/vendor/dashjs-4.7.4` (lecteurs, téléchargés seulement quand on en a besoin).
