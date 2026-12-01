@@ -252,6 +252,10 @@
     '.cba-crop{max-width:820px!important}.cba-crop-stage{display:flex;justify-content:center;background:#111;padding:.5rem;margin-top:.4rem}.cba-crop-cv{touch-action:none;cursor:grab;max-width:100%;display:block}.cba-crop-cv:active{cursor:grabbing}' +
     '.cba-chip-sub{display:block;font-size:10px;font-weight:600;opacity:.75}' +
     '.cba-fmt{display:flex;flex-direction:column;gap:.3rem;text-align:left;cursor:pointer;margin:0;font:inherit;color:inherit}.cba-fmt span{font-size:13px;color:var(--text-2,#555)}.cba-fmt:hover{border-color:var(--ink,#111)}' +
+    // Assistant IA de rédaction : boutons dorés
+    '.cba-btn.cba-btn-ia{background:#10283a!important;border-color:#f2b33d!important;color:#f2b33d!important}.cba-btn.cba-btn-ia:hover{background:#f2b33d!important;color:#10283a!important}' +
+    '.cba-fmt-ia{width:100%;margin:.3rem 0 .9rem!important;padding:.9rem 1rem;background:#10283a!important;color:#fff!important;border:2px solid #f2b33d!important}.cba-fmt-ia strong{color:#f2b33d;font-size:1.05rem}.cba-fmt-ia span{color:#e6edf0!important}' +
+    '.cba-ia-rappel{border-left:4px solid #f2b33d!important}' +
     '.cba-radio{display:inline-flex;gap:.45rem;align-items:center;font-weight:700;min-height:36px;margin-right:.8rem}' +
     '.cba-count{float:right;font-weight:600;text-transform:none;letter-spacing:0}' +
     '.cba-grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:0 .8rem}' +
@@ -465,6 +469,8 @@
   function render() {
     if (!root) return;
     var y = body ? body.scrollTop : 0;
+    // Fenêtres ouvertes par-dessus (assistant IA, rognage) : gardées quand l'espace se redessine
+    var garder = Array.prototype.slice.call(root.children).filter(function (c) { return c.classList && c.classList.contains('cba-keep'); });
     root.textContent = '';
     var tabs = [['msg', 'Messagerie', unread()], ['content', 'Contenus du site', 0], ['sport', 'Résultats', 0], ['direct', 'Direct BE+', 0], ['img', 'Images', 0], ['subs', 'Abonnés', 0], ['clics', 'Clics boutiques', 0], ['notif', 'Notifications', 0], ['valid', 'Demandes à valider', pendingVal()], ['team', 'Équipe et accès', pendingReqs()], ['help', 'Aide', 0]];
     // Onglets en panneau latéral gauche (même style que le menu « Plus » du site) : toujours visible sur grand écran, tiroir sur téléphone
@@ -497,6 +503,7 @@
     add(w, ({ msg: viewMsg, content: viewContent, sport: viewSport, direct: viewDirect, img: viewImages, subs: viewSubs, clics: viewClics, notif: viewNotif, valid: viewValid, team: viewTeam, help: viewHelp })[S.tab]());
     add(body, w); add(main, body);
     body.scrollTop = y;
+    garder.forEach(function (c) { root.appendChild(c); });
   }
 
   // ================= DEMANDES À VALIDER : badges BE+ et certifications de CV (supabase/badges.sql) =================
@@ -914,7 +921,25 @@
       });
     }
     S.busy = true; render();
-    A.saveContent(k, v).then(function () { draftDel(k); S.busy = false; S.dirty = false; S.work = withFields(k, clone(window[k])); render(); toast('Publié : visible par tous les visiteurs'); }, function (e) { S.busy = false; render(); err(e); });
+    A.saveContent(k, v).then(function () { draftDel(k); S.busy = false; S.dirty = false; S.work = withFields(k, clone(window[k])); render(); toast('Publié : visible par tous les visiteurs'); if (k === 'CASA_ARTICLES') annoncerArticles(); }, function (e) { S.busy = false; render(); err(e); });
+  }
+  // Articles en ligne dont l'administrateur a demandé la notification : envoyée une fois (fonction « notifications », action « article »)
+  function annoncerArticles() {
+    var arr = Array.isArray(window.CASA_ARTICLES) ? clone(window.CASA_ARTICLES) : [], now = Date.now();
+    var aEnvoyer = arr.filter(function (a) { return a && a.id && a.notif && a.notif.envoyer && !a.notif.envoyeLe && !a.brouillon && (!a.publierLe || new Date(a.publierLe).getTime() <= now); });
+    if (!aEnvoyer.length || !A.appel) return;
+    var chaine = Promise.resolve(), faits = 0, total = 0;
+    aEnvoyer.forEach(function (a) {
+      chaine = chaine.then(function () {
+        return A.appel('notifications', { action: 'article', public: a.notif.public === 'suivis' ? 'suivis' : 'tous', article: { id: a.id, titre: (a.notif.titre || a.title || '').slice(0, 80), texte: (a.notif.texte || a.dek || '').slice(0, 200), lien: '/#/article/' + encodeURIComponent(a.id), sport: a.sport || '', clubs: a.clubs || [] } })
+          .then(function (r) { a.notif.envoyeLe = new Date().toISOString(); a.notif.envoyees = r && r.envoyees || 0; faits++; total += a.notif.envoyees; }, function (e) { toast('Notification non envoyée : ' + ((e && e.message) || 'erreur'), true); });
+      });
+    });
+    chaine.then(function () {
+      if (!faits) return;
+      // On note l'envoi dans l'article, pour ne jamais prévenir deux fois
+      return A.saveContent('CASA_ARTICLES', arr).then(function () { if (S.key === 'CASA_ARTICLES' && !S.dirty) { S.work = withFields('CASA_ARTICLES', clone(window.CASA_ARTICLES)); render(); } toast('Notification envoyée à ' + total + ' appareil' + (total > 1 ? 's' : '')); });
+    }).catch(function () {});
   }
   // ---------- Éditeur de la Gazette : chemin de fer de 31 pages, cartons, page choisie ----------
   function viewGazette() {
@@ -934,8 +959,18 @@
       tiles.push(E('button', { type: 'button', class: 'cba-gzt' + (i === sel ? ' on' : '') + (!p.title || over ? ' warn' : ''), title: !p.title ? 'Sans titre : la page n’apparaît pas dans la Gazette' : over ? 'Au-delà des ' + GZ_PAGES + ' pages' : '', onclick: function () { pick(i); } },
         E('span', { class: 'n' }, String(i + 3)), E('span', { class: 't' }, p.title || '(sans titre)'), E('span', { class: 'm' }, gzModel(p.kind)[1])));
     })(i);
+    var gzIA = window.CasaRedacIA ? function () {
+      window.CasaRedacIA.ouvrir({ cible: 'gazette', onPage: function (page, info) {
+        if (arr.length >= GZ_INNER && !confirm('La Gazette compte déjà ' + GZ_PAGES + ' pages. Ajouter quand même la page écrite par l’IA ?')) return;
+        var m = gzModel(page.kind), p = Object.assign(clone(Object.assign({ id: '' }, m[3])), page);
+        arr.push(p); S.gzSel = arr.length - 1; mark(); render();
+        var b = root && root.querySelector('#cba-gzpage'); if (b) b.scrollIntoView({ block: 'start' });
+        if (info && info.aVerifier && info.aVerifier.length) setTimeout(function () { alert('Page écrite par l’IA, à relire. Points à vérifier :\n\n- ' + info.aVerifier.join('\n- ')); }, 200);
+      } });
+    } : null;
     var out = [E('div', { class: 'cba-card' },
-      E('strong', {}, 'Chemin de fer · ' + GZ_PAGES + ' pages'),
+      E('div', { class: 'cba-row', style: 'justify-content:space-between;align-items:center' }, E('strong', {}, 'Chemin de fer · ' + GZ_PAGES + ' pages'),
+        gzIA ? E('button', { type: 'button', class: 'cba-btn sm cba-btn-ia', onclick: gzIA }, '✦ Écrire une page avec l’IA') : null),
       E('p', { class: 'cba-sub', style: 'margin:.3rem 0 .7rem;font-size:14px' }, 'La Gazette compte toujours ' + GZ_PAGES + ' pages : la Une, le sommaire, puis ' + GZ_INNER + ' pages intérieures. ' + filled + ' / ' + GZ_INNER + ' pages intérieures écrites' + (filled < GZ_INNER ? ' : il en manque ' + (GZ_INNER - filled) + ' pour un numéro complet.' : '.') + ' Cliquez sur une page pour la modifier.'),
       E('div', { class: 'cba-gzplan' }, tiles))];
     if (sel != null) {
@@ -1468,7 +1503,7 @@
           E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { reset(); } }, 'Recentrer')),
         E('div', { class: 'cba-row', style: 'margin-top:.8rem' }, okBtn,
           opts.file ? E('button', { type: 'button', class: 'cba-btn', onclick: function () { finish(opts.file); } }, 'Envoyer sans rogner') : null, info));
-      var m = E('div', { class: 'cba-modal', onclick: function (e) { if (e.target === m) finish(null); } }, box);
+      var m = E('div', { class: 'cba-modal cba-keep', onclick: function (e) { if (e.target === m) finish(null); } }, box);
       (root || document.body).appendChild(m);
       function ratio() { var r = RATIOS.find(function (x) { return x[0] === st.rk; }); return r && r[1] ? r[1] : iw() / ih(); }
       function iw() { return st.rot % 180 ? im.naturalHeight : im.naturalWidth; }
@@ -1526,7 +1561,11 @@
       cv.addEventListener('pointermove', function (e) { if (!drag) return; st.ox = drag.ox + e.clientX - drag.x; st.oy = drag.oy + e.clientY - drag.y; clamp(); draw(); });
       cv.addEventListener('pointerup', function () { drag = null; }); cv.addEventListener('pointercancel', function () { drag = null; });
       cv.addEventListener('wheel', function (e) { e.preventDefault(); var z = st.zoom * (e.deltaY < 0 ? 1.08 : 1 / 1.08); zoom.value = String(Math.max(1, Math.min(4, z))); setZoom(z); }, { passive: false });
-      im.onload = function () { chipsRender(); reset(); window.addEventListener('resize', layout); };
+      im.onload = function () {
+        chipsRender(); reset(); window.addEventListener('resize', layout);
+        // Cadrage de départ proposé (assistant IA) : centre (0 à 1) et zoom
+        var c = opts.centre; if (c && st.W) { setZoom(Number(c.zoom) || 1); var s = scale(); st.ox = st.W / 2 - Math.max(0, Math.min(1, Number(c.x) || 0.5)) * iw() * s; st.oy = st.H / 2 - Math.max(0, Math.min(1, Number(c.y) || 0.5)) * ih() * s; clamp(); draw(); }
+      };
       im.onerror = function () { finish(null); toast('Impossible d’ouvrir cette image', true); };
       im.src = url;
     });
@@ -1567,7 +1606,8 @@
     var posts = studioPosts();
     var box = E('div', {},
       E('div', { class: 'cba-row', style: 'justify-content:space-between;margin-bottom:.4rem' }, E('strong', { style: 'font-size:1.1rem' }, 'Quel type d’article ?'), E('button', { type: 'button', class: 'cba-btn', onclick: function () { m.remove(); } }, 'Fermer')),
-      E('p', { class: 'cba-sub' }, 'Chaque format propose un plan à compléter. Vous pourrez tout modifier ensuite.'),
+      window.CasaRedacIA ? E('button', { type: 'button', class: 'cba-card cba-fmt cba-fmt-ia', onclick: function () { m.remove(); redigerIA(done); } }, E('strong', {}, '✦ Rédiger avec l’IA'), E('span', {}, 'Vos photos en vrac et quelques notes : un article complet au ton Casa Besports, avec recherche web et sources. Vous validez tout avant publication.')) : null,
+      E('p', { class: 'cba-sub' }, 'Ou choisissez un format : chaque format propose un plan à compléter. Vous pourrez tout modifier ensuite.'),
       E('div', { class: 'cba-secs' }, FORMATS.map(function (f) {
         return E('button', { type: 'button', class: 'cba-card cba-fmt', onclick: function () { m.remove(); done(newArticle(f[0])); } }, E('strong', {}, f[1]), E('span', {}, f[2]));
       })),
@@ -1582,12 +1622,18 @@
         }))] : null);
     add(m, box); root.appendChild(m);
   }
+  // Assistant IA de rédaction (js/redaction-ia.js) : le résultat devient un brouillon de l'éditeur
+  function redigerIA(done) {
+    if (!window.CasaRedacIA) { toast('Assistant IA indisponible : rechargez la page', true); return; }
+    window.CasaRedacIA.ouvrir({ cible: 'article', onArticle: function (d) { var f = d.format; delete d.format; var a = newArticle(f, d); a.read = readTime(a.body); a.brouillon = true; done(a); } });
+  }
   function viewArticleList() {
     var arr = S.work;
     var start = function (a) { arr.unshift(a); S.art = 0; S.artMode = 'write'; mark(); render(); body.scrollTop = 0; };
     return E('div', {},
       E('div', { class: 'cba-row', style: 'margin-bottom:.8rem' },
         E('button', { type: 'button', class: 'cba-btn pri', onclick: function () { pickFormat(start); } }, '+ Rédiger un article'),
+        window.CasaRedacIA ? E('button', { type: 'button', class: 'cba-btn cba-btn-ia', onclick: function () { redigerIA(start); } }, '✦ Rédiger avec l’IA') : null,
         E('span', { style: 'color:var(--muted,#666);font-size:13px' }, arr.length + ' article' + (arr.length > 1 ? 's' : '') + ' ajouté' + (arr.length > 1 ? 's' : '') + ' · le plus récent en premier')),
       arr.length ? E('div', { class: 'cba-list', style: 'max-height:none' }, arr.map(function (a, i) {
         var st = artStatus(a || {});
@@ -1701,7 +1747,24 @@
     var pts = E('div', {}, a.points.map(function (p, i) { return E('div', { class: 'cba-row', style: 'margin:.3rem 0' }, E('input', { class: 'cba-in', style: 'flex:1 1 240px', value: p || '', oninput: function (e) { a.points[i] = e.target.value; mark(); } }), E('button', { type: 'button', class: 'cba-btn sm dan', onclick: function () { a.points.splice(i, 1); mark(); render(); } }, 'Retirer')); }),
       a.points.length < 4 ? E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { a.points.push(''); mark(); render(); } }, '+ Point clé') : null);
 
-    return E('div', { class: 'cba-art' }, head, pub,
+    // Rédigé avec l'IA : sources et points à vérifier, rappelés jusqu'à la publication
+    var iaCard = a.ia ? E('div', { class: 'cba-card cba-ia-rappel' }, E('div', { class: 'cba-lbl', style: 'margin-top:0' }, '✦ Rédigé avec l’IA · à relire avant publication'),
+      (a.ia.aVerifier || []).length ? [E('p', { style: 'margin:.2rem 0;font-weight:700' }, 'À vérifier :'), E('ul', { style: 'margin:0;padding-left:1.2rem;line-height:1.5' }, a.ia.aVerifier.map(function (t) { return E('li', {}, t); }))] : null,
+      (a.ia.sources || []).length ? [E('p', { style: 'margin:.5rem 0 .2rem;font-weight:700' }, 'Sources :'), E('ul', { style: 'margin:0;padding-left:1.2rem;line-height:1.5' }, a.ia.sources.map(function (x) { return E('li', {}, E('a', { href: x.url, target: '_blank', rel: 'noopener noreferrer' }, x.titre || x.url)); }))] : null,
+      E('button', { type: 'button', class: 'cba-btn sm', style: 'margin-top:.5rem', onclick: function () { if (!confirm('Retirer ce rappel ? (Les sources restent écrites en bas de l’article.)')) return; delete a.ia; mark(); render(); } }, 'J’ai tout vérifié')) : null;
+    // Notification aux abonnés quand l'article passe en ligne (une seule fois, selon le choix de chacun)
+    if (!a.notif) a.notif = { envoyer: false, public: 'tous', titre: '', texte: '' };
+    var nf = a.notif;
+    var notifCard = E('div', { class: 'cba-card' }, E('div', { class: 'cba-lbl', style: 'margin-top:0' }, 'Prévenir les abonnés à la publication'),
+      nf.envoyeLe ? E('p', { style: 'margin:0' }, '✓ Notification envoyée le ' + fmtDate(nf.envoyeLe) + (nf.envoyees != null ? ' à ' + nf.envoyees + ' appareil' + (nf.envoyees > 1 ? 's' : '') : '') + '.') : [
+        E('div', { class: 'cba-row' }, [['non', 'Ne prévenir personne'], ['tous', 'Tous ceux qui acceptent les articles'], ['suivis', 'Ceux qui suivent ces clubs ou cette discipline']].map(function (c) {
+          var on = c[0] === 'non' ? !nf.envoyer : nf.envoyer && nf.public === c[0];
+          return E('label', { class: 'cba-radio' }, E('input', { type: 'radio', name: 'cba-nf', checked: on || null, onchange: function () { if (c[0] === 'non') nf.envoyer = false; else { nf.envoyer = true; nf.public = c[0]; } mark(); render(); } }), c[1]);
+        })),
+        nf.envoyer ? [txt(nf, 'titre', 'Titre de la notification (vide = titre de l’article)', { max: 80 }), txt(nf, 'texte', 'Texte (vide = chapeau)', { long: true, rows: 2, max: 200 }),
+          E('p', { style: 'margin:.4rem 0 0;font-size:13px;color:var(--muted,#666)' }, 'Elle part une seule fois, quand l’article est en ligne et que vous cliquez « Enregistrer et publier ». Article programmé : elle part au premier enregistrement après l’heure de mise en ligne. Chaque abonné choisit aussi dans Mon espace : tous les articles, ses clubs, ou aucun.')] : null]);
+
+    return E('div', { class: 'cba-art' }, head, iaCard, pub, notifCard,
       E('div', { class: 'cba-card' },
         txt(a, 'title', 'Titre', { max: 80, ph: 'Un titre clair, 80 signes maximum' }),
         txt(a, 'dek', 'Chapeau', { long: true, rows: 2, max: 220, ph: 'Une ou deux phrases qui donnent envie de lire' }),
@@ -2610,5 +2673,7 @@
   }
   var AIDE_TABS = { msg: 'Messagerie', content: 'Contenus du site', sport: 'Résultats', direct: 'Direct BE+', img: 'Images', subs: 'Abonnés', clics: 'Clics boutiques', notif: 'Notifications', valid: 'Demandes à valider', team: 'Équipe et accès' };
 
-  window.CasaAdmin = { open: open, close: close, uploadFile: uploadFile, uploadVideo: uploadVideo, ensureCss: function () { if (!document.getElementById('cba-css')) document.head.appendChild(E('style', { id: 'cba-css', text: CSS })); }, editGazette: editGazette, editSection: function (k, i) { if (!S.open) open(); editSection(k, i == null ? null : i); }, wantOpen: wantOpen, cropImage: cropImage, isOpen: function () { return S.open; } };
+  window.CasaAdmin = { open: open, close: close, uploadFile: uploadFile, uploadVideo: uploadVideo, ensureCss: function () { if (!document.getElementById('cba-css')) document.head.appendChild(E('style', { id: 'cba-css', text: CSS })); }, editGazette: editGazette, editSection: function (k, i) { if (!S.open) open(); editSection(k, i == null ? null : i); }, wantOpen: wantOpen, cropImage: cropImage, isOpen: function () { return S.open; },
+    // Outils prêtés à l'assistant IA de rédaction (js/redaction-ia.js)
+    E: E, toast: toast, root: function () { return root || document.body; } };
 })();

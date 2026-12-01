@@ -18,6 +18,9 @@
 //   causerie  staff   → { causerie } : prévient les joueurs autorisés d'une causerie publiée (supabase/causeries.sql)
 //   club      staff d'un club PRO → { club, section, titre, texte } : message à tout le club ou à une section
 //                       (licenciés, parents, staff validés dans le Vestiaire). 5 messages par jour au plus. Tables : supabase/offres.sql
+//   preferences public  → { endpoint, articles, suivis } : ce que l'abonné veut recevoir quand un article sort (supabase/redaction-ia.sql)
+//   article   admin   → { article: { id, titre, texte, lien, sport, clubs }, public: 'tous'|'suivis' } : annonce un article publié,
+//                       selon le choix de l'administrateur et celui de chaque abonné, une seule fois par article
 //   discussion connecté → { message } : prévient les membres d'une conversation du Club House selon le choix de chacun
 //                       (tout, seulement si on le cite, rien). Tables : supabase/discussions-plus.sql
 import { createClient } from 'npm:@supabase/supabase-js@2';
@@ -81,6 +84,13 @@ async function estAdmin(req: Request) {
   return data === true;
 }
 
+// Choix « nouveaux articles » envoyé par l'appareil : { articles: 'tous'|'suivis'|'aucun', suivis: { clubs, sports } }
+function prefsArticles(body: { articles?: unknown; suivis?: { clubs?: unknown; sports?: unknown } }) {
+  if (!['tous', 'suivis', 'aucun'].includes(body?.articles as string)) return null;
+  const liste = (v: unknown) => (Array.isArray(v) ? v : []).filter((x): x is string => typeof x === 'string' && x.length <= 80).slice(0, 100);
+  return { articles: body.articles as string, suivis: { clubs: liste(body.suivis?.clubs), sports: liste(body.suivis?.sports) } };
+}
+
 // Envoie un message à une liste d'appareils, retire ceux qui n'existent plus
 async function pousser(lignes: { endpoint: string; p256dh: string; auth: string }[], titre: string, texte: string, lien: string, tag?: string) {
   const contact = Deno.env.get('NOTIF_CONTACT') || Deno.env.get('EXPEDITEUR_EMAIL') || 'contact@casabesports.fr';
@@ -122,8 +132,25 @@ Deno.serve(async (req) => {
         appareil: typeof body.appareil === 'string' ? body.appareil.slice(0, 40) : null,
         user_id: await utilisateur(req), vu_le: new Date().toISOString(),
       };
-      const { error } = await service.from('push_abonnements').upsert(ligne, { onConflict: 'endpoint' });
+      // Choix de l'abonné pour les nouveaux articles (supabase/redaction-ia.sql) : enregistré seulement s'il est envoyé
+      const prefs = prefsArticles(body);
+      if (prefs) Object.assign(ligne, prefs);
+      let { error } = await service.from('push_abonnements').upsert(ligne, { onConflict: 'endpoint' });
+      if (error && prefs) { // colonnes pas encore créées : on enregistre l'appareil sans le choix
+        delete ligne.articles; delete ligne.suivis;
+        ({ error } = await service.from('push_abonnements').upsert(ligne, { onConflict: 'endpoint' }));
+      }
       if (error) return json({ error: 'Enregistrement impossible : ' + error.message }, 500);
+      return json({ ok: true });
+    }
+
+    // ----- L'abonné change ce qu'il veut recevoir quand un article sort (Mon espace › Notifications) -----
+    if (action === 'preferences') {
+      if (!endpointValide(body.endpoint)) return json({ error: 'Adresse invalide' }, 400);
+      const prefs = prefsArticles(body);
+      if (!prefs) return json({ error: 'Choix invalide' }, 400);
+      const { error } = await service.from('push_abonnements').update(prefs).eq('endpoint', body.endpoint);
+      if (error) return json({ error: 'Réglage pas encore installé (supabase/redaction-ia.sql).' }, 501);
       return json({ ok: true });
     }
 
@@ -256,6 +283,37 @@ Deno.serve(async (req) => {
 
     // ----- réservé à l'administrateur -----
     if (!(await estAdmin(req))) return json({ error: 'Réservé à l’administrateur' }, 403);
+
+    // ----- Un article vient d'être publié : on prévient les abonnés qui l'acceptent (une seule fois par article) -----
+    // { article: { id, titre, texte, lien, sport, clubs[] }, public: 'tous' | 'suivis' }
+    if (action === 'article') {
+      const a = body.article || {};
+      const id = String(a.id ?? '').slice(0, 120);
+      const titre = String(a.titre ?? '').trim().slice(0, 80);
+      const texte = String(a.texte ?? '').trim().slice(0, 240);
+      let lien = String(a.lien ?? '').trim().slice(0, 500) || '/';
+      if (!/^(https:\/\/|\/)/.test(lien)) lien = '/' + lien.replace(/^\/+/, '');
+      if (!id || !titre) return json({ error: 'Article ou titre manquant' }, 400);
+      const pub = body.public === 'suivis' ? 'suivis' : 'tous';
+      const { data: deja, error: eDeja } = await service.from('articles_annonces').select('article_id').eq('article_id', id).maybeSingle();
+      if (eDeja) return json({ error: 'Annonce des articles pas encore installée : lancez supabase/redaction-ia.sql.' }, 501);
+      if (deja && !body.renvoyer) return json({ ok: true, deja: true, envoyees: 0 });
+      const { data, error } = await service.from('push_abonnements').select('endpoint, p256dh, auth, articles, suivis').neq('articles', 'aucun').limit(50000);
+      if (error) return json({ error: error.message }, 500);
+      const clubs = (Array.isArray(a.clubs) ? a.clubs : []).map(String);
+      const sport = String(a.sport ?? '');
+      const suit = (s: { suivis?: { clubs?: string[]; sports?: string[] } }) => {
+        const f = s.suivis || {};
+        return (f.clubs || []).some((c) => clubs.includes(c)) || (!!sport && (f.sports || []).includes(sport));
+      };
+      // Public « suivis » choisi par l'administrateur, ou abonné qui ne veut que ses clubs : il faut suivre le club ou la discipline
+      const liste = (data ?? []).filter((s) => (pub === 'suivis' || s.articles === 'suivis') ? suit(s) : true);
+      const r = liste.length ? await pousser(liste, titre, texte, lien, 'art-' + id) : { envoyees: 0, echecs: 0, perimes: [] as string[], erreurs: [] as string[] };
+      const par = await utilisateur(req);
+      await service.from('articles_annonces').upsert({ article_id: id, titre, public: pub, envoyees: r.envoyees, par }, { onConflict: 'article_id' });
+      await service.from('notifications_envoyees').insert({ titre, texte: texte || null, lien, essai: false, envoyees: r.envoyees, echecs: r.echecs, retirees: r.perimes.length, par });
+      return json({ ok: true, envoyees: r.envoyees, echecs: r.echecs });
+    }
 
     if (action === 'etat') {
       const { count } = await service.from('push_abonnements').select('endpoint', { count: 'exact', head: true });

@@ -51,9 +51,18 @@
       return d.cle;
     });
   }
+  // Nouveaux articles : 'tous' (par défaut), 'suivis' (mes clubs et leurs disciplines) ou 'aucun'
+  var CLE_ARTICLES = 'cb-push-articles';
+  function choixArticles() { var v = null; try { v = localStorage.getItem(CLE_ARTICLES); } catch (e) {} return v === 'suivis' || v === 'aucun' ? v : 'tous'; }
+  // Les clubs suivis sur cet appareil (Mon espace › Suivis) et leurs disciplines
+  function suivis() {
+    var S = window.CasaSite, st = S && S.state, ids = st && Array.isArray(st.follows) ? st.follows.slice(0, 100) : [], sports = [];
+    try { var clubs = S.data().clubs || []; ids.forEach(function (id) { var c = clubs.filter(function (k) { return k.id === id; })[0]; if (c && c.sport && sports.indexOf(c.sport) < 0) sports.push(c.sport); }); } catch (e) {}
+    return { clubs: ids, sports: sports };
+  }
   function inscrire(sub) {
     var j = sub.toJSON ? sub.toJSON() : sub;
-    return window.CasaAuth.appel('notifications', { action: 'inscrire', abonnement: { endpoint: j.endpoint, keys: j.keys }, langue: langue(), appareil: appareil() });
+    return window.CasaAuth.appel('notifications', { action: 'inscrire', abonnement: { endpoint: j.endpoint, keys: j.keys }, langue: langue(), appareil: appareil(), articles: choixArticles(), suivis: suivis() });
   }
   function messageErreur(e) {
     var m = String((e && e.message) || e || '');
@@ -106,6 +115,18 @@
         return s.unsubscribe().catch(function () {}).then(function () {
           return configure() ? window.CasaAuth.appel('notifications', { action: 'retirer', endpoint: endpoint }).catch(function () {}) : null;
         }).then(function () { return signaler('inactif'); });
+      });
+    },
+    // Ce que cet appareil veut recevoir quand un article sort
+    articles: choixArticles,
+    choisirArticles: function (v) {
+      if (['tous', 'suivis', 'aucun'].indexOf(v) < 0) return Promise.reject(new Error('Choix inconnu'));
+      try { localStorage.setItem(CLE_ARTICLES, v); } catch (e) {}
+      signaler(courant);
+      if (!supporte() || !configure()) return Promise.resolve(v);
+      return abonnementActuel().then(function (s) {
+        if (!s) return v; // pas encore activées : le choix partira avec l'activation
+        return window.CasaAuth.appel('notifications', { action: 'preferences', endpoint: s.endpoint, articles: v, suivis: suivis() }).then(function () { return v; });
       });
     },
     // Adresse technique de cet appareil (sert à l'administrateur pour « m'envoyer un essai »)

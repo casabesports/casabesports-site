@@ -8025,7 +8025,7 @@ img, video, canvas, svg { max-width: 100%; }
       </button>
     </div>
     <sc-if value="{{esp.bellHint}}" hint-placeholder-val="{{ false }}"><p class="esp-hint">{{notif.etat}}</p></sc-if>
-    <sc-if value="{{notif.on}}" hint-placeholder-val="{{ false }}"><div class="esp-int" role="group" aria-label="Ce qui m’intéresse"><span class="esp-int-k">Je reçois</span><sc-for list="{{alerts}}" as="al" hint-placeholder-count="3"><button type="button" class="esp-chip" aria-pressed="{{al.on}}" onClick="{{al.toggle}}">{{al.label}}</button></sc-for></div></sc-if>
+    <sc-if value="{{notif.on}}" hint-placeholder-val="{{ false }}"><div class="esp-int" role="group" aria-label="Ce qui m’intéresse"><span class="esp-int-k">Je reçois</span><sc-for list="{{alerts}}" as="al" hint-placeholder-count="2"><button type="button" class="esp-chip" aria-pressed="{{al.on}}" onClick="{{al.toggle}}">{{al.label}}</button></sc-for></div><div class="esp-int" role="group" aria-label="Nouveaux articles"><span class="esp-int-k">Nouveaux articles</span><sc-for list="{{artChoix}}" as="ac" hint-placeholder-count="3"><button type="button" class="esp-chip" aria-pressed="{{ac.on}}" onClick="{{ac.toggle}}">{{ac.label}}</button></sc-for></div></sc-if>
     <div class="esp-feats">
       <button type="button" class="esp-feat" onClick="{{goPrivate}}"><span class="esp-ico" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v15H4z M4 9h16 M8 3v4 M16 3v4 M8 13h3 M8 16h6"></path></svg></span><span class="esp-feat-b"><span class="esp-feat-eb">Chaque jour</span><span class="esp-feat-t">Mon quotidien</span><span class="esp-feat-s">Ma journée, agenda, listes, activité, budget sport et la victoire du jour.</span></span><span class="esp-feat-go" aria-hidden="true">Ouvrir →</span></button>
       <button type="button" class="esp-feat" onClick="{{goTrajectoire}}"><span class="esp-ico" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8 M14 7h7v7"></path></svg></span><span class="esp-feat-b"><span class="esp-feat-eb">Suivi de l’athlète</span><span class="esp-feat-t">Ma trajectoire</span><span class="esp-feat-s">Mes matchs ou chronos, ma forme, mes objectifs et la projection de ma fin de saison.</span></span><span class="esp-feat-go" aria-hidden="true">Ouvrir →</span></button>
@@ -10953,6 +10953,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 <script src="js/app.js?v=__VERSION__"></script>
 <script src="js/import-calendrier.js?v=__VERSION__"></script>
 <script src="js/admin.js?v=__VERSION__"></script>
+<script src="js/redaction-ia.js?v=__VERSION__"></script>
 <script src="js/retouches.js?v=__VERSION__"></script>
 <script>
   mountDC({ template: 'app-template', mount: 'app', props: {"accent": "var(--acc)", "showBg": true, "showPlaces": true, "bgIntensity": 40} });

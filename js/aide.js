@@ -5,6 +5,14 @@
  * Fichier partagé par le site, l’application et l’Atelier.
  */
 var CASA_AIDE = [
+  { id: 'redaction-ia', titre: 'Rédiger un article ou une page de Gazette avec l’IA', espaces: ['admin'], ecrans: ['articles', 'editions'], motscles: 'ia intelligence artificielle assistant rédiger photos notes recadrage recherche web sources gazette notification',
+    resume: 'Des photos et quelques notes : un article complet au ton Casa Besports, que vous validez avant publication.',
+    sections: [
+      { h: 'Où le trouver', l: ['Admin › Contenus du site › Articles : bouton « ✦ Rédiger avec l’IA » (ou dans « + Rédiger un article »).', 'Admin › Contenus du site › La Gazette : bouton « ✦ Écrire une page avec l’IA ».'] },
+      { h: 'Pas à pas', l: ['Ajoutez vos photos (jusqu’à 12), dans l’ordre ou pêle-mêle.', 'Écrivez vos notes : qui, quoi, où, quand, le score, les noms bien écrits, les phrases entendues.', 'Choisissez le type d’article et la longueur (ou le carton et la longueur pour la Gazette).', 'Laissez « Chercher plus d’informations sur internet » coché pour enrichir l’article (sources citées).', 'Relisez la proposition : validez, ajustez ou écartez chaque recadrage, lisez les sources et la liste « À vérifier ».', 'Créez le brouillon : il s’ouvre dans l’éditeur, invisible sur le site. Publiez quand tout est juste.'] },
+      { h: 'Les bons réflexes', l: ['Seules les phrases de vos notes sont citées entre guillemets : l’IA n’invente pas de citation.', 'Mineurs : prénom seulement, avec l’accord de la famille.', 'Coût : 10 à 40 centimes par article selon la recherche web, affiché dans l’assistant.'] },
+      { h: 'Prévenir les abonnés', l: ['Dans l’éditeur, « Prévenir les abonnés à la publication » : personne, tous ceux qui acceptent les articles, ou ceux qui suivent ces clubs.', 'La notification part une fois, quand l’article passe en ligne. Chaque abonné choisit aussi dans Mon espace : tous les articles, ses clubs, ou aucun.'] }
+    ] },
   { id: 'prise-en-main', titre: 'Prise en main de l’espace rédaction', espaces: ['redaction'], ecrans: ['redaction'], motscles: 'tableau de bord menu onglets rôles',
     resume: 'Les écrans de l’espace rédaction, et qui peut faire quoi.',
     sections: [
