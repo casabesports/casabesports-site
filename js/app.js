@@ -4068,14 +4068,18 @@ class Component extends DCLogic {
         const pick = (k) => (en && has(A[k + 'En'])) ? A[k + 'En'] : A[k];
         const arr = (k) => (pick(k) || []).filter(Boolean).map((t) => ({ t }));
         // Chronologie : nouvelle forme (etapes) ou ancienne forme (dates) si une version en ligne l'utilise encore
+        // Page « sur le plan du navire » : chaque étape se pose sur une pièce du navire, de la quille aux voiles
+        const NAV_POS = ['quille', 'cale', 'entrepont', 'pont', 'voiles'];
+        const NAV_LIEU = en ? ['The keel', 'The hold', 'The lower deck', 'The main deck', 'The mainmast'] : ['La quille', 'La cale', 'L’entrepont', 'Le pont principal', 'Le grand mât'];
         const etEn = en ? (A.etapesEn || []) : [];
         let etapes = (A.etapes || []).filter((e) => e && (e.annee || e.titre)).map((e, i) => {
           const x = etEn[i] || {};
           const ps = (x.paragraphes && x.paragraphes.length ? x.paragraphes : (e.paragraphes || (e.texte ? [e.texte] : []))).filter(Boolean);
-          return { annee: x.annee || e.annee || '', titre: x.titre || e.titre || '', photo: e.photo || '', hasPhoto: !!e.photo, alt: x.alt || e.alt || '', paras: ps.map((t) => ({ t })), side: i % 2 ? 'ab-step ab-rev' : 'ab-step', num: String(i + 1).padStart(2, '0') };
+          return { annee: x.annee || e.annee || '', titre: x.titre || e.titre || '', photo: e.photo || '', hasPhoto: !!e.photo, alt: x.alt || e.alt || '', paras: ps.map((t) => ({ t })), side: i % 2 ? 'ab-step ab-rev' : 'ab-step', num: String(i + 1).padStart(2, '0'), pos: NAV_POS[Math.min(i, NAV_POS.length - 1)], lieu: NAV_LIEU[Math.min(i, NAV_POS.length - 1)] };
         });
-        if (!etapes.length) etapes = (A.dates || []).filter((d) => d && d.annee).map((d, i) => ({ annee: d.annee, titre: (en && d.titreEn) || d.titre || '', photo: '', hasPhoto: false, alt: '', paras: [{ t: (en && d.texteEn) || d.texte || '' }], side: i % 2 ? 'ab-step ab-rev' : 'ab-step', num: String(i + 1).padStart(2, '0') }));
+        if (!etapes.length) etapes = (A.dates || []).filter((d) => d && d.annee).map((d, i) => ({ annee: d.annee, titre: (en && d.titreEn) || d.titre || '', photo: '', hasPhoto: false, alt: '', paras: [{ t: (en && d.texteEn) || d.texte || '' }], side: i % 2 ? 'ab-step ab-rev' : 'ab-step', num: String(i + 1).padStart(2, '0'), pos: NAV_POS[Math.min(i, NAV_POS.length - 1)], lieu: NAV_LIEU[Math.min(i, NAV_POS.length - 1)] }));
         let manifeste = arr('manifeste'); if (!manifeste.length) manifeste = arr('paragraphes');
+        manifeste = manifeste.map((m, i) => ({ t: m.t, cls: i === 0 ? 'abn-chapo' : 'abn-p' }));
         const piliers = (pick('piliers') || []).filter((p) => p && p.titre).map((p, i) => ({ titre: p.titre, texte: p.texte || '', num: String(i + 1).padStart(2, '0') }));
         const appel = arr('appel');
         return {
@@ -4086,6 +4090,8 @@ class Component extends DCLogic {
           raisonSurtitre: pick('raisonSurtitre') || 'Notre raison d’être', raisonTitre: pick('raisonTitre') || '', piliers, hasPiliers: piliers.length > 0,
           signatureSurtitre: pick('signatureSurtitre') || '', signature: pick('signature') || '', signatureSuite: pick('signatureSuite') || '', hasSignature: !!pick('signature'),
           appelTitre: pick('appelTitre') || '', appel, appelFin: pick('appelFin') || '', hasAppel: !!pick('appelTitre') || appel.length > 0,
+          manifesteSurtitre: en ? 'Our manifesto' : 'Le manifeste', appelSurtitre: en ? 'Join the adventure' : 'Rejoindre l’aventure', finSurtitre: en ? 'Welcome aboard' : 'Bienvenue à bord',
+          nNavire: en ? 'The ship' : 'Le navire', nCouples: en ? 'The frames' : 'Les couples', nBeaupre: en ? 'The bowsprit, our course' : 'Le beaupré, le cap', nPoupe: en ? 'The stern, the light' : 'La poupe, la lumière', nPlan: en ? 'The deck plan' : 'Le plan du pont',
           decouvrir: () => { try { const el = document.getElementById('ab-histoire'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} }
         };
       })(),
