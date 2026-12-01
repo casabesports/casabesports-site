@@ -78,3 +78,11 @@ Les pièces jointes, la modification des groupes, le choix des notifications et 
 3. **Deploy**. Laisser « Verify JWT » **activé** pour cette fonction.
 
 **Essai** : envoyez-vous un e-mail depuis Admin › Messagerie avec une photo jointe ; dans une conversation, envoyez une photo et réglez la cloche 🔔 sur « Tous les messages » depuis un deuxième compte.
+
+## Réactions émoji et fond de conversation (décembre 2026)
+
+- **Réagir à un message** : touchez « 🙂+ » sous un message (sur ordinateur, il apparaît au survol), puis un émoji (👍 ❤️ 😂 🔥 👏 😮 😢, ou « + » pour tous). Le compteur s'affiche sous le message ; toucher de nouveau un émoji retire sa réaction. Sur téléphone, « Signaler » et « Supprimer » apparaissent aussi en touchant « 🙂+ ».
+- **Messages sans cadres** : le texte est posé directement sur le fond (vos messages à droite, en or).
+- **Fond** : bouton « Fond » en haut de la conversation. La mer par défaut, ou Le terrain, Bleu nuit, Sable, ou une photo à soi. Le choix est gardé sur l'appareil. Les fonds sont dessinés pour Casa Besports (`outils/discussions-fonds.html`, images dans `assets/discussions/`).
+
+**À faire une fois** pour activer les réactions : Supabase › **SQL Editor** › New query › coller tout `supabase/discussions-reactions.sql` › **Run**. Sans ce fichier, tout le reste marche déjà ; toucher un émoji affiche seulement un message.

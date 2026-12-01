@@ -22,7 +22,27 @@ var CasaDiscussions = (function () {
   function db(fn) { return C().db(fn); }
   function rpc(nom, args) { return db(function (c) { return c.rpc(nom, args || {}); }); }
 
-  var D = { user: null, profil: undefined, groupes: null, ouverts: null, msgs: {}, membres: {}, signal: null, adminGroupes: null, urls: {}, nonLus: 0, sqlMissing: false, err: '' };
+  var D = { user: null, profil: undefined, groupes: null, ouverts: null, msgs: {}, membres: {}, rx: {}, rxOff: false, signal: null, adminGroupes: null, urls: {}, nonLus: 0, sqlMissing: false, err: '' };
+  // Réactions : les émojis proposés d'un geste sous chaque message (le « + » ouvre tous les émojis)
+  var REACTIONS = ['👍', '❤️', '😂', '🔥', '👏', '😮', '😢'];
+  // Fond de la conversation : la mer par défaut, au choix sur chaque appareil
+  var FONDS = [
+    { id: 'mer', nom: 'La mer', ton: 'sombre' },
+    { id: 'terrain', nom: 'Le terrain', ton: 'sombre' },
+    { id: 'nuit', nom: 'Bleu nuit', ton: 'sombre' },
+    { id: 'sable', nom: 'Sable', ton: 'clair' },
+    { id: 'photo', nom: 'Ma photo', ton: 'sombre' }
+  ];
+  var CLE_FOND = 'cb-dc-fond', CLE_PHOTO = 'cb-dc-fond-photo', fondMem = null, photoMem = null;
+  function lireLS(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
+  function ecrireLS(k, v) { try { if (v == null) window.localStorage.removeItem(k); else window.localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+  function fondActuel() {
+    var id = fondMem || lireLS(CLE_FOND) || 'mer';
+    if (!FONDS.some(function (f) { return f.id === id; })) id = 'mer';
+    if (id === 'photo' && !photoDe()) id = 'mer';
+    return id;
+  }
+  function photoDe() { return photoMem || lireLS(CLE_PHOTO) || ''; }
   var NOTIFS = { tout: 'Tous les messages', mentions: 'Seulement quand on me cite', rien: 'Aucune notification' };
   var MAX_PIECES = 4;
   // Émojis proposés sous le message (les émojis du clavier du téléphone marchent aussi)
@@ -58,7 +78,7 @@ var CasaDiscussions = (function () {
   function lienInvit(code) { var base = typeof cbSiteUrl === 'function' ? cbSiteUrl() : location.origin + '/'; return base + '?groupe=' + encodeURIComponent(code); }
 
   // ---------- chargements ----------
-  function resetIfUserChanged() { var u = uid(); if (u !== D.user) { D.user = u; D.profil = undefined; D.groupes = null; D.ouverts = null; D.msgs = {}; D.membres = {}; D.signal = null; D.adminGroupes = null; D.urls = {}; D.nonLus = 0; } }
+  function resetIfUserChanged() { var u = uid(); if (u !== D.user) { D.user = u; D.profil = undefined; D.groupes = null; D.ouverts = null; D.msgs = {}; D.membres = {}; D.rx = {}; D.signal = null; D.adminGroupes = null; D.urls = {}; D.nonLus = 0; } }
   function loadProfil(app) {
     if (!uid() || busy.profil) return; busy.profil = 1;
     db(function (c) { return c.from('discussions_profils').select('*').eq('user_id', uid()).limit(1); })
@@ -108,7 +128,62 @@ var CasaDiscussions = (function () {
         if (r.length || !last) marquerLu(g);
       }, function (e) { D.msgs[g] = D.msgs[g] || []; fail(app, e); })
       .then(function () { busy['m' + g] = 0; tick(app); });
+    loadRx(app, g);
   }
+  // Réactions émoji de la conversation (supabase/discussions-reactions.sql) : relues avec les messages
+  function loadRx(app, g) {
+    if (!g || D.rxOff || busy['r' + g]) return; busy['r' + g] = 1;
+    db(function (c) { return c.from('discussions_reactions').select('message_id,user_id,auteur,emoji,cree_le').eq('groupe_id', g).order('cree_le').limit(3000); })
+      .then(function (r) { if (!busy['rx' + g]) D.rx[g] = r || []; }, function (e) { if (missing(e)) D.rxOff = true; D.rx[g] = D.rx[g] || []; })
+      .then(function () { busy['r' + g] = 0; tick(app); });
+  }
+  function reagir(app, g, mid, emoji) {
+    set(app, { rxPick: null, rxPlus: false });
+    if (D.rxOff) { app.say(app.state.role === 'admin' ? 'Réactions disponibles après le lancement de supabase/discussions-reactions.sql dans Supabase' : 'Les réactions arrivent très bientôt'); return; }
+    var moi = uid(), liste = D.rx[g] = D.rx[g] || [];
+    var deja = liste.find(function (x) { return x.message_id === mid && x.user_id === moi && x.emoji === emoji; });
+    busy['rx' + g] = (busy['rx' + g] || 0) + 1;
+    var fin = function () { busy['rx' + g] = Math.max(0, (busy['rx' + g] || 1) - 1); tick(app); };
+    if (deja) {
+      D.rx[g] = liste.filter(function (x) { return x !== deja; }); tick(app);
+      db(function (c) { return c.from('discussions_reactions').delete().eq('message_id', mid).eq('user_id', moi).eq('emoji', emoji); })
+        .then(fin, function (e) { D.rx[g].push(deja); if (missing(e)) D.rxOff = true; app.say(missing(e) ? 'Réactions pas encore activées' : msgErr(e)); fin(); });
+    } else {
+      var nv = { message_id: mid, user_id: moi, auteur: D.profil ? D.profil.pseudo : 'Moi', emoji: emoji, cree_le: new Date().toISOString() };
+      liste.push(nv); tick(app);
+      db(function (c) { return c.from('discussions_reactions').insert({ message_id: mid, groupe_id: g, emoji: emoji }); })
+        .then(fin, function (e) {
+          D.rx[g] = (D.rx[g] || []).filter(function (x) { return x !== nv; });
+          if (missing(e)) { D.rxOff = true; reagir(app, g, mid, emoji); } else app.say(/duplicate|23505/.test(String(e && e.message || e)) ? 'Réaction déjà enregistrée' : msgErr(e));
+          fin();
+        });
+    }
+  }
+  // Fond de la conversation : enregistré sur cet appareil
+  function choisirFond(app, id) { fondMem = id; ecrireLS(CLE_FOND, id); tick(app); }
+  function photoFond(app, e) {
+    var f = e && e.target && e.target.files ? e.target.files[0] : null;
+    try { e.target.value = ''; } catch (er) {}
+    if (!f) return;
+    if (!/^image\//.test(f.type || '')) { app.say('Choisissez une photo (JPEG, PNG…)'); return; }
+    var url = URL.createObjectURL(f), img = new Image();
+    img.onload = function () {
+      try {
+        var max = 1400, k = Math.min(1, max / Math.max(img.width, img.height)), cv = document.createElement('canvas');
+        cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
+        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+        var data = cv.toDataURL('image/jpeg', .78), q = .78;
+        while (data.length > 1400000 && q > .4) { q -= .12; data = cv.toDataURL('image/jpeg', q); }
+        photoMem = data; fondMem = 'photo';
+        var ok = ecrireLS(CLE_PHOTO, data) && ecrireLS(CLE_FOND, 'photo');
+        app.say(ok ? 'Votre photo est le nouveau fond de vos discussions' : 'Photo appliquée (elle sera oubliée à la fermeture : la mémoire de ce navigateur est pleine)');
+      } catch (er) { app.say('Cette photo n’a pas pu être utilisée'); }
+      URL.revokeObjectURL(url); tick(app);
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); app.say('Cette photo n’a pas pu être lue'); };
+    img.src = url;
+  }
+  function retirerPhoto(app) { photoMem = null; ecrireLS(CLE_PHOTO, null); if (fondActuel() === 'mer' || fondMem === 'photo') { fondMem = 'mer'; ecrireLS(CLE_FOND, 'mer'); } tick(app); app.say('Photo retirée : retour à la mer'); }
   function loadMembres(app, g) {
     if (!g || busy['p' + g]) return; busy['p' + g] = 1;
     rpc('dc_membres', { g: g }).then(function (r) { D.membres[g] = r || []; }, function () { D.membres[g] = []; }).then(function () { busy['p' + g] = 0; tick(app); });
@@ -132,7 +207,7 @@ var CasaDiscussions = (function () {
   function demarrer(app) { app0 = app; if (!timer) timer = setInterval(tour, 5000); }
 
   // ---------- actions ----------
-  function ouvrir(app, g) { videPieces(app); set(app, { g: g, panel: null, texte: '', pieces: [], edit: null }); loadMsgs(app, g, !!D.msgs[g]); loadMembres(app, g); }
+  function ouvrir(app, g) { videPieces(app); set(app, { g: g, panel: null, texte: '', pieces: [], edit: null, rxPick: null, rxPlus: false }); loadMsgs(app, g, !!D.msgs[g]); loadMembres(app, g); }
   // Lien « ?discussion=<id> » (notification touchée) : la conversation s'ouvre dès que la liste est chargée
   function ouvrirLien(app, g) {
     if (!/^[0-9a-f-]{36}$/i.test(String(g || ''))) return;
@@ -325,6 +400,8 @@ var CasaDiscussions = (function () {
     var conv = { has: !!cur };
     if (cur) {
       var msgs = D.msgs[g] || [], prev = null, jour = '';
+      var rxDe = {}; (D.rx[g] || []).forEach(function (x) { (rxDe[x.message_id] = rxDe[x.message_id] || []).push(x); });
+      var fondId = fondActuel(), fond = FONDS.find(function (f) { return f.id === fondId; }), photo = fondId === 'photo' ? photoDe() : '';
       var anim = cur.role === 'animateur';
       var membres = D.membres[g] || [];
       conv = { has: true, id: g, titre: titreDe(cur), ini: initiales(titreDe(cur)), color: liste.find(function (x) { return x.id === g; }).color,
@@ -341,8 +418,23 @@ var CasaDiscussions = (function () {
             return { nom: p.nom || 'Fichier', taille: taille(p.taille), ext: extDe(p.nom), url: u || '', img: img && !!u, imgAttente: img && !u, fichier: !img, pret: !!u, attente: !u,
               voir: img ? function () { if (u) set(app, { zoom: u, zoomNom: p.nom || '' }); } : null };
           });
-          return { id: m.id, texte: m.texte, hasTexte: !!String(m.texte || '').trim(), pieces: pcs, hasPieces: pcs.length > 0, auteur: m.auteur || 'Membre', qualite: QUALITES[m.qualite] || '', hasQualite: !!QUALITES[m.qualite], ini: initiales(m.auteur), color: couleur(m.auteur),
-            heure: heure(new Date(m.cree_le)), mine: mine, other: !mine, cls: (mine ? 'is-mine' : 'is-other') + (suite ? ' is-suite' : ''), showHead: !mine && !suite && cur.type !== 'prive', showAvatar: !mine && !suite,
+          var rxs = [], rxIdx = {};
+          rxDe[m.id] && rxDe[m.id].forEach(function (x) {
+            var o = rxIdx[x.emoji]; if (!o) { o = rxIdx[x.emoji] = { e: x.emoji, n: 0, mine: false, qui: [] }; rxs.push(o); }
+            o.n++; if (x.user_id === moi) o.mine = true; o.qui.push(x.user_id === moi ? 'vous' : (x.auteur || 'un membre'));
+          });
+          var pick = U.rxPick === m.id;
+          return { reacts: rxs.map(function (o) { return { e: o.e, n: String(o.n), cls: o.mine ? 'is-mine' : '', pressed: o.mine ? 'true' : 'false',
+              titre: o.e + ' ' + (o.qui.length > 4 ? o.qui.slice(0, 4).join(', ') + ' et ' + (o.qui.length - 4) + ' autre' + (o.qui.length > 5 ? 's' : '') : o.qui.join(', ')),
+              toggle: function () { reagir(app, g, m.id, o.e); } }; }),
+            hasReacts: rxs.length > 0, pickOpen: pick, pickPressed: pick ? 'true' : 'false', plusOpen: pick && !!U.rxPlus, plusP: pick && U.rxPlus ? 'true' : 'false',
+            pick: function () { set(app, { rxPick: ui(app).rxPick === m.id ? null : m.id, rxPlus: false }); },
+            fermerPick: function () { set(app, { rxPick: null, rxPlus: false }); },
+            plus: function () { set(app, { rxPlus: !ui(app).rxPlus }); },
+            rapides: REACTIONS.map(function (e) { var on = (rxIdx[e] || {}).mine; return { e: e, cls: on ? 'is-on' : '', pressed: on ? 'true' : 'false', go: function () { reagir(app, g, m.id, e); } }; }),
+            tous: pick && U.rxPlus ? EMOJIS.map(function (c) { return { titre: c.titre, liste: c.liste.map(function (e) { return { e: e, go: function () { reagir(app, g, m.id, e); } }; }) }; }) : [],
+            id: m.id, texte: m.texte, hasTexte: !!String(m.texte || '').trim(), pieces: pcs, hasPieces: pcs.length > 0, auteur: m.auteur || 'Membre', qualite: QUALITES[m.qualite] || '', hasQualite: !!QUALITES[m.qualite], ini: initiales(m.auteur), color: couleur(m.auteur),
+            heure: heure(new Date(m.cree_le)), mine: mine, other: !mine, cls: (mine ? 'is-mine' : 'is-other') + (suite ? ' is-suite' : '') + (pick ? ' is-pick' : ''), showHead: !mine && !suite && cur.type !== 'prive', showAvatar: !mine && !suite,
             sep: sep, jour: j, canDel: mine || anim || s.role === 'admin', canReport: !mine,
             supprimer: function () { supprimerMsg(app, g, m.id); }, signaler: function () { signaler(app, m.id); } };
         }),
@@ -354,6 +446,12 @@ var CasaDiscussions = (function () {
         onTouche: function (e) { if (e && e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); envoyer(app); } },
         envoyer: function () { envoyer(app); }, retour: function () { set(app, { g: null, panel: null }); },
         panelMembres: U.panel === 'membres', panelInviter: U.panel === 'inviter',
+        // fond de la conversation
+        fondCls: 'dc-fond-' + fondId + ' is-' + fond.ton, fondStyle: photo ? 'background-image: linear-gradient(rgba(6,19,31,.45), rgba(6,19,31,.6)), url(' + photo + ')' : '',
+        panelFond: U.panel === 'fond', pFond: U.panel === 'fond' ? 'true' : 'false', voirFond: function () { set(app, { panel: U.panel === 'fond' ? null : 'fond' }); },
+        fonds: FONDS.filter(function (f) { return f.id !== 'photo' || !!photoDe(); }).map(function (f) { var on = f.id === fondId;
+          return { nom: f.nom, cls: 'dc-fv-' + f.id + (on ? ' is-on' : ''), pressed: on ? 'true' : 'false', style: f.id === 'photo' ? 'background-image: url(' + photoDe() + ')' : '', pick: function () { choisirFond(app, f.id); } }; }),
+        onPhotoFond: function (e) { photoFond(app, e); }, hasPhotoFond: !!photoDe(), retirerPhoto: function () { retirerPhoto(app); },
         // Ajouter par son nom (js/annuaire.js) : ajout direct si la personne l'a autorisé, sinon demande
         trouver: window.CasaAnnuaire && U.panel === 'inviter' ? window.CasaAnnuaire.finder(app, 'dc-g-' + g, { exclure: membres.map(function (p) { return p.user_id; }),
           action: function (p) { return window.CasaAnnuaire.inviterGroupe(g, p).then(function (m) { loadMembres(app, g); loadGroupes(app); return m; }); } }) : {},
