@@ -1,0 +1,128 @@
+<!doctype html>
+<!--
+  Club House › Discussions — générateur des fonds de conversation (La mer, Le terrain).
+  Ces images sont DESSINÉES par ce fichier (aucune photo, aucune image d'une autre source) : Casa Besports en détient tous les droits.
+  Ambiance BE+ Marée : bleu de la rade, or du soleil couchant.
+  Régénérer : node outils/discussions-fonds.js (ouvre ce fichier dans Chromium et enregistre assets/discussions/*.jpg)
+-->
+<html lang="fr"><head><meta charset="utf-8"><title>Fonds des discussions</title>
+<style>body{margin:0;background:#111;color:#eee;font:14px sans-serif}canvas{display:block;margin:10px;max-width:45vw;height:auto;float:left}</style></head>
+<body>
+<script>
+'use strict';
+function rnd(seed) { var s = seed >>> 0 || 1; return function () { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return ((s >>> 0) % 1000000) / 1000000; }; }
+function grain(ctx, W, H, amt, seed) {
+  var r = rnd(seed || 7), img = ctx.getImageData(0, 0, W, H), d = img.data;
+  for (var i = 0; i < d.length; i += 4) { var n = (r() - .5) * amt; d[i] += n; d[i + 1] += n; d[i + 2] += n; }
+  ctx.putImageData(img, 0, 0);
+}
+function vignette(ctx, W, H, a) {
+  var g = ctx.createRadialGradient(W / 2, H * .45, Math.min(W, H) * .3, W / 2, H / 2, Math.hypot(W, H) * .65);
+  g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,' + a + ')');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+}
+
+window.SCENES = {
+  // La mer : la rade au crépuscule, un phare sur son rocher, le reflet du soleil sur la houle
+  mer: function (ctx, W, H) {
+    var r = rnd(31), hz = H * (W > H ? .42 : .36), u = Math.min(W, H) / 1000;
+    // ciel
+    var g = ctx.createLinearGradient(0, 0, 0, hz);
+    g.addColorStop(0, '#071827'); g.addColorStop(.55, '#123049'); g.addColorStop(.86, '#2d5371'); g.addColorStop(1, '#6b6a5c');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, hz + 2);
+    // halo du soleil couchant
+    var sx = W * .62, sy = hz + 6 * u;
+    var h = ctx.createRadialGradient(sx, sy, 0, sx, sy, W * .55);
+    h.addColorStop(0, 'rgba(242,179,61,.55)'); h.addColorStop(.18, 'rgba(242,179,61,.18)'); h.addColorStop(1, 'rgba(242,179,61,0)');
+    ctx.fillStyle = h; ctx.fillRect(0, 0, W, hz + 2);
+    // quelques étoiles en haut
+    for (var i = 0; i < 90; i++) { var x = r() * W, y = r() * hz * .55; ctx.fillStyle = 'rgba(255,255,255,' + (.15 + r() * .45) * (1 - y / (hz * .55)) + ')'; ctx.fillRect(x, y, r() < .15 ? 2 : 1.2, r() < .15 ? 2 : 1.2); }
+    // disque du soleil, à moitié dans l'eau
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, hz); ctx.clip();
+    ctx.fillStyle = '#f6c15a'; ctx.beginPath(); ctx.arc(sx, sy, 34 * u, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    // la côte au loin (falaises du Cotentin)
+    ctx.fillStyle = '#0c2234';
+    ctx.beginPath(); ctx.moveTo(0, hz);
+    var cx = 0; while (cx < W * .42) { cx += 18 * u; var k = cx / (W * .42); ctx.lineTo(cx, hz - (26 + 30 * Math.sin(k * 3.1) * (1 - k) + r() * 4) * u * (1 - k * .8)); }
+    ctx.lineTo(W * .46, hz); ctx.closePath(); ctx.fill();
+    // le phare sur son rocher
+    var px = W * (W > H ? .86 : .82), pb = hz + 4 * u, ph = 120 * u;
+    ctx.fillStyle = '#081a29';
+    ctx.beginPath(); ctx.moveTo(px - 70 * u, pb + 8 * u); ctx.quadraticCurveTo(px - 30 * u, pb - 26 * u, px, pb - 22 * u); ctx.quadraticCurveTo(px + 40 * u, pb - 24 * u, px + 80 * u, pb + 8 * u); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(px - 11 * u, pb - 18 * u); ctx.lineTo(px - 7 * u, pb - 18 * u - ph); ctx.lineTo(px + 7 * u, pb - 18 * u - ph); ctx.lineTo(px + 11 * u, pb - 18 * u); ctx.closePath(); ctx.fill();
+    ctx.fillRect(px - 10 * u, pb - 30 * u - ph, 20 * u, 12 * u);
+    ctx.beginPath(); ctx.moveTo(px - 8 * u, pb - 30 * u - ph); ctx.lineTo(px, pb - 42 * u - ph); ctx.lineTo(px + 8 * u, pb - 30 * u - ph); ctx.fill();
+    // le faisceau
+    var fy = pb - 24 * u - ph;
+    var fb = ctx.createLinearGradient(px, fy, px - W * .45, fy - 40 * u);
+    fb.addColorStop(0, 'rgba(255,226,150,.38)'); fb.addColorStop(1, 'rgba(255,226,150,0)');
+    ctx.fillStyle = fb; ctx.beginPath(); ctx.moveTo(px, fy); ctx.lineTo(px - W * .45, fy - 70 * u); ctx.lineTo(px - W * .45, fy + 10 * u); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#ffe9a8'; ctx.beginPath(); ctx.arc(px, fy, 4 * u, 0, Math.PI * 2); ctx.fill();
+    // la mer
+    var m = ctx.createLinearGradient(0, hz, 0, H);
+    m.addColorStop(0, '#2b4a63'); m.addColorStop(.12, '#173650'); m.addColorStop(.5, '#0e2639'); m.addColorStop(1, '#06131f');
+    ctx.fillStyle = m; ctx.fillRect(0, hz, W, H - hz);
+    // la houle : des traits horizontaux, plus larges et plus espacés vers le premier plan
+    for (var y = hz + 3 * u, n = 0; y < H; n++) {
+      var t = (y - hz) / (H - hz), pas = (3 + t * t * 38) * u;
+      for (var j = 0; j < 6 + t * 10; j++) {
+        var x0 = r() * W, l = (30 + r() * 160) * (1 + t * 2.5) * u, a = (.05 + r() * .09) * (1 - t * .5);
+        ctx.strokeStyle = r() < .5 ? 'rgba(160,200,225,' + a + ')' : 'rgba(4,14,24,' + (a * 2.2) + ')';
+        ctx.lineWidth = (1 + t * 3) * u; ctx.beginPath(); ctx.moveTo(x0, y);
+        ctx.bezierCurveTo(x0 + l * .3, y - (2 + t * 8) * u, x0 + l * .7, y + (2 + t * 8) * u, x0 + l, y); ctx.stroke();
+      }
+      y += pas;
+    }
+    // le chemin de lumière du soleil
+    for (var y2 = hz + 2 * u; y2 < H * .96; y2 += (2 + ((y2 - hz) / (H - hz)) * 18) * u) {
+      var t2 = (y2 - hz) / (H - hz), larg = (36 + t2 * 420) * u;
+      for (var q = 0; q < 3 + t2 * 6; q++) {
+        var dx = (r() - .5) * larg * 2 * (r() * .7 + .3), lw = (6 + r() * 34) * (1 + t2 * 2) * u, al = (1 - t2) * (.25 + r() * .55);
+        ctx.fillStyle = 'rgba(246,193,90,' + al + ')'; ctx.fillRect(sx + dx - lw / 2, y2, lw, (1 + t2 * 2.5) * u);
+      }
+    }
+    // l'écume au premier plan
+    ctx.strokeStyle = 'rgba(210,230,240,.08)'; ctx.lineWidth = 3 * u;
+    for (var e = 0; e < 3; e++) { var ey = H * (.84 + e * .06); ctx.beginPath(); ctx.moveTo(0, ey); for (var ex = 0; ex <= W; ex += 40 * u) ctx.lineTo(ex, ey + Math.sin(ex / (90 * u) + e) * 9 * u); ctx.stroke(); }
+    vignette(ctx, W, H, .55);
+    grain(ctx, W, H, 10, 5);
+  },
+  // Le terrain : la pelouse vue du ciel, à la tombée de la nuit, sous les projecteurs
+  terrain: function (ctx, W, H) {
+    var r = rnd(11), u = Math.min(W, H) / 1000, bandes = 12, port = H > W;
+    for (var i = 0; i < bandes; i++) {
+      ctx.fillStyle = i % 2 ? '#1b4632' : '#1f4f39';
+      if (port) ctx.fillRect(0, i * H / bandes, W, H / bandes + 1); else ctx.fillRect(i * W / bandes, 0, W / bandes + 1, H);
+    }
+    for (var k = 0; k < 9000; k++) { ctx.fillStyle = r() < .5 ? 'rgba(255,255,255,.025)' : 'rgba(0,0,0,.05)'; ctx.fillRect(r() * W, r() * H, 1.5, 3); }
+    ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 5 * u;
+    var m = 60 * u;
+    ctx.strokeRect(m, m, W - 2 * m, H - 2 * m);
+    ctx.beginPath();
+    if (port) { ctx.moveTo(m, H / 2); ctx.lineTo(W - m, H / 2); } else { ctx.moveTo(W / 2, m); ctx.lineTo(W / 2, H - m); }
+    ctx.stroke();
+    ctx.beginPath(); ctx.arc(W / 2, H / 2, 150 * u, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.beginPath(); ctx.arc(W / 2, H / 2, 7 * u, 0, Math.PI * 2); ctx.fill();
+    // surfaces de réparation
+    var sw = 420 * u, sd = 170 * u;
+    if (port) { ctx.strokeRect(W / 2 - sw / 2, m, sw, sd); ctx.strokeRect(W / 2 - sw / 2, H - m - sd, sw, sd); }
+    else { ctx.strokeRect(m, H / 2 - sw / 2, sd, sw); ctx.strokeRect(W - m - sd, H / 2 - sw / 2, sd, sw); }
+    // halos des projecteurs, un peu d'or
+    [[0, 0], [W, 0], [0, H], [W, H]].forEach(function (p) {
+      var h = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], Math.max(W, H) * .5);
+      h.addColorStop(0, 'rgba(255,225,160,.16)'); h.addColorStop(1, 'rgba(255,225,160,0)');
+      ctx.fillStyle = h; ctx.fillRect(0, 0, W, H);
+    });
+    ctx.fillStyle = 'rgba(6,19,31,.35)'; ctx.fillRect(0, 0, W, H);
+    vignette(ctx, W, H, .6);
+    grain(ctx, W, H, 8, 9);
+  }
+};
+window.dessiner = function (id, W, H) {
+  var c = document.createElement('canvas'); c.width = W; c.height = H; document.body.appendChild(c);
+  window.SCENES[id](c.getContext('2d'), W, H); return c.toDataURL('image/jpeg', .8);
+};
+window.pret = true;
+if (!navigator.webdriver) { ['mer', 'terrain'].forEach(function (id) { window.dessiner(id, 1600, 1000); window.dessiner(id, 900, 1600); }); }
+</script>
+</body></html>

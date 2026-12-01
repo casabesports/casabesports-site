@@ -365,6 +365,37 @@ html{scroll-behavior:smooth}
 .lv-r-v{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:14px;text-align:right}
 @media (max-width:640px){.lv-r{grid-template-columns:minmax(0,1fr) auto;gap:.15rem .8rem;align-items:center}.lv-r-d{grid-column:1/-1;margin-bottom:.2rem}.lv-r-h{text-align:left;grid-column:1;grid-row:2}.lv-r-a{grid-column:1;grid-row:3}.lv-r-s{grid-column:2;grid-row:2/4;flex-direction:column;gap:0;align-items:flex-end;min-width:0}.lv-r-sep{display:none}.lv-r-v{display:none}.lv-comp{font-size:17px}}
 .rs-vide{margin:0 0 1rem;color:var(--text-2);font-size:15px;font-style:italic}
+/* Le récap du lundi : le lien du pied de page et la page */
+.rc-lien{all:unset;box-sizing:border-box;cursor:pointer;max-width:30rem;display:flex;flex-direction:column;gap:.4rem}
+.rc-lien-t{font-size:30px;color:var(--on-inv);display:inline-flex;align-items:baseline;gap:.5rem}
+.rc-fl{color:var(--gold-on-inv,#f2b33d);transition:transform .2s ease}
+.rc-lien-d{color:var(--on-inv-2)}
+.rc-lien-cta{align-self:flex-start;font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:600;font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold-on-inv,#f2b33d);border-bottom:1px solid currentColor;padding-bottom:.15rem;margin-top:.2rem}
+.rc-lien:hover .rc-fl,.rc-lien:focus-visible .rc-fl{transform:translateX(6px)}
+.rc-lien:hover .rc-lien-t,.rc-lien:focus-visible .rc-lien-t{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
+.rc-lien:focus-visible{outline:2px solid var(--gold-on-inv,#f2b33d);outline-offset:6px}
+.rc-t{margin:.4rem 0 .6rem;font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;font-style:italic;line-height:.98;font-size:clamp(2.4rem,5.6vw,4.4rem);color:var(--ink)}
+.rc-intro{margin:0 0 1rem;max-width:40rem;color:var(--text-2);font-size:17px;line-height:1.55}
+.rc-nav{display:flex;gap:1.4rem;flex-wrap:wrap;margin:0 0 2rem}
+.rc-cols{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:3rem;align-items:start}
+@media (max-width:899px){.rc-cols{grid-template-columns:minmax(0,1fr);gap:2rem}}
+.rc-h{margin:0 0 1rem;font-family:var(--bn-font);font-weight:800;font-size:clamp(20px,2.4vw,26px);text-transform:uppercase;letter-spacing:-.01em;color:var(--ink);display:flex;align-items:baseline;gap:.7rem;flex-wrap:wrap}
+.rc-h span{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:500;font-size:13px;letter-spacing:.2em;color:var(--muted)}
+.rc-comp{margin:.9rem 0 0;font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:17px;color:var(--text-2)}
+.rc-plus{margin:.8rem 0 0}
+.rc-j{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.rc-a{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:.9rem;align-items:flex-start;padding:.9rem 0;border-bottom:1px solid var(--line);width:100%}
+.rc-a img{width:96px;height:72px;object-fit:cover;flex:none;display:block}
+.rc-a-t{display:flex;flex-direction:column;gap:.25rem;min-width:0}
+.rc-a-t b{font-family:var(--bn-font);font-size:17px;line-height:1.2;color:var(--ink)}
+.rc-a-d{font-size:14px;line-height:1.45;color:var(--text-2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rc-a:hover b,.rc-a:focus-visible b{text-decoration:underline;text-underline-offset:3px}
+.rc-a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.rc-nl{margin-top:3rem;padding:1.4rem 1.5rem;background:var(--inv-bg);color:var(--on-inv);display:flex;flex-wrap:wrap;gap:1.2rem;align-items:center;justify-content:space-between}
+.rc-nl-t{margin:0;font-family:var(--bn-font);font-weight:800;font-size:22px;text-transform:uppercase}
+.rc-nl-d{margin:.3rem 0 0;color:var(--on-inv-2);font-size:14.5px}
+.rc-nl-f{display:flex;gap:.5rem;flex-wrap:wrap;flex:0 1 440px}
+.rc-nl .field{background:var(--inv-bg-2);border-color:var(--inv-line);color:var(--on-inv)}
 .ac-portes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
 .ac-porte{display:flex;flex-direction:column;align-items:flex-start;gap:.35rem;border:1px solid var(--line);background:var(--surface);padding:1.4rem 1.5rem}
 .ac-porte .pro-eb{margin-bottom:.2rem}.ac-porte .pro-h2{margin:0 0 .2rem;font-size:clamp(1.25rem,2.4vw,1.75rem)}
@@ -3720,6 +3751,80 @@ img, video, canvas, svg { max-width: 100%; }
 .dc-ag-top { display: flex; gap: .5rem; align-items: flex-start; justify-content: space-between; }
 .dc-h-btn { all: unset; cursor: pointer; display: flex; justify-content: space-between; align-items: center; width: 100%; }
 .dc-h-btn:focus-visible { outline: 2px solid var(--rade, #10283a); outline-offset: 2px; }
+/* Discussions : messages posés sur le fond (sans bulles ni cadres), fond au choix (la mer par défaut), réactions émoji */
+.dc-fil { background-color: #0b2233; background-repeat: no-repeat; background-position: center; background-size: cover; }
+.dc-fil.dc-fond-mer { background-image: linear-gradient(rgba(6,19,31,.18), rgba(6,19,31,.38)), url(assets/discussions/mer-paysage.jpg); background-position: center 38%; }
+.dc-fil.dc-fond-terrain { background-image: linear-gradient(rgba(6,19,31,.15), rgba(6,19,31,.3)), url(assets/discussions/terrain-paysage.jpg); }
+@media (max-width: 640px) { .dc-fil.dc-fond-mer { background-image: linear-gradient(rgba(6,19,31,.18), rgba(6,19,31,.38)), url(assets/discussions/mer-portrait.jpg); background-position: center 30%; } .dc-fil.dc-fond-terrain { background-image: linear-gradient(rgba(6,19,31,.15), rgba(6,19,31,.3)), url(assets/discussions/terrain-portrait.jpg); } }
+.dc-fil.dc-fond-nuit { background-image: radial-gradient(120% 80% at 70% 0%, #1d3d59 0%, #10283a 45%, #081826 100%); }
+.dc-fil.dc-fond-sable { background-color: #f3ead8; background-image: radial-gradient(120% 90% at 20% 0%, #fbf5e9 0%, #f1e5cc 60%, #e6d4b0 100%); }
+/* police des messages : League Spartan normale (signature BE+, lisible sur la photo) */
+.dc-fil .dc-bulle { background: none; border: 0; padding: 0; font-family: 'League Spartan', 'Helvetica Neue', Arial, sans-serif; font-weight: 400; font-size: 17px; line-height: 1.45; letter-spacing: 0; }
+.dc-m.is-other .dc-bulle, .dc-m.is-mine .dc-bulle { background: none; border: 0; }
+.dc-m { margin-top: .9rem; }
+.dc-m.is-suite { margin-top: .3rem; }
+.dc-m.is-mine .dc-bulle { text-align: right; }
+/* fonds sombres : texte clair, ombre douce pour rester lisible sur la photo */
+.dc-fil.is-sombre { color: #fff; }
+.dc-fil.is-sombre .dc-bulle { color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.7), 0 0 14px rgba(0,0,0,.35); }
+.dc-fil.is-sombre .dc-m.is-mine .dc-bulle { color: #ffe3a6; }
+.dc-fil.is-sombre .dc-m-h, .dc-fil.is-sombre .dc-m-f, .dc-fil.is-sombre .dc-lk, .dc-fil.is-sombre .dc-vide, .dc-fil.is-sombre .dc-jour { color: rgba(255,255,255,.78); text-shadow: 0 1px 2px rgba(0,0,0,.6); }
+.dc-fil.is-sombre .dc-m-h b { color: var(--sun, #f2b33d); }
+.dc-fil.is-sombre .dc-jour::before, .dc-fil.is-sombre .dc-jour::after { background: rgba(255,255,255,.28); }
+/* fond clair (sable) : texte bleu nuit */
+.dc-fil.is-clair .dc-bulle { color: #10283a; }
+.dc-fil.is-clair .dc-m.is-mine .dc-bulle { color: #7a4a06; }
+.dc-fil.is-clair .dc-m-h, .dc-fil.is-clair .dc-m-f, .dc-fil.is-clair .dc-lk, .dc-fil.is-clair .dc-vide, .dc-fil.is-clair .dc-jour { color: #51606c; }
+.dc-fil.is-clair .dc-m-h b { color: #10283a; }
+.dc-fil.is-clair .dc-jour::before, .dc-fil.is-clair .dc-jour::after { background: rgba(16,40,58,.2); }
+/* pied du message : l'heure, puis Réagir / Signaler / Supprimer, discrets (visibles au survol sur ordinateur) */
+.dc-m-f { display: inline-flex; align-items: center; gap: .55rem; flex-wrap: wrap; }
+.dc-m.is-mine .dc-m-f { flex-direction: row-reverse; }
+.dc-m.is-mine .dc-m-act { flex-direction: row-reverse; }
+.dc-m-act { display: inline-flex; gap: .55rem; }
+.dc-m-f .dc-lk { text-decoration: none; font-weight: 600; }
+.dc-m-f .dc-lk:hover, .dc-m-f .dc-lk:focus-visible { text-decoration: underline; }
+.dc-rx-b { border: 0; background: none; padding: 0 .15rem; min-height: 28px; cursor: pointer; font-size: 13px; line-height: 1; color: inherit; opacity: .9; }
+.dc-rx-b:hover, .dc-rx-b:focus-visible, .dc-rx-b[aria-expanded="true"] { opacity: 1; transform: scale(1.12); }
+/* sur téléphone : Signaler / Supprimer apparaissent en touchant « 🙂+ » (avec les réactions) */
+@media (hover: none), (pointer: coarse) { .dc-m:not(.is-pick) .dc-m-act { display: none; } }
+@media (hover: hover) and (pointer: fine) {
+  .dc-m .dc-m-act, .dc-m .dc-rx-b { opacity: 0; transition: opacity .15s ease; }
+  .dc-m.is-pick .dc-m-act { opacity: 1; }
+  .dc-m:hover .dc-m-act, .dc-m:hover .dc-rx-b, .dc-m:focus-within .dc-m-act, .dc-m:focus-within .dc-rx-b, .dc-rx-b[aria-expanded="true"] { opacity: 1; }
+}
+/* les réactions déjà posées : l'émoji et son compteur, touchés pour ajouter ou retirer la sienne */
+.dc-rx { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .15rem; }
+.dc-m.is-mine .dc-rx { justify-content: flex-end; }
+.dc-rx-it { display: inline-flex; align-items: center; gap: .3rem; min-height: 30px; padding: .1rem .5rem; border-radius: 999px; border: 1px solid rgba(255,255,255,.35); background: rgba(6,19,31,.35); color: #fff; font: inherit; font-size: 15px; line-height: 1; cursor: pointer; -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+.dc-rx-it b { font-size: 12.5px; font-weight: 700; }
+.dc-rx-it.is-mine { border-color: var(--sun, #f2b33d); background: rgba(242,179,61,.22); }
+.dc-rx-it:hover, .dc-rx-it:focus-visible { border-color: var(--sun, #f2b33d); }
+.dc-fil.is-clair .dc-rx-it { border-color: rgba(16,40,58,.25); background: rgba(255,255,255,.6); color: #10283a; }
+.dc-fil.is-clair .dc-rx-it.is-mine { border-color: #b07a12; background: rgba(242,179,61,.3); }
+/* le choix d'une réaction */
+.dc-rx-pick { display: flex; flex-direction: column; gap: .3rem; margin-top: .2rem; max-width: 100%; }
+.dc-rx-q { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .1rem; padding: .2rem .35rem; border-radius: 999px; background: rgba(6,19,31,.72); border: 1px solid rgba(255,255,255,.22); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); box-shadow: 0 6px 18px rgba(0,0,0,.3); }
+.dc-m.is-mine .dc-rx-pick { align-items: flex-end; }
+.dc-rx-x { border: 0; background: none; font-size: 24px; line-height: 1; min-width: 40px; min-height: 40px; border-radius: 50%; cursor: pointer; transition: transform .12s ease; color: #fff; }
+.dc-rx-x:hover, .dc-rx-x:focus-visible { transform: scale(1.25); }
+.dc-rx-x.is-on { background: rgba(242,179,61,.3); }
+.dc-rx-x.is-plus, .dc-rx-x.is-close { font-size: 22px; font-weight: 700; color: rgba(255,255,255,.85); }
+.dc-m.is-pick .dc-m-b { max-width: 100%; }
+@media (max-width: 640px) { .dc-rx-x { min-width: 34px; min-height: 38px; font-size: 21px; } .dc-rx-q { padding: .15rem .2rem; } }
+.dc-rx-all { width: min(360px, 82vw); max-height: 220px; overflow-y: auto; padding: .5rem .6rem; background: var(--surface); border: 1px solid var(--line); color: var(--text); text-shadow: none; box-shadow: 0 8px 22px rgba(0,0,0,.3); }
+/* le choix du fond */
+.dc-fv { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: .5rem; }
+.dc-fv-it { position: relative; aspect-ratio: 4 / 3; border: 2px solid var(--line-2); background: #0b2233 center / cover no-repeat; cursor: pointer; padding: 0; display: flex; align-items: flex-end; overflow: hidden; }
+.dc-fv-it span { width: 100%; padding: .3rem .4rem; font: 700 12px/1.2 var(--bn-font, sans-serif); text-transform: uppercase; letter-spacing: .04em; color: #fff; background: linear-gradient(transparent, rgba(0,0,0,.65)); text-align: left; }
+.dc-fv-it.is-on { border-color: var(--sun, #f2b33d); box-shadow: 0 0 0 2px var(--sun, #f2b33d); }
+.dc-fv-it.dc-fv-mer { background-image: url(assets/discussions/mer-paysage.jpg); }
+.dc-fv-it.dc-fv-terrain { background-image: url(assets/discussions/terrain-paysage.jpg); }
+.dc-fv-it.dc-fv-nuit { background-image: radial-gradient(120% 80% at 70% 0%, #1d3d59 0%, #10283a 45%, #081826 100%); }
+.dc-fv-it.dc-fv-sable { background-image: radial-gradient(120% 90% at 20% 0%, #fbf5e9 0%, #f1e5cc 60%, #e6d4b0 100%); }
+.dc-fv-it.dc-fv-sable span { color: #10283a; background: linear-gradient(transparent, rgba(255,255,255,.7)); }
+.dc-fv-up { position: relative; overflow: hidden; cursor: pointer; }
+.dc-fv-up input { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 0; }
 .ct-pj { border: 1px solid var(--line); padding: .8rem .9rem; margin-bottom: 1rem; background: var(--surface); }
 .ct-pj-h { display: flex; gap: .6rem; align-items: center; justify-content: space-between; flex-wrap: wrap; }
 .ct-pj-h small { font-weight: 400; color: var(--muted); text-transform: none; letter-spacing: 0; }
@@ -5156,6 +5261,67 @@ img, video, canvas, svg { max-width: 100%; }
 </sc-if>
 
 <!-- ================= LE PODCAST ================= -->
+<!-- ================= LE RÉCAP DU LUNDI ================= -->
+<sc-if value="{{isRecap}}" hint-placeholder-val="{{ false }}">
+  <section class="wrap rc" style="padding-top: 2rem; padding-bottom: 4rem">
+    <p class="rs-k">La lettre du lundi <span aria-hidden="true">—</span> {{recap.weekend}}</p>
+    <h1 class="rc-t">{{recap.titre}}</h1>
+    <p class="rc-intro">Tous les scores du week-end et les meilleures histoires de la semaine, réunis chaque lundi matin.</p>
+    <nav class="rc-nav" aria-label="Autres récaps">
+      <button type="button" class="rs-all" onClick="{{recap.avant}}">‹ Récap précédent</button>
+      <sc-if value="{{recap.pasDernier}}" hint-placeholder-val="{{ false }}"><button type="button" class="rs-all" onClick="{{recap.apres}}">Récap suivant ›</button><button type="button" class="rs-all" onClick="{{recap.dernierRecap}}">Le dernier récap</button></sc-if>
+    </nav>
+
+    <div class="rc-cols">
+      <section class="rc-scores" aria-labelledby="rc-s">
+        <h2 id="rc-s" class="rc-h">Tous les scores <span>{{recap.nb}}</span></h2>
+        <sc-if value="{{recap.none}}" hint-placeholder-val="{{ false }}"><p class="rs-vide">Aucun résultat enregistré pour ce week-end.</p></sc-if>
+        <sc-for list="{{recap.groups}}" as="g" hint-placeholder-count="2">
+          <div class="rs-g">
+            <div class="rs-gh"><span class="rs-sp">{{g.sport}}</span><span class="rs-cp">{{g.nTxt}}</span></div>
+            <sc-for list="{{g.comps}}" as="c" hint-placeholder-count="1">
+              <p class="rc-comp">{{c.titre}}</p>
+              <div class="rs-grid">
+                <sc-for list="{{c.matches}}" as="m" hint-placeholder-count="3">
+                  <button type="button" class="rs-m" onClick="{{m.open}}" aria-label="{{m.homeN}} {{m.hs}}, {{m.awayN}} {{m.as}}">
+                    <span class="rc-j">{{m.jourC}}</span>
+                    <span class="rs-l {{m.homeWin}}"><span class="rs-n">{{m.homeN}}</span><span class="rs-s">{{m.hs}}</span></span>
+                    <span class="rs-l {{m.awayWin}}"><span class="rs-n">{{m.awayN}}</span><span class="rs-s">{{m.as}}</span></span>
+                  </button>
+                </sc-for>
+              </div>
+            </sc-for>
+            <sc-if value="{{g.hasPlus}}" hint-placeholder-val="{{ false }}"><p class="rc-plus"><button type="button" class="rs-all" onClick="{{g.plus}}">{{g.plusTxt}}</button></p></sc-if>
+          </div>
+        </sc-for>
+        <p class="rs-foot"><button type="button" class="rs-all" onClick="{{goLive}}">Classements et calendriers</button></p>
+      </section>
+
+      <section class="rc-hist" aria-labelledby="rc-h">
+        <h2 id="rc-h" class="rc-h">{{recap.histT}}</h2>
+        <sc-if value="{{recap.noHist}}" hint-placeholder-val="{{ false }}"><p class="rs-vide">Les récits de la rédaction arrivent ici.</p></sc-if>
+        <sc-for list="{{recap.hist}}" as="a" hint-placeholder-count="3">
+          <button type="button" class="rc-a" onClick="{{a.open}}">
+            <sc-if value="{{a.hasImg}}" hint-placeholder-val="{{ true }}"><img src="{{a.img}}" alt="" loading="lazy"></sc-if>
+            <span class="rc-a-t"><span class="wk-cp">{{a.tag}}</span><b>{{a.title}}</b><sc-if value="{{a.hasDek}}" hint-placeholder-val="{{ true }}"><span class="rc-a-d">{{a.dek}}</span></sc-if></span>
+          </button>
+        </sc-for>
+      </section>
+    </div>
+
+    <aside class="rc-nl">
+      <div><p class="rc-nl-t">Le recevoir chaque lundi</p><p class="rc-nl-d">Le récap arrive dans votre boîte mail le lundi matin. Gratuit, désinscription en un clic.</p></div>
+      <sc-if value="{{nlOpen}}" hint-placeholder-val="{{ true }}">
+        <div class="rc-nl-f">
+          <label style="flex: 1 1 220px"><span class="dc-sr">E-mail pour le récap du lundi</span><input class="field" type="email" value="{{nlEmail}}" onChange="{{onNl}}" placeholder="vous@exemple.fr"></label>
+          <button type="button" class="btn btn-gold" onClick="{{subscribeNl}}">S’inscrire</button>
+        </div>
+      </sc-if>
+      <sc-if value="{{nlDone}}" hint-placeholder-val="{{ false }}"><span class="cond" style="color: var(--gold-text); font-size: 16px">Inscription confirmée ✓</span></sc-if>
+    </aside>
+  </section>
+</sc-if>
+
 <sc-if value="{{isPodcast}}" hint-placeholder-val="{{ false }}">
   <section class="wrap pod" style="padding-top: 2rem; padding-bottom: 5rem">
     <div class="eb" style="margin-bottom: .5rem">Le podcast BE+</div>
@@ -9236,6 +9402,7 @@ img, video, canvas, svg { max-width: 100%; }
                     <sc-if value="{{dc.conv.notifOn}}" hint-placeholder-val="{{ true }}"><button type="button" class="dc-btn is-ghost is-bell" onClick="{{dc.conv.voirNotif}}" aria-label="Notifications : {{dc.conv.notifTxt}}" title="Notifications : {{dc.conv.notifTxt}}">🔔</button></sc-if>
                     <sc-if value="{{dc.conv.notifOff}}" hint-placeholder-val="{{ false }}"><button type="button" class="dc-btn is-ghost is-bell is-off" onClick="{{dc.conv.voirNotif}}" aria-label="Notifications coupées" title="Notifications coupées">🔕</button></sc-if>
                     <sc-if value="{{dc.conv.modifiable}}" hint-placeholder-val="{{ false }}"><button type="button" class="dc-btn is-ghost" onClick="{{dc.conv.voirInfos}}">Modifier</button></sc-if>
+                    <button type="button" class="dc-btn is-ghost" onClick="{{dc.conv.voirFond}}" aria-expanded="{{dc.conv.pFond}}" title="Changer le fond de la conversation">Fond</button>
                     <sc-if value="{{dc.conv.notPrive}}" hint-placeholder-val="{{ true }}"><button type="button" class="dc-btn is-ghost" onClick="{{dc.conv.voirMembres}}">Membres</button></sc-if>
                     <sc-if value="{{dc.conv.hasCode}}" hint-placeholder-val="{{ true }}"><button type="button" class="dc-btn is-sun" onClick="{{dc.conv.voirInviter}}">Inviter</button></sc-if>
                   </span>
@@ -9296,6 +9463,20 @@ img, video, canvas, svg { max-width: 100%; }
                       <sc-if value="{{dc.conv.anim}}" hint-placeholder-val="{{ false }}"><button type="button" class="dc-btn" onClick="{{dc.conv.changerCode}}">Nouveau code</button></sc-if></div>
                   </div>
                 </sc-if>
+                <sc-if value="{{dc.conv.panelFond}}" hint-placeholder-val="{{ false }}">
+                  <div class="dc-panel">
+                    <span class="dc-k">Le fond de vos discussions</span>
+                    <p class="dc-aide">La mer par défaut. Votre choix vaut pour toutes vos conversations sur cet appareil.</p>
+                    <div class="dc-fv" role="group" aria-label="Choisir le fond">
+                      <sc-for list="{{dc.conv.fonds}}" as="fv" hint-placeholder-count="4"><button type="button" class="dc-fv-it {{fv.cls}}" style="{{fv.style}}" onClick="{{fv.pick}}" aria-pressed="{{fv.pressed}}"><span>{{fv.nom}}</span></button></sc-for>
+                    </div>
+                    <div class="dc-acts">
+                      <label class="dc-btn is-sun dc-fv-up">Choisir une photo<input type="file" accept="image/*" onChange="{{dc.conv.onPhotoFond}}"></label>
+                      <sc-if value="{{dc.conv.hasPhotoFond}}" hint-placeholder-val="{{ false }}"><button type="button" class="dc-btn" onClick="{{dc.conv.retirerPhoto}}">Retirer ma photo</button></sc-if>
+                      <button type="button" class="dc-btn" onClick="{{dc.conv.fermerPanel}}">Fermer</button>
+                    </div>
+                  </div>
+                </sc-if>
                 <sc-if value="{{dc.conv.panelMembres}}" hint-placeholder-val="{{ false }}">
                   <div class="dc-panel">
                     <span class="dc-k">Les membres</span>
@@ -9311,7 +9492,7 @@ img, video, canvas, svg { max-width: 100%; }
                   </div>
                 </sc-if>
 
-                <div class="dc-fil" aria-live="polite">
+                <div class="dc-fil {{dc.conv.fondCls}}" style="{{dc.conv.fondStyle}}" aria-live="polite">
                   <div class="dc-fil-in">
                     <sc-if value="{{dc.conv.chargement}}" hint-placeholder-val="{{ false }}"><p class="dc-vide">Chargement des messages…</p></sc-if>
                     <sc-if value="{{dc.conv.vide}}" hint-placeholder-val="{{ false }}"><p class="dc-vide is-c">{{dc.conv.videTxt}}</p></sc-if>
@@ -9329,7 +9510,14 @@ img, video, canvas, svg { max-width: 100%; }
                             </sc-for>
                           </div></sc-if>
                           <sc-if value="{{m.hasTexte}}" hint-placeholder-val="{{ true }}"><p class="dc-bulle">{{m.texte}}</p></sc-if>
-                          <span class="dc-m-f">{{m.heure}}<sc-if value="{{m.canReport}}" hint-placeholder-val="{{ true }}"> · <button type="button" class="dc-lk" onClick="{{m.signaler}}">Signaler</button></sc-if><sc-if value="{{m.canDel}}" hint-placeholder-val="{{ false }}"> · <button type="button" class="dc-lk" onClick="{{m.supprimer}}">Supprimer</button></sc-if></span>
+                          <sc-if value="{{m.hasReacts}}" hint-placeholder-val="{{ false }}"><div class="dc-rx" aria-label="Réactions">
+                            <sc-for list="{{m.reacts}}" as="rx" hint-placeholder-count="2"><button type="button" class="dc-rx-it {{rx.cls}}" onClick="{{rx.toggle}}" aria-pressed="{{rx.pressed}}" title="{{rx.titre}}" aria-label="{{rx.titre}}"><span aria-hidden="true">{{rx.e}}</span><b>{{rx.n}}</b></button></sc-for>
+                          </div></sc-if>
+                          <span class="dc-m-f"><span class="dc-m-h2">{{m.heure}}</span><button type="button" class="dc-rx-b" onClick="{{m.pick}}" aria-expanded="{{m.pickPressed}}" title="Réagir avec un émoji"><span aria-hidden="true">🙂+</span><span class="dc-sr">Réagir avec un émoji</span></button><span class="dc-m-act"><sc-if value="{{m.canReport}}" hint-placeholder-val="{{ true }}"><button type="button" class="dc-lk" onClick="{{m.signaler}}">Signaler</button></sc-if><sc-if value="{{m.canDel}}" hint-placeholder-val="{{ false }}"><button type="button" class="dc-lk" onClick="{{m.supprimer}}">Supprimer</button></sc-if></span></span>
+                          <sc-if value="{{m.pickOpen}}" hint-placeholder-val="{{ false }}"><div class="dc-rx-pick" role="group" aria-label="Réagir à ce message">
+                            <div class="dc-rx-q"><sc-for list="{{m.rapides}}" as="q" hint-placeholder-count="7"><button type="button" class="dc-rx-x {{q.cls}}" onClick="{{q.go}}" aria-pressed="{{q.pressed}}">{{q.e}}</button></sc-for><button type="button" class="dc-rx-x is-plus" onClick="{{m.plus}}" aria-expanded="{{m.plusP}}" title="Tous les émojis">+</button><button type="button" class="dc-rx-x is-close" onClick="{{m.fermerPick}}" aria-label="Fermer">×</button></div>
+                            <sc-if value="{{m.plusOpen}}" hint-placeholder-val="{{ false }}"><div class="dc-rx-all"><sc-for list="{{m.tous}}" as="c" hint-placeholder-count="4"><span class="dc-emo-t">{{c.titre}}</span><div class="dc-emo-l"><sc-for list="{{c.liste}}" as="x" hint-placeholder-count="20"><button type="button" class="dc-emo-x" onClick="{{x.go}}">{{x.e}}</button></sc-for></div></sc-for></div></sc-if>
+                          </div></sc-if>
                         </div>
                       </div>
                     </sc-for>
@@ -9773,7 +9961,7 @@ img, video, canvas, svg { max-width: 100%; }
 <!-- ================= PIED DE PAGE ================= -->
 <footer class="cb-deep bn-pied" style="position: relative; z-index: 1; background: var(--inv-bg); color: var(--on-inv-2); margin-top: 2rem">
   <div class="wrap" style="padding-top: 3.5rem; padding-bottom: 2.5rem; display: flex; flex-wrap: wrap; gap: 2rem; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--inv-line)">
-    <div style="max-width: 30rem"><div class="ttl" style="font-size: 30px; color: var(--on-inv)">Le récap du lundi</div><p style="margin: .4rem 0 0; color: var(--on-inv-2)">Tous les scores du week-end et les meilleures histoires, chaque lundi matin.</p></div>
+    <button type="button" class="rc-lien" onClick="{{goRecap}}" aria-label="Lire le récap du lundi"><span class="ttl rc-lien-t">Le récap du lundi <span class="rc-fl" aria-hidden="true">→</span></span><span class="rc-lien-d">Tous les scores du week-end et les meilleures histoires, chaque lundi matin.</span><span class="rc-lien-cta">Lire le dernier récap</span></button>
     <sc-if value="{{nlOpen}}" hint-placeholder-val="{{ true }}">
       <div style="display: flex; gap: .5rem; flex-wrap: wrap; flex: 0 1 460px">
         <label style="flex: 1 1 240px"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">E-mail pour la newsletter</span><input class="field" type="email" value="{{nlEmail}}" onChange="{{onNl}}" placeholder="vous@exemple.fr" style="background: var(--inv-bg-2); border-color: var(--inv-line); color: var(--on-inv)"></label>

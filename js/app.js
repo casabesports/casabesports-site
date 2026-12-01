@@ -57,7 +57,7 @@ function cbNomEquipe(n) {
     return w.charAt(0).toUpperCase() + w.slice(1);
   });
 }
-const CB_TITLES = { home: '', vestiaire: 'Le Vestiaire', jeux: 'Jeux', podcast: 'Le podcast', news: 'Actualités', live: 'Le Terrain', videos: 'Vidéos', disciplines: 'Clubs et disciplines', handisport: 'Handisport et sport adapté', clubs: 'Clubs', players: 'Joueurs', map: 'Autour de moi', offers: 'Abonnements', shop: 'Boutique', culture: 'Culture', clubhouse: 'Club House', meteo: 'Météo', partners: 'Partenaires', olisto: 'OlistO', about: 'À propos', work: 'Travailler avec Casa Besports', contact: 'Contact', legal: 'Informations légales', account: 'Mon espace', private: 'Mon quotidien', verifier: 'Vérification', app: 'Application', cv: 'Mon CV' };
+const CB_TITLES = { home: '', recap: 'Le récap du lundi', vestiaire: 'Le Vestiaire', jeux: 'Jeux', podcast: 'Le podcast', news: 'Actualités', live: 'Le Terrain', videos: 'Vidéos', disciplines: 'Clubs et disciplines', handisport: 'Handisport et sport adapté', clubs: 'Clubs', players: 'Joueurs', map: 'Autour de moi', offers: 'Abonnements', shop: 'Boutique', culture: 'Culture', clubhouse: 'Club House', meteo: 'Météo', partners: 'Partenaires', olisto: 'OlistO', about: 'À propos', work: 'Travailler avec Casa Besports', contact: 'Contact', legal: 'Informations légales', account: 'Mon espace', private: 'Mon quotidien', verifier: 'Vérification', app: 'Application', cv: 'Mon CV' };
 // Logos des boutiques de clubs (images hébergées chez les clubs) : si l'un ne charge pas, l'initiale du club reste affichée
 if (typeof document !== 'undefined') document.addEventListener('error', (e) => { const t = e.target; if (t && t.classList && t.classList.contains('mc-img')) t.classList.add('mc-off'); }, true);
 // Lien vers le site d'un partenaire, marqué « vient de Casa Besports » (paramètres utm_ lus par Google Analytics, Matomo, HubSpot…)
@@ -2762,7 +2762,7 @@ class Component extends DCLogic {
       ['Clubs', 'clubs', 'club équipe'], ['Joueurs', 'players', 'joueurs joueuses effectif'], ['Le Vestiaire', 'vestiaire', 'vestiaire planning entraînement convocation présence covoiturage club'],
       ['Causeries d’avant-match', 'vestiaire', 'causerie coach compo tactique vestiaire'], ['Club House', 'clubhouse', 'club house fil entraide communauté'],
       ['Discussions', 'clubhouse:discussions', 'discussions chat messages groupe privé huis clos amis'], ['Ma carte membre', 'clubhouse:carte', 'carte membre numéro qr'],
-      ['Le podcast', 'podcast', 'podcast émission audio casa studio'], ['Jeux', 'jeux', 'jeux quiz devine le joueur cartes'], ['Ma compo AR', 'ar:lineup', 'compo réalité augmentée ar caméra terrain'],
+      ['Le récap du lundi', 'recap', 'récap recap lundi newsletter lettre scores résultats week-end'], ['Le podcast', 'podcast', 'podcast émission audio casa studio'], ['Jeux', 'jeux', 'jeux quiz devine le joueur cartes'], ['Ma compo AR', 'ar:lineup', 'compo réalité augmentée ar caméra terrain'],
       ['Casa Line Up', 'lineup', 'line up compo composition équipe terrain tactique'], ['Culture', 'culture', 'culture exposition œuvres patrimoine'],
       ['Les Escales du Cotentin', 'culture:parcours', 'escales parcours randonnée gps balade patrimoine'], ['Handisport et sport adapté', 'handisport', 'handisport handicap adapté'],
       ['Autour de moi', 'map', 'carte autour de moi territoire proche'], ['Météo', 'meteo', 'météo temps prévisions'], ['Boutique', 'shop', 'boutique maillots achats cherwood atelier'],
@@ -3058,6 +3058,45 @@ class Component extends DCLogic {
     const wkReste = Math.max(0, wkDuJour.length - wkMax);
     const wkDernier = null; // l'article le plus récent est déjà à la une juste au-dessus : pas de doublon
     const wkJournalT = 'Le journal du terrain · ' + (wkDay ? wkJour(wkDay) : '');
+    // ---------- Le récap du lundi : tous les scores du week-end et les meilleures histoires de la semaine (page #/recap) ----------
+    const rcLundiDe = (d) => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; };
+    const rcFait = allM.filter((m) => m.status === 'done' && m.hs !== '–' && pd(m.date));
+    const rcDans = (L, d) => { const a = new Date(L); a.setDate(a.getDate() - 7); return d >= a && d < L; };
+    let rcL0 = rcLundiDe(new Date());
+    // Rien de joué la semaine passée (trêve, saisie en retard) : on ouvre le dernier récap qui a des scores
+    if (!rcFait.some((m) => rcDans(rcL0, pd(m.date))) && rcFait.length) { const der = rcFait.reduce((a, m) => (m.date > a ? m.date : a), ''); rcL0 = rcLundiDe(pd(der)); rcL0.setDate(rcL0.getDate() + 7); }
+    const rcOff = Math.max(0, Math.min(52, +s.rcOff || 0));
+    const rcL = new Date(rcL0); rcL.setDate(rcL.getDate() - 7 * rcOff);
+    const rcSam = new Date(rcL); rcSam.setDate(rcSam.getDate() - 2); const rcDim = new Date(rcL); rcDim.setDate(rcDim.getDate() - 1);
+    const rcMs = rcFait.filter((m) => rcDans(rcL, pd(m.date))).sort((a, b) => (zoneRang(a) - zoneRang(b)) || (wkNiv(a) - wkNiv(b)) || (a.date > b.date ? 1 : -1));
+    const rcGroups = [];
+    rcMs.forEach((m) => {
+      let g = rcGroups.find((x) => x.sport === m.sport); if (!g) { g = { sport: m.sport, comps: [], n: 0 }; rcGroups.push(g); }
+      const cl = m.compLabel && m.compLabel !== m.sport ? capFirst(m.compLabel) : 'Matchs'; let c = g.comps.find((x) => x.titre === cl); if (!c) { c = { titre: cl, matches: [] }; g.comps.push(c); }
+      c.matches.push(Object.assign({}, m, { jourC: wkCourt(m.date) })); g.n++;
+    });
+    // Par sport : les 8 premiers résultats (Cotentin et Manche d'abord), le reste sur demande
+    const rcOuv = s.rcOpen || {};
+    rcGroups.forEach((g) => {
+      g.nTxt = g.n + ' match' + (g.n > 1 ? 's' : '');
+      const tout = !!rcOuv[g.sport]; let reste = tout ? 1e9 : 8;
+      g.comps = g.comps.map((c) => { const mm = c.matches.slice(0, Math.max(0, reste)); reste -= mm.length; return Object.assign({}, c, { matches: mm }); }).filter((c) => c.matches.length);
+      g.cache = Math.max(0, g.n - 8); g.hasPlus = g.cache > 0;
+      g.plusTxt = tout ? 'Réduire' : 'Voir les ' + g.cache + ' autres résultats · ' + g.sport;
+      g.plus = () => this.setState({ rcOpen: Object.assign({}, rcOuv, { [g.sport]: !tout }) });
+    });
+    const rcArtsSem = baseOrder.filter((a) => { const d = pd(String(a.pubIso || '').slice(0, 10)); const fin = new Date(rcL); fin.setDate(fin.getDate() + 1); const deb = new Date(rcL); deb.setDate(deb.getDate() - 7); return d && d >= deb && d < fin; });
+    const rcArtsAvant = rcArtsSem.length ? [] : allA.filter((a) => { const d = pd(String(a.pubIso || '').slice(0, 10)); return d && d < rcL; }).sort((a, b) => (String(a.pubIso) < String(b.pubIso) ? 1 : -1)).slice(0, 3);
+    const rcHist = (rcArtsSem.length ? rcArtsSem : rcArtsAvant).slice(0, 6).map((a) => ({ id: a.id, title: a.title, dek: a.dek || '', hasDek: !!a.dek, img: a.img || '', hasImg: !!a.img, tag: a.tag || a.sport || 'Récit', when: a.pubLabel || '', open: a.open }));
+    const rcFmt = (d) => d.getDate() + ' ' + WK_M[d.getMonth()];
+    const recap = {
+      titre: 'Le récap du lundi ' + rcL.getDate() + ' ' + WK_M[rcL.getMonth()] + ' ' + rcL.getFullYear(),
+      weekend: 'Week-end du samedi ' + rcSam.getDate() + (rcSam.getMonth() !== rcDim.getMonth() ? ' ' + WK_M[rcSam.getMonth()] : '') + ' et dimanche ' + rcFmt(rcDim),
+      groups: rcGroups, has: rcGroups.length > 0, none: !rcGroups.length, nb: rcMs.length + ' résultat' + (rcMs.length > 1 ? 's' : ''),
+      hist: rcHist, hasHist: rcHist.length > 0, noHist: !rcHist.length, histT: rcArtsSem.length ? 'Les meilleures histoires de la semaine' : 'Les derniers récits',
+      dernier: rcOff === 0, pasDernier: rcOff > 0,
+      avant: () => this.setState({ rcOff: rcOff + 1 }), apres: () => this.setState({ rcOff: Math.max(0, rcOff - 1) }), dernierRecap: () => this.setState({ rcOff: 0 })
+    };
     const wkJournal = () => {
       if (!wkDay) return '';
       const parSport = {}; wkDuJour.slice(0, 12).forEach((m) => { (parSport[m.sport] = parSport[m.sport] || []).push(m); });
@@ -4055,7 +4094,7 @@ class Component extends DCLogic {
       weather, wx, wxCities, wxFind, isMeteo: V === 'meteo', goMeteo: () => this.go('meteo'), goPrivate: () => this.go('private'), goTable: () => this.go('live', { dSport: 'Football', dComp: 'r2', dTab: 'table' }),
       isHomeDash: V === 'home' && s.homeLayout !== 'magazine', isHomeMag: V === 'home' && s.homeLayout === 'magazine', toMagazine: () => this.setLayout('magazine'), toDashboard: () => this.setLayout('dashboard'),
       homeMods: homeModsShown, noModules: homeModsShown.length === 0, modRows, layouts, customizeOpen: s.customizeOpen, openCustomize: () => this.setState({ customizeOpen: true }), closeCustomize: () => this.setState({ customizeOpen: false }), resetModules: () => this.setMods(this.defaultMods()),
-      une, wk, rdo: { on: !!(s.listening && s.radioT), titre: s.radioT || '', pct: s.voixPct || '0%', stop: () => this.stopVoix(), goWk: () => this.go('home') }, dashScores, resGroups, hasScores: dashScores.length > 0, noScores: dashScores.length === 0, resNote, portes, hp: homePerso, dashNews, dashProducts, dashTable, dashVideos, lieuDuJour, quickChips, todayLabel, greeting,
+      une, wk, recap, isRecap: V === 'recap', goRecap: () => this.go('recap', { rcOff: 0 }), rdo: { on: !!(s.listening && s.radioT), titre: s.radioT || '', pct: s.voixPct || '0%', stop: () => this.stopVoix(), goWk: () => this.go('home') }, dashScores, resGroups, hasScores: dashScores.length > 0, noScores: dashScores.length === 0, resNote, portes, hp: homePerso, dashNews, dashProducts, dashTable, dashVideos, lieuDuJour, quickChips, todayLabel, greeting,
       isPrivate: V === 'private', pv, pf: pfm, pvTabs, tabBar,
       isApp: V === 'app', appUrl, arModes, notif, installSteps, installApp, installLabel, openArHub: () => this.openAR('hub'), openLineupAR: () => this.openAR('lineup'), goApp: () => this.go('app'), appHint: pwaIn ? 'Vous êtes dans l’application.' : 'Gratuite, sans passer par un store. Fonctionne sur téléphone, tablette et ordinateur.',
       isOlisto: V === 'olisto', ol, goOlisto: () => this.go('olisto'),
