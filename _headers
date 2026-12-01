@@ -26,3 +26,11 @@
 # Numéro de la dernière mise en ligne : jamais gardé en copie (mise à jour automatique de l'appli)
 /version.json
   Cache-Control: no-store
+
+# Le Direct BE+ : vidéo de l'aperçu (HLS), toujours lue avec le bon type
+/assets/direct/apercu/*.m3u8
+  Content-Type: application/vnd.apple.mpegurl
+  Cache-Control: public, max-age=3600
+
+/assets/direct/apercu/*.ts
+  Content-Type: video/mp2t

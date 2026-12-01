@@ -11,7 +11,7 @@
 alter table public.equipe add column if not exists outils text[] not null default '{}';
 alter table public.equipe drop constraint if exists equipe_outils_check;
 alter table public.equipe add constraint equipe_outils_check
-  check (outils <@ array['reseau', 'certifications', 'crm', 'exports']::text[]);
+  check (outils <@ array['reseau', 'certifications', 'crm', 'exports', 'direct']::text[]);
 
 -- Vrai si la personne connectée a le droit d'utiliser cet outil (l'administrateur a tout)
 create or replace function public.a_outil(outil text) returns boolean
@@ -29,7 +29,7 @@ grant execute on function public.a_outil(text) to authenticated;
 -- Les outils de la personne connectée (lu par le site à la connexion)
 create or replace function public.mes_outils() returns text[]
 language sql stable security definer set search_path = public, auth as $$
-  select case when public.est_admin() then array['reseau', 'certifications', 'crm', 'exports']::text[]
+  select case when public.est_admin() then array['reseau', 'certifications', 'crm', 'exports', 'direct']::text[]
     else coalesce((select e.outils from public.equipe e
       join auth.users u on lower(u.email) = e.email
       where u.id = auth.uid() and u.email_confirmed_at is not null and e.role in ('collaborateur', 'redacteur')
@@ -55,7 +55,7 @@ declare m text := lower(trim(adresse)); r text[];
 begin
   if not public.est_admin() then raise exception 'Réservé à l''administrateur'; end if;
   select array(select distinct x from unnest(coalesce(liste, '{}')) x
-    where x in ('reseau', 'certifications', 'crm', 'exports') order by x) into r;
+    where x in ('reseau', 'certifications', 'crm', 'exports', 'direct') order by x) into r;
   update public.equipe set outils = r where email = m and role in ('collaborateur', 'redacteur');
   if not found then raise exception 'Donnez d''abord l''étiquette Rédacteur ou Chef d''édition à cette personne'; end if;
   return r;
