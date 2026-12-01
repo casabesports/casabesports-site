@@ -3068,6 +3068,70 @@ html[data-decor="papier"] .art-txt { font-family: 'Source Serif 4', Georgia, ser
 /* Sur téléphone, les boutons flottants (lieu, Casa IA) ne cachent plus les réponses d’un jeu ni le bouton de paiement */
 @media (max-width: 760px) { html[data-cb-view="jeux"] .fab-lieu, html[data-cb-view="jeux"] .fab-ia, html[data-cb-view="checkout"] .fab-lieu, html[data-cb-view="checkout"] .fab-ia, html[data-cb-view="order"] .fab-lieu, html[data-cb-view="order"] .fab-ia { display: none !important; } }
 .fab-ia { background: var(--rade) !important; box-shadow: 0 0 0 2px #ffffff, 0 0 0 3.5px var(--rade) !important; }
+
+/* ===== À propos sur le plan du navire (js/apropos-navire.js) : plan plein écran, texte posé dessus, DA BE+ ===== */
+.abn { --abn-plan: #032c54; --abn-nuit: #01213f; --abn-rade: #10283a; --abn-or: #f2b33d; --abn-t2: #c9d6dc; background: var(--abn-nuit); color: #fff; font-family: var(--font-body, Mulish, sans-serif); }
+.abn-voyage { position: relative; }
+.abn-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: var(--abn-plan); z-index: 1; }
+.abn-cam { position: absolute; left: 0; top: 0; width: 1536px; height: 1024px; transform-origin: 0 0; transition: transform 1.2s cubic-bezier(.6,.05,.25,1); }
+.abn-cam img { width: 100%; height: 100%; display: block; max-width: none; }
+.abn-voile { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(1,33,63,0) 42%, rgba(1,33,63,.78) 60%, rgba(1,33,63,.94) 72%); }
+.abn-calque { position: absolute; inset: 0; pointer-events: none; }
+.abn-calque svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.abn-lien { stroke: #fff; stroke-width: 1.5; stroke-dasharray: 5 4; opacity: 0; transition: opacity .5s; }
+.abn-cible { position: absolute; width: 110px; height: 110px; margin: -55px 0 0 -55px; border: 2px solid #fff; border-radius: 50%; opacity: 0; transition: opacity .5s; }
+.abn-cible::before { content: ''; position: absolute; inset: 9px; border: 1px dashed rgba(255,255,255,.7); border-radius: 50%; }
+.abn-etiq { position: absolute; font: 700 15px/1 'Barlow Condensed', sans-serif; text-transform: uppercase; letter-spacing: .04em; background: var(--abn-or); color: var(--abn-rade); padding: 6px 8px 5px; opacity: 0; transition: opacity .5s; white-space: nowrap; }
+.abn-epingle { position: absolute; margin: 0; width: 290px; background: #fff; padding: 7px 7px 9px; opacity: 0; transform: translateY(10px) rotate(-1.5deg); transition: opacity .6s, transform .6s; box-shadow: 0 12px 30px rgba(0,10,25,.45); }
+.abn-epingle img { display: block; width: 100%; aspect-ratio: 4/3; object-fit: cover; }
+.abn-epingle span { display: block; font: 700 13px/1.25 'Barlow Condensed', sans-serif; color: var(--abn-rade); text-transform: uppercase; letter-spacing: .03em; padding-top: 7px; }
+.abn-calque.on-zoom .abn-cible, .abn-calque.on-zoom .abn-etiq, .abn-calque.on-photo .abn-lien { opacity: 1; transition-delay: 1s; }
+.abn-calque.on-photo .abn-epingle { opacity: 1; transform: none; transition-delay: 1.15s; }
+.abn-jauge { position: absolute; left: max(5vw, 16px); bottom: 18px; display: flex; flex-wrap: wrap; gap: 4px 16px; max-width: 56%; z-index: 3; pointer-events: auto; }
+.abn-jauge button { all: unset; cursor: pointer; display: flex; align-items: center; gap: 7px; font: 700 11px/1 'League Spartan', sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #9fb6cc; padding: 6px 0; text-shadow: 0 1px 4px #01213f; }
+.abn-jauge button i { display: block; width: 12px; height: 2px; background: #6f8fb0; transition: width .4s, background .4s; }
+.abn-jauge button[aria-current="true"] { color: var(--abn-or); }
+.abn-jauge button[aria-current="true"] i { width: 24px; background: var(--abn-or); }
+.abn-jauge button:focus-visible { outline: 2px solid var(--abn-or); outline-offset: 4px; }
+.abn-recit { position: relative; z-index: 2; margin-top: -100vh; margin-top: -100svh; margin-left: 58%; padding-right: max(5vw, 16px); padding-left: 24px; pointer-events: none; }
+.abn-step { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; padding: 96px 0 64px; opacity: .25; transition: opacity .5s; }
+.abn-step.on { opacity: 1; }
+.abn-bloc { pointer-events: auto; }
+.abn-eb { font: 700 11px/1 'League Spartan', sans-serif; letter-spacing: .24em; text-transform: uppercase; color: var(--abn-or); display: flex; align-items: center; gap: .8rem; margin: 0 0 18px; }
+.abn-eb::after { content: ''; flex: 0 1 64px; height: 1px; background: currentColor; opacity: .5; }
+.abn-annee { font: 800 clamp(42px, 5vw, 64px)/1 'League Spartan', sans-serif; letter-spacing: -.03em; color: #fff; margin: 0 0 6px; }
+.abn-annee::after { content: ''; display: block; width: 32px; height: 2px; background: var(--abn-or); margin-top: 12px; }
+.abn-h1, .abn-h2 { margin: 0 0 20px; line-height: 1.2; }
+.abn-h1 span, .abn-h2 span { display: inline; background: #fff; color: var(--abn-rade); font: 800 clamp(34px, 4.4vw, 60px)/1.18 'League Spartan', sans-serif; text-transform: uppercase; letter-spacing: -.02em; padding: .1em .22em .02em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.abn-h2 span { font-size: clamp(24px, 2.6vw, 36px); }
+.abn-h3 { font: 700 clamp(19px, 1.8vw, 24px)/1.1 'League Spartan', sans-serif; text-transform: uppercase; letter-spacing: -.01em; margin: 4px 0 14px; color: #fff; }
+.abn-p { margin: 0 0 14px; max-width: 34em; color: var(--abn-t2); font-size: 17px; line-height: 1.7; font-weight: 500; }
+.abn-chapo { margin: 0 0 14px; max-width: 30em; font: 600 clamp(18px, 1.6vw, 21px)/1.4 'League Spartan', sans-serif; color: #fff; }
+.abn-cit { font: 800 clamp(22px, 2.3vw, 32px)/1.06 'League Spartan', sans-serif; text-transform: uppercase; letter-spacing: -.02em; color: #fff; border-left: 4px solid var(--abn-or); padding: .15rem 0 .15rem 1.1rem; max-width: 22ch; margin: 10px 0 18px; }
+.abn-piliers { display: grid; gap: 16px; }
+.abn-piliers b { display: block; font: 800 30px/1 'League Spartan', sans-serif; color: var(--abn-or); letter-spacing: -.03em; }
+.abn-piliers .abn-h3 { margin: 6px 0 4px; font-size: 18px; }
+.abn-piliers .abn-p { margin: 0; font-size: 16px; }
+.abn-fin { position: relative; z-index: 3; background: var(--abn-rade); padding: clamp(56px, 8vw, 104px) max(5vw, 16px); }
+.abn-cta { font: 700 clamp(17px, 1.8vw, 21px)/1.3 'League Spartan', sans-serif; text-transform: uppercase; color: #fff; letter-spacing: .01em; margin: 0; max-width: 40em; }
+.abn-btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+.abn-btn { font: 700 13px/1 'League Spartan', sans-serif; letter-spacing: .1em; text-transform: uppercase; border: 1px solid rgba(255,255,255,.4); padding: 13px 16px 11px; color: #fff; background: transparent; cursor: pointer; border-radius: 0; }
+.abn-btn-or { background: var(--abn-or); color: var(--abn-rade); border-color: var(--abn-or); }
+.abn-btn:hover, .abn-btn:focus-visible { border-color: #fff; }
+@media (max-width: 899px) {
+  .abn-voile { background: linear-gradient(180deg, rgba(1,33,63,0) 40%, rgba(1,33,63,.55) 52%, rgba(1,33,63,.9) 62%); }
+  .abn-jauge { display: none; }
+  .abn-recit { margin-left: 0; padding-left: max(5vw, 16px); }
+  .abn-step { justify-content: flex-start; padding: 40vh 0 96px; padding-top: 40svh; }
+  .abn-bloc { background: linear-gradient(180deg, rgba(1,33,63,0), rgba(1,33,63,.93) 70px); padding-top: 70px; margin-inline: calc(-1 * max(5vw, 16px)); padding-inline: max(5vw, 16px); }
+  .abn-p { font-size: 16px; }
+  .abn-epingle { width: 150px; padding: 5px 5px 7px; }
+  .abn-epingle span { font-size: 12px; }
+  .abn-cible { width: 78px; height: 78px; margin: -39px 0 0 -39px; }
+  .abn-etiq { font-size: 13px; }
+  .abn-annee { font-size: 42px; }
+}
+@media (prefers-reduced-motion: reduce) { .abn-cam, .abn-step, .abn-cible, .abn-etiq, .abn-epingle, .abn-lien { transition: none !important; } }
 </style>
 <style>
 /* ===== Le week-end, la radio du terrain, la carte vivante, l'album (couleurs Marée) ===== */
@@ -7921,79 +7985,90 @@ img, video, canvas, svg { max-width: 100%; }
 </sc-if>
 <!-- ================= PARTENAIRES ================= -->
 <!-- ================= À PROPOS ================= -->
+<!-- Page À propos « sur le plan du navire » : le texte vient de contenus/apropos.js (Espace admin › Contenus du site › À propos).
+     Le zoom, les cercles et les photos épinglées sont gérés par js/apropos-navire.js. -->
 <sc-if value="{{isAbout}}" hint-placeholder-val="{{ false }}">
-  <article class="ab" aria-labelledby="ab-titre">
-    <header class="ab-hero">
-      <img class="ab-hero-img" src="{{about.photo}}" alt="{{about.photoAlt}}">
-      <div class="ab-hero-veil" aria-hidden="true"></div>
-      <div class="ab-wrap ab-hero-in">
-        <div class="ab-eb">{{about.surtitre}}</div>
-        <h1 id="ab-titre" class="ab-h1">{{about.titre}}</h1>
-        <p class="ab-sub">{{about.soustitre}}</p>
-        <sc-if value="{{about.hasIntro}}" hint-placeholder-val="{{ true }}"><p class="ab-intro">{{about.intro}}</p></sc-if>
-        <button type="button" class="ab-btn ab-btn-w" onClick="{{about.decouvrir}}">Découvrir notre histoire <span aria-hidden="true">↓</span></button>
+  <article class="abn" aria-labelledby="ab-titre">
+    <div class="abn-voyage">
+      <div class="abn-stage" aria-hidden="true">
+        <div class="abn-cam"><img src="assets/apropos/plan-navire.jpg" alt=""></div>
+        <div class="abn-voile"></div>
+        <div class="abn-calque">
+          <svg><line class="abn-lien"/></svg>
+          <div class="abn-cible"></div>
+          <div class="abn-etiq"></div>
+          <figure class="abn-epingle"><img alt=""><span></span></figure>
+        </div>
+        <nav class="abn-jauge"></nav>
       </div>
-    </header>
-
-    <sc-if value="{{about.hasManifeste}}" hint-placeholder-val="{{ true }}">
-      <section class="ab-wrap ab-manif" aria-label="Manifeste">
-        <sc-for list="{{about.manifeste}}" as="am" hint-placeholder-count="2"><p class="ab-lead ab-rv">{{am.t}}</p></sc-for>
-        <sc-if value="{{about.hasQuote}}" hint-placeholder-val="{{ true }}"><blockquote class="ab-quote ab-rv"><p>{{about.citation}}</p></blockquote></sc-if>
-        <sc-if value="{{about.hasManifesteFin}}" hint-placeholder-val="{{ true }}"><p class="ab-fin ab-rv">{{about.manifesteFin}}</p></sc-if>
-      </section>
-    </sc-if>
-
-    <sc-if value="{{about.hasEtapes}}" hint-placeholder-val="{{ true }}">
-      <section id="ab-histoire" class="ab-wrap ab-tl-sec" aria-labelledby="ab-frise">
-        <h2 id="ab-frise" class="ab-eb ab-sec-t">{{about.frise}}</h2>
-        <ol class="ab-tl">
-          <sc-for list="{{about.etapes}}" as="ae" hint-placeholder-count="5">
-            <li class="{{ae.side}}">
-              <span class="ab-dot" aria-hidden="true"></span>
-              <div class="ab-step-txt ab-rv">
-                <div class="ab-year">{{ae.annee}}</div>
-                <h3 class="ab-h3">{{ae.titre}}</h3>
-                <sc-for list="{{ae.paras}}" as="ap" hint-placeholder-count="3"><p class="ab-p">{{ap.t}}</p></sc-for>
+      <div class="abn-recit">
+        <section class="abn-step" data-pos="intro" data-n="{{about.nNavire}}">
+          <div class="abn-bloc">
+            <div class="abn-eb">{{about.surtitre}}</div>
+            <h1 id="ab-titre" class="abn-h1"><span>{{about.titre}}</span></h1>
+            <p class="abn-chapo">{{about.soustitre}}</p>
+            <sc-if value="{{about.hasIntro}}" hint-placeholder-val="{{ true }}"><p class="abn-p">{{about.intro}}</p></sc-if>
+          </div>
+        </section>
+        <sc-if value="{{about.hasManifeste}}" hint-placeholder-val="{{ true }}">
+          <section class="abn-step" data-pos="couples" data-n="{{about.nCouples}}" data-img="{{about.photo}}" data-alt="{{about.photoAlt}}">
+            <div class="abn-bloc">
+              <div class="abn-eb">{{about.manifesteSurtitre}}</div>
+              <sc-for list="{{about.manifeste}}" as="am" hint-placeholder-count="2"><p class="{{am.cls}}">{{am.t}}</p></sc-for>
+              <sc-if value="{{about.hasQuote}}" hint-placeholder-val="{{ true }}"><p class="abn-cit">{{about.citation}}</p></sc-if>
+              <sc-if value="{{about.hasManifesteFin}}" hint-placeholder-val="{{ true }}"><p class="abn-p">{{about.manifesteFin}}</p></sc-if>
+            </div>
+          </section>
+        </sc-if>
+        <sc-for list="{{about.etapes}}" as="ae" hint-placeholder-count="5">
+          <section class="abn-step" data-pos="{{ae.pos}}" data-n="{{ae.lieu}}" data-img="{{ae.photo}}" data-alt="{{ae.alt}}">
+            <div class="abn-bloc">
+              <div class="abn-annee">{{ae.annee}}</div>
+              <h3 class="abn-h3">{{ae.titre}}</h3>
+              <sc-for list="{{ae.paras}}" as="ap" hint-placeholder-count="2"><p class="abn-p">{{ap.t}}</p></sc-for>
+            </div>
+          </section>
+        </sc-for>
+        <sc-if value="{{about.hasPiliers}}" hint-placeholder-val="{{ true }}">
+          <section class="abn-step" data-pos="beaupre" data-n="{{about.nBeaupre}}">
+            <div class="abn-bloc">
+              <div class="abn-eb">{{about.raisonSurtitre}}</div>
+              <h2 class="abn-h2"><span>{{about.raisonTitre}}</span></h2>
+              <div class="abn-piliers">
+                <sc-for list="{{about.piliers}}" as="pl" hint-placeholder-count="3"><div><b>{{pl.num}}</b><h3 class="abn-h3">{{pl.titre}}</h3><p class="abn-p">{{pl.texte}}</p></div></sc-for>
               </div>
-              <sc-if value="{{ae.hasPhoto}}" hint-placeholder-val="{{ true }}"><figure class="ab-step-img ab-rv"><img src="{{ae.photo}}" alt="{{ae.alt}}" loading="lazy"></figure></sc-if>
-            </li>
-          </sc-for>
-        </ol>
-      </section>
-    </sc-if>
-
-    <sc-if value="{{about.hasPiliers}}" hint-placeholder-val="{{ true }}">
-      <section class="ab-wrap ab-pil-sec" aria-labelledby="ab-raison">
-        <div class="ab-eb">{{about.raisonSurtitre}}</div>
-        <h2 id="ab-raison" class="ab-h2">{{about.raisonTitre}}</h2>
-        <div class="ab-pils">
-          <sc-for list="{{about.piliers}}" as="pl" hint-placeholder-count="3"><div class="ab-pil ab-rv"><div class="ab-pil-n" aria-hidden="true">{{pl.num}}</div><h3 class="ab-h3">{{pl.titre}}</h3><p class="ab-p">{{pl.texte}}</p></div></sc-for>
-        </div>
-      </section>
-    </sc-if>
-
-    <sc-if value="{{about.hasSignature}}" hint-placeholder-val="{{ true }}">
-      <section class="ab-sign" aria-label="{{about.signatureSurtitre}}">
-        <div class="ab-wrap">
-          <div class="ab-eb">{{about.signatureSurtitre}}</div>
-          <p class="ab-sign-t ab-rv">{{about.signature}}</p>
-          <p class="ab-sign-s ab-rv">{{about.signatureSuite}}</p>
-        </div>
-      </section>
-    </sc-if>
-
-    <sc-if value="{{about.hasAppel}}" hint-placeholder-val="{{ true }}">
-      <section class="ab-wrap ab-cta" aria-labelledby="ab-appel">
-        <h2 id="ab-appel" class="ab-h2">{{about.appelTitre}}</h2>
-        <sc-for list="{{about.appel}}" as="ac" hint-placeholder-count="2"><p class="ab-p ab-cta-p">{{ac.t}}</p></sc-for>
-        <p class="ab-cta-fin">{{about.appelFin}}</p>
-        <div class="ab-btns">
-          <button type="button" class="ab-btn ab-btn-w" onClick="{{goNews}}">Découvrir nos récits</button>
-          <button type="button" class="ab-btn ab-btn-o" onClick="{{proposeTopic}}">Proposer une histoire</button>
-          <button type="button" class="ab-btn ab-btn-o" onClick="{{goContact}}">Nous contacter</button>
-        </div>
-      </section>
-    </sc-if>
+            </div>
+          </section>
+        </sc-if>
+        <sc-if value="{{about.hasSignature}}" hint-placeholder-val="{{ true }}">
+          <section class="abn-step" data-pos="poupe" data-n="{{about.nPoupe}}">
+            <div class="abn-bloc">
+              <div class="abn-eb">{{about.signatureSurtitre}}</div>
+              <p class="abn-cit">{{about.signature}}</p>
+              <p class="abn-chapo">{{about.signatureSuite}}</p>
+            </div>
+          </section>
+        </sc-if>
+        <sc-if value="{{about.hasAppel}}" hint-placeholder-val="{{ true }}">
+          <section class="abn-step" data-pos="plan" data-n="{{about.nPlan}}">
+            <div class="abn-bloc">
+              <div class="abn-eb">{{about.appelSurtitre}}</div>
+              <h2 class="abn-h2"><span>{{about.appelTitre}}</span></h2>
+              <sc-for list="{{about.appel}}" as="ac" hint-placeholder-count="2"><p class="abn-p">{{ac.t}}</p></sc-for>
+            </div>
+          </section>
+        </sc-if>
+      </div>
+    </div>
+    <section class="abn-fin">
+      <div class="abn-eb">{{about.finSurtitre}}</div>
+      <p class="abn-cta">{{about.appelFin}}</p>
+      <div class="abn-btns">
+        <button type="button" class="abn-btn abn-btn-or" onClick="{{proposeTopic}}">Proposer une histoire</button>
+        <button type="button" class="abn-btn" onClick="{{goNews}}">Découvrir nos récits</button>
+        <button type="button" class="abn-btn" onClick="{{goContact}}">Nous contacter</button>
+      </div>
+    </section>
   </article>
 </sc-if>
 
@@ -11139,6 +11214,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 <script src="js/partage.js?v=__VERSION__"></script>
 <script src="js/badge.js?v=__VERSION__"></script>
 <script src="js/app.js?v=__VERSION__"></script>
+<script src="js/apropos-navire.js?v=__VERSION__"></script>
 <script src="js/import-calendrier.js?v=__VERSION__"></script>
 <script src="js/admin.js?v=__VERSION__"></script>
 <script src="js/redaction-ia.js?v=__VERSION__"></script>
