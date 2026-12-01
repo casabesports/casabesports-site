@@ -13,7 +13,7 @@ cd "$(dirname "$0")/.."
 OUT=_site
 rm -rf "$OUT"
 mkdir -p "$OUT"
-for f in index.html icon.svg manifest.webmanifest sw.js hors-ligne.html robots.txt sitemap.xml _headers _redirects; do
+for f in index.html icon.svg favicon.ico manifest.webmanifest sw.js hors-ligne.html robots.txt sitemap.xml _headers _redirects; do
   [ -e "$f" ] && cp "$f" "$OUT/"
 done
 for d in assets js contenus; do
