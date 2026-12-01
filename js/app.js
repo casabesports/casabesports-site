@@ -567,7 +567,7 @@ class Component extends DCLogic {
         ours: 'La Gazette du Cotentin est éditée par Casa Besports, média indépendant du sport local fondé en 2024. Numéro d’essai : contenus de démonstration, annonceurs fictifs, photo-illustrations signalées comme telles. Les détails chocs sont vérifiés et sourcés.' })
     ];
     // Le numéro en cours : couverture + sommaire + pages de contenus/gazette.js (ou de l'espace administrateur)
-    const custom = (Array.isArray(window.CASA_GAZETTE) ? window.CASA_GAZETTE : []).filter((p) => p && p.title).map((p, i) => P(Object.assign({ id: 'p' + (i + 1), kind: 'article', sec: 'À la une' }, p, { paras: (p.paras || []).map((x) => (typeof x === 'string' ? { t: x } : x)) })));
+    const custom = (Array.isArray(window.CASA_GAZETTE) ? window.CASA_GAZETTE : []).filter((p) => p && p.title && (!p.brouillon || window.CASA_APERCU)).map((p, i) => P(Object.assign({ id: 'p' + (i + 1), kind: 'article', sec: 'À la une' }, p, { paras: (p.paras || []).map((x) => (typeof x === 'string' ? { t: x } : x)) })));
     const pages = [demoPages[0], Object.assign({}, demoPages[1], { script: custom.length ? custom.length + (custom.length > 1 ? ' pages' : ' page') + ' à lire' : 'les pages arrivent bientôt' })].concat(custom);
     // Typographie française : espace insécable avant ? ! : ; » et après « (pas de ponctuation orpheline en début de ligne)
     const fr = (v) => typeof v === 'string' ? (/^(assets\/|data:|\/_blob\/)/.test(v) ? v : v.replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/(\d) (\d{3})(?!\d)/g, '$1\u00a0$2')) : Array.isArray(v) ? v.map(fr) : v && typeof v === 'object' ? Object.keys(v).reduce((o, k) => { o[k] = fr(v[k]); return o; }, {}) : v;
