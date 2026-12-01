@@ -2732,7 +2732,13 @@ class Component extends DCLogic {
     // ---------- compte ----------
     const followList = s.follows.map((id) => clubById(id)).filter(Boolean).map((c) => ({ name: c.name, open: () => this.go('club', { clubId: c.id }), remove: () => this.toggleIn('follows', c.id, '', 'Vous ne suivez plus ' + c.name) }))
       .concat(s.followPlayers.map((id) => D.players.find((p) => p.id === id)).filter(Boolean).map((p) => ({ name: p.name, open: () => this.go('player', { playerId: p.id }), remove: () => this.toggleIn('followPlayers', p.id, '', 'Vous ne suivez plus ' + p.name) })));
-    const alerts = [['matchs', 'Scores en direct de mes clubs'], ['articles', 'Nouveaux articles'], ['videos', 'Nouvelles vidéos']].map(([id, label]) => ({ label, on: !!s.alerts[id], toggle: () => this.setState({ alerts: Object.assign({}, s.alerts, { [id]: !s.alerts[id] }) }) }));
+    const alerts = [['matchs', 'Scores en direct de mes clubs'], ['videos', 'Nouvelles vidéos']].map(([id, label]) => ({ label, on: !!s.alerts[id], toggle: () => this.setState({ alerts: Object.assign({}, s.alerts, { [id]: !s.alerts[id] }) }) }));
+    // Nouveaux articles : chacun choisit ce qu'il reçoit sur cet appareil (js/notifications.js, supabase/redaction-ia.sql)
+    const artCur = window.CasaNotif && window.CasaNotif.articles ? window.CasaNotif.articles() : 'tous';
+    const artChoix = [['tous', 'Tous'], ['suivis', 'Mes clubs'], ['aucun', 'Aucun']].map(([id, label]) => ({ label, on: artCur === id, toggle: () => {
+      if (!window.CasaNotif || !window.CasaNotif.choisirArticles) return;
+      window.CasaNotif.choisirArticles(id).then(() => { this.setState({ artNotif: id }); this.say(id === 'aucun' ? 'Vous ne recevrez plus les nouveaux articles' : id === 'suivis' ? 'Vous recevrez les articles de vos clubs suivis' : 'Vous recevrez tous les nouveaux articles'); }, (e) => this.say((e && e.message) || 'Réglage impossible pour le moment'));
+    } }));
     const savedArticles = allA.filter((a) => s.saved.indexOf(a.id) >= 0);
     const gazLabel = { num: 'Gazette numérique', pap: 'Gazette papier', duo: 'Gazette papier + numérique' }[s.subs.gazette];
     const subStatus = [s.subs.casab ? 'BE+' : null, gazLabel || null].filter(Boolean).join(' · ') || 'Compte gratuit';
@@ -3874,7 +3880,7 @@ class Component extends DCLogic {
       accountClick: () => (s.loggedIn ? this.go('account') : this.setState({ loginOpen: true, linkSent: false, formError: '' })),
       subscribed, notSubscribed: !subscribed, subStatus,
       displayName: s.name || s.email.split('@')[0] || 'supporter',
-      alerts, followList, noFollows: followList.length === 0, savedArticles, noSaved: savedArticles.length === 0,
+      alerts, artChoix, followList, noFollows: followList.length === 0, savedArticles, noSaved: savedArticles.length === 0,
       orders: s.orders, noOrders: s.orders.length === 0, famille: window.CasaOffres && V === 'account' ? window.CasaOffres.famille(this) : { show: false },
       logout: () => { if (window.CasaAuth && window.CasaAuth.on) window.CasaAuth.signOut().catch(() => {}); this.setState({ loggedIn: false, role: null, subs: { casab: false, gazette: null } }); this.go('home'); this.say('Vous êtes déconnecté'); },
       loginOpen: s.loginOpen, openLogin: () => this.setState({ loginOpen: true, linkSent: false, formError: '', loginMode: 'password', resetSent: false }), closeLogin: () => this.setState({ loginOpen: false }),
