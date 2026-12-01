@@ -140,7 +140,7 @@ class Component extends DCLogic {
     this.state = {
       view: 'home', hist: [], articleId: null, videoId: null, discId: null, clubId: null, playerId: null, productId: null,
       q: '', cat: 'Tous', premiumOnly: false, savedOnly: false, clubSport: 'Tous', plRole: 'Tous', clubTab: 'articles',
-      city: 'Cherbourg', menuOpen: false, moreOpen: false, searchOpen: false, sq: '', an: {}, anFiche: null, anF: {}, pwShow: false, loginOpen: false, linkSent: false, loginMode: 'password', pw: '', pw2: '', loginId: '', pwOpen: false, pwDone: false, resetSent: false, hasPassword: false, phone: '', smsCode: '', codeSent: false, authBusy: false,
+      city: 'Cherbourg', menuOpen: false, moreOpen: false, searchOpen: false, sq: '', an: {}, anFiche: null, anF: {}, pwShow: false, loginOpen: false, linkSent: false, mailCode: '', codeType: 'email', pwFailId: '', loginMode: 'password', pw: '', pw2: '', loginId: '', pwOpen: false, pwDone: false, resetSent: false, hasPassword: false, phone: '', smsCode: '', codeSent: false, authBusy: false,
       loggedIn: false, subs: { casab: false, gazette: null }, name: '', email: '', address: '', subject: '', profile: '', message: '', contactSent: false,
       formError: '', step: 1, period: 'mois', subPlan: 'casab', isGift: false, saved: [], follows: [], followPlayers: [], remind: false,
       summary: false, listening: false, radioT: '', wkDay: '', fontStep: 1, reaction: null, playing: false, goal: 'Visibilité',
@@ -169,11 +169,16 @@ class Component extends DCLogic {
     try { const q = new URLSearchParams(location.search), cid = q.get('compo'); if (cid && /^[0-9a-f-]{36}$/i.test(cid)) setTimeout(() => this.openLineup({ id: cid, envoi: q.get('envoi') || null }), 1200); } catch (e) {}
     // Comptes abonnés (js/comptes.js) : la session Supabase pilote l'état connecté
     if (window.CasaAuth && window.CasaAuth.on) {
+      // Lien de l'e-mail refusé (déjà utilisé, expiré, ouvert par l'antivirus de la messagerie) : on l'explique et on propose un code
+      if (window.CasaAuth.onLienErreur) window.CasaAuth.onLienErreur((r) => {
+        const last = window.CasaAuth.lastAccount ? window.CasaAuth.lastAccount() : null;
+        this.setState({ loginOpen: true, loginMode: 'email', linkSent: false, mailCode: '', formError: '', lienMsg: r.message, email: this.state.email || (last && last.email) || '' });
+      });
       window.CasaAuth.onChange((u) => {
         if (u) {
           const wasIn = this.state.loggedIn;
           const staff = ((window.CASA_EQUIPE) || []).find((m) => m.email && u.email && m.email.trim().toLowerCase() === u.email.trim().toLowerCase());
-          this.setState({ loggedIn: true, loginOpen: false, linkSent: false, codeSent: false, smsCode: '', email: u.email || this.state.email, phone: u.phone || this.state.phone, name: u.name || (staff && staff.name) || this.state.name, role: staff ? (staff.role === 'admin' ? 'admin' : 'writer') : null });
+          this.setState({ loggedIn: true, loginOpen: false, linkSent: false, mailCode: '', pwFailId: '', lienMsg: '', codeSent: false, smsCode: '', email: u.email || this.state.email, phone: u.phone || this.state.phone, name: u.name || (staff && staff.name) || this.state.name, role: staff ? (staff.role === 'admin' ? 'admin' : 'writer') : null });
           const firstFor = this._authFor !== u.id; this._authFor = u.id;
           if (firstFor && window.CasaAuth.myRole) (window.CasaAuth.myAccess ? window.CasaAuth.myAccess() : window.CasaAuth.myRole().then((x) => (x ? { role: x, club: null } : x))).then((a) => { const r = a ? a.role : a; this.setState({ srvRole: r || null }); if (r === undefined || !this.state.loggedIn) return; const fileRole = staff ? (staff.role === 'admin' ? 'admin' : 'writer') : null;
             // Étiquettes données dans l'admin (onglet Abonnés) : chef d'édition, rédacteur, correspondant de club
@@ -3876,7 +3881,26 @@ class Component extends DCLogic {
         if (!authLive) { this.setState({ linkSent: true, formError: '' }); return; }
         if (this.dupWarn(s.email.trim().toLowerCase())) return;
         this.setState({ authBusy: true, formError: '' });
-        window.CasaAuth.sendEmail(s.email.trim().toLowerCase(), s.name.trim()).then(() => this.setState({ authBusy: false, linkSent: true }), (e) => this.setState({ authBusy: false, formError: e.message }));
+        window.CasaAuth.sendEmail(s.email.trim().toLowerCase(), s.name.trim()).then(() => this.setState({ authBusy: false, linkSent: true, codeType: 'email', mailCode: '', formError: '', lienMsg: '' }), (e) => this.setState({ authBusy: false, formError: e.message }));
+      },
+      // Code à 6 chiffres de l'e-mail : connecte ICI (appli BE+ comprise), même si le lien s'ouvre ailleurs
+      mailCode: s.mailCode, onMailCode: (e) => this.setState({ mailCode: e.target.value }),
+      codeIsReset: s.codeType === 'recovery', codeIsLogin: s.codeType !== 'recovery',
+      verifyMailLabel: s.authBusy ? 'Vérification…' : 'Valider le code et me connecter',
+      verifyMail: () => {
+        const code = String(s.mailCode || '').replace(/\D/g, '');
+        if (!/^\d{6,10}$/.test(code)) { this.setState({ formError: 'Saisissez le code à 6 chiffres reçu par e-mail.' }); return; }
+        if (!authLive) { this.setState({ loggedIn: true, loginOpen: false, linkSent: false }); return; }
+        this.setState({ authBusy: true, formError: '' });
+        window.CasaAuth.verifyEmailCode(s.email, code, s.codeType).then(() => this.setState({ authBusy: false, mailCode: '' }), (e) => this.setState({ authBusy: false, formError: e.message }));
+      },
+      lienMsg: s.lienMsg || '', closeLienMsg: () => this.setState({ lienMsg: '' }),
+      backFromLink: () => this.setState({ linkSent: false, resetSent: false, mailCode: '', formError: '', loginMode: s.codeType === 'recovery' ? 'reset' : 'email' }),
+      resendMail: () => {
+        if (!authLive) return;
+        this.setState({ authBusy: true, formError: '', mailCode: '' });
+        const A = window.CasaAuth, mail = s.email.trim().toLowerCase();
+        (s.codeType === 'recovery' ? A.resetPassword(mail) : A.sendEmail(mail, s.name.trim())).then(() => { this.setState({ authBusy: false }); this.say('Nouvel e-mail envoyé à ' + mail); }, (e) => this.setState({ authBusy: false, formError: e.message }));
       },
       authLive, authDemo: !authLive, authBusy: s.authBusy,
       loginByEmail: s.loginMode === 'email', loginByPhone: s.loginMode === 'phone',
@@ -3888,7 +3912,7 @@ class Component extends DCLogic {
       loginNotReset: s.loginMode !== 'reset',
       loginPwCls: s.loginMode === 'password' || s.loginMode === 'reset' ? 'btn btn-dark' : 'btn btn-ghost', loginNewCls: s.loginMode === 'email' || s.loginMode === 'phone' ? 'btn btn-dark' : 'btn btn-ghost',
       loginPwAria: s.loginMode === 'password' ? 'true' : 'false', loginNewAria: s.loginMode === 'email' || s.loginMode === 'phone' ? 'true' : 'false',
-      setLoginPw: () => this.setState({ loginMode: 'password', formError: '', resetSent: false }), setLoginNew: () => this.setState({ loginMode: 'email', formError: '' }),
+      setLoginPw: () => this.setState({ loginMode: 'password', formError: '', resetSent: false, pwFailId: '' }), setLoginNew: () => this.setState({ loginMode: 'email', formError: '' }),
       setLoginReset: () => this.setState({ loginMode: 'reset', formError: '', resetSent: false, email: s.email || (/@/.test(s.loginId) ? s.loginId : '') }),
       loginId: s.loginId, onLoginId: (e) => this.setState({ loginId: e.target.value }), pw: s.pw, onPw: (e) => this.setState({ pw: e.target.value }), pwType: s.pwShow ? 'text' : 'password', pwEye: s.pwShow ? 'Masquer' : 'Voir', pwEyeAria: s.pwShow ? 'Masquer le mot de passe' : 'Afficher le mot de passe', pwShown: s.pwShow ? 'true' : 'false', togglePwShow: (e) => { if (e && e.preventDefault) e.preventDefault(); this.setState({ pwShow: !s.pwShow }); }, pw2: s.pw2, onPw2: (e) => this.setState({ pw2: e.target.value }),
       pwLoginLabel: s.authBusy ? 'Connexion…' : 'Se connecter',
@@ -3896,14 +3920,27 @@ class Component extends DCLogic {
         if (!s.loginId.trim() || !s.pw) { this.setState({ formError: 'Saisissez votre identifiant et votre mot de passe.' }); return; }
         if (!authLive) { this.setState({ loggedIn: true, loginOpen: false }); return; }
         this.setState({ authBusy: true, formError: '' });
-        window.CasaAuth.signInPassword(s.loginId, s.pw).then(() => this.setState({ authBusy: false, pw: '' }), (e) => this.setState({ authBusy: false, formError: e.message }));
+        window.CasaAuth.signInPassword(s.loginId, s.pw).then(() => this.setState({ authBusy: false, pw: '', pwFailId: '' }), (e) => {
+          const id = s.loginId.trim(), mail = /@/.test(id);
+          if (e && e.code === 'identifiants') this.setState({ authBusy: false, pwFailId: id, formError: mail ? e.message : 'Mot de passe refusé. Pas de souci : recevez un code par SMS pour vous connecter tout de suite (et choisir un nouveau mot de passe si besoin).' });
+          else this.setState({ authBusy: false, formError: e.message });
+        });
+      },
+      // Mot de passe refusé : connexion en un geste par un code (e-mail ou SMS), sans créer de nouveau compte
+      pwFail: !!s.pwFailId, pwFailLabel: s.authBusy ? 'Envoi…' : (/@/.test(s.pwFailId) ? 'Recevoir un code par e-mail' : 'Recevoir un code par SMS'),
+      pwFailCode: () => {
+        const id = s.pwFailId;
+        if (!/@/.test(id)) { this.setState({ loginMode: 'phone', phone: id, codeSent: false, pwFailId: '', formError: '' }); return; }
+        const mail = id.toLowerCase();
+        this.setState({ authBusy: true, formError: '' });
+        window.CasaAuth.sendCode(mail).then(() => this.setState({ authBusy: false, email: mail, linkSent: true, codeType: 'email', mailCode: '', pwFailId: '' }), (e) => this.setState({ authBusy: false, formError: e.message }));
       },
       resetSent: s.resetSent, resetNotSent: !s.resetSent, resetLabel: s.authBusy ? 'Envoi…' : 'Recevoir le lien de réinitialisation',
       sendReset: () => {
         if (!validEmail) { this.setState({ formError: 'Saisissez l’e-mail de votre compte.' }); return; }
         if (!authLive) { this.setState({ resetSent: true }); return; }
         this.setState({ authBusy: true, formError: '' });
-        window.CasaAuth.resetPassword(s.email).then(() => this.setState({ authBusy: false, resetSent: true }), (e) => this.setState({ authBusy: false, formError: e.message }));
+        window.CasaAuth.resetPassword(s.email).then(() => this.setState({ authBusy: false, resetSent: true, linkSent: true, codeType: 'recovery', mailCode: '', email: s.email.trim().toLowerCase() }), (e) => this.setState({ authBusy: false, formError: e.message }));
       },
       pwOpen: s.pwOpen && s.loggedIn, hasPassword: s.hasPassword,
       // Anti-doublon : identifiant du compte, e-mail à ajouter si le compte a été créé par SMS, vérification de la connexion
@@ -3922,7 +3959,8 @@ class Component extends DCLogic {
       dupKeep: () => this.setState({ dupFound: '', pwEmail: '', formError: '' }),
       pwChecked: !!(s.pwCheck && s.pwCheck.verifie), pwCheckFailed: !!(s.pwCheck && !s.pwCheck.verifie),
       pwCheckIdent: (s.pwCheck && s.pwCheck.identifiant) || '', pwCheckWhy: (s.pwCheck && s.pwCheck.raison) || '',
-      pwEmailSent: s.pwEmailSent || '', hasPwEmailSent: !!s.pwEmailSent, pwTitle: s.hasPassword && !(window.CasaAuth && window.CasaAuth.recovery) ? 'Changer mon mot de passe' : 'Choisissez votre mot de passe',
+      pwEmailSent: s.pwEmailSent || '', hasPwEmailSent: !!s.pwEmailSent, pwTitle: s.hasPassword && !(window.CasaAuth && window.CasaAuth.recovery) ? 'Changer mon mot de passe' : (window.CasaAuth && window.CasaAuth.recovery ? 'Nouveau mot de passe' : 'Vous êtes connecté'),
+      pwWelcome: !s.hasPassword && !(window.CasaAuth && window.CasaAuth.recovery), pwNotWelcome: !(!s.hasPassword && !(window.CasaAuth && window.CasaAuth.recovery)),
       pwBtnLabel: s.hasPassword ? 'Changer mon mot de passe' : 'Créer mon mot de passe', pwDone: s.pwDone, pwNotDone: !s.pwDone, pwSaveLabel: s.authBusy ? 'Enregistrement…' : 'Enregistrer le mot de passe',
       openPw: () => this.setState({ pwOpen: true, pw: '', pw2: '', pwDone: false, formError: '' }),
       closePw: () => { const u = window.CasaAuth && window.CasaAuth.user; if (u && !s.hasPassword) this.writeLS('cb-pw-later-' + u.id, true); if (window.CasaAuth) window.CasaAuth.recovery = false; this.setState({ pwOpen: false, formError: '' }); },
@@ -3945,7 +3983,7 @@ class Component extends DCLogic {
       },
       phone: s.phone, onPhone: (e) => this.setState({ phone: e.target.value }), smsCode: s.smsCode, onSmsCode: (e) => this.setState({ smsCode: e.target.value }),
       codeSent: s.codeSent, codeNotSent: !s.codeSent,
-      sendLinkLabel: s.authBusy ? 'Envoi…' : 'Recevoir mon lien', sendSmsLabel: s.authBusy ? 'Envoi…' : 'Recevoir un code par SMS', verifyLabel: s.authBusy ? 'Vérification…' : 'Valider le code',
+      sendLinkLabel: s.authBusy ? 'Envoi…' : 'Recevoir mon code par e-mail', sendSmsLabel: s.authBusy ? 'Envoi…' : 'Recevoir un code par SMS', verifyLabel: s.authBusy ? 'Vérification…' : 'Valider le code',
       sendSms: () => {
         const ph = window.CasaAuth ? window.CasaAuth.phone(s.phone) : '';
         if (!ph) { this.setState({ formError: 'Saisissez un numéro de mobile valide (ex. 06 12 34 56 78).' }); return; }

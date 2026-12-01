@@ -80,6 +80,32 @@ Doublons déjà présents : dans l'admin, onglet **Abonnés**, le filtre **« Do
 Gardez celui qui a l'abonnement ou l'e-mail confirmé ; supprimez l'autre dans Supabase › **Authentication › Users**
 (cochez la ligne › bouton **Delete user**). Sa carte membre part avec lui ; son historique d'articles et de paiements reste.
 
+## 8. Connexion fluide après l'e-mail (code à 6 chiffres)
+
+**Ce qui bloquait les abonnés** (constaté dans le code, décembre 2026) :
+- Sur téléphone, le lien de l'e-mail s'ouvre dans le navigateur (Safari, Chrome, ou le navigateur de Gmail/Outlook), **jamais dans l'appli BE+** installée : le compte était connecté « ailleurs », l'appli restait déconnectée.
+- Les messageries (Outlook, Hotmail, Orange…) « ouvrent » souvent le lien toutes seules pour vérifier qu'il n'est pas dangereux. Un lien ne sert qu'une fois : quand l'abonné cliquait ensuite, il n'était pas connecté, sans aucun message. Il n'avait donc pas encore de mot de passe, d'où « mot de passe incorrect ».
+- Un mot de passe refusé ne proposait pas de solution simple.
+
+**Ce que fait maintenant le site** :
+- L'e-mail contient un **code à 6 chiffres** : on le recopie dans la fenêtre « Connexion » et on est connecté **sur l'appareil où on l'a demandé** (appli BE+ comprise).
+- Le bouton de l'e-mail mène à une adresse « protégée » : seul le site valide la connexion, l'antivirus de la messagerie ne peut plus l'user.
+- Lien déjà utilisé ou expiré : le site le dit clairement et propose un nouveau code.
+- Mot de passe refusé : bouton « Recevoir un code par e-mail » (aucun compte n'est créé en double).
+- Mot de passe oublié : code à 6 chiffres puis nouveau mot de passe.
+- Après connexion, le mot de passe devient **facultatif** (« Vous êtes connecté », dernière étape facultative).
+
+**À faire une seule fois dans Supabase (5 minutes)** : mettre le code dans les e-mails.
+1. Supabase › votre projet › **Authentication** › **Emails** › onglet **Templates**.
+2. **Confirm signup** : champ *Subject* : `Votre code Casa Besports`. Champ *Body* (onglet *Source*) : effacez tout et collez le contenu du fichier `docs/modeles-emails/1-confirm-signup.html`. **Save**.
+3. **Magic Link** : *Subject* `Votre code de connexion Casa Besports`, *Body* = `docs/modeles-emails/2-magic-link.html`. **Save**.
+4. **Reset Password** : *Subject* `Nouveau mot de passe Casa Besports`, *Body* = `docs/modeles-emails/3-reset-password.html`. **Save**.
+5. Vérifiez **Authentication › URL Configuration** : *Site URL* = `https://casabesports.pages.dev` (sans « / » à la fin). Quand le domaine sera branché, remplacez-la par `https://casabesports.fr`.
+6. Facultatif : **Authentication › Sign In / Providers › Email** › *Email OTP Length* = 6 (valeur par défaut).
+
+Test : sur l'appli BE+, « Connexion › Créer un compte › E-mail », recevez l'e-mail, recopiez le code : vous êtes connecté dans l'appli.
+Tant que les modèles ne sont pas changés, l'e-mail ne contient que le lien d'origine : tout continue de marcher comme avant, avec en plus les messages clairs.
+
 ## Voir et gérer les abonnés
 
 Supabase › **Authentication › Users** : liste des comptes, recherche, suppression, export.

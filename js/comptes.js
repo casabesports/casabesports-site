@@ -8,6 +8,32 @@
 (function () {
   var cfg = window.CASA_SUPABASE || {};
   var listeners = [];
+  // ---------- Arrivée par le lien de l'e-mail ----------
+  // 1. Lien « sûr » (modèles d'e-mails de docs/modeles-emails) : ?token_hash=…&type=… — la connexion n'est validée
+  //    qu'ici, par le site. Les antivirus des messageries (Outlook, Hotmail, Orange…) qui « ouvrent » le lien
+  //    pour le vérifier ne peuvent donc plus le griller avant l'abonné.
+  // 2. Lien d'origine Supabase : #access_token=… (lu par la bibliothèque) ou #error=… quand il n'est plus valable.
+  var lienHash = null, lienErreur = null, lienCbs = [], lienErreurPrete = null;
+  try {
+    var q0 = new URLSearchParams(location.search);
+    if (q0.get('token_hash')) {
+      lienHash = { token_hash: q0.get('token_hash'), type: q0.get('type') || 'email' };
+      ['token_hash', 'type'].forEach(function (k) { q0.delete(k); });
+      var qs = q0.toString();
+      history.replaceState(history.state, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
+    }
+    var h0 = String(location.hash || '');
+    if (/^#.*\berror(_code|_description)?=/.test(h0) && !/access_token=/.test(h0)) {
+      var hp = new URLSearchParams(h0.slice(1));
+      lienErreur = { code: hp.get('error_code') || hp.get('error') || '', detail: hp.get('error_description') || '' };
+      history.replaceState(history.state, '', location.pathname + location.search);
+    }
+  } catch (e) {}
+  function messageLien(code, detail) {
+    var t = String(code || '') + ' ' + String(detail || '');
+    if (/expired|invalid|otp|access_denied/i.test(t)) return 'Ce lien n’est plus valable : il a déjà servi ou il a expiré (certaines messageries l’ouvrent toutes seules pour le vérifier). Rien de grave : recevez un code ci-dessous, votre compte est bien là.';
+    return 'Le lien de l’e-mail n’a pas pu vous connecter. Recevez un code ci-dessous pour terminer.';
+  }
   var client = null;
   var ready = null;
   var A = window.CasaAuth = {
@@ -91,6 +117,22 @@
     },
     // Dernier compte utilisé sur cet appareil (e-mail / mobile) : sert à prévenir avant d'en créer un deuxième
     lastAccount: function () { try { var v = JSON.parse(localStorage.getItem('cb-compte-appareil') || 'null'); return v && (v.email || v.phone) ? v : null; } catch (e) { return null; } },
+    // Code de connexion par e-mail pour un compte qui existe déjà (mot de passe refusé ou oublié) : aucun compte n'est créé
+    sendCode: function (email) {
+      email = String(email || '').trim().toLowerCase();
+      return use(function (c) { return c.auth.signInWithOtp({ email: email, options: { shouldCreateUser: false, emailRedirectTo: location.origin + location.pathname } }); });
+    },
+    // Code à 6 chiffres reçu par e-mail : connecte sur CET appareil (dans l'appli BE+ comme dans le navigateur),
+    // sans dépendre de l'endroit où le lien s'ouvre. type = 'email' (inscription, connexion) ou 'recovery' (mot de passe oublié).
+    verifyEmailCode: function (email, code, type) {
+      email = String(email || '').trim().toLowerCase();
+      if (type === 'recovery') A.recovery = true;
+      return use(function (c) { return c.auth.verifyOtp({ email: email, token: String(code || '').replace(/\s/g, ''), type: type === 'recovery' ? 'recovery' : 'email' }); })
+        .catch(function (e) { if (type === 'recovery') A.recovery = false; throw e; });
+    },
+    // Lien de l'e-mail qui n'a pas pu connecter (déjà utilisé, expiré, ouvert par l'antivirus de la messagerie) :
+    // cb({ message }) est appelé une fois, seulement si personne n'est connecté sur cet appareil.
+    onLienErreur: function (cb) { lienCbs.push(cb); if (lienErreurPrete) cb(lienErreurPrete); },
     // Mot de passe oublié : lien de réinitialisation par e-mail
     resetPassword: function (email) {
       return use(function (c) { return c.auth.resetPasswordForEmail(String(email).trim().toLowerCase(), { redirectTo: location.origin + location.pathname }); });
@@ -331,11 +373,12 @@
           if (code === 'email_exists' || /already (been )?registered|email.*already.*(exists|use)/i.test(msg)) { var ex = new Error('Cette adresse e-mail a déjà un compte Casa Besports.'); ex.code = 'existe'; throw ex; }
           if (code === 'phone_exists' || /phone.*already.*(registered|exists|use)/i.test(msg)) { var ex2 = new Error('Ce numéro de mobile a déjà un compte Casa Besports.'); ex2.code = 'existe'; throw ex2; }
           if (/rate limit|seconds/i.test(msg)) msg = 'Trop de demandes : patientez une minute puis réessayez.';
-          else if (/invalid|expired/i.test(msg) && /token|otp/i.test(msg)) msg = 'Code incorrect ou expiré.';
+          else if (/invalid|expired/i.test(msg) && /token|otp|link/i.test(msg)) msg = 'Code incorrect ou expiré. Vérifiez les chiffres, ou demandez un nouveau code.';
           else if (/phone.*(provider|disabled)|unsupported phone/i.test(msg)) msg = 'La connexion par SMS n’est pas encore activée.';
           else if (/supprimer_compte_doublon/i.test(msg)) msg = 'Suppression impossible pour l’instant : écrivez-nous depuis la page Contact.';
+          else if (/signups not allowed for otp|user not found/i.test(msg)) msg = 'Aucun compte Casa Besports avec cette adresse. Choisissez « Créer un compte ».';
           else if (/signups not allowed/i.test(msg)) msg = 'Les inscriptions sont fermées pour le moment.';
-          else if (/invalid login credentials/i.test(msg)) msg = 'Identifiant ou mot de passe incorrect. Pas encore de mot de passe ? Choisissez « Connexion par lien ou SMS » avec l’e-mail ou le mobile utilisé la première fois : vous retrouverez votre compte, sans en créer un deuxième.';
+          else if (/invalid login credentials/i.test(msg)) { var ex3 = new Error('Mot de passe refusé. Pas de souci : recevez un code par e-mail pour vous connecter tout de suite (et choisir un nouveau mot de passe si besoin).'); ex3.code = 'identifiants'; throw ex3; }
           else if (/email not confirmed/i.test(msg)) msg = 'Adresse e-mail pas encore confirmée : ouvrez le lien reçu par e-mail.';
           else if (/password.*(at least|characters|short)/i.test(msg)) msg = 'Le mot de passe doit contenir au moins 8 caractères.';
           else if (/password.*(weak|pwned|known)/i.test(msg)) msg = 'Mot de passe trop simple : ajoutez des chiffres et des majuscules.';
@@ -352,7 +395,15 @@
     s.onload = function () {
       client = window.supabase.createClient(cfg.url, cfg.anonKey, { auth: { persistSession: true, detectSessionInUrl: true, flowType: 'implicit' } });
       client.auth.onAuthStateChange(function (ev, session) { if (ev === 'PASSWORD_RECOVERY') A.recovery = true; emit(toUser(session)); });
-      client.auth.getSession().then(function (r) { emit(toUser(r.data && r.data.session)); });
+      var debut = lienHash ? client.auth.verifyOtp({ token_hash: lienHash.token_hash, type: lienHash.type }).then(function (r) {
+        if (r && r.error) lienErreur = { code: r.error.code || 'otp_expired', detail: r.error.message || '' };
+      }, function (e) { lienErreur = { code: 'otp_expired', detail: String(e && e.message || '') }; }) : Promise.resolve();
+      debut.then(function () { return client.auth.getSession(); }).then(function (r) {
+        var session = r && r.data && r.data.session;
+        emit(toUser(session));
+        // Lien refusé alors que personne n'est connecté ici : on le dit clairement (sinon l'abonné croit avoir un compte prêt)
+        if (lienErreur && !session) { lienErreurPrete = { message: messageLien(lienErreur.code, lienErreur.detail) }; lienCbs.forEach(function (cb) { try { cb(lienErreurPrete); } catch (e) {} }); }
+      }, function () {});
       res(client);
     };
     s.onerror = function () { rej(new Error('Service de comptes injoignable. Vérifiez votre connexion.')); };

@@ -1,0 +1,11 @@
+<!-- Modèle d'e-mail Supabase : Confirm signup (inscription). À coller dans Supabase › Authentication › Emails › Templates (voir docs/COMPTES-ABONNES.md, partie 8). -->
+<div style="font-family: Arial, Helvetica, sans-serif; max-width: 480px; margin: 0 auto; padding: 24px; color: #0f2236">
+  <p style="font-size: 26px; font-weight: 800; margin: 0 0 16px">BE<span style="color: #c9a24a">+</span></p>
+  <p style="font-size: 16px; line-height: 1.5; margin: 0 0 16px">Bienvenue ! Pour activer votre compte Casa Besports et vous connecter :</p>
+  <p style="font-size: 14px; color: #55606b; margin: 0 0 6px">Votre code :</p>
+  <p style="font-size: 34px; font-weight: 800; letter-spacing: 8px; margin: 0 0 20px">{{ .Token }}</p>
+  <p style="font-size: 14px; line-height: 1.5; color: #55606b; margin: 0 0 20px">Recopiez-le dans la fenêtre « Connexion » du site ou de l’appli BE+ (c’est le plus simple dans l’appli). Ou bien appuyez sur le bouton :</p>
+  <p style="margin: 0 0 24px"><a href="{{ .SiteURL }}/?token_hash={{ .TokenHash }}&type=email" style="display: inline-block; background: #0f2236; color: #ffffff; text-decoration: none; font-weight: 700; padding: 14px 22px">Activer mon compte et me connecter</a></p>
+  <p style="font-size: 13px; line-height: 1.5; color: #55606b; margin: 0">Le mot de passe est facultatif : vous pourrez le choisir juste après. Code et bouton valables 1 heure. Vous n’avez rien demandé ? Ignorez simplement cet e-mail.</p>
+  <p style="font-size: 13px; color: #55606b; margin: 16px 0 0">Casa Besports</p>
+</div>

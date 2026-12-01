@@ -1594,4 +1594,17 @@ window.CASA_EN = {
   "Coachs": "Coaches",
   "Staffs": "Staff",
   "Supporters": "Supporters",
+  // Connexion par code e-mail (2026-12)
+  "Connexion par code (e-mail ou SMS)": "Sign in with a code (email or SMS)",
+  "Indiquez l’e-mail de votre compte : vous recevrez un code (et un lien) pour choisir un nouveau mot de passe. Compte créé par SMS ? Utilisez « Créer un compte › Téléphone mobile » pour recevoir un code.": "Enter your account email: you will receive a code (and a link) to choose a new password. Account created by SMS? Use “Create an account › Mobile phone” to receive a code.",
+  "Recevez un code par e-mail ou par SMS : vous êtes connecté dès que vous le saisissez, votre compte est créé. Le mot de passe est facultatif.": "Get a code by email or SMS: you are signed in as soon as you enter it, and your account is created. A password is optional.",
+  "Recevoir mon code par e-mail": "Get my code by email",
+  "E-mail envoyé à": "Email sent to",
+  "Code reçu par e-mail": "Code received by email",
+  "Valider le code et me connecter": "Confirm the code and sign in",
+  "Renvoyer l’e-mail": "Resend the email",
+  "Changer d’adresse": "Change address",
+  "Recevoir un code par e-mail": "Get a code by email",
+  "Vous êtes connecté": "You are signed in",
+  "Plus tard (depuis Mon espace)": "Later (from My space)",
 };
