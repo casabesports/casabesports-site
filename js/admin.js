@@ -37,6 +37,7 @@
     { key: 'CASA_CULTURE', label: 'Culture', desc: 'Œuvres et photographies des salles Culture.', item: 'title' },
     { key: 'CASA_FONDS', label: 'Fonds de page', desc: 'L’image derrière chaque page du site.' },
     { key: 'CASA_APROPOS', label: 'À propos', desc: 'L’histoire de Casa Besports : ouverture, manifeste, étapes, piliers, conviction et appel final.' },
+    { key: 'CASA_VISITES', label: 'Visites À propos et Culture', desc: 'Les visites sur les plans : le phare (À propos) et la gare maritime (Culture). Cochez « Photos sur le plan » pour accrocher une photo à chaque étape (décochée = le plan seul). Pour chaque lieu : son nom, le point du plan où la caméra se pose (x de 0 à 941 en partant de la gauche, y de 0 à 1672 en partant du haut) et le zoom (1 = tout le plan, 3 = de près). Culture : aussi les textes et le bouton de chaque arrêt. Les textes de l’À propos se modifient dans la section « À propos ».' },
     { key: 'CASA_ENCARTS', label: 'Encarts sponsors', desc: 'Les publicités de vos sponsors, affichées nettes dans les marges des articles en décor « Gazette d’époque » (sur ordinateur). Nom, visuel, adresse du site et une phrase.', item: 'nom' },
     { key: 'CASA_RESEAUX', label: 'Réseaux sociaux', desc: 'Les liens Instagram, YouTube, TikTok, Facebook, X et LinkedIn en bas de chaque page. Collez l’adresse complète de votre page (https://…). Laissez vide pour masquer un réseau.' },
     { key: 'CASA_LEGAL', label: 'Pages légales', desc: 'Mentions légales, confidentialité, CGV, CGU.' },
@@ -810,7 +811,7 @@
     ['Éditorial', 'Articles, Gazette, vidéos, podcast', ['CASA_ARTICLES', 'CASA_GAZETTE', 'CASA_VIDEOS', 'CASA_PODCAST', 'CASA_LIVRES_AUDIO', 'CASA_CULTURE', 'CASA_QUIZ']],
     ['Clubs et sport', 'Clubs, joueurs, règles, lieux', ['CASA_CLUBS', 'CASA_HANDISPORT', 'CASA_JOUEURS', 'CASA_REGLEMENTS', 'CASA_STADES', 'CASA_LIEUX', 'CASA_CLUBHOUSE']],
     ['Boutique, offres et partenaires', 'Ce qui se vend et ceux qui soutiennent', ['CASA_BOUTIQUE', 'CASA_PRODUITS', 'CASA_ABONNEMENTS', 'CASA_OFFRES_PRO', 'CASA_TARIFS', 'CASA_PARTENAIRES', 'CASA_ENCARTS']],
-    ['Pages et habillage', 'À propos, fonds, réseaux, pages légales', ['CASA_APROPOS', 'CASA_FONDS', 'CASA_RESEAUX', 'CASA_LEGAL', 'CASA_RETOUCHES']]
+    ['Pages et habillage', 'À propos, fonds, réseaux, pages légales', ['CASA_APROPOS', 'CASA_VISITES', 'CASA_FONDS', 'CASA_RESEAUX', 'CASA_LEGAL', 'CASA_RETOUCHES']]
   ];
   function openSection(k) { S.key = k; S.work = withFields(k, clone(window[k])); S.dirty = false; S.openCards = {}; S.art = null; S.gzSel = null; render(); if (body) body.scrollTop = 0; }
   function norm(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
@@ -1048,7 +1049,7 @@
 
   // ---------- Aperçu sur le site, avant publication ----------
   var PV = null, pvBar = null;
-  var VIEW_OF = { CASA_ARTICLES: 'news', CASA_CLUBS: 'clubs', CASA_HANDISPORT: 'handisport', CASA_JOUEURS: 'players', CASA_PARTENAIRES: 'partners', CASA_ABONNEMENTS: 'offers', CASA_OFFRES_PRO: 'work', CASA_TARIFS: 'partners', CASA_CLUBHOUSE: 'clubhouse', CASA_REGLEMENTS: 'disciplines', CASA_STADES: 'app', CASA_GAZETTE_NUMERO: 'gazette', CASA_GAZETTE: 'gazette', CASA_LIEUX: 'home', CASA_BOUTIQUE: 'shop', CASA_PRODUITS: 'shop', CASA_VIDEOS: 'videos', CASA_PODCAST: 'podcast', CASA_LIVRES_AUDIO: 'podcast', CASA_QUIZ: 'jeux', CASA_CULTURE: 'culture', CASA_FONDS: 'home', CASA_APROPOS: 'about', CASA_LEGAL: 'legal', CASA_LEGAL_MAJ: 'legal', CASA_SPORT: 'live', CASA_RETOUCHES: 'home', CASA_RESEAUX: 'home', CASA_ENCARTS: 'news' };
+  var VIEW_OF = { CASA_ARTICLES: 'news', CASA_CLUBS: 'clubs', CASA_HANDISPORT: 'handisport', CASA_JOUEURS: 'players', CASA_PARTENAIRES: 'partners', CASA_ABONNEMENTS: 'offers', CASA_OFFRES_PRO: 'work', CASA_TARIFS: 'partners', CASA_CLUBHOUSE: 'clubhouse', CASA_REGLEMENTS: 'disciplines', CASA_STADES: 'app', CASA_GAZETTE_NUMERO: 'gazette', CASA_GAZETTE: 'gazette', CASA_LIEUX: 'home', CASA_BOUTIQUE: 'shop', CASA_PRODUITS: 'shop', CASA_VIDEOS: 'videos', CASA_PODCAST: 'podcast', CASA_LIVRES_AUDIO: 'podcast', CASA_QUIZ: 'jeux', CASA_CULTURE: 'culture', CASA_FONDS: 'home', CASA_APROPOS: 'about', CASA_VISITES: 'about', CASA_LEGAL: 'legal', CASA_LEGAL_MAJ: 'legal', CASA_SPORT: 'live', CASA_RETOUCHES: 'home', CASA_RESEAUX: 'home', CASA_ENCARTS: 'news' };
   function openCardIdx(k) { if (k === 'CASA_GAZETTE' && S.gzSel != null) return S.gzSel; var m = null; Object.keys(S.openCards || {}).forEach(function (p) { var r = p.match(new RegExp('^' + k + '\\[(\\d+)\\]$')); if (r && S.openCards[p]) m = Number(r[1]); }); return m; }
   function startPreview(k, value) {
     var site = window.CasaSite; if (!site || PV) return;
@@ -1214,7 +1215,7 @@
     if (Array.isArray(v)) return listField(parent, k, label, path, top);
     if (v && typeof v === 'object') {
       var keys = Object.keys(v).filter(function (x) { return x.slice(0, 2) !== '__'; });
-      var LB = S.key === 'CASA_VIDEOS' ? Object.assign({}, LABELS, VIDEO_LABELS) : LABELS;
+      var LB = S.key === 'CASA_VIDEOS' ? Object.assign({}, LABELS, VIDEO_LABELS) : S.key === 'CASA_VISITES' ? Object.assign({}, LABELS, VISITE_LABELS) : LABELS;
       var inner = keys.map(function (x) { return field(v, x, LB[x] || x, path + '.' + x); });
       return top ? E('div', {}, inner) : E('fieldset', {}, E('legend', {}, label), inner);
     }
@@ -1226,6 +1227,10 @@
     if (typeof v === 'boolean') return E('label', { style: 'display:flex;gap:.5rem;align-items:center;margin:.7rem 0;font-weight:700' }, E('input', { type: 'checkbox', checked: v || null, onchange: function (e) { parent[k] = e.target.checked; mark(); } }), label);
     if (typeof v === 'number') return [lab, E('input', { class: 'cba-in', type: 'number', step: 'any', value: String(v), oninput: function (e) { parent[k] = e.target.value === '' ? 0 : Number(e.target.value); mark(); } })];
     var str = v == null ? '' : String(v);
+    if (S.key === 'CASA_VISITES' && VISITE_SELECTS[k]) {
+      var vo = VISITE_SELECTS[k].slice(); if (str && !vo.some(function (o) { return o[0] === str; })) vo.unshift([str, str]);
+      return [lab, E('select', { class: 'cba-in', onchange: function (e) { parent[k] = e.target.value; mark(); } }, vo.map(function (o) { return E('option', { value: o[0], selected: o[0] === str || null }, o[1]); }))];
+    }
     if (S.key === 'CASA_GAZETTE' && SELECTS[k]) {
       var opts = SELECTS[k].slice(); if (str && !opts.some(function (o) { return o[0] === str; })) opts.unshift([str, str]);
       var sel = E('select', { class: 'cba-in', onchange: function (e) {
@@ -1343,6 +1348,18 @@
     return String(x.title || x.titre || x.name || x.nom || x.annee || x.label || x.id || x.t || ('Élément ' + (i + 1))).slice(0, 80);
   }
   // ================= VIDÉOS : ajout simple (fichier envoyé ou lien YouTube / Vimeo / Facebook) =================
+  // Visites sur les plans (contenus/visites.js)
+  var VISITE_LABELS = {
+    apropos: 'À propos : le phare', culture: 'Culture : la gare maritime', photos: 'Photos sur le plan (décoché = le plan seul, sans photo)',
+    lieux: 'Lieux de la visite', arrets: 'Arrêts de la visite (le premier = ouverture de la page)', cle: 'Repère du lieu (ne pas changer)', nom: 'Nom du lieu, affiché sur le plan', nomEn: 'Nom du lieu (anglais)',
+    x: 'Position x sur le plan (0 = bord gauche, 941 = bord droit)', y: 'Position y sur le plan (0 = en haut, 1672 = en bas)', zoom: 'Zoom (1 = tout le plan, 3 = de près)',
+    cadre: 'Style de la photo', photo: 'Photo accrochée (si « Photos sur le plan » est coché)', alt: 'Description de la photo',
+    surtitre: 'Petit titre doré (au-dessus)', salle: 'Grand repère (ex. Salle 1)', titre: 'Titre', titreBandeau: 'Titre en grand bandeau blanc', chapo: 'Phrase d’accroche', texte: 'Texte (ligne vide = nouveau paragraphe)', bouton: 'Texte du bouton (vide = pas de bouton)', ouvre: 'Le bouton ouvre'
+  };
+  var VISITE_SELECTS = {
+    cadre: [['', 'Automatique'], ['suspendue', 'Cadre suspendu à un clou'], ['tableau', 'Tableau doré'], ['affiche', 'Tirage à coins en laiton']],
+    ouvre: [['', 'Rien (pas de bouton)'], ['expo', 'L’exposition'], ['parcours', 'Les Escales du Cotentin'], ['concours', 'Le concours photo'], ['oeuvre', 'L’œuvre du jour'], ['lieux', 'Les lieux de culture']]
+  };
   var VIDEO_LABELS = {
     url: 'La vidéo : fichier envoyé ou lien YouTube, Vimeo, Facebook…', title: 'Titre de la vidéo', dek: 'Résumé en une phrase (facultatif)',
     tag: 'Rubrique ou discipline (ex. Football, Interview)', date: 'Date affichée (ex. 29 novembre)', dur: 'Durée (ex. 2:35, facultatif)',
