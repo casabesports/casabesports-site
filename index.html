@@ -3196,6 +3196,20 @@ html[data-decor="papier"] .art-txt { font-family: 'Source Serif 4', Georgia, ser
   -webkit-mask-image: linear-gradient(170deg, #000 0%, rgba(0,0,0,.5) 40%, transparent 75%); mask-image: linear-gradient(170deg, #000 0%, rgba(0,0,0,.5) 40%, transparent 75%);
   animation: abn-rayons 14s ease-in-out infinite alternate; }
 @keyframes abn-rayons { from { transform: translateX(-3%) skewX(-2deg); } to { transform: translateX(3%) skewX(2deg); } }
+/* Culture : la gare maritime en grande image (contenus/visites.js), DA BE+ */
+.cuh { --or: #f2b33d; position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: clamp(24px, 4vw, 64px); background: #01213f; color: #fff; padding: clamp(24px, 4vw, 56px) max(5vw, 16px); min-height: calc(100svh - 64px); }
+.cuh-img { display: flex; justify-content: center; align-items: center; min-width: 0; }
+.cuh-img img { display: block; max-width: 100%; max-height: calc(100svh - 120px); width: auto; height: auto; object-fit: contain; }
+.cuh-txt { min-width: 0; }
+.cuh-eb { font: 700 11px/1 'League Spartan', sans-serif; letter-spacing: .24em; text-transform: uppercase; color: var(--or); display: flex; align-items: center; gap: .8rem; margin: 0 0 18px; }
+.cuh-eb::after { content: ''; flex: 0 1 64px; height: 1px; background: currentColor; opacity: .5; }
+.cuh-h1 { margin: 0 0 20px; line-height: 1.2; }
+.cuh-h1 span { display: inline; background: #fff; color: #10283a; font: 800 clamp(34px, 4.4vw, 60px)/1.18 'League Spartan', sans-serif; text-transform: uppercase; letter-spacing: -.02em; padding: .1em .22em .02em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.cuh-chapo { margin: 0 0 14px; max-width: 30em; font: 600 clamp(18px, 1.6vw, 21px)/1.4 'League Spartan', sans-serif; color: #fff; }
+.cuh-p { margin: 0 0 14px; max-width: 34em; color: #c9d6dc; font-size: 17px; line-height: 1.7; font-weight: 500; }
+.cuh-btn { margin-top: 10px; font: 700 12px/1 'League Spartan', sans-serif; letter-spacing: .1em; text-transform: uppercase; border: 1px solid var(--or); background: var(--or); color: #10283a; padding: 13px 16px 11px; cursor: pointer; border-radius: 0; }
+.cuh-btn:hover, .cuh-btn:focus-visible { background: transparent; color: #fff; }
+@media (max-width: 899px) { .cuh { grid-template-columns: 1fr; min-height: 0; padding-top: 16px; } .cuh-img img { max-height: 46svh; } .cuh-p { font-size: 16px; } }
 /* Gare maritime : la lumière tombe de la verrière */
 .abn-gare .abn-rayons { background: repeating-linear-gradient(93deg, rgba(255,236,190,0) 0 90px, rgba(255,236,190,.11) 90px 150px, rgba(255,236,190,0) 150px 260px); -webkit-mask-image: linear-gradient(180deg, #000, rgba(0,0,0,.4) 50%, transparent 85%); mask-image: linear-gradient(180deg, #000, rgba(0,0,0,.4) 50%, transparent 85%); }
 /* Phare : pas de rayons, le faisceau de la lanterne (or BE+) balaie la nuit */
@@ -9068,51 +9082,18 @@ img, video, canvas, svg { max-width: 100%; }
 
 <!-- ================= CULTURE : ART, MÉMOIRE ET SPORT ================= -->
 <sc-if value="{{isCulture}}" hint-placeholder-val="{{ false }}">
-  <!-- La visite dans la gare maritime (même mécanique que l’À propos : js/apropos-navire.js).
-       Arrêts, textes, cadrage et photos oui/non : contenus/visites.js (Espace admin › Visites À propos et Culture). -->
-  <article class="abn abn-gare" data-plan="941x1672" aria-labelledby="cu-titre">
-    <div class="abn-voyage">
-      <div class="abn-stage" aria-hidden="true" style="background-image: url('/assets/culture/plan-gare.png?v=__VERSION__')">
-        <div class="abn-fond"></div>
-        <div class="abn-houle"><div class="abn-cam"><img src="/assets/culture/plan-gare.png?v=__VERSION__" alt=""><figure class="abn-decor"><div class="abn-decor-cadre"><img alt=""></div><figcaption></figcaption></figure></div>
-          <div class="abn-seuil"><img src="/assets/culture/plan-gare.png?v=__VERSION__" alt=""></div></div>
-        <div class="abn-rayons"></div><div class="abn-brume"></div><canvas class="abn-poussiere"></canvas>
-        <div class="abn-spot"></div>
-        <div class="abn-voile"></div>
-        <div class="abn-calque">
-          <svg><line class="abn-lien"/></svg>
-          <div class="abn-cible"></div>
-          <div class="abn-etiq"></div>
-          <figure class="abn-epingle"><img alt=""><span></span></figure>
-        </div>
-        <nav class="abn-jauge"></nav>
-      </div>
-      <div class="abn-recit">
-          <section class="abn-step" data-x="{{cuVisite.ouverture.x}}" data-y="{{cuVisite.ouverture.y}}" data-k="{{cuVisite.ouverture.k}}" data-n="{{cuVisite.ouverture.n}}" data-decor="{{cuVisite.ouverture.d}}" data-img="{{cuVisite.ouverture.img}}" data-alt="{{cuVisite.ouverture.alt}}">
-            <div class="abn-bloc">
-              <sc-if value="{{cuVisite.ouverture.hasSurtitre}}" hint-placeholder-val="{{ true }}"><div class="abn-eb">{{cuVisite.ouverture.surtitre}}</div></sc-if>
-              <h1 id="cu-titre" class="abn-h1"><span>{{cuVisite.ouverture.titre}}</span></h1>
-              <sc-if value="{{cuVisite.ouverture.hasChapo}}" hint-placeholder-val="{{ true }}"><p class="abn-chapo">{{cuVisite.ouverture.chapo}}</p></sc-if>
-              <sc-for list="{{cuVisite.ouverture.paras}}" as="cop" hint-placeholder-count="1"><p class="abn-p">{{cop.t}}</p></sc-for>
-              <sc-if value="{{cuVisite.ouverture.hasBouton}}" hint-placeholder-val="{{ false }}"><button type="button" class="abn-btn-mini" onClick="{{cuVisite.ouverture.go}}">{{cuVisite.ouverture.bouton}}</button></sc-if>
-            </div>
-          </section>
-          <sc-for list="{{cuVisite.arrets}}" as="ca" hint-placeholder-count="8">
-            <section class="abn-step" data-x="{{ca.x}}" data-y="{{ca.y}}" data-k="{{ca.k}}" data-n="{{ca.n}}" data-decor="{{ca.d}}" data-img="{{ca.img}}" data-alt="{{ca.alt}}">
-              <div class="abn-bloc">
-                <sc-if value="{{ca.hasSalle}}" hint-placeholder-val="{{ false }}"><div class="abn-annee">{{ca.salle}}</div></sc-if>
-                <sc-if value="{{ca.hasSurtitre}}" hint-placeholder-val="{{ true }}"><div class="abn-eb">{{ca.surtitre}}</div></sc-if>
-                <sc-if value="{{ca.bandeau}}" hint-placeholder-val="{{ false }}"><h2 class="abn-h2"><span>{{ca.titre}}</span></h2></sc-if>
-                <sc-if value="{{ca.simple}}" hint-placeholder-val="{{ true }}"><h3 class="abn-h3">{{ca.titre}}</h3></sc-if>
-                <sc-if value="{{ca.hasChapo}}" hint-placeholder-val="{{ false }}"><p class="abn-chapo">{{ca.chapo}}</p></sc-if>
-                <sc-for list="{{ca.paras}}" as="cp" hint-placeholder-count="1"><p class="abn-p">{{cp.t}}</p></sc-for>
-                <sc-if value="{{ca.hasBouton}}" hint-placeholder-val="{{ true }}"><button type="button" class="abn-btn-mini" onClick="{{ca.go}}">{{ca.bouton}}</button></sc-if>
-              </div>
-            </section>
-          </sc-for>
-      </div>
+  <!-- Ouverture de Culture : la gare maritime en grande image (sans visite au défilement).
+       Image et textes : contenus/visites.js (Espace admin › Visites À propos et Culture). -->
+  <section class="cuh" aria-labelledby="cu-titre">
+    <div class="cuh-img"><img src="{{cuHero.image}}" alt="{{cuHero.alt}}" decoding="async"></div>
+    <div class="cuh-txt">
+      <sc-if value="{{cuHero.hasSurtitre}}" hint-placeholder-val="{{ true }}"><div class="cuh-eb">{{cuHero.surtitre}}</div></sc-if>
+      <h1 id="cu-titre" class="cuh-h1"><span>{{cuHero.titre}}</span></h1>
+      <sc-if value="{{cuHero.hasChapo}}" hint-placeholder-val="{{ true }}"><p class="cuh-chapo">{{cuHero.chapo}}</p></sc-if>
+      <sc-for list="{{cuHero.paras}}" as="chp" hint-placeholder-count="1"><p class="cuh-p">{{chp.t}}</p></sc-for>
+      <button type="button" class="cuh-btn" onClick="{{cuHero.decouvrir}}">{{cuHero.bouton}}</button>
     </div>
-  </article>
+  </section>
   <section id="cu-contenu" class="abn-onglets">
     <div class="wrap">
       <div class="abn-eb">La visite en détail</div>
