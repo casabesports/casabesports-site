@@ -1,9 +1,10 @@
 /* ================================================================
-   PAGE « À PROPOS » SUR LE PLAN DU NAVIRE
+   PAGES SUR UN PLAN : « À PROPOS » (le navire) ET « CULTURE » (le théâtre à l'italienne)
    Au défilement, la vue se pose sur une pièce du navire (assets/apropos/plan-navire.jpg),
    l'entoure d'un cercle, affiche son nom et épingle la photo de l'étape sur le plan.
    Le texte vient de contenus/apropos.js ; ce fichier ne gère que le mouvement.
-   Pour déplacer un point de zoom : changer x, y (en pixels de l'image 1536 × 1024) et k (le zoom).
+   Pour déplacer un point de zoom : changer x, y (en pixels de l'image 1536 × 1024) et k (le zoom),
+   ici pour le navire, ou dans les attributs data-x, data-y, data-k des étapes (page Culture, index.html).
    ================================================================ */
 (function () {
   var POS = {
@@ -44,7 +45,7 @@
   function camera(list, i) {
     var stage = q('.abn-stage'), cam = q('.abn-cam'), calque = q('.abn-calque'); if (!stage || !cam || !calque) return;
     var s = list[i], m = mobile(), W = stage.clientWidth, H = stage.clientHeight;
-    var p = POS[s.getAttribute('data-pos')] || POS.intro;
+    var p = s.hasAttribute('data-x') ? { x: +s.getAttribute('data-x'), y: +s.getAttribute('data-y'), k: +s.getAttribute('data-k') || 1 } : (POS[s.getAttribute('data-pos')] || POS.intro);
     var img = s.getAttribute('data-img') || '', zoom = (s.getAttribute('data-pos') || 'intro') !== 'intro';
     var zw = m ? W : W * 0.58, zh = m ? H * 0.5 : H;
     var fit = Math.min(zw / 1536, zh / 1024);
@@ -72,6 +73,7 @@
     var el = document.querySelector('.abn');
     if (el !== root) { root = el; cur = -1; curKey = ''; }
     if (!root) return;
+    if (!root.classList.contains('abn-js')) root.classList.add('abn-js');
     var list = steps(); if (!list.length) return;
     jauge(list);
     var vh = window.innerHeight, thr = mobile() ? 0.2 : 0.5, a = 0;
@@ -90,12 +92,13 @@
     }
   }
 
-  function tick() { if (frame) return; frame = requestAnimationFrame(function () { frame = 0; maj(false); }); }
+  function tick() { if (frame) return; frame = requestAnimationFrame(function () { frame = 0; try { maj(false); } catch (e) { if (window.console) console.warn('apropos-navire', e); } }); }
   window.addEventListener('scroll', tick, { passive: true });
   window.addEventListener('resize', function () { curKey = ''; tick(); });
   window.addEventListener('hashchange', function () { setTimeout(tick, 60); });
   // La page est redessinée par l'application : on revérifie quand le contenu change
   try { new MutationObserver(function () { clearTimeout(timer); timer = setTimeout(tick, 40); }).observe(document.documentElement, { childList: true, subtree: true }); } catch (e) {}
   document.addEventListener('DOMContentLoaded', tick);
+  window.addEventListener('load', tick);
   tick();
 })();
