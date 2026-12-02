@@ -4115,23 +4115,17 @@ class Component extends DCLogic {
       isClubhouse: V === 'clubhouse', dc: DC.page || { off: true }, dcBadge: DC.hasBadge, dcBadgeTxt: DC.badgeTxt, goDiscussions: () => this.go('clubhouse', { chTab: 'discussions' }), card, cardColors, chTabs, ch, chf, chMe, chLevelColor: LV[lvIdx][2], chHome, goClubhouse: () => this.go('clubhouse'),
       pvGroups, pvTitle, tm, isCulture: V === 'culture', cuTabs, cu,
       // Page Culture sur le plan du théâtre : chaque espace ouvre son onglet sous la visite
-      cuVisite: (() => {
-        // Visite de la gare maritime : arrêts, textes, cadrage et photos oui/non dans contenus/visites.js (Espace admin › Visites À propos et Culture)
-        const vers = (t) => () => { this.setState({ cuTab: t }); setTimeout(() => { try { const el = document.getElementById('cu-contenu'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} }, 60); };
-        const GO = { expo: vers('expo'), parcours: vers('parcours'), lieux: vers('lieux'), concours: vers('concours'), oeuvre: () => { const CU = this.culture(); if (CU.flat.length) this.setState({ workIdx: new Date().getDate() % CU.flat.length }); } };
-        const VC = (window.CASA_VISITES && window.CASA_VISITES.culture) || {}, avecPhotos = VC.photos === true;
-        const arr = (VC.arrets || []).filter((a) => a && (a.nom || a.titre)).map((a) => {
-          const paras = String(a.texte || '').split(/\n\s*\n/).map((t) => t.trim()).filter(Boolean).map((t) => ({ t }));
-          return { n: a.nom || '', x: String(a.x != null ? a.x : 470), y: String(a.y != null ? a.y : 836), k: String(a.zoom || 1),
-            img: avecPhotos ? (a.photo || '') : '', alt: a.alt || '', d: a.cadre || '',
-            surtitre: a.surtitre || '', hasSurtitre: !!a.surtitre, salle: a.salle || '', hasSalle: !!a.salle,
-            titre: a.titre || '', bandeau: !!a.titreBandeau && !!a.titre, simple: !a.titreBandeau && !!a.titre,
-            chapo: a.chapo || '', hasChapo: !!a.chapo, paras,
-            bouton: a.bouton || '', hasBouton: !!a.bouton && !!GO[a.ouvre], go: GO[a.ouvre] || (() => {}) };
-        });
-        const vide = { n: 'Le hall', x: '470', y: '836', k: '1', img: '', alt: '', d: '', surtitre: 'Culture', hasSurtitre: true, salle: '', hasSalle: false, titre: 'Culture', bandeau: true, simple: false, chapo: '', hasChapo: false, paras: [], bouton: '', hasBouton: false, go: () => {} };
-        return { ouverture: arr[0] || vide, arrets: arr.slice(1) };
-      })(), cuf, workOpen: !!woRaw, wo, closeWork: () => this.setState({ workIdx: null }), oeuvre, cultureHome, goCulture: () => this.go('culture'),
+      cuHero: (() => {
+        // Ouverture de Culture : la gare maritime en grande image ; image et textes dans contenus/visites.js (Espace admin › Visites À propos et Culture)
+        const C = (window.CASA_VISITES && window.CASA_VISITES.culture) || {};
+        let img = String(C.image || 'assets/culture/plan-gare.png').trim();
+        if (img && !/^(https?:|data:|\/)/.test(img)) img = '/' + img;
+        const paras = String(C.texte || '').split(/\n\s*\n/).map((t) => t.trim()).filter(Boolean).map((t) => ({ t }));
+        return { image: img, alt: C.alt || '', surtitre: C.surtitre || '', hasSurtitre: !!C.surtitre, titre: C.titre || 'Culture', chapo: C.chapo || '', hasChapo: !!C.chapo, paras,
+          bouton: C.bouton || 'Découvrir', decouvrir: () => { try { const el = document.getElementById('cu-contenu'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} } };
+      })(),
+      cuGo: (() => { const vers = (t) => () => { this.setState({ cuTab: t }); setTimeout(() => { try { const el = document.getElementById('cu-contenu'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} }, 60); };
+        return { expo: vers('expo'), parcours: vers('parcours'), lieux: vers('lieux'), concours: vers('concours'), oeuvre: () => { const CU = this.culture(); if (CU.flat.length) this.setState({ workIdx: new Date().getDate() % CU.flat.length }); } }; })(), cuf, workOpen: !!woRaw, wo, closeWork: () => this.setState({ workIdx: null }), oeuvre, cultureHome, goCulture: () => this.go('culture'),
       hdrY: s.hdrY, showToTop: s.scrolled, toTop: () => { try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {} },
       bg, bgModes, bgColorOpts, teintes, teinteLibre, place, places, placeOpacity, placeOpen: s.placeOpen, pp, togglePlace: () => this.setState({ placeOpen: !s.placeOpen, placeIdx: X.places.indexOf(placeRaw) }), closePlace: () => this.setState({ placeOpen: false }),
       partners, partnerTiers, pboard: pBoard, partnerOpen: !!ptRaw, pt, closePartner: () => this.setState({ partnerId: null }),
