@@ -3,7 +3,7 @@
    Au défilement, la caméra « vole » d'une pièce à l'autre du plan (assets/apropos/plan-navire.png,
    assets/culture/plan-theatre.png, images détourées), puis avance dans la pièce au fil du défilement :
    zoom progressif, perspective qui se redresse, poussières en profondeur, halo autour de la pièce,
-   et la photo de l'étape qui s'ouvre depuis le cercle.
+   et la photo de l'étape accrochée dans la pièce (tableau, photo épinglée, affiche) vers laquelle on avance.
    Le texte vient de contenus/apropos.js ; ce fichier ne gère que le mouvement.
    Pour déplacer un point de zoom : changer x, y (en pixels de l'image 1536 × 1024) et k (le zoom),
    ici pour le navire, ou dans les attributs data-x, data-y, data-k des étapes (page Culture, index.html).
@@ -21,7 +21,10 @@
     poupe: { x: 1320, y: 410, k: 2.6 },
     plan: { x: 270, y: 845, k: 2 }
   };
-  var ENTREE = 0.55;   // de combien on « entre » dans la pièce en la traversant (0.55 = 55 % de zoom en plus)
+  var ENTREE = 0.55;   // pièce sans photo : de combien on « entre » en la traversant (0.55 = 55 % de zoom en plus)
+  var PROFOND = 2.4;   // pièce avec photo : on avance jusqu'à la photo accrochée (zoom × 2,4)
+  // Décor par défaut de la photo dans la pièce (sinon attribut data-decor="tableau|epingle|affiche" sur l'étape)
+  var DECORS = ['epingle', 'tableau', 'affiche'];
   var root = null, cur = -1, curKey = '', frame = 0, timer = 0;
   var cam = null, vise = null, vol = null, prog = 0, progVu = 0, boucle = 0, parts = [], dernier = 0;
   var calme = false;
@@ -70,6 +73,12 @@
     } };
   }
 
+  function entree(v, pr) {
+    var e = doux(borne(pr / 0.7, 0, 1));
+    if (v.img) return 1 + (PROFOND - 1) * e;
+    return v.zoom ? 1 + ENTREE * doux(borne(pr, 0, 1)) : 1 + 0.08 * pr;
+  }
+
   function appliquer(now) {
     if (!cam || !vise) return;
     var W = vise.W, v = vise, sx, sy, ux, uy, k, rx, ry, enVol = false;
@@ -84,7 +93,7 @@
       if (!enVol) { vol = null; arrivee(); }
     }
     if (!enVol) {
-      var ent = v.zoom ? 1 + ENTREE * doux(borne(progVu, 0, 1)) : 1 + 0.08 * progVu;
+      var ent = entree(v, progVu);
       ux = v.x; uy = v.y; k = v.k * ent; sx = v.cx; sy = v.cy;
       // en entrant, la perspective se redresse : légère plongée au début, face à la pièce à la fin
       var redresse = 1 - borne(progVu * 1.4, 0, 1);
@@ -95,10 +104,11 @@
     if (stage) stage.style.perspectiveOrigin = sx + 'px ' + sy + 'px';
     var fond = q('.abn-fond');
     if (fond) { var px = (-ux * k * 0.3) + 'px ' + (-uy * k * 0.3) + 'px'; fond.style.backgroundPosition = '0 0,' + px + ',' + px + ',' + px + ',' + px; }
-    var spot = q('.abn-spot');
+    var spot = q('.abn-spot'), dW = v.img ? v.dw * k : 0;
+    if (v.img && !enVol) { var et = q('.abn-etiq'); if (et) place(et, sx - dW / 2, sy - dW * 0.48 - 44); }
     if (spot) {
       spot.style.setProperty('--sx', sx + 'px'); spot.style.setProperty('--sy', sy + 'px');
-      spot.style.setProperty('--sr', (v.r * (1.6 + 1.4 * progVu)) + 'px');
+      spot.style.setProperty('--sr', (v.img ? dW * 0.62 : v.r * (1.6 + 1.4 * progVu)) + 'px');
       spot.style.setProperty('--so', (0.35 + 0.5 * borne(progVu, 0, 1)).toFixed(2));
     }
     poussiere(ux * k, uy * k, k, enVol, now);
@@ -145,8 +155,10 @@
   function arrivee() {
     var calque = q('.abn-calque'); if (!calque || !vise) return;
     calque.classList.toggle('on-zoom', vise.zoom);
-    calque.classList.toggle('on-photo', !!vise.img);
+    calque.classList.toggle('on-photo', false);
+    calque.classList.toggle('on-decor', !!vise.img);
     var spot = q('.abn-spot'); if (spot) spot.classList.toggle('on', vise.zoom);
+    var dc = q('.abn-decor'); if (dc) dc.classList.toggle('on', !!vise.img);
   }
 
   function camera(list, i) {
@@ -157,13 +169,16 @@
     var zw = m ? W : W * 0.58, zh = m ? H * 0.5 : H;
     var fit = Math.min(zw / 1536, zh / 1024);
     var k = fit * p.k * (zoom ? 1 : (m ? 1.25 : 1.02));
-    var cx = m ? (img ? W * 0.3 : W * 0.5) : (zoom ? zw * (img ? 0.3 : 0.42) : zw * 0.52);
-    var cy = m ? H * (zoom ? 0.26 : 0.3) : H * (zoom ? 0.42 : 0.5);
+    var cx = m ? W * 0.5 : (zoom ? zw * (img ? 0.5 : 0.42) : zw * 0.52);
+    var cy = m ? H * (zoom ? (img ? 0.235 : 0.26) : 0.3) : H * (zoom ? (img ? 0.47 : 0.42) : 0.5);
     var r = m ? 39 : 55;
-    var nv = { x: p.x, y: p.y, k: k, cx: cx, cy: cy, W: W, H: H, zoom: zoom, img: img, r: r };
+    // taille de la photo accrochée : à l'arrivée elle est petite dans la pièce, au fond de la pièce elle occupe la scène
+    var SW = m ? Math.min(W * 0.7, H * 0.3 / 0.95) : Math.min(zw * 0.66, H * 0.72 / 0.95, 640);
+    var dw = img ? SW / (k * PROFOND) : 0;
+    var nv = { x: p.x, y: p.y, k: k, cx: cx, cy: cy, W: W, H: H, zoom: zoom, img: img, r: r, dw: dw };
     // départ du vol : la vue actuelle (ou la vue d'ensemble au premier affichage)
     if (vise && !calme && (vise.x !== nv.x || vise.y !== nv.y || Math.abs(vise.k - nv.k) > 1e-6)) {
-      var kA = vise.k * (vise.zoom ? 1 + ENTREE * doux(borne(progVu, 0, 1)) : 1);
+      var kA = vise.k * entree(vise, progVu);
       var a = { x: vise.x, y: vise.y, w: W / kA }, b = { x: nv.x, y: nv.y, w: W / nv.k };
       var tr = trajet(a, b);
       vol = { t0: performance.now(), d: borne(Math.abs(tr.S) * 650, 900, 1900), tr: tr, a: { cx: vise.cx, cy: vise.cy }, sensX: borne((b.x - a.x) / 600, -1, 1), sensY: borne((b.y - a.y) / 400, -1, 1) };
@@ -172,19 +187,15 @@
     vise = nv;
     place(q('.abn-cible'), cx, cy);
     var et = q('.abn-etiq'); if (et) { et.textContent = zoom ? (s.getAttribute('data-n') || '') : ''; place(et, cx - r, cy - r - 34); }
-    var ep = q('.abn-epingle'), l = q('.abn-lien');
-    if (img && ep) {
-      var pi = ep.querySelector('img'), pt = ep.querySelector('span');
-      if (pi.getAttribute('src') !== img) pi.setAttribute('src', img);
-      pi.setAttribute('alt', s.getAttribute('data-alt') || ''); pt.textContent = s.getAttribute('data-alt') || '';
-      // Photo aussi grande que la place le permet (sans déborder sur le texte ni sous la jauge)
-      var ex = m ? cx + r + 14 : cx + r + 34, ey = m ? cy - 70 : cy + r + 6;
-      var ew = m ? Math.min(W - ex - 10, (H * 0.5 - ey - 36) / 0.75 + 14) : Math.min(zw - ex - 20, (H - ey - 96) / 0.75 + 14, 560);
-      ew = Math.max(m ? 150 : 290, Math.round(ew));
-      if (m && ex + ew > W - 8) ex = Math.max(8, W - 8 - ew);
-      ep.style.width = ew + 'px';
-      place(ep, ex, ey);
-      if (l) { l.setAttribute('x1', cx + r * 0.7); l.setAttribute('y1', cy + r * 0.7 * (m ? -0.2 : 1)); l.setAttribute('x2', ex); l.setAttribute('y2', ey + (m ? 30 : 20)); }
+    var dc = q('.abn-decor');
+    if (img && dc) {
+      var di = dc.querySelector('img'), dt = dc.querySelector('figcaption');
+      if (di.getAttribute('src') !== img) di.setAttribute('src', img);
+      di.setAttribute('alt', s.getAttribute('data-alt') || ''); dt.textContent = s.getAttribute('data-alt') || '';
+      var genre = s.getAttribute('data-decor') || DECORS[i % DECORS.length];
+      dc.className = 'abn-decor d-' + genre;
+      dc.style.left = p.x + 'px'; dc.style.top = p.y + 'px';
+      dc.style.width = dw.toFixed(2) + 'px'; dc.style.fontSize = (dw / 32).toFixed(3) + 'px';
     }
     if (!vol) arrivee();
     if (calme) appliquer(performance.now());
@@ -212,7 +223,7 @@
     if (force || key !== curKey || (camEl && !camEl.style.transform)) {
       var changed = a !== cur; cur = a; curKey = key;
       var calque = q('.abn-calque');
-      if (changed && calque) { calque.classList.remove('on-zoom', 'on-photo'); var sp = q('.abn-spot'); if (sp) sp.classList.remove('on'); }
+      if (changed && calque) { calque.classList.remove('on-zoom', 'on-photo', 'on-decor'); var sp = q('.abn-spot'); if (sp) sp.classList.remove('on'); var dcx = q('.abn-decor'); if (dcx) dcx.classList.remove('on'); }
       requestAnimationFrame(function () { requestAnimationFrame(function () { if (root) camera(steps(), Math.min(cur, steps().length - 1)); }); });
     } else {
       if (calme) appliquer(performance.now());

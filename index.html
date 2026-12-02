@@ -3074,14 +3074,14 @@ html[data-decor="papier"] .art-txt { font-family: 'Source Serif 4', Georgia, ser
 .abn-voyage { position: relative; }
 .abn-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: var(--abn-plan); z-index: 1; }
 .abn-stage { perspective: 1200px; perspective-origin: 30% 45%; }
-.abn-cam { position: absolute; left: 0; top: 0; width: 1536px; height: 1024px; transform-origin: 0 0; will-change: transform; filter: drop-shadow(0 0 18px rgba(120,180,255,.18)); }
+.abn-cam { position: absolute; left: 0; top: 0; width: 1536px; height: 1024px; transform-origin: 0 0; filter: drop-shadow(0 0 18px rgba(120,180,255,.18)); }
 .abn-fond { position: absolute; inset: -20%; pointer-events: none; background-color: var(--abn-plan);
   background-image: radial-gradient(ellipse at 50% 45%, rgba(70,130,200,.28), rgba(1,33,63,0) 60%), linear-gradient(rgba(140,190,240,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(140,190,240,.07) 1px, transparent 1px), linear-gradient(rgba(140,190,240,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(140,190,240,.035) 1px, transparent 1px);
   background-size: 100% 100%, 120px 120px, 120px 120px, 24px 24px, 24px 24px; will-change: background-position; }
 .abn-poussiere { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .abn-spot { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .8s; background: radial-gradient(circle at var(--sx, 30%) var(--sy, 45%), rgba(1,20,40,0) 0, rgba(1,20,40,0) var(--sr, 160px), rgba(1,20,40,.72) calc(var(--sr, 160px) * 2.6)); }
 .abn-calque.on-zoom ~ .abn-spot, .abn-spot.on { opacity: var(--so, .6); }
-.abn-cam img { width: 100%; height: 100%; display: block; max-width: none; }
+.abn-cam > img { width: 100%; height: 100%; display: block; max-width: none; }
 .abn-voile { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(1,33,63,0) 42%, rgba(1,33,63,.78) 60%, rgba(1,33,63,.94) 72%); }
 .abn-calque { position: absolute; inset: 0; pointer-events: none; }
 .abn-calque svg { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -3148,6 +3148,32 @@ html[data-decor="papier"] .art-txt { font-family: 'Source Serif 4', Georgia, ser
   .abn-etiq { font-size: 13px; }
   .abn-annee { font-size: 42px; }
 }
+/* Décor : la photo de l'étape accrochée DANS la pièce (tableau, photo épinglée, affiche) */
+.abn-cam > img { position: absolute; left: 0; top: 0; }
+.abn-decor { position: absolute; margin: 0; opacity: 0; transform: translate(-50%, -50%) scale(.6); transition: opacity .7s, transform 1s cubic-bezier(.2,.8,.2,1); pointer-events: none; font-size: 10px; }
+.abn-decor.on { opacity: 1; transform: translate(-50%, -50%) rotate(var(--dr, 0deg)); }
+.abn-decor-cadre { position: relative; }
+.abn-decor-cadre img { display: block; width: 100%; aspect-ratio: 4/3; object-fit: cover; }
+.abn-decor figcaption { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; line-height: 1.2; }
+/* tableau doré, éclairé par une applique */
+.abn-decor.d-tableau .abn-decor-cadre { padding: .9em; background: #f4efe3; border: 1.1em solid #b8862d; border-image: linear-gradient(135deg, #f7d77e, #a8741f 30%, #f2c55c 50%, #8a5a14 75%, #e9bb55) 1; box-shadow: 0 -1.5em 5em rgba(255,226,160,.22), 0 1.6em 3em rgba(0,8,20,.65), inset 0 0 0 .15em rgba(0,0,0,.25); }
+.abn-decor.d-tableau .abn-decor-cadre img { box-shadow: inset 0 0 1em rgba(0,0,0,.4); }
+/* lumière chaude du tableau : halo doré autour du cadre */
+.abn-decor.d-tableau figcaption { margin: .9em auto 0; width: max-content; max-width: 90%; text-align: center; font-size: 1.15em; color: #3b2a0b; background: linear-gradient(135deg, #f7d77e, #c99a3a); padding: .45em .9em .35em; box-shadow: 0 .3em .8em rgba(0,0,0,.4); }
+/* photo épinglée (punaise dorée) */
+.abn-decor.d-epingle { --dr: -2.5deg; }
+.abn-decor.d-epingle .abn-decor-cadre { background: #fff; padding: .8em .8em 0; box-shadow: 0 1.4em 2.6em rgba(0,8,20,.6); }
+.abn-decor.d-epingle figcaption { background: #fff; color: #10283a; font-size: 1.25em; padding: .7em .8em .9em; box-shadow: 0 1.4em 2.6em rgba(0,8,20,.6); clip-path: inset(0 -3em -3em -3em); }
+.abn-decor.d-epingle .abn-decor-cadre::before { content: ''; position: absolute; z-index: 2; left: 50%; top: -.9em; width: 2.2em; height: 2.2em; margin-left: -1.1em; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffe8a6, #f2b33d 45%, #9a6510); box-shadow: .3em .5em .6em rgba(0,0,0,.5); }
+/* affiche scotchée */
+.abn-decor.d-affiche { --dr: 1.8deg; }
+.abn-decor.d-affiche .abn-decor-cadre { background: #f4f1ea; padding: .6em; box-shadow: 0 1.4em 2.6em rgba(0,8,20,.6); }
+.abn-decor.d-affiche .abn-decor-cadre::before, .abn-decor.d-affiche .abn-decor-cadre::after { content: ''; position: absolute; z-index: 2; top: -1em; width: 6em; height: 2.2em; background: rgba(242,232,200,.82); box-shadow: 0 .2em .4em rgba(0,0,0,.2); }
+.abn-decor.d-affiche .abn-decor-cadre::before { left: -1.6em; transform: rotate(-32deg); }
+.abn-decor.d-affiche .abn-decor-cadre::after { right: -1.6em; transform: rotate(32deg); }
+.abn-decor.d-affiche figcaption { background: #f4f1ea; color: #10283a; font-size: 1.2em; padding: 0 .7em .7em; box-shadow: 0 1.4em 2.6em rgba(0,8,20,.6); clip-path: inset(0 -3em -3em -3em); }
+.abn-calque.on-decor .abn-epingle, .abn-calque.on-decor .abn-lien, .abn-calque.on-decor .abn-cible { display: none; }
+@media (prefers-reduced-motion: reduce) { .abn-decor { transition: none !important; } }
 @media (prefers-reduced-motion: reduce) { .abn-cam, .abn-step, .abn-cible, .abn-etiq, .abn-epingle, .abn-lien, .abn-spot { transition: none !important; animation: none !important; } .abn-poussiere { display: none; } }
 </style>
 <style>
@@ -8010,7 +8036,7 @@ img, video, canvas, svg { max-width: 100%; }
     <div class="abn-voyage">
       <div class="abn-stage" aria-hidden="true" style="background-image: url('/assets/apropos/plan-navire.png?v=__VERSION__')">
         <div class="abn-fond"></div>
-        <div class="abn-cam"><img src="/assets/apropos/plan-navire.png?v=__VERSION__" alt=""></div>
+        <div class="abn-cam"><img src="/assets/apropos/plan-navire.png?v=__VERSION__" alt=""><figure class="abn-decor"><div class="abn-decor-cadre"><img alt=""></div><figcaption></figcaption></figure></div>
         <canvas class="abn-poussiere"></canvas>
         <div class="abn-spot"></div>
         <div class="abn-voile"></div>
@@ -9000,7 +9026,7 @@ img, video, canvas, svg { max-width: 100%; }
     <div class="abn-voyage">
       <div class="abn-stage" aria-hidden="true" style="background-image: url('/assets/culture/plan-theatre.png?v=__VERSION__')">
         <div class="abn-fond"></div>
-        <div class="abn-cam"><img src="/assets/culture/plan-theatre.png?v=__VERSION__" alt=""></div>
+        <div class="abn-cam"><img src="/assets/culture/plan-theatre.png?v=__VERSION__" alt=""><figure class="abn-decor"><div class="abn-decor-cadre"><img alt=""></div><figcaption></figcaption></figure></div>
         <canvas class="abn-poussiere"></canvas>
         <div class="abn-spot"></div>
         <div class="abn-voile"></div>
@@ -9021,7 +9047,7 @@ img, video, canvas, svg { max-width: 100%; }
               <p class="abn-p">Faites défiler : on entre par la façade, on monte l’escalier, on traverse le foyer, puis le rideau se lève.</p>
             </div>
           </section>
-          <section class="abn-step" data-x="470" data-y="520" data-k="2.4" data-n="L’escalier" data-img="assets/lieu_rade.svg" data-alt="Illustration de la rade de Cherbourg">
+          <section class="abn-step" data-x="470" data-y="520" data-k="2.4" data-n="L’escalier" data-decor="affiche" data-img="assets/lieu_rade.svg" data-alt="Illustration de la rade de Cherbourg">
             <div class="abn-bloc">
               <div class="abn-eb">Parcours sport &amp; patrimoine</div>
               <h3 class="abn-h3">Les Escales du Cotentin</h3>
@@ -9029,7 +9055,7 @@ img, video, canvas, svg { max-width: 100%; }
               <button type="button" class="abn-btn-mini" onClick="{{cuGo.parcours}}">Voir les parcours</button>
             </div>
           </section>
-          <section class="abn-step" data-x="450" data-y="330" data-k="2.4" data-n="Le grand foyer" data-img="assets/lieu_gatteville.svg" data-alt="Illustration du phare de Gatteville">
+          <section class="abn-step" data-x="450" data-y="330" data-k="2.4" data-n="Le grand foyer" data-decor="tableau" data-img="assets/lieu_gatteville.svg" data-alt="Illustration du phare de Gatteville">
             <div class="abn-bloc">
               <div class="abn-annee">Salle 2</div>
               <h3 class="abn-h3">Lieux de légende</h3>
@@ -9037,7 +9063,7 @@ img, video, canvas, svg { max-width: 100%; }
               <button type="button" class="abn-btn-mini" onClick="{{cuGo.expo}}">Visiter l’exposition</button>
             </div>
           </section>
-          <section class="abn-step" data-x="880" data-y="535" data-k="2.3" data-n="Le parterre" data-img="assets/gz_foule.jpg" data-alt="Le public d’un match dans les tribunes">
+          <section class="abn-step" data-x="880" data-y="535" data-k="2.3" data-n="Le parterre" data-decor="epingle" data-img="assets/gz_foule.jpg" data-alt="Le public d’un match dans les tribunes">
             <div class="abn-bloc">
               <div class="abn-eb">Le concours photo</div>
               <h3 class="abn-h3">Regards sur le sport local</h3>
@@ -9045,7 +9071,7 @@ img, video, canvas, svg { max-width: 100%; }
               <button type="button" class="abn-btn-mini" onClick="{{cuGo.concours}}">Voter ou participer</button>
             </div>
           </section>
-          <section class="abn-step" data-x="870" data-y="410" data-k="2.4" data-n="Les balcons" data-img="assets/a_photographe.jpg" data-alt="Un photographe au bord du terrain">
+          <section class="abn-step" data-x="870" data-y="410" data-k="2.4" data-n="Les balcons" data-decor="tableau" data-img="assets/a_photographe.jpg" data-alt="Un photographe au bord du terrain">
             <div class="abn-bloc">
               <div class="abn-annee">Salle 3</div>
               <h3 class="abn-h3">Photographie du terrain</h3>
@@ -9061,7 +9087,7 @@ img, video, canvas, svg { max-width: 100%; }
               <button type="button" class="abn-btn-mini" onClick="{{cuGo.oeuvre}}">Voir l’œuvre du jour</button>
             </div>
           </section>
-          <section class="abn-step" data-x="870" data-y="190" data-k="2.3" data-n="La coupole" data-img="assets/hero.jpg" data-alt="Partie de football sur les quais, devant des paquebots">
+          <section class="abn-step" data-x="870" data-y="190" data-k="2.3" data-n="La coupole" data-decor="tableau" data-img="assets/hero.jpg" data-alt="Partie de football sur les quais, devant des paquebots">
             <div class="abn-bloc">
               <div class="abn-annee">Salle 1</div>
               <h3 class="abn-h3">Le tableau : Le match du port</h3>
@@ -9070,7 +9096,7 @@ img, video, canvas, svg { max-width: 100%; }
               <button type="button" class="abn-btn-mini" onClick="{{cuGo.expo}}">Visiter l’exposition</button>
             </div>
           </section>
-          <section class="abn-step" data-x="1200" data-y="420" data-k="2.2" data-n="La scène" data-img="assets/lieu_gare.svg" data-alt="Illustration de la Cité de la Mer, ancienne gare maritime">
+          <section class="abn-step" data-x="1200" data-y="420" data-k="2.2" data-n="La scène" data-decor="affiche" data-img="assets/lieu_gare.svg" data-alt="Illustration de la Cité de la Mer, ancienne gare maritime">
             <div class="abn-bloc">
               <div class="abn-eb">Lever de rideau</div>
               <h3 class="abn-h3">Les lieux de culture de la Manche</h3>
@@ -9078,7 +9104,7 @@ img, video, canvas, svg { max-width: 100%; }
               <button type="button" class="abn-btn-mini" onClick="{{cuGo.lieux}}">Voir les lieux</button>
             </div>
           </section>
-          <section class="abn-step" data-x="1340" data-y="190" data-k="2.4" data-n="Les cintres" data-img="assets/ph_kit_runes.jpg" data-alt="Un maillot de la collection Casa Besports">
+          <section class="abn-step" data-x="1340" data-y="190" data-k="2.4" data-n="Les cintres" data-decor="epingle" data-img="assets/ph_kit_runes.jpg" data-alt="Un maillot de la collection Casa Besports">
             <div class="abn-bloc">
               <div class="abn-annee">Salle 4</div>
               <h3 class="abn-h3">Design textile</h3>
