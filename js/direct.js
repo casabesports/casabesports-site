@@ -363,8 +363,8 @@
 
   // ---------------------------------------------------------------- styles
   var CSS = '' +
-'.cd-root{--cd-nuit:#0b1d2b;--cd-nuit2:#10283a;--cd-nuit3:#17364d;--cd-or:#f2b33d;--cd-brume:#e9efee;--cd-vert:#2f6b4f;--cd-rouge:#e5484d;--cd-trait:rgba(233,239,238,.12);position:fixed;inset:0;z-index:9000;background:var(--cd-nuit);color:var(--cd-brume);font-family:Mulish,system-ui,sans-serif;display:flex;flex-direction:column;overscroll-behavior:contain}' +
-'.cd-root [hidden]{display:none!important}.cd-root *{box-sizing:border-box}.cd-root button{font:inherit;color:inherit;cursor:pointer}.cd-k{font-family:"League Spartan","Arial Black",sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:.02em}' +
+'.cd-root{--cd-nuit:#0b1d2b;--cd-nuit2:#10283a;--cd-nuit3:#17364d;--cd-or:#f2b33d;--cd-brume:#e9efee;--cd-vert:#2f6b4f;--cd-rouge:#e5484d;--cd-trait:rgba(233,239,238,.12);position:fixed;inset:0;z-index:9000;background:var(--cd-nuit);color:var(--cd-brume);font-family:"League Spartan",Mulish,system-ui,sans-serif;display:flex;flex-direction:column;overscroll-behavior:contain}' +
+'.cd-root [hidden]{display:none!important}.cd-root *{box-sizing:border-box}:where(.cd-root) button{font:inherit;color:inherit;cursor:pointer}.cd-k{font-family:"League Spartan","Arial Black",sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:.02em}' +
 '.cd-top{display:flex;align-items:center;gap:.7rem;padding:calc(.55rem + env(safe-area-inset-top,0px)) 1rem .55rem;border-bottom:1px solid var(--cd-trait);background:var(--cd-nuit2)}' +
 '.cd-back,.cd-ib{background:transparent;border:1px solid var(--cd-trait);border-radius:999px;padding:.42rem .8rem;font-size:14px;display:inline-flex;align-items:center;gap:.4rem;white-space:nowrap}.cd-back:hover,.cd-ib:hover{border-color:var(--cd-or)}' +
 '.cd-brand{display:flex;align-items:center;gap:.55rem;min-width:0}.cd-brand img{height:26px;width:auto}.cd-brand b{font-size:15px;color:var(--cd-or)}.cd-brand span{font-size:13px;color:rgba(233,239,238,.7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
@@ -434,7 +434,7 @@
 '.cd-regie-btn .r{font-size:10px;letter-spacing:.06em;color:var(--cd-or);border:1px solid rgba(242,179,61,.5);padding:2px 4px;border-radius:2px}.cd-regie-btn.is-on{background:#e5484d;border-color:#e5484d}.cd-regie-btn.is-on .rec{background:#fff}.cd-regie-btn.is-on .r{color:#fff;border-color:rgba(255,255,255,.6)}' +
 '.cd-sep{width:1px;align-self:stretch;margin:.2rem .2rem;background:var(--cd-trait)}' +
 '.cd-brand b{white-space:nowrap}@media (max-width:1000px){.cd-root.is-regie .cd-react,.cd-root.is-regie .cd-board{display:none}}@media (max-width:480px){.cd-root.is-staff .cd-brand b{display:none}}' +
-'.cd-bug .ps{background:#fff;color:var(--cd-nuit2);gap:.35rem;font-size:9.5px;letter-spacing:.06em;padding:.3rem .5rem}.cd-bug .ps i{font-style:normal}.cd-bug .ps img{height:18px;max-width:64px;object-fit:contain}' +
+'.cd-bug .ps{background:#fff;color:var(--cd-nuit2);gap:.35rem;font-size:9.5px;letter-spacing:.06em;padding:.3rem .5rem}.cd-bug .ps{white-space:nowrap}.cd-bug .ps i{font-style:normal;display:inline;width:auto;margin:0;align-self:center}.cd-bug .ps img{height:18px;max-width:64px;object-fit:contain}' +
 '.cd-pub{position:absolute;inset:0;z-index:4;pointer-events:none}.cd-pub>*{pointer-events:auto}' +
 '.cd-ad-band{position:absolute;left:14px;right:14px;bottom:60px;display:flex;align-items:stretch;background:#fff;color:var(--cd-nuit2);box-shadow:0 18px 40px -18px #000;animation:cdAdIn .55s cubic-bezier(.2,.9,.3,1)}' +
 '.cd-ad-band .lg{flex:0 0 auto;display:flex;align-items:center;justify-content:center;padding:.4rem .7rem;border-right:3px solid var(--cd-or);min-width:90px}.cd-ad-band .lg img{max-height:42px;max-width:120px;object-fit:contain}.cd-ad-band .tx{flex:1;min-width:0;padding:.5rem .8rem;display:flex;flex-direction:column;justify-content:center}.cd-ad-band .k{font:800 10px/1 "League Spartan",sans-serif;text-transform:uppercase;letter-spacing:.1em;color:#8a6d1f}.cd-ad-band b{font:800 15px/1.2 "League Spartan",sans-serif;margin-top:.2rem}.cd-ad-band small{font-size:12.5px;color:#3d4a55}' +
@@ -487,7 +487,31 @@
 '.cd-cb{width:34px;height:34px}.cd-cb svg{width:19px;height:19px}.cd-cb.is-txt{padding:0 .5rem;font-size:11px}.cd-ctrl{padding:1.6rem .35rem .3rem;gap:0}.cd-brand span{display:none}.cd-top .cd-hide-m{display:none}.cd-top{gap:.45rem;padding-left:.7rem;padding-right:.7rem}.cd-bug{top:8px;left:8px;font-size:11.5px}.cd-bug .sc{font-size:12.5px}.cd-bug>span{padding:.32rem .42rem}.cd-live{top:8px;right:8px}.cd-live .cd-pill:not(.is-rouge){display:none}.cd-info{left:8px;right:8px;bottom:52px}.cd-info .x{font-size:13px}.cd-info .k{font-size:11.5px}.cd-logo-bug{display:none}}' +
 '@media (max-width:1000px){.cd-root.is-fs .cd-stage{position:relative}}' +
 '@media (max-width:1000px) and (orientation:landscape) and (max-height:520px){.cd-main{flex-direction:row}.cd-left{flex:1 1 auto;overflow:auto}.cd-side{flex:0 0 min(330px,42vw);border-left:1px solid var(--cd-trait)}.cd-root:not(.is-fs) .cd-top{padding-top:.4rem;padding-bottom:.4rem}}' +
-'@media (prefers-reduced-motion:reduce){.cd-fly,.cd-goal,.cd-goal b{animation-duration:.01s}}';
+'@media (prefers-reduced-motion:reduce){.cd-fly,.cd-goal,.cd-goal b{animation-duration:.01s}}' +
+// --- Tribune et barre de réactions, version « pro » : League Spartan partout, normale pour les messages ---
+'.cd-tab{font:700 12px/1 "League Spartan",sans-serif;letter-spacing:.09em;padding:.95rem .7rem .8rem;color:rgba(233,239,238,.55);transition:color .15s}.cd-tab:hover{color:#fff}.cd-tab.is-on{color:#fff}' +
+'.cd-react{gap:.7rem 1.4rem}.cd-emos{gap:.35rem}.cd-emo{width:38px;height:38px;font-size:18px;background:rgba(255,255,255,.04)}' +
+'.cd-ferveur .h{font:600 10.5px/1 "League Spartan",sans-serif;letter-spacing:.12em;color:rgba(233,239,238,.6);align-items:baseline}.cd-ferveur{flex:1 1 300px}.cd-ferveur .h span{white-space:nowrap}.cd-ferveur .h .c{overflow:hidden;text-overflow:ellipsis;margin:0 .6rem}.cd-ferveur .h b{font-weight:800;color:#fff;font-size:12px;letter-spacing:.02em}.cd-ferveur .h .c{color:var(--cd-or)}' +
+'.cd-bar{height:6px;gap:2px;background:transparent}.cd-bar i{border-radius:3px}.cd-bar.is-calme i{opacity:.35}' +
+'.cd-camp{gap:.6rem}.cd-camp .l{font:600 10.5px/1 "League Spartan",sans-serif;text-transform:uppercase;letter-spacing:.12em;color:rgba(233,239,238,.6)}.cd-camp .sg{display:inline-flex;border:1px solid var(--cd-trait);border-radius:10px;padding:3px;background:rgba(0,0,0,.18)}' +
+'.cd-root .cd-camp button{border:0;border-radius:7px;background:transparent;padding:.45rem .75rem;font:700 12px/1 "League Spartan",sans-serif;text-transform:uppercase;letter-spacing:.06em;color:rgba(233,239,238,.75);display:inline-flex;align-items:center;gap:.4rem}.cd-camp button i{width:8px;height:8px;border-radius:50%}.cd-root .cd-camp button.is-on{background:#fff;color:var(--cd-nuit2)}' +
+'.cd-trh{position:sticky;top:-1rem;z-index:2;margin:-1rem -1rem .6rem;padding:.8rem 1rem;display:flex;align-items:center;gap:.6rem;background:var(--cd-nuit2);border-bottom:1px solid var(--cd-trait)}.cd-root.is-fs .cd-trh{background:#0b1d2b}.cd-trh b{font:800 14px/1 "League Spartan",sans-serif;text-transform:uppercase;letter-spacing:.08em;color:#fff}.cd-trh small{margin-left:auto;font:500 12px/1 "League Spartan",sans-serif;color:rgba(233,239,238,.5)}' +
+'.cd-trh .lv{display:inline-flex;align-items:center;gap:.35rem;background:rgba(229,72,77,.14);color:#ff8a8d;border-radius:4px;padding:.3rem .45rem;font:800 10px/1 "League Spartan",sans-serif;text-transform:uppercase;letter-spacing:.1em}.cd-trh .lv i{width:6px;height:6px;border-radius:50%;background:var(--cd-rouge);animation:cdLv 1.4s infinite}@keyframes cdLv{50%{opacity:.25}}' +
+'.cd-msg{gap:.7rem;padding:.55rem .5rem;margin:0 -.5rem;border-radius:10px;transition:background .15s}.cd-msg:hover{background:rgba(255,255,255,.035)}' +
+'.cd-av{flex:0 0 32px;height:32px;border-radius:10px;background:rgba(255,255,255,.06);color:var(--c);box-shadow:inset 0 0 0 1.5px var(--c);font:700 11.5px/1 "League Spartan",sans-serif;letter-spacing:.02em}' +
+'.cd-msg .p{display:flex;align-items:center;gap:.45rem;font-size:13px;line-height:1.2;margin-bottom:.18rem}.cd-msg .p b{font:700 13.5px/1.2 "League Spartan",sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}' +
+'.cd-msg .tg{flex:0 0 auto;font:700 9.5px/1 "League Spartan",sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--c);border:1px solid var(--c);border-radius:4px;padding:.2rem .32rem .14rem;opacity:.9}.cd-msg .tg.is-be{background:var(--cd-or);border-color:var(--cd-or);color:var(--cd-nuit2);opacity:1}' +
+'.cd-msg time{margin-left:auto;flex:0 0 auto;font:500 11px/1 "League Spartan",sans-serif;color:rgba(233,239,238,.4);font-variant-numeric:tabular-nums}' +
+'.cd-msg .t{font:400 15px/1.45 "League Spartan",sans-serif;color:rgba(233,239,238,.92);letter-spacing:.005em}.cd-msg.is-staff .t{color:#fff}' +
+'.cd-trvide{display:flex;flex-direction:column;align-items:center;text-align:center;padding:2.2rem 1rem 1.5rem;gap:.55rem}.cd-trvide .ic{width:54px;height:54px;border-radius:16px;display:flex;align-items:center;justify-content:center;background:rgba(242,179,61,.12);color:var(--cd-or);margin-bottom:.3rem}.cd-trvide .ic svg{width:26px;height:26px}' +
+'.cd-trvide b{font:800 16px/1.1 "League Spartan",sans-serif;text-transform:uppercase;letter-spacing:.06em;color:#fff}.cd-trvide p{margin:0;font:400 14.5px/1.45 "League Spartan",sans-serif;color:rgba(233,239,238,.6);max-width:30ch}' +
+'.cd-trvide .sg{display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem;margin-top:.7rem}.cd-root .cd-trvide .sg button{border:1px solid var(--cd-trait);background:rgba(255,255,255,.04);border-radius:999px;padding:.5rem .8rem;font:500 13px/1 "League Spartan",sans-serif;color:#fff}.cd-root .cd-trvide .sg button:hover{border-color:var(--cd-or)}' +
+'.cd-input{gap:.5rem;padding:.7rem .8rem calc(.7rem + env(safe-area-inset-bottom,0px));background:var(--cd-nuit)}' +
+'.cd-input input{border-radius:12px;background:rgba(255,255,255,.05);font:400 16px/1.2 "League Spartan",sans-serif;padding:.8rem .95rem;letter-spacing:.01em}.cd-input input::placeholder{color:rgba(233,239,238,.4)}' +
+'.cd-root .cd-emobtn{flex:0 0 auto;width:40px;height:44px;border:0;background:transparent;font-size:21px;border-radius:10px;opacity:.85}.cd-root .cd-emobtn:hover{background:rgba(255,255,255,.06);opacity:1}' +
+'.cd-send{width:44px;height:44px;border-radius:12px}.cd-send svg{width:18px;height:18px}' +
+'.cd-pane h4{font:800 12px/1.1 "League Spartan",sans-serif;letter-spacing:.1em}' +
+'@media (max-width:760px){.cd-tab{font-size:11px;letter-spacing:.07em;padding:.8rem .55rem .65rem}.cd-root .cd-react{gap:.5rem .8rem;padding:.55rem .8rem .6rem}.cd-emo{width:34px;height:34px;font-size:16px}.cd-camp{width:100%;justify-content:space-between}.cd-root .cd-camp button{padding:.38rem .65rem;font-size:11px}.cd-trh{padding:.65rem 1rem}}';
 
   // ---------------------------------------------------------------- icônes
   var ICO = {
@@ -501,6 +525,7 @@
     hd: '<rect x="2.5" y="5.5" width="19" height="13" rx="2" stroke="currentColor" stroke-width="2" fill="none"/><path d="M7 9v6M7 12h3M10 9v6M13.5 9v6h1.5a3 3 0 0 0 0-6z" stroke="currentColor" stroke-width="1.8" fill="none"/>',
     agrandir: '<path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/>',
     x: '<path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
+    chat: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4h0A1.5 1.5 0 0 1 4 14.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.5 8.5h7M8.5 11.5h4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
     send: '<path d="M3 11.5L21 3l-8.5 18-2-7.5z" fill="currentColor"/>',
     cast: '<path d="M2 16a6 6 0 0 1 6 6M2 12a10 10 0 0 1 10 10M2 20h.01" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M2 8V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>',
     airplay: '<path d="M5 17H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-1" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M12 15l5 6H7z" fill="currentColor"/>',
@@ -590,6 +615,13 @@
       '<div class="cd-score"><b>' + (d.statut === 'a_venir' ? 'VS' : d.score_dom + ' – ' + d.score_ext) + '</b><span class="cd-chrono2">' + esc(d.statut === 'en_direct' ? (d.periode ? d.periode + ' · ' : '') + chrono(d) : d.statut === 'pause' ? (d.periode || 'Pause') : d.statut === 'termine' ? 'Terminé' : chrono(d) || 'À venir') + '</span></div>' +
       '<div class="cd-team ext">' + crest(d, 'ext') + '<div style="min-width:0"><b class="l">' + esc(d.ext_nom) + '</b><b class="c">' + esc(court(d, 'ext')) + '</b><small>' + (buteurs('ext') ? '⚽ ' + buteurs('ext') : '&nbsp;') + '</small></div></div>';
   }
+  // Couleurs d'équipe lisibles sur le fond bleu nuit, et toujours différentes entre les deux camps
+  function couleurCamp(c) {
+    var d = S.d || {}, sombre = function (x) { return !x || /^#(0|1)[0-9a-f]([0-3][0-9a-f]){2}$/i.test(x); };
+    var dom = sombre(d.dom_couleur) ? '#f2b33d' : d.dom_couleur, ext = sombre(d.ext_couleur) ? '#e9efee' : d.ext_couleur;
+    if (String(ext).toLowerCase() === String(dom).toLowerCase()) ext = String(dom).toLowerCase() === '#e9efee' ? '#f2b33d' : '#e9efee';
+    return c === 'dom' ? dom : ext;
+  }
   function ferveur() {
     var t = Date.now() - 45000, a = 0, b = 0;
     S.reac = S.reac.filter(function (r) { return r.t > t; });
@@ -600,9 +632,9 @@
     var d = S.d; if (!d) return; var f = ferveur();
     $('.cd-react').innerHTML =
       '<div class="cd-emos" aria-label="Réagir en direct">' + REACTIONS.slice(0, 8).map(function (e) { return '<button type="button" class="cd-emo" data-a="reac" data-e="' + e + '" aria-label="Réagir ' + e + '">' + e + '</button>'; }).join('') + '</div>' +
-      '<div class="cd-ferveur"><div class="h"><span>' + esc(court(d, 'dom')) + ' ' + f.dom + '%</span><span>La ferveur · ' + f.n + ' réactions</span><span>' + f.ext + '% ' + esc(court(d, 'ext')) + '</span></div>' +
-        '<div class="cd-bar"><i style="width:' + f.dom + '%;background:' + esc(d.dom_couleur === '#10283a' ? '#f2b33d' : d.dom_couleur) + '"></i><i style="width:' + f.ext + '%;background:' + esc(d.ext_couleur || '#e9efee') + '"></i></div></div>' +
-      '<div class="cd-camp">Je soutiens <button type="button" data-a="camp" data-c="dom" class="' + (S.camp === 'dom' ? 'is-on' : '') + '">' + esc(court(d, 'dom')) + '</button><button type="button" data-a="camp" data-c="ext" class="' + (S.camp === 'ext' ? 'is-on' : '') + '">' + esc(court(d, 'ext')) + '</button></div>';
+      '<div class="cd-ferveur"><div class="h"><span>' + esc(court(d, 'dom')) + ' <b>' + f.dom + '%</b></span><span class="c">La ferveur' + (f.n ? ' · ' + f.n + ' réaction' + (f.n > 1 ? 's' : '') : '') + '</span><span><b>' + f.ext + '%</b> ' + esc(court(d, 'ext')) + '</span></div>' +
+        '<div class="cd-bar' + (f.n ? '' : ' is-calme') + '"><i style="width:' + f.dom + '%;background:' + esc(couleurCamp('dom')) + '"></i><i style="width:' + f.ext + '%;background:' + esc(couleurCamp('ext')) + '"></i></div></div>' +
+      '<div class="cd-camp"><span class="l">Je soutiens</span><div class="sg" role="group" aria-label="Je soutiens">' + ['dom', 'ext'].map(function (c) { return '<button type="button" data-a="camp" data-c="' + c + '" aria-pressed="' + (S.camp === c) + '" class="' + (S.camp === c ? 'is-on' : '') + '"><i style="background:' + esc(couleurCamp(c)) + '"></i>' + esc(court(d, c)) + '</button>'; }).join('') + '</div></div>';
   }
   function majFerveur() {
     var d = S.d, f = ferveur(), h = $('.cd-ferveur'); if (!h || !d) return;
@@ -634,11 +666,14 @@
     if (S.onglet !== 'tribune') return; var p = $('.cd-pane'); if (!p) return;
     var bas = p.scrollHeight - p.scrollTop - p.clientHeight < 80;
     var msgs = S.msgs.map(function (m) {
-      var col = m.camp === 'dom' ? (S.d.dom_couleur === '#10283a' ? '#3a5a8c' : S.d.dom_couleur) : m.camp === 'ext' ? S.d.ext_couleur : couleurPseudo(m.pseudo);
-      return '<div class="cd-msg' + (m.masque ? ' is-masque' : '') + '"><span class="cd-av" style="background:' + esc(col || '#3a5a8c') + '">' + esc(initiales(m.pseudo)) + '</span><div class="w"><div class="p">' + esc(m.pseudo || 'Supporter') + '<small>' + (m.camp ? esc(court(S.d, m.camp)) + ' · ' : '') + heure(m.cree_le) + '</small>' +
+      var col = m.camp ? couleurCamp(m.camp) : couleurPseudo(m.pseudo);
+      return '<div class="cd-msg' + (m.masque ? ' is-masque' : '') + (m.staff ? ' is-staff' : '') + '"><span class="cd-av" style="--c:' + esc(col || '#3a5a8c') + '">' + esc(initiales(m.pseudo)) + '</span><div class="w"><div class="p"><b>' + esc(m.pseudo || 'Supporter') + '</b>' + (m.staff ? '<span class="tg is-be">BE+</span>' : m.camp ? '<span class="tg" style="--c:' + esc(col) + '">' + esc(court(S.d, m.camp)) + '</span>' : '') + '<time>' + heure(m.cree_le) + '</time>' +
         (admin() && !S.apercu ? ' <button type="button" class="m" data-a="masquer" data-id="' + m.id + '">' + (m.masque ? 'Rétablir' : 'Masquer') + '</button>' : '') + '</div><div class="t">' + esc(m.texte) + '</div></div></div>';
     }).join('');
-    p.innerHTML = vueOffre() + vueSondage() + '<h4>La tribune · en direct</h4>' + (msgs || '<div class="cd-vide">Soyez le premier à donner votre avis sur le match.</div>');
+    var tete = '<div class="cd-trh"><span class="lv"><i></i>En direct</span><b>La Tribune</b><small>' + (S.msgs.length ? S.msgs.length + ' message' + (S.msgs.length > 1 ? 's' : '') : 'Ouverte') + '</small></div>';
+    var vide = '<div class="cd-trvide"><span class="ic">' + ic('chat') + '</span><b>La tribune est ouverte</b><p>Soyez le premier à donner votre avis sur le match.</p><div class="sg">' +
+      ['Allez ' + court(S.d, 'dom') + ' !', 'Allez ' + court(S.d, 'ext') + ' !', 'Quel match 🔥'].map(function (t) { return '<button type="button" data-a="sugg" data-t="' + esc(t) + '">' + esc(t) + '</button>'; }).join('') + '</div></div>';
+    p.innerHTML = vueOffre() + vueSondage() + tete + (msgs || vide);
     if (bas || !rendreTribune._fait) p.scrollTop = p.scrollHeight;
     rendreTribune._fait = true;
   }
@@ -647,7 +682,7 @@
     if (S.onglet !== 'tribune') { z.hidden = true; return; } z.hidden = false;
     if (!connecte() && !S.apercu) { z.innerHTML = '<div class="cd-login"><span>Connectez-vous pour écrire dans la tribune.</span><button type="button" class="cd-b is-or sm" data-a="connexion">Se connecter</button></div>'; return; }
     if (z.querySelector('input')) return;
-    z.innerHTML = '<button type="button" class="cd-emo" data-a="emojis" aria-label="Émojis" style="flex:0 0 auto">😀</button><input type="text" maxlength="280" placeholder="Votre avis sur le match…" aria-label="Écrire dans la tribune" enterkeyhint="send"><button type="button" class="cd-send" data-a="envoyer" aria-label="Envoyer">' + ic('send') + '</button>';
+    z.innerHTML = '<button type="button" class="cd-emobtn" data-a="emojis" aria-label="Émojis">😀</button><input type="text" maxlength="280" placeholder="Votre avis sur le match…" aria-label="Écrire dans la tribune" enterkeyhint="send"><button type="button" class="cd-send" data-a="envoyer" aria-label="Envoyer">' + ic('send') + '</button>';
   }
   function vueFil() {
     if (!S.evts.length) return '<div class="cd-vide">Le fil du match démarre au coup d’envoi : buts, cartons, changements et temps forts s’afficheront ici en direct.</div>';
@@ -1236,6 +1271,7 @@
       var z = $('.cd-input'), pk = z.querySelector('.cd-emopick'); if (pk) { pk.remove(); return; }
       pk = document.createElement('div'); pk.className = 'cd-emopick'; pk.innerHTML = EMOJIS.map(function (x) { return '<button type="button" data-a="emo" data-e="' + x + '">' + x + '</button>'; }).join(''); z.appendChild(pk); return;
     }
+    if (a === 'sugg') { var si = $('.cd-input input'); if (si) { si.value = b.getAttribute('data-t'); si.focus(); } else if (!connecte() && !S.apercu) say('Connectez-vous pour écrire dans la tribune'); return; }
     if (a === 'emo') { var inp = $('.cd-input input'); if (inp) { inp.value += b.getAttribute('data-e'); inp.focus(); } return; }
     if (a === 'connexion') { modeMini(true); if (ctxApp.connect) ctxApp.connect(); return; }
     if (a === 'offres') { modeMini(true); if (ctxApp.offres) ctxApp.offres(); return; }
