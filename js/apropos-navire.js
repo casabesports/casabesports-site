@@ -24,9 +24,10 @@
   var ENTREE = 0.55;   // pièce sans photo : de combien on « entre » en la traversant (0.55 = 55 % de zoom en plus)
   var PROFOND = 2.4;   // pièce avec photo : on avance jusqu'à la photo accrochée (zoom × 2,4)
   // Décor par défaut de la photo dans la pièce (sinon attribut data-decor="tableau|epingle|affiche" sur l'étape)
-  var DECORS = ['epingle', 'tableau', 'affiche'];
+  var DECORS = ['suspendue', 'tableau', 'affiche'];
   var root = null, cur = -1, curKey = '', frame = 0, timer = 0;
   var cam = null, vise = null, vol = null, prog = 0, progVu = 0, boucle = 0, parts = [], dernier = 0;
+  var regard = { x: 0, y: 0 }, regardVu = { x: 0, y: 0 }, inclin0 = null;
   var calme = false;
   try { calme = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
 
@@ -83,6 +84,7 @@
     if (!cam || !vise) return;
     var W = vise.W, v = vise, sx, sy, ux, uy, k, rx, ry, enVol = false;
     progVu += (prog - progVu) * (calme ? 1 : 0.12);
+    if (Math.abs(prog - progVu) < 0.0015) progVu = prog;   // se pose net : la caméra s'arrête et l'image redevient parfaitement nette
     if (vol && !calme) {
       var t = borne((now - vol.t0) / vol.d, 0, 1), e = doux(t), pt = vol.tr.f(e);
       ux = pt.x; uy = pt.y; k = W / pt.w;
@@ -95,13 +97,37 @@
     if (!enVol) {
       var ent = entree(v, progVu);
       ux = v.x; uy = v.y; k = v.k * ent; sx = v.cx; sy = v.cy;
-      // en entrant, la perspective se redresse : légère plongée au début, face à la pièce à la fin
-      var redresse = 1 - borne(progVu * 1.4, 0, 1);
-      rx = calme ? 0 : 6 * redresse; ry = calme ? 0 : (v.cx < W / 2 ? -5 : 5) * redresse;
+      // posée, la caméra reste à plat (sans rotation 3D) : c'est ce qui garde le plan et la photo parfaitement nets
+      rx = 0; ry = 0;
     }
-    cam.style.transform = 'translate(' + sx + 'px,' + sy + 'px) rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg) translate(' + (-ux * k) + 'px,' + (-uy * k) + 'px) scale(' + k + ')';
-    var stage = q('.abn-stage');
-    if (stage) stage.style.perspectiveOrigin = sx + 'px ' + sy + 'px';
+    // regarder autour (souris / inclinaison du téléphone) et roulis du navire
+    var tt = now / 1000, rz = 0, houle = 0, theatre = root.classList.contains('abn-theatre');
+    if (!calme) {
+      regardVu.x += (regard.x - regardVu.x) * 0.06; regardVu.y += (regard.y - regardVu.y) * 0.06;
+      if (Math.abs(regard.x - regardVu.x) < 0.003 && Math.abs(regard.y - regardVu.y) < 0.003) { regardVu.x = regard.x; regardVu.y = regard.y; }
+      sx -= regardVu.x * 18; sy -= regardVu.y * 12;
+    }
+    // le roulis (animation CSS de l'enveloppe, rotation seule) tourne autour de la pièce visée ; la caméra reste immobile une fois posée, donc nette
+    var hl = q('.abn-houle');
+    if (hl) { var og = Math.round(sx) + 'px ' + Math.round(sy) + 'px'; if (hl.style.transformOrigin !== og) { hl.style.transformOrigin = og; hl.style.perspectiveOrigin = og; } }
+    var rot = (Math.abs(rx) > 0.05 || Math.abs(ry) > 0.05) ? ' rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg)' : '';
+    var tf = 'translate(' + sx.toFixed(2) + 'px,' + sy.toFixed(2) + 'px)' + rot + ' translate(' + (-ux * k).toFixed(2) + 'px,' + (-uy * k).toFixed(2) + 'px) scale(' + k.toFixed(5) + ')';
+    if (cam.style.transform !== tf) cam.style.transform = tf;
+    // seuil de la pièce : une copie du plan, plus proche de la caméra, qui s'ouvre autour de la pièce et passe de part et d'autre en entrant
+    var seuil = q('.abn-seuil');
+    if (seuil) {
+      var e2 = (!enVol && v.zoom && !calme) ? doux(borne(progVu / 0.8, 0, 1)) : -1;
+      if (e2 >= 0 && e2 < 0.99) {
+        var kS = k * (1 + 2.2 * e2), oX = sx - regardVu.x * 40, oY = sy - regardVu.y * 28;
+        var R0 = v.img ? v.dw * 0.78 : (v.r * 1.5) / v.k;
+        seuil.style.transform = 'translate(' + oX + 'px,' + oY + 'px) rotateZ(' + (rz * 0.6).toFixed(3) + 'deg) translate(' + (-ux * kS) + 'px,' + (-uy * kS) + 'px) scale(' + kS + ')';
+        var mk = 'radial-gradient(circle at ' + ux + 'px ' + uy + 'px, transparent ' + R0 + 'px, #000 ' + (R0 * 1.45) + 'px)';
+        seuil.style.webkitMaskImage = mk; seuil.style.maskImage = mk;
+        seuil.style.opacity = (0.92 * (1 - Math.pow(e2, 2.2))).toFixed(3);
+      } else if (seuil.style.opacity !== '0') seuil.style.opacity = '0';
+    }
+    // cadre suspendu : il se balance au bout de son cordage (au rythme du navire)
+    var ray = q('.abn-rayons'); if (ray) ray.style.opacity = (!enVol && v.zoom ? 0.25 + 0.75 * borne(progVu, 0, 1) : 0.15).toFixed(2);
     var fond = q('.abn-fond');
     if (fond) { var px = (-ux * k * 0.3) + 'px ' + (-uy * k * 0.3) + 'px'; fond.style.backgroundPosition = '0 0,' + px + ',' + px + ',' + px + ',' + px; }
     var spot = q('.abn-spot'), dW = v.img ? v.dw * k : 0;
@@ -111,7 +137,7 @@
       spot.style.setProperty('--sr', (v.img ? dW * 0.62 : v.r * (1.6 + 1.4 * progVu)) + 'px');
       spot.style.setProperty('--so', (0.35 + 0.5 * borne(progVu, 0, 1)).toFixed(2));
     }
-    poussiere(ux * k, uy * k, k, enVol, now);
+    poussiere(ux * k + regardVu.x * 60, uy * k + regardVu.y * 40, k, enVol, now);
   }
 
   /* ---------- Poussières en profondeur (parallaxe : plus elles sont proches, plus elles bougent) ---------- */
@@ -159,6 +185,7 @@
     calque.classList.toggle('on-decor', !!vise.img);
     var spot = q('.abn-spot'); if (spot) spot.classList.toggle('on', vise.zoom);
     var dc = q('.abn-decor'); if (dc) dc.classList.toggle('on', !!vise.img);
+    if (root) root.classList.toggle('abn-pose', !!vise.img);
   }
 
   function camera(list, i) {
@@ -183,6 +210,7 @@
       var tr = trajet(a, b);
       vol = { t0: performance.now(), d: borne(Math.abs(tr.S) * 650, 900, 1900), tr: tr, a: { cx: vise.cx, cy: vise.cy }, sensX: borne((b.x - a.x) / 600, -1, 1), sensY: borne((b.y - a.y) / 400, -1, 1) };
       progVu = 0;
+      if (son.on) son.souffle(vol.d / 1000);
     }
     vise = nv;
     place(q('.abn-cible'), cx, cy);
@@ -204,9 +232,10 @@
 
   function maj(force) {
     var el = document.querySelector('.abn');
-    if (el !== root) { root = el; cur = -1; curKey = ''; vise = null; vol = null; cam = null; prog = progVu = 0; }
+    if (el !== root) { if (son.on) { son.on = false; son.arreterNoeuds(); } root = el; cur = -1; curKey = ''; vise = null; vol = null; cam = null; prog = progVu = 0; }
     if (!root) return;
     if (!root.classList.contains('abn-js')) root.classList.add('abn-js');
+    bouton();
     var list = steps(); if (!list.length) return;
     jauge(list);
     var vh = window.innerHeight, thr = mobile() ? 0.2 : 0.5, a = 0;
@@ -223,12 +252,111 @@
     if (force || key !== curKey || (camEl && !camEl.style.transform)) {
       var changed = a !== cur; cur = a; curKey = key;
       var calque = q('.abn-calque');
-      if (changed && calque) { calque.classList.remove('on-zoom', 'on-photo', 'on-decor'); var sp = q('.abn-spot'); if (sp) sp.classList.remove('on'); var dcx = q('.abn-decor'); if (dcx) dcx.classList.remove('on'); }
+      if (changed && calque) { calque.classList.remove('on-zoom', 'on-photo', 'on-decor'); var sp = q('.abn-spot'); if (sp) sp.classList.remove('on'); var dcx = q('.abn-decor'); if (dcx) dcx.classList.remove('on'); root.classList.remove('abn-pose'); }
       requestAnimationFrame(function () { requestAnimationFrame(function () { if (root) camera(steps(), Math.min(cur, steps().length - 1)); }); });
     } else {
       if (calme) appliquer(performance.now());
       lancer();
     }
+  }
+
+  /* ---------- Regarder autour ---------- */
+  window.addEventListener('mousemove', function (ev) {
+    if (mobile()) return;
+    regard.x = borne((ev.clientX / window.innerWidth - 0.5) * 2, -1, 1); regard.y = borne((ev.clientY / window.innerHeight - 0.5) * 2, -1, 1);
+  }, { passive: true });
+  function inclinaison(ev) {
+    if (ev.gamma == null || ev.beta == null) return;
+    if (!inclin0) inclin0 = { b: ev.beta, g: ev.gamma };
+    regard.x = borne((ev.gamma - inclin0.g) / 20, -1, 1); regard.y = borne((ev.beta - inclin0.b) / 20, -1, 1);
+  }
+  function activerInclinaison() {
+    try {
+      if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function') {
+        DeviceOrientationEvent.requestPermission().then(function (r) { if (r === 'granted') window.addEventListener('deviceorientation', inclinaison); }).catch(function () {});
+      } else if (window.DeviceOrientationEvent) window.addEventListener('deviceorientation', inclinaison);
+    } catch (e) {}
+  }
+  // Android : l'inclinaison marche sans autorisation ; iPhone : elle est demandée au premier appui sur « Ambiance »
+  try { if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission !== 'function') window.addEventListener('deviceorientation', inclinaison); } catch (e) {}
+
+  /* ---------- Ambiance sonore (fabriquée dans le navigateur, aucun fichier) : mer et bois du navire, salle du théâtre ---------- */
+  var son = { on: false, ctx: null, maitre: null, bruit: null, minuteur: 0, genre: '' };
+  function bruitBlanc(ctx) {
+    var b = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate), d = b.getChannelData(0);
+    for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    return b;
+  }
+  function source(ctx) { var s = ctx.createBufferSource(); s.buffer = son.bruit; s.loop = true; return s; }
+  son.demarrer = function (theatre) {
+    var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
+    if (!son.ctx) { son.ctx = new AC(); son.bruit = bruitBlanc(son.ctx); }
+    var ctx = son.ctx; if (ctx.state === 'suspended') ctx.resume();
+    son.arreterNoeuds();
+    son.genre = theatre ? 'theatre' : 'navire';
+    var m = ctx.createGain(); m.gain.value = 0; m.connect(ctx.destination); son.maitre = m; son.noeuds = [];
+    m.gain.linearRampToValueAtTime(0.9, ctx.currentTime + 2);
+    // fond : la mer (navire) ou le murmure de la salle (théâtre), qui respire lentement
+    var s = source(ctx), f = ctx.createBiquadFilter(), g = ctx.createGain(), lfo = ctx.createOscillator(), lg = ctx.createGain();
+    f.type = theatre ? 'bandpass' : 'lowpass'; f.frequency.value = theatre ? 420 : 520; f.Q.value = theatre ? 0.7 : 0.4;
+    g.gain.value = theatre ? 0.05 : 0.11; lfo.frequency.value = theatre ? 0.08 : 0.11; lg.gain.value = theatre ? 0.02 : 0.08;
+    lfo.connect(lg); lg.connect(g.gain); s.connect(f); f.connect(g); g.connect(m); s.start(); lfo.start();
+    son.noeuds.push(s, lfo);
+    // petits événements : craquements du bois (navire) ou un violon qui s'accorde (théâtre)
+    function evenement() {
+      if (!son.on) return;
+      var t = ctx.currentTime;
+      if (!theatre) {
+        var o = ctx.createOscillator(), bp = ctx.createBiquadFilter(), eg = ctx.createGain();
+        o.type = 'sawtooth'; o.frequency.setValueAtTime(70 + Math.random() * 60, t); o.frequency.linearRampToValueAtTime(40 + Math.random() * 40, t + 0.7);
+        bp.type = 'bandpass'; bp.frequency.value = 600 + Math.random() * 500; bp.Q.value = 6;
+        eg.gain.setValueAtTime(0, t); eg.gain.linearRampToValueAtTime(0.035, t + 0.15); eg.gain.exponentialRampToValueAtTime(0.0005, t + 0.9);
+        o.connect(bp); bp.connect(eg); eg.connect(m); o.start(t); o.stop(t + 1);
+      } else {
+        var v = ctx.createOscillator(), vib = ctx.createOscillator(), vg = ctx.createGain(), eg2 = ctx.createGain();
+        v.type = 'triangle'; v.frequency.value = [440, 293.66, 659.25, 196][Math.floor(Math.random() * 4)];
+        vib.frequency.value = 5.5; vg.gain.value = 3; vib.connect(vg); vg.connect(v.frequency);
+        eg2.gain.setValueAtTime(0, t); eg2.gain.linearRampToValueAtTime(0.018, t + 0.6); eg2.gain.linearRampToValueAtTime(0, t + 2.4);
+        v.connect(eg2); eg2.connect(m); v.start(t); vib.start(t); v.stop(t + 2.5); vib.stop(t + 2.5);
+      }
+      son.minuteur = setTimeout(evenement, (theatre ? 9000 : 4000) + Math.random() * 6000);
+    }
+    clearTimeout(son.minuteur); son.minuteur = setTimeout(evenement, 1500);
+    return true;
+  };
+  son.arreterNoeuds = function () {
+    clearTimeout(son.minuteur);
+    if (son.maitre && son.ctx) { var m = son.maitre, t = son.ctx.currentTime; m.gain.cancelScheduledValues(t); m.gain.setValueAtTime(m.gain.value, t); m.gain.linearRampToValueAtTime(0, t + 0.6); }
+    var n = son.noeuds || []; son.noeuds = [];
+    setTimeout(function () { n.forEach(function (x) { try { x.stop(); } catch (e) {} }); }, 700);
+  };
+  // souffle pendant le vol de la caméra d'une pièce à l'autre
+  son.souffle = function (duree) {
+    if (!son.ctx || !son.maitre) return;
+    var ctx = son.ctx, t = ctx.currentTime, s = source(ctx), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    f.type = 'bandpass'; f.Q.value = 1.2; f.frequency.setValueAtTime(300, t); f.frequency.exponentialRampToValueAtTime(1600, t + duree * 0.5); f.frequency.exponentialRampToValueAtTime(350, t + duree);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.09, t + duree * 0.45); g.gain.linearRampToValueAtTime(0, t + duree);
+    s.connect(f); f.connect(g); g.connect(son.maitre); s.start(t); s.stop(t + duree + 0.1);
+  };
+
+  function bouton() {
+    var stage = q('.abn-stage'); if (!stage || stage.querySelector('.abn-son')) return;
+    // la scène reste décorative pour les lecteurs d'écran, sauf le bouton et la jauge
+    stage.removeAttribute('aria-hidden');
+    Array.prototype.forEach.call(stage.children, function (c) { if (!c.classList.contains('abn-jauge')) c.setAttribute('aria-hidden', 'true'); });
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'abn-son'; b.setAttribute('aria-pressed', 'false');
+    var en = (document.documentElement.lang || '').indexOf('en') === 0;
+    b.innerHTML = '<i aria-hidden="true"><b></b><b></b><b></b></i><span></span>';
+    b.querySelector('span').textContent = en ? 'Ambience' : 'Ambiance';
+    b.setAttribute('aria-label', en ? 'Turn on the ambient sound' : 'Activer l’ambiance sonore');
+    b.addEventListener('click', function () {
+      activerInclinaison();
+      if (!son.on) { son.on = son.demarrer(root && root.classList.contains('abn-theatre')); }
+      else { son.on = false; son.arreterNoeuds(); }
+      b.setAttribute('aria-pressed', String(!!son.on));
+      b.setAttribute('aria-label', son.on ? (en ? 'Turn off the ambient sound' : 'Couper l’ambiance sonore') : (en ? 'Turn on the ambient sound' : 'Activer l’ambiance sonore'));
+    });
+    stage.appendChild(b);
   }
 
   function tick() { if (frame) return; frame = requestAnimationFrame(function () { frame = 0; try { maj(false); } catch (e) { if (window.console) console.warn('apropos-navire', e); } }); }

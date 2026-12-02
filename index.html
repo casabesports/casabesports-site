@@ -3073,7 +3073,12 @@ html[data-decor="papier"] .art-txt { font-family: 'Source Serif 4', Georgia, ser
 .abn { --abn-plan: #032c54; --abn-nuit: #01213f; --abn-rade: #10283a; --abn-or: #f2b33d; --abn-t2: #c9d6dc; background: var(--abn-nuit); color: #fff; font-family: var(--font-body, Mulish, sans-serif); }
 .abn-voyage { position: relative; }
 .abn-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: var(--abn-plan); z-index: 1; }
-.abn-stage { perspective: 1200px; perspective-origin: 30% 45%; }
+.abn-houle { position: absolute; inset: 0; perspective: 1200px; perspective-origin: 30% 45%; }
+/* roulis du navire : il berce la vue d'ensemble et les déplacements, et se calme quand on s'arrête devant une photo (pour qu'elle reste nette) */
+.abn-js:not(.abn-theatre):not(.abn-pose) .abn-houle { animation: abn-roulis 9s ease-in-out infinite; }
+.abn-js.abn-theatre:not(.abn-pose) .abn-houle { animation: abn-souffle 12s ease-in-out infinite; }
+@keyframes abn-roulis { 0%, 100% { transform: translateY(-3px) rotate(-.6deg); } 50% { transform: translateY(3px) rotate(.6deg); } }
+@keyframes abn-souffle { 0%, 100% { transform: translateY(-1.5px); } 50% { transform: translateY(1.5px); } }
 .abn-cam { position: absolute; left: 0; top: 0; width: 1536px; height: 1024px; transform-origin: 0 0; filter: drop-shadow(0 0 18px rgba(120,180,255,.18)); }
 .abn-fond { position: absolute; inset: -20%; pointer-events: none; background-color: var(--abn-plan);
   background-image: radial-gradient(ellipse at 50% 45%, rgba(70,130,200,.28), rgba(1,33,63,0) 60%), linear-gradient(rgba(140,190,240,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(140,190,240,.07) 1px, transparent 1px), linear-gradient(rgba(140,190,240,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(140,190,240,.035) 1px, transparent 1px);
@@ -3160,20 +3165,54 @@ html[data-decor="papier"] .art-txt { font-family: 'Source Serif 4', Georgia, ser
 .abn-decor.d-tableau .abn-decor-cadre img { box-shadow: inset 0 0 1em rgba(0,0,0,.4); }
 /* lumière chaude du tableau : halo doré autour du cadre */
 .abn-decor.d-tableau figcaption { margin: .9em auto 0; width: max-content; max-width: 90%; text-align: center; font-size: 1.15em; color: #3b2a0b; background: linear-gradient(135deg, #f7d77e, #c99a3a); padding: .45em .9em .35em; box-shadow: 0 .3em .8em rgba(0,0,0,.4); }
-/* photo épinglée (punaise dorée) */
-.abn-decor.d-epingle { --dr: -2.5deg; }
-.abn-decor.d-epingle .abn-decor-cadre { background: #fff; padding: .8em .8em 0; box-shadow: 0 1.4em 2.6em rgba(0,8,20,.6); }
-.abn-decor.d-epingle figcaption { background: #fff; color: #10283a; font-size: 1.25em; padding: .7em .8em .9em; box-shadow: 0 1.4em 2.6em rgba(0,8,20,.6); clip-path: inset(0 -3em -3em -3em); }
-.abn-decor.d-epingle .abn-decor-cadre::before { content: ''; position: absolute; z-index: 2; left: 50%; top: -.9em; width: 2.2em; height: 2.2em; margin-left: -1.1em; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffe8a6, #f2b33d 45%, #9a6510); box-shadow: .3em .5em .6em rgba(0,0,0,.5); }
-/* affiche scotchée */
-.abn-decor.d-affiche { --dr: 1.8deg; }
-.abn-decor.d-affiche .abn-decor-cadre { background: #f4f1ea; padding: .6em; box-shadow: 0 1.4em 2.6em rgba(0,8,20,.6); }
-.abn-decor.d-affiche .abn-decor-cadre::before, .abn-decor.d-affiche .abn-decor-cadre::after { content: ''; position: absolute; z-index: 2; top: -1em; width: 6em; height: 2.2em; background: rgba(242,232,200,.82); box-shadow: 0 .2em .4em rgba(0,0,0,.2); }
-.abn-decor.d-affiche .abn-decor-cadre::before { left: -1.6em; transform: rotate(-32deg); }
-.abn-decor.d-affiche .abn-decor-cadre::after { right: -1.6em; transform: rotate(32deg); }
-.abn-decor.d-affiche figcaption { background: #f4f1ea; color: #10283a; font-size: 1.2em; padding: 0 .7em .7em; box-shadow: 0 1.4em 2.6em rgba(0,8,20,.6); clip-path: inset(0 -3em -3em -3em); }
+/* cadre suspendu à un clou de laiton par un cordage, qui se balance doucement (navire en mer) */
+.abn-decor.d-suspendue { transform-origin: 50% -4.6em; }
+/* le cadre vient d'être accroché : il se balance puis s'immobilise (et reste net) */
+.abn-decor.d-suspendue.on { animation: abn-balance 4.2s ease-out 1; }
+@keyframes abn-balance { 0% { rotate: 3deg; } 22% { rotate: -2.2deg; } 44% { rotate: 1.3deg; } 66% { rotate: -.6deg; } 85% { rotate: .2deg; } 100% { rotate: 0deg; } }
+.abn-decor.d-suspendue .abn-decor-cadre { padding: .55em; background: #1a120a; border: .55em solid #3a2814; outline: .18em solid #c9a35a; outline-offset: -.95em; box-shadow: 0 1.8em 3em rgba(0,8,20,.7), inset 0 0 0 .12em rgba(255,220,150,.25); }
+.abn-decor.d-suspendue::before { content: ''; position: absolute; left: 22%; right: 22%; top: -4.4em; height: 4.6em; pointer-events: none;
+  background: linear-gradient(to top right, transparent calc(50% - .14em), #cfae6b calc(50% - .14em), #8c6a2c 50%, #cfae6b calc(50% + .14em), transparent calc(50% + .14em)) left / 50% 100% no-repeat,
+              linear-gradient(to top left, transparent calc(50% - .14em), #cfae6b calc(50% - .14em), #8c6a2c 50%, #cfae6b calc(50% + .14em), transparent calc(50% + .14em)) right / 50% 100% no-repeat; }
+.abn-decor.d-suspendue::after { content: ''; position: absolute; left: 50%; top: -5.3em; width: 1.9em; height: 1.9em; margin-left: -.95em; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff1c4, #d9a944 40%, #7a5212 80%); box-shadow: .25em .45em .5em rgba(0,0,0,.55); }
+.abn-decor.d-suspendue figcaption { margin: .8em auto 0; width: max-content; max-width: 92%; text-align: center; font-size: 1.12em; color: #f2e3c0; background: #1a120a; border: .12em solid #c9a35a; padding: .45em .9em .35em; box-shadow: 0 .4em 1em rgba(0,0,0,.5); }
+/* tirage d'art tenu par des coins en laiton */
+.abn-decor.d-affiche { --dr: 1.2deg; }
+.abn-decor.d-affiche .abn-decor-cadre { background: #f4f1ea; padding: 1em; box-shadow: 0 1.4em 2.6em rgba(0,8,20,.6); }
+.abn-decor.d-affiche .abn-decor-cadre::before { content: ''; position: absolute; z-index: 2; inset: .35em; pointer-events: none;
+  background: linear-gradient(135deg, #f3d488, #b8862d 1.6em, transparent 1.62em) top left / 3.4em 3.4em no-repeat,
+              linear-gradient(225deg, #f3d488, #b8862d 1.6em, transparent 1.62em) top right / 3.4em 3.4em no-repeat,
+              linear-gradient(45deg, #e9c46e, #9a6d1f 1.6em, transparent 1.62em) bottom left / 3.4em 3.4em no-repeat,
+              linear-gradient(315deg, #e9c46e, #9a6d1f 1.6em, transparent 1.62em) bottom right / 3.4em 3.4em no-repeat;
+  filter: drop-shadow(.08em .12em .12em rgba(0,0,0,.45)); }
+.abn-decor.d-affiche figcaption { background: #f4f1ea; color: #10283a; font-size: 1.2em; padding: 0 1em .9em; letter-spacing: .06em; box-shadow: 0 1.4em 2.6em rgba(0,8,20,.6); clip-path: inset(0 -3em -3em -3em); }
 .abn-calque.on-decor .abn-epingle, .abn-calque.on-decor .abn-lien, .abn-calque.on-decor .abn-cible { display: none; }
 @media (prefers-reduced-motion: reduce) { .abn-decor { transition: none !important; } }
+/* Immersion : seuil de la pièce qui passe devant la caméra, rayons de lumière, brume, bouton d'ambiance sonore */
+.abn-seuil { position: absolute; left: 0; top: 0; width: 1536px; height: 1024px; transform-origin: 0 0; opacity: 0; pointer-events: none; }
+.abn-seuil img { filter: brightness(.55) blur(2.4px); }
+@media (max-width: 899px) { .abn-seuil img { filter: brightness(.55) blur(1.6px); } }
+.abn-seuil img { width: 100%; height: 100%; display: block; max-width: none; }
+.abn-rayons { position: absolute; inset: -10%; pointer-events: none; opacity: 0; mix-blend-mode: screen;
+  background: repeating-linear-gradient(104deg, rgba(255,236,190,0) 0 70px, rgba(255,236,190,.09) 70px 120px, rgba(255,236,190,0) 120px 210px);
+  -webkit-mask-image: linear-gradient(170deg, #000 0%, rgba(0,0,0,.5) 40%, transparent 75%); mask-image: linear-gradient(170deg, #000 0%, rgba(0,0,0,.5) 40%, transparent 75%);
+  animation: abn-rayons 14s ease-in-out infinite alternate; }
+@keyframes abn-rayons { from { transform: translateX(-3%) skewX(-2deg); } to { transform: translateX(3%) skewX(2deg); } }
+.abn-theatre .abn-rayons { background: conic-gradient(from 160deg at 50% -10%, rgba(255,236,190,0) 0deg, rgba(255,236,190,.16) 12deg, rgba(255,236,190,0) 24deg, rgba(255,236,190,0) 30deg, rgba(255,236,190,.12) 38deg, rgba(255,236,190,0) 48deg); -webkit-mask-image: linear-gradient(180deg, #000, transparent 85%); mask-image: linear-gradient(180deg, #000, transparent 85%); }
+.abn-brume { position: absolute; inset: -20%; pointer-events: none; opacity: .55;
+  background: radial-gradient(ellipse 40% 22% at 30% 70%, rgba(170,200,235,.16), transparent 70%), radial-gradient(ellipse 35% 18% at 75% 30%, rgba(170,200,235,.12), transparent 70%), radial-gradient(ellipse 50% 25% at 55% 95%, rgba(170,200,235,.14), transparent 70%);
+  animation: abn-brume 26s ease-in-out infinite alternate; }
+@keyframes abn-brume { from { transform: translate3d(-6%, 2%, 0) scale(1); } to { transform: translate3d(6%, -3%, 0) scale(1.12); } }
+.abn-son { position: absolute; right: max(5vw, 16px); top: 16px; z-index: 4; pointer-events: auto; display: inline-flex; align-items: center; gap: 8px; font: 700 11px/1 'League Spartan', sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #fff; background: rgba(1,33,63,.55); border: 1px solid rgba(242,179,61,.7); padding: 10px 13px 8px; cursor: pointer; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.abn-son:hover, .abn-son:focus-visible { background: var(--abn-or); color: var(--abn-rade); }
+.abn-son[aria-pressed="true"] { background: var(--abn-or); color: var(--abn-rade); }
+.abn-son i { display: inline-flex; gap: 2px; align-items: flex-end; height: 12px; }
+.abn-son i b { width: 2px; background: currentColor; height: 4px; }
+.abn-son[aria-pressed="true"] i b { animation: abn-eq .9s ease-in-out infinite alternate; }
+.abn-son i b:nth-child(2) { animation-delay: .3s !important; } .abn-son i b:nth-child(3) { animation-delay: .6s !important; }
+@keyframes abn-eq { from { height: 3px; } to { height: 12px; } }
+@media (max-width: 899px) { .abn-son { top: 10px; right: 12px; padding: 9px 11px 7px; } }
+@media (prefers-reduced-motion: reduce) { .abn-rayons, .abn-brume, .abn-houle, .abn-decor.d-suspendue.on { animation: none !important; } .abn-seuil { display: none; } }
 @media (prefers-reduced-motion: reduce) { .abn-cam, .abn-step, .abn-cible, .abn-etiq, .abn-epingle, .abn-lien, .abn-spot { transition: none !important; animation: none !important; } .abn-poussiere { display: none; } }
 </style>
 <style>
@@ -8036,8 +8075,9 @@ img, video, canvas, svg { max-width: 100%; }
     <div class="abn-voyage">
       <div class="abn-stage" aria-hidden="true" style="background-image: url('/assets/apropos/plan-navire.png?v=__VERSION__')">
         <div class="abn-fond"></div>
-        <div class="abn-cam"><img src="/assets/apropos/plan-navire.png?v=__VERSION__" alt=""><figure class="abn-decor"><div class="abn-decor-cadre"><img alt=""></div><figcaption></figcaption></figure></div>
-        <canvas class="abn-poussiere"></canvas>
+        <div class="abn-houle"><div class="abn-cam"><img src="/assets/apropos/plan-navire.png?v=__VERSION__" alt=""><figure class="abn-decor"><div class="abn-decor-cadre"><img alt=""></div><figcaption></figcaption></figure></div>
+          <div class="abn-seuil"><img src="/assets/apropos/plan-navire.png?v=__VERSION__" alt=""></div></div>
+        <div class="abn-rayons"></div><div class="abn-brume"></div><canvas class="abn-poussiere"></canvas>
         <div class="abn-spot"></div>
         <div class="abn-voile"></div>
         <div class="abn-calque">
@@ -9026,8 +9066,9 @@ img, video, canvas, svg { max-width: 100%; }
     <div class="abn-voyage">
       <div class="abn-stage" aria-hidden="true" style="background-image: url('/assets/culture/plan-theatre.png?v=__VERSION__')">
         <div class="abn-fond"></div>
-        <div class="abn-cam"><img src="/assets/culture/plan-theatre.png?v=__VERSION__" alt=""><figure class="abn-decor"><div class="abn-decor-cadre"><img alt=""></div><figcaption></figcaption></figure></div>
-        <canvas class="abn-poussiere"></canvas>
+        <div class="abn-houle"><div class="abn-cam"><img src="/assets/culture/plan-theatre.png?v=__VERSION__" alt=""><figure class="abn-decor"><div class="abn-decor-cadre"><img alt=""></div><figcaption></figcaption></figure></div>
+          <div class="abn-seuil"><img src="/assets/culture/plan-theatre.png?v=__VERSION__" alt=""></div></div>
+        <div class="abn-rayons"></div><div class="abn-brume"></div><canvas class="abn-poussiere"></canvas>
         <div class="abn-spot"></div>
         <div class="abn-voile"></div>
         <div class="abn-calque">
@@ -9063,7 +9104,7 @@ img, video, canvas, svg { max-width: 100%; }
               <button type="button" class="abn-btn-mini" onClick="{{cuGo.expo}}">Visiter l’exposition</button>
             </div>
           </section>
-          <section class="abn-step" data-x="880" data-y="535" data-k="2.3" data-n="Le parterre" data-decor="epingle" data-img="assets/gz_foule.jpg" data-alt="Le public d’un match dans les tribunes">
+          <section class="abn-step" data-x="880" data-y="535" data-k="2.3" data-n="Le parterre" data-decor="suspendue" data-img="assets/gz_foule.jpg" data-alt="Le public d’un match dans les tribunes">
             <div class="abn-bloc">
               <div class="abn-eb">Le concours photo</div>
               <h3 class="abn-h3">Regards sur le sport local</h3>
@@ -9104,7 +9145,7 @@ img, video, canvas, svg { max-width: 100%; }
               <button type="button" class="abn-btn-mini" onClick="{{cuGo.lieux}}">Voir les lieux</button>
             </div>
           </section>
-          <section class="abn-step" data-x="1340" data-y="190" data-k="2.4" data-n="Les cintres" data-decor="epingle" data-img="assets/ph_kit_runes.jpg" data-alt="Un maillot de la collection Casa Besports">
+          <section class="abn-step" data-x="1340" data-y="190" data-k="2.4" data-n="Les cintres" data-decor="suspendue" data-img="assets/ph_kit_runes.jpg" data-alt="Un maillot de la collection Casa Besports">
             <div class="abn-bloc">
               <div class="abn-annee">Salle 4</div>
               <h3 class="abn-h3">Design textile</h3>
