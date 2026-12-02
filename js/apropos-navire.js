@@ -46,11 +46,11 @@
     var stage = q('.abn-stage'), cam = q('.abn-cam'), calque = q('.abn-calque'); if (!stage || !cam || !calque) return;
     var s = list[i], m = mobile(), W = stage.clientWidth, H = stage.clientHeight;
     var p = s.hasAttribute('data-x') ? { x: +s.getAttribute('data-x'), y: +s.getAttribute('data-y'), k: +s.getAttribute('data-k') || 1 } : (POS[s.getAttribute('data-pos')] || POS.intro);
-    var img = s.getAttribute('data-img') || '', zoom = (s.getAttribute('data-pos') || 'intro') !== 'intro';
+    var img = s.getAttribute('data-img') || '', zoom = s.hasAttribute('data-pos') ? s.getAttribute('data-pos') !== 'intro' : p.k > 1;
     var zw = m ? W : W * 0.58, zh = m ? H * 0.5 : H;
     var fit = Math.min(zw / 1536, zh / 1024);
     var k = fit * p.k * (zoom ? 1 : (m ? 1.25 : 1.02));
-    var cx = m ? (img ? W * 0.3 : W * 0.5) : (zoom ? zw * 0.42 : zw * 0.52);
+    var cx = m ? (img ? W * 0.3 : W * 0.5) : (zoom ? zw * (img ? 0.3 : 0.42) : zw * 0.52);
     var cy = m ? H * (zoom ? 0.26 : 0.3) : H * (zoom ? 0.42 : 0.5);
     cam.style.transform = 'translate(' + (cx - p.x * k) + 'px,' + (cy - p.y * k) + 'px) scale(' + k + ')';
     var r = m ? 39 : 55;
@@ -61,7 +61,12 @@
       var pi = ep.querySelector('img'), pt = ep.querySelector('span');
       if (pi.getAttribute('src') !== img) pi.setAttribute('src', img);
       pi.setAttribute('alt', s.getAttribute('data-alt') || ''); pt.textContent = s.getAttribute('data-alt') || '';
-      var ex = m ? Math.min(W - 166, cx + r + 22) : cx + r + 40, ey = m ? cy - 50 : cy + r + 10;
+      // Photo aussi grande que la place le permet (sans déborder sur le texte ni sous la jauge)
+      var ex = m ? cx + r + 14 : cx + r + 34, ey = m ? cy - 70 : cy + r + 6;
+      var ew = m ? Math.min(W - ex - 10, (H * 0.5 - ey - 36) / 0.75 + 14) : Math.min(zw - ex - 20, (H - ey - 96) / 0.75 + 14, 560);
+      ew = Math.max(m ? 150 : 290, Math.round(ew));
+      if (m && ex + ew > W - 8) ex = Math.max(8, W - 8 - ew);
+      ep.style.width = ew + 'px';
       place(ep, ex, ey);
       if (l) { l.setAttribute('x1', cx + r * 0.7); l.setAttribute('y1', cy + r * 0.7 * (m ? -0.2 : 1)); l.setAttribute('x2', ex); l.setAttribute('y2', ey + (m ? 30 : 20)); }
     }
