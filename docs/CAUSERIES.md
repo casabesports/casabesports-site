@@ -55,3 +55,12 @@ Sans cette étape, les causeries marchent quand même. Seule la notification ne 
 - `js/vendor/pdfjs-3.11.174/` : l'afficheur de PDF (pdf.js, licence Apache 2.0).
 - `supabase/causeries.sql` : les tables, les droits et le dossier privé.
 - Ces fichiers ne sont chargés qu'à l'ouverture des causeries, pour ne pas alourdir le site.
+
+## La causerie d'exemple (mode d'emploi)
+Il existe une causerie complète et fictive, « US Exemple – FC Démo », qui sert de mode d'emploi. Elle n'est jamais enregistrée et personne ne peut la modifier.
+- **Où la trouver :**
+  - dans le Vestiaire du club, cadre « Les causeries », bouton « Voir l'exemple » ;
+  - dans BE+, onglet « Manuels et exemples », fiche « Causeries d'avant-match ».
+- **Ce qu'elle montre :** la causerie telle que la voient les joueurs. Sous chaque partie, une mention ✎ indique où le coach la remplit.
+- **Partir de cet exemple :** depuis les causeries de son club, le staff copie tout l'exemple dans un brouillon, puis remplace les noms et les textes. Rien n'est publié tant qu'il n'a pas appuyé sur Publier.
+- L'exemple peut s'exporter en PDF. Le bas de chaque page porte la mention « Exemple fictif ».

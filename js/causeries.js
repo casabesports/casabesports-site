@@ -92,7 +92,48 @@ var CasaCauseries = (function () {
     return (z.ouvre_le ? 'Ouverte depuis ' + quand(z.ouvre_le) : 'Ouverte') + (z.ferme_le ? ' · se ferme ' + quand(z.ferme_le) : '');
   }
   function evDe(id) { return (st.events || []).find(function (e) { return e.id === id; }) || null; }
-  function evLabel(e) { if (!e) return ''; var t = e.type === 'match' ? (e.adversaire ? (e.domicile === false ? e.adversaire + ' – ' + (st.clubNom || 'Nous') : (st.clubNom || 'Nous') + ' – ' + e.adversaire) : (e.titre || 'Match')) : (e.titre || (e.type === 'entrainement' ? 'Entraînement' : 'Rendez-vous')); return quand(e.debut, true) + ' · ' + t + (e.equipe ? ' (' + e.equipe + ')' : ''); }
+  function evLabel(e) { if (!e) return ''; if (e.exemple) return quand(e.debut, true) + ' · US Exemple – FC Démo (A)'; var t = e.type === 'match' ? (e.adversaire ? (e.domicile === false ? e.adversaire + ' – ' + (st.clubNom || 'Nous') : (st.clubNom || 'Nous') + ' – ' + e.adversaire) : (e.titre || 'Match')) : (e.titre || (e.type === 'entrainement' ? 'Entraînement' : 'Rendez-vous')); return quand(e.debut, true) + ' · ' + t + (e.equipe ? ' (' + e.equipe + ')' : ''); }
+  // ---------------------------------------------------------------- causerie d'exemple (fictive, jamais enregistrée)
+  // Sert de mode d'emploi aux coachs : ouverte depuis les causeries d'un club ou depuis BE+ (Manuels et exemples).
+  var EX_EV = { id: 'exemple-match', type: 'match', adversaire: 'FC Démo', domicile: true, lieu: 'Stade municipal', exemple: true,
+    debut: (function () { var d = new Date(); d.setDate(d.getDate() + ((6 - d.getDay() + 7) % 7 || 7)); d.setHours(18, 0, 0, 0); return d.toISOString(); })() };
+  // Où se remplit chaque partie (affiché sous les titres de l'exemple)
+  var EX_AIDE = { 'Le mot du coach': 'Contenu › Le mot et le plan', 'Ce qu’on retient du dernier match': 'Contenu › Le mot et le plan', 'Plan de jeu': 'Contenu › Le mot et le plan (+ Photos, partie « Plan de jeu »)',
+    'L’adversaire': 'Contenu › Le mot et le plan', 'La compo': 'Contenu › La compo : système, noms et numéros sur le terrain, brassard ©, remplaçants', 'Tireurs et marquages': 'Contenu › Tireurs et marquages',
+    'Les 3 clés': 'Contenu › Les 3 clés et la phrase', 'Schéma': 'Contenu › Schémas tactiques : une situation, plusieurs étapes animées' };
+  function j(id, camp, x, y, n, nom, o) { return Object.assign({ id: id, t: 'j', camp: camp, x: x, y: y, n: n, nom: nom || '' }, o || {}); }
+  function exemple() {
+    var EQ = [['Tom R.', '1'], ['Noé L.', '2'], ['Yanis K.', '4'], ['Sam P.', '5'], ['Max D.', '3'], ['Enzo F.', '6'], ['Léo M.', '8'], ['Lucas G.', '10'], ['Hugo B.', '7'], ['Adam S.', '9'], ['Nathan V.', '11']];
+    var compo = T.nouveau('football', 'Compo'); T.avecSysteme(compo, '4-3-3'); compo.titre = 'La compo';
+    compo.etapes[0].objets.forEach(function (o, i) { if (o.t === 'j' && EQ[i]) { o.nom = EQ[i][0]; o.n = EQ[i][1]; o.cap = o.nom === 'Yanis K.'; } });
+    // Corner offensif côté droit, en 2 étapes (animées) : départ au premier poteau, ballon au second
+    var c1 = [j('t', 'nous', 104.4, 1, '10', 'Lucas G.'), { id: 'bc', t: 'b', x: 104, y: 1.6 },
+      j('a', 'nous', 88, 30, '4', 'Yanis K.'), j('b', 'nous', 88, 38, '5', 'Sam P.'), j('c', 'nous', 86, 34, '9', 'Adam S.'), j('d', 'nous', 84, 44, '7', 'Hugo B.'), j('e', 'nous', 78, 34, '8', 'Léo M.'),
+      j('x1', 'adv', 101, 31, ''), j('x2', 'adv', 101, 37.5, ''), j('x3', 'adv', 98, 34, ''), j('x4', 'adv', 93, 27, ''), j('x5', 'adv', 93, 43, ''), j('xg', 'adv', 103.5, 34, 'G')];
+    var c2 = clone(c1).map(function (o) { var m = { a: [99.5, 27.5], b: [97, 40.5], c: [91, 34], d: [89, 46], e: [84, 34], bc: [97.5, 41.6] }[o.id]; if (m) { o.x = m[0]; o.y = m[1]; } return o; });
+    c2.push({ id: 'f1', t: 'f', kind: 'passe', p: [[104, 1.6], [97.6, 40]] }, { id: 'f2', t: 'f', kind: 'course', p: [[88, 30], [98, 28]] }, { id: 'f3', t: 'f', kind: 'course', p: [[88, 38], [95.6, 40.2]] }, { id: 'f4', t: 'f', kind: 'course', p: [[86, 34], [89.6, 34]] }, { id: 'f5', t: 'f', kind: 'tir', p: [[97.5, 41.6], [104.6, 35.5]] }, { id: 'tx', t: 'tx', x: 80, y: 60, s: 'Signe 1 : 2e poteau' });
+    var corner = { id: 'ex-corner', sport: 'football', situation: 'Corner offensif', titre: 'Signe 1', consigne: 'Lucas frappe rentrant au second poteau. Yanis attaque le premier poteau pour fixer, Sam arrive lancé au second. Adam reste au point de penalty pour le ballon repoussé, Léo à l’entrée de la surface.', vue: 'demi', etapes: [{ objets: c1 }, { objets: c2 }] };
+    // Pressing : on déclenche sur leur latéral gauche, on ferme l'axe
+    var p1 = [j('p9', 'nous', 66, 34, '9', 'Adam S.'), j('p7', 'nous', 62, 14, '7', 'Hugo B.'), j('p11', 'nous', 62, 54, '11', 'Nathan V.'), j('p8', 'nous', 54, 24, '8', 'Léo M.'), j('p10', 'nous', 54, 44, '10', 'Lucas G.'), j('p6', 'nous', 46, 34, '6', 'Enzo F.'),
+      j('y2', 'adv', 76, 8, ''), j('y4', 'adv', 82, 26, ''), j('y5', 'adv', 82, 42, ''), j('y6', 'adv', 70, 34, ''), j('yg', 'adv', 100, 34, 'G'), { id: 'bp', t: 'b', x: 77, y: 9.5 },
+      { id: 'g1', t: 'f', kind: 'pressing', p: [[62, 14], [74.5, 9]] }, { id: 'g2', t: 'f', kind: 'pressing', p: [[66, 34], [79.5, 24]] }, { id: 'g3', t: 'f', kind: 'course', p: [[54, 24], [67, 31]] }, { id: 'g4', t: 'f', kind: 'course', p: [[54, 44], [64, 38]] },
+      { id: 'gz', t: 'z', x: 66, y: 0, w: 20, h: 20 }, { id: 'gt', t: 'tx', x: 72, y: 4, s: 'Piège' }];
+    var pressing = { id: 'ex-pressing', sport: 'football', situation: 'Pressing', titre: 'Le piège côté gauche', consigne: 'Déclencheur : la passe vers leur latéral gauche. Hugo sort sur lui en fermant la ligne, Adam coupe le retour au défenseur central, Léo serre leur 6. On récupère dans la zone jaune et on sort vite côté opposé.', vue: 'entier', etapes: [{ objets: p1 }] };
+    var L = function (o) { var r = {}; Object.keys(o).forEach(function (k) { r[k] = { nom: o[k][0], note: o[k][1] || '' }; }); return r; };
+    return { id: 'exemple', exemple: true, club: st && st.club, evenement_id: EX_EV.id, section: 'seniors', equipe: 'A', sport: 'football', titre: 'Causerie · US Exemple – FC Démo', genre: 'modele', acces: 'convoques', telechargement: true, statut: 'publie', auteur_nom: 'J. Exemple',
+      contenu: { v: 1,
+        mot: 'Les gars, c’est le match qu’on attend depuis le début de la saison. Ils sont devant nous au classement, mais on a la meilleure défense du groupe. Ce soir, on joue ensemble, on parle, et on ne lâche rien jusqu’au coup de sifflet final.',
+        dernier: 'Bonne réaction en deuxième mi-temps. À corriger : trop de ballons perdus dans notre moitié, et on a laissé trop d’espace entre les lignes.',
+        plan: 'Bloc médian, pressing déclenché sur leur latéral gauche (voir le schéma). Ballon récupéré : on sort vite côté opposé, Hugo et Nathan restent larges. Sans ballon : 25 mètres maximum entre nos lignes.',
+        adversaire: 'Rapides sur les côtés, dangereux sur coups de pied arrêtés (grand n° 5). Leur 6 organise tout : on le serre dès qu’il reçoit.',
+        compo: compo, remplacants: [{ n: '12', nom: 'Jules A.' }, { n: '13', nom: 'Ilyes T.' }, { n: '14', nom: 'Paul C.' }, { n: '15', nom: 'Rayan B.' }, { n: '16', nom: 'Bastien L.' }],
+        schemas: [pressing, corner],
+        tireurs: { pen: { lignes: L({ p1: ['Lucas G.'], p2: ['Adam S.'], p3: ['Hugo B.'] }) }, corners: { lignes: L({ g: ['Léo M.', 'Rentrant'], d: ['Lucas G.', 'Rentrant'], s1: ['2e poteau', 'Sam arrive lancé'], s2: ['Court', 'Avec Léo'], der: ['Enzo F. · Max D.'] }) },
+          cornersd: { choix: 'Mixte', lignes: L({ m1: ['Yanis K.', 'Sur leur n° 5'], m2: ['Sam P.', 'Sur leur n° 9'], p1: ['Noé L.'], six: ['Adam S.'], ca: ['Hugo B.', 'Reste haut'] }) } },
+        cles: ['On sort vite côté opposé après la récupération', 'Zone + 2 au marquage sur leurs coups de pied arrêtés', 'On parle tout le match'],
+        phrase: 'Ensemble, du premier au dernier ballon.', photos: [] } };
+  }
+  function evDeZ(z) { return z && z.exemple ? EX_EV : evDe(z.evenement_id); }
   function pourQui(z) { return [SECTIONS[z.section] || '', z.equipe || ''].filter(Boolean).join(' · '); }
 
   // ---------------------------------------------------------------- ouverture
@@ -106,12 +147,15 @@ var CasaCauseries = (function () {
     st.onKey = function (e) { if (e.key === 'Escape' && !root.querySelector('.cz-modal')) { if (st.vue === 'liste') fermer(); else retour(); } };
     document.addEventListener('keydown', st.onKey); document.body.style.overflow = 'hidden';
     document.body.appendChild(root);
+    if (opts.demo && !ctx.club) { st.seulExemple = true; st.loading = false; st.clubNom = 'Exemple'; voirExemple(); return; }
     draw();
+    if (opts.demo) voirExemple();
     if (!A() || !moi()) { st.loading = false; draw(); return; }
     Promise.all([Store.staff(st.club), Store.mesMembres(st.club).catch(function () { return []; }), Store.events(st.club).catch(function () { return []; })]).then(function (r) {
       st.staff = r[0]; var mm = (r[1] || []).filter(function (m) { return m.statut === 'valide'; }); st.mesMembres = mm; st.monNom = mm[0] ? mm[0].nom : ((A().user && A().user.email) || '').split('@')[0]; st.events = r[2] || [];
       return charger();
     }).then(function () {
+      if (opts.demo) return;
       if (opts.id) return ouvrirId(opts.id);
       if (opts.nouvelle && st.staff) nouvelle();
     });
@@ -133,12 +177,12 @@ var CasaCauseries = (function () {
     document.removeEventListener('keydown', st.onKey); document.body.style.overflow = st.ovf || ''; st.root.remove();
     var b = st.back; st = null; if (b && b.focus) try { b.focus(); } catch (e) {}
   }
-  function retour() { if (st.stopAnim) { st.stopAnim(); st.stopAnim = null; } if (st.vue === 'tableau') { st.vue = 'edit'; draw(); return; } st.vue = 'liste'; st.z = null; charger(); draw(); }
+  function retour() { if (st.stopAnim) { st.stopAnim(); st.stopAnim = null; } if (st.seulExemple && st.vue === 'voir') { fermer(); return; } if (st.vue === 'tableau') { st.vue = 'edit'; draw(); return; } st.vue = 'liste'; st.z = null; charger(); draw(); }
 
   function draw() {
     if (!st) return; var r = st.root; r.innerHTML = '';
-    var back = st.vue !== 'liste' ? el('button', { type: 'button', class: 'cz-x cz-back', onclick: retour }, st.vue === 'tableau' ? '← Retour à la causerie' : '← Les causeries') : null;
-    r.appendChild(el('div', { class: 'cz-top' }, el('div', { class: 'cz-brand' }, el('span', { class: 'cz-k' }, 'Le Vestiaire · ' + (st.clubNom || '')), el('b', {}, 'Les causeries')), back, el('button', { type: 'button', class: 'cz-x', onclick: fermer, 'aria-label': 'Fermer les causeries' }, 'Fermer')));
+    var back = st.vue !== 'liste' ? el('button', { type: 'button', class: 'cz-x cz-back', onclick: retour }, st.vue === 'tableau' ? '← Retour à la causerie' : st.seulExemple ? '← Retour' : '← Les causeries') : null;
+    r.appendChild(el('div', { class: 'cz-top' }, el('div', { class: 'cz-brand' }, el('span', { class: 'cz-k' }, st.seulExemple ? 'BE+ · Mode d’emploi' : 'Le Vestiaire · ' + (st.clubNom || '')), el('b', {}, 'Les causeries')), back, el('button', { type: 'button', class: 'cz-x', onclick: fermer, 'aria-label': 'Fermer les causeries' }, 'Fermer')));
     var main = el('div', { class: 'cz-main' }); r.appendChild(main);
     if (st.vue === 'liste') liste(main); else if (st.vue === 'edit') edition(main); else if (st.vue === 'voir') lecture(main, st.z, false); else if (st.vue === 'tableau') tableau(main);
     main.scrollTop = 0;
@@ -160,13 +204,16 @@ var CasaCauseries = (function () {
     var side = el('div', { class: 'cz-side' },
       !st.staff ? null : el('div', { class: 'cz-box' }, el('span', { class: 'cz-k cz-k-ink' }, 'Pour le coach'), el('h3', { class: 'cz-h3' }, 'Trois façons de faire'),
         el('ul', { class: 'cz-ul' }, el('li', {}, el('b', {}, 'Déposer son PDF'), ' : il s’affiche tout seul, page par page.'), el('li', {}, el('b', {}, 'Prendre une photo'), ' de son tableau ou de sa feuille.'), el('li', {}, el('b', {}, 'Remplir le modèle Casa'), ' : tableau tactique, tireurs, export PDF.'))),
+      el('div', { class: 'cz-box cz-ex-box' }, el('span', { class: 'cz-k cz-k-ink' }, 'Mode d’emploi'), el('h3', { class: 'cz-h3' }, 'Une causerie d’exemple'),
+        el('p', { class: 'cz-aide' }, 'Une causerie complète et fictive (US Exemple – FC Démo) : ce que voient les joueurs, partie par partie, et où chaque partie se remplit.'),
+        el('button', { type: 'button', class: 'cz-btn cz-dark', onclick: voirExemple }, 'Voir l’exemple')),
       el('div', { class: 'cz-box' }, el('span', { class: 'cz-k cz-k-ink' }, 'Qui la voit ?'), el('h3', { class: 'cz-h3' }, 'Seulement les personnes choisies'),
         el('ul', { class: 'cz-ul' }, el('li', {}, 'Les convoqués du match, le staff, et les personnes que le coach ajoute.'), el('li', {}, 'Jamais le public, ni les autres équipes, ni l’adversaire.'), el('li', {}, 'Le coach choisit l’heure d’ouverture et de fermeture.'))));
     w.appendChild(el('div', { class: 'cz-grid' }, box, side));
     main.appendChild(w);
   }
   function carte(z) {
-    var ev = evDe(z.evenement_id), d = new Date(ev ? ev.debut : (z.ouvre_le || z.cree_le)), e = etat(z), lu = st.lus[z.id];
+    var ev = evDeZ(z), d = new Date(ev ? ev.debut : (z.ouvre_le || z.cree_le)), e = etat(z), lu = st.lus[z.id];
     var tags = el('div', { class: 'cz-row' }, el('span', { class: 'cz-tag cz-t-' + z.genre }, GENRES[z.genre][0]), st.staff || e[0] !== 'Ouverte' ? el('span', { class: 'cz-tag ' + e[1] }, e[0]) : null, el('span', { class: 'cz-meta' }, [pourQui(z), z.auteur_nom].filter(Boolean).join(' · ')));
     var acts = el('div', { class: 'cz-row cz-acts' }, el('button', { type: 'button', class: 'cz-lnk', onclick: function () { voir(z); } }, 'Ouvrir'));
     if (st.staff) {
@@ -660,6 +707,13 @@ var CasaCauseries = (function () {
   }
 
   // ---------------------------------------------------------------- lecture (joueurs) et aperçu
+  function voirExemple() { st.z = exemple(); st.notes = ''; st.vue = 'voir'; draw(); }
+  // Le coach copie l'exemple dans un brouillon de son club (rien n'est publié)
+  function partirExemple() {
+    var x = exemple(), b = base(); b.contenu = clone(x.contenu); b.sport = st.sport === 'football' ? 'football' : b.sport;
+    if (b.sport !== 'football') { b.contenu.compo = null; b.contenu.schemas = []; b.contenu.tireurs = {}; }
+    st.z = b; st.etape = 'reglages'; st.vue = 'edit'; st.acces = []; st.notes = ''; draw(); say('Exemple copié dans un brouillon : remplacez les noms et les textes, puis enregistrez.');
+  }
   function voir(z) {
     Promise.all([Store.un(z.id), st.staff ? Store.notes(z.id) : Promise.resolve('')]).then(function (r) {
       if (!r[0]) { say('Cette causerie n’est pas (ou plus) ouverte pour vous.'); return; }
@@ -667,10 +721,11 @@ var CasaCauseries = (function () {
     }, function (e) { say(msg(e)); });
   }
   function lecture(main, z, apercu) {
-    var c = z.contenu || {}, ev = evDe(z.evenement_id), w = el('div', { class: 'cz-wrap cz-wrap-read' }), sp = sportCle(z);
+    var c = z.contenu || {}, ev = evDeZ(z), w = el('div', { class: 'cz-wrap cz-wrap-read' }), sp = sportCle(z);
     var card = el('article', { class: 'cz-read' });
     card.appendChild(el('header', { class: 'cz-rh' }, el('span', { class: 'cz-k' }, 'Causerie d’avant-match' + (pourQui(z) ? ' · ' + pourQui(z) : '')), el('h2', {}, z.titre), el('small', {}, [ev ? evLabel(ev) : '', ev && ev.lieu, z.auteur_nom ? 'Coach ' + z.auteur_nom : ''].filter(Boolean).join(' · '))));
-    var sec = function (t, body, cls) { if (!body) return; card.appendChild(el('section', { class: 'cz-rs ' + (cls || '') }, el('h3', {}, t), body)); };
+    var sec = function (t, body, cls) { if (!body) return; var aide = z.exemple ? (EX_AIDE[t] || (/·/.test(t) ? EX_AIDE['Schéma'] : '')) : ''; card.appendChild(el('section', { class: 'cz-rs ' + (cls || '') }, el('h3', {}, t), aide ? el('p', { class: 'cz-exa' }, '✎ Se remplit dans : ' + aide) : null, body)); };
+    if (z.exemple) w.appendChild(el('div', { class: 'cz-info cz-ex-ban' }, el('b', {}, 'Exemple fictif · mode d’emploi. '), 'Voici une causerie telle que la voient les joueurs convoqués. Sous chaque titre, ✎ indique où le coach la remplit (Vestiaire du club › Les causeries › « + Nouvelle causerie »). Les noms et le match sont inventés ; rien n’est enregistré.'));
     var para = function (v) { return vide(v) ? null : el('p', {}, v); };
     if (z.fichier) { var pv = el('div', { class: 'cz-pdfv' }); sec('Le document du coach', pv); setTimeout(function () { voirPdf(pv, z); }, 0); }
     sec('Le mot du coach', para(c.mot));
@@ -694,9 +749,14 @@ var CasaCauseries = (function () {
     if (!vide(c.phrase)) card.appendChild(el('div', { class: 'cz-rq' }, c.phrase));
     if (st.staff && !vide(st.notes)) sec('Notes du staff (jamais visibles des joueurs)', para(st.notes), 'cz-rs-staff');
     if (card.children.length === 1) card.appendChild(el('p', { class: 'cz-vide cz-pad' }, 'La causerie est encore vide : ajoutez un PDF, une photo ou remplissez le modèle.'));
-    card.appendChild(el('footer', { class: 'cz-rf' }, el('span', {}, 'Le Vestiaire · Casa Besports'), el('span', {}, 'Confidentiel · ' + (st.monNom || 'document interne à l’équipe'))));
+    card.appendChild(el('footer', { class: 'cz-rf' }, el('span', {}, 'Le Vestiaire · Casa Besports'), el('span', {}, z.exemple ? 'Exemple fictif · Casa Besports' : 'Confidentiel · ' + (st.monNom || 'document interne à l’équipe'))));
     w.appendChild(card);
-    if (!apercu) {
+    if (!apercu && z.exemple) {
+      var xb = el('div', { class: 'cz-vu' }, el('span', {}, 'Exemple fictif : à vous de jouer.'));
+      xb.appendChild(el('div', { class: 'cz-row' }, el('button', { type: 'button', class: 'cz-btn cz-ghost-w', onclick: function () { exporter(z, false); } }, 'Exporter l’exemple en PDF'),
+        st.staff && !st.seulExemple ? el('button', { type: 'button', class: 'cz-btn', onclick: partirExemple }, 'Partir de cet exemple') : null));
+      w.appendChild(xb);
+    } else if (!apercu) {
       var bar = el('div', { class: 'cz-vu' });
       if (!st.staff) {
         var lu = !!st.mesLus[z.id];
@@ -767,7 +827,7 @@ var CasaCauseries = (function () {
     var F = { k: '700 ' + (tel ? 24 : 22) + 'px "Barlow Condensed", "Arial Narrow", sans-serif', h1: '800 ' + (tel ? 58 : 54) + 'px "League Spartan", "Arial Black", sans-serif', h2: '800 ' + (tel ? 30 : 28) + 'px "League Spartan", "Arial Black", sans-serif', p: '400 ' + (tel ? 30 : 26) + 'px Inter, Arial, sans-serif', pb: '700 ' + (tel ? 30 : 26) + 'px Inter, Arial, sans-serif', s: '400 ' + (tel ? 24 : 21) + 'px Inter, Arial, sans-serif', q: '800 ' + (tel ? 40 : 36) + 'px "League Spartan", "Arial Black", sans-serif' };
     var LH = tel ? 44 : 38;
     var meas = el('canvas').getContext('2d');
-    var pages = [[]], y = 0, ev = evDe(z.evenement_id);
+    var pages = [[]], y = 0, ev = evDeZ(z);
     function page() { pages.push([]); y = M + 50; }
     function need(h) { if (y + h > PH - M - FOOT) page(); }
     function op(f) { pages[pages.length - 1].push(f); }
@@ -815,7 +875,7 @@ var CasaCauseries = (function () {
     return document.fonts && document.fonts.ready ? document.fonts.ready.then(run) : run();
     function run() {
       return jobs.reduce(function (p, j) { return p.then(function () { return j(); }); }, Promise.resolve()).then(function () {
-        var N = pages.length, nom = opt.nom ? 'Confidentiel · ' + (st.monNom || 'document interne') : 'Document interne à l’équipe';
+        var N = pages.length, nom = z.exemple ? 'Exemple fictif · Casa Besports' : opt.nom ? 'Confidentiel · ' + (st.monNom || 'document interne') : 'Document interne à l’équipe';
         var jp = pages.map(function (ops, i) {
           var cv = el('canvas'); cv.width = PW; cv.height = PH; var x = cv.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, PW, PH); x.textBaseline = 'alphabetic';
           if (i > 0) { x.fillStyle = '#10283a'; x.font = F.k; x.fillText((z.titre || '').toUpperCase(), M, M); x.fillStyle = '#e3ded3'; x.fillRect(M, M + 14, CW, 2); }
@@ -944,6 +1004,7 @@ var CasaCauseries = (function () {
       '.cz-cap{flex:none;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--cz-sun);color:#10283a;border:2px solid #10283a;font:900 12px/1 "League Spartan",sans-serif;font-style:normal}',
       '.cz-feuille{display:grid;gap:1rem;margin-top:.8rem}.cz-feuille .cz-k{margin-bottom:.2rem}',
       '.cz-remps{display:flex;flex-direction:column;gap:.45rem}.cz-remp{display:grid;grid-template-columns:4.5rem minmax(0,1fr) auto auto;gap:.45rem;align-items:center}',
+      '.cz-exa{margin:-.25rem 0 .55rem;font:600 12px/1.35 Inter,sans-serif;color:var(--muted,#5e5b53);background:var(--surface-2,#efebe3);padding:.3rem .5rem;border-left:3px solid var(--cz-sun)}.cz-ex-box{border-top:3px solid var(--cz-sun)}.cz-ex-ban{margin-bottom:.8rem}',
       '.cz-rq{padding:1rem 1.2rem;background:var(--surface-2,#efebe3);border-left:5px solid var(--cz-sun);font:800 18px/1.2 "League Spartan",sans-serif;text-transform:uppercase;color:var(--ink,#10283a)}',
       '.cz-rf{display:flex;flex-wrap:wrap;gap:.4rem;justify-content:space-between;padding:.6rem 1.2rem;font:700 10.5px/1.2 "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted,#5e5b53)}',
       '.cz-vu{position:sticky;bottom:0;display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;justify-content:space-between;background:var(--cz-rade);color:#fff;padding:.8rem 1rem calc(.8rem + env(safe-area-inset-bottom,0px));margin-top:1rem}.cz-vu .cz-ghost-w{color:#fff;border-color:rgba(255,255,255,.7)}',
@@ -965,5 +1026,5 @@ var CasaCauseries = (function () {
     document.head.appendChild(s);
   }
 
-  return { open: open, fermer: fermer, _st: function () { return st; }, _pdf: pdfDe, _autorise: autorise };
+  return { exemple: exemple, open: open, fermer: fermer, _st: function () { return st; }, _pdf: pdfDe, _autorise: autorise };
 })();

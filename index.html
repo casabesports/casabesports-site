@@ -7057,6 +7057,7 @@ img, video, canvas, svg { max-width: 100%; }
                   <sc-if value="{{man.f.exIsTable}}" hint-placeholder-val="{{ true }}">
                     <div class="mn-tbl" role="table"><div class="mn-tr mn-th" role="row"><sc-for list="{{man.f.cols}}" as="co" hint-placeholder-count="3"><span role="columnheader">{{co.t}}</span></sc-for></div><sc-for list="{{man.f.rows}}" as="rw" hint-placeholder-count="4"><div class="mn-tr" role="row"><sc-for list="{{rw.cells}}" as="ce" hint-placeholder-count="3"><span role="cell" data-k="{{ce.k}}">{{ce.t}}</span></sc-for></div></sc-for></div>
                   </sc-if>
+                  <sc-if value="{{man.f.canDemo}}" hint-placeholder-val="{{ false }}"><div class="mn-act"><button type="button" class="btn btn-gold" onClick="{{man.f.demo}}">Ouvrir la causerie d’exemple</button><span class="mn-note">Une causerie complète et fictive, telle que la voient les joueurs, avec sous chaque partie l’endroit où le coach la remplit.</span></div></sc-if>
                   <sc-if value="{{man.f.canCopy}}" hint-placeholder-val="{{ false }}"><div class="mn-act"><button type="button" class="btn btn-gold" onClick="{{man.f.copy}}">{{man.f.copyLabel}}</button><span class="mn-note">Le brouillon reste privé : remplacez l’exemple par votre contenu avant de l’envoyer.</span></div></sc-if>
                 </section>
               </div>

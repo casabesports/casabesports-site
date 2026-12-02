@@ -1565,9 +1565,9 @@ class Component extends DCLogic {
       window.CasaCharge(window.CASA_LIBS.causeries).then(() => { this._czLoad = false; this.openCauseries(o); }).catch(() => { this._czLoad = false; this.say('Les causeries n’ont pas pu se charger. Vérifiez votre connexion.'); });
       return;
     }
-    if (!window.CasaCauseries || !o.club) return;
+    if (!window.CasaCauseries || (!o.club && !o.demo)) return;
     const D = this.data(), s = this.state;
-    window.CasaCauseries.open({ club: o.club, clubs: D.clubs, isAdmin: s.role === 'admin', say: (m) => this.say(m), connect: () => this.setState({ loginOpen: true, linkSent: false }) }, { id: o.id || null, nouvelle: !!o.nouvelle });
+    window.CasaCauseries.open({ club: o.club, clubs: D.clubs, isAdmin: s.role === 'admin', say: (m) => this.say(m), connect: () => this.setState({ loginOpen: true, linkSent: false }) }, { id: o.id || null, nouvelle: !!o.nouvelle, demo: !!o.demo });
   }
   // Ma trajectoire (js/trajectoire.js) : le suivi de l'athlète (stats par discipline, forme, objectifs, projection), chargé à la demande
   // Tableau des partenaires en affiche (js/sponsors.js, chargé à la demande) : PNG, JPEG, PDF, SVG ou impression
@@ -2722,7 +2722,7 @@ class Component extends DCLogic {
       this.setState({ posts: [p].concat(posts), studioTab: 'edit', editId: id, edMode: 'write', aiOutKind: null, manId: null });
       this.say('Brouillon créé : remplacez l’exemple par votre article.');
     };
-    const MAN = typeof CasaManuels !== 'undefined' ? CasaManuels.vals(this, { isAdmin, staffRole: s.staffRole || 'redacteur', clubRole: isClubRole, outils, tab: s.studioTab, go: (t) => this.setState({ studioTab: t }), lineup: () => this.openLineup({ sport: s.dSport || null }), copier: manCopier,
+    const MAN = typeof CasaManuels !== 'undefined' ? CasaManuels.vals(this, { isAdmin, staffRole: s.staffRole || 'redacteur', clubRole: isClubRole, outils, tab: s.studioTab, go: (t) => this.setState({ studioTab: t }), lineup: () => this.openLineup({ sport: s.dSport || null }), causeries: () => this.openCauseries({ demo: true }), copier: manCopier,
       aideOpen: (id) => this.setState({ rxu: Object.assign({}, s.rxu || {}, { aideOpen: true, aideId: id }) }) }) : { items: [], ici: { show: false } };
     const studioNav = studioNav0.map((n, i) => { const id = studioTabs[i][0]; const b = id === 'fil' ? RXV.badges.fil : id === 'prod' ? RXV.badges.prod : 0; return b ? Object.assign({}, n, { hasBadge: true, badge: String(b) }) : n; });
     const team = X.team.map((m) => ({ name: m.id === 'admin' ? (s.role === 'admin' && s.name.trim() ? s.name : m.name) : m.name, mail: m.mail, role: m.role === 'admin' ? 'Administrateur principal' : 'Rédacteur', c1: '✓', c2: '✓', c3: m.role === 'admin' ? '✓' : '—', c4: m.role === 'admin' ? '✓' : '—' }));
