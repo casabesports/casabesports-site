@@ -3069,15 +3069,13 @@ html[data-decor="papier"] .art-txt { font-family: 'Source Serif 4', Georgia, ser
 @media (max-width: 760px) { html[data-cb-view="jeux"] .fab-lieu, html[data-cb-view="jeux"] .fab-ia, html[data-cb-view="checkout"] .fab-lieu, html[data-cb-view="checkout"] .fab-ia, html[data-cb-view="order"] .fab-lieu, html[data-cb-view="order"] .fab-ia { display: none !important; } }
 .fab-ia { background: var(--rade) !important; box-shadow: 0 0 0 2px #ffffff, 0 0 0 3.5px var(--rade) !important; }
 
-/* ===== À propos sur le plan du navire (js/apropos-navire.js) : plan plein écran, texte posé dessus, DA BE+ ===== */
+/* ===== À propos dans le phare, Culture dans la gare maritime (js/apropos-navire.js) : plan plein écran, texte posé dessus, DA BE+ ===== */
 .abn { --abn-plan: #032c54; --abn-nuit: #01213f; --abn-rade: #10283a; --abn-or: #f2b33d; --abn-t2: #c9d6dc; background: var(--abn-nuit); color: #fff; font-family: var(--font-body, Mulish, sans-serif); }
 .abn-voyage { position: relative; }
 .abn-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: var(--abn-plan); z-index: 1; }
 .abn-houle { position: absolute; inset: 0; perspective: 1200px; perspective-origin: 30% 45%; }
-/* roulis du navire : il berce la vue d'ensemble et les déplacements, et se calme quand on s'arrête devant une photo (pour qu'elle reste nette) */
-.abn-js:not(.abn-theatre):not(.abn-pose) .abn-houle { animation: abn-roulis 9s ease-in-out infinite; }
-.abn-js.abn-theatre:not(.abn-pose) .abn-houle { animation: abn-souffle 12s ease-in-out infinite; }
-@keyframes abn-roulis { 0%, 100% { transform: translateY(-3px) rotate(-.6deg); } 50% { transform: translateY(3px) rotate(.6deg); } }
+/* respiration lente de la vue d'ensemble, qui se calme quand on s'arrête devant une photo (pour qu'elle reste nette) */
+.abn-js:not(.abn-pose) .abn-houle { animation: abn-souffle 12s ease-in-out infinite; }
 @keyframes abn-souffle { 0%, 100% { transform: translateY(-1.5px); } 50% { transform: translateY(1.5px); } }
 .abn-cam { position: absolute; left: 0; top: 0; width: 1536px; height: 1024px; transform-origin: 0 0; filter: drop-shadow(0 0 18px rgba(120,180,255,.18)); }
 .abn-fond { position: absolute; inset: -20%; pointer-events: none; background-color: var(--abn-plan);
@@ -3112,7 +3110,7 @@ html[data-decor="papier"] .art-txt { font-family: 'Source Serif 4', Georgia, ser
 .abn-js .abn-step { opacity: .25; }
 .abn-js .abn-step.on { opacity: 1; }
 /* Sans JavaScript (ou avant qu'il démarre) : le plan s'affiche en entier en fond ; ensuite, c'est la caméra qui le montre */
-.abn-stage { background-color: var(--abn-plan); background-repeat: no-repeat; background-position: 30% 45%; background-size: min(100%, 1100px) auto; }
+.abn-stage { background-color: var(--abn-plan); background-repeat: no-repeat; background-position: 30% 45%; background-size: contain; }
 .abn-js .abn-stage { background-image: none !important; }
 .abn-btn-mini { pointer-events: auto; margin-top: 8px; font: 700 12px/1 'League Spartan', sans-serif; letter-spacing: .1em; text-transform: uppercase; border: 1px solid var(--abn-or); background: var(--abn-or); color: var(--abn-rade); padding: 11px 14px 9px; cursor: pointer; border-radius: 0; }
 .abn-btn-mini:hover, .abn-btn-mini:focus-visible { background: transparent; color: #fff; }
@@ -3165,7 +3163,7 @@ html[data-decor="papier"] .art-txt { font-family: 'Source Serif 4', Georgia, ser
 .abn-decor.d-tableau .abn-decor-cadre img { box-shadow: inset 0 0 1em rgba(0,0,0,.4); }
 /* lumière chaude du tableau : halo doré autour du cadre */
 .abn-decor.d-tableau figcaption { margin: .9em auto 0; width: max-content; max-width: 90%; text-align: center; font-size: 1.15em; color: #3b2a0b; background: linear-gradient(135deg, #f7d77e, #c99a3a); padding: .45em .9em .35em; box-shadow: 0 .3em .8em rgba(0,0,0,.4); }
-/* cadre suspendu à un clou de laiton par un cordage, qui se balance doucement (navire en mer) */
+/* cadre suspendu à un clou de laiton par un cordage, qui se balance doucement */
 .abn-decor.d-suspendue { transform-origin: 50% -4.6em; }
 /* le cadre vient d'être accroché : il se balance puis s'immobilise (et reste net) */
 .abn-decor.d-suspendue.on { animation: abn-balance 4.2s ease-out 1; }
@@ -3198,7 +3196,17 @@ html[data-decor="papier"] .art-txt { font-family: 'Source Serif 4', Georgia, ser
   -webkit-mask-image: linear-gradient(170deg, #000 0%, rgba(0,0,0,.5) 40%, transparent 75%); mask-image: linear-gradient(170deg, #000 0%, rgba(0,0,0,.5) 40%, transparent 75%);
   animation: abn-rayons 14s ease-in-out infinite alternate; }
 @keyframes abn-rayons { from { transform: translateX(-3%) skewX(-2deg); } to { transform: translateX(3%) skewX(2deg); } }
-.abn-theatre .abn-rayons { background: conic-gradient(from 160deg at 50% -10%, rgba(255,236,190,0) 0deg, rgba(255,236,190,.16) 12deg, rgba(255,236,190,0) 24deg, rgba(255,236,190,0) 30deg, rgba(255,236,190,.12) 38deg, rgba(255,236,190,0) 48deg); -webkit-mask-image: linear-gradient(180deg, #000, transparent 85%); mask-image: linear-gradient(180deg, #000, transparent 85%); }
+/* Gare maritime : la lumière tombe de la verrière */
+.abn-gare .abn-rayons { background: repeating-linear-gradient(93deg, rgba(255,236,190,0) 0 90px, rgba(255,236,190,.11) 90px 150px, rgba(255,236,190,0) 150px 260px); -webkit-mask-image: linear-gradient(180deg, #000, rgba(0,0,0,.4) 50%, transparent 85%); mask-image: linear-gradient(180deg, #000, rgba(0,0,0,.4) 50%, transparent 85%); }
+/* Phare : pas de rayons, le faisceau de la lanterne (or BE+) balaie la nuit */
+.abn-phare .abn-rayons { display: none; }
+.abn-faisceau { position: absolute; left: -999px; top: 0; width: 0; height: 0; pointer-events: none; --fk: 1; }
+.abn-faisceau i { position: absolute; left: calc(-40px * var(--fk)); top: calc(-40px * var(--fk)); width: calc(80px * var(--fk)); height: calc(80px * var(--fk)); border-radius: 50%; mix-blend-mode: screen;
+  background: radial-gradient(circle, rgba(255,240,200,.95) 0, rgba(242,179,61,.6) 28%, rgba(242,179,61,0) 70%); animation: abn-feu 7s ease-in-out infinite; }
+.abn-faisceau b { position: absolute; left: 0; top: calc(-110px * var(--fk)); width: 170vmax; height: calc(220px * var(--fk)); transform-origin: 0 50%; mix-blend-mode: screen;
+  background: linear-gradient(90deg, rgba(255,232,170,.6), rgba(242,179,61,.2) 35%, rgba(242,179,61,0) 80%); clip-path: polygon(0 46%, 100% 0, 100% 100%, 0 54%); animation: abn-balayage 7s ease-in-out infinite; }
+@keyframes abn-balayage { 0%, 100% { transform: scaleX(1); opacity: .9; } 25%, 75% { transform: scaleX(.02); opacity: .1; } 50% { transform: scaleX(-1); opacity: .9; } }
+@keyframes abn-feu { 0%, 50%, 100% { opacity: 1; transform: scale(1); } 25%, 75% { opacity: .5; transform: scale(.75); } }
 .abn-brume { position: absolute; inset: -20%; pointer-events: none; opacity: .55;
   background: radial-gradient(ellipse 40% 22% at 30% 70%, rgba(170,200,235,.16), transparent 70%), radial-gradient(ellipse 35% 18% at 75% 30%, rgba(170,200,235,.12), transparent 70%), radial-gradient(ellipse 50% 25% at 55% 95%, rgba(170,200,235,.14), transparent 70%);
   animation: abn-brume 26s ease-in-out infinite alternate; }
@@ -3212,7 +3220,7 @@ html[data-decor="papier"] .art-txt { font-family: 'Source Serif 4', Georgia, ser
 .abn-son i b:nth-child(2) { animation-delay: .3s !important; } .abn-son i b:nth-child(3) { animation-delay: .6s !important; }
 @keyframes abn-eq { from { height: 3px; } to { height: 12px; } }
 @media (max-width: 899px) { .abn-son { top: 10px; right: 12px; padding: 9px 11px 7px; } }
-@media (prefers-reduced-motion: reduce) { .abn-rayons, .abn-brume, .abn-houle, .abn-decor.d-suspendue.on { animation: none !important; } .abn-seuil { display: none; } }
+@media (prefers-reduced-motion: reduce) { .abn-rayons, .abn-brume, .abn-houle, .abn-decor.d-suspendue.on, .abn-faisceau i, .abn-faisceau b { animation: none !important; } .abn-seuil { display: none; } }
 @media (prefers-reduced-motion: reduce) { .abn-cam, .abn-step, .abn-cible, .abn-etiq, .abn-epingle, .abn-lien, .abn-spot { transition: none !important; animation: none !important; } .abn-poussiere { display: none; } }
 </style>
 <style>
@@ -8068,15 +8076,15 @@ img, video, canvas, svg { max-width: 100%; }
 </sc-if>
 <!-- ================= PARTENAIRES ================= -->
 <!-- ================= À PROPOS ================= -->
-<!-- Page À propos « sur le plan du navire » : le texte vient de contenus/apropos.js (Espace admin › Contenus du site › À propos).
+<!-- Page À propos « dans le phare » (plan assets/apropos/plan-phare.png, 941 × 1672) : le texte vient de contenus/apropos.js (Espace admin › Contenus du site › À propos).
      Le zoom, les cercles et les photos épinglées sont gérés par js/apropos-navire.js. -->
 <sc-if value="{{isAbout}}" hint-placeholder-val="{{ false }}">
-  <article class="abn" aria-labelledby="ab-titre">
+  <article class="abn abn-phare" data-plan="941x1672" aria-labelledby="ab-titre">
     <div class="abn-voyage">
-      <div class="abn-stage" aria-hidden="true" style="background-image: url('/assets/apropos/plan-navire.png?v=__VERSION__')">
+      <div class="abn-stage" aria-hidden="true" style="background-image: url('/assets/apropos/plan-phare.png?v=__VERSION__')">
         <div class="abn-fond"></div>
-        <div class="abn-houle"><div class="abn-cam"><img src="/assets/apropos/plan-navire.png?v=__VERSION__" alt=""><figure class="abn-decor"><div class="abn-decor-cadre"><img alt=""></div><figcaption></figcaption></figure></div>
-          <div class="abn-seuil"><img src="/assets/apropos/plan-navire.png?v=__VERSION__" alt=""></div></div>
+        <div class="abn-houle"><div class="abn-cam"><img src="/assets/apropos/plan-phare.png?v=__VERSION__" alt=""><figure class="abn-decor"><div class="abn-decor-cadre"><img alt=""></div><figcaption></figcaption></figure></div>
+          <div class="abn-seuil"><img src="/assets/apropos/plan-phare.png?v=__VERSION__" alt=""></div></div>
         <div class="abn-rayons"></div><div class="abn-brume"></div><canvas class="abn-poussiere"></canvas>
         <div class="abn-spot"></div>
         <div class="abn-voile"></div>
@@ -8089,7 +8097,7 @@ img, video, canvas, svg { max-width: 100%; }
         <nav class="abn-jauge"></nav>
       </div>
       <div class="abn-recit">
-        <section class="abn-step" data-pos="intro" data-n="{{about.nNavire}}">
+        <section class="abn-step" data-pos="intro" data-n="{{about.nPhare}}">
           <div class="abn-bloc">
             <div class="abn-eb">{{about.surtitre}}</div>
             <h1 id="ab-titre" class="abn-h1"><span>{{about.titre}}</span></h1>
@@ -8098,7 +8106,7 @@ img, video, canvas, svg { max-width: 100%; }
           </div>
         </section>
         <sc-if value="{{about.hasManifeste}}" hint-placeholder-val="{{ true }}">
-          <section class="abn-step" data-pos="couples" data-n="{{about.nCouples}}" data-img="{{about.photo}}" data-alt="{{about.photoAlt}}">
+          <section class="abn-step" data-pos="tour" data-n="{{about.nTour}}" data-img="{{about.photo}}" data-alt="{{about.photoAlt}}">
             <div class="abn-bloc">
               <div class="abn-eb">{{about.manifesteSurtitre}}</div>
               <sc-for list="{{about.manifeste}}" as="am" hint-placeholder-count="2"><p class="{{am.cls}}">{{am.t}}</p></sc-for>
@@ -8117,7 +8125,7 @@ img, video, canvas, svg { max-width: 100%; }
           </section>
         </sc-for>
         <sc-if value="{{about.hasPiliers}}" hint-placeholder-val="{{ true }}">
-          <section class="abn-step" data-pos="beaupre" data-n="{{about.nBeaupre}}">
+          <section class="abn-step" data-pos="lanterne" data-n="{{about.nLanterne}}">
             <div class="abn-bloc">
               <div class="abn-eb">{{about.raisonSurtitre}}</div>
               <h2 class="abn-h2"><span>{{about.raisonTitre}}</span></h2>
@@ -8128,7 +8136,7 @@ img, video, canvas, svg { max-width: 100%; }
           </section>
         </sc-if>
         <sc-if value="{{about.hasSignature}}" hint-placeholder-val="{{ true }}">
-          <section class="abn-step" data-pos="poupe" data-n="{{about.nPoupe}}">
+          <section class="abn-step" data-pos="feu" data-n="{{about.nFeu}}">
             <div class="abn-bloc">
               <div class="abn-eb">{{about.signatureSurtitre}}</div>
               <p class="abn-cit">{{about.signature}}</p>
@@ -8137,7 +8145,7 @@ img, video, canvas, svg { max-width: 100%; }
           </section>
         </sc-if>
         <sc-if value="{{about.hasAppel}}" hint-placeholder-val="{{ true }}">
-          <section class="abn-step" data-pos="plan" data-n="{{about.nPlan}}">
+          <section class="abn-step" data-pos="plans" data-n="{{about.nPlans}}">
             <div class="abn-bloc">
               <div class="abn-eb">{{about.appelSurtitre}}</div>
               <h2 class="abn-h2"><span>{{about.appelTitre}}</span></h2>
@@ -9060,14 +9068,14 @@ img, video, canvas, svg { max-width: 100%; }
 
 <!-- ================= CULTURE : ART, MÉMOIRE ET SPORT ================= -->
 <sc-if value="{{isCulture}}" hint-placeholder-val="{{ false }}">
-  <!-- La visite sur le plan du théâtre à l’italienne (même mécanique que l’À propos : js/apropos-navire.js).
-       Pour déplacer un point de zoom : data-x, data-y (pixels de l’image 1536 × 1024) et data-k (zoom) de chaque étape. -->
-  <article class="abn abn-theatre" aria-labelledby="cu-titre">
+  <!-- La visite dans la gare maritime (même mécanique que l’À propos : js/apropos-navire.js).
+       Pour déplacer un point de zoom : data-x, data-y (pixels de l’image 941 × 1672, attribut data-plan) et data-k (zoom) de chaque étape. -->
+  <article class="abn abn-gare" data-plan="941x1672" aria-labelledby="cu-titre">
     <div class="abn-voyage">
-      <div class="abn-stage" aria-hidden="true" style="background-image: url('/assets/culture/plan-theatre.png?v=__VERSION__')">
+      <div class="abn-stage" aria-hidden="true" style="background-image: url('/assets/culture/plan-gare.png?v=__VERSION__')">
         <div class="abn-fond"></div>
-        <div class="abn-houle"><div class="abn-cam"><img src="/assets/culture/plan-theatre.png?v=__VERSION__" alt=""><figure class="abn-decor"><div class="abn-decor-cadre"><img alt=""></div><figcaption></figcaption></figure></div>
-          <div class="abn-seuil"><img src="/assets/culture/plan-theatre.png?v=__VERSION__" alt=""></div></div>
+        <div class="abn-houle"><div class="abn-cam"><img src="/assets/culture/plan-gare.png?v=__VERSION__" alt=""><figure class="abn-decor"><div class="abn-decor-cadre"><img alt=""></div><figcaption></figcaption></figure></div>
+          <div class="abn-seuil"><img src="/assets/culture/plan-gare.png?v=__VERSION__" alt=""></div></div>
         <div class="abn-rayons"></div><div class="abn-brume"></div><canvas class="abn-poussiere"></canvas>
         <div class="abn-spot"></div>
         <div class="abn-voile"></div>
@@ -9080,23 +9088,23 @@ img, video, canvas, svg { max-width: 100%; }
         <nav class="abn-jauge"></nav>
       </div>
       <div class="abn-recit">
-          <section class="abn-step" data-x="768" data-y="330" data-k="1" data-n="La façade">
+          <section class="abn-step" data-x="470" data-y="836" data-k="1" data-n="Le hall">
             <div class="abn-bloc">
               <div class="abn-eb">Culture — la salle BE+</div>
               <h1 id="cu-titre" class="abn-h1"><span>Le sport a aussi sa scène</span></h1>
               <p class="abn-chapo">L’exposition, les parcours, les lieux de culture de la Manche et le concours photo, réunis sous un même toit.</p>
-              <p class="abn-p">Faites défiler : on entre par la façade, on monte l’escalier, on traverse le foyer, puis le rideau se lève.</p>
+              <p class="abn-p">Faites défiler : on entre dans la gare maritime, on longe le quai, on lève les yeux vers la verrière, puis les portes s’ouvrent sur la ville.</p>
             </div>
           </section>
-          <section class="abn-step" data-x="470" data-y="520" data-k="2.4" data-n="L’escalier" data-decor="affiche" data-img="assets/lieu_rade.svg" data-alt="Illustration de la rade de Cherbourg">
+          <section class="abn-step" data-x="190" data-y="1225" data-k="3.2" data-n="La locomotive" data-decor="affiche" data-img="assets/lieu_rade.svg" data-alt="Illustration de la rade de Cherbourg">
             <div class="abn-bloc">
               <div class="abn-eb">Parcours sport &amp; patrimoine</div>
               <h3 class="abn-h3">Les Escales du Cotentin</h3>
-              <p class="abn-p">Des parcours à faire à pied, en courant ou à vélo, d’escale en escale, entre sport et patrimoine. La carte suit votre position, chaque escale raconte une histoire, et votre carnet BE+ garde la trace de vos sorties.</p>
+              <p class="abn-p">Le train est à quai, le voyage commence ici. Des parcours à faire à pied, en courant ou à vélo, d’escale en escale, entre sport et patrimoine. La carte suit votre position, chaque escale raconte une histoire, et votre carnet BE+ garde la trace de vos sorties.</p>
               <button type="button" class="abn-btn-mini" onClick="{{cuGo.parcours}}">Voir les parcours</button>
             </div>
           </section>
-          <section class="abn-step" data-x="450" data-y="330" data-k="2.4" data-n="Le grand foyer" data-decor="tableau" data-img="assets/lieu_gatteville.svg" data-alt="Illustration du phare de Gatteville">
+          <section class="abn-step" data-x="120" data-y="800" data-k="3" data-n="Les grandes baies" data-decor="tableau" data-img="assets/lieu_gatteville.svg" data-alt="Illustration du phare de Gatteville">
             <div class="abn-bloc">
               <div class="abn-annee">Salle 2</div>
               <h3 class="abn-h3">Lieux de légende</h3>
@@ -9104,31 +9112,31 @@ img, video, canvas, svg { max-width: 100%; }
               <button type="button" class="abn-btn-mini" onClick="{{cuGo.expo}}">Visiter l’exposition</button>
             </div>
           </section>
-          <section class="abn-step" data-x="880" data-y="535" data-k="2.3" data-n="Le parterre" data-decor="suspendue" data-img="assets/gz_foule.jpg" data-alt="Le public d’un match dans les tribunes">
+          <section class="abn-step" data-x="600" data-y="1440" data-k="3" data-n="Le quai" data-decor="suspendue" data-img="assets/gz_foule.jpg" data-alt="Le public d’un match dans les tribunes">
             <div class="abn-bloc">
               <div class="abn-eb">Le concours photo</div>
               <h3 class="abn-h3">Regards sur le sport local</h3>
-              <p class="abn-p">Le parterre, c’est le public. Votez pour vos images préférées ou proposez la vôtre : les plus belles rejoignent l’exposition.</p>
+              <p class="abn-p">Sur le quai, c’est le public qui attend. Votez pour vos images préférées ou proposez la vôtre : les plus belles rejoignent l’exposition.</p>
               <button type="button" class="abn-btn-mini" onClick="{{cuGo.concours}}">Voter ou participer</button>
             </div>
           </section>
-          <section class="abn-step" data-x="870" data-y="410" data-k="2.4" data-n="Les balcons" data-decor="tableau" data-img="assets/a_photographe.jpg" data-alt="Un photographe au bord du terrain">
+          <section class="abn-step" data-x="850" data-y="800" data-k="3" data-n="Les baies vitrées" data-decor="tableau" data-img="assets/a_photographe.jpg" data-alt="Un photographe au bord du terrain">
             <div class="abn-bloc">
               <div class="abn-annee">Salle 3</div>
               <h3 class="abn-h3">Photographie du terrain</h3>
-              <p class="abn-p">Le sport amateur saisi au plus près, par la photothèque de la rédaction. Chaque loge, un regard sur un match, un club, une tribune.</p>
+              <p class="abn-p">Le sport amateur saisi au plus près, par la photothèque de la rédaction. Chaque baie, un regard sur un match, un club, une tribune.</p>
               <button type="button" class="abn-btn-mini" onClick="{{cuGo.expo}}">Visiter l’exposition</button>
             </div>
           </section>
-          <section class="abn-step" data-x="930" data-y="280" data-k="2.6" data-n="Le lustre">
+          <section class="abn-step" data-x="470" data-y="300" data-k="2.6" data-n="La verrière">
             <div class="abn-bloc">
               <div class="abn-eb">Chaque jour</div>
               <h2 class="abn-h2"><span>L’œuvre du jour</span></h2>
-              <p class="abn-chapo">Une œuvre de l’exposition passe sous la lumière, une nouvelle chaque jour.</p>
+              <p class="abn-chapo">Une œuvre de l’exposition passe sous la lumière de la verrière, une nouvelle chaque jour.</p>
               <button type="button" class="abn-btn-mini" onClick="{{cuGo.oeuvre}}">Voir l’œuvre du jour</button>
             </div>
           </section>
-          <section class="abn-step" data-x="870" data-y="190" data-k="2.3" data-n="La coupole" data-decor="tableau" data-img="assets/hero.jpg" data-alt="Partie de football sur les quais, devant des paquebots">
+          <section class="abn-step" data-x="470" data-y="1110" data-k="3.4" data-n="La grande baie" data-decor="tableau" data-img="assets/hero.jpg" data-alt="Partie de football sur les quais, devant des paquebots">
             <div class="abn-bloc">
               <div class="abn-annee">Salle 1</div>
               <h3 class="abn-h3">Le tableau : Le match du port</h3>
@@ -9137,19 +9145,19 @@ img, video, canvas, svg { max-width: 100%; }
               <button type="button" class="abn-btn-mini" onClick="{{cuGo.expo}}">Visiter l’exposition</button>
             </div>
           </section>
-          <section class="abn-step" data-x="1200" data-y="420" data-k="2.2" data-n="La scène" data-decor="affiche" data-img="assets/lieu_gare.svg" data-alt="Illustration de la Cité de la Mer, ancienne gare maritime">
+          <section class="abn-step" data-x="840" data-y="1170" data-k="3.2" data-n="Les portes du quai" data-decor="affiche" data-img="assets/lieu_gare.svg" data-alt="Illustration de la Cité de la Mer, ancienne gare maritime">
             <div class="abn-bloc">
-              <div class="abn-eb">Lever de rideau</div>
+              <div class="abn-eb">Sortie vers la ville</div>
               <h3 class="abn-h3">Les lieux de culture de la Manche</h3>
               <p class="abn-p">Le Trident, scène nationale de Cherbourg-en-Cotentin, la Cité de la Mer, le musée Thomas-Henry, le musée de la Libération, la maison natale de Jean-François Millet et d’autres lieux où sortir près de chez vous.</p>
               <button type="button" class="abn-btn-mini" onClick="{{cuGo.lieux}}">Voir les lieux</button>
             </div>
           </section>
-          <section class="abn-step" data-x="1340" data-y="190" data-k="2.4" data-n="Les cintres" data-decor="suspendue" data-img="assets/ph_kit_runes.jpg" data-alt="Un maillot de la collection Casa Besports">
+          <section class="abn-step" data-x="190" data-y="470" data-k="3" data-n="La charpente" data-decor="suspendue" data-img="assets/ph_kit_runes.jpg" data-alt="Un maillot de la collection Casa Besports">
             <div class="abn-bloc">
               <div class="abn-annee">Salle 4</div>
               <h3 class="abn-h3">Design textile</h3>
-              <p class="abn-p">Dans les cintres, là où l’on prépare les décors : quand l’identité visuelle devient vêtement, des maillots aux sweats de l’atelier.</p>
+              <p class="abn-p">Sous la charpente, où se croisent l’acier et le verre : quand l’identité visuelle devient vêtement, des maillots aux sweats de l’atelier.</p>
               <button type="button" class="abn-btn-mini" onClick="{{cuGo.expo}}">Visiter l’exposition</button>
             </div>
           </section>

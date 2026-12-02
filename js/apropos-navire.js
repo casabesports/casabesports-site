@@ -1,30 +1,34 @@
 /* ================================================================
-   PAGES SUR UN PLAN : « À PROPOS » (le navire) ET « CULTURE » (le théâtre à l'italienne)
-   Au défilement, la caméra « vole » d'une pièce à l'autre du plan (assets/apropos/plan-navire.png,
-   assets/culture/plan-theatre.png, images détourées), puis avance dans la pièce au fil du défilement :
-   zoom progressif, perspective qui se redresse, poussières en profondeur, halo autour de la pièce,
-   et la photo de l'étape accrochée dans la pièce (tableau, photo épinglée, affiche) vers laquelle on avance.
+   PAGES SUR UN PLAN : « À PROPOS » (le phare) ET « CULTURE » (la gare maritime)
+   Au défilement, la caméra « vole » d'un lieu à l'autre du plan (assets/apropos/plan-phare.png, détouré,
+   assets/culture/plan-gare.png, en bleu nuit et ivoire BE+), puis avance dans le lieu au fil du défilement :
+   zoom progressif, seuil en profondeur, regard libre, poussières, halo, faisceau du phare,
+   et la photo de l'étape accrochée dans le lieu (tableau, cadre suspendu, affiche) vers laquelle on avance.
    Le texte vient de contenus/apropos.js ; ce fichier ne gère que le mouvement.
-   Pour déplacer un point de zoom : changer x, y (en pixels de l'image 1536 × 1024) et k (le zoom),
-   ici pour le navire, ou dans les attributs data-x, data-y, data-k des étapes (page Culture, index.html).
+   Taille de l'image : attribut data-plan="largeurxhauteur" de l'article (.abn), 941 × 1672 pour les deux plans.
+   Pour déplacer un point de zoom : changer x, y (en pixels de l'image) et k (le zoom),
+   ici pour le phare, ou dans les attributs data-x, data-y, data-k des étapes (page Culture, index.html).
    ================================================================ */
 (function () {
+  // Le phare : à gauche la tour vue de face, à droite la coupe avec l'escalier, en bas les petits plans
   var POS = {
-    intro: { x: 768, y: 470, k: 1 },
-    couples: { x: 1060, y: 560, k: 2.2 },
-    quille: { x: 640, y: 672, k: 2.4 },
-    cale: { x: 640, y: 610, k: 2.4 },
-    entrepont: { x: 700, y: 545, k: 2.4 },
-    pont: { x: 700, y: 485, k: 2.2 },
-    voiles: { x: 870, y: 200, k: 2 },
-    beaupre: { x: 190, y: 370, k: 2.3 },
-    poupe: { x: 1320, y: 410, k: 2.6 },
-    plan: { x: 270, y: 845, k: 2 }
+    intro: { x: 470, y: 836, k: 1 },
+    tour: { x: 250, y: 650, k: 3 },          // la tour en granite (le manifeste)
+    porte: { x: 686, y: 1010, k: 3.4 },      // les étapes du parcours montent l'escalier, niveau par niveau
+    palier: { x: 690, y: 860, k: 3.4 },
+    escalier: { x: 690, y: 690, k: 3.4 },
+    palier2: { x: 690, y: 520, k: 3.4 },
+    veille: { x: 690, y: 300, k: 3.2 },      // la chambre de veille
+    lanterne: { x: 240, y: 200, k: 3.4 },    // la lanterne (le cap)
+    feu: { x: 740, y: 1330, k: 2.8 },        // détail de la lanterne (la lumière)
+    plans: { x: 300, y: 1390, k: 2.4 }       // élévation et coupe horizontale
   };
+  var FEU = { x: 240, y: 205 };              // la lentille du phare (départ du faisceau)
   var ENTREE = 0.55;   // pièce sans photo : de combien on « entre » en la traversant (0.55 = 55 % de zoom en plus)
   var PROFOND = 2.4;   // pièce avec photo : on avance jusqu'à la photo accrochée (zoom × 2,4)
   // Décor par défaut de la photo dans la pièce (sinon attribut data-decor="tableau|epingle|affiche" sur l'étape)
   var DECORS = ['suspendue', 'tableau', 'affiche'];
+  var PW = 1536, PH = 1024;                  // taille de l'image du plan (lue dans data-plan)
   var root = null, cur = -1, curKey = '', frame = 0, timer = 0;
   var cam = null, vise = null, vol = null, prog = 0, progVu = 0, boucle = 0, parts = [], dernier = 0;
   var regard = { x: 0, y: 0 }, regardVu = { x: 0, y: 0 }, inclin0 = null;
@@ -101,7 +105,7 @@
       rx = 0; ry = 0;
     }
     // regarder autour (souris / inclinaison du téléphone) et roulis du navire
-    var tt = now / 1000, rz = 0, houle = 0, theatre = root.classList.contains('abn-theatre');
+    var rz = 0;
     if (!calme) {
       regardVu.x += (regard.x - regardVu.x) * 0.06; regardVu.y += (regard.y - regardVu.y) * 0.06;
       if (Math.abs(regard.x - regardVu.x) < 0.003 && Math.abs(regard.y - regardVu.y) < 0.003) { regardVu.x = regard.x; regardVu.y = regard.y; }
@@ -136,6 +140,15 @@
       spot.style.setProperty('--sx', sx + 'px'); spot.style.setProperty('--sy', sy + 'px');
       spot.style.setProperty('--sr', (v.img ? dW * 0.62 : v.r * (1.6 + 1.4 * progVu)) + 'px');
       spot.style.setProperty('--so', (0.35 + 0.5 * borne(progVu, 0, 1)).toFixed(2));
+    }
+    // faisceau du phare : il part de la lentille, où qu'elle soit à l'écran
+    var fx = q('.abn-faisceau');
+    if (fx) {
+      var lx = Math.round(sx + (FEU.x - ux) * k), ly = Math.round(sy + (FEU.y - uy) * k);
+      if (fx.style.left !== lx + 'px') fx.style.left = lx + 'px';
+      if (fx.style.top !== ly + 'px') fx.style.top = ly + 'px';
+      var fs = Math.max(0.4, Math.min(k, 4)).toFixed(2);
+      if (fx.style.getPropertyValue('--fk') !== fs) fx.style.setProperty('--fk', fs);
     }
     poussiere(ux * k + regardVu.x * 60, uy * k + regardVu.y * 40, k, enVol, now);
   }
@@ -193,11 +206,12 @@
     var s = list[i], m = mobile(), W = stage.clientWidth, H = stage.clientHeight;
     var p = s.hasAttribute('data-x') ? { x: +s.getAttribute('data-x'), y: +s.getAttribute('data-y'), k: +s.getAttribute('data-k') || 1 } : (POS[s.getAttribute('data-pos')] || POS.intro);
     var img = s.getAttribute('data-img') || '', zoom = s.hasAttribute('data-pos') ? s.getAttribute('data-pos') !== 'intro' : p.k > 1;
-    var zw = m ? W : W * 0.58, zh = m ? H * 0.5 : H;
-    var fit = Math.min(zw / 1536, zh / 1024);
+    var port = PH > PW;   // plan en hauteur (phare, gare) : il occupe plus de place sur téléphone
+    var zw = m ? W : W * 0.58, zh = m ? H * (port ? 0.62 : 0.5) : H;
+    var fit = Math.min(zw / PW, zh / PH);
     var k = fit * p.k * (zoom ? 1 : (m ? 1.25 : 1.02));
     var cx = m ? W * 0.5 : (zoom ? zw * (img ? 0.5 : 0.42) : zw * 0.52);
-    var cy = m ? H * (zoom ? (img ? 0.235 : 0.26) : 0.3) : H * (zoom ? (img ? 0.47 : 0.42) : 0.5);
+    var cy = m ? H * (zoom ? (img ? 0.235 : 0.26) : (port ? 0.32 : 0.3)) : H * (zoom ? (img ? 0.47 : 0.42) : 0.5);
     var r = m ? 39 : 55;
     // taille de la photo accrochée : à l'arrivée elle est petite dans la pièce, au fond de la pièce elle occupe la scène
     var SW = m ? Math.min(W * 0.7, H * 0.3 / 0.95) : Math.min(zw * 0.66, H * 0.72 / 0.95, 640);
@@ -234,7 +248,18 @@
     var el = document.querySelector('.abn');
     if (el !== root) { if (son.on) { son.on = false; son.arreterNoeuds(); } root = el; cur = -1; curKey = ''; vise = null; vol = null; cam = null; prog = progVu = 0; }
     if (!root) return;
-    if (!root.classList.contains('abn-js')) root.classList.add('abn-js');
+    if (!root.classList.contains('abn-js')) {
+      root.classList.add('abn-js');
+      var dim = (root.getAttribute('data-plan') || '').split('x');
+      PW = +dim[0] || 1536; PH = +dim[1] || 1024;
+      Array.prototype.forEach.call(root.querySelectorAll('.abn-cam, .abn-seuil'), function (c) { c.style.width = PW + 'px'; c.style.height = PH + 'px'; });
+      if (root.classList.contains('abn-phare') && !root.querySelector('.abn-faisceau')) {
+        var st = root.querySelector('.abn-stage'), hl = root.querySelector('.abn-houle');
+        var f = document.createElement('div'); f.className = 'abn-faisceau'; f.setAttribute('aria-hidden', 'true');
+        f.innerHTML = '<i></i><b></b>';
+        if (st && hl) st.insertBefore(f, hl.nextSibling);
+      }
+    }
     bouton();
     var list = steps(); if (!list.length) return;
     jauge(list);
@@ -280,7 +305,7 @@
   // Android : l'inclinaison marche sans autorisation ; iPhone : elle est demandée au premier appui sur « Ambiance »
   try { if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission !== 'function') window.addEventListener('deviceorientation', inclinaison); } catch (e) {}
 
-  /* ---------- Ambiance sonore (fabriquée dans le navigateur, aucun fichier) : mer et bois du navire, salle du théâtre ---------- */
+  /* ---------- Ambiance sonore (fabriquée dans le navigateur, aucun fichier) : la mer et le vent au phare, le hall de la gare maritime ---------- */
   var son = { on: false, ctx: null, maitre: null, bruit: null, minuteur: 0, genre: '' };
   function bruitBlanc(ctx) {
     var b = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate), d = b.getChannelData(0);
@@ -288,40 +313,51 @@
     return b;
   }
   function source(ctx) { var s = ctx.createBufferSource(); s.buffer = son.bruit; s.loop = true; return s; }
-  son.demarrer = function (theatre) {
+  function nappe(ctx, m, type, freq, Q, vol, vit, ampl) {
+    var s = source(ctx), f = ctx.createBiquadFilter(), g = ctx.createGain(), lfo = ctx.createOscillator(), lg = ctx.createGain();
+    f.type = type; f.frequency.value = freq; f.Q.value = Q; g.gain.value = vol; lfo.frequency.value = vit; lg.gain.value = ampl;
+    lfo.connect(lg); lg.connect(g.gain); s.connect(f); f.connect(g); g.connect(m); s.start(); lfo.start();
+    son.noeuds.push(s, lfo);
+  }
+  function note(ctx, m, t, freq, duree, vol, type) {
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type || 'sine'; o.frequency.value = freq;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.04); g.gain.exponentialRampToValueAtTime(0.0004, t + duree);
+    o.connect(g); g.connect(m); o.start(t); o.stop(t + duree + 0.05);
+  }
+  son.demarrer = function (genre) {
     var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
     if (!son.ctx) { son.ctx = new AC(); son.bruit = bruitBlanc(son.ctx); }
     var ctx = son.ctx; if (ctx.state === 'suspended') ctx.resume();
     son.arreterNoeuds();
-    son.genre = theatre ? 'theatre' : 'navire';
+    son.genre = genre;
     var m = ctx.createGain(); m.gain.value = 0; m.connect(ctx.destination); son.maitre = m; son.noeuds = [];
     m.gain.linearRampToValueAtTime(0.9, ctx.currentTime + 2);
-    // fond : la mer (navire) ou le murmure de la salle (théâtre), qui respire lentement
-    var s = source(ctx), f = ctx.createBiquadFilter(), g = ctx.createGain(), lfo = ctx.createOscillator(), lg = ctx.createGain();
-    f.type = theatre ? 'bandpass' : 'lowpass'; f.frequency.value = theatre ? 420 : 520; f.Q.value = theatre ? 0.7 : 0.4;
-    g.gain.value = theatre ? 0.05 : 0.11; lfo.frequency.value = theatre ? 0.08 : 0.11; lg.gain.value = theatre ? 0.02 : 0.08;
-    lfo.connect(lg); lg.connect(g.gain); s.connect(f); f.connect(g); g.connect(m); s.start(); lfo.start();
-    son.noeuds.push(s, lfo);
-    // petits événements : craquements du bois (navire) ou un violon qui s'accorde (théâtre)
+    var gare = genre === 'gare';
+    if (gare) {
+      nappe(ctx, m, 'bandpass', 380, 0.7, 0.05, 0.07, 0.02);   // le murmure du hall, sous la verrière
+      nappe(ctx, m, 'lowpass', 140, 0.5, 0.06, 0.05, 0.03);    // la locomotive qui gronde à quai
+    } else {
+      nappe(ctx, m, 'lowpass', 480, 0.4, 0.11, 0.11, 0.08);    // la mer au pied du phare
+      nappe(ctx, m, 'bandpass', 900, 1.4, 0.025, 0.17, 0.02);  // le vent autour de la lanterne
+    }
+    // petits événements : la corne de brume au loin (phare), le carillon d'annonce ou le sifflet du train (gare)
     function evenement() {
       if (!son.on) return;
       var t = ctx.currentTime;
-      if (!theatre) {
-        var o = ctx.createOscillator(), bp = ctx.createBiquadFilter(), eg = ctx.createGain();
-        o.type = 'sawtooth'; o.frequency.setValueAtTime(70 + Math.random() * 60, t); o.frequency.linearRampToValueAtTime(40 + Math.random() * 40, t + 0.7);
-        bp.type = 'bandpass'; bp.frequency.value = 600 + Math.random() * 500; bp.Q.value = 6;
-        eg.gain.setValueAtTime(0, t); eg.gain.linearRampToValueAtTime(0.035, t + 0.15); eg.gain.exponentialRampToValueAtTime(0.0005, t + 0.9);
-        o.connect(bp); bp.connect(eg); eg.connect(m); o.start(t); o.stop(t + 1);
+      if (!gare) {
+        note(ctx, m, t, 98, 3.2, 0.05, 'sawtooth'); note(ctx, m, t, 196, 3.2, 0.02);
+      } else if (Math.random() < 0.6) {
+        note(ctx, m, t, 659.25, 1.6, 0.03); note(ctx, m, t + 0.45, 523.25, 1.6, 0.03); note(ctx, m, t + 0.9, 783.99, 2.2, 0.03);
       } else {
-        var v = ctx.createOscillator(), vib = ctx.createOscillator(), vg = ctx.createGain(), eg2 = ctx.createGain();
-        v.type = 'triangle'; v.frequency.value = [440, 293.66, 659.25, 196][Math.floor(Math.random() * 4)];
-        vib.frequency.value = 5.5; vg.gain.value = 3; vib.connect(vg); vg.connect(v.frequency);
-        eg2.gain.setValueAtTime(0, t); eg2.gain.linearRampToValueAtTime(0.018, t + 0.6); eg2.gain.linearRampToValueAtTime(0, t + 2.4);
-        v.connect(eg2); eg2.connect(m); v.start(t); vib.start(t); v.stop(t + 2.5); vib.stop(t + 2.5);
+        var o = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain();
+        o.frequency.value = 740; o2.frequency.value = 932;
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.012, t + 0.1); g.gain.linearRampToValueAtTime(0.012, t + 1.1); g.gain.linearRampToValueAtTime(0, t + 1.6);
+        o.connect(g); o2.connect(g); g.connect(m); o.start(t); o2.start(t); o.stop(t + 1.7); o2.stop(t + 1.7);
       }
-      son.minuteur = setTimeout(evenement, (theatre ? 9000 : 4000) + Math.random() * 6000);
+      son.minuteur = setTimeout(evenement, (gare ? 11000 : 12000) + Math.random() * 8000);
     }
-    clearTimeout(son.minuteur); son.minuteur = setTimeout(evenement, 1500);
+    clearTimeout(son.minuteur); son.minuteur = setTimeout(evenement, 2500);
     return true;
   };
   son.arreterNoeuds = function () {
@@ -351,7 +387,7 @@
     b.setAttribute('aria-label', en ? 'Turn on the ambient sound' : 'Activer l’ambiance sonore');
     b.addEventListener('click', function () {
       activerInclinaison();
-      if (!son.on) { son.on = son.demarrer(root && root.classList.contains('abn-theatre')); }
+      if (!son.on) { son.on = son.demarrer(root && root.classList.contains('abn-gare') ? 'gare' : 'phare'); }
       else { son.on = false; son.arreterNoeuds(); }
       b.setAttribute('aria-pressed', String(!!son.on));
       b.setAttribute('aria-label', son.on ? (en ? 'Turn off the ambient sound' : 'Couper l’ambiance sonore') : (en ? 'Turn on the ambient sound' : 'Activer l’ambiance sonore'));
