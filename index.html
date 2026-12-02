@@ -3073,7 +3073,14 @@ html[data-decor="papier"] .art-txt { font-family: 'Source Serif 4', Georgia, ser
 .abn { --abn-plan: #032c54; --abn-nuit: #01213f; --abn-rade: #10283a; --abn-or: #f2b33d; --abn-t2: #c9d6dc; background: var(--abn-nuit); color: #fff; font-family: var(--font-body, Mulish, sans-serif); }
 .abn-voyage { position: relative; }
 .abn-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: var(--abn-plan); z-index: 1; }
-.abn-cam { position: absolute; left: 0; top: 0; width: 1536px; height: 1024px; transform-origin: 0 0; transition: transform 1.2s cubic-bezier(.6,.05,.25,1); }
+.abn-stage { perspective: 1200px; perspective-origin: 30% 45%; }
+.abn-cam { position: absolute; left: 0; top: 0; width: 1536px; height: 1024px; transform-origin: 0 0; will-change: transform; filter: drop-shadow(0 0 18px rgba(120,180,255,.18)); }
+.abn-fond { position: absolute; inset: -20%; pointer-events: none; background-color: var(--abn-plan);
+  background-image: radial-gradient(ellipse at 50% 45%, rgba(70,130,200,.28), rgba(1,33,63,0) 60%), linear-gradient(rgba(140,190,240,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(140,190,240,.07) 1px, transparent 1px), linear-gradient(rgba(140,190,240,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(140,190,240,.035) 1px, transparent 1px);
+  background-size: 100% 100%, 120px 120px, 120px 120px, 24px 24px, 24px 24px; will-change: background-position; }
+.abn-poussiere { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.abn-spot { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .8s; background: radial-gradient(circle at var(--sx, 30%) var(--sy, 45%), rgba(1,20,40,0) 0, rgba(1,20,40,0) var(--sr, 160px), rgba(1,20,40,.72) calc(var(--sr, 160px) * 2.6)); }
+.abn-calque.on-zoom ~ .abn-spot, .abn-spot.on { opacity: var(--so, .6); }
 .abn-cam img { width: 100%; height: 100%; display: block; max-width: none; }
 .abn-voile { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(1,33,63,0) 42%, rgba(1,33,63,.78) 60%, rgba(1,33,63,.94) 72%); }
 .abn-calque { position: absolute; inset: 0; pointer-events: none; }
@@ -3082,11 +3089,13 @@ html[data-decor="papier"] .art-txt { font-family: 'Source Serif 4', Georgia, ser
 .abn-cible { position: absolute; width: 110px; height: 110px; margin: -55px 0 0 -55px; border: 2px solid #fff; border-radius: 50%; opacity: 0; transition: opacity .5s; }
 .abn-cible::before { content: ''; position: absolute; inset: 9px; border: 1px dashed rgba(255,255,255,.7); border-radius: 50%; }
 .abn-etiq { position: absolute; font: 700 15px/1 'Barlow Condensed', sans-serif; text-transform: uppercase; letter-spacing: .04em; background: var(--abn-or); color: var(--abn-rade); padding: 6px 8px 5px; opacity: 0; transition: opacity .5s; white-space: nowrap; }
-.abn-epingle { position: absolute; margin: 0; width: 290px; background: #fff; padding: 7px 7px 9px; opacity: 0; transform: translateY(10px) rotate(-1.5deg); transition: opacity .6s, transform .6s; box-shadow: 0 12px 30px rgba(0,10,25,.45); }
+.abn-epingle { position: absolute; margin: 0; width: 290px; background: #fff; padding: 7px 7px 9px; opacity: 0; transform-origin: 0 0; transform: perspective(900px) rotateY(-28deg) scale(.35); clip-path: circle(0% at 0 0); transition: opacity .45s, transform 1s cubic-bezier(.2,.8,.2,1), clip-path 1s cubic-bezier(.2,.8,.2,1); box-shadow: 0 12px 30px rgba(0,10,25,.45); }
 .abn-epingle img { display: block; width: 100%; aspect-ratio: 4/3; object-fit: cover; }
 .abn-epingle span { display: block; font: 700 13px/1.25 'Barlow Condensed', sans-serif; color: var(--abn-rade); text-transform: uppercase; letter-spacing: .03em; padding-top: 7px; }
-.abn-calque.on-zoom .abn-cible, .abn-calque.on-zoom .abn-etiq, .abn-calque.on-photo .abn-lien { opacity: 1; transition-delay: 1s; }
-.abn-calque.on-photo .abn-epingle { opacity: 1; transform: none; transition-delay: 1.15s; }
+.abn-calque.on-zoom .abn-cible, .abn-calque.on-zoom .abn-etiq, .abn-calque.on-photo .abn-lien { opacity: 1; }
+.abn-calque.on-zoom .abn-cible { animation: abn-pouls 2.4s ease-out infinite; }
+@keyframes abn-pouls { 0% { box-shadow: 0 0 0 0 rgba(242,179,61,.55); } 70%, 100% { box-shadow: 0 0 0 26px rgba(242,179,61,0); } }
+.abn-calque.on-photo .abn-epingle { opacity: 1; transform: perspective(900px) rotateY(var(--ery, -6deg)) rotate(-1deg); clip-path: circle(150% at 0 0); transition-delay: .1s; }
 .abn-jauge { position: absolute; left: max(5vw, 16px); bottom: 18px; display: flex; flex-wrap: wrap; gap: 4px 16px; max-width: 56%; z-index: 3; pointer-events: auto; }
 .abn-jauge button { all: unset; cursor: pointer; display: flex; align-items: center; gap: 7px; font: 700 11px/1 'League Spartan', sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #9fb6cc; padding: 6px 0; text-shadow: 0 1px 4px #01213f; }
 .abn-jauge button i { display: block; width: 12px; height: 2px; background: #6f8fb0; transition: width .4s, background .4s; }
@@ -3139,7 +3148,7 @@ html[data-decor="papier"] .art-txt { font-family: 'Source Serif 4', Georgia, ser
   .abn-etiq { font-size: 13px; }
   .abn-annee { font-size: 42px; }
 }
-@media (prefers-reduced-motion: reduce) { .abn-cam, .abn-step, .abn-cible, .abn-etiq, .abn-epingle, .abn-lien { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .abn-cam, .abn-step, .abn-cible, .abn-etiq, .abn-epingle, .abn-lien, .abn-spot { transition: none !important; animation: none !important; } .abn-poussiere { display: none; } }
 </style>
 <style>
 /* ===== Le week-end, la radio du terrain, la carte vivante, l'album (couleurs Marée) ===== */
@@ -7999,8 +8008,11 @@ img, video, canvas, svg { max-width: 100%; }
 <sc-if value="{{isAbout}}" hint-placeholder-val="{{ false }}">
   <article class="abn" aria-labelledby="ab-titre">
     <div class="abn-voyage">
-      <div class="abn-stage" aria-hidden="true" style="background-image: url('/assets/apropos/plan-navire.jpg?v=__VERSION__')">
-        <div class="abn-cam"><img src="/assets/apropos/plan-navire.jpg?v=__VERSION__" alt=""></div>
+      <div class="abn-stage" aria-hidden="true" style="background-image: url('/assets/apropos/plan-navire.png?v=__VERSION__')">
+        <div class="abn-fond"></div>
+        <div class="abn-cam"><img src="/assets/apropos/plan-navire.png?v=__VERSION__" alt=""></div>
+        <canvas class="abn-poussiere"></canvas>
+        <div class="abn-spot"></div>
         <div class="abn-voile"></div>
         <div class="abn-calque">
           <svg><line class="abn-lien"/></svg>
@@ -8986,8 +8998,11 @@ img, video, canvas, svg { max-width: 100%; }
        Pour déplacer un point de zoom : data-x, data-y (pixels de l’image 1536 × 1024) et data-k (zoom) de chaque étape. -->
   <article class="abn abn-theatre" aria-labelledby="cu-titre">
     <div class="abn-voyage">
-      <div class="abn-stage" aria-hidden="true" style="background-image: url('/assets/culture/plan-theatre.jpg?v=__VERSION__')">
-        <div class="abn-cam"><img src="/assets/culture/plan-theatre.jpg?v=__VERSION__" alt=""></div>
+      <div class="abn-stage" aria-hidden="true" style="background-image: url('/assets/culture/plan-theatre.png?v=__VERSION__')">
+        <div class="abn-fond"></div>
+        <div class="abn-cam"><img src="/assets/culture/plan-theatre.png?v=__VERSION__" alt=""></div>
+        <canvas class="abn-poussiere"></canvas>
+        <div class="abn-spot"></div>
         <div class="abn-voile"></div>
         <div class="abn-calque">
           <svg><line class="abn-lien"/></svg>
