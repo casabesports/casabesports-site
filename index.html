@@ -3094,8 +3094,14 @@ html[data-decor="papier"] .art-txt { font-family: 'Source Serif 4', Georgia, ser
 .abn-jauge button[aria-current="true"] i { width: 24px; background: var(--abn-or); }
 .abn-jauge button:focus-visible { outline: 2px solid var(--abn-or); outline-offset: 4px; }
 .abn-recit { position: relative; z-index: 2; margin-top: -100vh; margin-top: -100svh; margin-left: 58%; padding-right: max(5vw, 16px); padding-left: 24px; pointer-events: none; }
-.abn-step { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; padding: 96px 0 64px; opacity: .25; transition: opacity .5s; }
-.abn-step.on { opacity: 1; }
+.abn-step { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; padding: 96px 0 64px; transition: opacity .5s; }
+.abn-js .abn-step { opacity: .25; }
+.abn-js .abn-step.on { opacity: 1; }
+/* Sans JavaScript (ou avant qu'il démarre) : le plan s'affiche en entier en fond ; ensuite, c'est la caméra qui le montre */
+.abn-stage { background-color: var(--abn-plan); background-repeat: no-repeat; background-position: 30% 45%; background-size: min(100%, 1100px) auto; }
+.abn-js .abn-stage { background-image: none !important; }
+.abn-btn-mini { pointer-events: auto; margin-top: 8px; font: 700 12px/1 'League Spartan', sans-serif; letter-spacing: .1em; text-transform: uppercase; border: 1px solid var(--abn-or); background: var(--abn-or); color: var(--abn-rade); padding: 11px 14px 9px; cursor: pointer; border-radius: 0; }
+.abn-btn-mini:hover, .abn-btn-mini:focus-visible { background: transparent; color: #fff; }
 .abn-bloc { pointer-events: auto; }
 .abn-eb { font: 700 11px/1 'League Spartan', sans-serif; letter-spacing: .24em; text-transform: uppercase; color: var(--abn-or); display: flex; align-items: center; gap: .8rem; margin: 0 0 18px; }
 .abn-eb::after { content: ''; flex: 0 1 64px; height: 1px; background: currentColor; opacity: .5; }
@@ -3118,6 +3124,8 @@ html[data-decor="papier"] .art-txt { font-family: 'Source Serif 4', Georgia, ser
 .abn-btn { font: 700 13px/1 'League Spartan', sans-serif; letter-spacing: .1em; text-transform: uppercase; border: 1px solid rgba(255,255,255,.4); padding: 13px 16px 11px; color: #fff; background: transparent; cursor: pointer; border-radius: 0; }
 .abn-btn-or { background: var(--abn-or); color: var(--abn-rade); border-color: var(--abn-or); }
 .abn-btn:hover, .abn-btn:focus-visible { border-color: #fff; }
+.abn-onglets { background: var(--bg); color: var(--text); padding: 28px 0 6px; position: relative; z-index: 3; }
+.abn-onglets .abn-eb { margin-bottom: 12px; color: var(--gold-text); }
 @media (max-width: 899px) {
   .abn-voile { background: linear-gradient(180deg, rgba(1,33,63,0) 40%, rgba(1,33,63,.55) 52%, rgba(1,33,63,.9) 62%); }
   .abn-jauge { display: none; }
@@ -7990,8 +7998,8 @@ img, video, canvas, svg { max-width: 100%; }
 <sc-if value="{{isAbout}}" hint-placeholder-val="{{ false }}">
   <article class="abn" aria-labelledby="ab-titre">
     <div class="abn-voyage">
-      <div class="abn-stage" aria-hidden="true">
-        <div class="abn-cam"><img src="assets/apropos/plan-navire.jpg" alt=""></div>
+      <div class="abn-stage" aria-hidden="true" style="background-image: url('/assets/apropos/plan-navire.jpg?v=__VERSION__')">
+        <div class="abn-cam"><img src="/assets/apropos/plan-navire.jpg?v=__VERSION__" alt=""></div>
         <div class="abn-voile"></div>
         <div class="abn-calque">
           <svg><line class="abn-lien"/></svg>
@@ -8973,13 +8981,101 @@ img, video, canvas, svg { max-width: 100%; }
 
 <!-- ================= CULTURE : ART, MÉMOIRE ET SPORT ================= -->
 <sc-if value="{{isCulture}}" hint-placeholder-val="{{ false }}">
-  <section style="position: relative; overflow: hidden; border-bottom: 1px solid var(--line)">
-    <img class="hero-img" src="assets/hero.jpg?bandeau-culture" alt="" style="position: absolute; top: 0; right: 0; width: 58%; height: 100%; object-fit: cover; object-position: center 35%; opacity: {{heroOpacity}}; filter: var(--img-filter)">
-    <div class="veilL" style="position: absolute; inset: 0"></div>
-    <div class="wrap" style="position: relative; padding-top: 2rem; padding-bottom: 2.5rem">
-      <div class="eb" style="margin-bottom: .5rem">Culture</div>
-      <h1 class="h1" style="font-size: clamp(2.6rem, 6vw, 5rem); max-width: 760px; margin-bottom: 1rem">Le sport, l’art et la <em class="bn-em">mémoire</em> du Cotentin</h1>
-      <p style="max-width: 36rem; font-size: 1.1rem; line-height: 1.6; color: var(--text-2); margin: 0 0 1.5rem">Une exposition permanente, des parcours sportifs à travers le patrimoine, les lieux de culture de la Manche et un concours photo ouvert à tous.</p>
+  <!-- La visite sur le plan du théâtre à l’italienne (même mécanique que l’À propos : js/apropos-navire.js).
+       Pour déplacer un point de zoom : data-x, data-y (pixels de l’image 1536 × 1024) et data-k (zoom) de chaque étape. -->
+  <article class="abn abn-theatre" aria-labelledby="cu-titre">
+    <div class="abn-voyage">
+      <div class="abn-stage" aria-hidden="true" style="background-image: url('/assets/culture/plan-theatre.jpg?v=__VERSION__')">
+        <div class="abn-cam"><img src="/assets/culture/plan-theatre.jpg?v=__VERSION__" alt=""></div>
+        <div class="abn-voile"></div>
+        <div class="abn-calque">
+          <svg><line class="abn-lien"/></svg>
+          <div class="abn-cible"></div>
+          <div class="abn-etiq"></div>
+          <figure class="abn-epingle"><img alt=""><span></span></figure>
+        </div>
+        <nav class="abn-jauge"></nav>
+      </div>
+      <div class="abn-recit">
+          <section class="abn-step" data-x="768" data-y="330" data-k="1" data-n="La façade">
+            <div class="abn-bloc">
+              <div class="abn-eb">Culture — la salle BE+</div>
+              <h1 id="cu-titre" class="abn-h1"><span>Le sport a aussi sa scène</span></h1>
+              <p class="abn-chapo">L’exposition, les parcours, les lieux de culture de la Manche et le concours photo, réunis sous un même toit.</p>
+              <p class="abn-p">Faites défiler : on entre par la façade, on monte l’escalier, on traverse le foyer, puis le rideau se lève.</p>
+            </div>
+          </section>
+          <section class="abn-step" data-x="470" data-y="520" data-k="2.4" data-n="L’escalier" data-img="assets/lieu_rade.svg" data-alt="Illustration de la rade de Cherbourg">
+            <div class="abn-bloc">
+              <div class="abn-eb">Parcours sport &amp; patrimoine</div>
+              <h3 class="abn-h3">Les Escales du Cotentin</h3>
+              <p class="abn-p">Des parcours à faire à pied, en courant ou à vélo, d’escale en escale, entre sport et patrimoine. La carte suit votre position, chaque escale raconte une histoire, et votre carnet BE+ garde la trace de vos sorties.</p>
+              <button type="button" class="abn-btn-mini" onClick="{{cuGo.parcours}}">Voir les parcours</button>
+            </div>
+          </section>
+          <section class="abn-step" data-x="450" data-y="330" data-k="2.4" data-n="Le grand foyer" data-img="assets/lieu_gatteville.svg" data-alt="Illustration du phare de Gatteville">
+            <div class="abn-bloc">
+              <div class="abn-annee">Salle 2</div>
+              <h3 class="abn-h3">Lieux de légende</h3>
+              <p class="abn-p">Les paysages du territoire, chacun lié à un moment d’histoire : la rade, la gare maritime, le phare de Gatteville, Jobourg, Sainte-Mère-Église.</p>
+              <button type="button" class="abn-btn-mini" onClick="{{cuGo.expo}}">Visiter l’exposition</button>
+            </div>
+          </section>
+          <section class="abn-step" data-x="880" data-y="535" data-k="2.3" data-n="Le parterre" data-img="assets/gz_foule.jpg" data-alt="Le public d’un match dans les tribunes">
+            <div class="abn-bloc">
+              <div class="abn-eb">Le concours photo</div>
+              <h3 class="abn-h3">Regards sur le sport local</h3>
+              <p class="abn-p">Le parterre, c’est le public. Votez pour vos images préférées ou proposez la vôtre : les plus belles rejoignent l’exposition.</p>
+              <button type="button" class="abn-btn-mini" onClick="{{cuGo.concours}}">Voter ou participer</button>
+            </div>
+          </section>
+          <section class="abn-step" data-x="870" data-y="410" data-k="2.4" data-n="Les balcons" data-img="assets/a_photographe.jpg" data-alt="Un photographe au bord du terrain">
+            <div class="abn-bloc">
+              <div class="abn-annee">Salle 3</div>
+              <h3 class="abn-h3">Photographie du terrain</h3>
+              <p class="abn-p">Le sport amateur saisi au plus près, par la photothèque de la rédaction. Chaque loge, un regard sur un match, un club, une tribune.</p>
+              <button type="button" class="abn-btn-mini" onClick="{{cuGo.expo}}">Visiter l’exposition</button>
+            </div>
+          </section>
+          <section class="abn-step" data-x="930" data-y="280" data-k="2.6" data-n="Le lustre">
+            <div class="abn-bloc">
+              <div class="abn-eb">Chaque jour</div>
+              <h2 class="abn-h2"><span>L’œuvre du jour</span></h2>
+              <p class="abn-chapo">Une œuvre de l’exposition passe sous la lumière, une nouvelle chaque jour.</p>
+              <button type="button" class="abn-btn-mini" onClick="{{cuGo.oeuvre}}">Voir l’œuvre du jour</button>
+            </div>
+          </section>
+          <section class="abn-step" data-x="870" data-y="190" data-k="2.3" data-n="La coupole" data-img="assets/hero.jpg" data-alt="Partie de football sur les quais, devant des paquebots">
+            <div class="abn-bloc">
+              <div class="abn-annee">Salle 1</div>
+              <h3 class="abn-h3">Le tableau : Le match du port</h3>
+              <p class="abn-p">Une partie de football improvisée sur les pavés d’un quai, entre grues, caisses et cheminées de paquebots. L’œuvre qui a donné son visage à Casa Besports.</p>
+              <p class="abn-p">Virtuoza · Collection Casa Besports · œuvre créée avec l’IA.</p>
+              <button type="button" class="abn-btn-mini" onClick="{{cuGo.expo}}">Visiter l’exposition</button>
+            </div>
+          </section>
+          <section class="abn-step" data-x="1200" data-y="420" data-k="2.2" data-n="La scène" data-img="assets/lieu_gare.svg" data-alt="Illustration de la Cité de la Mer, ancienne gare maritime">
+            <div class="abn-bloc">
+              <div class="abn-eb">Lever de rideau</div>
+              <h3 class="abn-h3">Les lieux de culture de la Manche</h3>
+              <p class="abn-p">Le Trident, scène nationale de Cherbourg-en-Cotentin, la Cité de la Mer, le musée Thomas-Henry, le musée de la Libération, la maison natale de Jean-François Millet et d’autres lieux où sortir près de chez vous.</p>
+              <button type="button" class="abn-btn-mini" onClick="{{cuGo.lieux}}">Voir les lieux</button>
+            </div>
+          </section>
+          <section class="abn-step" data-x="1340" data-y="190" data-k="2.4" data-n="Les cintres" data-img="assets/ph_kit_runes.jpg" data-alt="Un maillot de la collection Casa Besports">
+            <div class="abn-bloc">
+              <div class="abn-annee">Salle 4</div>
+              <h3 class="abn-h3">Design textile</h3>
+              <p class="abn-p">Dans les cintres, là où l’on prépare les décors : quand l’identité visuelle devient vêtement, des maillots aux sweats de l’atelier.</p>
+              <button type="button" class="abn-btn-mini" onClick="{{cuGo.expo}}">Visiter l’exposition</button>
+            </div>
+          </section>
+      </div>
+    </div>
+  </article>
+  <section id="cu-contenu" class="abn-onglets">
+    <div class="wrap">
+      <div class="abn-eb">La visite en détail</div>
       <div role="tablist" aria-label="Rubriques culture" style="display: flex; gap: .4rem; flex-wrap: wrap">
         <sc-for list="{{cuTabs}}" as="ct" hint-placeholder-count="4"><button type="button" role="tab" aria-selected="{{ct.sel}}" class="chip" onClick="{{ct.pick}}" style="background: {{ct.bg}}; color: {{ct.fg}}; border: 1.5px solid {{ct.border}}">{{ct.label}}</button></sc-for>
       </div>
