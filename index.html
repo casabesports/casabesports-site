@@ -8097,7 +8097,7 @@ img, video, canvas, svg { max-width: 100%; }
         <nav class="abn-jauge"></nav>
       </div>
       <div class="abn-recit">
-        <section class="abn-step" data-pos="intro" data-n="{{about.nPhare}}">
+        <section class="abn-step" data-pos="intro" data-n="{{about.lIntro.n}}" data-x="{{about.lIntro.x}}" data-y="{{about.lIntro.y}}" data-k="{{about.lIntro.k}}">
           <div class="abn-bloc">
             <div class="abn-eb">{{about.surtitre}}</div>
             <h1 id="ab-titre" class="abn-h1"><span>{{about.titre}}</span></h1>
@@ -8106,7 +8106,7 @@ img, video, canvas, svg { max-width: 100%; }
           </div>
         </section>
         <sc-if value="{{about.hasManifeste}}" hint-placeholder-val="{{ true }}">
-          <section class="abn-step" data-pos="tour" data-n="{{about.nTour}}" data-img="{{about.photo}}" data-alt="{{about.photoAlt}}">
+          <section class="abn-step" data-pos="tour" data-n="{{about.lTour.n}}" data-x="{{about.lTour.x}}" data-y="{{about.lTour.y}}" data-k="{{about.lTour.k}}" data-decor="{{about.lTour.d}}" data-img="{{about.photoPlan}}" data-alt="{{about.photoAlt}}">
             <div class="abn-bloc">
               <div class="abn-eb">{{about.manifesteSurtitre}}</div>
               <sc-for list="{{about.manifeste}}" as="am" hint-placeholder-count="2"><p class="{{am.cls}}">{{am.t}}</p></sc-for>
@@ -8116,7 +8116,7 @@ img, video, canvas, svg { max-width: 100%; }
           </section>
         </sc-if>
         <sc-for list="{{about.etapes}}" as="ae" hint-placeholder-count="5">
-          <section class="abn-step" data-pos="{{ae.pos}}" data-n="{{ae.lieu}}" data-img="{{ae.photo}}" data-alt="{{ae.alt}}">
+          <section class="abn-step" data-pos="{{ae.pos}}" data-n="{{ae.l.n}}" data-x="{{ae.l.x}}" data-y="{{ae.l.y}}" data-k="{{ae.l.k}}" data-decor="{{ae.l.d}}" data-img="{{ae.photo}}" data-alt="{{ae.alt}}">
             <div class="abn-bloc">
               <div class="abn-annee">{{ae.annee}}</div>
               <h3 class="abn-h3">{{ae.titre}}</h3>
@@ -8125,7 +8125,7 @@ img, video, canvas, svg { max-width: 100%; }
           </section>
         </sc-for>
         <sc-if value="{{about.hasPiliers}}" hint-placeholder-val="{{ true }}">
-          <section class="abn-step" data-pos="lanterne" data-n="{{about.nLanterne}}">
+          <section class="abn-step" data-pos="lanterne" data-n="{{about.lLanterne.n}}" data-x="{{about.lLanterne.x}}" data-y="{{about.lLanterne.y}}" data-k="{{about.lLanterne.k}}">
             <div class="abn-bloc">
               <div class="abn-eb">{{about.raisonSurtitre}}</div>
               <h2 class="abn-h2"><span>{{about.raisonTitre}}</span></h2>
@@ -8136,7 +8136,7 @@ img, video, canvas, svg { max-width: 100%; }
           </section>
         </sc-if>
         <sc-if value="{{about.hasSignature}}" hint-placeholder-val="{{ true }}">
-          <section class="abn-step" data-pos="feu" data-n="{{about.nFeu}}">
+          <section class="abn-step" data-pos="feu" data-n="{{about.lFeu.n}}" data-x="{{about.lFeu.x}}" data-y="{{about.lFeu.y}}" data-k="{{about.lFeu.k}}">
             <div class="abn-bloc">
               <div class="abn-eb">{{about.signatureSurtitre}}</div>
               <p class="abn-cit">{{about.signature}}</p>
@@ -8145,7 +8145,7 @@ img, video, canvas, svg { max-width: 100%; }
           </section>
         </sc-if>
         <sc-if value="{{about.hasAppel}}" hint-placeholder-val="{{ true }}">
-          <section class="abn-step" data-pos="plans" data-n="{{about.nPlans}}">
+          <section class="abn-step" data-pos="plans" data-n="{{about.lPlans.n}}" data-x="{{about.lPlans.x}}" data-y="{{about.lPlans.y}}" data-k="{{about.lPlans.k}}">
             <div class="abn-bloc">
               <div class="abn-eb">{{about.appelSurtitre}}</div>
               <h2 class="abn-h2"><span>{{about.appelTitre}}</span></h2>
@@ -9069,7 +9069,7 @@ img, video, canvas, svg { max-width: 100%; }
 <!-- ================= CULTURE : ART, MÉMOIRE ET SPORT ================= -->
 <sc-if value="{{isCulture}}" hint-placeholder-val="{{ false }}">
   <!-- La visite dans la gare maritime (même mécanique que l’À propos : js/apropos-navire.js).
-       Pour déplacer un point de zoom : data-x, data-y (pixels de l’image 941 × 1672, attribut data-plan) et data-k (zoom) de chaque étape. -->
+       Arrêts, textes, cadrage et photos oui/non : contenus/visites.js (Espace admin › Visites À propos et Culture). -->
   <article class="abn abn-gare" data-plan="941x1672" aria-labelledby="cu-titre">
     <div class="abn-voyage">
       <div class="abn-stage" aria-hidden="true" style="background-image: url('/assets/culture/plan-gare.png?v=__VERSION__')">
@@ -9088,79 +9088,28 @@ img, video, canvas, svg { max-width: 100%; }
         <nav class="abn-jauge"></nav>
       </div>
       <div class="abn-recit">
-          <section class="abn-step" data-x="470" data-y="836" data-k="1" data-n="Le hall">
+          <section class="abn-step" data-x="{{cuVisite.ouverture.x}}" data-y="{{cuVisite.ouverture.y}}" data-k="{{cuVisite.ouverture.k}}" data-n="{{cuVisite.ouverture.n}}" data-decor="{{cuVisite.ouverture.d}}" data-img="{{cuVisite.ouverture.img}}" data-alt="{{cuVisite.ouverture.alt}}">
             <div class="abn-bloc">
-              <div class="abn-eb">Culture — la salle BE+</div>
-              <h1 id="cu-titre" class="abn-h1"><span>Le sport a aussi sa scène</span></h1>
-              <p class="abn-chapo">L’exposition, les parcours, les lieux de culture de la Manche et le concours photo, réunis sous un même toit.</p>
-              <p class="abn-p">Faites défiler : on entre dans la gare maritime, on longe le quai, on lève les yeux vers la verrière, puis les portes s’ouvrent sur la ville.</p>
+              <sc-if value="{{cuVisite.ouverture.hasSurtitre}}" hint-placeholder-val="{{ true }}"><div class="abn-eb">{{cuVisite.ouverture.surtitre}}</div></sc-if>
+              <h1 id="cu-titre" class="abn-h1"><span>{{cuVisite.ouverture.titre}}</span></h1>
+              <sc-if value="{{cuVisite.ouverture.hasChapo}}" hint-placeholder-val="{{ true }}"><p class="abn-chapo">{{cuVisite.ouverture.chapo}}</p></sc-if>
+              <sc-for list="{{cuVisite.ouverture.paras}}" as="cop" hint-placeholder-count="1"><p class="abn-p">{{cop.t}}</p></sc-for>
+              <sc-if value="{{cuVisite.ouverture.hasBouton}}" hint-placeholder-val="{{ false }}"><button type="button" class="abn-btn-mini" onClick="{{cuVisite.ouverture.go}}">{{cuVisite.ouverture.bouton}}</button></sc-if>
             </div>
           </section>
-          <section class="abn-step" data-x="190" data-y="1225" data-k="3.2" data-n="La locomotive" data-decor="affiche" data-img="assets/lieu_rade.svg" data-alt="Illustration de la rade de Cherbourg">
-            <div class="abn-bloc">
-              <div class="abn-eb">Parcours sport &amp; patrimoine</div>
-              <h3 class="abn-h3">Les Escales du Cotentin</h3>
-              <p class="abn-p">Le train est à quai, le voyage commence ici. Des parcours à faire à pied, en courant ou à vélo, d’escale en escale, entre sport et patrimoine. La carte suit votre position, chaque escale raconte une histoire, et votre carnet BE+ garde la trace de vos sorties.</p>
-              <button type="button" class="abn-btn-mini" onClick="{{cuGo.parcours}}">Voir les parcours</button>
-            </div>
-          </section>
-          <section class="abn-step" data-x="120" data-y="800" data-k="3" data-n="Les grandes baies" data-decor="tableau" data-img="assets/lieu_gatteville.svg" data-alt="Illustration du phare de Gatteville">
-            <div class="abn-bloc">
-              <div class="abn-annee">Salle 2</div>
-              <h3 class="abn-h3">Lieux de légende</h3>
-              <p class="abn-p">Les paysages du territoire, chacun lié à un moment d’histoire : la rade, la gare maritime, le phare de Gatteville, Jobourg, Sainte-Mère-Église.</p>
-              <button type="button" class="abn-btn-mini" onClick="{{cuGo.expo}}">Visiter l’exposition</button>
-            </div>
-          </section>
-          <section class="abn-step" data-x="600" data-y="1440" data-k="3" data-n="Le quai" data-decor="suspendue" data-img="assets/gz_foule.jpg" data-alt="Le public d’un match dans les tribunes">
-            <div class="abn-bloc">
-              <div class="abn-eb">Le concours photo</div>
-              <h3 class="abn-h3">Regards sur le sport local</h3>
-              <p class="abn-p">Sur le quai, c’est le public qui attend. Votez pour vos images préférées ou proposez la vôtre : les plus belles rejoignent l’exposition.</p>
-              <button type="button" class="abn-btn-mini" onClick="{{cuGo.concours}}">Voter ou participer</button>
-            </div>
-          </section>
-          <section class="abn-step" data-x="850" data-y="800" data-k="3" data-n="Les baies vitrées" data-decor="tableau" data-img="assets/a_photographe.jpg" data-alt="Un photographe au bord du terrain">
-            <div class="abn-bloc">
-              <div class="abn-annee">Salle 3</div>
-              <h3 class="abn-h3">Photographie du terrain</h3>
-              <p class="abn-p">Le sport amateur saisi au plus près, par la photothèque de la rédaction. Chaque baie, un regard sur un match, un club, une tribune.</p>
-              <button type="button" class="abn-btn-mini" onClick="{{cuGo.expo}}">Visiter l’exposition</button>
-            </div>
-          </section>
-          <section class="abn-step" data-x="470" data-y="300" data-k="2.6" data-n="La verrière">
-            <div class="abn-bloc">
-              <div class="abn-eb">Chaque jour</div>
-              <h2 class="abn-h2"><span>L’œuvre du jour</span></h2>
-              <p class="abn-chapo">Une œuvre de l’exposition passe sous la lumière de la verrière, une nouvelle chaque jour.</p>
-              <button type="button" class="abn-btn-mini" onClick="{{cuGo.oeuvre}}">Voir l’œuvre du jour</button>
-            </div>
-          </section>
-          <section class="abn-step" data-x="470" data-y="1110" data-k="3.4" data-n="La grande baie" data-decor="tableau" data-img="assets/hero.jpg" data-alt="Partie de football sur les quais, devant des paquebots">
-            <div class="abn-bloc">
-              <div class="abn-annee">Salle 1</div>
-              <h3 class="abn-h3">Le tableau : Le match du port</h3>
-              <p class="abn-p">Une partie de football improvisée sur les pavés d’un quai, entre grues, caisses et cheminées de paquebots. L’œuvre qui a donné son visage à Casa Besports.</p>
-              <p class="abn-p">Virtuoza · Collection Casa Besports · œuvre créée avec l’IA.</p>
-              <button type="button" class="abn-btn-mini" onClick="{{cuGo.expo}}">Visiter l’exposition</button>
-            </div>
-          </section>
-          <section class="abn-step" data-x="840" data-y="1170" data-k="3.2" data-n="Les portes du quai" data-decor="affiche" data-img="assets/lieu_gare.svg" data-alt="Illustration de la Cité de la Mer, ancienne gare maritime">
-            <div class="abn-bloc">
-              <div class="abn-eb">Sortie vers la ville</div>
-              <h3 class="abn-h3">Les lieux de culture de la Manche</h3>
-              <p class="abn-p">Le Trident, scène nationale de Cherbourg-en-Cotentin, la Cité de la Mer, le musée Thomas-Henry, le musée de la Libération, la maison natale de Jean-François Millet et d’autres lieux où sortir près de chez vous.</p>
-              <button type="button" class="abn-btn-mini" onClick="{{cuGo.lieux}}">Voir les lieux</button>
-            </div>
-          </section>
-          <section class="abn-step" data-x="190" data-y="470" data-k="3" data-n="La charpente" data-decor="suspendue" data-img="assets/ph_kit_runes.jpg" data-alt="Un maillot de la collection Casa Besports">
-            <div class="abn-bloc">
-              <div class="abn-annee">Salle 4</div>
-              <h3 class="abn-h3">Design textile</h3>
-              <p class="abn-p">Sous la charpente, où se croisent l’acier et le verre : quand l’identité visuelle devient vêtement, des maillots aux sweats de l’atelier.</p>
-              <button type="button" class="abn-btn-mini" onClick="{{cuGo.expo}}">Visiter l’exposition</button>
-            </div>
-          </section>
+          <sc-for list="{{cuVisite.arrets}}" as="ca" hint-placeholder-count="8">
+            <section class="abn-step" data-x="{{ca.x}}" data-y="{{ca.y}}" data-k="{{ca.k}}" data-n="{{ca.n}}" data-decor="{{ca.d}}" data-img="{{ca.img}}" data-alt="{{ca.alt}}">
+              <div class="abn-bloc">
+                <sc-if value="{{ca.hasSalle}}" hint-placeholder-val="{{ false }}"><div class="abn-annee">{{ca.salle}}</div></sc-if>
+                <sc-if value="{{ca.hasSurtitre}}" hint-placeholder-val="{{ true }}"><div class="abn-eb">{{ca.surtitre}}</div></sc-if>
+                <sc-if value="{{ca.bandeau}}" hint-placeholder-val="{{ false }}"><h2 class="abn-h2"><span>{{ca.titre}}</span></h2></sc-if>
+                <sc-if value="{{ca.simple}}" hint-placeholder-val="{{ true }}"><h3 class="abn-h3">{{ca.titre}}</h3></sc-if>
+                <sc-if value="{{ca.hasChapo}}" hint-placeholder-val="{{ false }}"><p class="abn-chapo">{{ca.chapo}}</p></sc-if>
+                <sc-for list="{{ca.paras}}" as="cp" hint-placeholder-count="1"><p class="abn-p">{{cp.t}}</p></sc-for>
+                <sc-if value="{{ca.hasBouton}}" hint-placeholder-val="{{ true }}"><button type="button" class="abn-btn-mini" onClick="{{ca.go}}">{{ca.bouton}}</button></sc-if>
+              </div>
+            </section>
+          </sc-for>
       </div>
     </div>
   </article>
@@ -11383,6 +11332,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 <script src="contenus/fonds.js?v=__VERSION__"></script>
 <script src="contenus/legal.js?v=__VERSION__"></script>
 <script src="contenus/apropos.js?v=__VERSION__"></script>
+<script src="contenus/visites.js?v=__VERSION__"></script>
 <script src="contenus/casa-ia.js?v=__VERSION__"></script>
 <script src="contenus/reseaux.js?v=__VERSION__"></script>
 <script src="contenus/encarts.js?v=__VERSION__"></script>

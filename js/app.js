@@ -4070,28 +4070,35 @@ class Component extends DCLogic {
         // Chronologie : nouvelle forme (etapes) ou ancienne forme (dates) si une version en ligne l'utilise encore
         // Page « dans le phare » : chaque étape du parcours monte d'un niveau, de la porte à la chambre de veille
         const NAV_POS = ['porte', 'palier', 'escalier', 'palier2', 'veille'];
-        const NAV_LIEU = en ? ['The door', 'The first landing', 'The staircase', 'The last landing', 'The watch room'] : ['La porte', 'Le premier palier', 'L’escalier', 'Le dernier palier', 'La chambre de veille'];
+        // Noms et cadrage des lieux, et photos sur le plan oui/non : contenus/visites.js (Espace admin › Visites À propos et Culture)
+        const VA = (window.CASA_VISITES && window.CASA_VISITES.apropos) || {}, avecPhotos = VA.photos === true;
+        const L = {};
+        (VA.lieux || []).forEach((l) => { if (l && l.cle) L[l.cle] = l; });
+        const lieu = (cle, defFr, defEn) => { const l = L[cle] || {}; const n = (en ? l.nomEn : l.nom) || (en ? defEn : defFr);
+          return { n, x: l.x != null && l.x !== '' ? String(l.x) : '', y: l.y != null && l.y !== '' ? String(l.y) : '', k: l.zoom ? String(l.zoom) : '', d: l.cadre || '' }; };
+        const photoPlan = (u) => avecPhotos ? (u || '') : '';
+        const NAV_LIEU = [lieu('porte', 'La porte', 'The door'), lieu('palier', 'Le premier palier', 'The first landing'), lieu('escalier', 'L’escalier', 'The staircase'), lieu('palier2', 'Le dernier palier', 'The last landing'), lieu('veille', 'La chambre de veille', 'The watch room')];
         const etEn = en ? (A.etapesEn || []) : [];
         let etapes = (A.etapes || []).filter((e) => e && (e.annee || e.titre)).map((e, i) => {
           const x = etEn[i] || {};
           const ps = (x.paragraphes && x.paragraphes.length ? x.paragraphes : (e.paragraphes || (e.texte ? [e.texte] : []))).filter(Boolean);
-          return { annee: x.annee || e.annee || '', titre: x.titre || e.titre || '', photo: e.photo || '', hasPhoto: !!e.photo, alt: x.alt || e.alt || '', paras: ps.map((t) => ({ t })), side: i % 2 ? 'ab-step ab-rev' : 'ab-step', num: String(i + 1).padStart(2, '0'), pos: NAV_POS[Math.min(i, NAV_POS.length - 1)], lieu: NAV_LIEU[Math.min(i, NAV_POS.length - 1)] };
+          return { annee: x.annee || e.annee || '', titre: x.titre || e.titre || '', photo: photoPlan(e.photo), hasPhoto: !!e.photo, alt: x.alt || e.alt || '', paras: ps.map((t) => ({ t })), side: i % 2 ? 'ab-step ab-rev' : 'ab-step', num: String(i + 1).padStart(2, '0'), pos: NAV_POS[Math.min(i, NAV_POS.length - 1)], l: NAV_LIEU[Math.min(i, NAV_POS.length - 1)] };
         });
-        if (!etapes.length) etapes = (A.dates || []).filter((d) => d && d.annee).map((d, i) => ({ annee: d.annee, titre: (en && d.titreEn) || d.titre || '', photo: '', hasPhoto: false, alt: '', paras: [{ t: (en && d.texteEn) || d.texte || '' }], side: i % 2 ? 'ab-step ab-rev' : 'ab-step', num: String(i + 1).padStart(2, '0'), pos: NAV_POS[Math.min(i, NAV_POS.length - 1)], lieu: NAV_LIEU[Math.min(i, NAV_POS.length - 1)] }));
+        if (!etapes.length) etapes = (A.dates || []).filter((d) => d && d.annee).map((d, i) => ({ annee: d.annee, titre: (en && d.titreEn) || d.titre || '', photo: '', hasPhoto: false, alt: '', paras: [{ t: (en && d.texteEn) || d.texte || '' }], side: i % 2 ? 'ab-step ab-rev' : 'ab-step', num: String(i + 1).padStart(2, '0'), pos: NAV_POS[Math.min(i, NAV_POS.length - 1)], l: NAV_LIEU[Math.min(i, NAV_POS.length - 1)] }));
         let manifeste = arr('manifeste'); if (!manifeste.length) manifeste = arr('paragraphes');
         manifeste = manifeste.map((m, i) => ({ t: m.t, cls: i === 0 ? 'abn-chapo' : 'abn-p' }));
         const piliers = (pick('piliers') || []).filter((p) => p && p.titre).map((p, i) => ({ titre: p.titre, texte: p.texte || '', num: String(i + 1).padStart(2, '0') }));
         const appel = arr('appel');
         return {
           surtitre: pick('surtitre') || 'Notre histoire', titre: pick('titre') || 'Casa Besports', soustitre: pick('soustitre') || '', intro: pick('intro') || '', hasIntro: !!pick('intro'),
-          photo: A.photo || 'assets/hero.jpg', photoAlt: pick('photoAlt') || '',
+          photo: A.photo || 'assets/hero.jpg', photoPlan: photoPlan(A.photo || 'assets/hero.jpg'), photoAlt: pick('photoAlt') || '',
           manifeste, hasManifeste: manifeste.length > 0, citation: pick('citation') || '', hasQuote: !!pick('citation'), manifesteFin: pick('manifesteFin') || '', hasManifesteFin: !!pick('manifesteFin'),
           etapes, hasEtapes: etapes.length > 0, frise: en ? 'Our story, step by step' : 'Notre histoire, étape par étape',
           raisonSurtitre: pick('raisonSurtitre') || 'Notre raison d’être', raisonTitre: pick('raisonTitre') || '', piliers, hasPiliers: piliers.length > 0,
           signatureSurtitre: pick('signatureSurtitre') || '', signature: pick('signature') || '', signatureSuite: pick('signatureSuite') || '', hasSignature: !!pick('signature'),
           appelTitre: pick('appelTitre') || '', appel, appelFin: pick('appelFin') || '', hasAppel: !!pick('appelTitre') || appel.length > 0,
           manifesteSurtitre: en ? 'Our manifesto' : 'Le manifeste', appelSurtitre: en ? 'Join the adventure' : 'Rejoindre l’aventure', finSurtitre: en ? 'Welcome aboard' : 'Bienvenue à bord',
-          nPhare: en ? 'The lighthouse' : 'Le phare', nTour: en ? 'The granite tower' : 'La tour en granite', nLanterne: en ? 'The lantern, our course' : 'La lanterne, le cap', nFeu: en ? 'The beam, the light' : 'Le feu, la lumière', nPlans: en ? 'The plans' : 'Les plans du phare',
+          lIntro: lieu('intro', 'Le phare', 'The lighthouse'), lTour: lieu('tour', 'La tour en granite', 'The granite tower'), lLanterne: lieu('lanterne', 'La lanterne, le cap', 'The lantern, our course'), lFeu: lieu('feu', 'Le feu, la lumière', 'The beam, the light'), lPlans: lieu('plans', 'Les plans du phare', 'The plans'),
           decouvrir: () => { try { const el = document.getElementById('ab-histoire'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} }
         };
       })(),
@@ -4108,8 +4115,23 @@ class Component extends DCLogic {
       isClubhouse: V === 'clubhouse', dc: DC.page || { off: true }, dcBadge: DC.hasBadge, dcBadgeTxt: DC.badgeTxt, goDiscussions: () => this.go('clubhouse', { chTab: 'discussions' }), card, cardColors, chTabs, ch, chf, chMe, chLevelColor: LV[lvIdx][2], chHome, goClubhouse: () => this.go('clubhouse'),
       pvGroups, pvTitle, tm, isCulture: V === 'culture', cuTabs, cu,
       // Page Culture sur le plan du théâtre : chaque espace ouvre son onglet sous la visite
-      cuGo: (() => { const vers = (t) => () => { this.setState({ cuTab: t }); setTimeout(() => { try { const el = document.getElementById('cu-contenu'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} }, 60); };
-        return { expo: vers('expo'), parcours: vers('parcours'), lieux: vers('lieux'), concours: vers('concours'), oeuvre: () => { const CU = this.culture(); if (CU.flat.length) this.setState({ workIdx: new Date().getDate() % CU.flat.length }); } }; })(), cuf, workOpen: !!woRaw, wo, closeWork: () => this.setState({ workIdx: null }), oeuvre, cultureHome, goCulture: () => this.go('culture'),
+      cuVisite: (() => {
+        // Visite de la gare maritime : arrêts, textes, cadrage et photos oui/non dans contenus/visites.js (Espace admin › Visites À propos et Culture)
+        const vers = (t) => () => { this.setState({ cuTab: t }); setTimeout(() => { try { const el = document.getElementById('cu-contenu'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} }, 60); };
+        const GO = { expo: vers('expo'), parcours: vers('parcours'), lieux: vers('lieux'), concours: vers('concours'), oeuvre: () => { const CU = this.culture(); if (CU.flat.length) this.setState({ workIdx: new Date().getDate() % CU.flat.length }); } };
+        const VC = (window.CASA_VISITES && window.CASA_VISITES.culture) || {}, avecPhotos = VC.photos === true;
+        const arr = (VC.arrets || []).filter((a) => a && (a.nom || a.titre)).map((a) => {
+          const paras = String(a.texte || '').split(/\n\s*\n/).map((t) => t.trim()).filter(Boolean).map((t) => ({ t }));
+          return { n: a.nom || '', x: String(a.x != null ? a.x : 470), y: String(a.y != null ? a.y : 836), k: String(a.zoom || 1),
+            img: avecPhotos ? (a.photo || '') : '', alt: a.alt || '', d: a.cadre || '',
+            surtitre: a.surtitre || '', hasSurtitre: !!a.surtitre, salle: a.salle || '', hasSalle: !!a.salle,
+            titre: a.titre || '', bandeau: !!a.titreBandeau && !!a.titre, simple: !a.titreBandeau && !!a.titre,
+            chapo: a.chapo || '', hasChapo: !!a.chapo, paras,
+            bouton: a.bouton || '', hasBouton: !!a.bouton && !!GO[a.ouvre], go: GO[a.ouvre] || (() => {}) };
+        });
+        const vide = { n: 'Le hall', x: '470', y: '836', k: '1', img: '', alt: '', d: '', surtitre: 'Culture', hasSurtitre: true, salle: '', hasSalle: false, titre: 'Culture', bandeau: true, simple: false, chapo: '', hasChapo: false, paras: [], bouton: '', hasBouton: false, go: () => {} };
+        return { ouverture: arr[0] || vide, arrets: arr.slice(1) };
+      })(), cuf, workOpen: !!woRaw, wo, closeWork: () => this.setState({ workIdx: null }), oeuvre, cultureHome, goCulture: () => this.go('culture'),
       hdrY: s.hdrY, showToTop: s.scrolled, toTop: () => { try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {} },
       bg, bgModes, bgColorOpts, teintes, teinteLibre, place, places, placeOpacity, placeOpen: s.placeOpen, pp, togglePlace: () => this.setState({ placeOpen: !s.placeOpen, placeIdx: X.places.indexOf(placeRaw) }), closePlace: () => this.setState({ placeOpen: false }),
       partners, partnerTiers, pboard: pBoard, partnerOpen: !!ptRaw, pt, closePartner: () => this.setState({ partnerId: null }),

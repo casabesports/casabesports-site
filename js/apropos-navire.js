@@ -204,7 +204,7 @@
   function camera(list, i) {
     var stage = q('.abn-stage'); cam = q('.abn-cam'); var calque = q('.abn-calque'); if (!stage || !cam || !calque) return;
     var s = list[i], m = mobile(), W = stage.clientWidth, H = stage.clientHeight;
-    var p = s.hasAttribute('data-x') ? { x: +s.getAttribute('data-x'), y: +s.getAttribute('data-y'), k: +s.getAttribute('data-k') || 1 } : (POS[s.getAttribute('data-pos')] || POS.intro);
+    var p = s.getAttribute('data-x') ? { x: +s.getAttribute('data-x'), y: +s.getAttribute('data-y'), k: +s.getAttribute('data-k') || 1 } : (POS[s.getAttribute('data-pos')] || POS.intro);
     var img = s.getAttribute('data-img') || '', zoom = s.hasAttribute('data-pos') ? s.getAttribute('data-pos') !== 'intro' : p.k > 1;
     var port = PH > PW;   // plan en hauteur (phare, gare) : il occupe plus de place sur téléphone
     var zw = m ? W : W * 0.58, zh = m ? H * (port ? 0.62 : 0.5) : H;
