@@ -3196,20 +3196,14 @@ html[data-decor="papier"] .art-txt { font-family: 'Source Serif 4', Georgia, ser
   -webkit-mask-image: linear-gradient(170deg, #000 0%, rgba(0,0,0,.5) 40%, transparent 75%); mask-image: linear-gradient(170deg, #000 0%, rgba(0,0,0,.5) 40%, transparent 75%);
   animation: abn-rayons 14s ease-in-out infinite alternate; }
 @keyframes abn-rayons { from { transform: translateX(-3%) skewX(-2deg); } to { transform: translateX(3%) skewX(2deg); } }
-/* Culture : la gare maritime en grande image (contenus/visites.js), DA BE+ */
-.cuh { --or: #f2b33d; position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: clamp(24px, 4vw, 64px); background: #01213f; color: #fff; padding: clamp(24px, 4vw, 56px) max(5vw, 16px); min-height: calc(100svh - 64px); }
-.cuh-img { display: flex; justify-content: center; align-items: center; min-width: 0; }
-.cuh-img img { display: block; max-width: 100%; max-height: calc(100svh - 120px); width: auto; height: auto; object-fit: contain; }
-.cuh-txt { min-width: 0; }
-.cuh-eb { font: 700 11px/1 'League Spartan', sans-serif; letter-spacing: .24em; text-transform: uppercase; color: var(--or); display: flex; align-items: center; gap: .8rem; margin: 0 0 18px; }
-.cuh-eb::after { content: ''; flex: 0 1 64px; height: 1px; background: currentColor; opacity: .5; }
-.cuh-h1 { margin: 0 0 20px; line-height: 1.2; }
-.cuh-h1 span { display: inline; background: #fff; color: #10283a; font: 800 clamp(34px, 4.4vw, 60px)/1.18 'League Spartan', sans-serif; text-transform: uppercase; letter-spacing: -.02em; padding: .1em .22em .02em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
-.cuh-chapo { margin: 0 0 14px; max-width: 30em; font: 600 clamp(18px, 1.6vw, 21px)/1.4 'League Spartan', sans-serif; color: #fff; }
-.cuh-p { margin: 0 0 14px; max-width: 34em; color: #c9d6dc; font-size: 17px; line-height: 1.7; font-weight: 500; }
-.cuh-btn { margin-top: 10px; font: 700 12px/1 'League Spartan', sans-serif; letter-spacing: .1em; text-transform: uppercase; border: 1px solid var(--or); background: var(--or); color: #10283a; padding: 13px 16px 11px; cursor: pointer; border-radius: 0; }
-.cuh-btn:hover, .cuh-btn:focus-visible { background: transparent; color: #fff; }
-@media (max-width: 899px) { .cuh { grid-template-columns: 1fr; min-height: 0; padding-top: 16px; } .cuh-img img { max-height: 46svh; } .cuh-p { font-size: 16px; } }
+/* Culture : thème BE+ comme les autres pages (fond du site, plus de grande image ni de fond bleu) ; lieux de culture avec billetterie et cadeau BE+ */
+.cu-cadeau { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--sun, #f2b33d); padding: 1rem 1.2rem; }
+.cu-cadeau-ico { flex: none; width: 52px; height: 52px; display: grid; place-items: center; background: var(--rade, #10283a); color: var(--sun, #f2b33d); }
+.cu-lieu { background: var(--surface); border: 1px solid var(--line); border-radius: 0; padding: 1.1rem 1.2rem; display: flex; flex-direction: column; gap: .55rem; }
+.cu-btn-or { background: var(--sun, #f2b33d); color: var(--rade, #10283a); border: 2px solid var(--sun, #f2b33d); }
+.cu-btn-or:hover, .cu-btn-or:focus-visible, .cu-btn-or[aria-expanded="true"] { background: transparent; color: var(--text); }
+.cu-form { margin-top: .4rem; border-top: 1px solid var(--line); padding-top: .9rem; }
+.cu-form .lbl { margin-bottom: .6rem; }
 /* Gare maritime : la lumière tombe de la verrière */
 .abn-gare .abn-rayons { background: repeating-linear-gradient(93deg, rgba(255,236,190,0) 0 90px, rgba(255,236,190,.11) 90px 150px, rgba(255,236,190,0) 150px 260px); -webkit-mask-image: linear-gradient(180deg, #000, rgba(0,0,0,.4) 50%, transparent 85%); mask-image: linear-gradient(180deg, #000, rgba(0,0,0,.4) 50%, transparent 85%); }
 /* Phare : pas de rayons, le faisceau de la lanterne (or BE+) balaie la nuit */
@@ -3236,6 +3230,55 @@ html[data-decor="papier"] .art-txt { font-family: 'Source Serif 4', Georgia, ser
 @media (max-width: 899px) { .abn-son { top: 10px; right: 12px; padding: 9px 11px 7px; } }
 @media (prefers-reduced-motion: reduce) { .abn-rayons, .abn-brume, .abn-houle, .abn-decor.d-suspendue.on, .abn-faisceau i, .abn-faisceau b { animation: none !important; } .abn-seuil { display: none; } }
 @media (prefers-reduced-motion: reduce) { .abn-cam, .abn-step, .abn-cible, .abn-etiq, .abn-epingle, .abn-lien, .abn-spot { transition: none !important; animation: none !important; } .abn-poussiere { display: none; } }
+/* ===== À propos dans le phare : thème BE+ (décembre 2026) =====
+   Plus de fond bleu : la page prend le fond du site (uni, couleur ou photo réglés dans Espace admin › Fonds de navigation
+   et Mon espace › Apparence). Le plan du phare garde son défilement ; ses traits passent en bleu nuit en thème clair
+   et restent ivoire en thème sombre. Bandeaux, or et League Spartan : la charte BE+. */
+.abn-phare { --abn-plan: transparent; --abn-nuit: transparent; --abn-t2: var(--text-2);
+  --abn-trait: brightness(0) invert(13%) sepia(37%) saturate(1200%) hue-rotate(172deg) brightness(92%) contrast(95%);
+  --abn-bande: #10283a; --abn-bande-txt: #ffffff; --abn-blend: multiply; --abn-pastel: .22;
+  background: transparent; color: var(--text); }
+[data-cb-theme="dark"] .abn-phare, [data-cb-theme="noir"] .abn-phare, [data-cb-theme="oled"] .abn-phare, [data-cb-theme="maree-sombre"] .abn-phare {
+  --abn-trait: none; --abn-bande: #ffffff; --abn-bande-txt: #10283a; --abn-blend: screen; --abn-pastel: .55; }
+@media (prefers-color-scheme: dark) { [data-cb-theme="auto"] .abn-phare { --abn-trait: none; --abn-bande: #ffffff; --abn-bande-txt: #10283a; --abn-blend: screen; --abn-pastel: .55; } }
+.abn-phare .abn-stage { background-color: color-mix(in srgb, var(--bg) 62%, transparent); } /* fond uni : invisible ; fond photo : adouci pour que le phare reste lisible */
+.abn-phare .abn-fond { display: none; }
+.abn-phare .abn-cam { filter: none; }
+.abn-phare .abn-cam > img { filter: var(--abn-trait); }
+.abn-phare .abn-seuil img { filter: var(--abn-trait) blur(2.4px); opacity: .5; }
+.abn-phare .abn-poussiere { filter: var(--abn-trait); opacity: .7; }
+.abn-phare .abn-brume { opacity: var(--abn-pastel); }
+.abn-phare .abn-voile { background: linear-gradient(90deg, transparent 42%, color-mix(in srgb, var(--bg) 80%, transparent) 60%, color-mix(in srgb, var(--bg) 95%, transparent) 72%); }
+.abn-phare .abn-spot { background: radial-gradient(circle at var(--sx, 30%) var(--sy, 45%), transparent 0, transparent var(--sr, 160px), color-mix(in srgb, var(--bg) 78%, transparent) calc(var(--sr, 160px) * 2.6)); }
+.abn-phare .abn-lien { stroke: var(--ink); }
+.abn-phare .abn-cible { border-color: var(--ink); }
+.abn-phare .abn-cible::before { border-color: color-mix(in srgb, var(--ink) 70%, transparent); }
+.abn-phare .abn-faisceau i, .abn-phare .abn-faisceau b { mix-blend-mode: var(--abn-blend); }
+.abn-phare .abn-jauge button { color: var(--muted); text-shadow: none; }
+.abn-phare .abn-jauge button i { background: var(--line-2); }
+.abn-phare .abn-jauge button[aria-current="true"] { color: var(--ink); }
+.abn-phare .abn-jauge button[aria-current="true"] i { background: var(--sun, #f2b33d); }
+.abn-phare .abn-eb { color: var(--gold-text); }
+.abn-phare .abn-eb::after { background: var(--sun, #f2b33d); opacity: 1; }
+.abn-phare .abn-h1 span, .abn-phare .abn-h2 span { background: var(--abn-bande); color: var(--abn-bande-txt); }
+.abn-phare .abn-annee, .abn-phare .abn-h3, .abn-phare .abn-chapo, .abn-phare .abn-cit { color: var(--ink); }
+.abn-phare .abn-annee::after { background: var(--sun, #f2b33d); }
+.abn-phare .abn-cit { border-left-color: var(--sun, #f2b33d); }
+.abn-phare .abn-piliers b { color: var(--gold-text); }
+.abn-phare .abn-btn-mini { color: #10283a; }
+.abn-phare .abn-btn-mini:hover, .abn-phare .abn-btn-mini:focus-visible { color: var(--text); }
+.abn-phare .abn-fin { background: var(--surface); border-top: 4px solid var(--sun, #f2b33d); color: var(--text); }
+.abn-phare .abn-cta { color: var(--ink); }
+.abn-phare .abn-btn { color: var(--text); border-color: var(--line-2); }
+.abn-phare .abn-btn:hover, .abn-phare .abn-btn:focus-visible { border-color: var(--ink); }
+.abn-phare .abn-btn-or { background: var(--sun, #f2b33d); color: #10283a; border-color: var(--sun, #f2b33d); }
+.abn-phare .abn-son { color: var(--text); background: color-mix(in srgb, var(--surface) 85%, transparent); }
+.abn-phare .abn-son:hover, .abn-phare .abn-son:focus-visible, .abn-phare .abn-son[aria-pressed="true"] { background: var(--sun, #f2b33d); color: #10283a; }
+@media (max-width: 899px) {
+  .abn-phare .abn-voile { background: linear-gradient(180deg, transparent 40%, color-mix(in srgb, var(--bg) 55%, transparent) 52%, color-mix(in srgb, var(--bg) 92%, transparent) 62%); }
+  .abn-phare .abn-bloc { background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--bg) 94%, transparent) 70px); }
+  .abn-phare .abn-seuil img { filter: var(--abn-trait) blur(1.6px); }
+}
 </style>
 <style>
 /* ===== Le week-end, la radio du terrain, la carte vivante, l'album (couleurs Marée) ===== */
@@ -9225,55 +9268,16 @@ img, video, canvas, svg { max-width: 100%; }
 
 <!-- ================= CULTURE : ART, MÉMOIRE ET SPORT ================= -->
 <sc-if value="{{isCulture}}" hint-placeholder-val="{{ false }}">
-  <!-- Ouverture de Culture : la gare maritime en grande image (sans visite au défilement).
-       Image et textes : contenus/visites.js (Espace admin › Visites À propos et Culture). -->
-  <section class="cuh" aria-labelledby="cu-titre">
-    <div class="cuh-img"><img src="{{cuHero.image}}" alt="{{cuHero.alt}}" decoding="async"></div>
-    <div class="cuh-txt">
-      <sc-if value="{{cuHero.hasSurtitre}}" hint-placeholder-val="{{ true }}"><div class="cuh-eb">{{cuHero.surtitre}}</div></sc-if>
-      <h1 id="cu-titre" class="cuh-h1"><span>{{cuHero.titre}}</span></h1>
-      <sc-if value="{{cuHero.hasChapo}}" hint-placeholder-val="{{ true }}"><p class="cuh-chapo">{{cuHero.chapo}}</p></sc-if>
-      <sc-for list="{{cuHero.paras}}" as="chp" hint-placeholder-count="1"><p class="cuh-p">{{chp.t}}</p></sc-for>
-      <button type="button" class="cuh-btn" onClick="{{cuHero.decouvrir}}">{{cuHero.bouton}}</button>
+  <!-- Haut de Culture : titre seul, thème BE+ comme les autres pages (textes : contenus/visites.js, Espace admin › Visites À propos et Culture) -->
+  <section class="wrap cuh2" aria-labelledby="cu-titre" style="padding-top: 2rem">
+    <sc-if value="{{cuHero.hasSurtitre}}" hint-placeholder-val="{{ true }}"><div class="eb" style="margin-bottom: .5rem">{{cuHero.surtitre}}</div></sc-if>
+    <h1 id="cu-titre" class="h1" style="font-size: clamp(2.4rem, 5vw, 4.2rem); margin-bottom: 1rem">{{cuHero.titre}}</h1>
+    <sc-if value="{{cuHero.hasChapo}}" hint-placeholder-val="{{ true }}"><p style="color: var(--text-2); font-size: 1.1rem; margin: 0 0 1rem; max-width: 46rem; line-height: 1.55">{{cuHero.chapo}}</p></sc-if>
+    <sc-for list="{{cuHero.paras}}" as="chp" hint-placeholder-count="1"><p style="color: var(--text-2); margin: 0 0 1rem; max-width: 46rem; line-height: 1.6">{{chp.t}}</p></sc-for>
+    <div id="cu-contenu" role="tablist" aria-label="Rubriques culture" style="display: flex; gap: .4rem; flex-wrap: wrap; margin-top: 1.5rem; scroll-margin-top: 90px">
+      <sc-for list="{{cuTabs}}" as="ct" hint-placeholder-count="2"><button type="button" role="tab" aria-selected="{{ct.sel}}" class="chip" onClick="{{ct.pick}}" style="background: {{ct.bg}}; color: {{ct.fg}}; border: 1.5px solid {{ct.border}}">{{ct.label}}</button></sc-for>
     </div>
   </section>
-  <section id="cu-contenu" class="abn-onglets">
-    <div class="wrap">
-      <div class="abn-eb">La visite en détail</div>
-      <div role="tablist" aria-label="Rubriques culture" style="display: flex; gap: .4rem; flex-wrap: wrap">
-        <sc-for list="{{cuTabs}}" as="ct" hint-placeholder-count="4"><button type="button" role="tab" aria-selected="{{ct.sel}}" class="chip" onClick="{{ct.pick}}" style="background: {{ct.bg}}; color: {{ct.fg}}; border: 1.5px solid {{ct.border}}">{{ct.label}}</button></sc-for>
-      </div>
-    </div>
-  </section>
-
-  <!-- EXPOSITION -->
-  <sc-if value="{{cu.tExpo}}" hint-placeholder-val="{{ true }}">
-    <section class="wrap" style="padding-top: 2.5rem; padding-bottom: 4rem">
-      <sc-for list="{{cu.rooms}}" as="rm" hint-placeholder-count="4">
-        <div style="margin-bottom: 3rem">
-          <div style="display: flex; align-items: baseline; gap: 1rem; flex-wrap: wrap; border-bottom: 1px solid var(--line); padding-bottom: .6rem; margin-bottom: 1.25rem">
-            <span class="cond" style="font-size: 13px; color: var(--gold-text)">Salle {{rm.n}}</span>
-            <h2 class="h2" style="font-size: clamp(1.8rem, 3.4vw, 2.6rem)">{{rm.title}}</h2>
-            <span style="font-size: 14px; color: var(--muted); flex: 1 1 260px">{{rm.intro}}</span>
-          </div>
-          <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, {{rm.min}}), 1fr)); gap: 1.5rem">
-            <sc-for list="{{rm.works}}" as="wk" hint-placeholder-count="3">
-              <figure style="margin: 0">
-                <button type="button" onClick="{{wk.open}}" aria-label="Voir l’œuvre : {{wk.title}}" style="display: block; width: 100%; padding: 14px; border: 0; cursor: zoom-in; background: var(--surface); box-shadow: 0 0 0 1px var(--line), 0 22px 40px -28px var(--shadow); border-radius: 0">
-                  <span class="{{wk.scope}}" style="display: block; aspect-ratio: {{wk.ratio}}; overflow: hidden; background: {{wk.bg}}"><img class="zimg" src="{{wk.img}}" alt="{{wk.alt}}" style="object-fit: {{wk.fit}}"></span>
-                </button>
-                <figcaption style="margin-top: .8rem; border-left: 2px solid var(--acc); padding-left: .75rem">
-                  <span class="ttl" style="display: block; font-size: 19px">{{wk.title}}</span>
-                  <span style="display: block; font-size: 13px; color: var(--muted)">{{wk.author}} · {{wk.year}}</span>
-                  <span class="cond" style="display: block; font-size: 11px; color: var(--gold-text); margin-top: .2rem">{{wk.technique}}</span>
-                </figcaption>
-              </figure>
-            </sc-for>
-          </div>
-        </div>
-      </sc-for>
-    </section>
-  </sc-if>
 
   <!-- PARCOURS SPORT & PATRIMOINE : « Les Escales du Cotentin » (contenus/parcours.js, js/parcours.js) -->
   <sc-if value="{{cu.tParcours}}" hint-placeholder-val="{{ false }}">
@@ -9420,62 +9424,71 @@ img, video, canvas, svg { max-width: 100%; }
     </section>
   </sc-if>
 
-  <!-- LIEUX DE CULTURE -->
+  <!-- LIEUX DE CULTURE : billetterie officielle + cadeau de réservation BE+ sur demande (contenus/visites.js › lieuxDeCulture) -->
   <sc-if value="{{cu.tLieux}}" hint-placeholder-val="{{ false }}">
-    <section class="wrap" style="padding-top: 2.5rem; padding-bottom: 4rem">
-      <div style="display: flex; gap: .4rem; flex-wrap: wrap; margin-bottom: 1.25rem"><sc-for list="{{cu.kinds}}" as="kd" hint-placeholder-count="4"><button type="button" class="chip" onClick="{{kd.pick}}" aria-pressed="{{kd.pressed}}" style="background: {{kd.bg}}; color: {{kd.fg}}; border: 1.5px solid {{kd.border}}">{{kd.label}}</button></sc-for></div>
-      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 1rem">
+    <section class="wrap" style="padding-top: 2rem; padding-bottom: 4rem">
+      <div class="cu-cadeau">
+        <div class="cu-cadeau-ico" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M8 3 3 6l2 4 2-1v12h10V9l2 1 2-4-5-3c-.6 1.8-2.1 3-4 3S8.6 4.8 8 3z"></path></svg></div>
+        <div style="flex: 1 1 320px; min-width: 0">
+          <div class="ttl" style="font-size: 22px; margin: 0 0 .3rem">{{cu.cadeauTitre}}</div>
+          <p style="margin: 0; color: var(--text-2); line-height: 1.55; font-size: 15px">{{cu.cadeauTexte}}</p>
+        </div>
+      </div>
+      <div style="display: flex; gap: .4rem; flex-wrap: wrap; margin: 1.5rem 0 1.25rem"><sc-for list="{{cu.kinds}}" as="kd" hint-placeholder-count="4"><button type="button" class="chip" onClick="{{kd.pick}}" aria-pressed="{{kd.pressed}}" style="background: {{kd.bg}}; color: {{kd.fg}}; border: 1.5px solid {{kd.border}}">{{kd.label}}</button></sc-for></div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 1rem; align-items: start">
         <sc-for list="{{cu.venues}}" as="ve" hint-placeholder-count="6">
-          <article style="background: var(--surface); border: 1px solid var(--line); border-radius: 0; padding: 1.1rem 1.2rem; display: flex; flex-direction: column; gap: .5rem">
+          <article class="cu-lieu">
             <span class="cond" style="font-size: 12px; color: var(--gold-text)">{{ve.kind}} · {{ve.city}}</span>
             <h3 class="ttl" style="font-size: 23px; margin: 0">{{ve.name}}</h3>
             <p style="margin: 0; font-size: 14.5px; color: var(--text-2); line-height: 1.55">{{ve.desc}}</p>
+            <sc-if value="{{ve.hasGest}}" hint-placeholder-val="{{ false }}"><div style="font-size: 13px; color: var(--muted)">Géré par {{ve.gest}}</div></sc-if>
             <sc-if value="{{ve.hasLink}}" hint-placeholder-val="{{ false }}"><button type="button" class="lnk" onClick="{{ve.story}}" style="align-self: flex-start; font-size: 14px">{{ve.storyLabel}}</button></sc-if>
-            <div style="font-size: 12.5px; color: var(--muted)">Horaires et tarifs : voir le site officiel du lieu.</div>
-            <div style="display: flex; gap: .4rem; flex-wrap: wrap; margin-top: auto; padding-top: .4rem">
-              <a class="btn btn-ghost" href="{{ve.map}}" target="_blank" rel="noopener" style="min-height: 40px; font-size: 14px">Itinéraire</a>
-              <button type="button" class="btn btn-dark" onClick="{{ve.plan}}" style="min-height: 40px; font-size: 14px">Prévoir une visite</button>
+            <div style="display: flex; gap: .4rem; flex-wrap: wrap; padding-top: .5rem">
+              <a class="btn btn-dark" href="{{ve.billetterie}}" target="_blank" rel="noopener" style="min-height: 42px; font-size: 14px">{{ve.billetLabel}}</a>
+              <button type="button" class="btn cu-btn-or" onClick="{{ve.cadeau}}" aria-expanded="{{ve.cadeauOuvert}}" style="min-height: 42px; font-size: 14px">Mon cadeau BE+</button>
             </div>
+            <div style="display: flex; gap: 1rem; flex-wrap: wrap; font-size: 13.5px">
+              <a class="lnk" href="{{ve.map}}" target="_blank" rel="noopener">Itinéraire</a>
+              <button type="button" class="lnk" onClick="{{ve.plan}}" style="font-size: 13.5px">Ajouter à mon agenda</button>
+            </div>
+            <sc-if value="{{ve.formOn}}" hint-placeholder-val="{{ false }}">
+              <div class="cu-form" role="group" aria-label="Demander mon cadeau de réservation">
+                <sc-if value="{{cu.cg.notSent}}" hint-placeholder-val="{{ true }}">
+                  <div class="cond" style="font-size: 12px; color: var(--gold-text); margin-bottom: .5rem">Demande de cadeau · {{ve.name}}</div>
+                  <label class="lbl">Votre nom<input class="field" value="{{cu.cg.nom}}" onChange="{{cu.cg.onNom}}" autocomplete="name"></label>
+                  <label class="lbl">Votre e-mail<input class="field" type="email" value="{{cu.cg.email}}" onChange="{{cu.cg.onEmail}}" autocomplete="email"></label>
+                  <label class="lbl">Date de la visite ou du spectacle<input class="field" type="date" value="{{cu.cg.date}}" onChange="{{cu.cg.onDate}}"></label>
+                  <label class="lbl">Numéro de réservation ou de billet<input class="field" value="{{cu.cg.ref}}" onChange="{{cu.cg.onRef}}" placeholder="Sur votre billet ou l’e-mail de confirmation"></label>
+                  <div class="lbl" style="margin-bottom: .3rem">Votre t-shirt</div>
+                  <div role="radiogroup" aria-label="Choix du t-shirt" style="display: flex; gap: .4rem; flex-wrap: wrap; margin-bottom: .7rem">
+                    <sc-for list="{{ve.tshirts}}" as="ts" hint-placeholder-count="1"><button type="button" role="radio" class="chip" aria-checked="{{ts.on}}" onClick="{{ts.pick}}" style="background: {{ts.bg}}; color: {{ts.fg}}; border: 1.5px solid {{ts.border}}">{{ts.label}}</button></sc-for>
+                  </div>
+                  <div class="lbl" style="margin-bottom: .3rem">Taille</div>
+                  <div role="radiogroup" aria-label="Taille du t-shirt" style="display: flex; gap: .35rem; flex-wrap: wrap; margin-bottom: .8rem">
+                    <sc-for list="{{cu.cg.tailles}}" as="tl" hint-placeholder-count="6"><button type="button" role="radio" class="chip" aria-checked="{{tl.on}}" onClick="{{tl.pick}}" style="min-width: 48px; background: {{tl.bg}}; color: {{tl.fg}}; border: 1.5px solid {{tl.border}}">{{tl.label}}</button></sc-for>
+                  </div>
+                  <label class="lbl" style="flex-direction: row; align-items: flex-start; gap: .6rem; cursor: pointer; margin-bottom: .8rem"><input type="checkbox" checked="{{cu.cg.ok}}" onChange="{{cu.cg.onOk}}" style="width: 20px; height: 20px; flex: none; accent-color: var(--ink)">J’accepte que BE+ utilise ces informations pour vérifier ma réservation et me contacter au sujet de mon cadeau.</label>
+                  <sc-if value="{{cu.cg.hasErr}}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 0 0 .6rem; color: var(--danger, #c0392b); font-size: 14px; font-weight: 700">{{cu.cg.err}}</p></sc-if>
+                  <div style="display: flex; gap: .8rem; flex-wrap: wrap; align-items: center">
+                    <button type="button" class="btn btn-dark" onClick="{{cu.cg.send}}" style="min-height: 44px">{{cu.cg.sendLabel}}</button>
+                    <button type="button" class="lnk" onClick="{{cu.cg.close}}" style="font-size: 14px">Annuler</button>
+                  </div>
+                  <p style="margin: .7rem 0 0; font-size: 12.5px; color: var(--muted); line-height: 1.5">Cadeau offert par BE+, sur demande, après vérification de la réservation et dans la limite des stocks. Gardez votre billet : il peut vous être demandé.</p>
+                </sc-if>
+                <sc-if value="{{cu.cg.sent}}" hint-placeholder-val="{{ false }}">
+                  <div class="ttl" style="font-size: 20px; margin-bottom: .3rem">✓ Demande envoyée</div>
+                  <p style="margin: 0 0 .6rem; font-size: 14.5px; color: var(--text-2); line-height: 1.5">Merci ! L’équipe BE+ vérifie votre réservation et vous répond par e-mail pour vous remettre votre t-shirt.</p>
+                  <button type="button" class="lnk" onClick="{{cu.cg.close}}" style="font-size: 14px">Fermer</button>
+                </sc-if>
+              </div>
+            </sc-if>
           </article>
         </sc-for>
       </div>
+      <p style="font-size: 12.5px; color: var(--muted); margin-top: 1rem">Horaires, tarifs et réservations : sur le site officiel de chaque lieu. BE+ ne vend pas de billets.</p>
     </section>
   </sc-if>
 
-  <!-- CONCOURS PHOTO -->
-  <sc-if value="{{cu.tConcours}}" hint-placeholder-val="{{ false }}">
-    <section class="wrap" style="padding-top: 2.5rem; padding-bottom: 4rem">
-      <div style="display: flex; flex-wrap: wrap; gap: 2rem; align-items: flex-start; margin-bottom: 2rem">
-        <div style="flex: 2 1 420px">
-          <h2 class="h2" style="font-size: clamp(1.8rem, 3.4vw, 2.6rem); margin-bottom: .6rem">Regards sur le sport local</h2>
-          <p style="color: var(--text-2); line-height: 1.6; margin: 0">Concours photo ouvert à tous : un geste, une tribune, un vestiaire, un paysage du Cotentin. Votez pour vos images préférées ; les lauréats sont exposés dans La Gazette et à la boutique Cherwood.</p>
-        </div>
-        <div style="flex: 1 1 260px; background: var(--note-bg); border: 1px solid var(--note-line); color: var(--note-fg); border-radius: 0; padding: .9rem 1rem; font-size: 14px; line-height: 1.5">Images de la rédaction. Votes enregistrés sur cet appareil.</div>
-      </div>
-      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 1.25rem; margin-bottom: 2.5rem">
-        <sc-for list="{{cu.entries}}" as="en" hint-placeholder-count="6">
-          <figure style="margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 0; overflow: hidden">
-            <div style="position: relative; aspect-ratio: 4 / 3; overflow: hidden"><img class="zimg" src="{{en.img}}" alt="{{en.title}}"><sc-if value="{{en.isTop}}" hint-placeholder-val="{{ false }}"><span class="cond" style="position: absolute; top: 10px; left: 10px; font-size: 11px; background: var(--acc); color: var(--on-acc); padding: .3rem .55rem">En tête</span></sc-if></div>
-            <figcaption style="padding: .8rem 1rem 1rem; display: flex; gap: .75rem; align-items: center">
-              <span style="flex: 1"><span class="ttl" style="display: block; font-size: 19px">{{en.title}}</span><span style="font-size: 13px; color: var(--muted)">{{en.author}}</span></span>
-              <button type="button" onClick="{{en.vote}}" aria-pressed="{{en.pressed}}" aria-label="{{en.aria}}" style="display: inline-flex; align-items: center; gap: .35rem; min-height: 40px; padding: 0 .75rem; border-radius: 0; cursor: pointer; font-weight: 800; background: {{en.bg}}; color: {{en.fg}}; border: 1.5px solid {{en.border}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="{{en.fill}}" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path></svg><span class="num">{{en.votes}}</span></button>
-            </figcaption>
-          </figure>
-        </sc-for>
-      </div>
-      <div style="max-width: 620px; background: var(--surface); border: 1px solid var(--line); border-radius: 0; padding: 1.25rem 1.4rem">
-        <div class="ttl" style="font-size: 24px; margin-bottom: .8rem">Proposer une photo</div>
-        <sc-if value="{{cu.notSent}}" hint-placeholder-val="{{ true }}">
-          <label class="lbl" style="margin-bottom: .6rem">Titre de l’image<input class="field" value="{{cuf.title}}" onChange="{{cuf.onTitle}}" placeholder="Sous la pluie de Postaire…"></label>
-          <label class="lbl" style="margin-bottom: .6rem">Votre nom<input class="field" value="{{cuf.author}}" onChange="{{cuf.onAuthor}}"></label>
-          <div style="border: 1.5px dashed var(--line-2); border-radius: 0; padding: 1rem; text-align: center; color: var(--muted); margin-bottom: .8rem">Dépôt du fichier photo · [stockage à brancher]</div>
-          <label class="lbl" style="flex-direction: row; align-items: center; gap: .6rem; margin-bottom: .9rem; cursor: pointer"><input type="checkbox" checked="{{cuf.rights}}" onChange="{{cuf.onRights}}" style="width: 20px; height: 20px; accent-color: var(--ink)">Je suis l’auteur de la photo et j’ai l’accord des personnes reconnaissables.</label>
-          <button type="button" class="btn btn-dark" onClick="{{cu.submit}}">Envoyer ma participation</button>
-        </sc-if>
-        <sc-if value="{{cu.sent}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; color: var(--success); font-weight: 700">Merci ! Votre photo sera publiée après validation par la rédaction.</p></sc-if>
-      </div>
-    </section>
-  </sc-if>
 </sc-if>
 
 
