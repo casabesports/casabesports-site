@@ -2229,9 +2229,15 @@ class Component extends DCLogic {
       fLabel: pf ? 'Suivi ✓' : 'Suivre ce joueur', fBg: pf ? 'var(--inv-bg)' : 'var(--surface)', fFg: pf ? 'var(--on-inv)' : 'var(--ink)'
     });
     // Statistiques de la saison : seulement celles saisies et vérifiées dans l'admin (jamais inventées)
-    const plStats = (Array.isArray(curP.statsSaison) ? curP.statsSaison : []).filter((x) => x && String(x.k || '').trim() && String(x.v == null ? '' : x.v).trim());
+    // Saisons : la saison en cours (statsSaison) + les saisons précédentes saisies (statsPassees), au choix dans un sélecteur
+    const okStat = (x) => x && String(x.k || '').trim() && String(x.v == null ? '' : x.v).trim();
+    const plCur = (Array.isArray(curP.statsSaison) ? curP.statsSaison : []).filter(okStat);
+    const plPass = (Array.isArray(curP.statsPassees) ? curP.statsPassees : []).filter((x) => okStat(x) && String(x.saison || '').trim());
+    const plSaisons = (plCur.length ? [curP.statsSaisonNom || 'En cours'] : []).concat(plPass.map((x) => String(x.saison).trim()).filter((x, i, t) => t.indexOf(x) === i && x !== (curP.statsSaisonNom || 'En cours')));
+    const plSel = plSaisons.indexOf(s.plSaison) >= 0 ? s.plSaison : plSaisons[0];
+    const plStats = plCur.length && plSel === plSaisons[0] ? plCur : plPass.filter((x) => String(x.saison).trim() === plSel);
     Object.assign(pl, { stats: plStats.map((x) => ({ k: String(x.k), v: String(x.v) })), hasStats: plStats.length > 0, noStats: plStats.length === 0,
-      statsSaison: curP.statsSaisonNom || '', statsInfo: [curP.statsSource ? 'Source : ' + curP.statsSource : '', curP.statsMaj ? 'mis à jour le ' + (/^\d{4}-\d{2}-\d{2}$/.test(curP.statsMaj) ? new Date(curP.statsMaj + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : curP.statsMaj) : ''].filter(Boolean).join(' · '),
+      statsSaison: plSel || curP.statsSaisonNom || '', saisons: plSaisons.length > 1 ? plSaisons.map((x) => ({ label: x, sel: x === plSel ? 'true' : 'false', pick: () => this.setState({ plSaison: x }) })) : [], hasSaisons: plSaisons.length > 1, statsInfo: [curP.statsSource ? 'Source : ' + curP.statsSource : '', curP.statsMaj ? 'mis à jour le ' + (/^\d{4}-\d{2}-\d{2}$/.test(curP.statsMaj) ? new Date(curP.statsMaj + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : curP.statsMaj) : ''].filter(Boolean).join(' · '),
       openTrajectoire: () => this.openTrajectoire({ discipline: sportOf(curP), club: curP.clubLabel || '' }) });
     // Fiche « profil pro » : prénom / NOM, carte d'identité (seulement ce que l'on sait), anneaux pour les pourcentages, effectif du club
     {
@@ -2241,6 +2247,12 @@ class Component extends DCLogic {
         .filter(([, v]) => v && String(v).trim()).map(([k, v]) => ({ k, v: String(v) }));
       const equipe = curP.club ? D.players.filter((p) => p.club === curP.club && p.id !== curP.id).slice(0, 18).map((p) => ({ name: p.name, role: p.role || '', img: p.img || '', hasImg: !!p.img, noImg: !p.img, ph: p.num || String(p.name || '').split(/\s+/).map((w) => w.charAt(0)).join('').slice(0, 2).toUpperCase(), open: () => this.go('player', { playerId: p.id }) })) : [];
       pl.stats = pl.stats.map((x) => { const v = typeof CasaVisuels !== 'undefined' ? CasaVisuels.pct(x.v) : null; return Object.assign(x, { hasPct: v != null, dash: v != null ? (Math.round(v * 3.1416) + ' 400') : '' }); });
+      const tb = typeof CasaVisuels !== 'undefined' && CasaVisuels.tableauJoueur ? CasaVisuels.tableauJoueur(plStats.map((x) => ({ k: String(x.k), v: String(x.v) })), sportOf(curP), curP.role) : null;
+      pl.tb = tb || { radar: { grille: [], rayons: [], pts: [], etiq: [], poly: '' }, donut: { segs: [], leg: [] }, poste: { t: { lignes: [], vb: '0 0 1 1' } } };
+      if (!pl.tb.radar) pl.tb.radar = { grille: [], rayons: [], pts: [], etiq: [], poly: '' };
+      if (!pl.tb.donut) pl.tb.donut = { segs: [], leg: [] };
+      if (!pl.tb.poste) pl.tb.poste = { t: { lignes: [], vb: '0 0 1 1' } };
+      pl.hasTb = !!(tb && tb.has);
       Object.assign(pl, { prenom: mots.length > 1 ? mots[0] : '', nomFamille: mots.length > 1 ? mots.slice(1).join(' ') : (curP.name || ''), fondTxt: (clubObj && clubObj.name) || curP.clubLabel || sportOf(curP), ident, equipe, hasEquipe: equipe.length > 0, suivi: String(!!pf), hasNum: !!String(curP.num || '').trim() });
     }
 
@@ -2318,7 +2330,9 @@ class Component extends DCLogic {
     const pronoCount = String(Object.keys(s.pronos).length);
     // fiche match
     const mxRaw = allM.find((m) => m.id === s.matchId);
-    const mx = mxRaw || allM[0];
+    const mx = Object.assign({}, mxRaw || allM[0] || {});
+    // Feuille de stats du match (js/visuels.js) : saison des deux équipes calculée sur les résultats publiés + stats saisies par la rédaction
+    { const fm = mxRaw && typeof CasaVisuels !== 'undefined' ? CasaVisuels.feuilleMatch(mxRaw, allM) : null; mx.fm = fm || { h: { forme: [], donut: { segs: [], leg: [] } }, a: { forme: [], donut: { segs: [], leg: [] } }, comp: [], sections: [], poss: { segs: [], leg: [] } }; mx.hasFm = !!(fm && fm.has); mx.openAnalyse = () => { this.setState({ matchId: null }); this.openAR('analyse'); }; }
 
     // ---------- BOUTIQUE ----------
     const lineName = { casa: 'Casa Besports', cherwood: 'Cherwood × Casa', goodies: 'Goodies', vikings: 'Collection Vikings', atelier: 'Créations Casa' };
@@ -3046,8 +3060,17 @@ class Component extends DCLogic {
     const uneArts = uneIds.map((id) => allA.find((a) => a.id === id)).filter(Boolean);
     const baseOrder = uneArts.concat(allA.filter((a) => uneArts.indexOf(a) < 0));
     const homeOrder = hasFav ? baseOrder.filter(favArt).concat(baseOrder.filter((a) => !favArt(a))) : baseOrder;
-    const uneA = homeOrder[0];
+    // À la une en carrousel premium (flèches, points) : les 5 premiers articles, dans l'ordre de la rédaction
+    const uneListe = homeOrder.slice(0, 5);
+    const uneN = uneListe.length;
+    const uneI = uneN ? (((s.uneIdx || 0) % uneN) + uneN) % uneN : 0;
+    const uneA = uneListe[uneI];
     const une = Object.assign({}, uneA || EMPTY_ART);
+    une.multi = uneN > 1;
+    une.pos = uneN ? (uneI + 1) + ' / ' + uneN : '';
+    une.prev = (e) => { if (e) { e.stopPropagation(); e.preventDefault(); } this.setState({ uneIdx: uneI - 1 }); };
+    une.next = (e) => { if (e) { e.stopPropagation(); e.preventDefault(); } this.setState({ uneIdx: uneI + 1 }); };
+    une.points = uneListe.map((x, i) => ({ on: i === uneI ? 'true' : 'false', lbl: 'Article ' + (i + 1) + ' sur ' + uneN, go: (e) => { if (e) { e.stopPropagation(); e.preventDefault(); } this.setState({ uneIdx: i }); } }));
     // L'image à la une ouvre toujours l'article à la une (ou les Actualités tant qu'aucun article n'est publié)
     if (!une.open) une.open = () => this.go('news');
     une.cta = uneA ? 'Lire l’article' : 'Voir les actualités';
@@ -3314,7 +3337,7 @@ class Component extends DCLogic {
     const cu = {
       tExpo: cuTab === 'expo', tParcours: cuTab === 'parcours', tLieux: cuTab === 'lieux', tConcours: cuTab === 'concours', rooms,
       pc: cuTab === 'parcours' ? this.parcoursVue(CU) : null,
-      kinds: kinds.map((k) => Object.assign(pill(k === cuKind), { label: k, pick: () => this.setState({ cuKind: k }) })),
+      kinds: kinds.map((k) => Object.assign(pill(k === cuKind), { label: k, pick: () => this.setState({ cuKind: k, cuCar: 0 }) })),
       cadeauTitre: CVt.cadeauTitre || 'Votre cadeau de réservation BE+', cadeauTexte: CVt.cadeauTexte || '', cg,
       venues: CU.venues.filter((v) => cuKind === 'Tous' || v.kind === cuKind).map((v) => Object.assign({}, v, { hasLink: !!v.placeId && X.places.some((p) => p.id === v.placeId), storyLabel: 'Le moment d’histoire',
         story: () => this.setState({ placeOpen: true, placeIdx: X.places.findIndex((p) => p.id === v.placeId) }),
@@ -3332,6 +3355,22 @@ class Component extends DCLogic {
       notSent: !s.cuSent, sent: !!s.cuSent,
       submit: () => { if (!cuf.title.trim() || !cuf.author.trim() || !cuf.rights) { this.say('Titre, nom et attestation requis'); return; } this.setState({ cuSent: true }); }
     };
+    // Carrousel 3D « en verre » des lieux de culture (flèches, glisser, toucher une carte) : la carte du centre mène à sa fiche
+    {
+      const vs = cu.venues, n = vs.length, ci = n ? Math.max(0, Math.min(n - 1, s.cuCar || 0)) : 0;
+      const pick = (i) => this.setState({ cuCar: Math.max(0, Math.min(n - 1, i)) });
+      let x0 = null;
+      cu.car = { has: n > 1, pos: n ? (ci + 1) + ' / ' + n : '', prev: () => pick(ci - 1), next: () => pick(ci + 1),
+        prevOff: ci <= 0 ? 'true' : 'false', nextOff: ci >= n - 1 ? 'true' : 'false',
+        down: (e) => { x0 = (e.touches ? e.touches[0] : e).clientX; },
+        up: (e) => { if (x0 == null) return; const x = (e.changedTouches ? e.changedTouches[0] : e).clientX, dx = x - x0; x0 = null; if (Math.abs(dx) > 40) pick(ci + (dx < 0 ? 1 : -1)); },
+        cards: vs.map((v, i) => { const d = i - ci, ad = Math.abs(d); const pl = v.placeId ? X.places.find((p) => p.id === v.placeId) : null;
+          return { name: v.name, kind: v.kind, city: v.city, desc: v.desc, img: pl ? pl.img : '', hasImg: !!(pl && pl.img), noImg: !(pl && pl.img), lettre: v.name.replace(/^(L[ea]s?|L’|La|Le|Les)\s*/i, '').charAt(0).toUpperCase(),
+            centre: d === 0 ? 'true' : 'false', hidden: ad > 2 ? 'true' : 'false',
+            style: 'transform: translateX(calc(-50% + ' + (d * 58) + '%)) translateZ(' + (-ad * 120) + 'px) rotateY(' + (-Math.sign(d) * Math.min(ad, 2) * 24) + 'deg); z-index: ' + (10 - ad) + '; opacity: ' + (ad > 2 ? 0 : 1 - ad * .18),
+            go: () => { if (d !== 0) { pick(i); return; } try { const el = document.getElementById('cu-ve-' + i); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (err) {} } }; }) };
+      cu.venues.forEach((v, i) => { v.anchor = 'cu-ve-' + i; v.vedette = i === ci ? 'true' : 'false'; });
+    }
     cuf.onTitle = (e) => this.setState({ cuf: Object.assign({}, cuf, { title: e.target.value }) });
     cuf.onAuthor = (e) => this.setState({ cuf: Object.assign({}, cuf, { author: e.target.value }) });
     cuf.onRights = () => this.setState({ cuf: Object.assign({}, cuf, { rights: !cuf.rights }) });
@@ -3874,7 +3913,9 @@ class Component extends DCLogic {
       introOn: !!s.introOn, skipIntro: () => { clearTimeout(this._introT); this.setState({ introOn: false }); },
       goShopVikings: () => this.go('shop', { shopLine: 'Collection Vikings' }),
       freeShip: FREE + ' €', shopLines, shopSort: s.shopSort, onShopSort: (e) => this.setState({ shopSort: e.target.value }), showCherwoodBanner: s.shopLine === 'Cherwood × Casa' || s.shopLine === 'Tout',
-      shopProducts, prod, crossSell, sizeGuide: s.sizeGuide, toggleSizeGuide: () => this.setState({ sizeGuide: !s.sizeGuide }),
+      shopProducts, prod, crossSell, sizeGuide: s.sizeGuide,
+      prodTabs: [['details', 'Détails'], ['livraison', 'Livraison et retours'], ['etiquette', 'Sur l’étiquette']].map(([id, label]) => ({ label, sel: (s.prodTab || 'details') === id ? 'true' : 'false', pick: () => this.setState({ prodTab: id }) })),
+      prodTD: (s.prodTab || 'details') === 'details', prodTL: s.prodTab === 'livraison', prodTE: s.prodTab === 'etiquette', toggleSizeGuide: () => this.setState({ sizeGuide: !s.sizeGuide }),
       persoName: s.persoName, persoNum: s.persoNum, onPersoName: (e) => this.setState({ persoName: e.target.value }), onPersoNum: (e) => this.setState({ persoNum: e.target.value.replace(/\D/g, '').slice(0, 2) }), persoPrice: '8 €',
       qty: String(s.qty), qtyUp: () => this.setState({ qty: s.qty + 1 }), qtyDown: () => this.setState({ qty: Math.max(1, s.qty - 1) }),
       lineTotal: eur((unit + persoFee) * s.qty), prodError: s.prodError,

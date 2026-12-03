@@ -3267,6 +3267,72 @@ html[data-decor="papier"] .art-txt { font-family: 'Source Serif 4', Georgia, ser
 .cu-lieu { background: var(--surface); border: 1px solid var(--line); border-radius: 0; padding: 1.1rem 1.2rem; display: flex; flex-direction: column; gap: .55rem; }
 .cu-btn-or { background: var(--sun, #f2b33d); color: var(--rade, #10283a); border: 2px solid var(--sun, #f2b33d); }
 .cu-btn-or:hover, .cu-btn-or:focus-visible, .cu-btn-or[aria-expanded="true"] { background: transparent; color: var(--text); }
+/* Carrousel 3D en verre des lieux de culture (BE+ : bleu nuit, or, League Spartan) */
+/* Fiche produit en deux colonnes façon boutique premium : visuel collant, onglets, bouton or BE+ */
+@media (min-width: 900px) { .px-split > .bn-vitrine { position: sticky; top: 90px; } }
+.px-chapo { color: var(--text-2); line-height: 1.6; margin: 0 0 1.5rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.px-ajout { background: #F2B33D; color: #10283A; border: 2px solid #F2B33D; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; }
+.px-ajout:hover, .px-ajout:focus-visible { background: #10283A; color: #fff; border-color: #10283A; }
+.px-tabs { display: flex; gap: 1.4rem; border-bottom: 1px solid var(--line); margin: .5rem 0 1rem; overflow-x: auto; }
+.px-tab { appearance: none; background: none; border: 0; padding: .7rem 0; margin-bottom: -1px; font: 700 13px 'Barlow Condensed', 'Arial Narrow', sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); cursor: pointer; border-bottom: 3px solid transparent; white-space: nowrap; }
+.px-tab[aria-selected="true"] { color: var(--text); border-bottom-color: #F2B33D; }
+.px-panneau { min-height: 120px; }
+/* Feuille de stats d'un match (fiche match) : donuts, barres nous / eux, forme, en couleurs BE+ */
+.fm { margin: 0 0 1.25rem; background: #0C1D2A; color: #fff; padding: 1rem; display: grid; gap: .9rem; }
+.fm-k { font: 700 12.5px 'Barlow Condensed', 'Arial Narrow', sans-serif; letter-spacing: .2em; text-transform: uppercase; color: #F2B33D; }
+.fm-bloc { background: linear-gradient(160deg, #163a55, #10283A); padding: .9rem; display: grid; gap: .55rem; }
+.fm-t { font: 800 15px 'League Spartan', 'Arial Black', sans-serif; text-transform: uppercase; letter-spacing: .02em; }
+.fm-donut { position: relative; width: 112px; height: 112px; margin: 0 auto; } .fm-donut svg { width: 100%; height: 100%; transform: rotate(-90deg); } .fm-donut circle { fill: none; stroke-width: 12; } .fm-f { stroke: rgba(255,255,255,.12); }
+.fm-dc { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; font: 900 26px/1 'League Spartan', sans-serif; } .fm-dc small { display: block; font: 600 10.5px Mulish, sans-serif; color: #A9B7C3; margin-top: 2px; }
+.fm-leg { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem 1rem; font-size: 12.5px; color: #c9d6e3; } .fm-leg i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: .35rem; vertical-align: -1px; } .fm-leg b { color: #fff; margin-left: .2rem; }
+.fm-leg-c { justify-content: center; }
+.fm-duo { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+.fm-eq { display: grid; gap: .45rem; justify-items: center; text-align: center; min-width: 0; }
+.fm-en { font: 800 13.5px/1.15 'League Spartan', sans-serif; text-transform: uppercase; overflow-wrap: anywhere; }
+.fm-forme { display: flex; gap: 4px; } .fm-fo { width: 22px; height: 22px; display: grid; place-items: center; font: 800 11px Mulish, sans-serif; } .fm-fo.v { background: #F2B33D; color: #10283A; } .fm-fo.n { background: #A9B7C3; color: #10283A; } .fm-fo.d { background: #E03040; color: #fff; }
+.fm-moy { font-size: 11.5px; color: #A9B7C3; line-height: 1.35; }
+.fm-duel { display: grid; grid-template-columns: 2.4em 1fr 2.4em; gap: .45rem; align-items: center; } .fm-dk { grid-column: 1 / -1; font-size: 12px; color: #c9d6e3; margin-bottom: -.3rem; }
+.fm-x, .fm-y { font: 800 14px Mulish, sans-serif; text-align: center; } .fm-x { color: #F2B33D; } .fm-y { color: #8DB3D6; }
+.fm-bar { display: flex; height: 9px; background: rgba(255,255,255,.1); overflow: hidden; } .fm-bx { background: #F2B33D; } .fm-by { background: #5B8DB8; }
+.fm-src { margin: 0; font-size: 11.5px; color: #A9B7C3; }
+.fm-av { appearance: none; text-align: left; border: 1px solid rgba(242,179,61,.5); background: transparent; color: #fff; padding: .8rem .9rem; cursor: pointer; display: grid; gap: .25rem; font: inherit; } .fm-av b { font: 800 14px 'League Spartan', sans-serif; text-transform: uppercase; color: #F2B33D; } .fm-av span { font-size: 13px; color: #c9d6e3; line-height: 1.45; }
+.fm-av:hover, .fm-av:focus-visible { background: rgba(242,179,61,.1); }
+/* Tableau de bord du joueur : radar, anneau, poste sur le terrain, sélecteur de saison */
+.pl-stats-h { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; }
+.pld-saisons { display: flex; gap: .3rem; flex-wrap: wrap; } .pld-sa { appearance: none; border: 1px solid var(--line-2); background: var(--surface); color: var(--text); font: 700 13px 'Barlow Condensed', 'Arial Narrow', sans-serif; letter-spacing: .1em; padding: .4rem .7rem; cursor: pointer; }
+.pld-sa[aria-selected="true"] { background: #10283A; color: #F2B33D; border-color: #10283A; }
+.pld { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: .75rem; margin: 1.2rem 0 .5rem; }
+.pld-c { background: linear-gradient(160deg, #163a55, #10283A); color: #fff; padding: 1rem; display: grid; gap: .6rem; align-content: start; }
+.pld-k { font: 700 12.5px 'Barlow Condensed', 'Arial Narrow', sans-serif; letter-spacing: .16em; text-transform: uppercase; color: #F2B33D; }
+.pld-radar { width: 100%; max-width: 320px; margin: 0 auto; display: block; overflow: visible; }
+.pld-g { fill: none; stroke: rgba(255,255,255,.18); stroke-width: .35; } .pld-poly { fill: rgba(242,179,61,.28); stroke: #F2B33D; stroke-width: .8; stroke-linejoin: round; } .pld-pt { fill: #F2B33D; }
+.pld-et { fill: #c9d6e3; font: 600 3.6px Mulish, sans-serif; } .pld-ev { fill: #fff; font: 800 4px 'League Spartan', sans-serif; }
+.pld-donut { width: 130px; height: 130px; }
+.pld-terrain { width: 100%; display: block; background: radial-gradient(ellipse at 30% 20%, #1b3346 0%, #10283A 55%, #0C1D2A 100%); }
+.pld-zone { fill: rgba(242,179,61,.3); }
+.pld-note { margin: 0; font-size: 12px; color: #A9B7C3; }
+.cv3 { position: relative; margin: 0 0 1.75rem; padding: 1.5rem 0 1rem; background: radial-gradient(ellipse at 50% 0%, #1d4563 0%, #10283A 55%, #0C1D2A 100%); overflow: hidden; }
+.cv3-scene { position: relative; height: 430px; perspective: 1200px; transform-style: preserve-3d; touch-action: pan-y; user-select: none; }
+.cv3-c { appearance: none; position: absolute; top: 0; left: 50%; width: min(300px, 72vw); height: 410px; display: flex; flex-direction: column; gap: .45rem; padding: .7rem .7rem 1rem; text-align: left; font: inherit; color: #fff; cursor: pointer;
+  background: linear-gradient(160deg, rgba(255,255,255,.18), rgba(255,255,255,.05)); border: 1px solid rgba(255,255,255,.28); border-radius: 18px; backdrop-filter: blur(14px) saturate(1.3); -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  box-shadow: 0 30px 60px -30px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.35); transition: transform .55s cubic-bezier(.2,.8,.2,1), opacity .4s; }
+.cv3-c:not([aria-current="true"]) { background: linear-gradient(160deg, rgba(40,72,98,.92), rgba(16,40,58,.94)); }
+.cv3-c[aria-current="true"] { border-color: rgba(242,179,61,.75); box-shadow: 0 40px 70px -30px rgba(0,0,0,.9), 0 0 0 1px rgba(242,179,61,.35), inset 0 1px 0 rgba(255,255,255,.4); }
+.cv3-c[aria-hidden="true"] { pointer-events: none; }
+.cv3-img { display: grid; place-items: center; height: 190px; border-radius: 12px; overflow: hidden; background: linear-gradient(150deg, #2F6B4F, #10283A 70%); flex: none; }
+.cv3-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cv3-img b { font: 900 110px/1 'League Spartan', 'Arial Black', sans-serif; color: rgba(242,179,61,.85); }
+.cv3-k { font: 700 12px 'Barlow Condensed', 'Arial Narrow', sans-serif; letter-spacing: .16em; text-transform: uppercase; color: #F2B33D; margin-top: .3rem; }
+.cv3-t { font: 800 22px/1.05 'League Spartan', 'Arial Black', sans-serif; text-transform: uppercase; }
+.cv3-d { font-size: 13.5px; line-height: 1.45; color: #d5dee6; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.cv3-go { margin-top: auto; font: 800 13px 'League Spartan', sans-serif; text-transform: uppercase; letter-spacing: .06em; color: #F2B33D; }
+.cv3-c:not([aria-current="true"]) .cv3-go { visibility: hidden; }
+.cv3-nav { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-top: .4rem; }
+.cv3-pos { font: 700 13px 'Barlow Condensed', 'Arial Narrow', sans-serif; letter-spacing: .2em; color: #F2B33D; min-width: 4em; text-align: center; }
+.cv3-fl { appearance: none; width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid rgba(255,255,255,.4); background: rgba(255,255,255,.08); color: #fff; border-radius: 50%; cursor: pointer; }
+.cv3-fl:hover, .cv3-fl:focus-visible { background: #F2B33D; color: #10283A; border-color: #F2B33D; } .cv3-fl[aria-disabled="true"] { opacity: .35; pointer-events: none; }
+.cu-lieu[data-vedette="true"] { border-color: var(--sun, #f2b33d); box-shadow: 0 0 0 1px var(--sun, #f2b33d); }
+@media (prefers-reduced-motion: reduce) { .cv3-c { transition: none; } }
 .cu-form { margin-top: .4rem; border-top: 1px solid var(--line); padding-top: .9rem; }
 .cu-form .lbl { margin-bottom: .6rem; }
 /* Gare maritime : la lumière tombe de la verrière */
@@ -3506,6 +3572,18 @@ html[data-decor="papier"] .art-txt { font-family: 'Source Serif 4', Georgia, ser
 /* ===== Accueil encore plus épuré : Mon essentiel, une cliquable, rubrique Clubs fusionnée, podcast, thèmes de la Gazette ===== */
 .bn-une-cta { display: inline-flex; align-items: center; gap: .35rem; margin-top: .2rem; font: 800 12.5px/1 var(--bn-font, sans-serif); text-transform: uppercase; letter-spacing: .06em; color: #10283a; background: var(--sun, #f2b33d); padding: .55rem .75rem .45rem; }
 .bn-une { cursor: pointer; }
+/* À la une en carrousel premium BE+ : flèches et points en or, sur fond bleu nuit */
+.bn-une-car { position: relative; height: 100%; }
+.bn-une-car > .bn-une { width: 100%; height: 100%; }
+.bn-une-car .bn-une-txt { padding-bottom: 4.2rem; background: linear-gradient(180deg, rgba(12,29,42,0) 0%, rgba(12,29,42,.55) 35%, rgba(12,29,42,.96) 100%); }
+.bn-une-nav { position: absolute; z-index: 4; left: 1.4rem; right: 1rem; bottom: 1rem; display: flex; align-items: center; gap: .6rem; pointer-events: none; }
+.bn-une-nav > * { pointer-events: auto; }
+.bn-une-pos { font: 700 12px/1 'Barlow Condensed', 'Arial Narrow', sans-serif; letter-spacing: .18em; color: #F2B33D; min-width: 3.2em; }
+.bn-une-pts { display: flex; gap: 6px; margin-right: auto; }
+.bn-une-pt { appearance: none; width: 22px; height: 3px; padding: 0; border: 0; background: rgba(255,255,255,.35); cursor: pointer; transition: background .2s, width .2s; }
+.bn-une-pt[aria-pressed="true"] { background: #F2B33D; width: 36px; }
+.bn-une-fl { appearance: none; width: 42px; height: 42px; display: grid; place-items: center; border: 1px solid rgba(255,255,255,.4); background: rgba(12,29,42,.55); color: #fff; cursor: pointer; border-radius: 50%; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.bn-une-fl:hover, .bn-une-fl:focus-visible { background: #F2B33D; color: #10283A; border-color: #F2B33D; }
 .bn-une:hover .bn-une-cta, .bn-une:focus-visible .bn-une-cta { background: #fff; }
 .ess { width: 100%; }
 .ess-h { font: 800 13px/1 var(--bn-font, sans-serif); text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin: 0 0 .7rem; }
@@ -4572,6 +4650,7 @@ img, video, canvas, svg { max-width: 100%; }
           </sc-if>
           <!-- À la une -->
           <sc-if value="{{hm.isUne}}" hint-placeholder-val="{{ false }}">
+            <div class="bn-une-car" aria-roledescription="carrousel" aria-label="À la une">
             <button type="button" onClick="{{une.open}}" class="b-card b-img bn-une" style="padding: 0; color: #fff">
               <img class="zimg" src="{{une.img}}" alt="{{une.alt}}" style="position: absolute; inset: 0">
               <span class="bn-une-txt">
@@ -4581,6 +4660,15 @@ img, video, canvas, svg { max-width: 100%; }
                 <span class="bn-une-cta">{{une.cta}} <span aria-hidden="true">→</span></span>
               </span>
             </button>
+            <sc-if value="{{une.multi}}" hint-placeholder-val="{{ false }}">
+              <div class="bn-une-nav">
+                <span class="bn-une-pos">{{une.pos}}</span>
+                <span class="bn-une-pts"><sc-for list="{{une.points}}" as="pt" hint-placeholder-count="5"><button type="button" class="bn-une-pt" aria-pressed="{{pt.on}}" aria-label="{{pt.lbl}}" onClick="{{pt.go}}"></button></sc-for></span>
+                <button type="button" class="bn-une-fl" aria-label="Article précédent" onClick="{{une.prev}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+                <button type="button" class="bn-une-fl" aria-label="Article suivant" onClick="{{une.next}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
+              </div>
+            </sc-if>
+            </div>
           </sc-if>
           <!-- Le Vestiaire : planning, présences et fil des clubs (js/vestiaire.js) -->
           <sc-if value="{{hm.isVestiaire}}" hint-placeholder-val="{{ false }}">
@@ -6396,7 +6484,9 @@ img, video, canvas, svg { max-width: 100%; }
     <!-- Statistiques de la saison : saisies dans Admin › Contenus › Joueurs après vérification (jamais inventées).
          Une valeur en pourcentage (« 64 % ») s'affiche en anneau. -->
     <sc-if value="{{pl.hasStats}}" hint-placeholder-val="{{ false }}">
-      <div class="pl-stats-h"><span class="eb">Statistiques de la saison {{pl.statsSaison}}</span></div>
+      <div class="pl-stats-h"><span class="eb">Statistiques de la saison {{pl.statsSaison}}</span>
+        <sc-if value="{{pl.hasSaisons}}" hint-placeholder-val="{{ false }}"><div class="pld-saisons" role="tablist" aria-label="Choisir la saison"><sc-for list="{{pl.saisons}}" as="sa" hint-placeholder-count="2"><button type="button" role="tab" class="pld-sa" aria-selected="{{sa.sel}}" onClick="{{sa.pick}}">{{sa.label}}</button></sc-for></div></sc-if>
+      </div>
       <div class="plx-stats"><sc-for list="{{pl.stats}}" as="x" hint-placeholder-count="4"><div class="plx-stat"><div class="plx-stat-k">{{x.k}}</div>
         <sc-if value="{{x.hasPct}}" hint-placeholder-val="{{ false }}"><svg class="plx-ring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" class="plx-ring-f"></circle><circle cx="60" cy="60" r="50" class="plx-ring-v" stroke-dasharray="{{x.dash}}"></circle></svg></sc-if>
         <div class="plx-stat-v">{{x.v}}</div></div></sc-for></div>
@@ -6406,6 +6496,37 @@ img, video, canvas, svg { max-width: 100%; }
       <div class="pl-traj">
         <div><span class="eb">Statistiques</span><p>Pas encore de statistiques vérifiées pour ce profil. C’est vous ? Suivez votre saison dans <strong>Ma trajectoire</strong> (matchs, forme, objectifs, projection), puis proposez vos chiffres à la rédaction.</p></div>
         <button type="button" class="btn btn-dark" onClick="{{pl.openTrajectoire}}">Ma trajectoire</button>
+      </div>
+    </sc-if>
+    <!-- Tableau de bord : radar des pourcentages, anneau des actions décisives, poste sur le terrain (js/visuels.js › tableauJoueur) -->
+    <sc-if value="{{pl.hasTb}}" hint-placeholder-val="{{ false }}">
+      <div class="pld">
+        <sc-if value="{{pl.tb.hasRadar}}" hint-placeholder-val="{{ false }}">
+          <div class="pld-c"><div class="pld-k">Profil en pourcentages</div>
+            <svg class="pld-radar" viewBox="-14 -6 128 112" role="img" aria-label="Radar des statistiques en pourcentage">
+              <sc-for list="{{pl.tb.radar.grille}}" as="g" hint-placeholder-count="4"><path d="{{g.d}}" class="pld-g"></path></sc-for>
+              <sc-for list="{{pl.tb.radar.rayons}}" as="r" hint-placeholder-count="4"><path d="{{r.d}}" class="pld-g"></path></sc-for>
+              <polygon points="{{pl.tb.radar.poly}}" class="pld-poly"></polygon>
+              <sc-for list="{{pl.tb.radar.pts}}" as="p" hint-placeholder-count="4"><circle cx="{{p.x}}" cy="{{p.y}}" r="1.6" class="pld-pt"></circle></sc-for>
+              <sc-for list="{{pl.tb.radar.etiq}}" as="e" hint-placeholder-count="4"><text x="{{e.x}}" y="{{e.y}}" text-anchor="{{e.anc}}" class="pld-et"><tspan>{{e.t}}</tspan><tspan x="{{e.x}}" dy="4.4" class="pld-ev">{{e.v}}</tspan></text></sc-for>
+            </svg>
+          </div>
+        </sc-if>
+        <sc-if value="{{pl.tb.hasDonut}}" hint-placeholder-val="{{ false }}">
+          <div class="pld-c"><div class="pld-k">Actions décisives</div>
+            <div class="fm-donut pld-donut"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" class="fm-f"></circle><sc-for list="{{pl.tb.donut.segs}}" as="sg" hint-placeholder-count="2"><circle cx="50" cy="50" r="40" stroke="{{sg.c}}" stroke-dasharray="{{sg.dash}}" stroke-dashoffset="{{sg.off}}"></circle></sc-for></svg></div>
+            <ul class="fm-leg"><sc-for list="{{pl.tb.donut.leg}}" as="lg" hint-placeholder-count="2"><li><i style="background: {{lg.c}}"></i>{{lg.l}} <b>{{lg.v}}</b> <span style="opacity: .7">({{lg.pc}})</span></li></sc-for></ul>
+          </div>
+        </sc-if>
+        <sc-if value="{{pl.tb.hasPoste}}" hint-placeholder-val="{{ false }}">
+          <div class="pld-c"><div class="pld-k">Poste sur le terrain · {{pl.tb.poste.role}}</div>
+            <svg class="pld-terrain" viewBox="{{pl.tb.poste.t.vb}}" role="img" aria-label="Zone du poste : {{pl.tb.poste.lbl}}">
+              <rect x="{{pl.tb.poste.x}}" y="{{pl.tb.poste.y}}" width="{{pl.tb.poste.w}}" height="{{pl.tb.poste.h}}" class="pld-zone"></rect>
+              <sc-for list="{{pl.tb.poste.t.lignes}}" as="l" hint-placeholder-count="3"><path d="{{l.d}}" class="vz-l {{l.cls}}" stroke-width="{{pl.tb.poste.t.sw}}"></path></sc-for>
+            </svg>
+            <p class="pld-note">{{pl.tb.poste.lbl}} · sens de l’attaque → (zone indicative d’après le poste)</p>
+          </div>
+        </sc-if>
       </div>
     </sc-if>
     <sc-if value="{{pl.hasEquipe}}" hint-placeholder-val="{{ false }}">
@@ -6974,7 +7095,7 @@ img, video, canvas, svg { max-width: 100%; }
 
 <!-- ================= PRODUIT ================= -->
 <sc-if value="{{isProduct}}" hint-placeholder-val="{{ false }}">
-  <section class="wrap" style="padding-top: 1.5rem; padding-bottom: 4rem; display: flex; flex-wrap: wrap; gap: 3rem; align-items: flex-start">
+  <section class="wrap px-split" style="padding-top: 1.5rem; padding-bottom: 4rem; display: flex; flex-wrap: wrap; gap: 3rem; align-items: flex-start">
     <div class="cb-scope-light bn-vitrine" style="flex: 1 1 440px; aspect-ratio: 1 / 1; max-width: 620px; background: {{prod.tint}}; border-radius: 0; display: flex; align-items: center; justify-content: center; position: relative">
       <sc-if value="{{prod.isPoster}}" hint-placeholder-val="{{ false }}"><img src="assets/hero.jpg" alt="Affiche du tableau du port" style="width: 56%; aspect-ratio: 2 / 3; object-fit: cover; box-shadow: 0 24px 50px rgba(8,15,26,.4); border: 10px solid var(--surface)"></sc-if>
       <sc-if value="{{prod.hasImg}}" hint-placeholder-val="{{ false }}"><img src="{{prod.img}}" alt="{{prod.name}}" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 0"></sc-if><sc-if value="{{prod.isIcon}}" hint-placeholder-val="{{ true }}"><svg viewBox="0 0 120 120" width="68%" height="68%" aria-hidden="true"><path d="{{prod.path}}" fill="{{prod.color}}" stroke="#080f1a" stroke-opacity=".18" stroke-width="1.2" fill-rule="evenodd"></path><text x="60" y="{{prod.markY}}" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="700" font-size="{{prod.markSize}}" fill="{{prod.markColor}}">{{prod.mark}}</text><text x="60" y="{{prod.persoY}}" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="700" font-size="7" fill="{{prod.markColor}}">{{prod.persoText}}</text></svg></sc-if>
@@ -6987,7 +7108,7 @@ img, video, canvas, svg { max-width: 100%; }
       <div class="eb" style="margin-bottom: .4rem">{{prod.lineLong}}</div>
       <h1 class="h1" style="font-size: clamp(2.2rem, 4vw, 3.4rem); margin-bottom: .75rem">{{prod.name}}</h1>
       <div style="display: flex; align-items: baseline; gap: .75rem; margin-bottom: 1.25rem"><span class="num" style="font-size: 34px; color: var(--ink)">{{prod.priceLabel}}</span><sc-if value="{{subscribed}}" hint-placeholder-val="{{ false }}"><span class="cond" style="font-size: 14px; color: var(--success)">−10 % abonné appliqué au panier</span></sc-if></div>
-      <p style="color: var(--text-2); line-height: 1.7; margin: 0 0 1.5rem">{{prod.desc}}</p>
+      <p class="px-chapo">{{prod.desc}}</p>
 
       <sc-if value="{{prod.hasColors}}" hint-placeholder-val="{{ true }}">
         <div class="lbl" style="margin-bottom: .5rem">Couleur : <span style="color: var(--text)">{{prod.colorName}}</span></div>
@@ -7024,17 +7145,25 @@ img, video, canvas, svg { max-width: 100%; }
           <span class="num" style="width: 44px; display: flex; align-items: center; justify-content: center; font-size: 19px">{{qty}}</span>
           <button type="button" onClick="{{qtyUp}}" aria-label="Augmenter la quantité" style="width: 48px; height: 48px; border: 0; background: var(--surface); cursor: pointer; font-size: 20px; color: var(--text)">+</button>
         </span>
-        <button type="button" class="btn btn-dark" onClick="{{addToCart}}" style="flex: 1 1 220px; min-height: 52px">Ajouter au panier · {{lineTotal}}</button>
+        <button type="button" class="btn px-ajout" onClick="{{addToCart}}" style="flex: 1 1 220px; min-height: 52px">Ajouter au panier · {{lineTotal}}</button>
       </div>
       <sc-if value="{{prodError}}" hint-placeholder-val="{{ false }}"><div style="color: var(--danger); font-weight: 700; font-size: 14px; margin-bottom: 1rem">{{prodError}}</div></sc-if>
-      <div style="border-top: 1px solid var(--line); padding-top: 1rem; display: flex; flex-direction: column; gap: .5rem; font-size: 14px; color: var(--text-2)">
+      <div class="px-tabs" role="tablist" aria-label="Informations produit"><sc-for list="{{prodTabs}}" as="pt" hint-placeholder-count="3"><button type="button" role="tab" class="px-tab" aria-selected="{{pt.sel}}" onClick="{{pt.pick}}">{{pt.label}}</button></sc-for></div>
+      <div class="px-panneau" role="tabpanel">
+        <sc-if value="{{prodTD}}" hint-placeholder-val="{{ true }}"><p style="margin: 0; color: var(--text-2); line-height: 1.7">{{prod.desc}}</p></sc-if>
+        <sc-if value="{{prodTL}}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: .5rem; font-size: 14px; color: var(--text-2)">
         <span>Livraison domicile 2–4 jours · offerte dès {{freeShip}}</span>
         <span>Retrait gratuit en boutique Cherwood, Cherbourg</span>
         <span>Retours sous 30 jours (hors articles personnalisés)</span>
       </div>
+              </sc-if>
+        <sc-if value="{{prodTE}}" hint-placeholder-val="{{ false }}">
       <div class="bn-etiquette">
         <div class="gk">Sur l’étiquette</div>
         <div class="gl"><sc-for list="{{prod.credits}}" as="cr" hint-placeholder-count="4"><div class="gr"><span class="gt">{{cr.role}}</span><span class="gd">{{cr.name}}</span></div></sc-for><sc-if value="{{prod.hasStar}}" hint-placeholder-val="{{ false }}"><span class="gs">{{prod.star}}</span></sc-if></div>
+      </div>
+        </sc-if>
       </div>
     </div>
   </section>
@@ -9531,9 +9660,29 @@ img, video, canvas, svg { max-width: 100%; }
         </div>
       </div>
       <div style="display: flex; gap: .4rem; flex-wrap: wrap; margin: 1.5rem 0 1.25rem"><sc-for list="{{cu.kinds}}" as="kd" hint-placeholder-count="4"><button type="button" class="chip" onClick="{{kd.pick}}" aria-pressed="{{kd.pressed}}" style="background: {{kd.bg}}; color: {{kd.fg}}; border: 1.5px solid {{kd.border}}">{{kd.label}}</button></sc-for></div>
+      <sc-if value="{{cu.car.has}}" hint-placeholder-val="{{ false }}">
+        <div class="cv3" aria-roledescription="carrousel" aria-label="Les lieux de culture">
+          <div class="cv3-scene" onTouchStart="{{cu.car.down}}" onTouchEnd="{{cu.car.up}}" onMouseDown="{{cu.car.down}}" onMouseUp="{{cu.car.up}}">
+            <sc-for list="{{cu.car.cards}}" as="cc" hint-placeholder-count="5">
+              <button type="button" class="cv3-c" style="{{cc.style}}" aria-current="{{cc.centre}}" aria-hidden="{{cc.hidden}}" onClick="{{cc.go}}">
+                <span class="cv3-img"><sc-if value="{{cc.hasImg}}" hint-placeholder-val="{{ false }}"><img src="{{cc.img}}" alt="" loading="lazy"></sc-if><sc-if value="{{cc.noImg}}" hint-placeholder-val="{{ true }}"><b>{{cc.lettre}}</b></sc-if></span>
+                <span class="cv3-k">{{cc.kind}} · {{cc.city}}</span>
+                <span class="cv3-t">{{cc.name}}</span>
+                <span class="cv3-d">{{cc.desc}}</span>
+                <span class="cv3-go">Voir la fiche <span aria-hidden="true">→</span></span>
+              </button>
+            </sc-for>
+          </div>
+          <div class="cv3-nav">
+            <button type="button" class="cv3-fl" aria-label="Lieu précédent" aria-disabled="{{cu.car.prevOff}}" onClick="{{cu.car.prev}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+            <span class="cv3-pos">{{cu.car.pos}}</span>
+            <button type="button" class="cv3-fl" aria-label="Lieu suivant" aria-disabled="{{cu.car.nextOff}}" onClick="{{cu.car.next}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></button>
+          </div>
+        </div>
+      </sc-if>
       <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 1rem; align-items: start">
         <sc-for list="{{cu.venues}}" as="ve" hint-placeholder-count="6">
-          <article class="cu-lieu">
+          <article class="cu-lieu" id="{{ve.anchor}}" data-vedette="{{ve.vedette}}">
             <span class="cond" style="font-size: 12px; color: var(--gold-text)">{{ve.kind}} · {{ve.city}}</span>
             <h3 class="ttl" style="font-size: 23px; margin: 0">{{ve.name}}</h3>
             <p style="margin: 0; font-size: 14.5px; color: var(--text-2); line-height: 1.55">{{ve.desc}}</p>
@@ -10485,7 +10634,7 @@ img, video, canvas, svg { max-width: 100%; }
 <!-- ================= FICHE MATCH ================= -->
 <sc-if value="{{matchOpen}}" hint-placeholder-val="{{ false }}">
   <div style="position: fixed; inset: 0; z-index: 58; background: rgba(8,15,26,.5); display: flex; justify-content: center; align-items: center; padding: 1rem">
-    <div role="dialog" aria-label="Fiche match" style="width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto; background: var(--surface); border-radius: 0; box-shadow: 0 30px 80px rgba(8,15,26,.4)">
+    <div role="dialog" aria-label="Fiche match" style="width: 100%; max-width: 620px; max-height: 92vh; overflow-y: auto; background: var(--surface); border-radius: 0; box-shadow: 0 30px 80px rgba(8,15,26,.4)">
       <div class="cb-deep" style="background: var(--inv-bg); color: var(--on-inv); padding: 1.25rem 1.5rem 1.75rem; position: relative">
         <button type="button" onClick="{{closeMatch}}" aria-label="Fermer" style="position: absolute; top: .75rem; right: .75rem; width: 44px; height: 44px; border: 0; background: var(--inv-bg-2); border-radius: 50%; cursor: pointer; font-size: 20px; color: var(--on-inv)">×</button>
         <div class="cond" style="font-size: 13px; color: var(--gold-on-inv); margin-bottom: 1rem">{{mx.comp}} · {{mx.dateLabel}} · {{mx.time}}</div>
@@ -10501,6 +10650,43 @@ img, video, canvas, svg { max-width: 100%; }
           <div><div class="eb" style="font-size: 12px">Lieu</div>{{mx.venue}}</div>
           <div><div class="eb" style="font-size: 12px">Source</div>{{mx.vLabel}}</div>
         </div>
+
+        <sc-if value="{{mx.hasFm}}" hint-placeholder-val="{{ false }}">
+          <section class="fm" aria-label="Feuille de stats du match">
+            <div class="fm-k">Feuille de stats</div>
+            <sc-if value="{{mx.fm.hasPoss}}" hint-placeholder-val="{{ false }}">
+              <div class="fm-bloc"><div class="fm-t">Possession</div>
+                <div class="fm-donut"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" class="fm-f"></circle><sc-for list="{{mx.fm.poss.segs}}" as="sg" hint-placeholder-count="2"><circle cx="50" cy="50" r="40" stroke="{{sg.c}}" stroke-dasharray="{{sg.dash}}" stroke-dashoffset="{{sg.off}}"></circle></sc-for></svg></div>
+                <ul class="fm-leg fm-leg-c"><sc-for list="{{mx.fm.poss.leg}}" as="lg" hint-placeholder-count="2"><li><i style="background: {{lg.c}}"></i>{{lg.l}} <b>{{lg.pc}}</b></li></sc-for></ul>
+              </div>
+            </sc-if>
+            <sc-for list="{{mx.fm.sections}}" as="sc" hint-placeholder-count="2">
+              <div class="fm-bloc"><div class="fm-t">{{sc.titre}}</div>
+                <sc-for list="{{sc.lignes}}" as="ln" hint-placeholder-count="3"><div class="fm-duel"><span class="fm-dk">{{ln.k}}</span><b class="fm-x">{{ln.x}}</b><span class="fm-bar"><i class="fm-bx" style="width: {{ln.wx}}"></i><i class="fm-by" style="width: {{ln.wy}}"></i></span><b class="fm-y">{{ln.y}}</b></div></sc-for>
+              </div>
+            </sc-for>
+            <sc-if value="{{mx.fm.hasSaison}}" hint-placeholder-val="{{ false }}">
+              <div class="fm-bloc"><div class="fm-t">La saison dans la compétition</div>
+                <div class="fm-duo">
+                  <div class="fm-eq"><div class="fm-en">{{mx.fm.home}}</div>
+                    <div class="fm-donut"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" class="fm-f"></circle><sc-for list="{{mx.fm.h.donut.segs}}" as="sg" hint-placeholder-count="3"><circle cx="50" cy="50" r="40" stroke="{{sg.c}}" stroke-dasharray="{{sg.dash}}" stroke-dashoffset="{{sg.off}}"></circle></sc-for></svg><span class="fm-dc">{{mx.fm.h.j}}<small>matchs</small></span></div>
+                    <div class="fm-forme"><sc-for list="{{mx.fm.h.forme}}" as="fo" hint-placeholder-count="3"><span class="fm-fo {{fo.cls}}" title="{{fo.t}}">{{fo.r}}</span></sc-for></div>
+                    <div class="fm-moy">{{mx.fm.h.moyP}} but(s) marqué(s) · {{mx.fm.h.moyC}} encaissé(s) par match</div>
+                  </div>
+                  <div class="fm-eq"><div class="fm-en">{{mx.fm.away}}</div>
+                    <div class="fm-donut"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" class="fm-f"></circle><sc-for list="{{mx.fm.a.donut.segs}}" as="sg" hint-placeholder-count="3"><circle cx="50" cy="50" r="40" stroke="{{sg.c}}" stroke-dasharray="{{sg.dash}}" stroke-dashoffset="{{sg.off}}"></circle></sc-for></svg><span class="fm-dc">{{mx.fm.a.j}}<small>matchs</small></span></div>
+                    <div class="fm-forme"><sc-for list="{{mx.fm.a.forme}}" as="fo" hint-placeholder-count="3"><span class="fm-fo {{fo.cls}}" title="{{fo.t}}">{{fo.r}}</span></sc-for></div>
+                    <div class="fm-moy">{{mx.fm.a.moyP}} but(s) marqué(s) · {{mx.fm.a.moyC}} encaissé(s) par match</div>
+                  </div>
+                </div>
+                <ul class="fm-leg fm-leg-c"><li><i style="background: #F2B33D"></i>Victoires</li><li><i style="background: #A9B7C3"></i>Nuls</li><li><i style="background: #E03040"></i>Défaites</li></ul>
+                <sc-for list="{{mx.fm.comp}}" as="ln" hint-placeholder-count="4"><div class="fm-duel"><span class="fm-dk">{{ln.k}}</span><b class="fm-x">{{ln.x}}</b><span class="fm-bar"><i class="fm-bx" style="width: {{ln.wx}}"></i><i class="fm-by" style="width: {{ln.wy}}"></i></span><b class="fm-y">{{ln.y}}</b></div></sc-for>
+                <p class="fm-src">Calculé à partir des résultats publiés sur BE+ pour cette compétition.</p>
+              </div>
+            </sc-if>
+            <button type="button" class="fm-av" onClick="{{mx.openAnalyse}}"><b>Cartes des tirs et des ballons de votre équipe</b><span>Entraîneurs : marquez les actions sur la vidéo du match dans Analyse vidéo Pro, le rapport dessine les cartes et les anneaux. →</span></button>
+          </section>
+        </sc-if>
         <sc-if value="{{mx.upcoming}}" hint-placeholder-val="{{ false }}">
           <div class="eb" style="font-size: 13px; margin-bottom: .5rem">Votre prono</div>
           <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; margin-bottom: 1rem">
