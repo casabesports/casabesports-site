@@ -44,7 +44,8 @@
       '#cbar .cbar-sub:empty{display:none}#cbar .cbar-sub.open{white-space:normal}#cbar .cbar-sub b{color:#f2b33d;font-weight:700}#cbar .cbar-sub br{display:none}' +
       '#cbar .cbar-stage{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:none;background:linear-gradient(#7fa7cf,#d7e4ee)}' +
       '#cbar video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}' +
-      '#cbar canvas.cbar-gl{position:absolute;inset:0;width:100%!important;height:100%!important}' +
+      '#cbar canvas.cbar-gl{position:absolute;inset:0}#cbar .cbar-stage:not(.cbar-framed) canvas.cbar-gl{width:100%!important;height:100%!important}' +
+      '#cbar .cbar-framed canvas.cbar-gl{right:auto;bottom:auto;outline:2px solid #f2b33d;outline-offset:0}' +
       // barre d'outils sous le terrain : tout est regroupé ici, le terrain reste dégagé
       '#cbar .cbar-dock{position:relative;z-index:4;display:flex;gap:.15rem;padding:.4rem .4rem;background:#10283a;border-top:1px solid rgba(242,179,61,.35);overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}' +
       '#cbar .cbar-dock::-webkit-scrollbar{display:none}' +
@@ -106,32 +107,56 @@
       '#cbar.cbar-full .cbar-attr{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 4px)}' +
       '#cbar.cbar-full .cbar-hint{font-size:clamp(14px,2.6vw,30px);top:auto;bottom:calc(84px + env(safe-area-inset-bottom,0px));white-space:normal;text-align:center;max-width:88%}' +
       '#cbar details.cbar-more{margin-bottom:.5rem}#cbar details.cbar-more>summary{cursor:pointer;font:600 11px ' + SP + ';letter-spacing:.2em;text-transform:uppercase;color:#f2b33d;padding:.3rem 0;list-style:none}#cbar details.cbar-more>summary::before{content:"▸ "}#cbar details.cbar-more[open]>summary::before{content:"▾ "}' +
-      // Ma compo AR, version support d'avant-match : rectangles à angles droits, nuances BE+ plus claires
+      // Ma compo AR : noir et blanc, doré seulement pour ce qui est actif ; rectangles à angles droits ; panneau blanc lisible en plein jour
       '#cbar.cbar-lineup *{border-radius:0!important}' +
-      '#cbar.cbar-lineup .cbar-panel,#cbar.cbar-lineup .cbar-tabs{background:#163652}' +
-      '#cbar.cbar-lineup .cbar-dock{gap:.3rem;padding:.45rem;background:#10283a}' +
-      '#cbar.cbar-lineup .cbar-tool{background:#1d4263;border:1px solid #3a6488}' +
-      '#cbar.cbar-lineup .cbar-tool:hover,#cbar.cbar-lineup .cbar-tool:focus-within{background:#25507a;border-color:#f2b33d}' +
-      '#cbar.cbar-lineup .cbar-tool[aria-pressed=true]{background:#f2b33d;border-color:#f2b33d;color:#10283a}' +
-      '#cbar.cbar-lineup select,#cbar.cbar-lineup input{background-color:#1d4263;border:1px solid #3a6488}' +
-      '#cbar.cbar-lineup .cbar-btn{background:#1d4263;border:1px solid #3a6488;min-height:46px}' +
-      '#cbar.cbar-lineup .cbar-btn[aria-pressed=true],#cbar.cbar-lineup .cbar-primary{background:#f2b33d;border-color:#f2b33d;color:#10283a}' +
-      '#cbar.cbar-lineup .cbar-field>span,#cbar.cbar-lineup .cbar-note{color:#b4c8da}' +
-      '#cbar.cbar-lineup .cbar-close{border-color:#3a6488}' +
-      '#cbar.cbar-lineup .cbar-hint{background:rgba(16,40,58,.9);border-color:#3a6488}' +
-      '#cbar .cbar-brief{margin:.8rem 0 .2rem;padding:.6rem .75rem;background:#1d4263;border:1px solid #3a6488;border-left:4px solid #f2b33d;display:flex;flex-direction:column;gap:.15rem}' +
+      '#cbar.cbar-lineup{background:#000}' +
+      '#cbar.cbar-lineup .cbar-top{background:#000;border-bottom:2px solid #f2b33d}' +
+      '#cbar.cbar-lineup .cbar-sub{color:#bdbdbd}#cbar.cbar-lineup .cbar-sub b{color:#fff}' +
+      '#cbar.cbar-lineup .cbar-close{border-color:#555;color:#fff}' +
+      '#cbar.cbar-lineup .cbar-dock{gap:.3rem;padding:.45rem;background:#000;border-top:1px solid #333}' +
+      '#cbar.cbar-lineup .cbar-tool{background:#111;border:1px solid #444;color:#fff}' +
+      '#cbar.cbar-lineup .cbar-tool:hover,#cbar.cbar-lineup .cbar-tool:focus-within{background:#1c1c1c;border-color:#fff}' +
+      '#cbar.cbar-lineup .cbar-tool[aria-pressed=true]{background:#f2b33d;border-color:#f2b33d;color:#000}' +
+      '#cbar.cbar-lineup .cbar-panel,#cbar.cbar-lineup .cbar-tabs{background:#fff;color:#0b0b0b}' +
+      '#cbar.cbar-lineup .cbar-tabs{border-bottom:1px solid #d6d6d6}' +
+      '#cbar.cbar-lineup .cbar-tab{display:flex;align-items:center;justify-content:center;gap:.35rem;font-size:12.5px;letter-spacing:.02em;color:#6b6b6b;padding:.2rem .1rem 0}' +
+      '#cbar.cbar-lineup .cbar-tab[aria-selected=true]{color:#000;border-bottom-color:#000}' +
+      '#cbar .cbar-tab b{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border:1px solid currentColor;font-size:11.5px}' +
+      '#cbar .cbar-tab[aria-selected=true] b{background:#f2b33d;border-color:#f2b33d;color:#000}' +
+      '#cbar.cbar-lineup .cbar-lbl{color:#000}#cbar.cbar-lineup .cbar-lbl::after{background:#000}' +
+      '#cbar.cbar-lineup .cbar-field>span{color:#555}#cbar.cbar-lineup .cbar-note{color:#444;margin:0 0 .9rem}#cbar.cbar-lineup .cbar-note b{color:#000}' +
+      '#cbar.cbar-lineup select,#cbar.cbar-lineup input{background-color:#fff;color:#000;border:1.5px solid #0b0b0b}' +
+      '#cbar.cbar-lineup select{background-image:linear-gradient(45deg,transparent 50%,#000 50%),linear-gradient(135deg,#000 50%,transparent 50%)}' +
+      '#cbar.cbar-lineup input::placeholder{color:#8a8a8a}' +
+      '#cbar.cbar-lineup select:focus-visible,#cbar.cbar-lineup input:focus-visible{outline:2px solid #f2b33d}' +
+      '#cbar.cbar-lineup .cbar-btn{background:#fff;color:#000;border:1.5px solid #0b0b0b;min-height:46px}' +
+      '#cbar.cbar-lineup .cbar-btn:hover,#cbar.cbar-lineup .cbar-btn:focus-visible{background:#f2f2f2}' +
+      '#cbar.cbar-lineup .cbar-primary,#cbar.cbar-lineup .cbar-primary:hover,#cbar.cbar-lineup .cbar-primary:focus-visible{background:#000;border-color:#000;color:#fff}' +
+      '#cbar.cbar-lineup .cbar-btn[aria-pressed=true]{background:#f2b33d;border-color:#f2b33d;color:#000}' +
+      '#cbar.cbar-lineup .cbar-hint{background:rgba(0,0,0,.85);border-color:#444}' +
+      '#cbar.cbar-lineup .cbar-toast{background:#000;color:#fff;border:1px solid #f2b33d}' +
+      '#cbar.cbar-lineup .cbar-sheet,#cbar.cbar-lineup .cbar-shot{background:rgba(0,0,0,.95)}' +
+      '#cbar.cbar-lineup .cbar-sheet .cbar-btn,#cbar.cbar-lineup .cbar-shot .cbar-btn{background:#000;color:#fff;border-color:#fff}' +
+      '#cbar.cbar-lineup .cbar-sheet .cbar-primary,#cbar.cbar-lineup .cbar-shot .cbar-primary{background:#f2b33d;border-color:#f2b33d;color:#000}' +
+      '#cbar.cbar-lineup .cbar-keys div{background:#111;border-color:#333}' +
+      '#cbar.cbar-full.cbar-lineup .cbar-dock{background:rgba(0,0,0,.85);border:1px solid #444}' +
+      '#cbar .cbar-brief{margin:.8rem 0 .2rem;padding:.6rem .75rem;background:#000;color:#fff;border-left:4px solid #f2b33d;display:flex;flex-direction:column;gap:.15rem}' +
       '#cbar .cbar-brief i{font:600 10.5px ' + SP + ';font-style:normal;letter-spacing:.22em;text-transform:uppercase;color:#f2b33d}' +
       '#cbar .cbar-brief b{font:700 17px/1.15 ' + SP + ';text-transform:uppercase;letter-spacing:-.005em}' +
-      '#cbar .cbar-brief span{font-size:12.5px;color:#b4c8da;line-height:1.35}' +
-      '#cbar.cbar-lineup .cbar-tab{display:flex;align-items:center;justify-content:center;gap:.4rem;font-size:13px;letter-spacing:.02em}' +
-      '#cbar .cbar-tab b{display:inline-flex;align-items:center;justify-content:center;width:21px;height:21px;border:1px solid currentColor;font-size:12px}' +
-      '#cbar .cbar-tab[aria-selected=true] b{background:#f2b33d;border-color:#f2b33d;color:#10283a}' +
-      '#cbar.cbar-lineup .cbar-grid{gap:0 1.2rem;border-top:1px solid #3a6488;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}' +
+      '#cbar .cbar-brief span{font-size:12.5px;color:#cfcfcf;line-height:1.35}' +
+      '#cbar.cbar-lineup .cbar-grid{gap:0 1.2rem;border-top:1.5px solid #000;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}' +
+      '#cbar.cbar-lineup .cbar-grid label{padding:.3rem 0;border-bottom:1px solid #dcdcdc;color:#000}' +
       '#cbar.cbar-lineup .cbar-grid input,#cbar.cbar-lineup .cbar-grid .cbar-btn{min-height:40px;height:40px}' +
       '#cbar.cbar-lineup .cbar-grid .cbar-btn{display:inline-flex;align-items:center;justify-content:center;line-height:1}' +
-      '#cbar.cbar-lineup .cbar-grid label{padding:.3rem 0;border-bottom:1px solid #2a5274}' +
-      '#cbar .cbar-num{flex:none;width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #f2b33d;color:#f2b33d;font:700 14px ' + SP + '}' +
-      '#cbar .cbar-pos{flex:none;width:2.6em;color:#b4c8da;font:600 12px/30px ' + SP + ';letter-spacing:.06em}' +
+      '#cbar .cbar-num{flex:none;width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;border:1.5px solid #000;color:#000;font:700 14px ' + SP + '}' +
+      '#cbar .cbar-pos{flex:none;width:2.6em;color:#555;font:600 12px/30px ' + SP + ';letter-spacing:.06em}' +
+      '#cbar .cbar-add{display:flex;gap:.4rem;margin-bottom:.6rem}#cbar .cbar-add input{flex:1;min-width:0}#cbar .cbar-add .cbar-btn{flex:none;white-space:nowrap}' +
+      '#cbar .cbar-steps{display:flex;flex-direction:column;border-top:1.5px solid #000;margin-bottom:.9rem}' +
+      '#cbar .cbar-step{display:grid;grid-template-columns:auto 1fr;gap:.35rem .5rem;align-items:center;padding:.45rem 0;border-bottom:1px solid #dcdcdc}' +
+      '#cbar .cbar-step input{min-height:40px}#cbar .cbar-step-a{grid-column:2;display:flex;gap:.35rem}#cbar .cbar-step-a .cbar-btn{min-height:36px;height:36px;padding:0 .7rem;font-size:13px}' +
+      '#cbar .cbar-send .cbar-btn{flex:1 1 40%}' +
+      '#cbar .cbar-link{background:none;border:0;padding:0;font:inherit;color:#000;text-decoration:underline;font-weight:700;cursor:pointer}' +
+      '#cbar.cbar-lineup .cbar-framed{background:#000}' +
       // téléphone à l'horizontale (mode TV) : barre d'outils plus basse, icône et mot côte à côte
       '@media (max-height:500px){#cbar.cbar-full .cbar-tool{flex-direction:row;min-height:42px;gap:.35rem}#cbar.cbar-full .cbar-tool i{font-size:16px}#cbar.cbar-full .cbar-dock{padding:.25rem .4rem}#cbar.cbar-full .cbar-hint{bottom:calc(64px + env(safe-area-inset-bottom,0px))}}' +
       '@media (prefers-reduced-motion:reduce){#cbar *{animation:none!important;transition:none!important}}';
@@ -165,9 +190,16 @@
     var target = new THREE.Vector3();
     function placeCam() { camera.position.set(target.x + Math.sin(view.yaw) * Math.cos(view.pitch) * view.dist, target.y + Math.sin(view.pitch) * view.dist, target.z + Math.cos(view.yaw) * Math.cos(view.pitch) * view.dist); camera.lookAt(target); }
     placeCam();
-    function resize() { var w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return; renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+    // S.frame = largeur / hauteur voulue (story 9:16, post 4:5…) : la scène prend ce format, centrée, comme l'export final
+    function resize() {
+      var w = stage.clientWidth, h = stage.clientHeight, cv = renderer.domElement, f = out.frame; if (!w || !h) return;
+      if (f) { var fw = Math.min(w, h * f), fh = fw / f; fw = Math.floor(fw); fh = Math.floor(fh); renderer.setSize(fw, fh); cv.style.left = Math.round((w - fw) / 2) + 'px'; cv.style.top = Math.round((h - fh) / 2) + 'px'; stage.classList.add('cbar-framed'); w = fw; h = fh; }
+      else { renderer.setSize(w, h); cv.style.left = cv.style.top = ''; stage.classList.remove('cbar-framed'); }
+      camera.aspect = w / h; camera.updateProjectionMatrix();
+    }
     window.addEventListener('resize', resize);
-    return { THREE: THREE, renderer: renderer, scene: scene, camera: camera, root: root, view: view, limits: limits, target: target, placeCam: placeCam, resize: resize, real: !!opts.real };
+    var out = { THREE: THREE, renderer: renderer, scene: scene, camera: camera, root: root, view: view, limits: limits, target: target, placeCam: placeCam, resize: resize, real: !!opts.real, frame: null };
+    return out;
   }
   // rotation par glisser / pincer (hors objets déplaçables) + gyroscope en mode caméra
   function orbitControls(S, stage, isBlocked) {
@@ -972,6 +1004,7 @@
   function Env(S, K) {
     var THREE = S.THREE, scene = S.scene;
     var hemi = new THREE.HemisphereLight(0xffffff, 0x444444, 0.8); scene.add(hemi);
+    var fill = new THREE.DirectionalLight(0xffffff, 1); fill.position.set(0, 10, 0.01); fill.visible = false; scene.add(fill); scene.add(fill.target); // projecteur d'appoint, à la verticale, sans ombre
     var sun = new THREE.DirectionalLight(0xffffff, 2); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.015; scene.add(sun); scene.add(sun.target);
     var skyU = { top: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, bot: { value: new THREE.Color() } };
     var sky = new THREE.Mesh(new THREE.SphereGeometry(300, 32, 16), new THREE.ShaderMaterial({ uniforms: skyU, side: THREE.BackSide, depthWrite: false, fog: false,
@@ -1012,6 +1045,10 @@
         var wp = new THREE.Vector3(); h.getWorldPosition(wp);
         var s = new THREE.SpotLight(0xfff2d6, P.spot, 0, 0.62, 0.55, 1); s.position.copy(wp); s.target.position.set(-wp.x * 0.15, 0, -wp.z * 0.15); scene.add(s); scene.add(s.target); spots.push(s);
       });
+      // de nuit, le terrain est éclairé comme un stade pro : lumière blanche partout, aucune zone d'ombre
+      var flood = phase === 'nuit' || phase === 'crepuscule'; sun.castShadow = !flood && !o.noShadow; fill.visible = flood || !!o.noShadow;
+      if (flood) { hemi.color.set('#f4f6ff').convertSRGBToLinear(); hemi.groundColor.set('#b8bec8').convertSRGBToLinear(); hemi.intensity = 1.25; fill.intensity = 1.1; S.renderer.toneMappingExposure = 1.12; spots.forEach(function (s) { s.intensity = 2.2; }); }
+      if (o.noShadow && !flood) { hemi.intensity = Math.max(hemi.intensity, 1.1); fill.intensity = 0.6; }
       if (o.indoor && phase !== 'jour') { hallLight = new THREE.PointLight(0xfff6e6, 1.1, 0, 1); hallLight.position.set(0, ext * 0.6, 0); scene.add(hallLight); }
       var hh = Math.round((now.getHours() + now.getMinutes() / 60) * 100) / 100;
       state.label = o.mode === 'reel' ? (phase === 'nuit' ? 'Il fait nuit : projecteurs allumés' : 'Soleil à sa vraie place (' + now.getHours() + ' h ' + String(now.getMinutes()).padStart(2, '0') + ')') : '';
@@ -1148,14 +1185,24 @@
 
     var world = new THREE.Group(); S.root.add(world);
     var env = Env(S, K); S.env = env; var geo = Geo(S, K, world);
-    var W, H, u = 100, catcher = null, lines = null, stad = null, tokens = [], ball = null, place = null, token = 0, dioOn = false, y0u = 0;
+    var W, H, u = 100, catcher = null, lines = null, board = null, stad = null, tokens = [], ball = null, place = null, token = 0, dioOn = false, y0u = 0;
     // le lieu s'affiche sous le titre (plus rien ne cache le gardien) ; on le touche pour lire la suite
     var placeChip = st.sub || el('div'), attr = el('div', { class: 'cbar-attr' }, ''); stage.appendChild(attr);
     function fitOf() { return sp().fit || 0.94; }
     function toPos(pct) { var f = fitOf(); return new THREE.Vector3((pct[0] / 100 - 0.5) * W * f, y0u, (pct[1] / 100 - 0.5) * H * f); }
     function fromPos(p) { var f = fitOf(); return [Math.round((p.x / (W * f) + 0.5) * 1000) / 10, Math.round((p.z / (H * f) + 0.5) * 1000) / 10]; }
     function hScale() { return L.scale === 'reelle' ? 1.75 / u : sp().h; }
-    function ambience() { room = null; if (!stad) return; var s = env.apply({ mode: L.amb, lat: place ? place.lat : 49.64, lon: place ? place.lon : -1.62, bearing: place ? place.bearing : 0, lamps: stad.lamps, masts: stad.masts, indoor: stad.indoor }); renderChip(s.label); }
+    function onBoard() { return L.support === 'tableau' && !dioOn; }
+    // pelouse (vrai stade, vrai lieu) ou tableau blanc (planche blanche, lignes noires) ; la caméra garde son propre rendu
+    function applySupport() {
+      var b = onBoard();
+      if (stad) stad.group.visible = !dioOn && !b; geo.group.visible = !dioOn && !b; if (board) board.visible = b;
+      if (catcher) catcher.visible = dioOn; if (lines) lines.visible = dioOn;
+      env.setDiorama(dioOn || b); S.renderer.setClearColor(b ? 0xf4f4f2 : 0x000000, b ? 1 : 0);
+      attr.style.display = dioOn || b ? 'none' : ''; placeChip.style.display = dioOn ? 'none' : '';
+      ambience();
+    }
+    function ambience() { room = null; if (!stad) return; var s = env.apply({ noShadow: onBoard(), mode: onBoard() ? 'jour' : L.amb, lat: place ? place.lat : 49.64, lon: place ? place.lon : -1.62, bearing: place ? place.bearing : 0, lamps: stad.lamps, masts: stad.masts, indoor: stad.indoor }); renderChip(s.label); }
     function renderChip(extra) {
       var x = sp(), t;
       if (!place) t = 'Recherche du terrain réel autour de <b>' + esc(teamLieu().nom) + '</b>…';
@@ -1180,12 +1227,25 @@
       var lc = surfaceCanvas(cur, { surface: L.surface, linesOnly: true });
       lines = new THREE.Mesh(new THREE.PlaneGeometry(lc.Wm, lc.Hm), new THREE.MeshBasicMaterial({ map: K.tex(lc.canvas), transparent: true, depthWrite: false, toneMapped: false }));
       lines.rotation.x = -Math.PI / 2; lines.position.y = stad.y0 + 0.03; lines.renderOrder = 1; lines.visible = dioOn; world.add(lines);
-      stad.group.visible = !dioOn;
+      // tableau blanc du coach : planche blanche, lignes noires, sans décor ni ombre
+      if (board) { world.remove(board); dispose(board); }
+      // copie dans une toile neuve (celle des lignes a ses fonctions de dessin bridées)
+      var lsrc = surfaceCanvas(cur, { surface: L.surface, linesOnly: true }).canvas, bc = document.createElement('canvas'); bc.width = lsrc.width; bc.height = lsrc.height;
+      var bg = bc.getContext('2d'); bg.drawImage(lsrc, 0, 0); var id = bg.getImageData(0, 0, bc.width, bc.height), px = id.data;
+      for (var q = 0; q < px.length; q += 4) { if (px[q + 3]) { px[q] = px[q + 1] = px[q + 2] = 17; px[q + 3] = Math.min(255, px[q + 3] * 1.6); } } // lignes (et leur liseré) passées en noir franc
+      bg.putImageData(id, 0, 0);
+      var bw = lc.Wm * 1.1, bh = lc.Hm * 1.06; board = new THREE.Group();
+      var plank = new THREE.Mesh(new THREE.PlaneGeometry(bw, bh), new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false, depthWrite: false })); plank.rotation.x = -Math.PI / 2; plank.renderOrder = -3; board.add(plank);
+      var frameM = new THREE.MeshBasicMaterial({ color: 0x111111, toneMapped: false, depthWrite: false }), fT = Math.max(bw, bh) * 0.012;
+      [[0, -bh / 2, bw + fT * 2, fT], [0, bh / 2, bw + fT * 2, fT], [-bw / 2, 0, fT, bh], [bw / 2, 0, fT, bh]].forEach(function (f) { var m = new THREE.Mesh(new THREE.PlaneGeometry(f[2], f[3]), frameM); m.rotation.x = -Math.PI / 2; m.renderOrder = -2; m.position.set(f[0], 0.01, f[1]); board.add(m); });
+      var ink = new THREE.Mesh(new THREE.PlaneGeometry(lc.Wm, lc.Hm), new THREE.MeshBasicMaterial({ map: K.tex(bc), transparent: true, depthWrite: false, toneMapped: false })); ink.rotation.x = -Math.PI / 2; ink.position.y = 0.02; ink.renderOrder = -1; board.add(ink);
+      board.position.y = stad.y0 + 0.002; world.add(board);
+      applySupport();
       env.setExtent(stad.extent / u);
       S.view.dist = cur.kind === 'stade' ? 1.55 : cur.kind === 'tennis' ? 1.6 : 1.85; S.placeCam();
       ambience();
     }
-    function loadMap() { if (!place) return; geo.load(place, sp(), L.map, stad.foot, function (a) { attr.textContent = a; }); geo.group.visible = !dioOn; }
+    function loadMap() { if (!place) return; geo.load(place, sp(), L.map, stad.foot, function (a) { attr.textContent = a; }); geo.group.visible = !dioOn && !onBoard(); }
     function locate() {
       var my = ++token, b = base(), spec = teamLieu(); place = null; renderChip(); geo.clear(); attr.textContent = '';
       resolvePlace(spec, b).then(function (P) { if (my !== token) return; place = P; buildField(); build(); loadMap(); });
@@ -1236,7 +1296,7 @@
     }
     buildField(); build(); locate();
     var ray = new THREE.Raycaster(), plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), drag = null;
-    function ndc(e) { var r = stage.getBoundingClientRect(); return new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); }
+    function ndc(e) { var r = S.renderer.domElement.getBoundingClientRect(); return new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); }
     function pick(e) { if (sim) return null; ray.setFromCamera(ndc(e), S.camera); var hits = ray.intersectObjects(tokens.map(function (t) { return t.g; }), true); if (!hits.length) return null; var o = hits[0].object; while (o && o.userData.index == null) o = o.parent; return o; }
     function dragLabel(o) { return o.userData.index === 'ball' ? 'Déplacez ' + (BALLS[sp().ball] || {}).label.toLowerCase() : String(o.userData.index).charAt(0) === 'o' ? 'Déplacez l’adversaire n° ' + (+String(o.userData.index).slice(1) + 1) : 'Déplacez ' + names()[o.userData.index]; }
     var lift = 0; // hauteur du joueur « soulevé » par la main (il retombe en le lâchant)
@@ -1263,7 +1323,8 @@
       var r = stage.getBoundingClientRect(), best = null, bd = Math.max(40, h.size * 0.3), v = new THREE.Vector3();
       var o = pick({ clientX: r.left + h.x, clientY: r.top + h.y }); if (o) return o;
       if (sim) return null;
-      tokens.forEach(function (t) { t.g.getWorldPosition(v); v.project(S.camera); var sx = (v.x + 1) / 2 * r.width, sy = (1 - v.y) / 2 * r.height, d = Math.hypot(sx - h.x, sy - h.y); if (d < bd) { bd = d; best = t.g; } });
+      var cr = S.renderer.domElement.getBoundingClientRect();
+      tokens.forEach(function (t) { t.g.getWorldPosition(v); v.project(S.camera); var sx = cr.left - r.left + (v.x + 1) / 2 * cr.width, sy = cr.top - r.top + (1 - v.y) / 2 * cr.height, d = Math.hypot(sx - h.x, sy - h.y); if (d < bd) { bd = d; best = t.g; } });
       return best;
     }
     function hover(o) { if (hand.hover === o) return; if (hand.hover) hand.hover.scale.setScalar(hand.hover.userData.s0 || 1); hand.hover = o; if (o) { o.userData.s0 = o.scale.x; o.scale.setScalar(o.userData.s0 * 1.18); } }
@@ -1329,7 +1390,7 @@
       if (sim) simTick(performance.now()); camTick(); if (sim) return;
       if (bounceT) { var k = (performance.now() - bounceT.t0) / 700; if (k > 1) { bounceT.g.position.y = y0u; bounceT = null; } else bounceT.g.position.y = y0u + Math.abs(Math.sin(k * Math.PI * 2.5)) * (1 - k) * 0.03; }
     };
-    S.onCamera = function (on) { dioOn = on; geo.group.visible = !on; env.setDiorama(on); if (catcher) catcher.visible = on; if (stad) stad.group.visible = !on; if (lines) lines.visible = on; placeChip.style.display = attr.style.display = on ? 'none' : ''; setHint(on ? 'Joueurs, ballon et lignes du terrain posés sur l’image de votre caméra' : 'Faites glisser un joueur ou le ballon · deux doigts pour zoomer'); };
+    S.onCamera = function (on) { dioOn = on; applySupport(); setHint(on ? 'Joueurs, ballon et lignes du terrain posés sur l’image de votre caméra' : 'Faites glisser un joueur ou le ballon · deux doigts pour zoomer'); };
     /* ----- Simulation de jeu : joueurs et ballon se déplacent selon le système de jeu choisi ----- */
     // Positions en % comme les systèmes (y = 0 : en-but / but adverse, en haut). Chaque étape = une phase de jeu,
     // avec son commentaire en français, anglais et arabe (lu par la voix du téléphone si le commentaire audio est activé).
@@ -1609,8 +1670,10 @@
     function simTick(now) {
       var s = sim, n = s.steps.length, k = (now - s.t0) / (s.steps[(s.i + 1) % n].dur || 1600);
       // on passe à l'action suivante quand le mouvement est fini ET que le commentateur a fini sa phrase
-      if (k >= 1 && !s.talking) { s.i = (s.i + 1) % n; s.t0 = now; k = 0; sayStep(s.steps[(s.i + 1) % n]); }
-      k = Math.min(1, k);
+      if (s.pending && now >= s.t0) { s.pending = false; sayStep(s.steps[1]); }
+      if (s.seance && s.i === n - 1) { if (!s.endAt) s.endAt = now + 1500; if (now >= s.endAt) { var film = s.film; stopSim(); if (film && rec) stopRec(); return; } k = 0; }
+      else if (k >= 1 && !s.talking) { s.i = (s.i + 1) % n; s.t0 = now; k = 0; if (!(s.seance && s.i === n - 1)) sayStep(s.steps[(s.i + 1) % n]); }
+      k = Math.max(0, Math.min(1, k));
       var A = s.steps[s.i], B = s.steps[(s.i + 1) % n], still = B.still == null ? 0.3 : B.still, m = Math.min(1, k / (1 - still || 1));
       var e = B.lin ? m : m * m * (3 - 2 * m), moving = m < 1, hs = hScale();
       tokens.forEach(function (tk, i) {
@@ -1637,6 +1700,7 @@
       var gl = S.renderer.domElement;
       if (!window.MediaRecorder || !document.createElement('canvas').captureStream) { toast('Enregistrement vidéo indisponible sur ce navigateur'); return; }
       var sc = Math.min(1, 1280 / Math.max(gl.width, gl.height)), c = document.createElement('canvas'); c.width = Math.max(2, Math.round(gl.width * sc / 2) * 2); c.height = Math.max(2, Math.round(gl.height * sc / 2) * 2);
+      var FV = FORMATS[L.fmt]; if (FV && FV[1]) { c.width = FV[4]; c.height = FV[5]; } // vidéo aux dimensions du format choisi (story, post, carré, paysage)
       var stream = c.captureStream(30); rec = { c: c, g: c.getContext('2d'), chunks: [], t0: performance.now(), acc: 0, paused: false, shown: -1 }; var my = rec;
       function go(mic) {
         if (my !== rec) { if (mic) mic.getTracks().forEach(function (t) { t.stop(); }); return; }
@@ -1759,9 +1823,71 @@
       if (!navigator.geolocation) { toast('Position indisponible'); return; }
       navigator.geolocation.getCurrentPosition(function (p) { var all = LS.get('cbar-lieux-perso', []).filter(function (l) { return l.id !== 'ma-position'; }); all.unshift({ id: 'ma-position', nom: 'Autour de moi', lat: p.coords.latitude, lon: p.coords.longitude, rayon: 4000 }); LS.set('cbar-lieux-perso', all); L.lieux = L.lieux || {}; L.lieux[L.team] = 'ma-position'; save(); renderPanel(); locate(); }, function () { toast('Position refusée'); }, { enableHighAccuracy: false, timeout: 10000 });
     }
+    /* ----- Séance vidéo du coach : étapes de déplacements, lecture animée, exports aux formats des réseaux ----- */
+    var FORMATS = { ecran: ['Écran entier', null], story: ['Story · vertical 9:16', 9 / 16, 1080, 1920, 720, 1280], post: ['Post · 4:5', 4 / 5, 1080, 1350, 864, 1080], carre: ['Carré · 1:1', 1, 1080, 1080, 900, 900], paysage: ['Paysage · 16:9', 16 / 9, 1920, 1080, 1280, 720] };
+    function setFormat(k) { L.fmt = FORMATS[k] ? k : 'ecran'; save(); S.frame = FORMATS[L.fmt][1]; S.resize(); renderPanel(); }
+    if (L.fmt && FORMATS[L.fmt] && FORMATS[L.fmt][1]) { S.frame = FORMATS[L.fmt][1]; setTimeout(S.resize, 0); }
+    function seance() { var x = sp(); L.seances = L.seances || {}; var z = L.seances[x.id]; if (!z || !z.steps) z = L.seances[x.id] = { steps: [], dur: 2 }; return z; }
+    function cpy(P) { return P ? P.map(function (p) { return p.slice(); }) : null; }
+    function curPos() { var x = sp(); return cpy((L.pos[x.id] && L.pos[x.id].length === x.forms[form()].length) ? L.pos[x.id] : x.forms[form()]); }
+    function snapStep(txt) { var x = sp(); return { f: form(), pos: curPos(), ball: (L.ball[x.id] || x.ballAt || [50, 50]).slice(), opp: oppOn() ? cpy(oppBase()) : null, txt: String(txt || '').slice(0, 90) }; }
+    function showStep(t) {
+      var x = sp(); if (sim) stopSim(); if (t.f && x.forms[t.f] && t.f !== form()) L.forms[x.id] = t.f;
+      L.pos[x.id] = cpy(t.pos); L.ball[x.id] = t.ball.slice();
+      if (t.opp) { L.opp = L.opp || {}; L.opp[x.id] = true; L.oppPos = L.oppPos || {}; L.oppPos[x.id] = cpy(t.opp); }
+      save(); build();
+    }
+    function poseStep(t) { tokens.forEach(function (tk) { var ix = tk.g.userData.index, p = ix === 'ball' ? t.ball : tk.opp != null ? (t.opp && t.opp[tk.opp]) : t.pos[ix]; if (p) tk.g.position.copy(toPos(p)); }); }
+    function startSeance(film) {
+      var z = seance(); if (z.steps.length < 2) { toast('Ajoutez au moins 2 étapes'); return false; }
+      showStep(z.steps[0]); setAngle(L.angle);
+      var steps = z.steps.map(function (t, i) { var tx = (i + 1) + '/' + z.steps.length + ' · ' + (t.txt || 'Étape ' + (i + 1)); return { say: { fr: tx, en: tx, ar: tx }, label: tx, pos: cpy(t.pos), ball: t.ball.slice(), opp: t.opp ? cpy(t.opp) : (oppOn() ? cpy(oppBase()) : null), dur: (z.dur || 2) * 1000, still: 0.2, lob: 0.4, heat: 0 }; });
+      if (L.crowd && L.crowd !== 'off') foule.start();
+      drag = null; bounceT = null; sim = { steps: steps, i: 0, t0: performance.now() + 1400, pending: true, seance: true, film: !!film }; setSimBtn();
+      sayStep(steps[0]); // dans le geste du doigt (l'iPhone n'accepte de parler qu'ainsi)
+      return true;
+    }
+    function filmSeance() { if (seance().steps.length < 2) { toast('Ajoutez au moins 2 étapes'); return; } if (rec) stopRec(); startRec(); startSeance(true); }
+    // image du terrain au format choisi, en haute définition, avec le bandeau de la séance
+    function frameShot(title, sub) {
+      var cv = S.renderer.domElement, cw = cv.clientWidth || 1, ch = cv.clientHeight || 1, F = FORMATS[L.fmt] || FORMATS.ecran, tw = F[1] ? F[2] : Math.min(2160, cw * 3), pr0 = S.renderer.getPixelRatio();
+      S.renderer.setPixelRatio(tw / cw); S.renderer.setSize(cw, ch, false); S.renderer.render(S.scene, S.camera);
+      var c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; var g = c.getContext('2d');
+      g.fillStyle = onBoard() ? '#f4f4f2' : '#0b0b0b'; g.fillRect(0, 0, c.width, c.height);
+      if (st.video && st.video.videoWidth) { var v = st.video, r = Math.max(c.width / v.videoWidth, c.height / v.videoHeight); g.drawImage(v, (c.width - v.videoWidth * r) / 2, (c.height - v.videoHeight * r) / 2, v.videoWidth * r, v.videoHeight * r); }
+      g.drawImage(cv, 0, 0, c.width, c.height);
+      S.renderer.setPixelRatio(pr0); S.resize();
+      var bh = Math.round(Math.min(c.width, c.height) * 0.13), y = c.height - bh, pad = bh * 0.32;
+      g.fillStyle = '#0b0b0b'; g.fillRect(0, y, c.width, bh); g.fillStyle = '#f2b33d'; g.fillRect(0, y, c.width, Math.max(3, bh * 0.05));
+      g.textBaseline = 'alphabetic'; g.textAlign = 'left'; g.fillStyle = '#ffffff'; g.font = '700 ' + Math.round(bh * 0.3) + 'px "League Spartan", "Arial Black", sans-serif';
+      g.fillText(String(title || '').toUpperCase(), pad, y + bh * 0.48, c.width - pad * 2 - bh * 1.6);
+      g.fillStyle = '#c9c9c9'; g.font = '600 ' + Math.round(bh * 0.2) + 'px Mulish, sans-serif'; g.fillText(String(sub || ''), pad, y + bh * 0.8, c.width - pad * 2 - bh * 1.6);
+      g.textAlign = 'right'; g.fillStyle = '#ffffff'; g.font = '800 ' + Math.round(bh * 0.36) + 'px "League Spartan", "Arial Black", sans-serif'; g.fillText('BE', c.width - pad - bh * 0.3, y + bh * 0.62);
+      g.fillStyle = '#f2b33d'; g.textAlign = 'left'; g.fillText('+', c.width - pad - bh * 0.3, y + bh * 0.62);
+      return c;
+    }
+    function shotInfo() { return L.team + ' · ' + sp().label + ' · ' + form(); }
+    function capture() { var z = seance(), on = sim && sim.seance ? sim.steps[(sim.i + 1) % sim.steps.length].label : ''; showShot(frameShot(on || 'Ma compo', on ? shotInfo() : shotInfo() + ' · Capitaine : ' + (names()[cap()] || '')).toDataURL('image/jpeg', 0.92)); }
+    function jpgBytes(c) { var b = atob(c.toDataURL('image/jpeg', 0.9).split(',')[1]), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return { jpg: a, w: c.width, h: c.height }; }
+    function pdfSeance() {
+      var z = seance(); if (!z.steps.length) { toast('Ajoutez au moins une étape'); return; }
+      showStep(z.steps[0]); var imgs = [];
+      z.steps.forEach(function (t, i) { poseStep(t); imgs.push(jpgBytes(frameShot('Étape ' + (i + 1) + '/' + z.steps.length + (t.txt ? ' · ' + t.txt : ''), shotInfo()))); });
+      build(); saveFile(pdfOf(imgs, 'Séance ' + L.team), 'seance-' + sp().id + '-' + L.fmt + '.pdf', 'application/pdf');
+    }
+    function saveFile(blob, name, type) {
+      var f = null; try { f = new File([blob], name, { type: type }); } catch (e) {}
+      if (f && navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f], title: 'Casa Besports · séance' }).catch(function () {}); return; }
+      var u = URL.createObjectURL(blob), a = el('a', { href: u, download: name }); document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 4000); toast('Fichier enregistré : ' + name);
+    }
+    function exampleSeance() {
+      var x = sp(), F = curPos(), steps = simSteps(x, F, form()); if (!steps || steps.length < 2) { toast('Exemple indisponible pour cette discipline'); return; }
+      var z = seance(); z.steps = steps.slice(0, 5).map(function (t) { return { f: form(), pos: cpy(t.pos), ball: t.ball.slice(), opp: oppOn() ? cpy(oppAt(t.ball)) : null, txt: (t.say && t.say.fr || t.label || '').slice(0, 90) }; });
+      save(); renderPanel(); toast('Exemple chargé : 5 étapes');
+    }
     renderPanelRef = renderPanel;
     // panneau sous le terrain en trois onglets : on ne voit que ce dont on a besoin
-    var TABS = [['equipe', 'Compo'], ['match', 'Match'], ['decor', 'Terrain']];
+    var TABS = [['equipe', 'Compo'], ['seance', 'Séance'], ['match', 'Match'], ['decor', 'Terrain']];
     function renderPanel() {
       var keep = panel.scrollTop; panel.innerHTML = '';
       var x = sp(), tab = TABS.some(function (t) { return t[0] === L.tab; }) ? L.tab : 'equipe';
@@ -1807,6 +1933,41 @@
         r2.appendChild(btn('📖 Règlement', function () { showRules(x.id); }));
         r2.appendChild(btn('Réinitialiser', function () { L.pos[x.id] = null; L.ball[x.id] = null; save(); build(); }));
         body.appendChild(r2);
+      } else if (tab === 'seance') {
+        var z = seance();
+        body.appendChild(el('p', { class: 'cbar-note' }, 'Placez les joueurs et le ballon au doigt, écrivez la consigne, puis <b>« Ajouter l’étape »</b>. Recommencez pour chaque temps de jeu : la lecture enchaîne les déplacements.'));
+        grid([
+          ['Support', sel('Support', [['pelouse', 'Pelouse (vrai terrain)'], ['tableau', 'Tableau blanc']], L.support === 'tableau' ? 'tableau' : 'pelouse', function (v) { L.support = v; save(); applySupport(); })],
+          ['Format d’envoi', sel('Format d’envoi', Object.keys(FORMATS).map(function (k) { return [k, FORMATS[k][0]]; }), L.fmt || 'ecran', function (v) { setFormat(v); })],
+          ['Vitesse', sel('Vitesse', [['3', 'Lente (3 s par étape)'], ['2', 'Normale (2 s)'], ['1.2', 'Rapide (1,2 s)']], String(z.dur || 2), function (v) { z.dur = +v; save(); })]
+        ]);
+        lbl('Les étapes · ' + z.steps.length);
+        var addRow = el('div', { class: 'cbar-add' }), cons = el('input', { placeholder: 'Consigne de l’étape ' + (z.steps.length + 1) + ' (facultatif)', 'aria-label': 'Consigne de l’étape', maxlength: '90' });
+        addRow.appendChild(cons); addRow.appendChild(btn('＋ Ajouter l’étape', function () { z.steps.push(snapStep(cons.value)); save(); renderPanel(); toast('Étape ' + z.steps.length + ' ajoutée'); }, true));
+        body.appendChild(addRow);
+        if (!z.steps.length) body.appendChild(el('p', { class: 'cbar-note' }, 'Aucune étape pour l’instant. Pour voir comment ça marche : <button type="button" class="cbar-link">charger un exemple</button>.'));
+        var ex = body.querySelector('.cbar-link'); if (ex) ex.onclick = exampleSeance;
+        var list = el('div', { class: 'cbar-steps' });
+        z.steps.forEach(function (t, i) {
+          var row = el('div', { class: 'cbar-step' }), ti = el('input', { value: t.txt || '', placeholder: 'Étape ' + (i + 1), 'aria-label': 'Consigne de l’étape ' + (i + 1), maxlength: '90' });
+          ti.onchange = function () { t.txt = ti.value.slice(0, 90); save(); };
+          row.appendChild(el('span', { class: 'cbar-num' }, String(i + 1))); row.appendChild(ti);
+          var acts = el('div', { class: 'cbar-step-a' });
+          acts.appendChild(btn('Voir', function () { showStep(t); toast('Étape ' + (i + 1) + ' : déplacez les joueurs puis « Remplacer »'); }));
+          acts.appendChild(btn('Remplacer', function () { var n = snapStep(ti.value); z.steps[i] = n; save(); renderPanel(); toast('Étape ' + (i + 1) + ' mise à jour'); }));
+          acts.appendChild(el('button', { type: 'button', class: 'cbar-btn', title: 'Supprimer l’étape', 'aria-label': 'Supprimer l’étape ' + (i + 1), onclick: function () { z.steps.splice(i, 1); save(); renderPanel(); } }, '✕'));
+          row.appendChild(acts); list.appendChild(row);
+        });
+        body.appendChild(list);
+        lbl('Lire et envoyer');
+        var rr = el('div', { class: 'cbar-row cbar-send' });
+        rr.appendChild(btn('▶ Lire la séance', function () { startSeance(false); }, true));
+        rr.appendChild(btn('🎬 Vidéo MP4', filmSeance));
+        rr.appendChild(btn('📷 Capture', capture));
+        rr.appendChild(btn('📄 PDF', pdfSeance));
+        body.appendChild(rr);
+        body.appendChild(el('p', { class: 'cbar-note' }, 'La vidéo, la capture et le PDF sortent au format choisi (' + esc(FORMATS[L.fmt || 'ecran'][0]) + '), avec les consignes en sous-titres. Sur iPhone : Partager › Enregistrer la vidéo ou Instagram.'));
+        if (z.steps.length) { var rz = el('div', { class: 'cbar-row' }); rz.appendChild(btn('Tout effacer', function () { if (window.confirm('Effacer toutes les étapes de la séance ?')) { z.steps = []; save(); renderPanel(); } })); body.appendChild(rz); }
       } else if (tab === 'match') {
         body.appendChild(el('p', { class: 'cbar-note' }, 'Préparez l’opposition et l’ambiance, puis touchez <b style="color:#f2b33d">▶ Simuler</b> sous le terrain. <b style="color:#f2b33d">⏺ Vidéo</b> enregistre la scène, <b style="color:#f2b33d">🎥</b> change de caméra.'));
         var list = [];
@@ -1831,6 +1992,7 @@
         r4.appendChild(btn((x.ball === 'palet' ? 'Palet' : x.ball === 'poids' ? 'Poids' : x.ball === 'tennis' ? 'Balle' : 'Ballon') + ' au centre', function () { L.ball[x.id] = null; save(); ball.position.copy(toPos(x.ballAt || [50, 50])); bounce(ball); }));
         body.appendChild(r4);
         lbl('Le lieu');
+        grid([['Support', sel('Support', [['pelouse', 'Pelouse (vrai terrain)'], ['tableau', 'Tableau blanc']], L.support === 'tableau' ? 'tableau' : 'pelouse', function (v) { L.support = v; save(); applySupport(); })]]);
         var cl = teamLieu(), lopts = lieux().map(function (l) { return [l.id, l.nom]; }).concat([['+pos', '📍 Autour de moi…'], ['+cherche', '🔎 Autre commune…']]);
         grid([
           ['Lieu', sel('Lieu', lopts, cl.id, function (v) { if (v === '+pos') return myPosition(); if (v === '+cherche') return addPlace(); L.lieux = L.lieux || {}; L.lieux[L.team] = v; save(); locate(); })],
@@ -1917,6 +2079,27 @@
     return null;
   }
 
+  // PDF de plusieurs pages, une image JPEG par page (écrit à la main : aucune bibliothèque)
+  function pdfOf(imgs, titre) {
+    var enc = function (t) { var a = new Uint8Array(t.length); for (var i = 0; i < t.length; i++) a[i] = t.charCodeAt(i) & 255; return a; };
+    var parts = [], off = 0, xref = [], n = imgs.length;
+    function put(x) { var a = typeof x === 'string' ? enc(x) : x; parts.push(a); off += a.length; }
+    function obj(k, body) { xref[k] = off; put(k + ' 0 obj\n'); body.forEach(put); put('\nendobj\n'); }
+    put('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+    var kids = []; for (var i = 0; i < n; i++) kids.push((3 + i * 3) + ' 0 R');
+    obj(1, ['<< /Type /Catalog /Pages 2 0 R >>']);
+    obj(2, ['<< /Type /Pages /Kids [' + kids.join(' ') + '] /Count ' + n + ' >>']);
+    imgs.forEach(function (im, i) {
+      var p = 3 + i * 3, pw = im.w >= im.h ? 842 : 595.28, ph = (pw * im.h / im.w).toFixed(2), cs = 'q ' + pw + ' 0 0 ' + ph + ' 0 0 cm /Im' + i + ' Do Q';
+      obj(p, ['<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + pw + ' ' + ph + '] /Resources << /XObject << /Im' + i + ' ' + (p + 1) + ' 0 R >> >> /Contents ' + (p + 2) + ' 0 R >>']);
+      obj(p + 1, ['<< /Type /XObject /Subtype /Image /Width ' + im.w + ' /Height ' + im.h + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + im.jpg.length + ' >>\nstream\n', im.jpg, '\nendstream']);
+      obj(p + 2, ['<< /Length ' + cs.length + ' >>\nstream\n' + cs + '\nendstream']);
+    });
+    var info = 3 + n * 3; obj(info, ['<< /Title (' + String(titre || 'Seance').replace(/[()\\]/g, '').replace(/[^\x20-\x7e]/g, '?') + ') /Producer (Ma compo AR - Casa Besports) >>']);
+    var xo = off; put('xref\n0 ' + (info + 1) + '\n0000000000 65535 f \n'); for (var k = 1; k <= info; k++) put(('0000000000' + xref[k]).slice(-10) + ' 00000 n \n');
+    put('trailer\n<< /Size ' + (info + 1) + ' /Root 1 0 R /Info ' + info + ' 0 R >>\nstartxref\n' + xo + '\n%%EOF');
+    return new Blob(parts, { type: 'application/pdf' });
+  }
   function snapshot(S) {
     var c = document.createElement('canvas'); var gl = S.renderer.domElement; c.width = gl.width; c.height = gl.height; var g = c.getContext('2d');
     if (st.video && st.video.videoWidth) { var v = st.video, r = Math.max(c.width / v.videoWidth, c.height / v.videoHeight); var w = v.videoWidth * r, h = v.videoHeight * r; g.drawImage(v, (c.width - w) / 2, (c.height - h) / 2, w, h); }
