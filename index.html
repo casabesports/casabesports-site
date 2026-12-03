@@ -3196,6 +3196,53 @@ html[data-decor="papier"] .art-txt { font-family: 'Source Serif 4', Georgia, ser
   -webkit-mask-image: linear-gradient(170deg, #000 0%, rgba(0,0,0,.5) 40%, transparent 75%); mask-image: linear-gradient(170deg, #000 0%, rgba(0,0,0,.5) 40%, transparent 75%);
   animation: abn-rayons 14s ease-in-out infinite alternate; }
 @keyframes abn-rayons { from { transform: translateX(-3%) skewX(-2deg); } to { transform: translateX(3%) skewX(2deg); } }
+/* Fiche joueur « profil pro » en couleurs BE+ : grand numéro, carte d'identité, tuiles, anneaux, effectif */
+.plx { position: relative; overflow: hidden; background: radial-gradient(circle at 75% 25%, #1b3a52 0%, #10283A 50%, #0C1D2A 100%); color: #fff }
+.plx-fond { position: absolute; left: -2%; right: -2%; top: 8%; font: 900 clamp(5rem, 17vw, 15rem)/.85 'League Spartan', 'Arial Black', sans-serif; text-transform: uppercase; color: transparent; -webkit-text-stroke: 1.5px rgba(255,255,255,.1); white-space: nowrap; overflow: hidden; pointer-events: none; text-align: center }
+.plx-in { position: relative; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 2rem; align-items: end; padding-top: 2.2rem; padding-bottom: 0 }
+.plx-id { padding-bottom: 2.4rem }
+.plx-num { font: 900 clamp(5rem, 12vw, 9rem)/.8 'League Spartan', 'Arial Black', sans-serif; color: #F2B33D; letter-spacing: -.03em } .plx-num span { font-size: .4em; vertical-align: top; margin-right: .05em }
+.plx-pre { font: 600 clamp(1.3rem, 2.6vw, 1.8rem)/1.1 Mulish, sans-serif; color: #c4d0da; margin-top: 1rem }
+.plx-nom { font: 900 clamp(2.6rem, 6.5vw, 5rem)/.92 'League Spartan', 'Arial Black', sans-serif; text-transform: uppercase; margin: .1rem 0 1rem; color: #fff; overflow-wrap: anywhere }
+.plx-tags { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.4rem }
+.plx-tag { appearance: none; font: 700 14px 'Barlow Condensed', 'Arial Narrow', sans-serif; letter-spacing: .12em; text-transform: uppercase; padding: .5rem .8rem; background: rgba(255,255,255,.08); color: #fff; border: 1px solid rgba(255,255,255,.25); border-radius: 0; cursor: default } button.plx-tag { cursor: pointer } button.plx-tag:hover { border-color: #F2B33D; color: #F2B33D } .plx-tag.is-or { background: #F2B33D; color: #10283A; border-color: #F2B33D }
+.plx-ident { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 0 1.5rem; margin: 0 0 1.4rem; max-width: 560px }
+.plx-ident > div { display: flex; justify-content: space-between; gap: 1rem; padding: .55rem 0; border-bottom: 1px solid rgba(255,255,255,.14); font-size: 14px }
+.plx-ident dt { font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; font-size: 12px; color: #A9B7C3 } .plx-ident dd { margin: 0; font-weight: 700; text-align: right }
+.plx-acts { display: flex; flex-wrap: wrap; gap: .6rem }
+.plx-suivre { background: #F2B33D; color: #10283A; border: 1.5px solid #F2B33D } .plx-suivre[aria-pressed="true"] { background: transparent; color: #F2B33D }
+.plx-ghost { background: transparent; color: #fff; border: 1.5px solid rgba(255,255,255,.45) }
+.plx-photo { position: relative; align-self: stretch; min-height: 380px; display: flex; align-items: flex-end; justify-content: center }
+.plx-photo img { width: 100%; max-width: 440px; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 15%; display: block; -webkit-mask-image: linear-gradient(#000 70%, transparent); mask-image: linear-gradient(#000 70%, transparent) }
+.plx-ph { font: 900 clamp(6rem, 18vw, 12rem)/1 'League Spartan', sans-serif; color: rgba(255,255,255,.12); align-self: center }
+.plx-photo a { position: absolute; left: 0; right: 0; bottom: 0; padding: .35rem .6rem; font-size: 10.5px; color: #c4d0da; text-align: center }
+.plx-bas { padding-top: 2rem; padding-bottom: 5rem }
+.plx-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: .75rem; margin: .6rem 0 .5rem }
+.plx-stat { position: relative; background: linear-gradient(160deg, #163a55, #10283A); color: #fff; padding: 1rem 1rem 1.2rem; text-align: center; box-shadow: 0 14px 30px -18px rgba(12,29,42,.7); display: grid; justify-items: center; gap: .4rem }
+.plx-stat-k { font: 700 12.5px/1.2 'Barlow Condensed', 'Arial Narrow', sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #c4d0da; width: 100%; padding-bottom: .55rem; border-bottom: 1px solid rgba(255,255,255,.16) }
+.plx-stat-v { font: 900 clamp(2rem, 4vw, 2.6rem)/1 'League Spartan', sans-serif; color: #F2B33D }
+.plx-ring { width: 92px; height: 92px; transform: rotate(-90deg); margin-bottom: -76px } .plx-ring circle { fill: none; stroke-width: 9 } .plx-ring-f { stroke: rgba(255,255,255,.14) } .plx-ring-v { stroke: #F2B33D; stroke-linecap: round }
+.plx-stat:has(.plx-ring) .plx-stat-v { font-size: 1.35rem; height: 76px; display: flex; align-items: center }
+.plx-eq-h { margin-top: 2.2rem } .plx-eq { display: flex; align-items: flex-start; gap: .75rem; overflow-x: auto; padding: .6rem 0 .8rem; scroll-snap-type: x mandatory }
+.plx-eq-c { flex: 0 0 120px; scroll-snap-align: start; appearance: none; border: 0; background: var(--surface); color: var(--ink); padding: 0 0 .6rem; text-align: left; cursor: pointer; font: inherit; box-shadow: 0 0 0 1px var(--line) } .plx-eq-c:hover { box-shadow: 0 0 0 2px #F2B33D }
+.plx-eq-i { display: flex; align-items: center; justify-content: center; aspect-ratio: 1; background: #10283A; overflow: hidden } .plx-eq-i img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 15% } .plx-eq-i b { font: 900 30px 'League Spartan', sans-serif; color: #F2B33D }
+.plx-eq-n { display: block; font-weight: 800; font-size: 13.5px; line-height: 1.2; padding: .5rem .55rem 0 } .plx-eq-r { display: block; font-size: 12px; color: var(--muted); padding: .1rem .55rem 0 }
+@media (max-width: 760px) { .plx-in { grid-template-columns: 1fr; gap: 0 } .plx-photo { order: -1; min-height: 0; margin: 0 auto; width: min(320px, 80%) } .plx-id { padding-bottom: 2rem } .plx-num { margin-top: -.4em; position: relative } .plx-fond { top: 2% } }
+/* Visuels analytiques BE+ (js/visuels.js) : le terrain « tableau noir » coté, page de chaque discipline */
+.vz-tableau { margin: 0 0 3rem; background: #0C1D2A; color: #fff; padding: clamp(1rem, 3vw, 2rem) }
+.vz-h { display: flex; flex-direction: column; gap: .2rem; margin-bottom: 1rem }
+.vz-k { font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700; font-size: 13px; letter-spacing: .2em; text-transform: uppercase; color: #F2B33D }
+.vz-t { font-family: 'League Spartan', 'Arial Black', sans-serif; font-weight: 900; text-transform: uppercase; font-size: clamp(1.7rem, 4vw, 2.6rem); line-height: 1; margin: 0; color: #fff }
+.vz-board { background: radial-gradient(ellipse at 30% 20%, #1b3346 0%, #10283A 55%, #0C1D2A 100%); padding: clamp(.5rem, 2vw, 1.25rem); box-shadow: inset 0 0 60px rgba(0,0,0,.45) }
+.vz-svg { width: 100%; height: auto; display: block; font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 600 }
+.vz-l { fill: none; stroke: rgba(255,255,255,.88); stroke-linecap: round; stroke-linejoin: round }
+.vz-l.vz-but { stroke: #F2B33D } .vz-l.vz-tir { stroke-dasharray: 1.2 1 }
+.vz-c { fill: none; stroke: #F2B33D; opacity: .9 }
+.vz-svg text { fill: #F2B33D; text-anchor: middle; dominant-baseline: middle; letter-spacing: .02em }
+.vz-svg text.vz-note { fill: rgba(255,255,255,.8); text-anchor: start } .vz-svg text.vz-note.vz-r { text-anchor: end }
+.vz-cles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 1px; background: rgba(255,255,255,.14); margin-top: 1rem }
+.vz-cle { background: #10283A; padding: .8rem 1rem } .vz-cle span { display: block; font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700; font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: #F2B33D; margin-bottom: .25rem } .vz-cle strong { font-weight: 700; font-size: 14.5px; line-height: 1.4; color: #fff }
+.vz-src { font-size: 12.5px; color: #A9B7C3; margin: .8rem 0 0; line-height: 1.5 }
 /* Diapos BE+ (js/diapos.js) : présentation de l'application et FAQ au format 4:5, sur les pages Application et Contact */
 .dp-bloc { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 1rem }
 .dp-carte { appearance: none; display: grid; grid-template-columns: 120px 1fr; gap: 1rem; align-items: center; text-align: left; background: #10283A; color: #fff; border: 0; padding: 1rem; cursor: pointer; font: inherit; border-radius: 0; transition: transform .2s ease }
@@ -5117,6 +5164,21 @@ img, video, canvas, svg { max-width: 100%; }
     <h1 class="h1" style="font-size: clamp(2.6rem, 6vw, 5rem); margin-bottom: .75rem">{{disc.name}}</h1>
     <p style="color: var(--text-2); margin: 0 0 1.25rem; font-size: 1.1rem">{{disc.stats}}</p>
     <div style="display: flex; gap: .6rem; flex-wrap: wrap; margin-bottom: 2.5rem"><button type="button" class="btn btn-dark" onClick="{{disc.openBoard}}">Résultats, agenda et classement</button><button type="button" class="btn btn-ghost" onClick="{{disc.openShop}}">Boutique</button></div>
+    <!-- Le terrain en plan coté « tableau noir » (js/visuels.js) + l'essentiel du règlement (contenus/reglements.js) -->
+    <sc-if value="{{disc.hasTerrain}}" hint-placeholder-val="{{ false }}">
+      <section class="vz-tableau" aria-labelledby="vz-terrain-t">
+        <div class="vz-h"><span class="vz-k">Le terrain · côte par côte</span><h2 class="vz-t" id="vz-terrain-t">{{disc.terrain.nom}}</h2></div>
+        <div class="vz-board">
+          <svg class="vz-svg" viewBox="{{disc.terrain.vb}}" role="img" aria-label="Plan coté du terrain de {{disc.terrain.nom}}" font-size="{{disc.terrain.fs}}">
+            <sc-for list="{{disc.terrain.lignes}}" as="l" hint-placeholder-count="3"><path d="{{l.d}}" class="vz-l {{l.cls}}" stroke-width="{{disc.terrain.sw}}"></path></sc-for>
+            <sc-for list="{{disc.terrain.cotes}}" as="c" hint-placeholder-count="3"><path d="{{c.d}}" class="vz-c" stroke-width="{{disc.terrain.csw}}"></path></sc-for>
+            <sc-for list="{{disc.terrain.textes}}" as="x" hint-placeholder-count="3"><text x="{{x.x}}" y="{{x.y}}" transform="{{x.rot}}" class="{{x.cls}}">{{x.t}}</text></sc-for>
+          </svg>
+        </div>
+        <sc-if value="{{disc.hasCles}}" hint-placeholder-val="{{ false }}"><div class="vz-cles"><sc-for list="{{disc.cles}}" as="k" hint-placeholder-count="4"><div class="vz-cle"><span>{{k.k}}</span><strong>{{k.v}}</strong></div></sc-for></div></sc-if>
+        <p class="vz-src">{{disc.terrain.source}}</p>
+      </section>
+    </sc-if>
     <sc-if value="{{disc.empty}}" hint-placeholder-val="{{ false }}">
       <div style="border: 1.5px dashed var(--line-2); border-radius: 0; padding: 3rem 1.5rem; text-align: center">
         <div class="ttl" style="font-size: 30px; margin-bottom: .5rem">Bientôt sur Casa Besports</div>
@@ -6112,39 +6174,53 @@ img, video, canvas, svg { max-width: 100%; }
 
 <!-- ================= JOUEUR ================= -->
 <sc-if value="{{isPlayer}}" hint-placeholder-val="{{ false }}">
-  <section class="wrap" style="padding-top: 2rem; padding-bottom: 5rem; display: flex; flex-wrap: wrap; gap: 3rem; align-items: flex-start">
-    <div style="flex: 0 1 380px; width: 100%; aspect-ratio: 4 / 5; border-radius: 0; overflow: hidden; background: var(--inv-bg-2); position: relative">
-      <sc-if value="{{pl.hasImg}}" hint-placeholder-val="{{ true }}"><img src="{{pl.img}}" alt="{{pl.name}}" style="width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; display: block"></sc-if>
-      <sc-if value="{{pl.hasCredit}}" hint-placeholder-val="{{ false }}"><a href="{{pl.creditUrl}}" target="_blank" rel="noopener" style="position: absolute; left: 0; right: 0; bottom: 0; padding: .35rem .6rem; font-size: 10.5px; line-height: 1.3; color: #fff; background: rgba(0,0,0,.6); text-decoration: none">{{pl.creditTxt}}</a></sc-if>
-      <sc-if value="{{pl.noImg}}" hint-placeholder-val="{{ false }}"><span class="cond" style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 160px; color: var(--inv-line); letter-spacing: 0">{{pl.ph}}</span></sc-if>
-    </div>
-    <div style="flex: 1 1 420px">
-      <div class="cond" style="font-size: 88px; line-height: .9; color: {{accent}}; letter-spacing: 0">{{pl.num}}</div>
-      <h1 class="h1" style="font-size: clamp(2.4rem, 5vw, 4.4rem); margin: .4rem 0 1rem">{{pl.name}}</h1>
-      <div style="display: flex; flex-wrap: wrap; gap: .6rem; margin-bottom: 2rem">
-        <span class="cond" style="font-size: 15px; background: var(--surface-2); color: var(--gold-text); padding: .55rem .85rem; border-radius: 0">{{pl.role}}</span>
-        <sc-if value="{{pl.hasClub}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{pl.openClub}}" class="cond" style="font-size: 15px; background: var(--inv-bg); color: var(--on-inv); padding: .55rem .85rem; border-radius: 0; border: 0; cursor: pointer; min-height: 40px">{{pl.club}}</button></sc-if>
-        <sc-if value="{{pl.noClub}}" hint-placeholder-val="{{ false }}"><span class="cond" style="font-size: 15px; background: var(--inv-bg); color: var(--on-inv); padding: .55rem .85rem; border-radius: 0">{{pl.club}}</span></sc-if>
-      </div>
-      <!-- Statistiques de la saison : saisies dans Admin › Contenus › Joueurs après vérification (jamais inventées) -->
-      <sc-if value="{{pl.hasStats}}" hint-placeholder-val="{{ false }}">
-        <div class="pl-stats-h"><span class="eb">Statistiques de la saison {{pl.statsSaison}}</span></div>
-        <div class="pl-stats"><sc-for list="{{pl.stats}}" as="x" hint-placeholder-count="4"><div class="pl-stat"><div class="pl-stat-v">{{x.v}}</div><div class="pl-stat-k">{{x.k}}</div></div></sc-for></div>
-        <p class="pl-stats-src">{{pl.statsInfo}}</p>
-      </sc-if>
-      <sc-if value="{{pl.noStats}}" hint-placeholder-val="{{ true }}">
-        <div class="pl-traj">
-          <div><span class="eb">Statistiques</span><p>Pas encore de statistiques vérifiées pour ce profil. C’est vous ? Suivez votre saison dans <strong>Ma trajectoire</strong> (matchs, forme, objectifs, projection), puis proposez vos chiffres : l’équipe les vérifie avant de les afficher ici.</p></div>
-          <button type="button" class="btn btn-dark" onClick="{{pl.openTrajectoire}}">Ma trajectoire</button>
+  <!-- Fiche joueur façon « profil pro » (couleurs BE+) : grand numéro, carte d'identité, tuiles de statistiques vérifiées, coéquipiers -->
+  <section class="plx">
+    <div class="plx-fond" aria-hidden="true">{{pl.fondTxt}}</div>
+    <div class="wrap plx-in">
+      <div class="plx-id">
+        <sc-if value="{{pl.hasNum}}" hint-placeholder-val="{{ true }}"><div class="plx-num" aria-label="Numéro {{pl.num}}"><span>#</span>{{pl.num}}</div></sc-if>
+        <div class="plx-pre">{{pl.prenom}}</div>
+        <h1 class="plx-nom">{{pl.nomFamille}}</h1>
+        <div class="plx-tags">
+          <span class="plx-tag is-or">{{pl.role}}</span>
+          <sc-if value="{{pl.hasClub}}" hint-placeholder-val="{{ true }}"><button type="button" class="plx-tag" onClick="{{pl.openClub}}">{{pl.club}} →</button></sc-if>
+          <sc-if value="{{pl.noClub}}" hint-placeholder-val="{{ false }}"><span class="plx-tag">{{pl.club}}</span></sc-if>
         </div>
-      </sc-if>
-      <div style="display: flex; gap: .6rem; flex-wrap: wrap">
-        <button type="button" class="btn" onClick="{{pl.toggleFollow}}" style="background: {{pl.fBg}}; color: {{pl.fFg}}; border: 1.5px solid var(--ink)">{{pl.fLabel}}</button>
-        <button type="button" class="btn btn-ghost" onClick="{{share}}">Partager le profil</button>
+        <dl class="plx-ident"><sc-for list="{{pl.ident}}" as="r" hint-placeholder-count="3"><div><dt>{{r.k}}</dt><dd>{{r.v}}</dd></div></sc-for></dl>
+        <div class="plx-acts">
+          <button type="button" class="btn plx-suivre" onClick="{{pl.toggleFollow}}" aria-pressed="{{pl.suivi}}">{{pl.fLabel}}</button>
+          <button type="button" class="btn plx-ghost" onClick="{{share}}">Partager le profil</button>
+        </div>
       </div>
-      <sc-if value="{{pl.hasSource}}" hint-placeholder-val="{{ false }}"><p style="font-size: 12px; color: var(--muted); margin-top: 1.25rem; line-height: 1.5">{{pl.lieu}}<br>Effectif vérifié le {{pl.sourceDate}} sur <a href="{{pl.sourceWp}}" target="_blank" rel="noopener" style="color: inherit">Wikipédia</a> et <a href="{{pl.sourceWd}}" target="_blank" rel="noopener" style="color: inherit">Wikidata</a>. Une erreur ? Écrivez-nous depuis la page Contact.</p></sc-if>
-
+      <div class="plx-photo">
+        <sc-if value="{{pl.hasImg}}" hint-placeholder-val="{{ true }}"><img src="{{pl.img}}" alt="{{pl.name}}"></sc-if>
+        <sc-if value="{{pl.noImg}}" hint-placeholder-val="{{ false }}"><span class="plx-ph">{{pl.ph}}</span></sc-if>
+        <sc-if value="{{pl.hasCredit}}" hint-placeholder-val="{{ false }}"><a href="{{pl.creditUrl}}" target="_blank" rel="noopener" style="position: absolute; left: 0; right: 0; bottom: 0; padding: .35rem .6rem; font-size: 10.5px; line-height: 1.3; color: #fff; background: rgba(0,0,0,.6); text-decoration: none">{{pl.creditTxt}}</a></sc-if>
+      </div>
     </div>
+  </section>
+  <section class="wrap plx-bas">
+    <!-- Statistiques de la saison : saisies dans Admin › Contenus › Joueurs après vérification (jamais inventées).
+         Une valeur en pourcentage (« 64 % ») s'affiche en anneau. -->
+    <sc-if value="{{pl.hasStats}}" hint-placeholder-val="{{ false }}">
+      <div class="pl-stats-h"><span class="eb">Statistiques de la saison {{pl.statsSaison}}</span></div>
+      <div class="plx-stats"><sc-for list="{{pl.stats}}" as="x" hint-placeholder-count="4"><div class="plx-stat"><div class="plx-stat-k">{{x.k}}</div>
+        <sc-if value="{{x.hasPct}}" hint-placeholder-val="{{ false }}"><svg class="plx-ring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" class="plx-ring-f"></circle><circle cx="60" cy="60" r="50" class="plx-ring-v" stroke-dasharray="{{x.dash}}"></circle></svg></sc-if>
+        <div class="plx-stat-v">{{x.v}}</div></div></sc-for></div>
+      <p class="pl-stats-src">{{pl.statsInfo}}</p>
+    </sc-if>
+    <sc-if value="{{pl.noStats}}" hint-placeholder-val="{{ true }}">
+      <div class="pl-traj">
+        <div><span class="eb">Statistiques</span><p>Pas encore de statistiques vérifiées pour ce profil. C’est vous ? Suivez votre saison dans <strong>Ma trajectoire</strong> (matchs, forme, objectifs, projection), puis proposez vos chiffres à la rédaction.</p></div>
+        <button type="button" class="btn btn-dark" onClick="{{pl.openTrajectoire}}">Ma trajectoire</button>
+      </div>
+    </sc-if>
+    <sc-if value="{{pl.hasEquipe}}" hint-placeholder-val="{{ false }}">
+      <div class="plx-eq-h"><span class="eb">L’effectif · {{pl.club}}</span></div>
+      <div class="plx-eq" role="list"><sc-for list="{{pl.equipe}}" as="c" hint-placeholder-count="6"><button type="button" role="listitem" class="plx-eq-c" onClick="{{c.open}}"><span class="plx-eq-i"><sc-if value="{{c.hasImg}}" hint-placeholder-val="{{ false }}"><img src="{{c.img}}" alt="" loading="lazy"></sc-if><sc-if value="{{c.noImg}}" hint-placeholder-val="{{ true }}"><b>{{c.ph}}</b></sc-if></span><span class="plx-eq-n">{{c.name}}</span><span class="plx-eq-r">{{c.role}}</span></button></sc-for></div>
+    </sc-if>
+    <sc-if value="{{pl.hasSource}}" hint-placeholder-val="{{ false }}"><p style="font-size: 12px; color: var(--muted); margin-top: 1.25rem; line-height: 1.5">{{pl.lieu}}<br>Effectif vérifié le {{pl.sourceDate}} sur <a href="{{pl.sourceWp}}" target="_blank" rel="noopener" style="color: inherit">Wikipédia</a> et <a href="{{pl.sourceWd}}" target="_blank" rel="noopener" style="color: inherit">Wikidata</a>. Une erreur ? Écrivez-nous depuis la page Contact.</p></sc-if>
   </section>
 </sc-if>
 
@@ -11308,6 +11384,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 <script src="js/annuaire.js?v=__VERSION__"></script>
 <script src="js/offres.js?v=__VERSION__"></script>
 <script src="js/profil.js?v=__VERSION__"></script>
+<script src="js/visuels.js?v=__VERSION__"></script>
 <script src="js/config.js?v=__VERSION__"></script>
 <script src="contenus/equipe.js?v=__VERSION__"></script>
 <script src="contenus/sport.js?v=__VERSION__"></script>

@@ -2111,6 +2111,10 @@ class Component extends DCLogic {
     const disc = { name: dName, stats: (disciplines.find((d) => d.name === dName) || {}).stats, articles: dArts, clubs: dClubs,
       hasArticles: dArts.length > 0, hasClubs: dClubs.length > 0, empty: dArts.length + dClubs.length === 0,
       openBoard: () => this.go('live', { dSport: dName, dComp: firstComp(dName), dTab: 'results' }), openShop: () => this.go('shop') };
+    // Plan coté du terrain « tableau noir » (js/visuels.js) et l'essentiel du règlement (contenus/reglements.js)
+    const dTerrain = typeof CasaVisuels !== 'undefined' ? CasaVisuels.terrain(dName) : null;
+    const dRegle = dTerrain && window.CASA_REGLEMENTS ? window.CASA_REGLEMENTS[dTerrain.cle] : null;
+    Object.assign(disc, { hasTerrain: !!dTerrain, terrain: dTerrain || { lignes: [], cotes: [], textes: [], vb: '0 0 1 1' }, cles: ((dRegle && dRegle.cles) || []).map(([k, v]) => ({ k, v })), hasCles: !!(dRegle && dRegle.cles && dRegle.cles.length) });
 
     // ---------- clubs ----------
     // Clubs et disciplines : une seule rubrique. Les disciplines servent de filtre, avec un encart par discipline.
@@ -2232,6 +2236,16 @@ class Component extends DCLogic {
     Object.assign(pl, { stats: plStats.map((x) => ({ k: String(x.k), v: String(x.v) })), hasStats: plStats.length > 0, noStats: plStats.length === 0,
       statsSaison: curP.statsSaisonNom || '', statsInfo: [curP.statsSource ? 'Source : ' + curP.statsSource : '', curP.statsMaj ? 'mis à jour le ' + (/^\d{4}-\d{2}-\d{2}$/.test(curP.statsMaj) ? new Date(curP.statsMaj + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : curP.statsMaj) : ''].filter(Boolean).join(' · '),
       openTrajectoire: () => this.openTrajectoire({ discipline: sportOf(curP), club: curP.clubLabel || '' }) });
+    // Fiche « profil pro » : prénom / NOM, carte d'identité (seulement ce que l'on sait), anneaux pour les pourcentages, effectif du club
+    {
+      const mots = String(curP.name || '').trim().split(/\s+/);
+      const clubObj = D.clubs.find((c) => c.id === curP.club) || null;
+      const ident = [['Discipline', sportOf(curP)], ['Club', curP.clubLabel || ''], ['Poste', curP.role || ''], ['Ville', curP.ville || (clubObj && clubObj.city) || ''], ['Département', curP.departement || ''], ['Niveau', (clubObj && clubObj.niveau) || '']]
+        .filter(([, v]) => v && String(v).trim()).map(([k, v]) => ({ k, v: String(v) }));
+      const equipe = curP.club ? D.players.filter((p) => p.club === curP.club && p.id !== curP.id).slice(0, 18).map((p) => ({ name: p.name, role: p.role || '', img: p.img || '', hasImg: !!p.img, noImg: !p.img, ph: p.num || String(p.name || '').split(/\s+/).map((w) => w.charAt(0)).join('').slice(0, 2).toUpperCase(), open: () => this.go('player', { playerId: p.id }) })) : [];
+      pl.stats = pl.stats.map((x) => { const v = typeof CasaVisuels !== 'undefined' ? CasaVisuels.pct(x.v) : null; return Object.assign(x, { hasPct: v != null, dash: v != null ? (Math.round(v * 3.1416) + ' 400') : '' }); });
+      Object.assign(pl, { prenom: mots.length > 1 ? mots[0] : '', nomFamille: mots.length > 1 ? mots.slice(1).join(' ') : (curP.name || ''), fondTxt: (clubObj && clubObj.name) || curP.clubLabel || sportOf(curP), ident, equipe, hasEquipe: equipe.length > 0, suivi: String(!!pf), hasNum: !!String(curP.num || '').trim() });
+    }
 
     // ---------- carte ----------
     const lat0 = 49.78, lat1 = 48.6, lon0 = -1.98, lon1 = -0.2;
