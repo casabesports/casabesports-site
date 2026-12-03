@@ -21,6 +21,11 @@
 
   function el(tag, attrs, html) { var e = document.createElement(tag); if (attrs) for (var k in attrs) { if (k === 'style') e.style.cssText = attrs[k]; else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), attrs[k]); else e.setAttribute(k, attrs[k]); } if (html != null) e.innerHTML = html; return e; }
   function btn(label, fn, primary, extra) { return el('button', { type: 'button', class: 'cbar-btn' + (primary ? ' cbar-primary' : ''), onclick: fn, style: extra || '' }, label); }
+  // outil de la barre sous le terrain : une icône + un mot, comme une barre d'appli
+  function tl(icon, label) { return '<i aria-hidden="true">' + icon + '</i><span>' + label + '</span>'; }
+  function tool(icon, label, fn, title) { var b = el('button', { type: 'button', class: 'cbar-tool', onclick: fn }, tl(icon, label)); if (title) b.title = title; return b; }
+  // menu déroulant avec son intitulé au-dessus : plus lisible qu'une liste de menus sans titre
+  function field(label, s) { var w = el('label', { class: 'cbar-field' }); w.appendChild(el('span', null, esc(label))); w.appendChild(s); return w; }
   function toast(msg) { if (!st) return; var t = el('div', { class: 'cbar-toast', role: 'status' }, msg); st.root.appendChild(t); setTimeout(function () { t.remove(); }, 2400); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   // nombre pseudo-aléatoire reproductible (le même stade donne le même public)
@@ -28,50 +33,81 @@
 
   function injectCss() {
     if (document.getElementById('cbar-css')) return;
-    var css = '#cbar{position:fixed;inset:0;z-index:9999;background:#05090f;color:#f6f0e1;font-family:Mulish,system-ui,sans-serif;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}' +
-      '#cbar .cbar-top{display:flex;align-items:center;gap:.6rem;padding:.6rem .8rem;background:rgba(5,9,15,.75);backdrop-filter:blur(8px);position:relative;z-index:3}' +
-      '#cbar .cbar-title{font-family:"League Spartan","Arial Black",sans-serif;font-weight:800;font-size:19px;letter-spacing:-.01em;text-transform:uppercase;flex:1;line-height:1.05}' +
-      '#cbar .cbar-stage{position:relative;flex:1;overflow:hidden;touch-action:none;background:linear-gradient(#7fa7cf,#d7e4ee)}' +
+    // Thème BE+ : bleu nuit #10283a, or #f2b33d, titres League Spartan (comme le menu Plus, l'admin et À propos)
+    var SP = '"League Spartan","Arial Black",sans-serif';
+    var css = '#cbar{position:fixed;inset:0;z-index:9999;background:#0c2131;color:#f6f0e1;font-family:Mulish,system-ui,sans-serif;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}' +
+      'body:has(#cbar) .rt-fab{display:none!important}' +
+      '#cbar .cbar-top{display:flex;align-items:center;gap:.6rem;padding:.55rem .8rem;background:#10283a;border-bottom:2px solid #f2b33d;position:relative;z-index:3}' +
+      '#cbar .cbar-head{flex:1;min-width:0;display:flex;flex-direction:column;gap:.15rem}' +
+      '#cbar .cbar-title{font-family:' + SP + ';font-weight:700;font-size:19px;letter-spacing:-.01em;text-transform:uppercase;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+      '#cbar .cbar-sub{font-size:12px;line-height:1.35;color:#9fb3c8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;background:none;border:0;padding:0;text-align:left;font-family:inherit}' +
+      '#cbar .cbar-sub:empty{display:none}#cbar .cbar-sub.open{white-space:normal}#cbar .cbar-sub b{color:#f2b33d;font-weight:700}#cbar .cbar-sub br{display:none}' +
+      '#cbar .cbar-stage{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:none;background:linear-gradient(#7fa7cf,#d7e4ee)}' +
       '#cbar video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}' +
       '#cbar canvas.cbar-gl{position:absolute;inset:0;width:100%!important;height:100%!important}' +
-      '#cbar .cbar-panel{position:relative;z-index:3;background:rgba(5,9,15,.9);backdrop-filter:blur(10px);padding:.7rem .8rem;max-height:46vh;overflow-y:auto;border-top:1px solid rgba(255,255,255,.12)}' +
-      '#cbar .cbar-row{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center;margin-bottom:.5rem}' +
-      '#cbar .cbar-btn{min-height:42px;padding:0 .9rem;border-radius:999px;border:1.5px solid rgba(255,255,255,.35);background:rgba(255,255,255,.06);color:#f6f0e1;font:700 14px/1 Mulish,sans-serif;cursor:pointer}' +
+      // barre d'outils sous le terrain : tout est regroupé ici, le terrain reste dégagé
+      '#cbar .cbar-dock{position:relative;z-index:4;display:flex;gap:.15rem;padding:.4rem .4rem;background:#10283a;border-top:1px solid rgba(242,179,61,.35);overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}' +
+      '#cbar .cbar-dock::-webkit-scrollbar{display:none}' +
+      '#cbar .cbar-tool{position:relative;flex:1 1 0;min-width:44px;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.2rem;padding:.3rem .2rem;border-radius:12px;border:1px solid transparent;background:none;color:#f6f0e1;cursor:pointer;font:600 11px/1.05 ' + SP + ';text-align:center}' +
+      '#cbar .cbar-tool i{font-style:normal;font-size:19px;line-height:1}' +
+      '#cbar .cbar-tool:hover,#cbar .cbar-tool:focus-within{background:rgba(255,255,255,.07)}' +
+      '#cbar .cbar-tool[aria-pressed=true]{background:#f2b33d;color:#10283a}' +
+      '#cbar .cbar-tool select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;min-height:0;border:0;padding:0}' +
+      '#cbar .cbar-panel{position:relative;z-index:3;background:#0c2131;padding:0 .9rem .9rem;max-height:42vh;overflow-y:auto;overscroll-behavior:contain}' +
+      '#cbar .cbar-tabs{position:sticky;top:0;z-index:2;display:flex;gap:.2rem;margin:0 -.9rem .8rem;padding:0 .6rem;background:#0c2131;border-bottom:1px solid rgba(255,255,255,.1)}' +
+      '#cbar .cbar-tab{flex:1;min-height:46px;background:none;border:0;border-bottom:3px solid transparent;color:#9fb3c8;font:700 14px ' + SP + ';text-transform:uppercase;letter-spacing:.04em;cursor:pointer;padding:.2rem .3rem 0}' +
+      '#cbar .cbar-tab[aria-selected=true]{color:#f6f0e1;border-bottom-color:#f2b33d}' +
+      '#cbar .cbar-row{display:flex;gap:.45rem;flex-wrap:wrap;align-items:center;margin-bottom:.6rem}' +
+      '#cbar .cbar-fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:.55rem .6rem;margin-bottom:.9rem}' +
+      '#cbar .cbar-field{display:flex;flex-direction:column;gap:.25rem;min-width:0}' +
+      '#cbar .cbar-field>span{font:600 10.5px ' + SP + ';letter-spacing:.16em;text-transform:uppercase;color:#9fb3c8}' +
+      '#cbar .cbar-field select{width:100%}' +
+      '#cbar .cbar-btn{min-height:44px;padding:0 1rem;border-radius:999px;border:1.5px solid rgba(255,255,255,.25);background:rgba(255,255,255,.04);color:#f6f0e1;font:600 14.5px/1 ' + SP + ';cursor:pointer}' +
+      '#cbar .cbar-btn:hover,#cbar .cbar-btn:focus-visible{border-color:#f2b33d}' +
       '#cbar .cbar-btn[aria-pressed=true],#cbar .cbar-primary{background:#f2b33d;border-color:#f2b33d;color:#10283a}' +
-      '#cbar .cbar-close{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:22px;cursor:pointer}' +
-      '#cbar select,#cbar input{min-height:40px;border-radius:8px;border:1.5px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#f6f0e1;padding:0 .6rem;font:600 14px Mulish,sans-serif;max-width:100%}' +
-      '#cbar select option{color:#10283a}' +
-      '#cbar .cbar-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.35rem}' +
-      '#cbar .cbar-grid label{display:flex;gap:.35rem;align-items:center;font-size:12px;color:#c9bea7}' +
-      '#cbar .cbar-grid input{flex:1;min-width:0;min-height:36px}' +
-      '#cbar .cbar-lbl{font:700 11px "Barlow Condensed",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#f2b33d;width:100%;margin:.2rem 0 -.1rem}' +
-      '#cbar .cbar-hint{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:rgba(5,9,15,.7);padding:.45rem .8rem;border-radius:999px;font-size:13px;z-index:2;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}' +
-      '#cbar .cbar-toast{position:absolute;left:50%;bottom:22%;transform:translateX(-50%);background:#f2b33d;color:#10283a;font-weight:800;padding:.6rem 1rem;border-radius:999px;z-index:5}' +
-      '#cbar .cbar-place{position:absolute;left:10px;bottom:10px;z-index:2;background:rgba(5,9,15,.74);padding:.4rem .7rem;border-radius:10px;font-size:12.5px;line-height:1.35;max-width:min(70%,420px)}' +
-      '#cbar .cbar-place b{color:#f2b33d;font-weight:800}' +
-      '#cbar .cbar-attr{position:absolute;right:6px;bottom:4px;font-size:10px;color:rgba(255,255,255,.85);text-shadow:0 1px 2px #000;z-index:2;pointer-events:none;max-width:45%;text-align:right;line-height:1.3}' +
+      '#cbar .cbar-close{flex:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:none;color:#f6f0e1;font-size:22px;cursor:pointer}' +
+      '#cbar .cbar-close:hover,#cbar .cbar-close:focus-visible{background:#f2b33d;color:#10283a;border-color:#f2b33d}' +
+      '#cbar select,#cbar input{min-height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:#10283a;color:#f6f0e1;padding:0 .7rem;font:600 14.5px Mulish,sans-serif;max-width:100%;box-sizing:border-box}' +
+      '#cbar select{-webkit-appearance:none;appearance:none;padding-right:2rem;background-image:linear-gradient(45deg,transparent 50%,#f2b33d 50%),linear-gradient(135deg,#f2b33d 50%,transparent 50%);background-position:calc(100% - 17px) 50%,calc(100% - 12px) 50%;background-size:5px 5px;background-repeat:no-repeat;text-overflow:ellipsis}' +
+      '#cbar select:focus-visible,#cbar input:focus-visible{outline:2px solid #f2b33d;outline-offset:1px}' +
+      '#cbar select option{color:#10283a;background:#fff}' +
+      '#cbar .cbar-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr));gap:.4rem .6rem;margin-bottom:.9rem}' +
+      '#cbar .cbar-grid label{display:flex;gap:.4rem;align-items:center;font:600 12px ' + SP + ';color:#9fb3c8}' +
+      '#cbar .cbar-grid input{flex:1;min-width:0;min-height:40px}' +
+      '#cbar .cbar-grid .cbar-btn{min-height:40px;width:40px;padding:0;flex:none}' +
+      '#cbar .cbar-lbl{display:flex;align-items:center;gap:.7rem;font:600 11px ' + SP + ';letter-spacing:.22em;text-transform:uppercase;color:#f2b33d;width:100%;margin:.1rem 0 .55rem}' +
+      '#cbar .cbar-lbl::after{content:"";flex:1;height:1px;background:rgba(242,179,61,.35)}' +
+      '#cbar .cbar-note{font-size:12.5px;line-height:1.45;color:#9fb3c8;margin:-.3rem 0 .9rem}' +
+      '#cbar .cbar-hint{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:rgba(16,40,58,.82);border:1px solid rgba(242,179,61,.3);padding:.4rem .8rem;border-radius:999px;font-size:12.5px;z-index:2;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis;pointer-events:none;transition:opacity .5s}' +
+      '#cbar .cbar-hint.off{opacity:0}' +
+      '#cbar .cbar-toast{position:absolute;left:50%;bottom:22%;transform:translateX(-50%);background:#f2b33d;color:#10283a;font:700 14px ' + SP + ';padding:.65rem 1.1rem;border-radius:999px;z-index:7;max-width:90%;text-align:center}' +
+      '#cbar .cbar-attr{position:absolute;right:6px;bottom:4px;font-size:9.5px;color:rgba(255,255,255,.85);text-shadow:0 1px 2px #000;z-index:2;pointer-events:none;max-width:96%;text-align:right;line-height:1.3;opacity:.8}' +
       '#cbar .cbar-hub{flex:1;overflow-y:auto;padding:1rem;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:.8rem;align-content:start}' +
-      '#cbar .cbar-card{text-align:left;border:1px solid rgba(255,255,255,.15);background:linear-gradient(140deg,#10283a,#14304d);border-radius:16px;padding:1.1rem;cursor:pointer;color:#f6f0e1;min-height:150px;display:flex;flex-direction:column;gap:.4rem}' +
-      '#cbar .cbar-card b{font-family:"League Spartan","Arial Black",sans-serif;font-weight:800;font-size:21px;line-height:1.05;text-transform:uppercase;letter-spacing:-.01em}' +
+      '#cbar .cbar-card{text-align:left;border:1px solid rgba(255,255,255,.12);border-left:3px solid #f2b33d;background:#10283a;border-radius:16px;padding:1.1rem;cursor:pointer;color:#f6f0e1;min-height:150px;display:flex;flex-direction:column;gap:.4rem}' +
+      '#cbar .cbar-card b{font-family:' + SP + ';font-weight:700;font-size:23px;line-height:1.05;text-transform:uppercase;letter-spacing:-.01em}' +
       '#cbar .cbar-card span{font-size:13.5px;color:#c9d6e3;line-height:1.45}' +
-      '#cbar .cbar-card i{font-style:normal;font:700 11px "Barlow Condensed",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#f2b33d}' +
-      '#cbar .cbar-shot{position:absolute;inset:0;background:rgba(0,0,0,.85);z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.8rem;padding:1rem}' +
+      '#cbar .cbar-card i{font-style:normal;font:600 11px ' + SP + ';letter-spacing:.2em;text-transform:uppercase;color:#f2b33d}' +
+      '#cbar .cbar-shot{position:absolute;inset:0;background:rgba(12,33,49,.94);z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.8rem;padding:1rem}' +
       '#cbar .cbar-shot img{max-width:100%;max-height:70vh;border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,.6)}' +
-      '#cbar .cbar-sheet{position:absolute;inset:0;z-index:6;background:rgba(5,9,15,.94);overflow-y:auto;padding:1rem 1rem 2rem}' +
+      '#cbar .cbar-sheet{position:absolute;inset:0;z-index:8;background:rgba(12,33,49,.97);overflow-y:auto;padding:calc(env(safe-area-inset-top,0px) + 1rem) 1rem 2rem}' +
       '#cbar .cbar-sheet>div{max-width:720px;margin:0 auto}' +
-      '#cbar .cbar-sheet h3{font-family:"League Spartan","Arial Black",sans-serif;font-weight:900;font-size:27px;text-transform:uppercase;letter-spacing:-.01em;margin:.2rem 0 .6rem;line-height:1.02}' +
-      '#cbar .cbar-sheet h4{font:700 12px "Barlow Condensed",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#f2b33d;margin:1.1rem 0 .4rem}' +
+      '#cbar .cbar-sheet h3{font-family:' + SP + ';font-weight:700;font-size:28px;text-transform:uppercase;letter-spacing:-.01em;margin:.2rem 0 .6rem;line-height:1.02}' +
+      '#cbar .cbar-sheet h4{font:600 12px ' + SP + ';letter-spacing:.2em;text-transform:uppercase;color:#f2b33d;margin:1.1rem 0 .4rem}' +
       '#cbar .cbar-sheet ul{margin:0;padding-left:1.1rem;line-height:1.55;font-size:14.5px;color:#dfe7ee}' +
       '#cbar .cbar-sheet li{margin-bottom:.3rem}' +
       '#cbar .cbar-keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.4rem}' +
-      '#cbar .cbar-keys div{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:.5rem .6rem;font-size:13.5px;line-height:1.35}' +
-      '#cbar .cbar-keys b{display:block;font:700 11px "Barlow Condensed",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#9fb3c8;margin-bottom:.15rem}' +
+      '#cbar .cbar-keys div{background:#10283a;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:.5rem .6rem;font-size:13.5px;line-height:1.35}' +
+      '#cbar .cbar-keys b{display:block;font:600 11px ' + SP + ';letter-spacing:.14em;text-transform:uppercase;color:#f2b33d;margin-bottom:.15rem}' +
       '#cbar .cbar-sheet a{color:#f2b33d}' +
+      // plein écran / mode TV : le terrain prend tout l'écran, la barre d'outils flotte en bas
       '#cbar.cbar-full .cbar-top,#cbar.cbar-full .cbar-panel{display:none}' +
       '#cbar.cbar-full .cbar-stage{padding:env(safe-area-inset-top,0px) 0 0}' +
-      '#cbar.cbar-full .cbar-place{display:none}' +
-      '#cbar.cbar-full .cbar-hint{font-size:clamp(14px,2.6vw,30px);top:auto;bottom:18px;white-space:normal;text-align:center;max-width:88%}' +
-      '#cbar details.cbar-more{margin-bottom:.5rem}#cbar details.cbar-more>summary{cursor:pointer;font:700 11px "Barlow Condensed",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#f2b33d;padding:.3rem 0;list-style:none}#cbar details.cbar-more>summary::before{content:"▸ "}#cbar details.cbar-more[open]>summary::before{content:"▾ "}' +
+      '#cbar.cbar-full .cbar-dock{position:absolute;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));margin:0 auto;max-width:760px;border:1px solid rgba(242,179,61,.35);border-radius:18px;background:rgba(16,40,58,.88);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}' +
+      '#cbar.cbar-full .cbar-attr{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 4px)}' +
+      '#cbar.cbar-full .cbar-hint{font-size:clamp(14px,2.6vw,30px);top:auto;bottom:calc(84px + env(safe-area-inset-bottom,0px));white-space:normal;text-align:center;max-width:88%}' +
+      '#cbar details.cbar-more{margin-bottom:.5rem}#cbar details.cbar-more>summary{cursor:pointer;font:600 11px ' + SP + ';letter-spacing:.2em;text-transform:uppercase;color:#f2b33d;padding:.3rem 0;list-style:none}#cbar details.cbar-more>summary::before{content:"▸ "}#cbar details.cbar-more[open]>summary::before{content:"▾ "}' +
+      // téléphone à l'horizontale (mode TV) : barre d'outils plus basse, icône et mot côte à côte
+      '@media (max-height:500px){#cbar.cbar-full .cbar-tool{flex-direction:row;min-height:42px;gap:.35rem}#cbar.cbar-full .cbar-tool i{font-size:16px}#cbar.cbar-full .cbar-dock{padding:.25rem .4rem}#cbar.cbar-full .cbar-hint{bottom:calc(64px + env(safe-area-inset-bottom,0px))}}' +
       '@media (prefers-reduced-motion:reduce){#cbar *{animation:none!important;transition:none!important}}';
     document.head.appendChild(el('style', { id: 'cbar-css' }, css));
     // polices de la DA BE+ chargées avant de dessiner maillots, scores et sous-titres sur les toiles 3D
@@ -153,7 +189,7 @@
     return 'La caméra n’a pas pu démarrer. Réessayez, ou ouvrez le site dans Safari ou Chrome.';
   }
   function notice(stage, msg) {
-    var o = el('div', { role: 'alert', style: 'position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;max-width:min(92%,420px);background:rgba(5,9,15,.94);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:1rem;font-size:14.5px;line-height:1.5;text-align:center' }, esc(msg));
+    var o = el('div', { role: 'alert', style: 'position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;max-width:min(92%,420px);background:#10283a;border:1px solid rgba(242,179,61,.45);border-radius:14px;padding:1rem;font-size:14.5px;line-height:1.5;text-align:center' }, esc(msg));
     var r = el('div', { style: 'margin-top:.7rem' }); r.appendChild(btn('Compris', function () { o.remove(); }, true)); o.appendChild(r); stage.appendChild(o);
   }
   function texFromCanvas(THREE, c, srgb) { var t = new THREE.CanvasTexture(c); t.anisotropy = 8; if (srgb) t.encoding = THREE.sRGBEncoding; return t; }
@@ -1087,7 +1123,8 @@
     var world = new THREE.Group(); S.root.add(world);
     var env = Env(S, K); S.env = env; var geo = Geo(S, K, world);
     var W, H, u = 100, catcher = null, lines = null, stad = null, tokens = [], ball = null, place = null, token = 0, dioOn = false, y0u = 0;
-    var placeChip = el('div', { class: 'cbar-place' }, ''), attr = el('div', { class: 'cbar-attr' }, ''); stage.appendChild(placeChip); stage.appendChild(attr);
+    // le lieu s'affiche sous le titre (plus rien ne cache le gardien) ; on le touche pour lire la suite
+    var placeChip = st.sub || el('div'), attr = el('div', { class: 'cbar-attr' }, ''); stage.appendChild(attr);
     function fitOf() { return sp().fit || 0.94; }
     function toPos(pct) { var f = fitOf(); return new THREE.Vector3((pct[0] / 100 - 0.5) * W * f, y0u, (pct[1] / 100 - 0.5) * H * f); }
     function fromPos(p) { var f = fitOf(); return [Math.round((p.x / (W * f) + 0.5) * 1000) / 10, Math.round((p.z / (H * f) + 0.5) * 1000) / 10]; }
@@ -1097,8 +1134,8 @@
       var x = sp(), t;
       if (!place) t = 'Recherche du terrain réel autour de <b>' + esc(teamLieu().nom) + '</b>…';
       else if (place.found) t = '📍 <b>' + esc(place.name || (x.kind === 'salle' ? 'Salle de sport' : x.kind === 'piscine' ? 'Piscine' : 'Terrain')) + '</b> · ' + esc(place.commune || '') + '<br><span style="color:#9fb3c8">' + (place.exact ? 'Emplacement exact' : 'Terrain réel le plus proche, retrouvé sur la carte') + '</span>';
-      else t = '📍 <b>' + esc(place.commune || '') + '</b><br><span style="color:#9fb3c8">' + (place.offline ? 'Carte des terrains injoignable : stade posé au centre de la commune' : 'Aucun terrain de ' + esc(x.label.toLowerCase()) + ' trouvé tout près : stade posé au centre de la commune') + '</span>';
-      if (extra) t += '<br><span style="color:#c9bea7">' + esc(extra) + '</span>';
+      else t = '📍 <b>' + esc(place.commune || '') + '</b> · <span style="color:#9fb3c8">' + (place.offline ? 'Carte des terrains injoignable : stade posé au centre de la commune' : 'Aucun terrain de ' + esc(x.label.toLowerCase()) + ' trouvé tout près : stade posé au centre de la commune') + '</span>';
+      if (extra) t += ' · <span style="color:#c9bea7">' + esc(extra) + '</span>';
       placeChip.innerHTML = t;
     }
     function buildField() {
@@ -1507,7 +1544,7 @@
         calm: function () { if (ctx) target(0, 0.5); }
       };
     })();
-    var sim = null, simBtn = el('button', { type: 'button', class: 'cbar-btn', onclick: function () { if (sim) stopSim(); else startSim(); } }, '▶ Simuler');
+    var sim = null, simBtn = tool('▶', 'Simuler', function () { if (sim) stopSim(); else startSim(); }, 'Simuler une action de jeu');
     var voiceSel = el('select', { 'aria-label': 'Commentaire audio', title: 'Commentaire audio' });
     Object.keys(VOIX).forEach(function (k) { var op = el('option', { value: k }, (k === 'off' ? '🔇 ' : '🎙 ') + VOIX[k]); voiceSel.appendChild(op); });
     voiceSel.value = L.voice || 'off'; voiceSel.onchange = function () { L.voice = voiceSel.value; save(); hush(); if (renderPanelRef) renderPanelRef();
@@ -1522,7 +1559,7 @@
     crowdSel.value = PUBLICS[L.crowd] ? L.crowd : 'off'; crowdSel.onchange = function () { L.crowd = crowdSel.value; save();
       if (L.crowd === 'off') foule.calm(); else if (sim) { foule.start(); foule.heat(sim.steps[sim.i].heat || 0); }
       if (L.crowd !== 'off' && !(window.AudioContext || window.webkitAudioContext)) toast('Ce navigateur ne sait pas jouer l’ambiance du public'); };
-    function setSimBtn() { simBtn.innerHTML = sim ? '■ Arrêter' : '▶ Simuler'; simBtn.setAttribute('aria-pressed', String(!!sim)); }
+    function setSimBtn() { simBtn.innerHTML = sim ? tl('■', 'Arrêter') : tl('▶', 'Simuler'); simBtn.setAttribute('aria-pressed', String(!!sim)); }
     function stepText(s) { var lg = L.voice && L.voice !== 'off' ? L.voice : 'fr'; return (s.say && s.say[lg]) || s.label || ''; }
     function sayStep(s) {
       var txt = stepText(s); if (txt) setHint(txt);
@@ -1559,16 +1596,16 @@
       if (ball) { var ba = toPos(A.ball), bb = toPos(B.ball), d = ba.distanceTo(bb); ball.position.lerpVectors(ba, bb, e); ball.position.y = y0u + Math.sin(Math.PI * Math.min(1, e)) * Math.min(0.08, d * 0.12) * (B.lob == null ? 0.15 : B.lob) * (moving ? 1 : 0); }
     }
     /* ----- Outils du coach : vidéo (montage avec pause), affichage sur la TV ----- */
-    var rec = null, recBtn = el('button', { type: 'button', class: 'cbar-btn', title: 'Enregistrer une vidéo', onclick: function () { if (rec) stopRec(); else startRec(); } }, '⏺ Vidéo');
-    var recPause = el('button', { type: 'button', class: 'cbar-btn', style: 'display:none', onclick: function () { if (!rec || !rec.mr) return; if (rec.paused) { rec.mr.resume(); rec.paused = false; rec.t0 = performance.now() - rec.acc; } else { rec.mr.pause(); rec.paused = true; rec.acc = performance.now() - rec.t0; } setRecUi(); } }, '⏸ Pause');
-    var tvBtn = el('button', { type: 'button', class: 'cbar-btn', title: 'Afficher sur la télévision', onclick: function () { showTv(); } }, '📺 TV');
+    var rec = null, recBtn = tool('⏺', 'Vidéo', function () { if (rec) stopRec(); else startRec(); }, 'Enregistrer une vidéo');
+    var recPause = el('button', { type: 'button', class: 'cbar-tool', style: 'display:none', onclick: function () { if (!rec || !rec.mr) return; if (rec.paused) { rec.mr.resume(); rec.paused = false; rec.t0 = performance.now() - rec.acc; } else { rec.mr.pause(); rec.paused = true; rec.acc = performance.now() - rec.t0; } setRecUi(); } }, tl('⏸', 'Pause'));
+    var tvBtn = tool('📺', 'TV', function () { showTv(); }, 'Afficher sur la télévision');
     function recMime() { var c = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm']; for (var i = 0; i < c.length; i++) try { if (MediaRecorder.isTypeSupported(c[i])) return c[i]; } catch (e) {} return ''; }
     function mmss(ms) { var s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
     function setRecUi() {
-      if (!rec) { recBtn.innerHTML = '⏺ Vidéo'; recBtn.setAttribute('aria-pressed', 'false'); recPause.style.display = 'none'; return; }
+      if (!rec) { recBtn.innerHTML = tl('⏺', 'Vidéo'); recBtn.setAttribute('aria-pressed', 'false'); recPause.style.display = 'none'; return; }
       var ms = rec.paused ? rec.acc : performance.now() - rec.t0; rec.shown = Math.floor(ms / 1000);
-      recBtn.innerHTML = '⏹ Terminer ' + mmss(ms); recBtn.setAttribute('aria-pressed', 'true'); recBtn.style.background = rec.paused ? '' : '#c8282e'; recBtn.style.borderColor = rec.paused ? '' : '#c8282e'; recBtn.style.color = rec.paused ? '' : '#fff';
-      recPause.style.display = ''; recPause.innerHTML = rec.paused ? '⏵ Reprendre' : '⏸ Pause';
+      recBtn.innerHTML = tl('⏹', 'Fin ' + mmss(ms)); recBtn.setAttribute('aria-pressed', 'true'); recBtn.style.background = rec.paused ? '' : '#c8282e'; recBtn.style.borderColor = rec.paused ? '' : '#c8282e'; recBtn.style.color = rec.paused ? '' : '#fff';
+      recPause.style.display = ''; recPause.innerHTML = rec.paused ? tl('⏵', 'Reprendre') : tl('⏸', 'Pause');
     }
     function startRec() {
       var gl = S.renderer.domElement;
@@ -1645,8 +1682,14 @@
     var angleSel = el('select', { 'aria-label': 'Angle de vue', title: 'Angle de vue' }); ANGLES.forEach(function (a) { angleSel.appendChild(el('option', { value: a[0] }, a[1])); });
     if (!L.angle) L.angle = 'libre'; angleSel.value = L.angle;
     angleSel.onchange = function () { setAngle(angleSel.value); };
+    // l'angle de vue tient dans un seul outil de la barre : on le touche, la liste des caméras s'ouvre
+    var ANG_COURT = { libre: 'Vue libre', auto: 'Réal. TV', tv: 'Caméra TV', large: 'Plan large', but: 'Derrière but', sol: 'Bord terrain', spider: 'Spidercam', ciel: 'Vue du ciel' };
+    var angleTool = el('label', { class: 'cbar-tool', title: 'Angle de vue' }), angleLbl = el('span');
+    angleTool.appendChild(el('i', { 'aria-hidden': 'true' }, '🎥')); angleTool.appendChild(angleLbl); angleTool.appendChild(angleSel);
+    function angleUi() { angleLbl.textContent = ANG_COURT[L.angle] || 'Vue libre'; }
+    angleUi();
     var camShot = null, wpos = new THREE.Vector3();
-    function setAngle(a) { L.angle = a; angleSel.value = a; camShot = null; save(); if (a !== 'libre' && dioOn) toast('En mode Caméra, c’est votre téléphone qui fait l’angle : coupez la caméra pour les vues TV'); }
+    function setAngle(a) { L.angle = a; angleSel.value = a; angleUi(); camShot = null; save(); if (a !== 'libre' && dioOn) toast('En mode Caméra, c’est votre téléphone qui fait l’angle : coupez la caméra pour les vues TV'); }
     function shotFor() {
       if (L.angle !== 'auto') return L.angle;
       if (!sim) return 'tv'; var n = sim.steps.length, j = (sim.i + 1) % n, B = sim.steps[j];
@@ -1672,7 +1715,7 @@
     (function () { var p0 = null; stage.addEventListener('pointerdown', function (e) { p0 = pick(e) ? null : { x: e.clientX, y: e.clientY }; });
       stage.addEventListener('pointermove', function (e) { if (p0 && L.angle !== 'libre' && Math.hypot(e.clientX - p0.x, e.clientY - p0.y) > 12) { p0 = null; setAngle('libre'); setHint('Vue libre : tournez et zoomez au doigt'); } });
       stage.addEventListener('pointerup', function () { p0 = null; }); })();
-    S.stageButtons = [simBtn, recBtn, recPause, tvBtn, angleSel];
+    S.stageButtons = [simBtn, recBtn, recPause, angleTool, tvBtn];
     S.stop = function () { sim = null; hush(); if (rec) stopRec(); try { if (foule.ctx()) foule.ctx().close(); } catch (e) {} };
     function sel(label, opts, cur0, fn) { var s = el('select', { 'aria-label': label, title: label }); opts.forEach(function (o) { var op = el('option', { value: o[0] }, o[1]); if (String(o[0]) === String(cur0)) op.selected = true; s.appendChild(op); }); s.onchange = function () { fn(s.value); }; return s; }
     function compoText(sep) { var x = sp(), N = names(), C = cap(); return L.team + ' · ' + x.label + ' (' + form() + ')' + sep + N.map(function (n, i) { return (sep === '\n' ? (i + 1) + '. ' : '') + n + (i === C ? ' (C)' : ''); }).join(sep === '\n' ? '\n' : ', '); }
@@ -1691,66 +1734,84 @@
       navigator.geolocation.getCurrentPosition(function (p) { var all = LS.get('cbar-lieux-perso', []).filter(function (l) { return l.id !== 'ma-position'; }); all.unshift({ id: 'ma-position', nom: 'Autour de moi', lat: p.coords.latitude, lon: p.coords.longitude, rayon: 4000 }); LS.set('cbar-lieux-perso', all); L.lieux = L.lieux || {}; L.lieux[L.team] = 'ma-position'; save(); renderPanel(); locate(); }, function () { toast('Position refusée'); }, { enableHighAccuracy: false, timeout: 10000 });
     }
     renderPanelRef = renderPanel;
+    // panneau sous le terrain en trois onglets : on ne voit que ce dont on a besoin
+    var TABS = [['equipe', 'Mon équipe'], ['match', 'Le match'], ['decor', 'Le décor']];
     function renderPanel() {
-      panel.innerHTML = '';
-      var x = sp();
-      var r1 = el('div', { class: 'cbar-row' });
-      r1.appendChild(sel('Discipline', Object.keys(SPORTS).map(function (k) { return [k, SPORTS[k].label]; }), L.sport, function (v) { L.sport = v; save(); cur = null; place = null; buildField(); build(); renderPanel(); locate(); }));
-      r1.appendChild(sel('Joueurs', [['h', 'Joueurs'], ['f', 'Joueuses'], ['mixte', 'Mixte']], L.gender, function (v) { L.gender = v; save(); build(); }));
-      r1.appendChild(sel('Équipe', TEAMS.map(function (t) { return [t, t]; }), L.team, function (v) { L.team = v; save(); buildField(); renderPanel(); locate(); }));
-      if (Object.keys(x.forms).length > 1) r1.appendChild(sel('Système de jeu', Object.keys(x.forms).map(function (f) { return [f, f]; }), form(), function (v) { L.forms[x.id] = v; L.pos[x.id] = null; save(); build(); renderPanel(); }));
-      r1.appendChild(sel('Maillot', KITS.map(function (k, i) { return [i, 'Maillot ' + k[0]]; }), L.kit, function (v) { L.kit = +v; save(); build(); if (x.kind === 'stade') buildField(); }));
-      panel.appendChild(r1);
-      // l'adversaire et les outils du coach, en premier : c'est ce qu'on utilise le plus
-      var ro = el('div', { class: 'cbar-row' }); ro.appendChild(el('div', { class: 'cbar-lbl' }, 'Adversaire, simulation et outils du coach'));
-      if (x.id !== 'athle') {
-        ro.appendChild(sel('Adversaire', [['0', 'Sans adversaire'], ['1', 'Avec une équipe adverse']], oppOn() ? '1' : '0', function (v) { L.opp = L.opp || {}; L.opp[x.id] = v === '1'; save(); build(); renderPanel(); }));
-        if (oppOn()) {
-          if (Object.keys(x.forms).length > 1) ro.appendChild(sel('Système adverse', Object.keys(x.forms).map(function (f) { return [f, 'Adversaire en ' + f]; }), oppForm(), function (v) { L.oppForm = L.oppForm || {}; L.oppForm[x.id] = v; if (L.oppPos) L.oppPos[x.id] = null; save(); build(); }));
-          ro.appendChild(sel('Maillot adverse', KITS.map(function (k, i) { return [i, 'Adversaire en ' + k[0].toLowerCase()]; }).filter(function (o) { return +o[0] !== +L.kit; }), oppKit(), function (v) { L.oppKit = +v; save(); build(); }));
-        }
-      }
-      ro.appendChild(voiceSel);
-      if (L.voice && L.voice !== 'off') ro.appendChild(toneSel);
-      ro.appendChild(crowdSel);
-      ro.appendChild(sel('Son de la vidéo', [['on', '🎤 Vidéo avec ma voix'], ['off', 'Vidéo sans son']], L.recMic === 'off' ? 'off' : 'on', function (v) { L.recMic = v; save(); }));
-      panel.appendChild(ro);
-      var r3w = el('details', { class: 'cbar-more' }); r3w.appendChild(el('summary', null, 'Le lieu et le décor'));
-      var r3 = el('div', { class: 'cbar-row' });
-      var cl = teamLieu(), lopts = lieux().map(function (l) { return [l.id, l.nom]; }).concat([['+pos', '📍 Autour de moi…'], ['+cherche', '🔎 Autre commune…']]);
-      r3.appendChild(sel('Lieu', lopts, cl.id, function (v) { if (v === '+pos') return myPosition(); if (v === '+cherche') return addPlace(); L.lieux = L.lieux || {}; L.lieux[L.team] = v; save(); locate(); }));
-      r3.appendChild(sel('Carte', Object.keys(MAPS).filter(function (k) { return !MAPS[k].hidden; }).map(function (k) { return [k, MAPS[k].label]; }), L.map, function (v) { L.map = v; save(); loadMap(); }));
-      r3.appendChild(sel('Ambiance', [['reel', 'Heure réelle'], ['jour', 'Plein jour'], ['couchant', 'Coucher de soleil'], ['nuit', 'Nocturne']], L.amb, function (v) { L.amb = v; save(); ambience(); }));
-      if (x.kind === 'stade') r3.appendChild(sel('Stade', [['reel', 'Stade de club (comme en vrai)'], ['grand', 'Grand stade 4 tribunes']], L.style, function (v) { L.style = v; save(); buildField(); loadMap(); }));
-      if (x.id === 'tennis') r3.appendChild(sel('Surface', Object.keys(TENNIS_SURF).map(function (k) { return [k, TENNIS_SURF[k]]; }), L.surface, function (v) { L.surface = v; save(); buildField(); }));
-      r3.appendChild(sel('Taille des joueurs', [['agrandie', 'Joueurs agrandis (lisibles)'], ['reelle', 'Taille réelle']], L.scale, function (v) { L.scale = v; save(); build(); }));
-      r3w.appendChild(r3); panel.appendChild(r3w);
-      var r4 = el('div', { class: 'cbar-row' });
-      r4.appendChild(btn('📖 Règlement', function () { showRules(x.id); }, true));
-      r4.appendChild(btn('Vue tribune', function () { setView(0.26, x.kind === 'stade' ? (L.style === 'grand' ? 0.62 : 0.9) : 1.1); }));
-      r4.appendChild(btn('Vue d’ensemble', function () { setView(0.95, 1.6); }));
-      r4.appendChild(btn('Vue d’oiseau', function () { setView(1.5, x.kind === 'stade' ? 4.2 : 3.4, 0); }));
-      r4.appendChild(btn((x.ball === 'palet' ? 'Palet' : x.ball === 'poids' ? 'Poids' : x.ball === 'tennis' ? 'Balle' : 'Ballon') + ' au centre', function () { L.ball[x.id] = null; save(); ball.position.copy(toPos(x.ballAt || [50, 50])); bounce(ball); }));
-      panel.appendChild(r4);
-      var grid = el('div', { class: 'cbar-grid' }), P = x.postes[form()], N = names(), C = cap();
-      N.forEach(function (n, i) {
-        var lab = el('label', null, '<span style="min-width:2.6em">' + (i + 1) + ' · ' + esc(P[i]) + '</span>');
-        var inp = el('input', { value: n, 'aria-label': 'Joueur ' + (i + 1) }); inp.onchange = function () { names()[i] = inp.value.slice(0, 18) || ('Joueur ' + (i + 1)); save(); build(); };
-        var cb = el('button', { type: 'button', title: 'Capitaine', 'aria-label': 'Nommer capitaine', class: 'cbar-btn', style: 'min-height:36px;padding:0 .5rem', 'aria-pressed': String(i === C), onclick: function () { L.captain[x.id] = i; save(); build(); renderPanel(); } }, 'C');
-        lab.appendChild(inp); lab.appendChild(cb); grid.appendChild(lab);
+      var keep = panel.scrollTop; panel.innerHTML = '';
+      var x = sp(), tab = TABS.some(function (t) { return t[0] === L.tab; }) ? L.tab : 'equipe';
+      var tabs = el('div', { class: 'cbar-tabs', role: 'tablist' });
+      TABS.forEach(function (t) {
+        tabs.appendChild(el('button', { type: 'button', class: 'cbar-tab', role: 'tab', 'aria-selected': String(t[0] === tab), onclick: function () { if (L.tab === t[0]) return; L.tab = t[0]; save(); renderPanel(); panel.scrollTop = 0; } }, t[1]));
       });
-      panel.appendChild(grid);
-      var r2 = el('div', { class: 'cbar-row', style: 'margin-top:.6rem' });
-      r2.appendChild(btn('Enregistrer', function () { var all = LS.get('cb-lineups', []); all.unshift({ at: new Date().toISOString(), sport: x.id, team: L.team, formation: form(), names: names().slice(), captain: cap() }); LS.set('cb-lineups', all.slice(0, 20)); toast('Compo enregistrée'); }, true));
-      r2.appendChild(btn('Proposer au Club House', function () {
-        var ch = LS.get('cb-clubhouse', null); var txt = 'Ma compo : ' + compoText(' : ') + '. Vous validez ?';
-        if (ch && ch.posts) { ch.posts.unshift({ id: 'ar' + Date.now(), author: 'Vous', room: x.label, time: 'à l’instant', text: txt, likes: 0, liked: false, comments: [], mine: true }); LS.set('cb-clubhouse', ch); toast('Compo publiée au Club House'); }
-        else { LS.set('cb-lineup-pending', txt); toast('Compo prête : ouvrez le Club House pour la publier'); }
-      }));
-      r2.appendChild(btn('Photo', function () { snapshot(S); }));
-      r2.appendChild(btn('Partager', function () { var txt = compoText('\n') + '\n#CasaBesports'; if (navigator.share) navigator.share({ title: 'Ma compo Casa Besports', text: txt }).catch(function () {}); else { try { navigator.clipboard.writeText(txt); toast('Compo copiée'); } catch (e) {} } }));
-      r2.appendChild(btn('Réinitialiser', function () { L.pos[x.id] = null; L.ball[x.id] = null; save(); build(); }));
-      panel.appendChild(r2);
+      panel.appendChild(tabs);
+      var body = el('div', { role: 'tabpanel' }); panel.appendChild(body);
+      function grid(list) { var g = el('div', { class: 'cbar-fields' }); list.forEach(function (f) { if (f) g.appendChild(field(f[0], f[1])); }); body.appendChild(g); }
+      function lbl(t) { body.appendChild(el('div', { class: 'cbar-lbl' }, t)); }
+      if (tab === 'equipe') {
+        grid([
+          ['Discipline', sel('Discipline', Object.keys(SPORTS).map(function (k) { return [k, SPORTS[k].label]; }), L.sport, function (v) { L.sport = v; save(); cur = null; place = null; buildField(); build(); renderPanel(); locate(); })],
+          ['Équipe', sel('Équipe', TEAMS.map(function (t) { return [t, t]; }), L.team, function (v) { L.team = v; save(); buildField(); renderPanel(); locate(); })],
+          Object.keys(x.forms).length > 1 ? ['Système de jeu', sel('Système de jeu', Object.keys(x.forms).map(function (f) { return [f, f]; }), form(), function (v) { L.forms[x.id] = v; L.pos[x.id] = null; save(); build(); renderPanel(); })] : null,
+          ['Maillot', sel('Maillot', KITS.map(function (k, i) { return [i, k[0]]; }), L.kit, function (v) { L.kit = +v; save(); build(); if (x.kind === 'stade') buildField(); })],
+          ['Effectif', sel('Joueurs', [['h', 'Joueurs'], ['f', 'Joueuses'], ['mixte', 'Mixte']], L.gender, function (v) { L.gender = v; save(); build(); })]
+        ]);
+        lbl('Les joueurs · C = capitaine');
+        var g = el('div', { class: 'cbar-grid' }), P = x.postes[form()], N = names(), C = cap();
+        N.forEach(function (n, i) {
+          var lab = el('label', null, '<span style="min-width:3.2em">' + (i + 1) + ' · ' + esc(P[i]) + '</span>');
+          var inp = el('input', { value: n, 'aria-label': 'Joueur ' + (i + 1) }); inp.onchange = function () { names()[i] = inp.value.slice(0, 18) || ('Joueur ' + (i + 1)); save(); build(); };
+          var cb = el('button', { type: 'button', title: 'Capitaine', 'aria-label': 'Nommer ' + n + ' capitaine', class: 'cbar-btn', 'aria-pressed': String(i === C), onclick: function () { L.captain[x.id] = i; save(); build(); renderPanel(); } }, 'C');
+          lab.appendChild(inp); lab.appendChild(cb); g.appendChild(lab);
+        });
+        body.appendChild(g);
+        lbl('Garder et partager');
+        var r2 = el('div', { class: 'cbar-row' });
+        r2.appendChild(btn('Enregistrer', function () { var all = LS.get('cb-lineups', []); all.unshift({ at: new Date().toISOString(), sport: x.id, team: L.team, formation: form(), names: names().slice(), captain: cap() }); LS.set('cb-lineups', all.slice(0, 20)); toast('Compo enregistrée'); }, true));
+        r2.appendChild(btn('Partager', function () { var txt = compoText('\n') + '\n#CasaBesports'; if (navigator.share) navigator.share({ title: 'Ma compo Casa Besports', text: txt }).catch(function () {}); else { try { navigator.clipboard.writeText(txt); toast('Compo copiée'); } catch (e) {} } }));
+        r2.appendChild(btn('Photo', function () { snapshot(S); }));
+        r2.appendChild(btn('Proposer au Club House', function () {
+          var ch = LS.get('cb-clubhouse', null); var txt = 'Ma compo : ' + compoText(' : ') + '. Vous validez ?';
+          if (ch && ch.posts) { ch.posts.unshift({ id: 'ar' + Date.now(), author: 'Vous', room: x.label, time: 'à l’instant', text: txt, likes: 0, liked: false, comments: [], mine: true }); LS.set('cb-clubhouse', ch); toast('Compo publiée au Club House'); }
+          else { LS.set('cb-lineup-pending', txt); toast('Compo prête : ouvrez le Club House pour la publier'); }
+        }));
+        r2.appendChild(btn('📖 Règlement', function () { showRules(x.id); }));
+        r2.appendChild(btn('Réinitialiser', function () { L.pos[x.id] = null; L.ball[x.id] = null; save(); build(); }));
+        body.appendChild(r2);
+      } else if (tab === 'match') {
+        body.appendChild(el('p', { class: 'cbar-note' }, 'Réglez le match, puis touchez <b style="color:#f2b33d">▶ Simuler</b> sous le terrain. <b style="color:#f2b33d">⏺ Vidéo</b> enregistre la scène, <b style="color:#f2b33d">🎥</b> change de caméra.'));
+        var list = [];
+        if (x.id !== 'athle') {
+          list.push(['Adversaire', sel('Adversaire', [['0', 'Sans adversaire'], ['1', 'Avec une équipe adverse']], oppOn() ? '1' : '0', function (v) { L.opp = L.opp || {}; L.opp[x.id] = v === '1'; save(); build(); renderPanel(); })]);
+          if (oppOn()) {
+            if (Object.keys(x.forms).length > 1) list.push(['Système adverse', sel('Système adverse', Object.keys(x.forms).map(function (f) { return [f, f]; }), oppForm(), function (v) { L.oppForm = L.oppForm || {}; L.oppForm[x.id] = v; if (L.oppPos) L.oppPos[x.id] = null; save(); build(); })]);
+            list.push(['Maillot adverse', sel('Maillot adverse', KITS.map(function (k, i) { return [i, k[0]]; }).filter(function (o) { return +o[0] !== +L.kit; }), oppKit(), function (v) { L.oppKit = +v; save(); build(); })]);
+          }
+        }
+        list.push(['Commentaire', voiceSel]);
+        if (L.voice && L.voice !== 'off') list.push(['Ton du commentaire', toneSel]);
+        list.push(['Public', crowdSel]);
+        list.push(['Son de la vidéo', sel('Son de la vidéo', [['on', '🎤 Avec ma voix'], ['off', 'Sans son']], L.recMic === 'off' ? 'off' : 'on', function (v) { L.recMic = v; save(); })]);
+        grid(list);
+      } else {
+        lbl('Point de vue');
+        var r4 = el('div', { class: 'cbar-row' });
+        r4.appendChild(btn('Vue tribune', function () { setView(0.26, x.kind === 'stade' ? (L.style === 'grand' ? 0.62 : 0.9) : 1.1); }));
+        r4.appendChild(btn('Vue d’ensemble', function () { setView(0.95, 1.6); }));
+        r4.appendChild(btn('Vue d’oiseau', function () { setView(1.5, x.kind === 'stade' ? 4.2 : 3.4, 0); }));
+        r4.appendChild(btn((x.ball === 'palet' ? 'Palet' : x.ball === 'poids' ? 'Poids' : x.ball === 'tennis' ? 'Balle' : 'Ballon') + ' au centre', function () { L.ball[x.id] = null; save(); ball.position.copy(toPos(x.ballAt || [50, 50])); bounce(ball); }));
+        body.appendChild(r4);
+        lbl('Le lieu');
+        var cl = teamLieu(), lopts = lieux().map(function (l) { return [l.id, l.nom]; }).concat([['+pos', '📍 Autour de moi…'], ['+cherche', '🔎 Autre commune…']]);
+        grid([
+          ['Lieu', sel('Lieu', lopts, cl.id, function (v) { if (v === '+pos') return myPosition(); if (v === '+cherche') return addPlace(); L.lieux = L.lieux || {}; L.lieux[L.team] = v; save(); locate(); })],
+          ['Carte', sel('Carte', Object.keys(MAPS).filter(function (k) { return !MAPS[k].hidden; }).map(function (k) { return [k, MAPS[k].label]; }), L.map, function (v) { L.map = v; save(); loadMap(); })],
+          ['Ambiance', sel('Ambiance', [['reel', 'Heure réelle'], ['jour', 'Plein jour'], ['couchant', 'Coucher de soleil'], ['nuit', 'Nocturne']], L.amb, function (v) { L.amb = v; save(); ambience(); })],
+          x.kind === 'stade' ? ['Stade', sel('Stade', [['reel', 'Stade de club (comme en vrai)'], ['grand', 'Grand stade 4 tribunes']], L.style, function (v) { L.style = v; save(); buildField(); loadMap(); })] : null,
+          x.id === 'tennis' ? ['Surface', sel('Surface', Object.keys(TENNIS_SURF).map(function (k) { return [k, TENNIS_SURF[k]]; }), L.surface, function (v) { L.surface = v; save(); buildField(); })] : null,
+          ['Taille des joueurs', sel('Taille des joueurs', [['agrandie', 'Agrandis (lisibles)'], ['reelle', 'Taille réelle']], L.scale, function (v) { L.scale = v; save(); build(); })]
+        ]);
+      }
+      panel.scrollTop = keep;
     }
     renderPanel();
     return S;
@@ -1847,11 +1908,11 @@
   }
 
   /* ---------- WebXR (Android) ---------- */
-  function tryWebXR(S, stage, setHint) {
+  function tryWebXR(S, dock, setHint) {
     if (!navigator.xr || !navigator.xr.isSessionSupported) return Promise.resolve(false);
     return navigator.xr.isSessionSupported('immersive-ar').then(function (ok) {
       if (!ok) return false;
-      var b = btn('Placer sur une surface (AR)', function () {
+      var b = tool('🧊', 'Poser (AR)', function () {
         navigator.xr.requestSession('immersive-ar', { requiredFeatures: ['hit-test'], optionalFeatures: ['dom-overlay'], domOverlay: { root: st.root } }).then(function (session) {
           var THREE = S.THREE; S.renderer.xr.enabled = true; S.renderer.xr.setReferenceSpaceType('local'); S.renderer.xr.setSession(session); st.xr = session;
           S.root.visible = false; S.root.scale.setScalar(0.6); if (S.onCamera) S.onCamera(true);
@@ -1866,8 +1927,8 @@
             if (S.tick) S.tick(t); S.renderer.render(S.scene, S.camera);
           });
         }).catch(function () { toast('Réalité augmentée indisponible sur cet appareil'); });
-      }, true, 'position:absolute;right:12px;top:56px;z-index:3');
-      stage.appendChild(b); return true;
+      }, 'Placer sur une surface (réalité augmentée)');
+      dock.insertBefore(b, dock.firstChild); return true;
     }).catch(function () { return false; });
   }
 
@@ -1875,6 +1936,7 @@
 
   /* ---------- Ouverture / fermeture ---------- */
   var TITLES = { hub: 'Expériences immersives', analyse: 'Analyse vidéo Pro', lineup: 'Ma compo en réalité augmentée', regles: 'Règlements des disciplines', score: 'Tableau d’affichage AR', phare: 'Le phare de Gatteville en 3D', photo: 'Photo supporter' };
+  var SHORT = { lineup: 'Ma compo AR' }; // titre court à l'écran (le titre complet reste lu par les lecteurs d'écran)
   function close() {
     if (!st) return; try { if (st.xr) st.xr.end(); } catch (e) {} cancelAnimationFrame(st.raf);
     if (st.stream) st.stream.getTracks().forEach(function (t) { t.stop(); });
@@ -1890,7 +1952,9 @@
     document.documentElement.style.overflow = 'hidden';
     var top = el('div', { class: 'cbar-top' });
     if (mode !== 'hub') top.appendChild(el('button', { type: 'button', class: 'cbar-close', 'aria-label': 'Retour', onclick: function () { open('hub', data); } }, '‹'));
-    top.appendChild(el('div', { class: 'cbar-title' }, TITLES[mode]));
+    var head = el('div', { class: 'cbar-head' }); head.appendChild(el('div', { class: 'cbar-title' }, SHORT[mode] || TITLES[mode]));
+    if (mode === 'lineup') { st.sub = el('button', { type: 'button', class: 'cbar-sub', title: 'Lieu du terrain (toucher pour tout lire)', onclick: function () { st.sub.classList.toggle('open'); } }); head.appendChild(st.sub); }
+    top.appendChild(head);
     top.appendChild(el('button', { type: 'button', class: 'cbar-close', 'aria-label': 'Fermer', onclick: close }, '×'));
     root.appendChild(top); document.body.appendChild(root);
     if (mode === 'hub') {
@@ -1908,7 +1972,9 @@
     if (mode === 'regles') { var pageR = el('div', { class: 'cbar-hub', style: 'display:block' }); root.appendChild(pageR); var sid = (data && SPORT_OF[data.sport]) || 'football'; showRules(sid, null, function () { open('hub', data); }); return; }
     var stage = el('div', { class: 'cbar-stage' }); root.appendChild(stage);
     var hint = el('div', { class: 'cbar-hint', dir: 'auto', 'aria-live': 'polite' }, ''); stage.appendChild(hint);
-    function setHint(t) { hint.textContent = t; hint.style.display = t ? '' : 'none'; }
+    // les consignes de base s'effacent au bout de quelques secondes pour laisser voir le terrain (les commentaires restent)
+    var hintT = null;
+    function setHint(t) { hint.textContent = t; hint.style.display = t ? '' : 'none'; hint.classList.remove('off'); clearTimeout(hintT); if (/glisser un joueur|posés sur l|posé sur ce que/.test(t || '')) hintT = setTimeout(function () { hint.classList.add('off'); }, 6000); }
     var panel = el('div', { class: 'cbar-panel' }); root.appendChild(panel);
     if (mode === 'photo') { photo(stage, panel); setHint('Cadrez-vous, puis « Prendre la photo »'); return; }
     if (!window.THREE) { setHint('Moteur 3D indisponible'); return; }
@@ -1916,8 +1982,9 @@
     st.S = S; loop(S);
     setHint(mode === 'lineup' ? 'Faites glisser un joueur ou le ballon · deux doigts pour zoomer' : 'Faites glisser pour tourner autour');
     // barre de modes : caméra / 3D / AR
-    var modes = el('div', { class: 'cbar-row', style: 'position:absolute;left:12px;right:12px;top:56px;z-index:3' });
-    var bCam = btn('Caméra', function () {
+    // barre d'outils sous le terrain (et flottante en plein écran) : le terrain reste dégagé
+    var modes = el('div', { class: 'cbar-dock', role: 'toolbar', 'aria-label': 'Outils' });
+    var bCam = tool('📷', 'Caméra', function () {
       if (st.video) { handStop(); stopCam(); return; }
       camOn(askMotion());
     });
@@ -1943,7 +2010,7 @@
       var r = el('div', { class: 'cbar-row' }); r.appendChild(btn('C’est parti', function () { o.remove(); }, true)); o.firstChild.appendChild(r); stage.appendChild(o);
     }
     if (mode === 'lineup') {
-      bHand = btn('✋ Main', function () {
+      bHand = tool('✋', 'Main', function () {
         if (handActive) { handStop(); return; }
         if (!window.CasaMain) { toast('Pilotage à la main indisponible'); return; }
         handActive = true; bHand.setAttribute('aria-pressed', 'true'); handGuide();
@@ -1955,17 +2022,17 @@
       });
       bHand.setAttribute('aria-pressed', 'false'); bHand.title = 'Piloter avec la main devant la caméra'; modes.appendChild(bHand);
       // caméra avant : téléphone posé ou ordinateur, pour jouer avec les deux mains
-      bFlip = btn('🔄 Caméra', function () {
+      bFlip = tool('🔄', 'Retourner', function () {
         facing = facing === 'user' ? 'environment' : 'user'; stopCam();
         camOn(null).then(function (v) { if (window.CasaMain && handActive) window.CasaMain.setVideo(v, facing === 'user'); toast(facing === 'user' ? 'Caméra avant : posez le téléphone et utilisez vos deux mains' : 'Caméra arrière'); }).catch(function () {});
-      }, false, 'display:none'); bFlip.title = 'Changer de caméra'; modes.appendChild(bFlip);
+      }); bFlip.style.display = 'none'; bFlip.title = 'Changer de caméra'; modes.appendChild(bFlip);
     }
     (S.stageButtons || []).forEach(function (b) { modes.appendChild(b); });
     // plein écran : on masque les barres et la scène prend tout l'écran (l'iPhone n'a pas le vrai plein écran du navigateur)
-    var bFull = btn('⛶ Plein écran', function () { setFull(!root.classList.contains('cbar-full')); });
+    var bFull = tool('⛶', 'Plein écran', function () { setFull(!root.classList.contains('cbar-full')); });
     st.setFull = setFull;
     function setFull(on) {
-      root.classList.toggle('cbar-full', on); bFull.innerHTML = on ? '✕ Quitter le plein écran' : '⛶ Plein écran'; bFull.setAttribute('aria-pressed', String(on));
+      root.classList.toggle('cbar-full', on); bFull.innerHTML = on ? tl('✕', 'Quitter') : tl('⛶', 'Plein écran'); bFull.setAttribute('aria-pressed', String(on));
       try {
         if (on && !document.fullscreenElement && !document.webkitFullscreenElement) { var rq = root.requestFullscreen || root.webkitRequestFullscreen; if (rq) { var pr = rq.call(root); if (pr && pr.catch) pr.catch(function () {}); } }
         if (!on && (document.fullscreenElement || document.webkitFullscreenElement)) { var ex = document.exitFullscreen || document.webkitExitFullscreen; if (ex) { var pe = ex.call(document); if (pe && pe.catch) pe.catch(function () {}); } }
@@ -1974,8 +2041,8 @@
     }
     function fsSync() { if (!document.fullscreenElement && !document.webkitFullscreenElement && root.classList.contains('cbar-full') && st && st.root === root) setFull(false); }
     document.addEventListener('fullscreenchange', fsSync); document.addEventListener('webkitfullscreenchange', fsSync);
-    modes.appendChild(bFull); stage.appendChild(modes);
-    tryWebXR(S, stage, setHint);
+    modes.appendChild(bFull); root.insertBefore(modes, panel);
+    tryWebXR(S, modes, setHint);
   }
   window.CasaAR = { open: open, close: close, available: function () { return !!window.THREE; }, diorama: function (on) { if (st && st.S && st.S.onCamera) st.S.onCamera(!!on); } };
 })();
