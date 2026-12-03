@@ -7,7 +7,8 @@
  *       - chacun son téléphone, en réseau : mêmes questions en même temps, salle à code (Supabase Realtime).
  *     Chrono de 20 s facultatif, 10 points par bonne réponse + bonus de rapidité, podium final.
  *     Questions : contenus/quiz-sports.js, plus celles ajoutées dans Admin › Contenus › « Jeux : questions du quiz ».
- *  2. Devine le joueur : un joueur du site par jour, 6 essais, un indice de plus à chaque erreur.
+ *  2. La Grille BE+ : une grille 3 × 3 par jour (clubs, pays, palmarès), trouver un joueur par case en 9 essais.
+ *     Joueurs et critères : contenus/grille-joueurs.js.
  *  3. Mes cartes : les points gagnés aux jeux débloquent les cartes des joueurs des clubs (albums des clubs).
  *     100 points = 1 carte, 500 points au plus par jour. Chaque question affiche sa discipline en grand.
  *
@@ -19,7 +20,7 @@ var CasaJeux = (function () {
   'use strict';
   var KEY = 'cb-jeux-v1';
   var mem = (function () { try { var v = JSON.parse(localStorage.getItem(KEY) || '{}'); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; } })();
-  ['devine'].forEach(function (k) { if (!mem[k] || typeof mem[k] !== 'object') mem[k] = {}; });
+  ['grille'].forEach(function (k) { if (!mem[k] || typeof mem[k] !== 'object') mem[k] = {}; });
   function save() { try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) {} }
 
   var norm = function (t) { return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[’']/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim(); };
@@ -27,11 +28,10 @@ var CasaJeux = (function () {
   var isoDay = function (d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
   var jour = function () { return isoDay(new Date()); };
   var veille = function (iso) { var d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() - 1); return isoDay(d); };
-  // Tirage identique pour tout le monde le même jour (Devine le joueur)
+  // Tirage identique pour tout le monde le même jour (La Grille BE+)
   function hash(s) { var h = 2166136261; s = String(s); for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
   function rng(seed) { var a = seed >>> 0; return function () { a = (a + 0x6D2B79F5) >>> 0; var t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
   function melange(arr, r) { var a = arr.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)); var x = a[i]; a[i] = a[j]; a[j] = x; } return a; }
-  function uniques(arr) { var seen = {}, out = []; arr.forEach(function (x) { var k = norm(x); if (x && k && !seen[k]) { seen[k] = 1; out.push(x); } }); return out; }
 
   var app = null;
   function rafraichir() { if (app) app.setState({ jxT: Date.now() }); }
@@ -431,75 +431,113 @@ var CasaJeux = (function () {
     return base;
   }
 
-  /* ================= 2. Devine le joueur ================= */
+  /* ================= 2. La Grille BE+ : une grille 3 × 3 par jour ================= */
+  // Chaque jour, 3 critères en ligne (clubs) et 3 en colonne (clubs, pays, palmarès), les mêmes pour tout le monde.
+  // Pour chaque case, un joueur qui coche les deux critères. 9 essais, un joueur ne sert qu'une fois.
+  // Joueurs et critères : contenus/grille-joueurs.js. Une case n'est tirée que si au moins 2 joueurs y répondent.
   function serie(obj, gagne) {
     var n = 0, d = jour(); if (!obj[d] || !obj[d].fini) d = veille(d);
     while (obj[d] && obj[d].fini && (!gagne || gagne(obj[d]))) { n++; d = veille(d); }
     return n;
   }
-  var ESSAIS = 6;
-  function joueursJouables(D) {
-    return (D.players || []).filter(function (p) { return p && p.name && p.name.split(' ').length >= 2 && (p.clubLabel || p.club) && p.role; });
+  var ESSAIS = 9, POINTS_CASE = 15, BONUS_GRILLE = 15, MIN_REPONSES = 2;
+  function grilleJoueurs() {
+    return (window.CASA_GRILLE_JOUEURS || []).filter(function (l) { return Array.isArray(l) && l[0]; })
+      .map(function (l) { return { nom: String(l[0]), pays: String(l[1] || ''), clubs: Array.isArray(l[2]) ? l[2] : [], pal: Array.isArray(l[3]) ? l[3] : [] }; });
   }
-  function indices(p, D) {
-    var club = (D.clubs || []).find(function (c) { return c.id === p.club; }) || {};
-    var sport = p.sport || club.sport || '';
-    var ville = p.ville || club.city || '';
-    var noms = p.name.split(' ');
-    var l = [];
-    if (sport) l.push(['Discipline', sport]);
-    l.push(['Rôle', p.role]);
-    if (ville) l.push(['Ville du club', ville]);
-    if (p.num && p.num !== '0') l.push(['Numéro', p.num]);
-    if (p.clubLabel) l.push(['Club', p.clubLabel]);
-    l.push(['Initiales', noms.map(function (x) { return x.charAt(0).toUpperCase() + '.'; }).join(' ')]);
-    if (l.length < ESSAIS) l.push(['Prénom', noms[0]]);
-    return l.slice(0, ESSAIS);
+  function grilleCriteres() {
+    var C = window.CASA_GRILLE_CRITERES || {}, out = { clubs: [], autres: [] };
+    Object.keys(C.clubs || {}).forEach(function (k) { out.clubs.push({ id: 'club:' + k, type: 'Club', label: C.clubs[k], test: function (j) { return j.clubs.indexOf(k) >= 0; } }); });
+    Object.keys(C.pays || {}).forEach(function (k) { out.autres.push({ id: 'pays:' + k, type: 'Pays', label: C.pays[k], test: function (j) { return j.pays === k; } }); });
+    Object.keys(C.palmares || {}).forEach(function (k) { out.autres.push({ id: 'pal:' + k, type: 'Palmarès', label: C.palmares[k], test: function (j) { return j.pal.indexOf(k) >= 0; } }); });
+    return out;
   }
-  function valsDevine(s, ctx) {
-    var d = jour(), pool = joueursJouables(ctx.D);
-    if (!pool.length) return { has: false, vide: true };
-    var p = pool[hash('devine:' + d) % pool.length];
-    var etat = mem.devine[d] || (mem.devine[d] = { e: [], fini: false, gagne: false });
-    if (etat.id && etat.id !== p.id) { etat.e = []; etat.fini = false; etat.gagne = false; }
-    etat.id = p.id;
-    var ind = indices(p, ctx.D);
-    var nbVus = Math.min(ind.length, etat.fini ? ind.length : etat.e.length + 1);
-    var saisie = s.jxDev || '';
-    var noms = uniques(pool.map(function (x) { return x.name; })).sort(function (a, b) { return a.localeCompare(b, 'fr'); });
-    var tenter = function (essai) {
+  var grilleCache = {};
+  function tirerGrille(d) {
+    if (grilleCache[d] !== undefined) return grilleCache[d];
+    var J = grilleJoueurs(), C = grilleCriteres(), r = rng(hash('grille:' + d)), res = null;
+    if (J.length && C.clubs.length >= 4) {
+      for (var t = 0; t < 600 && !res; t++) {
+        var lignes = melange(C.clubs, r).slice(0, 3);
+        // En colonne : un mélange de clubs, de pays et de palmarès (au moins un critère qui n'est pas un club)
+        var pool = melange(C.clubs.filter(function (c) { return lignes.indexOf(c) < 0; }).concat(C.autres), r);
+        var cols = pool.slice(0, 3);
+        if (!cols.some(function (c) { return c.type !== 'Club'; })) continue;
+        var ok = true, rep = [];
+        for (var i = 0; i < 3 && ok; i++) for (var k = 0; k < 3 && ok; k++) {
+          var m = J.filter(function (j) { return lignes[i].test(j) && cols[k].test(j); });
+          if (m.length < MIN_REPONSES) ok = false; else rep.push(m.map(function (j) { return j.nom; }));
+        }
+        if (ok) res = { lignes: lignes, cols: cols, rep: rep, id: lignes.concat(cols).map(function (c) { return c.id; }).join('|') };
+      }
+    }
+    grilleCache[d] = res;
+    return res;
+  }
+  function valsGrille(s) {
+    var d = jour(), G = tirerGrille(d);
+    if (!G) return { has: false, vide: true };
+    var J = grilleJoueurs();
+    var etat = mem.grille[d];
+    if (!etat || etat.id !== G.id) etat = mem.grille[d] = { id: G.id, c: [null, null, null, null, null, null, null, null, null], e: 0, rates: [], fini: false };
+    var nbOk = etat.c.filter(Boolean).length;
+    var sel = typeof s.jxCase === 'number' && s.jxCase >= 0 && s.jxCase < 9 && !etat.c[s.jxCase] && !etat.fini ? s.jxCase : -1;
+    var saisie = s.jxGr || '';
+    var terminer = function () {
       if (etat.fini) return;
-      var g = String(essai == null ? saisie : essai).trim(); if (!g) { dire('Écrivez un nom, ou touchez « Indice suivant ».'); return; }
-      etat.e.push(g);
-      if (norm(g) === norm(p.name)) { etat.fini = true; etat.gagne = true; etat.pts = ESSAIS + 1 - etat.e.length; etat.credit = crediter(etat.pts * POINTS_DEVINE, 'devine:' + d); }
-      else if (etat.e.length >= ESSAIS) { etat.fini = true; etat.pts = 0; }
-      save(); app.setState({ jxDev: '' });
+      etat.fini = true; nbOk = etat.c.filter(Boolean).length;
+      etat.pts = nbOk * POINTS_CASE + (nbOk === 9 ? BONUS_GRILLE : 0);
+      etat.credit = crediter(etat.pts, 'grille:' + d);
+      save(); app.setState({ jxCase: -1, jxGr: '' });
     };
-    var grille = etat.e.map(function (g) { return norm(g) === norm(p.name) ? '🟨' : '⬛'; }).join('');
-    var reste = ESSAIS - etat.e.length;
+    var tenter = function (essai) {
+      if (etat.fini || sel < 0) return;
+      var g = String(essai == null ? saisie : essai).trim(); if (!g) { dire('Écrivez le nom d’un joueur.'); return; }
+      var j = J.find(function (x) { return norm(x.nom) === norm(g); });
+      if (!j) { dire('Ce joueur n’est pas dans la grille : choisissez un nom parmi les suggestions.'); return; }
+      if (etat.c.some(function (x) { return x && norm(x) === norm(j.nom); })) { dire(j.nom + ' est déjà dans votre grille : un joueur ne sert qu’une fois.'); return; }
+      etat.e++;
+      var li = Math.floor(sel / 3), co = sel % 3;
+      if (G.lignes[li].test(j) && G.cols[co].test(j)) { etat.c[sel] = j.nom; dire('Bien joué : ' + j.nom); }
+      else { etat.rates = (etat.rates || []).concat([j.nom]).slice(-9); dire('Raté : ' + j.nom + ' ne coche pas « ' + G.lignes[li].label + ' » et « ' + G.cols[co].label + ' ».'); }
+      save();
+      if (etat.e >= ESSAIS || etat.c.every(Boolean)) { terminer(); return; }
+      app.setState({ jxCase: etat.c[sel] ? -1 : sel, jxGr: '' });
+    };
+    var reste = ESSAIS - etat.e;
+    var lignes = G.lignes.map(function (L, li) {
+      return { label: L.label, type: L.type, cases: [0, 1, 2].map(function (co) {
+        var i = li * 3 + co, nom = etat.c[i], rep = G.rep[i];
+        return { nom: nom || '', ok: !!nom, libre: !nom && !etat.fini, manque: !nom && etat.fini,
+          cls: (nom ? 'is-ok' : '') + (i === sel ? ' is-sel' : '') + (!nom && etat.fini ? ' is-manque' : ''),
+          aria: L.label + ' et ' + G.cols[co].label + (nom ? ' : ' + nom : ' : case à remplir'),
+          exemples: etat.fini ? rep.filter(function (n) { return n !== nom; }).slice(0, 3).join(', ') : '', nbRep: String(rep.length),
+          choisir: function () { if (!nom && !etat.fini) app.setState({ jxCase: i, jxGr: '' }); } };
+      }) };
+    });
+    var emoji = [0, 1, 2].map(function (li) { return [0, 1, 2].map(function (co) { return etat.c[li * 3 + co] ? '🟨' : '⬛'; }).join(''); }).join('\n');
     return {
-      has: true, vide: false, fini: etat.fini, joue: !etat.fini, gagne: etat.gagne, perdu: etat.fini && !etat.gagne,
-      indices: ind.slice(0, nbVus).map(function (x, k) { return { n: String(k + 1), k: x[0], v: x[1] }; }),
-      caches: ind.slice(nbVus).map(function (x, k) { return { n: String(nbVus + k + 1) }; }),
-      essais: etat.e.filter(function (g) { return g !== '—' && norm(g) !== norm(p.name); }).map(function (g) { return { nom: g }; }), hasEssais: etat.e.some(function (g) { return g !== '—' && norm(g) !== norm(p.name); }),
-      reste: reste + ' essai' + (reste > 1 ? 's' : '') + ' restant' + (reste > 1 ? 's' : ''),
-      saisie: saisie, onSaisie: function (e) { app.setState({ jxDev: e.target.value }); },
+      has: true, vide: false, fini: etat.fini, joue: !etat.fini,
+      pts: String(POINTS_CASE), bonus: String(BONUS_GRILLE), max: String(9 * POINTS_CASE + BONUS_GRILLE),
+      cols: G.cols.map(function (c) { return { label: c.label, type: c.type }; }), lignes: lignes,
+      choix: sel >= 0, choixTxt: sel >= 0 ? G.lignes[Math.floor(sel / 3)].label + ' × ' + G.cols[sel % 3].label : '',
+      saisie: saisie, onSaisie: function (e) { app.setState({ jxGr: e.target.value }); },
       onTouche: function (e) { if (e && e.key === 'Enter') { e.preventDefault(); tenter(e.target.value); } },
-      valider: function () { tenter(); }, passer: function () { tenter('—'); },
-      noms: noms.map(function (n) { return { n: n }; }),
-      nom: p.name, role: p.role, club: p.clubLabel || '', img: p.img || '', hasImg: !!p.img,
-      fiche: function () { app.go('player', { playerId: p.id }); },
-      pts: String(etat.pts || 0), resultat: etat.gagne ? 'Trouvé en ' + etat.e.length + ' essai' + (etat.e.length > 1 ? 's' : '') + ' : ' + (etat.pts || 0) + ' point' + ((etat.pts || 0) > 1 ? 's' : '') + '.' : 'Pas cette fois. Un nouveau joueur demain.',
-      gain: etat.credit ? texteGain(etat.credit.pts, etat.credit.plafond, '') : '', hasGain: !!(etat.credit), voirCartes: voirCartes,
-      serie: String(serie(mem.devine, function (x) { return x.gagne; })),
-      partager: function () { partager('Devine le joueur · ' + d.split('-').reverse().slice(0, 2).join('/') + '\n' + (etat.gagne ? grille + ' trouvé en ' + etat.e.length + '/' + ESSAIS : grille + ' raté') + '\n' + adresse()); }
+      valider: function () { tenter(); }, annuler: function () { app.setState({ jxCase: -1, jxGr: '' }); },
+      terminer: terminer,
+      noms: J.map(function (j) { return { n: j.nom }; }).sort(function (a, b) { return a.n.localeCompare(b.n, 'fr'); }),
+      reste: reste + ' essai' + (reste > 1 ? 's' : '') + ' restant' + (reste > 1 ? 's' : ''), score: nbOk + ' / 9',
+      rates: (etat.rates || []).map(function (n) { return { nom: n }; }), hasRates: !!(etat.rates && etat.rates.length),
+      resultat: nbOk === 9 ? 'Grille parfaite ! 9 cases sur 9.' : nbOk + ' case' + (nbOk > 1 ? 's' : '') + ' sur 9 : ' + (etat.pts || 0) + ' points.',
+      gain: etat.credit ? texteGain(etat.credit.pts, etat.credit.plafond, '') : '', hasGain: !!(etat.fini && etat.credit), voirCartes: voirCartes,
+      serie: String(serie(mem.grille, function (x) { return x.c && x.c.filter(Boolean).length >= 5; })),
+      partager: function () { partager('La Grille BE+ · ' + d.split('-').reverse().slice(0, 2).join('/') + ' · ' + nbOk + '/9\n' + emoji + '\n' + adresse()); }
     };
   }
-
   /* ================= 3. Mes cartes : les points des jeux débloquent les cartes des joueurs des clubs ================= */
-  // Les points gagnés au quiz et à Devine le joueur s'additionnent dans une cagnotte (sur l'appareil, par compte).
+  // Les points gagnés au quiz et à La Grille BE+ s'additionnent dans une cagnotte (sur l'appareil, par compte).
   // 100 points = 1 carte, au choix du club ; la carte rejoint l'album du club (même album que la pochette du jour).
-  var PRIX_CARTE = 100, MAX_JOUR = 500, POINTS_DEVINE = 20;
+  var PRIX_CARTE = 100, MAX_JOUR = 500;
   function clePts() { return 'cb-jeux-points:' + (app && app.profileKey ? app.profileKey() : 'compte'); }
   function cleAlbum() { return 'cb-album:' + (app && app.profileKey ? app.profileKey() : 'compte'); }
   function lireLS(k, d) { try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } }
@@ -532,7 +570,7 @@ var CasaJeux = (function () {
   function initiales(n) { return String(n || '').split(/\s+/).map(function (w) { return w.charAt(0); }).join('').slice(0, 2).toUpperCase(); }
   function debloquer(club, manquants) {
     var c = cagnotte();
-    if (c.solde < PRIX_CARTE) { dire('Il faut ' + PRIX_CARTE + ' points pour débloquer une carte. Jouez au quiz ou à Devine le joueur.'); return; }
+    if (c.solde < PRIX_CARTE) { dire('Il faut ' + PRIX_CARTE + ' points pour débloquer une carte. Jouez au quiz ou à La Grille BE+.'); return; }
     if (!manquants.length) { dire('Vous avez déjà toutes les cartes de ' + club.name + '.'); return; }
     var p = manquants[Math.floor(Math.random() * manquants.length)];
     var alb = lireLS(cleAlbum(), {}) || {}, m = alb[club.id] && Array.isArray(alb[club.id].cartes) ? alb[club.id] : { cartes: [], jour: '' };
@@ -573,7 +611,7 @@ var CasaJeux = (function () {
     }
     var dj = c.jour === jour() ? c.duJour : 0;
     return {
-      solde: String(c.solde), dispo: String(Math.floor(c.solde / PRIX_CARTE)), prix: String(PRIX_CARTE), max: String(MAX_JOUR), devine: String(POINTS_DEVINE),
+      solde: String(c.solde), dispo: String(Math.floor(c.solde / PRIX_CARTE)), prix: String(PRIX_CARTE), max: String(MAX_JOUR), grille: String(POINTS_CASE), grilleMax: String(9 * POINTS_CASE + BONUS_GRILLE),
       prochaine: c.solde >= PRIX_CARTE ? 'Vous pouvez débloquer ' + Math.floor(c.solde / PRIX_CARTE) + ' carte' + (Math.floor(c.solde / PRIX_CARTE) > 1 ? 's' : '') + ' : choisissez le club ci-dessous.' : 'Encore ' + (PRIX_CARTE - c.solde) + ' points pour débloquer une carte.',
       pct: (c.solde >= PRIX_CARTE ? 100 : Math.round(c.solde / PRIX_CARTE * 100)) + '%',
       total: String(c.total), cartes: String(c.cartes), aujourdhui: dj + ' / ' + MAX_JOUR + ' points gagnés aujourd’hui',
@@ -586,22 +624,22 @@ var CasaJeux = (function () {
   /* ================= la page ================= */
   function vals(a, ctx) {
     app = a;
-    var s = a.state, tab = s.jxTab === 'devine' || s.jxTab === 'cartes' ? s.jxTab : 'quiz';
+    var s = a.state, tab = s.jxTab === 'grille' || s.jxTab === 'cartes' ? s.jxTab : 'quiz';
     var cg = cagnotte();
-    var ongl = [['quiz', 'Le quiz du bus', 'Foot, basket, hand, volley, hockey'], ['devine', 'Devine le joueur', '6 essais, 1 joueur par jour'], ['cartes', 'Mes cartes', cg.solde + ' points']];
-    var dv = mem.devine[jour()];
+    var ongl = [['quiz', 'Le quiz du bus', 'Foot, basket, hand, volley, hockey'], ['grille', 'La Grille BE+', '1 grille par jour, 9 essais'], ['cartes', 'Mes cartes', cg.solde + ' points']];
+    var dv = mem.grille[jour()];
     var Q = tab === 'quiz' ? valsQuiz(s) : {}, N = tab === 'quiz' ? valsReseau(s) : {};
     if (N.actif) { Q.reglage = false; Q.enJeu = false; Q.fini = false; }
     Q.reglageTour = !!(Q.reglage && Q.modeTour); Q.reglageReseau = !!(Q.reglage && Q.modeReseau);
     return {
       tabs: ongl.map(function (o) {
-        var badge = o[0] === 'devine' && dv && dv.fini ? '✓' : o[0] === 'cartes' && cg.solde >= PRIX_CARTE ? String(Math.floor(cg.solde / PRIX_CARTE)) : '';
+        var badge = o[0] === 'grille' && dv && dv.fini ? '✓' : o[0] === 'cartes' && cg.solde >= PRIX_CARTE ? String(Math.floor(cg.solde / PRIX_CARTE)) : '';
         return { label: o[1], sub: o[2], badge: badge, hasBadge: !!badge, cls: tab === o[0] ? 'is-on' : '', sel: tab === o[0] ? 'true' : 'false', go: function () { a.setState({ jxTab: o[0] }); } };
       }),
-      isQuiz: tab === 'quiz', isDevine: tab === 'devine', isCartes: tab === 'cartes',
+      isQuiz: tab === 'quiz', isGrille: tab === 'grille', isCartes: tab === 'cartes',
       pts: { solde: String(cg.solde), dispo: Math.floor(cg.solde / PRIX_CARTE), msg: cg.solde >= PRIX_CARTE ? Math.floor(cg.solde / PRIX_CARTE) + ' carte' + (cg.solde >= 2 * PRIX_CARTE ? 's' : '') + ' joueur à débloquer' : 'Encore ' + (PRIX_CARTE - cg.solde) + ' points pour une carte joueur', voir: voirCartes, show: tab !== 'cartes' },
-      quiz: Q, net: N, devine: tab === 'devine' ? valsDevine(s, ctx) : {}, cartes: tab === 'cartes' ? valsCartes(s, ctx) : {}
+      quiz: Q, net: N, grille: tab === 'grille' ? valsGrille(s) : {}, cartes: tab === 'cartes' ? valsCartes(s, ctx) : {}
     };
   }
-  return { vals: vals, _banque: banque, _indices: indices, _selection: selection, _crediter: crediter, _cagnotte: cagnotte, PRIX_CARTE: PRIX_CARTE };
+  return { vals: vals, _banque: banque, _grille: tirerGrille, _selection: selection, _crediter: crediter, _cagnotte: cagnotte, PRIX_CARTE: PRIX_CARTE };
 })();
