@@ -266,3 +266,22 @@ Sous « Déplacer », le bloc **Police d'écriture** : police (League Spartan, C
 - **Apparence** : « Masquer cet élément pour les visiteurs » (il reste visible en transparence, bordé de rouge, en mode retouche pour pouvoir le réafficher), couleur du texte, couleur du fond (doré, blanc, noir, gris, transparent ou toute autre couleur). « Où » : cette page ou toutes les pages (utile pour l'en-tête et le pied de page).
 - **Lien du bouton** : apparaît quand on clique sur un bouton ou un lien. Choisir une page du site ou une autre adresse (site, mailto:, tel:) ; les sites extérieurs s'ouvrent dans un nouvel onglet. Pour l'essayer, passez en « Naviguer ».
 - Tout se retrouve dans Contenus du site › Retouches des pages (« Polices, couleurs et éléments masqués », « Liens modifiés »).
+
+## Carnet de contacts
+
+Votre carnet personnel des personnes avec qui vous traitez directement : clubs, associations, entreprises, villes et collectivités, médias, partenaires et contacts utiles. **Vous seul le voyez** (vérifié par Supabase) ; les abonnés ne savent pas s'ils y figurent.
+
+**À faire une seule fois** (2 minutes) :
+
+1. Ouvrez supabase.com, connectez-vous et ouvrez le projet Casa Besports.
+2. Menu de gauche : **SQL Editor**, puis **New query**.
+3. Sur GitHub, ouvrez le fichier `supabase/carnet.sql`, cliquez l'icône **Copy raw file**, puis collez tout dans Supabase.
+4. Cliquez **Run**. Le message « Success. No rows returned » s'affiche : c'est bon.
+5. Revenez dans l'espace admin, onglet **Carnet de contacts**, et cliquez **Actualiser**.
+
+**Utilisation** :
+
+- Onglet **Abonnés** › fiche d'une personne › **＋ Ajouter aux contacts** : choisissez la catégorie, complétez structure, fonction, ville et notes, puis **Ajouter au carnet**. Ses coordonnées sont reprises de son compte. La fiche porte ensuite l'étiquette « contact » et le bouton devient **✓ Dans mes contacts** ; le filtre **Dans mon carnet** les regroupe.
+- Onglet **Carnet de contacts** : filtre par catégorie, recherche (nom, structure, ville, note), contacts prioritaires (★ en tête), **Lui écrire**, **Appeler**, **Modifier**, **Retirer du carnet**, **Exporter (tableur)**.
+- **＋ Nouveau contact** pour quelqu'un qui n'est pas inscrit sur le site.
+- Retirer un contact du carnet ne touche pas à son compte abonné. Si un compte abonné est supprimé, sa fiche reste dans le carnet.
