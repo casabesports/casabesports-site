@@ -6,6 +6,8 @@
  * comps   : { Discipline: [{ id, label }] }                       compétitions affichées dans « Le Terrain »
  * tables  : { idCompetition: [{ team, j, g, n, p, diff, pts, form }] }   classement (form : 'VND…', 5 derniers)
  * matches : [{ id, sport, comp, date: 'AAAA-MM-JJ', time: 'HH:MM', home, away, hs, as, status: 'done'|'up', venue, source }]
+ * stats   : facultatif, sur un match : { 'Général': { 'Possession (%)': [55, 45], 'Tirs': [12, 8] }, 'Défense': {…}, 'Milieu': {…}, 'Attaque': {…} }
+ *           (domicile, extérieur) ; affiché dans la feuille de stats de la fiche match, seulement si la rédaction l'a saisi.
  * teamClub: { 'Nom d’équipe tel qu’affiché': 'idClub' }            relie une équipe à sa fiche club
  * clubs   : [{ id, name, sport, city }]                            clubs supplémentaires
  */
