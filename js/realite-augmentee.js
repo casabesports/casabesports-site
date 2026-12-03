@@ -106,6 +106,32 @@
       '#cbar.cbar-full .cbar-attr{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 4px)}' +
       '#cbar.cbar-full .cbar-hint{font-size:clamp(14px,2.6vw,30px);top:auto;bottom:calc(84px + env(safe-area-inset-bottom,0px));white-space:normal;text-align:center;max-width:88%}' +
       '#cbar details.cbar-more{margin-bottom:.5rem}#cbar details.cbar-more>summary{cursor:pointer;font:600 11px ' + SP + ';letter-spacing:.2em;text-transform:uppercase;color:#f2b33d;padding:.3rem 0;list-style:none}#cbar details.cbar-more>summary::before{content:"▸ "}#cbar details.cbar-more[open]>summary::before{content:"▾ "}' +
+      // Ma compo AR, version support d'avant-match : rectangles à angles droits, nuances BE+ plus claires
+      '#cbar.cbar-lineup *{border-radius:0!important}' +
+      '#cbar.cbar-lineup .cbar-panel,#cbar.cbar-lineup .cbar-tabs{background:#163652}' +
+      '#cbar.cbar-lineup .cbar-dock{gap:.3rem;padding:.45rem;background:#10283a}' +
+      '#cbar.cbar-lineup .cbar-tool{background:#1d4263;border:1px solid #3a6488}' +
+      '#cbar.cbar-lineup .cbar-tool:hover,#cbar.cbar-lineup .cbar-tool:focus-within{background:#25507a;border-color:#f2b33d}' +
+      '#cbar.cbar-lineup .cbar-tool[aria-pressed=true]{background:#f2b33d;border-color:#f2b33d;color:#10283a}' +
+      '#cbar.cbar-lineup select,#cbar.cbar-lineup input{background-color:#1d4263;border:1px solid #3a6488}' +
+      '#cbar.cbar-lineup .cbar-btn{background:#1d4263;border:1px solid #3a6488;min-height:46px}' +
+      '#cbar.cbar-lineup .cbar-btn[aria-pressed=true],#cbar.cbar-lineup .cbar-primary{background:#f2b33d;border-color:#f2b33d;color:#10283a}' +
+      '#cbar.cbar-lineup .cbar-field>span,#cbar.cbar-lineup .cbar-note{color:#b4c8da}' +
+      '#cbar.cbar-lineup .cbar-close{border-color:#3a6488}' +
+      '#cbar.cbar-lineup .cbar-hint{background:rgba(16,40,58,.9);border-color:#3a6488}' +
+      '#cbar .cbar-brief{margin:.8rem 0 .2rem;padding:.6rem .75rem;background:#1d4263;border:1px solid #3a6488;border-left:4px solid #f2b33d;display:flex;flex-direction:column;gap:.15rem}' +
+      '#cbar .cbar-brief i{font:600 10.5px ' + SP + ';font-style:normal;letter-spacing:.22em;text-transform:uppercase;color:#f2b33d}' +
+      '#cbar .cbar-brief b{font:700 17px/1.15 ' + SP + ';text-transform:uppercase;letter-spacing:-.005em}' +
+      '#cbar .cbar-brief span{font-size:12.5px;color:#b4c8da;line-height:1.35}' +
+      '#cbar.cbar-lineup .cbar-tab{display:flex;align-items:center;justify-content:center;gap:.4rem;font-size:13px;letter-spacing:.02em}' +
+      '#cbar .cbar-tab b{display:inline-flex;align-items:center;justify-content:center;width:21px;height:21px;border:1px solid currentColor;font-size:12px}' +
+      '#cbar .cbar-tab[aria-selected=true] b{background:#f2b33d;border-color:#f2b33d;color:#10283a}' +
+      '#cbar.cbar-lineup .cbar-grid{gap:0 1.2rem;border-top:1px solid #3a6488;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}' +
+      '#cbar.cbar-lineup .cbar-grid input,#cbar.cbar-lineup .cbar-grid .cbar-btn{min-height:40px;height:40px}' +
+      '#cbar.cbar-lineup .cbar-grid .cbar-btn{display:inline-flex;align-items:center;justify-content:center;line-height:1}' +
+      '#cbar.cbar-lineup .cbar-grid label{padding:.3rem 0;border-bottom:1px solid #2a5274}' +
+      '#cbar .cbar-num{flex:none;width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #f2b33d;color:#f2b33d;font:700 14px ' + SP + '}' +
+      '#cbar .cbar-pos{flex:none;width:2.6em;color:#b4c8da;font:600 12px/30px ' + SP + ';letter-spacing:.06em}' +
       // téléphone à l'horizontale (mode TV) : barre d'outils plus basse, icône et mot côte à côte
       '@media (max-height:500px){#cbar.cbar-full .cbar-tool{flex-direction:row;min-height:42px;gap:.35rem}#cbar.cbar-full .cbar-tool i{font-size:16px}#cbar.cbar-full .cbar-dock{padding:.25rem .4rem}#cbar.cbar-full .cbar-hint{bottom:calc(64px + env(safe-area-inset-bottom,0px))}}' +
       '@media (prefers-reduced-motion:reduce){#cbar *{animation:none!important;transition:none!important}}';
@@ -1735,13 +1761,17 @@
     }
     renderPanelRef = renderPanel;
     // panneau sous le terrain en trois onglets : on ne voit que ce dont on a besoin
-    var TABS = [['equipe', 'Mon équipe'], ['match', 'Le match'], ['decor', 'Le décor']];
+    var TABS = [['equipe', 'Compo'], ['match', 'Match'], ['decor', 'Terrain']];
     function renderPanel() {
       var keep = panel.scrollTop; panel.innerHTML = '';
       var x = sp(), tab = TABS.some(function (t) { return t[0] === L.tab; }) ? L.tab : 'equipe';
       var tabs = el('div', { class: 'cbar-tabs', role: 'tablist' });
-      TABS.forEach(function (t) {
-        tabs.appendChild(el('button', { type: 'button', class: 'cbar-tab', role: 'tab', 'aria-selected': String(t[0] === tab), onclick: function () { if (L.tab === t[0]) return; L.tab = t[0]; save(); renderPanel(); panel.scrollTop = 0; } }, t[1]));
+      // fiche d'avant-match : l'essentiel lisible d'un coup d'œil (à projeter ou à montrer au groupe)
+      var NB = names(), CB = cap(), brief = el('div', { class: 'cbar-brief' });
+      brief.innerHTML = '<i>Avant-match · ' + esc(x.label) + '</i><b>' + esc(L.team) + (oppOn() ? ' <span style="color:#f2b33d;font-size:inherit">vs</span> Adversaire' : '') + '</b><span>Système ' + esc(form()) + ' · Capitaine : ' + esc(NB[CB] || '') + ' · Maillot ' + esc(KITS[L.kit][0].toLowerCase()) + (oppOn() ? ' · Adversaire en ' + esc(oppForm()) : '') + '</span>';
+      panel.appendChild(brief);
+      TABS.forEach(function (t, k) {
+        tabs.appendChild(el('button', { type: 'button', class: 'cbar-tab', role: 'tab', 'aria-selected': String(t[0] === tab), onclick: function () { if (L.tab === t[0]) return; L.tab = t[0]; save(); renderPanel(); panel.scrollTop = 0; } }, '<b>' + (k + 1) + '</b><span>' + t[1] + '</span>'));
       });
       panel.appendChild(tabs);
       var body = el('div', { role: 'tabpanel' }); panel.appendChild(body);
@@ -1752,19 +1782,19 @@
           ['Discipline', sel('Discipline', Object.keys(SPORTS).map(function (k) { return [k, SPORTS[k].label]; }), L.sport, function (v) { L.sport = v; save(); cur = null; place = null; buildField(); build(); renderPanel(); locate(); })],
           ['Équipe', sel('Équipe', TEAMS.map(function (t) { return [t, t]; }), L.team, function (v) { L.team = v; save(); buildField(); renderPanel(); locate(); })],
           Object.keys(x.forms).length > 1 ? ['Système de jeu', sel('Système de jeu', Object.keys(x.forms).map(function (f) { return [f, f]; }), form(), function (v) { L.forms[x.id] = v; L.pos[x.id] = null; save(); build(); renderPanel(); })] : null,
-          ['Maillot', sel('Maillot', KITS.map(function (k, i) { return [i, k[0]]; }), L.kit, function (v) { L.kit = +v; save(); build(); if (x.kind === 'stade') buildField(); })],
+          ['Maillot', sel('Maillot', KITS.map(function (k, i) { return [i, k[0]]; }), L.kit, function (v) { L.kit = +v; save(); build(); if (x.kind === 'stade') buildField(); renderPanel(); })],
           ['Effectif', sel('Joueurs', [['h', 'Joueurs'], ['f', 'Joueuses'], ['mixte', 'Mixte']], L.gender, function (v) { L.gender = v; save(); build(); })]
         ]);
-        lbl('Les joueurs · C = capitaine');
+        lbl('Feuille de match · C = capitaine');
         var g = el('div', { class: 'cbar-grid' }), P = x.postes[form()], N = names(), C = cap();
         N.forEach(function (n, i) {
-          var lab = el('label', null, '<span style="min-width:3.2em">' + (i + 1) + ' · ' + esc(P[i]) + '</span>');
-          var inp = el('input', { value: n, 'aria-label': 'Joueur ' + (i + 1) }); inp.onchange = function () { names()[i] = inp.value.slice(0, 18) || ('Joueur ' + (i + 1)); save(); build(); };
+          var lab = el('label', null, '<span class="cbar-num">' + (i + 1) + '</span><span class="cbar-pos">' + esc(P[i]) + '</span>');
+          var inp = el('input', { value: n, 'aria-label': 'Joueur ' + (i + 1) }); inp.onchange = function () { names()[i] = inp.value.slice(0, 18) || ('Joueur ' + (i + 1)); save(); build(); if (i === cap()) renderPanel(); };
           var cb = el('button', { type: 'button', title: 'Capitaine', 'aria-label': 'Nommer ' + n + ' capitaine', class: 'cbar-btn', 'aria-pressed': String(i === C), onclick: function () { L.captain[x.id] = i; save(); build(); renderPanel(); } }, 'C');
           lab.appendChild(inp); lab.appendChild(cb); g.appendChild(lab);
         });
         body.appendChild(g);
-        lbl('Garder et partager');
+        lbl('Diffuser au groupe');
         var r2 = el('div', { class: 'cbar-row' });
         r2.appendChild(btn('Enregistrer', function () { var all = LS.get('cb-lineups', []); all.unshift({ at: new Date().toISOString(), sport: x.id, team: L.team, formation: form(), names: names().slice(), captain: cap() }); LS.set('cb-lineups', all.slice(0, 20)); toast('Compo enregistrée'); }, true));
         r2.appendChild(btn('Partager', function () { var txt = compoText('\n') + '\n#CasaBesports'; if (navigator.share) navigator.share({ title: 'Ma compo Casa Besports', text: txt }).catch(function () {}); else { try { navigator.clipboard.writeText(txt); toast('Compo copiée'); } catch (e) {} } }));
@@ -1778,12 +1808,12 @@
         r2.appendChild(btn('Réinitialiser', function () { L.pos[x.id] = null; L.ball[x.id] = null; save(); build(); }));
         body.appendChild(r2);
       } else if (tab === 'match') {
-        body.appendChild(el('p', { class: 'cbar-note' }, 'Réglez le match, puis touchez <b style="color:#f2b33d">▶ Simuler</b> sous le terrain. <b style="color:#f2b33d">⏺ Vidéo</b> enregistre la scène, <b style="color:#f2b33d">🎥</b> change de caméra.'));
+        body.appendChild(el('p', { class: 'cbar-note' }, 'Préparez l’opposition et l’ambiance, puis touchez <b style="color:#f2b33d">▶ Simuler</b> sous le terrain. <b style="color:#f2b33d">⏺ Vidéo</b> enregistre la scène, <b style="color:#f2b33d">🎥</b> change de caméra.'));
         var list = [];
         if (x.id !== 'athle') {
           list.push(['Adversaire', sel('Adversaire', [['0', 'Sans adversaire'], ['1', 'Avec une équipe adverse']], oppOn() ? '1' : '0', function (v) { L.opp = L.opp || {}; L.opp[x.id] = v === '1'; save(); build(); renderPanel(); })]);
           if (oppOn()) {
-            if (Object.keys(x.forms).length > 1) list.push(['Système adverse', sel('Système adverse', Object.keys(x.forms).map(function (f) { return [f, f]; }), oppForm(), function (v) { L.oppForm = L.oppForm || {}; L.oppForm[x.id] = v; if (L.oppPos) L.oppPos[x.id] = null; save(); build(); })]);
+            if (Object.keys(x.forms).length > 1) list.push(['Système adverse', sel('Système adverse', Object.keys(x.forms).map(function (f) { return [f, f]; }), oppForm(), function (v) { L.oppForm = L.oppForm || {}; L.oppForm[x.id] = v; if (L.oppPos) L.oppPos[x.id] = null; save(); build(); renderPanel(); })]);
             list.push(['Maillot adverse', sel('Maillot adverse', KITS.map(function (k, i) { return [i, k[0]]; }).filter(function (o) { return +o[0] !== +L.kit; }), oppKit(), function (v) { L.oppKit = +v; save(); build(); })]);
           }
         }
@@ -1793,7 +1823,7 @@
         list.push(['Son de la vidéo', sel('Son de la vidéo', [['on', '🎤 Avec ma voix'], ['off', 'Sans son']], L.recMic === 'off' ? 'off' : 'on', function (v) { L.recMic = v; save(); })]);
         grid(list);
       } else {
-        lbl('Point de vue');
+        lbl('Point de vue pour la causerie');
         var r4 = el('div', { class: 'cbar-row' });
         r4.appendChild(btn('Vue tribune', function () { setView(0.26, x.kind === 'stade' ? (L.style === 'grand' ? 0.62 : 0.9) : 1.1); }));
         r4.appendChild(btn('Vue d’ensemble', function () { setView(0.95, 1.6); }));
@@ -1978,6 +2008,7 @@
     var panel = el('div', { class: 'cbar-panel' }); root.appendChild(panel);
     if (mode === 'photo') { photo(stage, panel); setHint('Cadrez-vous, puis « Prendre la photo »'); return; }
     if (!window.THREE) { setHint('Moteur 3D indisponible'); return; }
+    if (mode === 'lineup') root.classList.add('cbar-lineup');
     var S = mode === 'lineup' ? lineup(stage, panel, setHint, data) : mode === 'score' ? scoreboard(stage, panel, setHint, data) : lighthouse(stage, panel);
     st.S = S; loop(S);
     setHint(mode === 'lineup' ? 'Faites glisser un joueur ou le ballon · deux doigts pour zoomer' : 'Faites glisser pour tourner autour');
