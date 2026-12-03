@@ -3196,6 +3196,19 @@ html[data-decor="papier"] .art-txt { font-family: 'Source Serif 4', Georgia, ser
   -webkit-mask-image: linear-gradient(170deg, #000 0%, rgba(0,0,0,.5) 40%, transparent 75%); mask-image: linear-gradient(170deg, #000 0%, rgba(0,0,0,.5) 40%, transparent 75%);
   animation: abn-rayons 14s ease-in-out infinite alternate; }
 @keyframes abn-rayons { from { transform: translateX(-3%) skewX(-2deg); } to { transform: translateX(3%) skewX(2deg); } }
+/* Diapos BE+ (js/diapos.js) : présentation de l'application et FAQ au format 4:5, sur les pages Application et Contact */
+.dp-bloc { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 1rem }
+.dp-carte { appearance: none; display: grid; grid-template-columns: 120px 1fr; gap: 1rem; align-items: center; text-align: left; background: #10283A; color: #fff; border: 0; padding: 1rem; cursor: pointer; font: inherit; border-radius: 0; transition: transform .2s ease }
+.dp-carte:hover, .dp-carte:focus-visible { transform: translateY(-3px); outline: 2px solid #F2B33D; outline-offset: 2px }
+.dp-carte > span { display: block; min-width: 0 } .dp-carte-k, .dp-carte-t, .dp-carte-d, .dp-carte-a { display: block }
+@media (max-width: 480px) { .dp-carte { grid-template-columns: 92px 1fr; gap: .8rem; padding: .8rem } .dp-carte img { width: 92px !important } .dp-carte-t { font-size: 19px } }
+.dp-carte img { width: 120px; height: auto; aspect-ratio: 4/5; object-fit: cover; display: block; box-shadow: 0 10px 24px -10px rgba(0,0,0,.6) }
+.dp-carte-k { font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700; font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: #F2B33D }
+.dp-carte-t { font-family: 'League Spartan', 'Arial Black', sans-serif; font-weight: 900; font-size: 22px; line-height: 1; text-transform: uppercase; margin: .35rem 0 .45rem }
+.dp-carte-d { font-size: 14px; line-height: 1.5; color: #c4d0da; margin: 0 }
+.dp-carte-a { display: inline-block; margin-top: .6rem; font-weight: 800; font-size: 14px; color: #F2B33D }
+.dp-carte.faq { background: #2F6B4F } .dp-carte.faq .dp-carte-d { color: #dceae1 }
+.dp-lien { appearance: none; background: none; border: 0; padding: 0; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer }
 /* Culture : la gare maritime en grande image (contenus/visites.js), DA BE+ */
 .cuh { --or: #f2b33d; position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: clamp(24px, 4vw, 64px); background: #01213f; color: #fff; padding: clamp(24px, 4vw, 56px) max(5vw, 16px); min-height: calc(100svh - 64px); }
 .cuh-img { display: flex; justify-content: center; align-items: center; min-width: 0; }
@@ -8296,7 +8309,8 @@ img, video, canvas, svg { max-width: 100%; }
     <div class="eb" style="margin-bottom: .5rem">Contact</div>
     <h1 class="h1" style="font-size: clamp(2.4rem, 5vw, 4rem); margin-bottom: 1rem">Contactez-nous</h1>
     <sc-if value="{{contactOpen}}" hint-placeholder-val="{{ true }}">
-      <p style="color: var(--text-2); margin: 0 0 2rem">Une question, une suggestion ou un projet de partenariat ? Écrivez-nous.</p>
+      <p style="color: var(--text-2); margin: 0 0 1rem">Une question, une suggestion ou un projet de partenariat ? Écrivez-nous.</p>
+      <p style="color: var(--text-2); margin: 0 0 2rem; font-size: 15px">La réponse est peut-être déjà dans la <button type="button" class="dp-lien" onClick="{{diaposFaq}}">FAQ BE+</button> ou dans la <button type="button" class="dp-lien" onClick="{{diaposPres}}">présentation de l’application</button>.</p>
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 1rem; margin-bottom: 1rem">
         <label class="lbl">Nom<input class="field" value="{{name}}" onChange="{{onName}}"></label>
         <label class="lbl">E-mail<input class="field" type="email" value="{{email}}" onChange="{{onEmail}}"></label>
@@ -9995,6 +10009,14 @@ img, video, canvas, svg { max-width: 100%; }
       </div>
     </div>
   </section>
+  <section class="wrap" id="decouvrir" style="padding-top: 2.5rem; padding-bottom: .5rem">
+    <h2 class="h2" style="font-size: clamp(1.8rem, 3.4vw, 2.6rem); margin-bottom: .4rem">Découvrir BE+ en diapos</h2>
+    <p style="margin: 0 0 1rem; color: var(--text-2); max-width: 60ch">L’application étape par étape, et toutes les réponses à vos questions. Glissez, lancez la lecture, téléchargez ou partagez chaque diapo.</p>
+    <div class="dp-bloc">
+      <button type="button" class="dp-carte" onClick="{{diaposPres}}"><img src="assets/diapos/couverture-presentation.jpg" alt="" loading="lazy" width="120" height="150"><span><span class="dp-carte-k">22 diapos · pas à pas</span><span class="dp-carte-t">Présentation de l’application</span><span class="dp-carte-d">Installer, se connecter, faire le tour, et ce que BE+ apporte aux clubs, associations, entreprises et athlètes.</span><span class="dp-carte-a">▶ Voir la présentation</span></span></button>
+      <button type="button" class="dp-carte faq" onClick="{{diaposFaq}}"><img src="assets/diapos/couverture-faq.jpg" alt="" loading="lazy" width="120" height="150"><span><span class="dp-carte-k">25 diapos · questions fréquentes</span><span class="dp-carte-t">FAQ BE+</span><span class="dp-carte-d">Compte, application, abonnements, clubs, partenaires, données : les réponses, avec une recherche.</span><span class="dp-carte-a">? Lire la FAQ</span></span></button>
+    </div>
+  </section>
   <section class="wrap" style="padding-top: 2.5rem; padding-bottom: 1rem">
     <h2 class="h2" style="font-size: clamp(1.8rem, 3.4vw, 2.6rem); margin-bottom: 1rem">Expériences immersives</h2>
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 1rem">
@@ -11085,7 +11107,7 @@ img, video, canvas, svg { max-width: 100%; }
 <script>
   /* Chargement à la demande : la 3D (réalité augmentée) et la carte de Normandie ne sont téléchargées
      que lorsqu'on ouvre ces fonctions, pour que le site s'affiche plus vite. */
-  window.CASA_LIBS = { ar: ['js/three.min.js', 'js/analyse-video.js?v=__VERSION__', 'js/ar-main.js?v=__VERSION__', 'js/realite-augmentee.js?v=__VERSION__'], carte: ['js/leaflet.js?v=__VERSION__', 'js/carte-normandie.js?v=__VERSION__'], parcours: ['js/leaflet.js?v=__VERSION__', 'js/parcours.js?v=__VERSION__'], lineup: ['contenus/droits.js?v=__VERSION__', 'js/lineup.js?v=__VERSION__'], studio: ['js/studio.js?v=__VERSION__'], causeries: ['js/causeries-tableau.js?v=__VERSION__', 'js/causeries.js?v=__VERSION__'], trajectoire: ['js/trajectoire.js?v=__VERSION__'], sponsors: ['js/sponsors.js?v=__VERSION__'] };
+  window.CASA_LIBS = { ar: ['js/three.min.js', 'js/analyse-video.js?v=__VERSION__', 'js/ar-main.js?v=__VERSION__', 'js/realite-augmentee.js?v=__VERSION__'], carte: ['js/leaflet.js?v=__VERSION__', 'js/carte-normandie.js?v=__VERSION__'], parcours: ['js/leaflet.js?v=__VERSION__', 'js/parcours.js?v=__VERSION__'], lineup: ['contenus/droits.js?v=__VERSION__', 'js/lineup.js?v=__VERSION__'], studio: ['js/studio.js?v=__VERSION__'], causeries: ['js/causeries-tableau.js?v=__VERSION__', 'js/causeries.js?v=__VERSION__'], trajectoire: ['js/trajectoire.js?v=__VERSION__'], sponsors: ['js/sponsors.js?v=__VERSION__'], diapos: ['js/diapos.js?v=__VERSION__'] };
   window.CasaCharge = (function () {
     var done = {};
     function one(src) {
@@ -11106,6 +11128,8 @@ img, video, canvas, svg { max-width: 100%; }
   window.addEventListener('load', function () {
     var q = new URLSearchParams(location.search);
     if (q.get('ar')) window.CasaCharge(window.CASA_LIBS.ar).then(function () { if (window.CasaAR) setTimeout(function () { window.CasaAR.open(q.get('ar')); }, 400); }).catch(function () {});
+    /* ?diapos=presentation ou ?diapos=faq (&n=3 : numéro de la diapo) : ouvre les diapos BE+ (js/diapos.js) */
+    if (/^(presentation|faq)$/.test(q.get('diapos') || '')) setTimeout(function () { if (window.CasaSite && window.CasaSite.openDiapos) window.CasaSite.openDiapos(q.get('diapos'), { n: parseInt(q.get('n'), 10) || 1 }); }, 900);
     
   });
 </script>
@@ -11314,6 +11338,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 <script src="contenus/legal.js?v=__VERSION__"></script>
 <script src="contenus/apropos.js?v=__VERSION__"></script>
 <script src="contenus/visites.js?v=__VERSION__"></script>
+<script src="contenus/diapos.js?v=__VERSION__"></script>
 <script src="contenus/casa-ia.js?v=__VERSION__"></script>
 <script src="contenus/reseaux.js?v=__VERSION__"></script>
 <script src="contenus/encarts.js?v=__VERSION__"></script>

@@ -1582,6 +1582,36 @@ class Component extends DCLogic {
     this.say('Préparation de l’affiche…');
     window.CasaSponsors.exporter(this.more().partners, { format: this.state.sponsorFmt || 'a3', type, say: (t) => this.say(t) });
   }
+  // ---------- Diapos BE+ (js/diapos.js, contenus/diapos.js) : présentation de l'application et FAQ, format 4:5 ----------
+  // Chiffres réels pour les diapos « Chiffres » : calculés à partir des données publiées, comme sur Casa PRO.
+  diaposStats() {
+    try {
+      const D = this.data(), X = this.more();
+      const comps = Object.keys(X.comps || {}).reduce((t, k) => t + (X.comps[k] || []).length, 0);
+      const sports = Object.keys(X.comps || {}).filter((k) => (X.comps[k] || []).length).length;
+      const parts = (window.CASA_PARTENAIRES || []).filter((p) => p && p.real !== false).length;
+      const nf = (n) => Number(n || 0).toLocaleString('fr-FR');
+      const out = {};
+      if (D.clubs && D.clubs.length) out.clubs = { v: nf(D.clubs.length), l: 'clubs référencés' };
+      if (comps) out.competitions = { v: nf(comps), l: 'compétitions suivies' };
+      if (sports) out.disciplines = { v: nf(sports), l: 'disciplines avec résultats' };
+      if (X.matches && X.matches.length) out.matchs = { v: nf(X.matches.length), l: 'matchs (14 jours avant et après)' };
+      if (parts) out.partenaires = { v: nf(parts), l: parts > 1 ? 'partenaires' : 'partenaire' };
+      const arts = (D.articles || []).length; if (arts) out.articles = { v: nf(arts), l: 'articles publiés' };
+      return out;
+    } catch (e) { return {}; }
+  }
+  openDiapos(deck, o) {
+    o = o || {};
+    if (typeof window === 'undefined') return;
+    if (!window.CasaDiapos && window.CasaCharge && !this._dpLoad) {
+      this._dpLoad = true;
+      window.CasaCharge(window.CASA_LIBS.diapos).then(() => { this._dpLoad = false; this.openDiapos(deck, o); }).catch(() => { this._dpLoad = false; this.say('Les diapos n’ont pas pu se charger. Vérifiez votre connexion.'); });
+      return;
+    }
+    if (!window.CasaDiapos) return;
+    window.CasaDiapos.open({ deck: deck || 'presentation', n: o.n || 1, lecture: !!o.lecture, stats: this.diaposStats(), say: (t) => this.say(t) });
+  }
   openTrajectoire(o) {
     o = o || {};
     if (typeof window === 'undefined') return;
@@ -2897,7 +2927,7 @@ class Component extends DCLogic {
     const reseaux = [['instagram', 'Instagram'], ['youtube', 'YouTube'], ['tiktok', 'TikTok'], ['facebook', 'Facebook'], ['x', 'X'], ['linkedin', 'LinkedIn']]
       .filter(([k]) => /^https:\/\/\S+$/.test(String(RSX[k] || '').trim())).map(([k, label]) => ({ label, href: String(RSX[k]).trim() }));
     // Pied de page : seulement les liens qu'on ne retrouve pas dans « Toutes les rubriques »
-    const footLinks = [['Casa PRO', 'work'], ['Contact', 'contact'], ['Vérifier une carte membre', 'verifier'], ['Trombinoscope des correspondants', 'badge:trombi']].map(([label, v]) => ({ label, go: v === 'badge:trombi' ? () => { if (window.CasaBadge) window.CasaBadge.trombinoscope(); } : () => this.go(v) }));
+    const footLinks = [['Casa PRO', 'work'], ['Contact', 'contact'], ['FAQ BE+', 'diapos:faq'], ['Découvrir BE+ en diapos', 'diapos:presentation'], ['Vérifier une carte membre', 'verifier'], ['Trombinoscope des correspondants', 'badge:trombi']].map(([label, v]) => ({ label, go: v === 'badge:trombi' ? () => { if (window.CasaBadge) window.CasaBadge.trombinoscope(); } : /^diapos:/.test(v) ? () => this.openDiapos(v.slice(7)) : () => this.go(v) }));
 
     const progress = { handisport: 30, home: 8, news: 20, article: 45, video: 45, videos: 20, disciplines: 20, discipline: 40, clubs: 20, club: 45, players: 20, player: 60, map: 30, offers: 30, checkout: 30 + s.step * 17, partners: 40, about: 40, contact: 50, account: 50, live: 35, shop: 25, product: 55, order: 85, studio: 50, legal: 40, meteo: 30, private: 45, culture: 35, clubhouse: 40, olisto: 45, app: 30, cv: 60, verifier: 40 }[s.view] || 10;
 
@@ -4109,6 +4139,7 @@ class Component extends DCLogic {
       homeMods: homeModsShown, noModules: homeModsShown.length === 0, modRows, layouts, customizeOpen: s.customizeOpen, openCustomize: () => this.setState({ customizeOpen: true }), closeCustomize: () => this.setState({ customizeOpen: false }), resetModules: () => this.setMods(this.defaultMods()),
       une, wk, recap, isRecap: V === 'recap', goRecap: () => this.go('recap', { rcOff: 0 }), rdo: { on: !!(s.listening && s.radioT), titre: s.radioT || '', pct: s.voixPct || '0%', stop: () => this.stopVoix(), goWk: () => this.go('home') }, dashScores, resGroups, hasScores: dashScores.length > 0, noScores: dashScores.length === 0, resNote, portes, hp: homePerso, dashNews, dashProducts, dashTable, dashVideos, lieuDuJour, quickChips, todayLabel, greeting,
       isPrivate: V === 'private', pv, pf: pfm, pvTabs, tabBar,
+      diaposPres: () => this.openDiapos('presentation'), diaposFaq: () => this.openDiapos('faq'),
       isApp: V === 'app', appUrl, arModes, notif, installSteps, installApp, installLabel, openArHub: () => this.openAR('hub'), openLineupAR: () => this.openAR('lineup'), goApp: () => this.go('app'), appHint: pwaIn ? 'Vous êtes dans l’application.' : 'Gratuite, sans passer par un store. Fonctionne sur téléphone, tablette et ordinateur.',
       isOlisto: V === 'olisto', ol, goOlisto: () => this.go('olisto'),
       clubsSwitch: [['clubs', 'Clubs et disciplines', 'Tous les sports, les clubs et leurs résultats'], ['players', 'Joueurs', 'Les profils du Cotentin'], ['clubhouse', 'Club House', 'La communauté des supporters'], ['handisport', 'Handisport', 'Le sport adapté, par discipline']].map(([v, label, sub]) => ({ label, sub, sel: V === v ? 'true' : 'false', cls: V === v ? 'is-on' : '', go: () => this.go(v) })),
