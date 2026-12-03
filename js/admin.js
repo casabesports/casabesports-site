@@ -34,6 +34,7 @@
     { key: 'CASA_VIDEOS', label: 'Vidéos', desc: 'Les vidéos de la page Vidéos : « + Ajouter une vidéo » en haut, puis envoyez un fichier vidéo ou collez un lien YouTube, Vimeo ou Facebook. La vidéo se lit directement sur le site et dans l’application.', item: 'title' },
     { key: 'CASA_PODCAST', label: 'Podcast · Casa Studio', desc: 'Les épisodes du podcast BE+ (page « Le podcast », lecteur Casa Studio). Fichier audio ou vidéo, ambiance (4 fonds Casa Besports, votre image, une image animée .gif ou une vidéo de fond en boucle), invité, chapitres, extraits, transcription, partenaire (affiché « Contenu sponsorisé ») et date de publication programmée. Type : « Émission » ou « Réaction » (après-match). Qui : Joueur, Coach, Staff ou Supporter. Date au format 2026-11-16. Envoyez le fichier audio (.mp3 ou .m4a, 50 Mo maximum). Publiez une réaction seulement avec l’accord de la personne enregistrée.', item: 'title' },
     { key: 'CASA_LIVRES_AUDIO', label: 'Podcast · Livre audio de la semaine', desc: 'Chaque semaine, un livre audio suggéré par BE+, à écouter et à télécharger gratuitement (page « Le podcast »). Uniquement des livres libres de droits : domaine public (LibriVox, Littérature audio…) ou accord écrit de l’auteur ou de l’éditeur. Jamais un livre acheté. Collez l’adresse du fichier à écouter (.mp3) et celle du téléchargement (.zip ou page de la source), puis cochez « droits vérifiés » : sans cette case, le livre ne s’affiche pas. « Semaine » = le lundi, à choisir dans le calendrier. « Aperçu sur le site » montre le livre même s’il manque quelque chose, avec la raison écrite en jaune. Image : elle remplit tout le fond de l’encadré (une image animée .gif garde son animation). Vidéo de fond : une courte vidéo muette en boucle qui remplace l’image. Vidéo : une vidéo à regarder dans le lecteur.', item: 'titre' },
+    { key: 'CASA_BIBLIOTHEQUE', label: 'Bibliothèque : livres numériques', desc: 'Les livres de la Bibliothèque BE+ (menu Plus › Bibliothèque). « Accès » : gratuit ou payant. GRATUIT : envoyez le PDF ou l’EPUB (« Envoyer le livre ») ou collez son adresse chez la source ; uniquement des livres libres de droits (Wikisource, Gallica, Project Gutenberg…) ou avec l’accord écrit de l’auteur. PAYANT vendu par Casa Besports : indiquez le prix puis « Envoyer le fichier protégé » : seul l’acheteur pourra l’ouvrir après paiement par carte (comme la boutique). PAYANT vendu ailleurs : collez le lien d’achat (éditeur, librairie). Cochez « Droits vérifiés » : sans cette case, le livre ne s’affiche pas. Couverture : une image verticale (format livre) ; sans image, une couverture BE+ est créée avec le titre. Ne changez plus l’identifiant d’un livre déjà vendu. Mise en place des ventes : docs/BIBLIOTHEQUE.md.', item: 'titre' },
     { key: 'CASA_QUIZ', label: 'Jeux : questions du quiz', desc: 'Vos questions pour le « Quiz du bus » (rubrique Jeux). Une bonne réponse et trois mauvaises ; l’explication s’affiche après la réponse. Elles forment le thème « Questions de la rédaction » et passent aussi dans « Tous les sports ». « sport » : Football, Basket, Handball, Volley-ball ou Hockey (affiché en grand pendant la question ; vide = « Culture sport »). N’ajoutez que des faits vérifiés.', item: 'question' },
     { key: 'CASA_TROPHEES', label: 'Les Marées d’or (trophées)', desc: 'La soirée des trophées du sport local (page « Les Marées d’or »). Phase : preparation, propositions, vote, jury, ceremonie ou palmares (le vote du public s’ouvre en phase « vote »). Pour chaque prix : les nommé(e)s (nom, club, photo, pourquoi, note du jury et des pairs sur 100), le nom de la personne qui remet le trophée, et le ou la lauréat(e) à remplir seulement le soir. Ne publiez un(e) nommé(e) qu’avec son accord.' },
     { key: 'CASA_CULTURE', label: 'Culture', desc: 'Œuvres et photographies des salles Culture.', item: 'title' },
@@ -57,10 +58,11 @@
       emission: '', invite: '', inviteRole: '', description: '', video: '', sousTitres: '', fond: 'auto', fondPerso: '', fondVideo: '',
       chapitres: [], extraits: [], transcription: '', sponsor: '', sponsorLien: '', publierLe: '' },
     CASA_LIVRES_AUDIO: { id: '', semaine: '', titre: '', auteur: '', lecteur: '', duree: '', resume: '', pourquoi: '', img: '', audio: '', telecharger: '', source: 'LibriVox', licence: 'Domaine public', lienSource: '', droitsVerifies: false, actif: true, video: '', fondVideo: '' },
+    CASA_BIBLIOTHEQUE: { id: '', titre: '', auteur: '', genre: '', resume: '', pourquoi: '', img: '', format: 'PDF', pages: '', annee: '', acces: 'gratuit', prix: 0, fichier: '', fichierPrive: '', lienAchat: '', extrait: '', source: '', licence: '', lienSource: '', droitsVerifies: false, actif: true },
     CASA_QUIZ: { id: '', sport: '', question: '', bonne: '', faux1: '', faux2: '', faux3: '', explication: '', actif: true },
     CASA_VIDEOS: { url: '', title: '', dek: '', tag: '', date: '', dur: '', img: '', alt: '', id: '' },
     CASA_CLUBS: { id: '', name: '', sport: 'Football', city: '', niveau: '', fondation: '', stade: '', logo: '', img: '', handi: '', handiInfos: '' },
-    CASA_JOUEURS: { id: '', num: '', name: '', role: 'Attaquant', club: '', clubLabel: '', sport: '', img: '', masquer: false, statsSaisonNom: '', statsSaison: [{ k: '', v: '' }], statsSource: '', statsMaj: '' },
+    CASA_JOUEURS: { id: '', num: '', name: '', role: 'Attaquant', club: '', clubLabel: '', sport: '', img: '', masquer: false, statsSaisonNom: '', statsSaison: [{ k: '', v: '' }], statsPassees: [{ saison: '', k: '', v: '' }], statsSource: '', statsMaj: '' },
     CASA_ENCARTS: { id: '', nom: '', img: '', site: '', texte: '', actif: true },
     CASA_PARTENAIRES: { id: '', name: '', mono: '', logo: '', logoFond: '#ffffff', sector: '', city: '', tier: 'Club', color: '#163a5f', since: 2026, perk: '', adresse: '', telephone: '', email: '', horaires: '', desc: '', site: '', app: '', real: true },
     CASA_ABONNEMENTS: { id: '', name: '', mois: 0, an: 0, perks: [''], casab: false, gazette: '', paper: false, famille: 0, jeunes: false, masque: false },
@@ -68,7 +70,7 @@
     CASA_CULTURE: { salle: '3', title: '', author: '', year: '', technique: '', img: '', alt: '', text: '' }
   };
   // Modèle d'un élément ajouté dans une sous-liste vide
-  var NESTED = { nommes: { nom: '', club: '', photo: '', pourquoi: '', jury: '', pairs: '' }, statsSaison: { k: '', v: '' }, chapitres: { debut: '0:00', titre: '' }, extraits: { debut: '0:00', fin: '0:30', titre: '' }, cols3: { h: '', t: '' }, stats: { k: '', l: '' }, enbref: { h: '', t: '' }, card: { k: '', v: '' }, qs: { n: '', q: '', a: '' }, pts: { t: '' }, entries: { w: '', s: '', d: '' }, baro: { dir: 'up', h: '', t: '' }, classement: { t: '' }, blocks: { img: '', sport: '', title: '', text: '' }, retenir: { n: '', h: '', t: '' }, textes: { avant: '', apres: '', apresEn: '', page: '' }, images: { avant: '', apres: '', page: '' }, dates: { annee: '', titre: '', texte: '', titreEn: '', texteEn: '' }, etapes: { annee: '', titre: '', photo: '', alt: '', paragraphes: [] }, etapesEn: { annee: '', titre: '', alt: '', paragraphes: [] }, piliers: { titre: '', texte: '' }, piliersEn: { titre: '', texte: '' }, paras: { t: '' }, sections: ['', ''], collections: { ligne: '', nom: '', accroche: '', titre: '', texte: '', image: '' }, maillots: { nom: '', club: '', sport: 'Football', city: '', logo: '', boutiqueUrl: '', plateforme: '', partenaire: false, codePromo: '', avantage: '', verification: '', actif: true } };
+  var NESTED = { nommes: { nom: '', club: '', photo: '', pourquoi: '', jury: '', pairs: '' }, statsSaison: { k: '', v: '' }, statsPassees: { saison: '', k: '', v: '' }, chapitres: { debut: '0:00', titre: '' }, extraits: { debut: '0:00', fin: '0:30', titre: '' }, cols3: { h: '', t: '' }, stats: { k: '', l: '' }, enbref: { h: '', t: '' }, card: { k: '', v: '' }, qs: { n: '', q: '', a: '' }, pts: { t: '' }, entries: { w: '', s: '', d: '' }, baro: { dir: 'up', h: '', t: '' }, classement: { t: '' }, blocks: { img: '', sport: '', title: '', text: '' }, retenir: { n: '', h: '', t: '' }, textes: { avant: '', apres: '', apresEn: '', page: '' }, images: { avant: '', apres: '', page: '' }, dates: { annee: '', titre: '', texte: '', titreEn: '', texteEn: '' }, etapes: { annee: '', titre: '', photo: '', alt: '', paragraphes: [] }, etapesEn: { annee: '', titre: '', alt: '', paragraphes: [] }, piliers: { titre: '', texte: '' }, piliersEn: { titre: '', texte: '' }, paras: { t: '' }, sections: ['', ''], collections: { ligne: '', nom: '', accroche: '', titre: '', texte: '', image: '' }, maillots: { nom: '', club: '', sport: 'Football', city: '', logo: '', boutiqueUrl: '', plateforme: '', partenaire: false, codePromo: '', avantage: '', verification: '', actif: true } };
   // ---------- La Gazette : 31 pages (la Une, le sommaire, puis 29 pages intérieures) et ses cartons ----------
   var GZ_PAGES = 31, GZ_INNER = 29;
   var GZ_MODELS = [
@@ -105,7 +107,7 @@
     salle: 'Salle (1 tableau, 2 lieux, 3 photo, 4 textile)', technique: 'Technique', text: 'Texte', texte: 'Texte', surtitre: 'Surtitre', accroche: 'Accroche', avantages: 'Avantages', note: 'Note', collections: 'Collections', maillots: 'Vos maillots de cœur : boutiques officielles des clubs', maillotsTitre: 'Vos maillots de cœur : titre', maillotsTexte: 'Vos maillots de cœur : phrase d’introduction', boutiqueUrl: 'Adresse de la boutique du club (https://…, marquée « vient de Casa Besports »)', plateforme: 'Plateforme de la boutique (HelloAsso, Kalisport…)', partenaire: 'Club partenaire : accord de commission signé (affiche « Partenaire » et la mention « lien partenaire »)', codePromo: 'Code partenaire donné par le club (ex. CASABE), sert à compter vos ventes', avantage: 'Avantage du code pour l’acheteur (ex. −5 %)', verification: 'Vérification du lien (note pour vous, non affichée sur le site)', maillotsMention: 'Vos maillots de cœur : mention « liens partenaires » (affichée dès qu’un club est partenaire)',
     brouillon: 'Brouillon : page masquée dans la Gazette (décochez après relecture pour la publier)', numero: 'Numéro', mention: 'Mention', legende: 'Légende', sec: 'Cahier', kind: 'Carton (modèle de page)', rubric: 'Rubrique', script: 'Sous-titre', kicker: 'Chapeau', paras: 'Paragraphes', t: 'Paragraphe',
     imgCap: 'Légende de l’image', quote: 'Citation', quoteBy: 'Auteur de la citation', modeParDefaut: 'Fond par défaut (aucun, photo, lieux)', pages: 'Pages', paragraphes: 'Paragraphes', paragraphesEn: 'Paragraphes (anglais)',
-    city: 'Ville', num: 'Numéro de maillot', role: 'Poste ou fonction', club: 'Club (identifiant, voir la section Clubs)', clubLabel: 'Nom du club affiché (facultatif)', masquer: 'Masquer ce joueur sur le site', statsSaisonNom: 'Statistiques : saison (ex. 2026-27)', statsSaison: 'Statistiques de la saison, vérifiées (ex. Buts : 12). Vide = rien d’affiché', statsSource: 'Source des statistiques (feuilles de match, club, fédération…)', statsMaj: 'Statistiques mises à jour le (AAAA-MM-JJ)', sector: 'Secteur d’activité', tier: 'Niveau de partenariat (Platinum, Or ou Club)', site: 'Site internet du partenaire (lien, marqué « vient de Casa Besports »)', app: 'Application du partenaire (lien, facultatif)',
+    city: 'Ville', num: 'Numéro de maillot', role: 'Poste ou fonction', club: 'Club (identifiant, voir la section Clubs)', clubLabel: 'Nom du club affiché (facultatif)', masquer: 'Masquer ce joueur sur le site', statsSaisonNom: 'Statistiques : saison (ex. 2026-27)', statsSaison: 'Statistiques de la saison, vérifiées (ex. Buts : 12). Vide = rien d’affiché', statsPassees: 'Saisons précédentes, vérifiées (saison, statistique, valeur : ex. 2025-26 · Buts · 9). Elles s’ajoutent au sélecteur de saison', statsSource: 'Source des statistiques (feuilles de match, club, fédération…)', statsMaj: 'Statistiques mises à jour le (AAAA-MM-JJ)', sector: 'Secteur d’activité', tier: 'Niveau de partenariat (Platinum, Or ou Club)', site: 'Site internet du partenaire (lien, marqué « vient de Casa Besports »)', app: 'Application du partenaire (lien, facultatif)',
     color: 'Couleur du logo (#xxxxxx)', since: 'Partenaire depuis (année)', perk: 'Avantage offert', real: 'Vrai partenaire (affiché)', mois: 'Prix par mois (€)', an: 'Prix par an (€)', perks: 'Avantages', casab: 'Donne accès à BE+',
     gazette: 'Gazette incluse (num, pap, duo ou vide)', paper: 'Envoi papier', bienvenue: 'Message de bienvenue (épinglé)', sondage: 'Sondage de la semaine', question: 'Question (vide = pas de sondage)', options: 'Réponses possibles',
     actif: 'Affiché sur le site',
@@ -480,7 +482,7 @@
     // Fenêtres ouvertes par-dessus (assistant IA, rognage) : gardées quand l'espace se redessine
     var garder = Array.prototype.slice.call(root.children).filter(function (c) { return c.classList && c.classList.contains('cba-keep'); });
     root.textContent = '';
-    var tabs = [['msg', 'Messagerie', unread()], ['content', 'Contenus du site', 0], ['sport', 'Résultats', 0], ['direct', 'Direct BE+', 0], ['img', 'Images', 0], ['subs', 'Abonnés', 0], ['carnet', 'Carnet de contacts', 0], ['clics', 'Clics boutiques', 0], ['notif', 'Notifications', 0], ['valid', 'Demandes à valider', pendingVal()], ['team', 'Équipe et accès', pendingReqs()], ['help', 'Aide', 0]];
+    var tabs = [['msg', 'Messagerie', unread()], ['content', 'Contenus du site', 0], ['sport', 'Résultats', 0], ['direct', 'Direct BE+', 0], ['img', 'Images', 0], ['subs', 'Abonnés', 0], ['carnet', 'Carnet de contacts', 0], ['clics', 'Clics boutiques', 0], ['notif', 'Notifications', 0], ['diapos', 'Diapos', 0], ['valid', 'Demandes à valider', pendingVal()], ['team', 'Équipe et accès', pendingReqs()], ['help', 'Aide', 0]];
     // Onglets en panneau latéral gauche (même style que le menu « Plus » du site) : toujours visible sur grand écran, tiroir sur téléphone
     var cur = tabs.filter(function (t) { return t[0] === S.tab; })[0] || tabs[0];
     var alerts = tabs.reduce(function (n, t) { return n + (t[2] || 0); }, 0);
@@ -508,7 +510,7 @@
     var w = E('div', { class: 'cba-wrap' });
     if (S.setup === 'sql') add(w, E('div', { class: 'cba-note' }, E('strong', {}, 'Une étape à faire une seule fois. '), 'La base de l’espace administrateur n’est pas encore installée : ouvrez Supabase › SQL Editor › New query, collez le contenu du fichier supabase/administration.sql du dépôt, puis cliquez « Run ». Rechargez ensuite cette page. (Guide : docs/ESPACE-ADMIN.md)'));
     else if (S.setup === 'norole') add(w, E('div', { class: 'cba-note' }, 'Votre compte n’est pas reconnu comme administrateur par Supabase : vérifiez que votre adresse e-mail est confirmée et qu’elle figure dans la table « equipe » avec le rôle admin.'));
-    add(w, ({ msg: viewMsg, content: viewContent, sport: viewSport, direct: viewDirect, img: viewImages, subs: viewSubs, carnet: viewCarnet, clics: viewClics, notif: viewNotif, valid: viewValid, team: viewTeam, help: viewHelp })[S.tab]());
+    add(w, ({ msg: viewMsg, content: viewContent, sport: viewSport, direct: viewDirect, img: viewImages, subs: viewSubs, carnet: viewCarnet, clics: viewClics, notif: viewNotif, diapos: viewDiapos, valid: viewValid, team: viewTeam, help: viewHelp })[S.tab]());
     add(body, w); add(main, body);
     body.scrollTop = y;
     garder.forEach(function (c) { root.appendChild(c); });
@@ -560,6 +562,22 @@
   function ouvrirCv(ref) {
     close();
     setTimeout(function () { var app = window.CasaSite; if (!app) return; app.setState({ rsu: Object.assign({}, app.state.rsu || {}, { adm: 'cv' }), cvu: Object.assign({}, app.state.cvu || {}, { cvSel: ref || '', cvChk: null }), cvAdm: null }); app._cvAdmL = false; app.go('studio', { studioTab: 'reseau' }); }, 450);
+  }
+  // ================= DIAPOS BE+ : présentation de l'application, FAQ et présentations adaptables (js/diapos.js) =================
+  function viewDiapos() {
+    var box = E('div', {});
+    add(box, E('h1', { class: 'cba-h' }, 'Diapos BE+'));
+    add(box, E('p', { class: 'cba-sub' }, 'Format publication Instagram (4:5), couleurs et polices BE+. La présentation de l’application et la FAQ sont publiques (pages Application et Contact, bas de page). « Nouvelle présentation » crée une présentation privée adaptée à un public, avec les vrais chiffres du site, vos chiffres et vos rendez-vous.'));
+    var zone = E('div', {}); add(box, zone);
+    var monter = function () {
+      window.CasaDiapos.admin(zone, {
+        toast: toast, db: A.db ? function (fn) { return A.db(fn); } : null, saveContent: A.saveContent, resetContent: A.resetContent, uploadFile: uploadFile,
+        stats: function () { return window.CasaSite && window.CasaSite.diaposStats ? window.CasaSite.diaposStats() : {}; }
+      });
+    };
+    if (window.CasaDiapos) monter();
+    else if (window.CasaCharge && window.CASA_LIBS && window.CASA_LIBS.diapos) { add(zone, E('p', {}, 'Chargement…')); window.CasaCharge(window.CASA_LIBS.diapos).then(function () { if (zone.isConnected) monter(); }, function () { zone.textContent = 'Les diapos n’ont pas pu se charger. Vérifiez votre connexion.'; }); }
+    return box;
   }
   function viewValid() {
     var V = S.val, bp = V.badges.filter(function (b) { return b.statut === 'en_attente'; }), bo = V.badges.filter(function (b) { return b.statut !== 'en_attente' && b.statut !== 'brouillon'; }), bd = V.badges.filter(function (b) { return b.statut === 'brouillon'; });
@@ -815,7 +833,7 @@
   // ================= CONTENUS =================
   // Familles de sections (écran « Contenus du site ») ; une section absente d'ici va dans « Autres »
   var FAMILLES = [
-    ['Éditorial', 'Articles, Gazette, vidéos, podcast', ['CASA_ARTICLES', 'CASA_GAZETTE', 'CASA_VIDEOS', 'CASA_PODCAST', 'CASA_LIVRES_AUDIO', 'CASA_CULTURE', 'CASA_QUIZ']],
+    ['Éditorial', 'Articles, Gazette, vidéos, podcast', ['CASA_ARTICLES', 'CASA_GAZETTE', 'CASA_VIDEOS', 'CASA_PODCAST', 'CASA_LIVRES_AUDIO', 'CASA_BIBLIOTHEQUE', 'CASA_CULTURE', 'CASA_QUIZ']],
     ['Clubs et sport', 'Clubs, joueurs, règles, lieux', ['CASA_CLUBS', 'CASA_HANDISPORT', 'CASA_JOUEURS', 'CASA_REGLEMENTS', 'CASA_STADES', 'CASA_LIEUX', 'CASA_CLUBHOUSE']],
     ['Boutique, offres et partenaires', 'Ce qui se vend et ceux qui soutiennent', ['CASA_BOUTIQUE', 'CASA_PRODUITS', 'CASA_ABONNEMENTS', 'CASA_OFFRES_PRO', 'CASA_TARIFS', 'CASA_PARTENAIRES', 'CASA_ENCARTS']],
     ['Pages et habillage', 'À propos, fonds, réseaux, pages légales', ['CASA_APROPOS', 'CASA_VISITES', 'CASA_FONDS', 'CASA_RESEAUX', 'CASA_LEGAL', 'CASA_RETOUCHES']]
@@ -1056,7 +1074,7 @@
 
   // ---------- Aperçu sur le site, avant publication ----------
   var PV = null, pvBar = null;
-  var VIEW_OF = { CASA_ARTICLES: 'news', CASA_CLUBS: 'clubs', CASA_HANDISPORT: 'handisport', CASA_JOUEURS: 'players', CASA_PARTENAIRES: 'partners', CASA_ABONNEMENTS: 'offers', CASA_OFFRES_PRO: 'work', CASA_TARIFS: 'partners', CASA_CLUBHOUSE: 'clubhouse', CASA_REGLEMENTS: 'disciplines', CASA_STADES: 'app', CASA_GAZETTE_NUMERO: 'gazette', CASA_GAZETTE: 'gazette', CASA_LIEUX: 'home', CASA_BOUTIQUE: 'shop', CASA_PRODUITS: 'shop', CASA_VIDEOS: 'videos', CASA_PODCAST: 'podcast', CASA_TROPHEES: 'trophees', CASA_LIVRES_AUDIO: 'podcast', CASA_QUIZ: 'jeux', CASA_CULTURE: 'culture', CASA_FONDS: 'home', CASA_APROPOS: 'about', CASA_VISITES: 'about', CASA_LEGAL: 'legal', CASA_LEGAL_MAJ: 'legal', CASA_SPORT: 'live', CASA_RETOUCHES: 'home', CASA_RESEAUX: 'home', CASA_ENCARTS: 'news' };
+  var VIEW_OF = { CASA_ARTICLES: 'news', CASA_CLUBS: 'clubs', CASA_HANDISPORT: 'handisport', CASA_JOUEURS: 'players', CASA_PARTENAIRES: 'partners', CASA_ABONNEMENTS: 'offers', CASA_OFFRES_PRO: 'work', CASA_TARIFS: 'partners', CASA_CLUBHOUSE: 'clubhouse', CASA_REGLEMENTS: 'disciplines', CASA_STADES: 'app', CASA_GAZETTE_NUMERO: 'gazette', CASA_GAZETTE: 'gazette', CASA_LIEUX: 'home', CASA_BOUTIQUE: 'shop', CASA_PRODUITS: 'shop', CASA_VIDEOS: 'videos', CASA_PODCAST: 'podcast', CASA_LIVRES_AUDIO: 'podcast', CASA_BIBLIOTHEQUE: 'bibliotheque', CASA_TROPHEES: 'trophees', CASA_QUIZ: 'jeux', CASA_CULTURE: 'culture', CASA_FONDS: 'home', CASA_APROPOS: 'about', CASA_VISITES: 'about', CASA_LEGAL: 'legal', CASA_LEGAL_MAJ: 'legal', CASA_SPORT: 'live', CASA_RETOUCHES: 'home', CASA_RESEAUX: 'home', CASA_ENCARTS: 'news' };
   function openCardIdx(k) { if (k === 'CASA_GAZETTE' && S.gzSel != null) return S.gzSel; var m = null; Object.keys(S.openCards || {}).forEach(function (p) { var r = p.match(new RegExp('^' + k + '\\[(\\d+)\\]$')); if (r && S.openCards[p]) m = Number(r[1]); }); return m; }
   function startPreview(k, value) {
     var site = window.CasaSite; if (!site || PV) return;
@@ -1222,7 +1240,7 @@
     if (Array.isArray(v)) return listField(parent, k, label, path, top);
     if (v && typeof v === 'object') {
       var keys = Object.keys(v).filter(function (x) { return x.slice(0, 2) !== '__'; });
-      var LB = S.key === 'CASA_VIDEOS' ? Object.assign({}, LABELS, VIDEO_LABELS) : S.key === 'CASA_VISITES' ? Object.assign({}, LABELS, VISITE_LABELS) : LABELS;
+      var LB = S.key === 'CASA_BIBLIOTHEQUE' ? Object.assign({}, LABELS, BIB_LABELS) : S.key === 'CASA_VIDEOS' ? Object.assign({}, LABELS, VIDEO_LABELS) : S.key === 'CASA_VISITES' ? Object.assign({}, LABELS, VISITE_LABELS) : LABELS;
       var inner = keys.map(function (x) { return field(v, x, LB[x] || x, path + '.' + x); });
       return top ? E('div', {}, inner) : E('fieldset', {}, E('legend', {}, label), inner);
     }
@@ -1247,6 +1265,11 @@
       return [lab, sel];
     }
     if ((S.key === 'CASA_LIVRES_AUDIO' && k === 'semaine') || (S.key === 'CASA_PODCAST' && k === 'date')) return [lab, dateField(parent, k)];
+    if (S.key === 'CASA_BIBLIOTHEQUE' && BIB_SELECTS[k]) {
+      var bo = BIB_SELECTS[k].slice(); if (str && !bo.some(function (o) { return o[0] === str; })) bo.unshift([str, str]);
+      return [lab, E('select', { class: 'cba-in', onchange: function (e) { parent[k] = e.target.value; mark(); } }, bo.map(function (o) { return E('option', { value: o[0], selected: o[0] === str || null }, o[1]); }))];
+    }
+    if (S.key === 'CASA_BIBLIOTHEQUE' && (k === 'fichier' || k === 'fichierPrive')) return [lab, livreField(parent, k, k === 'fichierPrive')];
     if (k === 'audio') return [lab, audioField(parent, k)];
     if (S.key === 'CASA_VIDEOS' && k === 'url') return [lab, videoUrlField(parent, k)];
     if ((S.key === 'CASA_PODCAST' || S.key === 'CASA_LIVRES_AUDIO') && (k === 'video' || k === 'fondVideo')) return [lab, audioField(parent, k, 'video')];
@@ -1369,6 +1392,58 @@
     cadre: [['', 'Automatique'], ['suspendue', 'Cadre suspendu à un clou'], ['tableau', 'Tableau doré'], ['affiche', 'Tirage à coins en laiton']],
     ouvre: [['', 'Rien (pas de bouton)'], ['expo', 'L’exposition'], ['parcours', 'Les Escales du Cotentin'], ['concours', 'Le concours photo'], ['oeuvre', 'L’œuvre du jour'], ['lieux', 'Les lieux de culture']]
   };
+  // ---------- Bibliothèque BE+ (contenus/bibliotheque.js, docs/BIBLIOTHEQUE.md) ----------
+  var BIB_LABELS = {
+    id: 'Identifiant (rempli tout seul ; ne plus le changer une fois le livre vendu)', titre: 'Titre du livre', auteur: 'Auteur', genre: 'Genre ou sport (ex. Football, Récit, Entraînement)',
+    resume: 'Résumé du livre', pourquoi: 'Pourquoi BE+ le recommande (facultatif)', img: 'Couverture (image verticale ; vide = couverture BE+ avec le titre)',
+    format: 'Format', pages: 'Nombre de pages (facultatif)', annee: 'Année de parution (facultatif)', acces: 'Accès',
+    prix: 'Prix en euros (livre payant vendu par Casa Besports, ex. 4.90)', fichier: 'Livre gratuit : le fichier PDF ou EPUB, ou son adresse chez la source',
+    fichierPrive: 'Livre payant : le fichier protégé (ouvert seulement par les acheteurs)', lienAchat: 'Livre payant vendu ailleurs : lien d’achat (éditeur, librairie…)',
+    extrait: 'Extrait gratuit à lire avant d’acheter (adresse, facultatif)', source: 'Source ou éditeur (Wikisource, Gallica, nom de l’éditeur…)', licence: 'Licence (Domaine public, Creative Commons, Tous droits réservés…)',
+    lienSource: 'Page du livre chez la source (preuve des droits)', droitsVerifies: 'Droits vérifiés : libre de droits, accord écrit, ou livre vendu avec l’accord de l’auteur (obligatoire pour l’afficher)', actif: 'Affiché sur le site'
+  };
+  var BIB_SELECTS = {
+    acces: [['gratuit', 'Gratuit (lecture et téléchargement libres)'], ['payant', 'Payant']],
+    format: [['PDF', 'PDF'], ['EPUB', 'EPUB'], ['PDF et EPUB', 'PDF et EPUB']]
+  };
+  function bibType(f) {
+    var ext = (/\.(pdf|epub)$/i.exec(f.name || '') || [0, ''])[1].toLowerCase();
+    if (!ext && f.type === 'application/pdf') ext = 'pdf';
+    if (!ext && f.type === 'application/epub+zip') ext = 'epub';
+    return ext ? { ext: ext, mime: ext === 'pdf' ? 'application/pdf' : 'application/epub+zip' } : null;
+  }
+  // Fichier d'un livre : public (dossier livres/ du stockage « site ») ou protégé (stockage privé « bibliotheque », dossier = identifiant du livre)
+  function livreField(parent, k, prive) {
+    var inp = E('input', { class: 'cba-in', value: parent[k] || '', placeholder: prive ? 'Rempli par « Envoyer le fichier protégé »' : 'Adresse du PDF ou de l’EPUB, ou bouton « Envoyer le livre »', oninput: function (e) { parent[k] = e.target.value.trim(); mark(); } });
+    var lab0 = prive ? 'Envoyer le fichier protégé' : 'Envoyer le livre';
+    var btn = E('button', { type: 'button', class: 'cba-btn sm' }, lab0);
+    var file = E('input', { type: 'file', accept: '.pdf,.epub,application/pdf,application/epub+zip', style: 'display:none', onchange: function (e) {
+      var f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
+      var t = bibType(f);
+      if (!t) { err(new Error('Choisissez un fichier PDF ou EPUB')); return; }
+      if (f.size > 50 * 1024 * 1024) { err(new Error('Fichier trop lourd (50 Mo maximum) : compressez le PDF (images moins lourdes) ou utilisez l’EPUB')); return; }
+      if (!parent.id) parent.id = slug(parent.titre || f.name.replace(/\.[^.]+$/, ''));
+      var nom = slug(f.name.replace(/\.[^.]+$/, '')) + '-' + Math.random().toString(36).slice(2, 6) + '.' + t.ext;
+      var blob = f.type === t.mime ? f : new Blob([f], { type: t.mime });
+      btn.disabled = true; btn.textContent = 'Envoi…';
+      var fin = function () { btn.disabled = null; btn.textContent = lab0; };
+      var envoi = prive
+        ? A.db(function (c) { return c.storage.from('bibliotheque').upload(parent.id + '/' + nom, blob, { upsert: true, contentType: t.mime }); }).then(function () { return parent.id + '/' + nom; })
+        : A.uploadImage(blob, 'livres/' + nom);
+      envoi.then(function (u) {
+        parent[k] = u; inp.value = u; if (!parent.format || parent.format === 'PDF' || parent.format === 'EPUB') parent.format = t.ext === 'pdf' ? 'PDF' : 'EPUB';
+        if (prive) parent.acces = 'payant';
+        mark(); fin(); toast((prive ? 'Fichier protégé enregistré' : 'Livre enregistré') + ' : pensez à « Enregistrer et publier »');
+        render();
+      }, function (er) {
+        fin(); var m = String((er && er.message) || er);
+        err(/bucket|not found|mime|type|size|large|exceed|row-level|policy/i.test(m) ? new Error('Le stockage refuse ce livre : lancez une fois supabase/bibliotheque.sql dans Supabase (voir docs/BIBLIOTHEQUE.md)') : er);
+      });
+    } });
+    btn.addEventListener('click', function () { file.click(); });
+    var aide = prive ? E('p', { class: 'cba-sub', style: 'margin:.3rem 0 0' }, 'Ce fichier n’a pas d’adresse publique : seuls les acheteurs (et vous) peuvent l’ouvrir, depuis la page Bibliothèque.') : null;
+    return E('div', {}, inp, E('div', { class: 'cba-row', style: 'margin-top:.35rem' }, btn, file, !prive && parent[k] ? E('a', { href: parent[k], target: '_blank', rel: 'noopener', class: 'cba-btn sm' }, 'Ouvrir') : null), aide);
+  }
   var VIDEO_LABELS = {
     url: 'La vidéo : fichier envoyé ou lien YouTube, Vimeo, Facebook…', title: 'Titre de la vidéo', dek: 'Résumé en une phrase (facultatif)',
     tag: 'Rubrique ou discipline (ex. Football, Interview)', date: 'Date affichée (ex. 29 novembre)', dur: 'Durée (ex. 2:35, facultatif)',
@@ -2775,6 +2850,10 @@
 
   // Aide : une fiche par onglet, dans l'ordre du panneau, avec un bouton qui ouvre l'onglet concerné et une recherche
   var AIDE = [
+    { t: 'Onglet Diapos', tab: 'diapos', p: [
+      'La présentation de l’application (22 diapos) et la FAQ BE+ (25 diapos), au format publication Instagram 4:5, couleurs et polices BE+. Elles s’affichent sur les pages Application et Contact et en bas de chaque page. Modifiez une diapo puis « Publier ».',
+      '« ＋ Nouvelle présentation » : une présentation privée pour un rendez-vous (club, association, entreprise, collectivité, athlète), remplie avec les vrais chiffres du site et les tarifs de ce public. Ajoutez vos chiffres vérifiés et vos rendez-vous, puis « Enregistrer » (supabase/diapos.sql à lancer une fois pour la retrouver sur tous vos appareils).',
+      '« ▶ Présenter » en plein écran ; téléchargement en PNG, ZIP, PDF ou vidéo.'] },
     { t: 'Pour commencer', p: [
       'Le panneau de gauche liste les onglets (sur téléphone, bouton ☰ en haut à gauche). Un chiffre à côté d’un onglet = quelque chose vous attend (message non lu, demande à valider…).',
       'Pour revenir au site : « Voir le site ✕ » en haut à droite. Vous ne perdez rien : une section modifiée mais pas publiée reste gardée en brouillon sur cet appareil.',
@@ -2794,6 +2873,10 @@
       'Contenus du site › Vidéos › « + Ajouter une vidéo » : envoyez un fichier .mp4 (50 Mo maximum) depuis l’ordinateur ou le téléphone, ou collez un lien YouTube, Vimeo, Dailymotion, Facebook, Instagram, TikTok… Vérifiez le titre puis « Enregistrer et publier ».',
       'YouTube, Vimeo, Dailymotion et les fichiers envoyés se lisent directement sur la page Vidéos ; la vignette YouTube est prise toute seule. Vidéo plus lourde : mettez-la sur YouTube (même « non répertoriée ») et collez le lien.',
       'Les épisodes du podcast se gèrent dans la section « Podcast · Casa Studio », de la même façon.'] },
+    { t: 'Bibliothèque : livres numériques', tab: 'content', sec: 'CASA_BIBLIOTHEQUE', btn: 'Ouvrir la Bibliothèque', p: [
+      'Contenus du site › « Bibliothèque : livres numériques » › « + Ajouter » : titre, auteur, résumé, couverture, puis « Accès » gratuit ou payant. Cochez « Droits vérifiés » : sans cette case, le livre reste caché.',
+      'Gratuit : « Envoyer le livre » (PDF ou EPUB, 50 Mo maximum) ou collez l’adresse du livre chez la source (Wikisource, Gallica, Project Gutenberg…). Payant : le prix, puis « Envoyer le fichier protégé » ; seul l’acheteur pourra l’ouvrir, après paiement par carte. Un livre vendu ailleurs : collez simplement le lien d’achat.',
+      'Chaque vente arrive dans la Messagerie (« Livre vendu »). Mise en place une seule fois : supabase/bibliotheque.sql, puis redéployer les fonctions « paiement » et « stripe-webhook » (docs/BIBLIOTHEQUE.md).'] },
     { t: 'Retoucher n’importe quel texte ou image', p: [
       'Sur le site (espace admin fermé), bouton « ✎ Retoucher » en bas à gauche : cliquez sur un titre, un paragraphe, un bouton ou une image, modifiez, « Appliquer » pour voir le résultat, puis « Publier » dans la barre noire. « Naviguer » permet de changer de page sans perdre vos retouches.',
       'Dans le panneau de retouche : déplacer un élément, changer la police, les couleurs, masquer, ajouter un lien. Tout se retrouve dans Contenus du site › Retouches des pages, où vous pouvez annuler une retouche.'] },
@@ -2863,7 +2946,7 @@
       E('input', { class: 'cba-in', type: 'search', placeholder: 'Chercher dans l’aide (vidéo, notification, abonné, photo…)', 'aria-label': 'Chercher dans l’aide', value: S.helpQ || '', style: 'margin:.2rem 0 1rem;max-width:520px', oninput: function (e) { S.helpQ = e.target.value; draw(); } }),
       list];
   }
-  var AIDE_TABS = { msg: 'Messagerie', content: 'Contenus du site', sport: 'Résultats', direct: 'Direct BE+', img: 'Images', subs: 'Abonnés', carnet: 'Carnet de contacts', clics: 'Clics boutiques', notif: 'Notifications', valid: 'Demandes à valider', team: 'Équipe et accès' };
+  var AIDE_TABS = { msg: 'Messagerie', content: 'Contenus du site', sport: 'Résultats', direct: 'Direct BE+', img: 'Images', subs: 'Abonnés', carnet: 'Carnet de contacts', clics: 'Clics boutiques', notif: 'Notifications', diapos: 'Diapos', valid: 'Demandes à valider', team: 'Équipe et accès' };
 
   window.CasaAdmin = { open: open, close: close, uploadFile: uploadFile, uploadVideo: uploadVideo, ensureCss: function () { if (!document.getElementById('cba-css')) document.head.appendChild(E('style', { id: 'cba-css', text: CSS })); }, editGazette: editGazette, editSection: function (k, i) { if (!S.open) open(); editSection(k, i == null ? null : i); }, wantOpen: wantOpen, cropImage: cropImage, isOpen: function () { return S.open; },
     // Outils prêtés à l'assistant IA de rédaction (js/redaction-ia.js)
