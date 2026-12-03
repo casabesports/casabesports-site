@@ -13,7 +13,7 @@
   try {
     var q = new URLSearchParams(location.search);
     if (q.get('paiement')) {
-      retour = { etat: q.get('paiement'), type: q.get('type') || '', formule: q.get('formule') || '', numero: q.get('numero') || '', cadeau: q.get('cadeau') === '1' };
+      retour = { etat: q.get('paiement'), type: q.get('type') || '', formule: q.get('formule') || '', numero: q.get('numero') || '', livre: q.get('livre') || '', cadeau: q.get('cadeau') === '1' };
       history.replaceState(null, '', location.pathname + location.hash);
     }
   } catch (e) {}
