@@ -151,7 +151,7 @@ class Component extends DCLogic {
       offerTab: 'Tout', readerOpen: false, page: 0, nlEmail: '', nlDone: false, tick: 0,
       hdrY: '0', scrolled: false, placeOverride: null, placeOpen: false, placeIdx: 0, partnerId: null, boardSel: null, sponsorFmt: 'a3', claimed: [],
       aiOpen: false, aiInput: '', aiTyping: false, aiMsgs: [{ role: 'bot', text: (typeof window !== 'undefined' && window.CASA_IA && window.CASA_IA.accueil) || 'Bonjour, je suis Casa IA. Posez-moi vos questions de sport et sur Casa Besports.', actions: [] }],
-      readerFont: 1, quizAns: {}, gzVote: this.readLS('cb-gz-vote', null), theme: this.loadTheme(), homeLayout: this.readLS('cb-home-layout', 'dashboard'), mods: this.readLS('cb-accueil-v2', null), favSports: this.readLS('cb-fav-sports', []), favClubs: this.readLS('cb-fav-clubs', []), cfQ: '', bgCouleur: this.readLS('cb-bg-couleur', null), bgTeinte: this.readLS('cb-bg-teinte', null), customizeOpen: false, wxExtra: this.readLS('cb-wx-extra', []), wxCity: this.readLS('cb-wx-city', 'Cherbourg'), wxLive: {}, wxLoading: false, priv: null, privFor: null, pvTab: 'jour', pvList: 'courses', pf: {}, pvMember: 'all', chTab: 'fil', bgMode: this.readLS('cb-bg-mode', null), crmTab: 'home', crmSel: null, crmType: 'Tous', crmOwner: 'Tous', crmRev: 0, prodImg: 0, cardColor: this.readLS('cb-card-color', 'noir'), chRoom: 'Tous', chAdCat: 'Tout', chOpen: {}, chf: {}, chRev: 0, cuTab: 'expo', cuKind: 'Tous', workIdx: null, votes: this.readLS('cb-votes', {}), cuf: {}, cuSent: false, tmWork: 40, tmRest: 20, tmRounds: 8, tmRunning: false, tmPhase: 'ready', tmLeft: 40, tmRound: 1, sysDark: this.sysDark(), themeMenuOpen: false, themeAnim: false, legalDoc: 'mentions', role: null, accReq: null, accMotif: '', accBusy: false, studioTab: 'dash', posts: null, editId: 'p1', edMode: 'write', reviewNote: '', commentDraft: '', aiOutKind: null, stQ: '', stFilter: 'all', inviteEmail: '',
+      readerFont: 1, quizAns: {}, gzVote: this.readLS('cb-gz-vote', null), theme: this.loadTheme(), homeLayout: this.readLS('cb-home-layout', 'dashboard'), mods: this.readLS('cb-accueil-v2', null), favSports: this.readLS('cb-fav-sports', []), favClubs: this.readLS('cb-fav-clubs', []), cfQ: '', bgCouleur: this.readLS('cb-bg-couleur', null), bgTeinte: this.readLS('cb-bg-teinte', null), customizeOpen: false, wxExtra: this.readLS('cb-wx-extra', []), wxCity: this.readLS('cb-wx-city', 'Cherbourg'), wxLive: {}, wxLoading: false, priv: null, privFor: null, pvTab: 'jour', pvList: 'courses', pf: {}, pvMember: 'all', chTab: 'fil', bgMode: this.readLS('cb-bg-mode', null), crmTab: 'home', crmSel: null, crmType: 'Tous', crmOwner: 'Tous', crmRev: 0, prodImg: 0, cardColor: this.readLS('cb-card-color', 'noir'), chRoom: 'Tous', chAdCat: 'Tout', chOpen: {}, chf: {}, chRev: 0, cuTab: 'parcours', cuKind: 'Tous', cgLieu: null, cgf: {}, cgSent: false, cgErr: '', cgBusy: false, workIdx: null, votes: this.readLS('cb-votes', {}), cuf: {}, cuSent: false, tmWork: 40, tmRest: 20, tmRounds: 8, tmRunning: false, tmPhase: 'ready', tmLeft: 40, tmRound: 1, sysDark: this.sysDark(), themeMenuOpen: false, themeAnim: false, legalDoc: 'mentions', role: null, accReq: null, accMotif: '', accBusy: false, studioTab: 'dash', posts: null, editId: 'p1', edMode: 'write', reviewNote: '', commentDraft: '', aiOutKind: null, stQ: '', stFilter: 'all', inviteEmail: '',
       rx: null, rxu: {}, rxServer: null, staffRole: 'redacteur', outils: [],
       rsu: {}, cvu: {}, clubRoleId: 'esph', clubEditId: null, verifId: '',
       creaN: 0, creaOpen: false, creaMsg: '', creaTeam: null, creaSure: ''
@@ -806,9 +806,8 @@ class Component extends DCLogic {
     if (has(/culture|musee|exposition|\bexpo\b|oeuvre|match du port|\bart\b|parcours|balade|visite|millet|theatre|trident|concours photo/)) {
       const CU = this.culture();
       if (has(/parcours|balade|courir|velo|randonn/)) return { text: 'Parcours sport & patrimoine :\n' + CU.routes.map((r) => '• ' + r.name + ' (' + r.sport + ', ' + r.area + ')').join('\n'), actions: [act('Voir les parcours', () => this.go('culture', { cuTab: 'parcours' }))] };
-      if (has(/concours|photo|vote/)) return { text: 'Le concours « Regards sur le sport local » est ouvert : votez pour vos images préférées ou proposez la vôtre.', actions: [act('Aller au concours', () => this.go('culture', { cuTab: 'concours' }))] };
-      if (has(/musee|visite|theatre|trident|millet|lieu/)) return { text: 'Lieux de culture de la Manche :\n' + CU.venues.slice(0, 6).map((v) => '• ' + v.name + ' — ' + v.city).join('\n'), actions: [act('Voir les lieux', () => this.go('culture', { cuTab: 'lieux' }))] };
-      return { text: 'L’exposition Casa Besports compte quatre salles : le tableau « Le match du port », les Lieux de légende, la photographie du terrain et le design textile.', actions: [act('Visiter l’exposition', () => this.go('culture', { cuTab: 'expo' })), act('Œuvre du jour', () => this.setState({ workIdx: new Date().getDate() % CU.flat.length, aiOpen: false }))] };
+      if (has(/musee|visite|theatre|trident|millet|lieu|billet|reserv|cadeau|t-?shirt/)) return { text: 'Lieux de culture de la Manche (billetterie officielle et cadeau BE+ sur demande) :\n' + CU.venues.slice(0, 6).map((v) => '• ' + v.name + ' — ' + v.city).join('\n'), actions: [act('Voir les lieux', () => this.go('culture', { cuTab: 'lieux' }))] };
+      return { text: 'La page Culture réunit les parcours sport & patrimoine (Les Escales du Cotentin) et les lieux de culture de la Manche, avec leur billetterie officielle. Après votre réservation, BE+ vous offre un t-shirt sur demande.', actions: [act('Voir les parcours', () => this.go('culture', { cuTab: 'parcours' })), act('Lieux et billetterie', () => this.go('culture', { cuTab: 'lieux' }))] };
     }
     // météo
     if (has(/meteo|quel temps|pluie|pleuvoir|vent|temperature|soleil|averse/)) {
@@ -1178,17 +1177,11 @@ class Component extends DCLogic {
       city: p.city || p.area || 'Cherbourg', level: p.level || 'Accessible',
       steps: p.escales.map((e) => [e.nom, e.d || ''])
     }));
-    const venues = [
-      ['Cité de la Mer', 'Musée', 'Cherbourg-en-Cotentin', 'Installée dans l’ancienne gare maritime transatlantique, elle est consacrée à l’exploration des océans ; on y visite notamment le sous-marin Le Redoutable.', 'gare'],
-      ['Musée de la Libération', 'Musée', 'Cherbourg-en-Cotentin', 'Au sommet de la Montagne du Roule, dans le fort, il retrace la libération de Cherbourg et de la Normandie en 1944.', 'rade'],
-      ['Musée Thomas-Henry', 'Musée', 'Cherbourg-en-Cotentin', 'Le musée des beaux-arts de Cherbourg conserve notamment un ensemble d’œuvres de Jean-François Millet, enfant de la Hague.', null],
-      ['Le Trident', 'Spectacle', 'Cherbourg-en-Cotentin', 'Scène nationale de Cherbourg-en-Cotentin : théâtre, danse, musique et cirque tout au long de la saison.', null],
-      ['Maison natale de Jean-François Millet', 'Patrimoine', 'Gréville-Hague', 'Au hameau de Gruchy, la maison où naquit en 1814 le peintre de L’Angélus et des Glaneuses.', 'jobourg'],
-      ['Airborne Museum', 'Musée', 'Sainte-Mère-Église', 'Consacré aux parachutistes américains largués sur le Cotentin dans la nuit du 5 au 6 juin 1944.', 'sme'],
-      ['Phare de Gatteville', 'Patrimoine', 'Gatteville-le-Phare', 'Le deuxième plus haut phare de France, 75 mètres face au raz de Barfleur.', 'gatteville'],
-      ['Abbaye du Mont-Saint-Michel', 'Patrimoine', 'Le Mont-Saint-Michel', 'Chef-d’œuvre de l’architecture médiévale, inscrit au patrimoine mondial de l’Unesco depuis 1979.', null],
-      ['Scriptorial d’Avranches', 'Musée', 'Avranches', 'Il présente les manuscrits médiévaux de l’abbaye du Mont-Saint-Michel.', null]
-    ].map(([name, kind, city, desc, placeId]) => ({ name, kind, city, desc, placeId }));
+    // Lieux de culture : contenus/visites.js › culture.lieuxDeCulture (Espace admin › Visites À propos et Culture)
+    const VC = (typeof window !== 'undefined' && window.CASA_VISITES && window.CASA_VISITES.culture) || {};
+    const venues = (Array.isArray(VC.lieuxDeCulture) ? VC.lieuxDeCulture : []).filter((v) => v && String(v.lieu || '').trim()).map((v) => ({
+      name: String(v.lieu).trim(), kind: String(v.genre || 'Patrimoine').trim(), city: String(v.ville || '').trim(), desc: String(v.presentation || '').trim(), placeId: String(v.histoire || '').trim() || null,
+      billetterie: /^https?:\/\//i.test(String(v.billetterie || '').trim()) ? String(v.billetterie).trim() : '', gest: String(v.gestionnaire || '').trim(), casaX: v.cadeauCasaX === true && !!String(v.gestionnaire || '').trim() }));
     const entries = [
     ].map(([title, id, author, base], i) => ({ id: 'e' + i, title, img: B(id), author, base }));
     this._cu = { rooms, flat, routes, venues, entries };
@@ -2029,12 +2022,12 @@ class Component extends DCLogic {
     // Mon quotidien (Mon espace), Météo (Le Terrain), Espace administrateur et rédaction (boutons Admin / Rédaction, Mon espace),
     // Mon badge BE+ (Espace rédaction), Trombinoscope (Espace rédaction et pied de page)
     const menuGroups = [
-      { titre: 'À voir, à jouer', items: mapGo([['Le podcast', 'podcast', 'Émissions et réactions d’après-match'], ['Ma compo AR', 'ar:lineup', 'Votre équipe posée sur le vrai terrain, en réalité augmentée'], ['Culture', 'culture', 'Œuvres, parcours et patrimoine'], ['Jeux', 'jeux', 'Le quiz du bus, devine le joueur']]) },
+      { titre: 'À voir, à jouer', items: mapGo([['Le podcast', 'podcast', 'Émissions et réactions d’après-match'], ['Ma compo AR', 'ar:lineup', 'Votre équipe posée sur le vrai terrain, en réalité augmentée'], ['Culture', 'culture', 'Parcours, patrimoine et lieux de culture'], ['Jeux', 'jeux', 'Le quiz du bus, devine le joueur']]) },
       { titre: 'Casa Besports', items: mapGo([['Offres', 'offers', 'Les abonnements BE+'], ['Partenaires', 'partners', 'Commerces et marques partenaires'], ['À propos', 'about', 'Notre histoire'], ['Contact', 'contact', 'Écrire à la rédaction']]) }
     ];
     // « Toutes les rubriques » (bloc facultatif de l'accueil) reste le plan complet du site
     const planGroups = [
-      { titre: 'À voir, à écouter', items: mapGo([['Le podcast', 'podcast', 'Émissions et réactions d’après-match'], ['Ma compo AR', 'ar:lineup', 'Votre équipe posée sur le vrai terrain, en réalité augmentée'], ['Culture', 'culture', 'Œuvres, parcours et patrimoine']]) },
+      { titre: 'À voir, à écouter', items: mapGo([['Le podcast', 'podcast', 'Émissions et réactions d’après-match'], ['Ma compo AR', 'ar:lineup', 'Votre équipe posée sur le vrai terrain, en réalité augmentée'], ['Culture', 'culture', 'Parcours, patrimoine et lieux de culture']]) },
       { titre: 'Au quotidien', items: mapGo([['Le Vestiaire', 'vestiaire', 'Planning, présences et fil de mon club'], ['Discussions', 'clubhouse:discussions', 'Le chat entre amis : groupes ouverts ou à huis clos'], ['Mon quotidien', 'private', 'Victoire du jour, agenda, listes, activité, budget sport'], ['Météo', 'meteo', 'Prévisions et conditions de jeu'], ['Jeux', 'jeux', 'Le quiz du bus, devine le joueur']]) },
       { titre: 'Casa Besports', items: mapGo([['Offres', 'offers', 'Les abonnements BE+'], ['Partenaires', 'partners', 'Commerces et marques partenaires'], ['À propos', 'about', 'Notre histoire'], ['Trombinoscope', 'badge:trombi', 'Les correspondants agréés BE+'], ['Contact', 'contact', 'Écrire à la rédaction']]) }
     ];
@@ -2114,7 +2107,10 @@ class Component extends DCLogic {
     // Plan coté du terrain « tableau noir » (js/visuels.js) et l'essentiel du règlement (contenus/reglements.js)
     const dTerrain = typeof CasaVisuels !== 'undefined' ? CasaVisuels.terrain(dName) : null;
     const dRegle = dTerrain && window.CASA_REGLEMENTS ? window.CASA_REGLEMENTS[dTerrain.cle] : null;
-    Object.assign(disc, { hasTerrain: !!dTerrain, terrain: dTerrain || { lignes: [], cotes: [], textes: [], vb: '0 0 1 1' }, cles: ((dRegle && dRegle.cles) || []).map(([k, v]) => ({ k, v })), hasCles: !!(dRegle && dRegle.cles && dRegle.cles.length) });
+    Object.assign(disc, { hasTerrain: !!dTerrain, terrain: dTerrain || { lignes: [], cotes: [], textes: [], vb: '0 0 1 1' }, cles: ((dRegle && dRegle.cles) || []).map(([k, v]) => ({ k, v })), hasCles: !!(dRegle && dRegle.cles && dRegle.cles.length),
+      vzCotes: s.vzCotes !== false, vzCotesAttr: s.vzCotes !== false ? 'oui' : 'non', vzCotesLbl: s.vzCotes !== false ? 'Masquer les cotes' : 'Afficher les cotes',
+      vzToggle: () => this.setState({ vzCotes: s.vzCotes === false }),
+      vzPlein: (e) => { try { const b = e && e.currentTarget && e.currentTarget.closest('.vz-tableau'); const t = b && b.querySelector('.vz-board'); if (t && t.requestFullscreen) t.requestFullscreen(); else if (t && t.webkitRequestFullscreen) t.webkitRequestFullscreen(); } catch (err) {} } });
 
     // ---------- clubs ----------
     // Clubs et disciplines : une seule rubrique. Les disciplines servent de filtre, avec un encart par discipline.
@@ -2807,7 +2803,7 @@ class Component extends DCLogic {
       ['Causeries d’avant-match', 'vestiaire', 'causerie coach compo tactique vestiaire'], ['Club House', 'clubhouse', 'club house fil entraide communauté'],
       ['Discussions', 'clubhouse:discussions', 'discussions chat messages groupe privé huis clos amis'], ['Ma carte membre', 'clubhouse:carte', 'carte membre numéro qr'],
       ['Le récap du lundi', 'recap', 'récap recap lundi newsletter lettre scores résultats week-end'], ['Le podcast', 'podcast', 'podcast émission audio casa studio'], ['Jeux', 'jeux', 'jeux quiz devine le joueur cartes'], ['Ma compo AR', 'ar:lineup', 'compo réalité augmentée ar caméra terrain'],
-      ['Casa Line Up', 'lineup', 'line up compo composition équipe terrain tactique'], ['Culture', 'culture', 'culture exposition œuvres patrimoine'],
+      ['Casa Line Up', 'lineup', 'line up compo composition équipe terrain tactique'], ['Culture', 'culture', 'culture parcours patrimoine lieux musées billetterie'],
       ['Les Escales du Cotentin', 'culture:parcours', 'escales parcours randonnée gps balade patrimoine'], ['Handisport et sport adapté', 'handisport', 'handisport handicap adapté'],
       ['Autour de moi', 'map', 'carte autour de moi territoire proche'], ['Météo', 'meteo', 'météo temps prévisions'], ['Boutique', 'shop', 'boutique maillots achats cherwood atelier'],
       ['Abonnements et offres', 'offers', 'abonnement offres be+ prix tarif'], ['La Gazette du Cotentin', 'offers:gazette', 'gazette magazine journal papier'],
@@ -3277,8 +3273,9 @@ class Component extends DCLogic {
 
     // ---------- culture ----------
     const CU = this.culture();
-    const cuTabsDef = [['expo', 'Exposition'], ['parcours', 'Parcours sport & patrimoine'], ['lieux', 'Lieux de culture'], ['concours', 'Concours photo']];
-    const cuTab = cuTabsDef.some((t) => t[0] === s.cuTab) ? s.cuTab : 'expo';
+    // Culture : deux rubriques seulement (Parcours sport & patrimoine, Lieux de culture)
+    const cuTabsDef = [['parcours', 'Parcours sport & patrimoine'], ['lieux', 'Lieux de culture']];
+    const cuTab = cuTabsDef.some((t) => t[0] === s.cuTab) ? s.cuTab : 'parcours';
     const cuTabs = cuTabsDef.map(([id, label]) => Object.assign(pill(id === cuTab), { label, sel: id === cuTab ? 'true' : 'false', pick: () => this.setState({ cuTab: id }) }));
     let flatIdx = 0;
     const rooms = CU.rooms.map((r) => Object.assign({}, r, { works: r.works.map((w) => { const idx = flatIdx++; return Object.assign({}, w, { open: () => this.setState({ workIdx: idx }) }); }) }));
@@ -3288,12 +3285,44 @@ class Component extends DCLogic {
     const entries = CU.entries.map((e) => { const mine = !!votes[e.id]; return Object.assign({}, e, { n: e.base + (mine ? 1 : 0) }); });
     const topN = Math.max.apply(null, entries.map((e) => e.n));
     const cuf = Object.assign({ title: '', author: '', rights: false }, s.cuf || {});
+    // Cadeau de réservation BE+ (t-shirt, sur demande) : la demande part dans la Messagerie de l'admin (table « messages »)
+    const CVt = (window.CASA_VISITES && window.CASA_VISITES.culture) || {};
+    const meCg = s.loggedIn ? { name: s.name || '', email: s.email || '' } : {};
+    const cgf0 = Object.assign({ nom: meCg.name || '', email: meCg.email || '', date: '', ref: '', tshirt: 'BE+', taille: '', ok: false }, s.cgf || {});
+    const cgSet = (k) => (e) => this.setState({ cgf: Object.assign({}, cgf0, { [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }), cgErr: '' });
+    const cg = Object.assign({}, cgf0, {
+      notSent: !s.cgSent, sent: !!s.cgSent, hasErr: !!s.cgErr, err: s.cgErr || '', sendLabel: s.cgBusy ? 'Envoi…' : 'Envoyer ma demande',
+      onNom: cgSet('nom'), onEmail: cgSet('email'), onDate: cgSet('date'), onRef: cgSet('ref'), onOk: () => this.setState({ cgf: Object.assign({}, cgf0, { ok: !cgf0.ok }), cgErr: '' }),
+      tailles: ['XS', 'S', 'M', 'L', 'XL', 'XXL'].map((t) => { const on = cgf0.taille === t; return Object.assign(pill(on), { label: t, on: on ? 'true' : 'false', pick: () => this.setState({ cgf: Object.assign({}, cgf0, { taille: t }), cgErr: '' }) }); }),
+      close: () => this.setState({ cgLieu: null, cgSent: false, cgErr: '' }),
+      send: () => {
+        if (s.cgBusy) return;
+        const f = cgf0, lieu = CU.venues.find((v) => v.name === s.cgLieu);
+        const manque = !f.nom.trim() ? 'Indiquez votre nom.' : !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email.trim()) ? 'Indiquez une adresse e-mail valide.' : !f.date ? 'Indiquez la date de votre visite.' : !f.ref.trim() ? 'Indiquez votre numéro de réservation ou de billet.' : !f.taille ? 'Choisissez une taille.' : !f.ok ? 'Cochez la case d’accord pour envoyer la demande.' : '';
+        if (manque || !lieu) { this.setState({ cgErr: manque || 'Lieu introuvable.' }); return; }
+        const d = { source: 'Cadeau billetterie', nom: f.nom.trim(), email: f.email.trim(), telephone: '', ville: lieu.city, profil: 'Visiteur', sujet: 'Cadeau de réservation · ' + lieu.name,
+          message: 'Demande de cadeau de réservation BE+\nLieu : ' + lieu.name + ' (' + lieu.city + ')' + (lieu.gest ? '\nGestionnaire : ' + lieu.gest : '') + '\nDate de la visite : ' + f.date.split('-').reverse().join('/') + '\nRéservation : ' + f.ref.trim() + '\nT-shirt : ' + (f.tshirt || 'BE+') + ', taille ' + f.taille,
+          consentement: 'oui', page: location.href };
+        const A = window.CasaAuth;
+        if (!A || !A.saveLead) { this.setState({ cgErr: 'Envoi impossible pour le moment. Écrivez-nous depuis la page Contact.' }); return; }
+        this.setState({ cgBusy: true, cgErr: '' });
+        A.saveLead(d).then(() => this.setState({ cgBusy: false, cgSent: true, cgf: Object.assign({}, cgf0, { ref: '', date: '', ok: false }) }),
+          () => this.setState({ cgBusy: false, cgErr: 'L’envoi n’a pas abouti. Vérifiez votre connexion et réessayez.' }));
+      }
+    });
     const cu = {
       tExpo: cuTab === 'expo', tParcours: cuTab === 'parcours', tLieux: cuTab === 'lieux', tConcours: cuTab === 'concours', rooms,
       pc: cuTab === 'parcours' ? this.parcoursVue(CU) : null,
       kinds: kinds.map((k) => Object.assign(pill(k === cuKind), { label: k, pick: () => this.setState({ cuKind: k }) })),
-      venues: CU.venues.filter((v) => cuKind === 'Tous' || v.kind === cuKind).map((v) => Object.assign({}, v, { hasLink: !!v.placeId, storyLabel: 'Le moment d’histoire',
+      cadeauTitre: CVt.cadeauTitre || 'Votre cadeau de réservation BE+', cadeauTexte: CVt.cadeauTexte || '', cg,
+      venues: CU.venues.filter((v) => cuKind === 'Tous' || v.kind === cuKind).map((v) => Object.assign({}, v, { hasLink: !!v.placeId && X.places.some((p) => p.id === v.placeId), storyLabel: 'Le moment d’histoire',
         story: () => this.setState({ placeOpen: true, placeIdx: X.places.findIndex((p) => p.id === v.placeId) }),
+        hasGest: !!v.gest,
+        billetterie: v.billetterie || ('https://www.google.com/search?q=' + encodeURIComponent(v.name + ' ' + v.city + ' billetterie officielle')),
+        billetLabel: v.billetterie ? 'Réserver ma visite' : 'Trouver la billetterie',
+        formOn: s.cgLieu === v.name, cadeauOuvert: s.cgLieu === v.name ? 'true' : 'false',
+        cadeau: () => this.setState({ cgLieu: s.cgLieu === v.name ? null : v.name, cgSent: false, cgErr: '', cgf: Object.assign({}, cgf0, { tshirt: 'BE+' }) }),
+        tshirts: ['BE+'].concat(v.casaX ? ['Casa × ' + v.gest] : []).map((t) => { const on = (cgf0.tshirt || 'BE+') === t; return Object.assign(pill(on), { label: 'T-shirt ' + t, on: on ? 'true' : 'false', pick: () => this.setState({ cgf: Object.assign({}, cgf0, { tshirt: t }) }) }); }),
         map: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(v.name + ' ' + v.city),
         plan: () => this.planEvent('Visite : ' + v.name, this.nextSaturday(), '14:30', 'Culture', v.city) })),
       entries: entries.map((e) => { const mine = !!votes[e.id]; return { title: e.title, img: e.img, author: e.author, votes: String(e.n), isTop: e.n === topN, pressed: mine ? 'true' : 'false', aria: (mine ? 'Retirer mon vote pour ' : 'Voter pour ') + e.title,
@@ -3319,7 +3348,7 @@ class Component extends DCLogic {
     });
     const oeuvre = Object.assign({}, CU.flat[now0.getDate() % woN], { open: () => this.setState({ workIdx: now0.getDate() % woN }) });
     const routeDuJour = CU.routes[now0.getDay() % Math.max(1, CU.routes.length)] || { name: 'Les Escales du Cotentin', sport: 'Marche' };
-    const cultureHome = { route: routeDuJour.name, routeSport: routeDuJour.sport, venue: CU.venues[now0.getDate() % CU.venues.length].name, open: () => this.go('culture', { cuTab: 'parcours' }), openVenues: () => this.go('culture', { cuTab: 'lieux' }) };
+    const cultureHome = { route: routeDuJour.name, routeSport: routeDuJour.sport, venue: (CU.venues[now0.getDate() % Math.max(1, CU.venues.length)] || { name: '' }).name, open: () => this.go('culture', { cuTab: 'parcours' }), openVenues: () => this.go('culture', { cuTab: 'lieux' }) };
 
     // ---------- Mon quotidien : extensions ----------
     const P1 = this.priv();
@@ -4159,15 +4188,11 @@ class Component extends DCLogic {
       clubsSwitch: [['clubs', 'Clubs et disciplines', 'Tous les sports, les clubs et leurs résultats'], ['players', 'Joueurs', 'Les profils du Cotentin'], ['clubhouse', 'Club House', 'La communauté des supporters'], ['handisport', 'Handisport', 'Le sport adapté, par discipline']].map(([v, label, sub]) => ({ label, sub, sel: V === v ? 'true' : 'false', cls: V === v ? 'is-on' : '', go: () => this.go(v) })),
       isClubhouse: V === 'clubhouse', dc: DC.page || { off: true }, dcBadge: DC.hasBadge, dcBadgeTxt: DC.badgeTxt, goDiscussions: () => this.go('clubhouse', { chTab: 'discussions' }), card, cardColors, chTabs, ch, chf, chMe, chLevelColor: LV[lvIdx][2], chHome, goClubhouse: () => this.go('clubhouse'),
       pvGroups, pvTitle, tm, isCulture: V === 'culture', cuTabs, cu,
-      // Page Culture sur le plan du théâtre : chaque espace ouvre son onglet sous la visite
+      // Haut de la page Culture : titre et textes seuls (contenus/visites.js, Espace admin › Visites À propos et Culture), thème BE+ comme les autres pages
       cuHero: (() => {
-        // Ouverture de Culture : la gare maritime en grande image ; image et textes dans contenus/visites.js (Espace admin › Visites À propos et Culture)
         const C = (window.CASA_VISITES && window.CASA_VISITES.culture) || {};
-        let img = String(C.image || 'assets/culture/plan-gare.png').trim();
-        if (img && !/^(https?:|data:|\/)/.test(img)) img = '/' + img;
         const paras = String(C.texte || '').split(/\n\s*\n/).map((t) => t.trim()).filter(Boolean).map((t) => ({ t }));
-        return { image: img, alt: C.alt || '', surtitre: C.surtitre || '', hasSurtitre: !!C.surtitre, titre: C.titre || 'Culture', chapo: C.chapo || '', hasChapo: !!C.chapo, paras,
-          bouton: C.bouton || 'Découvrir', decouvrir: () => { try { const el = document.getElementById('cu-contenu'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} } };
+        return { surtitre: C.surtitre || '', hasSurtitre: !!C.surtitre, titre: C.titre || 'Culture', chapo: C.chapo || '', hasChapo: !!C.chapo, paras };
       })(),
       cuGo: (() => { const vers = (t) => () => { this.setState({ cuTab: t }); setTimeout(() => { try { const el = document.getElementById('cu-contenu'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} }, 60); };
         return { expo: vers('expo'), parcours: vers('parcours'), lieux: vers('lieux'), concours: vers('concours'), oeuvre: () => { const CU = this.culture(); if (CU.flat.length) this.setState({ workIdx: new Date().getDate() % CU.flat.length }); } }; })(), cuf, workOpen: !!woRaw, wo, closeWork: () => this.setState({ workIdx: null }), oeuvre, cultureHome, goCulture: () => this.go('culture'),

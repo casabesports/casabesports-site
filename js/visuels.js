@@ -50,7 +50,7 @@ var CasaVisuels = (function () {
     cote(o, W - 16.5, H / 2 - 20.16, W - 16.5, H / 2 + 20.16, '40,32 m', -1);
     cote(o, W / 2, H / 2, W / 2 + 9.15, H / 2, '9,15 m', -1);
     cote(o, 0, H / 2 + 3, 11, H / 2 + 3, '11 m', 1);
-    note(o, W - 3, H / 2 + 6.5, 'But 7,32 × 2,44 m', 'vz-note vz-r');
+    note(o, W - 3, H - 4, 'But 7,32 × 2,44 m', 'vz-note vz-r');
     return o;
   }
   function basket() {

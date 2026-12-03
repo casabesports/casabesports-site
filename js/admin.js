@@ -5,6 +5,7 @@
  *  - Contenus : toutes les sections modifiables (articles, Gazette, lieux, boutique, vidéos, culture, fonds, À propos, pages légales)
  *  - Images : envoi de photos (redimensionnées automatiquement) dans le stockage du site
  *  - Abonnés : coordonnées des inscrits, étiquettes de la rédaction (supabase/abonnes.sql)
+ *  - Carnet de contacts : clubs, associations, entreprises, contacts utiles, ajoutés depuis les abonnés (supabase/carnet.sql)
  *  - Équipe : demandes d'accès à la rédaction, rédacteurs habilités
  * Les droits sont vérifiés par Supabase (supabase/administration.sql) : ce fichier n'est que l'interface.
  */
@@ -37,7 +38,7 @@
     { key: 'CASA_CULTURE', label: 'Culture', desc: 'Œuvres et photographies des salles Culture.', item: 'title' },
     { key: 'CASA_FONDS', label: 'Fonds de page', desc: 'L’image derrière chaque page du site.' },
     { key: 'CASA_APROPOS', label: 'À propos', desc: 'L’histoire de Casa Besports : ouverture, manifeste, étapes, piliers, conviction et appel final.' },
-    { key: 'CASA_VISITES', label: 'Visites À propos et Culture', desc: 'À propos : la visite du phare. Cochez « Photos sur le plan » pour accrocher une photo à chaque étape (décochée = le plan seul). Pour chaque lieu : son nom, le point du plan où la caméra se pose (x de 0 à 941 en partant de la gauche, y de 0 à 1672 en partant du haut) et le zoom (1 = tout le plan, 3 = de près). Les textes de l’À propos se modifient dans la section « À propos ». Culture : la grande image en haut de la page (la gare maritime) et ses textes ; envoyez une autre image pour la changer.' },
+    { key: 'CASA_VISITES', label: 'Visites À propos et Culture', desc: 'À propos : la visite du phare. Cochez « Photos sur le plan » pour accrocher une photo à chaque étape (décochée = le plan seul). Pour chaque lieu : son nom, le point du plan où la caméra se pose (x de 0 à 941 en partant de la gauche, y de 0 à 1672 en partant du haut) et le zoom (1 = tout le plan, 3 = de près). Les textes de l’À propos se modifient dans la section « À propos ». Culture : le titre de la page, le cadeau de réservation BE+ et les lieux de culture (billetterie officielle, gestionnaire du lieu, t-shirt Casa × gestionnaire seulement si un accord est signé). Les demandes de cadeau arrivent dans la Messagerie.' },
     { key: 'CASA_ENCARTS', label: 'Encarts sponsors', desc: 'Les publicités de vos sponsors, affichées nettes dans les marges des articles en décor « Gazette d’époque » (sur ordinateur). Nom, visuel, adresse du site et une phrase.', item: 'nom' },
     { key: 'CASA_RESEAUX', label: 'Réseaux sociaux', desc: 'Les liens Instagram, YouTube, TikTok, Facebook, X et LinkedIn en bas de chaque page. Collez l’adresse complète de votre page (https://…). Laissez vide pour masquer un réseau.' },
     { key: 'CASA_LEGAL', label: 'Pages légales', desc: 'Mentions légales, confidentialité, CGV, CGU.' },
@@ -375,6 +376,10 @@
     '.cba-toast{background:#10283a!important;color:#fff!important;border-left:4px solid #f2b33d}' +
     '.cba-toast.bad{background:#b3261e!important;border-left-color:#fff}' +
     '.cba-modal>div{border-top:4px solid #f2b33d}' +
+    '.cba-modal>div.cba-carnet-f{max-width:560px;padding:1.1rem 1.2rem 1.3rem}' +
+    '.cba-carnet-f textarea.cba-in{width:100%;resize:vertical;font:inherit}' +
+    '.cba-carnet-2{display:grid;grid-template-columns:1fr 1fr;gap:0 .8rem}' +
+    '@media (max-width:560px){.cba-carnet-2{grid-template-columns:1fr}}' +
     // Téléphone : barre d'actions en deux lignes, libellés courts, gros boutons tactiles, pas de zoom iOS dans les champs
     '@media(max-width:760px){#cba .cba-body{padding-left:.75rem;padding-right:.75rem}' +
     '#cba .cba-act{margin:0 -.75rem 1rem;padding:.6rem .75rem .7rem;gap:.55rem}' +
@@ -450,6 +455,7 @@
     if (t === 'msg') { loadMsgs(); loadContacts(); }
     else if (t === 'team') loadTeam();
     else if (t === 'subs') loadSubs();
+    else if (t === 'carnet') loadCarnet();
     else if (t === 'clics') loadClics();
     else if (t === 'notif') loadNotif();
     else if (t === 'img') loadImages();
@@ -473,7 +479,7 @@
     // Fenêtres ouvertes par-dessus (assistant IA, rognage) : gardées quand l'espace se redessine
     var garder = Array.prototype.slice.call(root.children).filter(function (c) { return c.classList && c.classList.contains('cba-keep'); });
     root.textContent = '';
-    var tabs = [['msg', 'Messagerie', unread()], ['content', 'Contenus du site', 0], ['sport', 'Résultats', 0], ['direct', 'Direct BE+', 0], ['img', 'Images', 0], ['subs', 'Abonnés', 0], ['clics', 'Clics boutiques', 0], ['notif', 'Notifications', 0], ['diapos', 'Diapos', 0], ['valid', 'Demandes à valider', pendingVal()], ['team', 'Équipe et accès', pendingReqs()], ['help', 'Aide', 0]];
+    var tabs = [['msg', 'Messagerie', unread()], ['content', 'Contenus du site', 0], ['sport', 'Résultats', 0], ['direct', 'Direct BE+', 0], ['img', 'Images', 0], ['subs', 'Abonnés', 0], ['carnet', 'Carnet de contacts', 0], ['clics', 'Clics boutiques', 0], ['notif', 'Notifications', 0], ['diapos', 'Diapos', 0], ['valid', 'Demandes à valider', pendingVal()], ['team', 'Équipe et accès', pendingReqs()], ['help', 'Aide', 0]];
     // Onglets en panneau latéral gauche (même style que le menu « Plus » du site) : toujours visible sur grand écran, tiroir sur téléphone
     var cur = tabs.filter(function (t) { return t[0] === S.tab; })[0] || tabs[0];
     var alerts = tabs.reduce(function (n, t) { return n + (t[2] || 0); }, 0);
@@ -501,7 +507,7 @@
     var w = E('div', { class: 'cba-wrap' });
     if (S.setup === 'sql') add(w, E('div', { class: 'cba-note' }, E('strong', {}, 'Une étape à faire une seule fois. '), 'La base de l’espace administrateur n’est pas encore installée : ouvrez Supabase › SQL Editor › New query, collez le contenu du fichier supabase/administration.sql du dépôt, puis cliquez « Run ». Rechargez ensuite cette page. (Guide : docs/ESPACE-ADMIN.md)'));
     else if (S.setup === 'norole') add(w, E('div', { class: 'cba-note' }, 'Votre compte n’est pas reconnu comme administrateur par Supabase : vérifiez que votre adresse e-mail est confirmée et qu’elle figure dans la table « equipe » avec le rôle admin.'));
-    add(w, ({ msg: viewMsg, content: viewContent, sport: viewSport, direct: viewDirect, img: viewImages, subs: viewSubs, clics: viewClics, notif: viewNotif, diapos: viewDiapos, valid: viewValid, team: viewTeam, help: viewHelp })[S.tab]());
+    add(w, ({ msg: viewMsg, content: viewContent, sport: viewSport, direct: viewDirect, img: viewImages, subs: viewSubs, carnet: viewCarnet, clics: viewClics, notif: viewNotif, diapos: viewDiapos, valid: viewValid, team: viewTeam, help: viewHelp })[S.tab]());
     add(body, w); add(main, body);
     body.scrollTop = y;
     garder.forEach(function (c) { root.appendChild(c); });
@@ -1366,13 +1372,15 @@
   // ================= VIDÉOS : ajout simple (fichier envoyé ou lien YouTube / Vimeo / Facebook) =================
   // Visites sur les plans (contenus/visites.js)
   var VISITE_LABELS = {
-    apropos: 'À propos : le phare', culture: 'Culture : l’image en haut de la page', image: 'Image (la gare maritime ; envoyez-en une autre pour la changer)', photos: 'Photos sur le plan (décoché = le plan seul, sans photo)',
+    apropos: 'À propos : le phare', culture: 'Culture : titre de la page et lieux de culture', image: 'Image (plus utilisée sur la page Culture)',
+    cadeauTitre: 'Cadeau de réservation : titre', cadeauTexte: 'Cadeau de réservation : explication', lieuxDeCulture: 'Lieux de culture', lieu: 'Nom du lieu', genre: 'Type de lieu (filtre)', ville: 'Ville', presentation: 'Présentation', billetterie: 'Billetterie officielle (adresse https://… ; vide = bouton « Trouver la billetterie »)', gestionnaire: 'Gestionnaire du lieu (ville, département, association…)', cadeauCasaX: 'Proposer aussi le t-shirt « Casa × gestionnaire » (seulement si un accord est signé)', histoire: 'Repère du « moment d’histoire » (gare, rade, jobourg, sme, gatteville ; vide = aucun)', photos: 'Photos sur le plan (décoché = le plan seul, sans photo)',
     lieux: 'Lieux de la visite', arrets: 'Arrêts de la visite (le premier = ouverture de la page)', cle: 'Repère du lieu (ne pas changer)', nom: 'Nom du lieu, affiché sur le plan', nomEn: 'Nom du lieu (anglais)',
     x: 'Position x sur le plan (0 = bord gauche, 941 = bord droit)', y: 'Position y sur le plan (0 = en haut, 1672 = en bas)', zoom: 'Zoom (1 = tout le plan, 3 = de près)',
     cadre: 'Style de la photo', photo: 'Photo accrochée (si « Photos sur le plan » est coché)', alt: 'Description de la photo',
     surtitre: 'Petit titre doré (au-dessus)', salle: 'Grand repère (ex. Salle 1)', titre: 'Titre', titreBandeau: 'Titre en grand bandeau blanc', chapo: 'Phrase d’accroche', texte: 'Texte (ligne vide = nouveau paragraphe)', bouton: 'Texte du bouton (vide = pas de bouton)', ouvre: 'Le bouton ouvre'
   };
   var VISITE_SELECTS = {
+    genre: [['Musée', 'Musée'], ['Patrimoine', 'Patrimoine'], ['Spectacle', 'Spectacle']],
     cadre: [['', 'Automatique'], ['suspendue', 'Cadre suspendu à un clou'], ['tableau', 'Tableau doré'], ['affiche', 'Tirage à coins en laiton']],
     ouvre: [['', 'Rien (pas de bouton)'], ['expo', 'L’exposition'], ['parcours', 'Les Escales du Cotentin'], ['concours', 'Le concours photo'], ['oeuvre', 'L’œuvre du jour'], ['lieux', 'Les lieux de culture']]
   };
@@ -2082,7 +2090,7 @@
     })));
   }
   function loadSubs() {
-    S.subsErr = null; loadOutils();
+    S.subsErr = null; loadOutils(); loadCarnet();
     return db(function (c) { return c.rpc('liste_abonnes'); }).then(function (d) { S.subs = d || []; S.loaded.subs = true; render(); }, function (e) {
       var m = (e && e.message) || ''; S.subsErr = /liste_abonnes|function|schema cache|PGRST202/i.test(m) && !/Réservé/.test(m) ? 'sql' : m || 'Erreur'; S.loaded.subs = true; render();
     });
@@ -2114,6 +2122,7 @@
   function subMatches(u) {
     var f = S.subF || 'tous';
     if (f === 'doublons' && !doublon(u)) return false;
+    if (f === 'carnet' && !carnetDe(u)) return false;
     if (f === 'payants' && !aboActif(u)) return false;
     if (f === 'redaction' && !u.etiquette) return false;
     if (f === 'demandes' && u.demande !== 'en_attente') return false;
@@ -2143,10 +2152,12 @@
           aboActif(u) ? E('span', { class: 'cba-tag dr' }, 'abonné') : null,
           (u.vestiaires || []).filter(function (m) { return m.statut === 'valide'; }).slice(0, 3).map(function (m) { return E('span', { class: 'cba-tag', style: 'background:#2a4a6b' }, posteVs(m) + ' · ' + clubName(m.club)); }),
           u.demande === 'en_attente' ? E('span', { class: 'cba-tag' }, 'demande en attente') : null,
-          doublon(u) ? E('span', { class: 'cba-tag', style: 'background:#a3471b' }, 'doublon possible') : null),
+          doublon(u) ? E('span', { class: 'cba-tag', style: 'background:#a3471b' }, 'doublon possible') : null,
+          carnetDe(u) ? E('span', { class: 'cba-tag', style: 'background:' + catOf(carnetDe(u).categorie)[2] }, 'contact · ' + (CAT1[carnetDe(u).categorie] || '')) : null),
         E('div', { class: 'cba-row' },
           u.email ? E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { S.tab = 'msg'; S.compose = { to: u.email, subject: 'Casa Besports', text: '', replyTo: null }; loadTab('msg'); } }, 'Lui écrire') : null,
-          E('button', { type: 'button', class: 'cba-btn sm', title: u.appareils === 0 ? 'Cette personne n’a pas encore activé les notifications' : '', onclick: function () { versNotif([u.id], u.nom || u.email || ''); } }, 'Notifier'))),
+          E('button', { type: 'button', class: 'cba-btn sm', title: u.appareils === 0 ? 'Cette personne n’a pas encore activé les notifications' : '', onclick: function () { versNotif([u.id], u.nom || u.email || ''); } }, 'Notifier'),
+          u.etiquette === 'admin' ? null : E('button', { type: 'button', class: 'cba-btn sm' + (carnetDe(u) ? '' : ' pri'), onclick: function () { carnetDepuisAbonne(u); } }, carnetDe(u) ? '✓ Dans mes contacts' : '＋ Ajouter aux contacts'))),
       E('dl', { class: 'cba-kv', style: 'margin:.6rem 0' }, kv.map(function (r) { return [E('dt', {}, r[0]), E('dd', {}, r[1], r[2] || null)]; })),
       doublon(u) ? E('p', { class: 'cba-note', style: 'margin:0 0 .6rem' }, 'Un autre compte porte le même nom. Si c’est la même personne, gardez celui qui a l’abonnement ou l’e-mail confirmé, et supprimez l’autre dans Supabase › Authentication › Users (guide : docs/COMPTES-ABONNES.md, partie « Doublons »).') : null,
       u.etiquette === 'admin' ? E('p', { style: 'color:var(--muted);margin:0' }, 'Compte administrateur : il ne se modifie pas ici.')
@@ -2179,12 +2190,170 @@
     var n = function (f) { return S.subs.filter(f).length; };
     var chips = [['tous', 'Tous (' + S.subs.length + ')'], ['payants', 'Abonnés payants (' + n(aboActif) + ')'], ['redaction', 'Rédaction (' + n(function (u) { return u.etiquette; }) + ')'], ['demandes', 'Demandes en attente (' + n(function (u) { return u.demande === 'en_attente'; }) + ')']];
     if (postesPrets()) { chips.push(['vestiaire', 'Dans un vestiaire (' + n(function (u) { return (u.vestiaires || []).length; }) + ')']); chips.push(['offerts', 'Offres offertes (' + n(function (u) { return (u.offres || []).some(function (o) { return o.actif && o.offert_admin; }); }) + ')']); }
+    var nc = n(carnetDe); if (nc) chips.push(['carnet', 'Dans mon carnet (' + nc + ')']);
     var nd = n(doublon); if (nd) chips.push(['doublons', 'Doublons possibles (' + nd + ')']);
     var holder = E('div', {}, subList());
     return head.concat(
       E('div', { class: 'cba-row', style: 'margin-bottom:.6rem' }, chips.map(function (c) { return E('button', { type: 'button', class: 'cba-chip', 'aria-pressed': String((S.subF || 'tous') === c[0]), onclick: function () { S.subF = c[0]; render(); } }, c[1]); }),
         E('button', { type: 'button', class: 'cba-btn sm', style: 'margin-left:auto', onclick: function () { loadSubs(); } }, 'Actualiser')),
       E('input', { class: 'cba-in', type: 'search', placeholder: 'Rechercher un nom, un e-mail, un téléphone, un club, une offre, un poste…', value: S.subQ || '', 'aria-label': 'Rechercher un abonné', oninput: function (e) { S.subQ = e.target.value; holder.textContent = ''; add(holder, subList()); } }),
+      holder);
+  }
+
+  // ================= CARNET DE CONTACTS (supabase/carnet.sql) =================
+  // Les personnes avec qui l'administrateur traite directement : clubs, associations, entreprises, villes, médias, contacts utiles.
+  // Alimenté depuis l'onglet Abonnés (« Ajouter aux contacts ») ou à la main. Lisible par l'administrateur seul (RLS est_admin).
+  var CATS = [['club', 'Clubs', '#1d5e3a'], ['association', 'Associations', '#2a4a6b'], ['entreprise', 'Entreprises', '#8a5a00'], ['collectivite', 'Villes et collectivités', '#5b3a8a'], ['media', 'Médias', '#a3471b'], ['partenaire', 'Partenaires', '#2f5d8a'], ['utile', 'Contacts utiles', '#4a5560']];
+  var CAT1 = { club: 'Club', association: 'Association', entreprise: 'Entreprise', collectivite: 'Ville / collectivité', media: 'Média', partenaire: 'Partenaire', utile: 'Contact utile' };
+  function catOf(k) { return CATS.filter(function (c) { return c[0] === k; })[0] || CATS[CATS.length - 1]; }
+  function carnetSql(e) { return /carnet_contacts|does not exist|PGRST20[25]|42P01|schema cache/i.test(String((e && (e.message || e.code)) || '')); }
+  function loadCarnet() {
+    return db(function (c) { return c.from('carnet_contacts').select('*').order('nom').limit(3000); }).then(function (d) { S.carnet = d || []; S.carnetErr = null; S.loaded.carnet = true; render(); },
+      function (e) { S.carnet = []; S.carnetErr = carnetSql(e) ? 'sql' : ((e && e.message) || 'Erreur'); S.loaded.carnet = true; render(); });
+  }
+  function carnetDe(u) { return (S.carnet || []).filter(function (c) { return c.abonne_id && c.abonne_id === u.id; })[0] || null; }
+  function telAbonne(u) { return u.telephone ? '+' + String(u.telephone).replace(/^\+/, '') : ''; }
+  // Depuis une fiche abonné : ouvre la fiche du carnet (déjà présente) ou une nouvelle, pré-remplie
+  function carnetDepuisAbonne(u) {
+    if (S.carnetErr === 'sql') { toast('Une étape à faire une seule fois : voir l’onglet « Carnet de contacts »', true); setTab('carnet'); return; }
+    var deja = carnetDe(u);
+    if (deja) { carnetForm(deja); return; }
+    carnetForm({ abonne_id: u.id, nom: u.nom || (u.email ? u.email.split('@')[0] : '') || telAbonne(u), email: u.email || '', telephone: telAbonne(u),
+      categorie: u.club ? 'club' : 'utile', club: u.club || '', structure: u.club ? clubName(u.club) : '' });
+  }
+  function carnetForm(f) {
+    var x = Object.assign({ categorie: 'utile', favori: false }, f), neuf = !x.id;
+    var champ = function (k, lab, attrs) {
+      return E('label', { style: 'display:block;margin:.55rem 0 0' }, E('span', { class: 'cba-lbl' }, lab),
+        E(attrs && attrs.long ? 'textarea' : 'input', Object.assign({ class: 'cba-in', value: x[k] || '', oninput: function (e) { x[k] = e.target.value; } }, attrs && attrs.long ? { rows: '4', text: x[k] || '' } : {}, (attrs && attrs.p) || {})));
+    };
+    var catRow = E('div', { class: 'cba-row', style: 'margin-top:.3rem' });
+    var clubRow = E('div', {});
+    var drawCats = function () {
+      catRow.textContent = ''; clubRow.textContent = '';
+      add(catRow, CATS.map(function (c) { return E('button', { type: 'button', class: 'cba-chip', 'aria-pressed': String(x.categorie === c[0]), onclick: function () { x.categorie = c[0]; drawCats(); } }, CAT1[c[0]]); }));
+      if (x.categorie === 'club') add(clubRow, E('label', { style: 'display:block;margin:.55rem 0 0' }, E('span', { class: 'cba-lbl' }, 'Club du site (facultatif)'),
+        E('select', { class: 'cba-in', onchange: function (e) { x.club = e.target.value; if (x.club && !String(x.structure || '').trim()) { x.structure = clubName(x.club); var s = box.querySelector('[data-k="structure"]'); if (s) s.value = x.structure; } } },
+          E('option', { value: '' }, 'Aucun'), clubsList().map(function (c) { return E('option', { value: c.id, selected: c.id === x.club ? true : null }, c.name + (c.sport ? ' · ' + c.sport : '')); }))));
+    };
+    drawCats();
+    var m, fermer = function () { document.removeEventListener('keydown', esc, true); if (m) m.remove(); };
+    var esc = function (e) { if (e.key === 'Escape') { e.stopPropagation(); fermer(); } };
+    var enregistrer = function () {
+      var nom = String(x.nom || '').trim();
+      if (!nom) { toast('Écrivez au moins le nom', true); return; }
+      var mail = String(x.email || '').trim().toLowerCase();
+      if (mail && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) { toast('Adresse e-mail invalide', true); return; }
+      var t = function (v) { v = String(v || '').trim(); return v || null; };
+      var ligne = { nom: nom, categorie: x.categorie, structure: t(x.structure), fonction: t(x.fonction), email: mail || null, telephone: t(x.telephone), ville: t(x.ville), club: x.categorie === 'club' ? t(x.club) : null, notes: t(x.notes), favori: !!x.favori };
+      if (neuf && x.abonne_id) ligne.abonne_id = x.abonne_id;
+      db(function (c) { return neuf ? c.from('carnet_contacts').insert(ligne) : c.from('carnet_contacts').update(ligne).eq('id', x.id); }).then(function () {
+        toast(neuf ? 'Ajouté au carnet : ' + nom + ' (' + CAT1[x.categorie] + ')' : 'Fiche enregistrée'); fermer(); loadCarnet();
+      }, function (e) { if (carnetSql(e)) { S.carnetErr = 'sql'; fermer(); setTab('carnet'); } else if (/duplicate|23505/i.test(String((e && (e.message || e.code)) || ''))) { toast('Cette personne est déjà dans le carnet', true); fermer(); loadCarnet(); } else err(e); });
+    };
+    var retirer = function () {
+      if (!confirm('Retirer ' + (x.nom || 'ce contact') + ' du carnet ?' + (x.abonne_id ? '\nSon compte abonné n’est pas touché.' : ''))) return;
+      db(function (c) { return c.from('carnet_contacts').delete().eq('id', x.id); }).then(function () { toast('Retiré du carnet'); fermer(); loadCarnet(); }, err);
+    };
+    var box = E('div', { class: 'cba-carnet-f', role: 'dialog', 'aria-modal': 'true', 'aria-label': neuf ? 'Ajouter aux contacts' : 'Fiche du contact' },
+      E('div', { class: 'cba-row', style: 'justify-content:space-between;align-items:center' },
+        E('h2', { style: 'margin:0' }, neuf ? 'Ajouter aux contacts' : 'Fiche du contact'),
+        E('button', { type: 'button', class: 'cba-btn sm', 'aria-label': 'Fermer', onclick: fermer }, '✕')),
+      x.abonne_id ? E('p', { style: 'color:var(--muted);margin:.3rem 0 0;font-size:14px' }, 'Abonné du site : ses coordonnées sont reprises de son compte. Vous pouvez les compléter.') : null,
+      E('div', { class: 'cba-lbl', style: 'margin-top:.8rem' }, 'Catégorie'), catRow,
+      champ('nom', 'Nom et prénom *', { p: { autocomplete: 'off' } }),
+      E('label', { style: 'display:block;margin:.55rem 0 0' }, E('span', { class: 'cba-lbl' }, 'Structure (club, association, entreprise, ville…)'),
+        E('input', { class: 'cba-in', 'data-k': 'structure', value: x.structure || '', oninput: function (e) { x.structure = e.target.value; } })),
+      clubRow,
+      champ('fonction', 'Fonction (président, directeur, chargé de com…)'),
+      E('div', { class: 'cba-carnet-2' }, champ('email', 'E-mail', { p: { type: 'email', inputmode: 'email' } }), champ('telephone', 'Téléphone', { p: { type: 'tel', inputmode: 'tel' } })),
+      champ('ville', 'Ville'),
+      champ('notes', 'Notes (sujet en cours, rendez-vous, accord…)', { long: true }),
+      E('label', { class: 'cba-row', style: 'margin-top:.7rem;gap:.4rem;cursor:pointer' }, E('input', { type: 'checkbox', checked: x.favori ? true : null, onchange: function (e) { x.favori = e.target.checked; } }), 'Contact prioritaire (★ en tête de liste)'),
+      E('div', { class: 'cba-row', style: 'margin-top:1rem' },
+        E('button', { type: 'button', class: 'cba-btn pri', onclick: enregistrer }, neuf ? 'Ajouter au carnet' : 'Enregistrer'),
+        E('button', { type: 'button', class: 'cba-btn', onclick: fermer }, 'Annuler'),
+        neuf ? null : E('button', { type: 'button', class: 'cba-btn dan', style: 'margin-left:auto', onclick: retirer }, 'Retirer du carnet')));
+    m = E('div', { class: 'cba-modal cba-keep', onclick: function (e) { if (e.target === m) fermer(); } }, box);
+    document.addEventListener('keydown', esc, true);
+    (root || document.body).appendChild(m);
+    var first = box.querySelector('input.cba-in'); if (first && neuf && !x.nom) first.focus();
+  }
+  function carnetMots(c) { return sansAccent([c.nom, c.structure, c.fonction, c.email, c.telephone, c.ville, c.notes, CAT1[c.categorie], c.club ? clubName(c.club) : ''].filter(Boolean).join(' | ')); }
+  function carnetListe() {
+    var f = S.carnetF || 'tous', q = sansAccent((S.carnetQ || '').trim());
+    return (S.carnet || []).filter(function (c) {
+      if (f === 'favoris' ? !c.favori : f !== 'tous' && c.categorie !== f) return false;
+      return !q || carnetMots(c).indexOf(q) >= 0;
+    }).sort(function (a, b) { return (b.favori ? 1 : 0) - (a.favori ? 1 : 0) || String(a.nom).localeCompare(String(b.nom), 'fr'); });
+  }
+  function carnetCard(c) {
+    var cat = catOf(c.categorie);
+    var tel = c.telephone ? String(c.telephone).replace(/[^\d+]/g, '') : '';
+    return E('div', { class: 'cba-card' },
+      E('div', { class: 'cba-row', style: 'justify-content:space-between' },
+        E('div', { style: 'min-width:0' },
+          E('strong', { style: 'font-size:1.05rem' }, c.favori ? '★ ' : '', c.nom),
+          E('span', { class: 'cba-tag', style: 'background:' + cat[2] }, CAT1[c.categorie] || c.categorie),
+          c.abonne_id ? E('span', { class: 'cba-tag dr' }, 'abonné') : null,
+          (c.structure || c.fonction || c.ville) ? E('div', { style: 'color:var(--muted);margin-top:.15rem' }, [c.fonction, c.structure, c.ville].filter(Boolean).join(' · ')) : null),
+        E('div', { class: 'cba-row' },
+          c.email ? E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { S.tab = 'msg'; S.compose = { to: c.email, subject: 'Casa Besports', text: '', replyTo: null }; loadTab('msg'); } }, 'Lui écrire') : null,
+          tel ? E('a', { class: 'cba-btn sm', href: 'tel:' + tel }, 'Appeler') : null,
+          E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { carnetForm(c); } }, 'Modifier'))),
+      (c.email || c.telephone) ? E('div', { style: 'font-size:14px;margin-top:.35rem;word-break:break-word' },
+        c.email ? E('a', { href: 'mailto:' + c.email }, c.email) : null, c.email && c.telephone ? ' · ' : null, c.telephone ? E('a', { href: 'tel:' + tel }, c.telephone) : null) : null,
+      c.notes ? E('div', { class: 'cba-msg', style: 'white-space:pre-wrap;margin-top:.45rem' }, c.notes) : null,
+      E('div', { style: 'font-size:12px;color:var(--muted);margin-top:.35rem' }, 'Ajouté le ' + dateFr(c.cree_le) + (c.modifie_le && String(c.modifie_le).slice(0, 10) !== String(c.cree_le).slice(0, 10) ? ' · modifié le ' + dateFr(c.modifie_le) : '')));
+  }
+  function carnetCsv() {
+    var l = carnetListe(); if (!l.length) { toast('Aucun contact à exporter', true); return; }
+    var q = function (v) { v = String(v == null ? '' : v); return /[";\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    var rows = [['Nom', 'Catégorie', 'Structure', 'Fonction', 'E-mail', 'Téléphone', 'Ville', 'Notes', 'Prioritaire', 'Abonné du site']].concat(l.map(function (c) {
+      return [c.nom, CAT1[c.categorie] || c.categorie, c.structure, c.fonction, c.email, c.telephone, c.ville, c.notes, c.favori ? 'oui' : '', c.abonne_id ? 'oui' : ''];
+    }));
+    var blob = new Blob(['﻿' + rows.map(function (r) { return r.map(q).join(';'); }).join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    var a = E('a', { href: URL.createObjectURL(blob), download: 'carnet-contacts-casa-besports.csv' }); document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  }
+  function viewCarnet() {
+    var head = [E('h1', { class: 'cba-h' }, 'Carnet de contacts'),
+      E('p', { class: 'cba-sub' }, 'Les personnes avec qui vous traitez directement : clubs, associations, entreprises, villes et collectivités, médias, partenaires et contacts utiles. Ajoutez-les depuis l’onglet Abonnés avec « Ajouter aux contacts », ou à la main avec « Nouveau contact » pour quelqu’un qui n’est pas inscrit sur le site.'),
+      E('div', { class: 'cba-note' }, E('strong', {}, 'Réservé à vous. '), 'Ce carnet n’est visible que par l’administrateur (vérifié par Supabase). Les abonnés ne savent pas s’ils y figurent.')];
+    if (!S.loaded.carnet) return head.concat(E('p', {}, 'Chargement…'));
+    if (S.carnetErr === 'sql') return head.concat(E('div', { class: 'cba-card' },
+      E('strong', {}, 'Une étape à faire une seule fois (2 minutes)'),
+      E('ol', { style: 'line-height:1.8;margin:.5rem 0 .8rem;padding-left:1.2rem' },
+        E('li', {}, 'Ouvrez supabase.com, connectez-vous et ouvrez le projet Casa Besports.'),
+        E('li', {}, 'Dans le menu de gauche, cliquez « SQL Editor », puis « New query ».'),
+        E('li', {}, 'Sur GitHub, ouvrez le fichier supabase/carnet.sql du dépôt, cliquez l’icône « Copy raw file », puis collez tout dans Supabase.'),
+        E('li', {}, 'Cliquez « Run » (en bas à droite). Le message « Success. No rows returned » s’affiche : c’est bon.'),
+        E('li', {}, 'Revenez ici et cliquez « Actualiser ».')),
+      E('button', { type: 'button', class: 'cba-btn pri', onclick: function () { S.loaded.carnet = false; render(); loadCarnet(); } }, 'Actualiser')));
+    if (S.carnetErr) return head.concat(E('div', { class: 'cba-note' }, 'Le carnet n’a pas pu être chargé : ' + S.carnetErr), E('button', { type: 'button', class: 'cba-btn', onclick: function () { S.loaded.carnet = false; render(); loadCarnet(); } }, 'Réessayer'));
+    var tous = S.carnet || [];
+    var n = function (k) { return tous.filter(function (c) { return c.categorie === k; }).length; };
+    var chips = [['tous', 'Tous (' + tous.length + ')']];
+    var nf = tous.filter(function (c) { return c.favori; }).length; if (nf) chips.push(['favoris', '★ Prioritaires (' + nf + ')']);
+    CATS.forEach(function (c) { var k = n(c[0]); if (k || S.carnetF === c[0]) chips.push([c[0], c[1] + ' (' + k + ')']); });
+    var holder = E('div', {});
+    var draw = function () {
+      holder.textContent = '';
+      var l = carnetListe();
+      if (!tous.length) { add(holder, E('div', { class: 'cba-card' }, E('p', { style: 'margin:0 0 .6rem' }, 'Votre carnet est vide. Ouvrez l’onglet Abonnés et touchez « Ajouter aux contacts » sur la fiche d’une personne, ou créez un contact à la main.'),
+        E('button', { type: 'button', class: 'cba-btn', onclick: function () { setTab('subs'); } }, 'Ouvrir les abonnés'))); return; }
+      add(holder, E('p', { style: 'color:var(--muted);margin:.4rem 0 .8rem' }, l.length + ' contact' + (l.length > 1 ? 's' : '') + (l.length !== tous.length ? ' sur ' + tous.length : '')));
+      add(holder, l.length ? l.map(carnetCard) : E('p', {}, 'Aucun contact ne correspond.'));
+    };
+    draw();
+    return head.concat(
+      E('div', { class: 'cba-row', style: 'margin-bottom:.7rem' },
+        E('button', { type: 'button', class: 'cba-btn pri', onclick: function () { carnetForm({ categorie: CAT1[S.carnetF] ? S.carnetF : 'utile' }); } }, '＋ Nouveau contact'),
+        E('button', { type: 'button', class: 'cba-btn', onclick: function () { setTab('subs'); } }, 'Ajouter depuis les abonnés'),
+        E('button', { type: 'button', class: 'cba-btn sm', style: 'margin-left:auto', onclick: carnetCsv }, 'Exporter (tableur)'),
+        E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { loadCarnet(); } }, 'Actualiser')),
+      E('div', { class: 'cba-row', style: 'margin-bottom:.6rem' }, chips.map(function (c) { return E('button', { type: 'button', class: 'cba-chip', 'aria-pressed': String((S.carnetF || 'tous') === c[0]), onclick: function () { S.carnetF = c[0]; render(); } }, c[1]); })),
+      E('input', { class: 'cba-in', type: 'search', placeholder: 'Rechercher un nom, une structure, une ville, une note…', value: S.carnetQ || '', 'aria-label': 'Rechercher un contact', oninput: function (e) { S.carnetQ = e.target.value; draw(); } }),
       holder);
   }
 
@@ -2667,6 +2836,11 @@
       'Étiquettes de la rédaction : Rédacteur, Chef d’édition, Correspondant de club (rattaché à un club).',
       '« Offres et postes » : offrir une formule (BE+, La Gazette, Club PRO, Analyse vidéo…) sans paiement, pour 1, 3, 6, 12 mois ou sans fin, et placer la personne dans le Vestiaire d’un club comme joueur, parent, encadrant ou coach / staff. L’accès s’applique à sa prochaine ouverture du site.',
       'Ces coordonnées sont réservées à Casa Besports (RGPD) : ne les copiez pas ailleurs.'] },
+    { t: 'Carnet de contacts', tab: 'carnet', p: [
+      'Votre carnet personnel des personnes avec qui vous traitez directement : clubs, associations, entreprises, villes et collectivités, médias, partenaires, contacts utiles. Vous seul le voyez.',
+      'Pour y mettre un abonné : onglet Abonnés, fiche de la personne, « ＋ Ajouter aux contacts », choisissez la catégorie, complétez la structure, la fonction et vos notes, puis « Ajouter au carnet ». Pour quelqu’un qui n’est pas inscrit : « ＋ Nouveau contact ».',
+      'Filtrez par catégorie, cherchez par nom, structure, ville ou note, marquez vos contacts prioritaires (★), écrivez ou appelez en un clic, et exportez la liste en tableur.',
+      'À lancer une fois : supabase/carnet.sql.'] },
     { t: 'Clics boutiques', tab: 'clics', p: [
       'Combien de visiteurs Casa Besports a envoyés vers la boutique de chaque club (« Vos maillots de cœur »), mois par mois. C’est votre preuve chiffrée pour proposer un partenariat à un club ou à son équipementier. Aucun nom, e-mail ni adresse IP n’est enregistré.'] },
     { t: 'Notifications', tab: 'notif', p: [
@@ -2708,7 +2882,7 @@
       E('input', { class: 'cba-in', type: 'search', placeholder: 'Chercher dans l’aide (vidéo, notification, abonné, photo…)', 'aria-label': 'Chercher dans l’aide', value: S.helpQ || '', style: 'margin:.2rem 0 1rem;max-width:520px', oninput: function (e) { S.helpQ = e.target.value; draw(); } }),
       list];
   }
-  var AIDE_TABS = { msg: 'Messagerie', content: 'Contenus du site', sport: 'Résultats', direct: 'Direct BE+', img: 'Images', subs: 'Abonnés', clics: 'Clics boutiques', notif: 'Notifications', diapos: 'Diapos', valid: 'Demandes à valider', team: 'Équipe et accès' };
+  var AIDE_TABS = { msg: 'Messagerie', content: 'Contenus du site', sport: 'Résultats', direct: 'Direct BE+', img: 'Images', subs: 'Abonnés', carnet: 'Carnet de contacts', clics: 'Clics boutiques', notif: 'Notifications', diapos: 'Diapos', valid: 'Demandes à valider', team: 'Équipe et accès' };
 
   window.CasaAdmin = { open: open, close: close, uploadFile: uploadFile, uploadVideo: uploadVideo, ensureCss: function () { if (!document.getElementById('cba-css')) document.head.appendChild(E('style', { id: 'cba-css', text: CSS })); }, editGazette: editGazette, editSection: function (k, i) { if (!S.open) open(); editSection(k, i == null ? null : i); }, wantOpen: wantOpen, cropImage: cropImage, isOpen: function () { return S.open; },
     // Outils prêtés à l'assistant IA de rédaction (js/redaction-ia.js)
