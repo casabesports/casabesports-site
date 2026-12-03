@@ -338,6 +338,14 @@
     CONTENT_KEYS.forEach(function (k) {
       var v = Object.prototype.hasOwnProperty.call(map, k) ? map[k] : ORIG[k];
       if (k === 'CASA_SPORT' && v !== ORIG[k]) v = sportFusion(v, ORIG[k]);
+      // Visites : un réglage ajouté au fichier après la dernière publication (ex. les lieux de culture) reprend la valeur du fichier
+      if (k === 'CASA_VISITES' && v && ORIG[k] && v !== ORIG[k] && typeof v === 'object') {
+        v = JSON.parse(JSON.stringify(v));
+        Object.keys(ORIG[k]).forEach(function (p) {
+          if (!v[p] || typeof v[p] !== 'object') { v[p] = ORIG[k][p]; return; }
+          Object.keys(ORIG[k][p] || {}).forEach(function (q) { if (!Object.prototype.hasOwnProperty.call(v[p], q)) v[p][q] = ORIG[k][p][q]; });
+        });
+      }
       if (v && typeof v === 'object' && Array.isArray(v.__liste)) {
         var base = v.__base || [], have = {};
         v.__liste.forEach(function (x) { if (x && x.id) have[x.id] = 1; });
