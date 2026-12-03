@@ -3553,6 +3553,72 @@ img, video, canvas, svg { max-width: 100%; }
 @media (max-width: 560px) { .cl-sw-t { font-size: 11.5px; } .hs-lien { margin-left: 0 !important; } .hs-appel { padding: 1.1rem 1rem; } }
 </style>
 <style>
+/* ===== Bibliothèque BE+ (#/bibliotheque) : livres numériques — couleurs BE+ (bleu nuit, or), police League Spartan ===== */
+.bib { --bib-nuit: var(--rade, #10283a); --bib-or: var(--sun, #f2b33d); }
+.bib-hero { background: var(--bib-nuit); color: #f8f3e8; border-bottom: 4px solid var(--bib-or); }
+.bib-hero .wrap { padding-top: 2.2rem; padding-bottom: 2.6rem; }
+.bib-k { display: block; font: 800 12.5px/1 var(--bn-font, sans-serif); text-transform: uppercase; letter-spacing: .12em; color: var(--bib-or); }
+.bib-h1 { font: 800 clamp(2.3rem, 5.2vw, 4rem)/.95 var(--bn-font, sans-serif); text-transform: uppercase; letter-spacing: -.01em; margin: .5rem 0 .7rem; color: #fff; }
+.bib-intro { margin: 0; max-width: 640px; font-size: 1.02rem; line-height: 1.55; color: #c7d3dc; }
+.bib-corps { padding-top: 1.6rem; padding-bottom: 5rem; }
+.bib-adm { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin-bottom: 1.2rem; }
+.bib-adm .bib-k { color: var(--gold-text); }
+.bib-barre { display: flex; flex-wrap: wrap; gap: .7rem; align-items: center; justify-content: space-between; margin-bottom: .8rem; }
+.bib-f { display: flex; flex-wrap: wrap; gap: .4rem; }
+.bib-genres { margin-bottom: 1rem; }
+.bib-chip { display: inline-flex; align-items: center; gap: .4rem; min-height: 40px; padding: .4rem .85rem; border: 1px solid var(--line-2); background: var(--surface); color: var(--text); font: 700 13.5px/1 var(--bn-font, sans-serif); text-transform: uppercase; letter-spacing: .03em; cursor: pointer; border-radius: 0; }
+.bib-chip span { font-weight: 600; color: var(--muted); }
+.bib-chip.sm { min-height: 34px; font-size: 12px; padding: .3rem .7rem; }
+.bib-chip.is-on { background: var(--bib-nuit); border-color: var(--bib-nuit); color: #fff; box-shadow: inset 0 -3px 0 var(--bib-or); }
+.bib-chip.is-on span { color: var(--bib-or); }
+.bib-q { flex: 1 1 220px; max-width: 320px; min-height: 42px; padding: .5rem .8rem; border: 1px solid var(--line-2); background: var(--surface); color: var(--text); font: 500 15px/1.2 inherit; border-radius: 0; }
+.bib-grille { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 1.4rem 1.1rem; }
+.bib-carte { display: flex; flex-direction: column; align-items: flex-start; gap: .35rem; width: 100%; padding: 0; border: 0; background: none; color: var(--text); text-align: left; cursor: pointer; font-family: inherit; }
+.bib-couv { position: relative; display: block; width: 100%; aspect-ratio: 2 / 3; overflow: hidden; background: var(--bib-nuit); box-shadow: 0 12px 26px -16px rgba(16,40,58,.75); transition: transform .2s ease, box-shadow .2s ease; }
+.bib-couv img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.bib-carte:hover .bib-couv, .bib-carte:focus-visible .bib-couv { transform: translateY(-3px); box-shadow: 0 18px 30px -16px rgba(16,40,58,.85); }
+.bib-carte.is-on .bib-couv { outline: 3px solid var(--bib-or); outline-offset: 3px; }
+.bib-couv-txt { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: .35rem; padding: .9rem .8rem 1rem; background: linear-gradient(160deg, var(--bib-nuit) 55%, #1d4560); color: #fff; border-left: 6px solid var(--bib-or); text-align: left; }
+.bib-couv-be { position: absolute; top: .7rem; left: .8rem; font: 900 14px/1 var(--bn-font, sans-serif); color: #fff; letter-spacing: .02em; }
+.bib-couv-be::after { content: ''; display: block; width: 22px; height: 3px; margin-top: .3rem; background: var(--bib-or); }
+.bib-couv-t { font: 800 1.05rem/1.05 var(--bn-font, sans-serif); text-transform: uppercase; overflow-wrap: anywhere; }
+.bib-couv-a { font-size: 12px; color: #c7d3dc; }
+.bib-couv-alerte { position: absolute; top: .5rem; right: .5rem; padding: .2rem .45rem; background: #ffd84d; color: #222; font: 800 11px/1 var(--bn-font, sans-serif); text-transform: uppercase; }
+.bib-prix { display: inline-block; padding: .25rem .5rem; font: 800 12px/1 var(--bn-font, sans-serif); text-transform: uppercase; letter-spacing: .05em; }
+.bib-prix.is-free { background: var(--bib-or); color: #10283a; }
+.bib-prix.is-paid { background: var(--bib-nuit); color: #fff; }
+.bib-prix.is-mine { background: transparent; color: var(--gold-text); border: 1.5px solid currentColor; }
+.bib-carte-t { font: 800 15px/1.15 var(--bn-font, sans-serif); color: var(--ink); }
+.bib-carte-a { font-size: 13px; color: var(--text-2); }
+.bib-fiche { position: relative; display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr); gap: 1.6rem; margin: 0 0 2rem; padding: 1.4rem; background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--bib-or); scroll-margin-top: 90px; }
+.bib-fiche-couv { position: relative; aspect-ratio: 2 / 3; overflow: hidden; background: var(--bib-nuit); box-shadow: 0 16px 30px -18px rgba(16,40,58,.8); }
+.bib-fiche-couv img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.bib-fiche-txt { min-width: 0; padding-right: 2.4rem; }
+.bib-fermer { position: absolute; top: .3rem; right: .3rem; width: 44px; height: 44px; border: 0; background: transparent; color: var(--text-2); font-size: 20px; cursor: pointer; }
+.bib-fiche-t { font: 800 clamp(1.6rem, 3.4vw, 2.4rem)/1 var(--bn-font, sans-serif); text-transform: uppercase; letter-spacing: -.01em; margin: .7rem 0 .4rem; color: var(--ink); }
+.bib-fiche-a { margin: 0 0 .3rem; font: 600 1.05rem/1.3 var(--bn-font, sans-serif); color: var(--text); }
+.bib-meta { margin: 0 0 .9rem; font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.bib-resume { margin: 0 0 .8rem; max-width: 640px; line-height: 1.6; color: var(--text); }
+.bib-pourquoi { margin: 0 0 1rem; max-width: 640px; padding-left: .8rem; border-left: 3px solid var(--bib-or); line-height: 1.55; color: var(--text-2); }
+.bib-act { display: flex; flex-wrap: wrap; gap: .6rem; margin: 1rem 0 .6rem; }
+.bib-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: .6rem 1.2rem; border: 1.5px solid var(--bib-nuit); background: var(--bib-nuit); color: #fff; font: 800 14px/1 var(--bn-font, sans-serif); text-transform: uppercase; letter-spacing: .04em; text-decoration: none; cursor: pointer; border-radius: 0; box-shadow: inset 0 -3px 0 var(--bib-or); }
+.bib-btn:disabled { opacity: .6; cursor: progress; }
+.bib-btn-2 { background: transparent; color: var(--ink); border-color: var(--line-2); box-shadow: none; }
+.bib-note { margin: .2rem 0 .5rem; font-size: 13px; color: var(--text-2); }
+.bib-droits { margin: .6rem 0 0; font-size: 12.5px; color: var(--muted); }
+.bib-droits a { color: inherit; }
+.bib-alerte { margin: .6rem 0 0; padding: .5rem .7rem; background: #fff4bf; color: #3d3300; font-size: 13px; }
+.bib-bientot { padding: 2rem 1.4rem; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--bib-or); }
+@media (max-width: 640px) {
+  .bib-fiche { grid-template-columns: 1fr; padding: 1.1rem; }
+  .bib-fiche-couv { width: 58%; max-width: 220px; }
+  .bib-fiche-txt { padding-right: 0; }
+  .bib-grille { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem .8rem; }
+  .bib-q { max-width: none; }
+  .bib-act .bib-btn { flex: 1 1 100%; }
+}
+</style>
+<style>
 /* ===== Jeux (#/jeux) : le quiz du bus et Devine le joueur — couleurs Marée ===== */
 .jx { --jx-rade: var(--rade, #10283a); --jx-sun: var(--sun, #f2b33d); }
 .jx-hero { background: var(--jx-rade); color: #f8f3e8; border-bottom: 4px solid var(--jx-sun); }
@@ -5575,6 +5641,83 @@ img, video, canvas, svg { max-width: 100%; }
       <div class="pod-box"><span class="pod-k">Au micro</span><p class="pod-dek">Joueur, coach, staff ou supporter ? Proposez votre réaction d’après-match à la rédaction.</p><button type="button" class="btn btn-dark" onClick="{{podcast.envoyer}}">Proposer ma réaction</button></div>
     </div>
   </section>
+</sc-if>
+
+<!-- ================= BIBLIOTHÈQUE BE+ : livres numériques gratuits ou payants (js/bibliotheque.js, contenus/bibliotheque.js) ================= -->
+<sc-if value="{{isBibliotheque}}" hint-placeholder-val="{{ false }}">
+  <div class="bib">
+    <section class="bib-hero">
+      <div class="wrap">
+        <div class="bib-k">La Bibliothèque BE+</div>
+        <h1 class="bib-h1">Lire le sport</h1>
+        <p class="bib-intro">Des livres numériques à lire sur le téléphone, la tablette ou l’ordinateur : des classiques gratuits et libres de droits, et des livres à acheter en un clic, rangés ensuite dans « Mes livres ».</p>
+      </div>
+    </section>
+    <section class="wrap bib-corps">
+      <sc-if value="{{bib.admin}}" hint-placeholder-val="{{ false }}">
+        <div class="bib-adm"><span class="bib-k">Administrateur</span><button type="button" class="btn btn-ghost" onClick="{{bib.ajouter}}">+ Ajouter un livre</button></div>
+      </sc-if>
+      <sc-if value="{{bib.fiche.on}}" hint-placeholder-val="{{ false }}">
+        <article id="bib-fiche" class="bib-fiche">
+          <div class="bib-fiche-couv">
+            <sc-if value="{{bib.fiche.hasImg}}" hint-placeholder-val="{{ false }}"><img src="{{bib.fiche.img}}" alt="Couverture : {{bib.fiche.titre}}" loading="lazy"></sc-if>
+            <sc-if value="{{bib.fiche.noImg}}" hint-placeholder-val="{{ true }}"><div class="bib-couv-txt"><span class="bib-couv-be">BE+</span><span class="bib-couv-t">{{bib.fiche.titre}}</span><span class="bib-couv-a">{{bib.fiche.auteur}}</span></div></sc-if>
+          </div>
+          <div class="bib-fiche-txt">
+            <button type="button" class="bib-fermer" onClick="{{bib.fiche.fermer}}" aria-label="Fermer la fiche du livre">✕</button>
+            <span class="bib-prix {{bib.fiche.prixCls}}">{{bib.fiche.prix}}</span>
+            <sc-if value="{{bib.fiche.hasAlerte}}" hint-placeholder-val="{{ false }}"><p class="bib-alerte">{{bib.fiche.alerte}}</p></sc-if>
+            <h2 class="bib-fiche-t">{{bib.fiche.titre}}</h2>
+            <sc-if value="{{bib.fiche.hasAuteur}}" hint-placeholder-val="{{ false }}"><p class="bib-fiche-a">{{bib.fiche.auteur}}</p></sc-if>
+            <sc-if value="{{bib.fiche.hasMeta}}" hint-placeholder-val="{{ false }}"><p class="bib-meta">{{bib.fiche.meta}}</p></sc-if>
+            <sc-if value="{{bib.fiche.hasResume}}" hint-placeholder-val="{{ false }}"><p class="bib-resume">{{bib.fiche.resume}}</p></sc-if>
+            <sc-if value="{{bib.fiche.hasPourquoi}}" hint-placeholder-val="{{ false }}"><p class="bib-pourquoi"><strong>Pourquoi BE+ le recommande :</strong> {{bib.fiche.pourquoi}}</p></sc-if>
+            <div class="bib-act">
+              <sc-if value="{{bib.fiche.gratuit}}" hint-placeholder-val="{{ false }}"><a class="bib-btn" href="{{bib.fiche.fichier}}" target="_blank" rel="noopener">Lire</a><a class="bib-btn bib-btn-2" href="{{bib.fiche.fichier}}" target="_blank" rel="noopener" download>Télécharger gratuitement</a></sc-if>
+              <sc-if value="{{bib.fiche.mien}}" hint-placeholder-val="{{ false }}"><button type="button" class="bib-btn" onClick="{{bib.fiche.lire}}">Lire</button><button type="button" class="bib-btn bib-btn-2" onClick="{{bib.fiche.telecharger}}">Télécharger</button></sc-if>
+              <sc-if value="{{bib.fiche.achat}}" hint-placeholder-val="{{ false }}"><button type="button" class="bib-btn" onClick="{{bib.fiche.acheter}}" disabled="{{bib.fiche.busy}}">{{bib.fiche.acheterLabel}}</button></sc-if>
+              <sc-if value="{{bib.fiche.extrait}}" hint-placeholder-val="{{ false }}"><a class="bib-btn bib-btn-2" href="{{bib.fiche.lienExtrait}}" target="_blank" rel="noopener">Lire un extrait</a></sc-if>
+              <sc-if value="{{bib.fiche.ailleurs}}" hint-placeholder-val="{{ false }}"><a class="bib-btn bib-btn-2" href="{{bib.fiche.lienAchat}}" target="_blank" rel="noopener">{{bib.fiche.ailleursLabel}}</a></sc-if>
+            </div>
+            <sc-if value="{{bib.fiche.adminSeul}}" hint-placeholder-val="{{ false }}"><p class="bib-note">Accès administrateur : vous pouvez ouvrir ce livre sans l’acheter, pour le vérifier.</p></sc-if>
+            <sc-if value="{{bib.fiche.aide}}" hint-placeholder-val="{{ false }}"><p class="bib-note">{{bib.fiche.aide}}</p></sc-if>
+            <sc-if value="{{bib.fiche.droits}}" hint-placeholder-val="{{ false }}"><p class="bib-droits">{{bib.fiche.droits}}<sc-if value="{{bib.fiche.hasSource}}" hint-placeholder-val="{{ false }}"> · <a href="{{bib.fiche.lienSource}}" target="_blank" rel="noopener">voir la source</a></sc-if></p></sc-if>
+          </div>
+        </article>
+      </sc-if>
+      <sc-if value="{{bib.has}}" hint-placeholder-val="{{ false }}">
+        <div class="bib-barre">
+          <div class="bib-f" role="tablist" aria-label="Filtrer les livres"><sc-for list="{{bib.filtres}}" as="f" hint-placeholder-count="3"><button type="button" role="tab" class="bib-chip {{f.cls}}" aria-selected="{{f.sel}}" onClick="{{f.pick}}">{{f.label}} <span>{{f.n}}</span></button></sc-for></div>
+          <sc-if value="{{bib.recherche}}" hint-placeholder-val="{{ false }}"><input type="search" class="bib-q" value="{{bib.q}}" onInput="{{bib.onQ}}" placeholder="Titre, auteur, sport…" aria-label="Chercher un livre"></sc-if>
+        </div>
+        <sc-if value="{{bib.hasGenres}}" hint-placeholder-val="{{ false }}"><div class="bib-f bib-genres" role="tablist" aria-label="Genres"><sc-for list="{{bib.genres}}" as="g" hint-placeholder-count="3"><button type="button" role="tab" class="bib-chip sm {{g.cls}}" aria-selected="{{g.sel}}" onClick="{{g.pick}}">{{g.label}}</button></sc-for></div></sc-if>
+        <sc-if value="{{bib.hasLivres}}" hint-placeholder-val="{{ false }}">
+          <ul class="bib-grille">
+            <sc-for list="{{bib.livres}}" as="l" hint-placeholder-count="6">
+              <li><button type="button" class="bib-carte {{l.cls}}" onClick="{{l.ouvrir}}" aria-label="{{l.titre}} : voir le livre">
+                <span class="bib-couv">
+                  <sc-if value="{{l.hasImg}}" hint-placeholder-val="{{ false }}"><img src="{{l.img}}" alt="" loading="lazy"></sc-if>
+                  <sc-if value="{{l.noImg}}" hint-placeholder-val="{{ true }}"><span class="bib-couv-txt"><span class="bib-couv-be">BE+</span><span class="bib-couv-t">{{l.titre}}</span><span class="bib-couv-a">{{l.auteur}}</span></span></sc-if>
+                  <sc-if value="{{l.alerte}}" hint-placeholder-val="{{ false }}"><span class="bib-couv-alerte">Aperçu</span></sc-if>
+                </span>
+                <span class="bib-prix {{l.prixCls}}">{{l.prix}}</span>
+                <span class="bib-carte-t">{{l.titre}}</span>
+                <sc-if value="{{l.hasAuteur}}" hint-placeholder-val="{{ false }}"><span class="bib-carte-a">{{l.auteur}}</span></sc-if>
+              </button></li>
+            </sc-for>
+          </ul>
+        </sc-if>
+        <sc-if value="{{bib.vide}}" hint-placeholder-val="{{ false }}"><p class="rs-vide">Aucun livre ne correspond à ce choix.</p></sc-if>
+      </sc-if>
+      <sc-if value="{{bib.none}}" hint-placeholder-val="{{ true }}">
+        <div class="bib-bientot">
+          <span class="bib-k">Bientôt</span>
+          <h2 class="bib-fiche-t">Les premiers livres arrivent</h2>
+          <p class="bib-resume">Récits de sport, histoire des clubs, entraînement, classiques libres de droits : la Bibliothèque BE+ se remplit au fil des semaines.</p>
+        </div>
+      </sc-if>
+    </section>
+  </div>
 </sc-if>
 
 <!-- ================= JEUX : le quiz du bus (un téléphone ou chacun le sien) et Devine le joueur (js/jeux.js) ================= -->
@@ -11278,6 +11421,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 </script>
 <script src="js/reseau.js?v=__VERSION__"></script>
 <script src="js/jeux.js?v=__VERSION__"></script>
+<script src="js/bibliotheque.js?v=__VERSION__"></script>
 <script src="js/vestiaire.js?v=__VERSION__"></script>
 <script src="js/discussions.js?v=__VERSION__"></script>
 <script src="js/direct.js?v=__VERSION__"></script>
@@ -11307,6 +11451,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 <script src="contenus/videos.js?v=__VERSION__"></script>
 <script src="contenus/podcast.js?v=__VERSION__"></script>
 <script src="contenus/livres-audio.js?v=__VERSION__"></script>
+<script src="contenus/bibliotheque.js?v=__VERSION__"></script>
 <script src="contenus/quiz.js?v=__VERSION__"></script>
 <script src="contenus/quiz-sports.js?v=__VERSION__"></script>
 <script src="contenus/culture.js?v=__VERSION__"></script>
