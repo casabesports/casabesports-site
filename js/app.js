@@ -848,7 +848,7 @@ class Component extends DCLogic {
       }
     }
     // navigation
-    const pagesMap = [['jeu|quiz|devine', 'jeux', 'les Jeux'], ['boutique|shop|magasin', 'shop', 'Boutique'], ['tableau de bord|dashboard', 'home', 'l’accueil'], ['terrain', 'live', 'Le Terrain'], ['actu|article|news', 'news', 'Actualités'], ['video', 'videos', 'Vidéos'], ['handi|fauteuil|sport adapte|paralymp|cecifoot', 'handisport', 'la rubrique Handisport'], ['club', 'clubs', 'Clubs'], ['joueur', 'players', 'Joueurs'], ['discipline|sport', 'clubs', 'Clubs et disciplines'], ['carte|territoire', 'map', 'Territoire'], ['abonnement|offre', 'offers', 'Abonnements'], ['partenaire|sponsor', 'partners', 'Partenaires'], ['contact|ecrire', 'contact', 'Contact'], ['propos|histoire de casa', 'about', 'À propos'], ['panier', 'cart', 'Panier'], ['espace|compte', 'account', 'Mon espace'], ['redaction|studio|relecture', 'studio', 'Espace rédaction'], ['club ?house|communaute', 'clubhouse', 'le Club House'], ['culture|musee|exposition', 'culture', 'Culture'], ['meteo|temps', 'meteo', 'Météo'], ['quotidien|agenda|liste|victoire', 'private', 'Mon quotidien'], ['curriculum|mon cv|\\bcv\\b', 'cv', 'votre CV'], ['certificat|verifier', 'verifier', 'la vérification des certificats'], ['accueil|home', 'home', 'Accueil']];
+    const pagesMap = [['jeu|quiz|grille', 'jeux', 'les Jeux'], ['boutique|shop|magasin', 'shop', 'Boutique'], ['tableau de bord|dashboard', 'home', 'l’accueil'], ['terrain', 'live', 'Le Terrain'], ['actu|article|news', 'news', 'Actualités'], ['video', 'videos', 'Vidéos'], ['handi|fauteuil|sport adapte|paralymp|cecifoot', 'handisport', 'la rubrique Handisport'], ['club', 'clubs', 'Clubs'], ['joueur', 'players', 'Joueurs'], ['discipline|sport', 'clubs', 'Clubs et disciplines'], ['carte|territoire', 'map', 'Territoire'], ['abonnement|offre', 'offers', 'Abonnements'], ['partenaire|sponsor', 'partners', 'Partenaires'], ['contact|ecrire', 'contact', 'Contact'], ['propos|histoire de casa', 'about', 'À propos'], ['panier', 'cart', 'Panier'], ['espace|compte', 'account', 'Mon espace'], ['redaction|studio|relecture', 'studio', 'Espace rédaction'], ['club ?house|communaute', 'clubhouse', 'le Club House'], ['culture|musee|exposition', 'culture', 'Culture'], ['meteo|temps', 'meteo', 'Météo'], ['quotidien|agenda|liste|victoire', 'private', 'Mon quotidien'], ['curriculum|mon cv|\\bcv\\b', 'cv', 'votre CV'], ['certificat|verifier', 'verifier', 'la vérification des certificats'], ['accueil|home', 'home', 'Accueil']];
     if (has(/\b(ouvre|ouvrir|va |aller|emmene|montre|affiche|direction|navigue)/)) {
       if (has(/gazette|mag/)) { const pm = q.match(/page\s*(\d+)/); const pg = pm ? Math.min(this.gazette().pages.length, Math.max(1, +pm[1])) - 1 : 0; this.setState({ aiOpen: false }); this.gzGo(pg); return { text: 'J’ouvre La Gazette du Cotentin' + (pm ? ' à la page ' + (pg + 1) : '') + '.', actions: [] }; }
       const m = pagesMap.find(([re]) => new RegExp(re).test(q));
@@ -1999,13 +1999,13 @@ class Component extends DCLogic {
     // Mon quotidien (Mon espace), Météo (Le Terrain), Espace administrateur et rédaction (boutons Admin / Rédaction, Mon espace),
     // Mon badge BE+ (Espace rédaction), Trombinoscope (Espace rédaction et pied de page)
     const menuGroups = [
-      { titre: 'À voir, à jouer', items: mapGo([['Le podcast', 'podcast', 'Émissions et réactions d’après-match'], ['Ma compo AR', 'ar:lineup', 'Votre équipe posée sur le vrai terrain, en réalité augmentée'], ['Culture', 'culture', 'Œuvres, parcours et patrimoine'], ['Jeux', 'jeux', 'Le quiz du bus, devine le joueur']]) },
+      { titre: 'À voir, à jouer', items: mapGo([['Le podcast', 'podcast', 'Émissions et réactions d’après-match'], ['Ma compo AR', 'ar:lineup', 'Votre équipe posée sur le vrai terrain, en réalité augmentée'], ['Culture', 'culture', 'Œuvres, parcours et patrimoine'], ['Jeux', 'jeux', 'Le quiz du bus, La Grille BE+']]) },
       { titre: 'Casa Besports', items: mapGo([['Offres', 'offers', 'Les abonnements BE+'], ['Partenaires', 'partners', 'Commerces et marques partenaires'], ['À propos', 'about', 'Notre histoire'], ['Contact', 'contact', 'Écrire à la rédaction']]) }
     ];
     // « Toutes les rubriques » (bloc facultatif de l'accueil) reste le plan complet du site
     const planGroups = [
       { titre: 'À voir, à écouter', items: mapGo([['Le podcast', 'podcast', 'Émissions et réactions d’après-match'], ['Ma compo AR', 'ar:lineup', 'Votre équipe posée sur le vrai terrain, en réalité augmentée'], ['Culture', 'culture', 'Œuvres, parcours et patrimoine']]) },
-      { titre: 'Au quotidien', items: mapGo([['Le Vestiaire', 'vestiaire', 'Planning, présences et fil de mon club'], ['Discussions', 'clubhouse:discussions', 'Le chat entre amis : groupes ouverts ou à huis clos'], ['Mon quotidien', 'private', 'Victoire du jour, agenda, listes, activité, budget sport'], ['Météo', 'meteo', 'Prévisions et conditions de jeu'], ['Jeux', 'jeux', 'Le quiz du bus, devine le joueur']]) },
+      { titre: 'Au quotidien', items: mapGo([['Le Vestiaire', 'vestiaire', 'Planning, présences et fil de mon club'], ['Discussions', 'clubhouse:discussions', 'Le chat entre amis : groupes ouverts ou à huis clos'], ['Mon quotidien', 'private', 'Victoire du jour, agenda, listes, activité, budget sport'], ['Météo', 'meteo', 'Prévisions et conditions de jeu'], ['Jeux', 'jeux', 'Le quiz du bus, La Grille BE+']]) },
       { titre: 'Casa Besports', items: mapGo([['Offres', 'offers', 'Les abonnements BE+'], ['Partenaires', 'partners', 'Commerces et marques partenaires'], ['À propos', 'about', 'Notre histoire'], ['Trombinoscope', 'badge:trombi', 'Les correspondants agréés BE+'], ['Contact', 'contact', 'Écrire à la rédaction']]) }
     ];
     const moreNav = [].concat(...menuGroups.map((g) => g.items));
@@ -2169,7 +2169,7 @@ class Component extends DCLogic {
           ini: ok ? String(p.name || '').split(/\s+/).map((w) => w.charAt(0)).join('').slice(0, 2).toUpperCase() : '?', open: ok ? p.open : () => {}, neuve }; })
     };
     club.album.hasDerniere = !!club.album.derniere;
-    // Les points des jeux (quiz du bus, Devine le joueur) débloquent aussi des cartes de cet album
+    // Les points des jeux (quiz du bus, La Grille BE+) débloquent aussi des cartes de cet album
     const jxPts = typeof CasaJeux !== 'undefined' && CasaJeux._cagnotte ? CasaJeux._cagnotte().solde : 0, jxPrix = (typeof CasaJeux !== 'undefined' && CasaJeux.PRIX_CARTE) || 100;
     club.album.jeuxOk = club.players.length > 0 && albNew.length > 0;
     club.album.jeuxTxt = jxPrix + ' points = 1 carte. ' + (jxPts >= jxPrix ? 'Vous avez ' + jxPts + ' points : de quoi débloquer ' + Math.floor(jxPts / jxPrix) + ' carte' + (jxPts >= 2 * jxPrix ? 's' : '') + '.' : 'Vous avez ' + jxPts + ' point' + (jxPts > 1 ? 's' : '') + '.');
@@ -2762,7 +2762,7 @@ class Component extends DCLogic {
       ['Clubs', 'clubs', 'club équipe'], ['Joueurs', 'players', 'joueurs joueuses effectif'], ['Le Vestiaire', 'vestiaire', 'vestiaire planning entraînement convocation présence covoiturage club'],
       ['Causeries d’avant-match', 'vestiaire', 'causerie coach compo tactique vestiaire'], ['Club House', 'clubhouse', 'club house fil entraide communauté'],
       ['Discussions', 'clubhouse:discussions', 'discussions chat messages groupe privé huis clos amis'], ['Ma carte membre', 'clubhouse:carte', 'carte membre numéro qr'],
-      ['Le récap du lundi', 'recap', 'récap recap lundi newsletter lettre scores résultats week-end'], ['Le podcast', 'podcast', 'podcast émission audio casa studio'], ['Jeux', 'jeux', 'jeux quiz devine le joueur cartes'], ['Ma compo AR', 'ar:lineup', 'compo réalité augmentée ar caméra terrain'],
+      ['Le récap du lundi', 'recap', 'récap recap lundi newsletter lettre scores résultats week-end'], ['Le podcast', 'podcast', 'podcast émission audio casa studio'], ['Jeux', 'jeux', 'jeux quiz grille du jour cartes'], ['Ma compo AR', 'ar:lineup', 'compo réalité augmentée ar caméra terrain'],
       ['Casa Line Up', 'lineup', 'line up compo composition équipe terrain tactique'], ['Culture', 'culture', 'culture exposition œuvres patrimoine'],
       ['Les Escales du Cotentin', 'culture:parcours', 'escales parcours randonnée gps balade patrimoine'], ['Handisport et sport adapté', 'handisport', 'handisport handicap adapté'],
       ['Autour de moi', 'map', 'carte autour de moi territoire proche'], ['Météo', 'meteo', 'météo temps prévisions'], ['Boutique', 'shop', 'boutique maillots achats cherwood atelier'],
@@ -3620,7 +3620,7 @@ class Component extends DCLogic {
     const appUrl = (typeof window !== 'undefined' && window.CASA_APP_URL) || 'https://claude.ai/artifact/3Z1QbNeNwNDmCizUsTPHJ6';
     const inApp = typeof window !== 'undefined' && !!window.CASA_APP;
     const arModes = [['lineup', 'Réalité augmentée', 'Ma compo en AR', 'Neuf disciplines, votre équipe sur le vrai terrain, à son vrai emplacement (photos aériennes, bâtiments, soleil réel), avec le ballon et le règlement. Posez-le sur votre table et proposez la compo au Club House.']].map(([id, tag, title, text]) => ({ tag, title, text, open: () => this.openAR(id) }))
-      .concat([{ tag: 'Jeux', title: 'Le quiz du bus', text: 'Foot, basket, hand, volley et hockey : un quiz entre coéquipiers sur la route du match, sur un seul téléphone qu’on se passe ou chacun sur le sien en même temps, avec chrono et classement. Et un joueur à deviner chaque jour.', open: () => this.go('jeux') }]);
+      .concat([{ tag: 'Jeux', title: 'Le quiz du bus', text: 'Foot, basket, hand, volley et hockey : un quiz entre coéquipiers sur la route du match, sur un seul téléphone qu’on se passe ou chacun sur le sien en même temps, avec chrono et classement. Et chaque jour, La Grille BE+ : un joueur à trouver par case.', open: () => this.go('jeux') }]);
     const PWA = typeof window !== 'undefined' && window.CasaPWA;
     const pwaIn = !!(PWA && PWA.installee());
     const installLabel = pwaIn ? 'Application installée' : 'Installer l’application';
@@ -3716,9 +3716,9 @@ class Component extends DCLogic {
     };
     return {
       podcast, essentiel, isPodcast: V === 'podcast', goPodcast: () => this.go('podcast'),
-      // Jeux : le quiz du bus (tous sports) et Devine le joueur (js/jeux.js)
+      // Jeux : le quiz du bus (tous sports) et La Grille BE+ (js/jeux.js)
       shr: typeof CasaPartage !== 'undefined' && s.shr ? CasaPartage.vals(this, { libImgs }) : { open: false },
-      isJeux: V === 'jeux', goJeux: () => this.go('jeux'), jx: V === 'jeux' && typeof CasaJeux !== 'undefined' ? CasaJeux.vals(this, { D }) : { tabs: [], quiz: {}, net: {}, devine: {} },
+      isJeux: V === 'jeux', goJeux: () => this.go('jeux'), jx: V === 'jeux' && typeof CasaJeux !== 'undefined' ? CasaJeux.vals(this, { D }) : { tabs: [], quiz: {}, net: {}, grille: {} },
       isVestiaire: V === 'vestiaire', vs: VS.page, vsHome: VS.home, goVestiaire: () => this.go('vestiaire'), goVestiaireClub: () => this.go('vestiaire', { vsClub: s.clubId }),
       mb: { q: s.mbQ || '', onQ: (e) => this.setState({ mbQ: e.target.value, mbRes: null }), check: () => this.checkMember(s.mbQ), busy: s.mbRes === 'busy',
         ok: s.mbRes === 'ok', off: s.mbRes === 'off', none: s.mbRes === 'none', bad: s.mbRes === 'bad', format: s.mbRes === 'format',
