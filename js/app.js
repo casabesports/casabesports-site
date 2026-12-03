@@ -225,7 +225,7 @@ class Component extends DCLogic {
     try { document.documentElement.setAttribute('data-cb-theme', this.state.theme); } catch (e) {}
     try {
       const r0 = cbParseRoute(location.hash); if (r0 && r0.view !== 'home' && r0.view !== 'admin' && r0.view !== 'studio') setTimeout(() => this.go(r0.view, r0), 0);
-      this._onPop = () => { let r = cbParseRoute(location.hash) || { view: 'home' }; if (r.view === 'product' && !this.prodExists(r.productId)) r = { view: 'shop' }; if (r.view === 'admin') return; if (r.view === 'studio' && !this.state.role) r.view = 'home'; this.setState(Object.assign({ menuOpen: false, moreOpen: false, searchOpen: false }, r)); this.setTitle(Object.assign({}, this.state, r)); try { window.scrollTo(0, 0); } catch (e) {} };
+      this._onPop = () => { let r = cbParseRoute(location.hash) || { view: 'home' }; if (r.view === 'product' && !this.prodExists(r.productId)) r = { view: 'shop' }; if (r.view === 'video' && r.videoId === 'analyse') { this.go('video', r); return; } if (r.view === 'admin') return; if (r.view === 'studio' && !this.state.role) r.view = 'home'; this.setState(Object.assign({ menuOpen: false, moreOpen: false, searchOpen: false }, r)); this.setTitle(Object.assign({}, this.state, r)); try { window.scrollTo(0, 0); } catch (e) {} };
       window.addEventListener('popstate', this._onPop);
     } catch (e) {}
     this.stripeReturn();
@@ -1758,6 +1758,8 @@ class Component extends DCLogic {
   }
   go(view, extra) {
     if (view === 'disciplines') view = 'clubs'; // Disciplines est fusionnée dans Clubs
+    // Lien direct vers l’Analyse vidéo Pro (#/videos/analyse) : la rubrique Vidéos, au niveau du bloc
+    if (view === 'video' && (extra || {}).videoId === 'analyse') { view = 'videos'; extra = {}; setTimeout(() => { try { const el = document.getElementById('analyse-video'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} }, 350); }
     // Produit introuvable (retiré de la boutique, ancien lien) : on ouvre la boutique plutôt qu’une fiche vide à 0 €
     if (view === 'product' && !this.prodExists((extra || {}).productId)) { view = 'shop'; extra = {}; }
     if (this.state.listening && !this.state.radioT) this.stopVoix();
@@ -2813,7 +2815,7 @@ class Component extends DCLogic {
     // Toutes les rubriques du site et de l'appli, avec les mots qu'on tape pour les chercher
     const rubSearch = [
       ['Le Terrain', 'live', 'scores direct résultats classements calendrier matchs championnat'], ['Calendrier de toute la saison', 'live', 'calendrier saison matchs dates'],
-      ['Actualités', 'news', 'articles infos news'], ['Vidéos', 'videos', 'video replay résumé'], ['Clubs et disciplines', 'disciplines', 'clubs sports disciplines'],
+      ['Actualités', 'news', 'articles infos news'], ['Vidéos', 'videos', 'video replay résumé'], ['Analyse vidéo Pro', 'videos:analyse', 'analyse vidéo match entraînement ralenti coach'], ['Clubs et disciplines', 'disciplines', 'clubs sports disciplines'],
       ['Clubs', 'clubs', 'club équipe'], ['Joueurs', 'players', 'joueurs joueuses effectif'], ['Le Vestiaire', 'vestiaire', 'vestiaire planning entraînement convocation présence covoiturage club'],
       ['Causeries d’avant-match', 'vestiaire', 'causerie coach compo tactique vestiaire'], ['Club House', 'clubhouse', 'club house fil entraide communauté'],
       ['Discussions', 'clubhouse:discussions', 'discussions chat messages groupe privé huis clos amis'], ['Ma carte membre', 'clubhouse:carte', 'carte membre numéro qr'],
@@ -2832,6 +2834,7 @@ class Component extends DCLogic {
     const goRub = (v) => () => {
       this.setState({ searchOpen: false });
       if (v === 'clubhouse:discussions') this.go('clubhouse', { chTab: 'discussions' }); else if (v === 'clubhouse:carte') this.go('clubhouse', { chTab: 'carte' });
+      else if (v === 'videos:analyse') this.go('video', { videoId: 'analyse' });
       else if (v === 'ar:lineup') this.openAR('lineup'); else if (v === 'lineup') this.openLineup({}); else if (v === 'trajectoire') this.openTrajectoire({});
       else if (v === 'culture:parcours') this.go('culture', { cuTab: 'parcours' }); else if (v === 'offers:gazette') this.go('offers', { offerTab: 'La Gazette' });
       else if (v === 'badge:mon') { if (window.CasaBadge) window.CasaBadge.ouvrir(); } else if (v === 'badge:trombi') { if (window.CasaBadge) window.CasaBadge.trombinoscope(); }
@@ -2946,6 +2949,11 @@ class Component extends DCLogic {
           devis: toContact('Analyse vidéo Pro · plusieurs équipes', 'Club') };
       })()
     };
+    // Analyse vidéo Pro : son espace principal est la rubrique Vidéos (bloc #analyse-video) ; Casa PRO et Ma compo AR y mènent aussi
+    const vidPro = (() => { const A = workVals.ar; const pro = !!(s.arPro || s.role === 'admin');
+      return { pro, essai: !pro, statut: pro ? '★ Pro actif · vidéo entière' : 'Essai gratuit · 5 premières minutes', prix: A.mois && A.mois !== '0 €' ? A.mois + ' par mois' : '',
+        ouvrir: () => this.openAR('analyse'),
+        offre: () => { this.go('work'); setTimeout(() => { try { const el = document.getElementById('pro-ar'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} }, 300); } }; })();
     workVals.hasTarifs = workVals.tarifs.length > 0; workVals.hasClubPro = workVals.clubPro.length > 0; workVals.clubProActif = !!s.clubPro;
     // Réseaux sociaux du pied de page (contenus/reseaux.js, modifiables dans l'admin) : un réseau sans adresse est masqué
     const RSX = window.CASA_RESEAUX || {};
@@ -3853,7 +3861,7 @@ class Component extends DCLogic {
       isHome: V === 'home', isNews: V === 'news', isArticle: V === 'article', isVideos: V === 'videos', isVideo: V === 'video',
       isDisciplines: V === 'disciplines', isDiscipline: V === 'discipline', isClubs: V === 'clubs', isClub: V === 'club',
       isPlayers: V === 'players', isPlayer: V === 'player', isMap: V === 'map', isOffers: V === 'offers', isCheckout: V === 'checkout',
-      isPartners: V === 'partners', partTarifs, isAbout: V === 'about', isWork: V === 'work', work: workVals, cherwood, isContact: V === 'contact', isAccount: V === 'account',
+      vidPro, isPartners: V === 'partners', partTarifs, isAbout: V === 'about', isWork: V === 'work', work: workVals, cherwood, isContact: V === 'contact', isAccount: V === 'account',
       isLive: V === 'live', isShop: V === 'shop', isProduct: V === 'product', isOrder: V === 'order',
       showCrumbs: V !== 'home', crumbs, back: () => this.back(),
       goHome: () => this.go('home'), goNews: () => this.go('news'), goVideos: () => this.go('videos'), goClubs: () => this.go('clubs'),
