@@ -80,18 +80,23 @@ Deno.serve(async (req) => {
       const plan = plans.find((p) => p && p.id === b.formule);
       const periode = b.periode === 'an' ? 'an' : 'mois';
       const prix = plan ? Number(plan[periode]) : 0;
-      if (!plan || !(prix > 0)) return json({ error: 'Formule inconnue.' }, 400);
-      const cadeau = !!b.cadeau && !plan.arPro;
+      if (!plan || !(prix > 0) || plan.masque) return json({ error: 'Formule inconnue.' }, 400);
+      // BE+ Jeunes : la personne certifie avoir moins de 26 ans (ou être étudiante, apprentie)
+      if (plan.jeunes && b.jeunes !== true) return json({ error: 'BE+ Jeunes : cochez la case qui certifie l’âge ou le statut.' }, 400);
+      const cadeau = !!b.cadeau && !plan.arPro && !plan.clubPro;
       const email = cadeau ? txt(b.email, 200).toLowerCase() : (user?.email || txt(b.email, 200).toLowerCase());
       if (!validEmail(email)) return json({ error: 'Adresse e-mail invalide.' }, 400);
       if (plan.paper && !txt(b.adresse, 300)) return json({ error: 'Adresse postale requise pour le magazine papier.' }, 400);
       if (!cadeau) {
-        const { data: deja } = await sb.from('abonnements').select('id').eq('formule', plan.id).in('statut', ['active', 'trialing', 'past_due']).or(`email.eq.${email}${user ? ',user_id.eq.' + user.id : ''}`).limit(1);
-        if (deja?.length) return json({ error: 'Vous êtes déjà abonné à cette formule : retrouvez-la dans Mon espace.', code: 'deja_abonne' }, 409);
+        // (une offre donnée par l'administrateur et arrivée à sa date de fin ne compte plus : supabase/postes-notifications.sql)
+        const { data: deja0 } = await sb.from('abonnements').select('*').eq('formule', plan.id).in('statut', ['active', 'trialing', 'past_due']).or(`email.eq.${email}${user ? ',user_id.eq.' + user.id : ''}`).limit(20);
+        const deja = (deja0 || []).filter((s: any) => !(s.offert_admin && s.fin && new Date(s.fin) <= new Date()));
+        if (deja.length) return json({ error: 'Vous êtes déjà abonné à cette formule : retrouvez-la dans Mon espace.', code: 'deja_abonne' }, 409);
       }
       const md: Record<string, string> = {
         type: 'abonnement', formule: plan.id, periode, cadeau: cadeau ? '1' : '0', email, nom: txt(b.nom, 100),
         adresse: txt(b.adresse, 450), user_id: cadeau ? '' : (user?.id || ''), payeur_user_id: user?.id || '',
+        ...(plan.jeunes ? { jeunes: 'certifie' } : {}),
       };
       const nom = (cadeau ? 'Abonnement offert · ' : '') + txt(plan.name, 120).replace(/Casa B\+/g, 'BE+') + (periode === 'an' ? (cadeau ? ' · 1 an' : ' · annuel') : (cadeau ? ' · 1 mois' : ' · mensuel'));
       const customer = cadeau ? undefined : await clientConnu(email);
@@ -123,14 +128,14 @@ Deno.serve(async (req) => {
       // Remise abonnés BE+ (−10 %) : vérifiée côté serveur
       let remise = false;
       if (user) {
-        const { data: subs } = await sb.from('abonnements').select('formule, statut, fin, cadeau').or(`email.eq.${user.email},user_id.eq.${user.id}`);
+        const { data: subs } = await sb.from('abonnements').select('*').or(`email.eq.${user.email},user_id.eq.${user.id}`);
         const plans = await contenu(sb, 'CASA_ABONNEMENTS', 'abonnements.js');
-        remise = (subs || []).some((s: any) => plans.find((p) => p.id === s.formule)?.casab && (s.cadeau ? s.fin && new Date(s.fin) > new Date() : ['active', 'trialing', 'past_due'].includes(s.statut)));
+        remise = (subs || []).some((s: any) => plans.find((p) => p.id === s.formule)?.casab && (s.cadeau && !s.offert_admin ? s.fin && new Date(s.fin) > new Date() : ['active', 'trialing', 'past_due'].includes(s.statut) && !(s.offert_admin && s.fin && new Date(s.fin) <= new Date())));
       }
       const items: any[] = [];
       let net = 0;
       for (const l of lignes) {
-        const p = produits.find((x) => x && x.id === l.id);
+        const p = produits.find((x) => x && x.id === l.id && (!x.status || x.status === 'publie')); // une Création Casa retirée ne se vend plus
         if (!p) return json({ error: 'Un article du panier n’est plus disponible. Retirez-le puis réessayez.' }, 400);
         const qty = Math.max(1, Math.min(20, Math.floor(Number(l.qty) || 1)));
         const sizes = Array.isArray(p.sizes) ? p.sizes : null;

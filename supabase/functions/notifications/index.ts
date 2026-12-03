@@ -10,7 +10,19 @@
 //   inscrire  public  → enregistre l'appareil qui vient d'accepter les notifications
 //   retirer   public  → supprime un appareil (la personne a désactivé les notifications)
 //   etat      admin   → nombre d'appareils inscrits + 20 derniers envois
-//   envoyer   admin   → { titre, texte, lien, essai? } : envoie à tous les appareils (ou au seul appareil « essai »)
+//   envoyer   admin   → { titre, texte, lien, essai?, personnes?, cible? } : envoie à tous les appareils, au seul appareil « essai »,
+//                       ou seulement aux appareils des comptes listés dans « personnes » (une personne ou un groupe choisi
+//                       dans Admin › Notifications ; « cible » = le libellé gardé dans l'historique, supabase/postes-notifications.sql)
+//   lineup    connecté → { envoi } : prévient les destinataires d'une composition envoyée (Casa Lineup),
+//                       ou l'expéditeur quand on lui a répondu. Tables : supabase/lineups.sql
+//   causerie  staff   → { causerie } : prévient les joueurs autorisés d'une causerie publiée (supabase/causeries.sql)
+//   club      staff d'un club PRO → { club, section, titre, texte } : message à tout le club ou à une section
+//                       (licenciés, parents, staff validés dans le Vestiaire). 5 messages par jour au plus. Tables : supabase/offres.sql
+//   preferences public  → { endpoint, articles, suivis } : ce que l'abonné veut recevoir quand un article sort (supabase/redaction-ia.sql)
+//   article   admin   → { article: { id, titre, texte, lien, sport, clubs }, public: 'tous'|'suivis' } : annonce un article publié,
+//                       selon le choix de l'administrateur et celui de chaque abonné, une seule fois par article
+//   discussion connecté → { message } : prévient les membres d'une conversation du Club House selon le choix de chacun
+//                       (tout, seulement si on le cite, rien). Tables : supabase/discussions-plus.sql
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import * as webpush from 'jsr:@negrel/webpush@0.5.0';
 
@@ -72,6 +84,36 @@ async function estAdmin(req: Request) {
   return data === true;
 }
 
+// Choix « nouveaux articles » envoyé par l'appareil : { articles: 'tous'|'suivis'|'aucun', suivis: { clubs, sports } }
+function prefsArticles(body: { articles?: unknown; suivis?: { clubs?: unknown; sports?: unknown } }) {
+  if (!['tous', 'suivis', 'aucun'].includes(body?.articles as string)) return null;
+  const liste = (v: unknown) => (Array.isArray(v) ? v : []).filter((x): x is string => typeof x === 'string' && x.length <= 80).slice(0, 100);
+  return { articles: body.articles as string, suivis: { clubs: liste(body.suivis?.clubs), sports: liste(body.suivis?.sports) } };
+}
+
+// Envoie un message à une liste d'appareils, retire ceux qui n'existent plus
+async function pousser(lignes: { endpoint: string; p256dh: string; auth: string }[], titre: string, texte: string, lien: string, tag?: string) {
+  const contact = Deno.env.get('NOTIF_CONTACT') || Deno.env.get('EXPEDITEUR_EMAIL') || 'contact@casabesports.fr';
+  const serveur = await webpush.ApplicationServer.new({ contactInformation: 'mailto:' + contact, vapidKeys: (await cles()).keys });
+  const message = JSON.stringify({ title: titre, body: texte, url: lien, tag: tag || 'casa-' + Date.now().toString(36) });
+  let envoyees = 0, echecs = 0; const perimes: string[] = []; const erreurs: string[] = [];
+  for (let i = 0; i < lignes.length; i += 25) { // 25 appareils à la fois
+    await Promise.all(lignes.slice(i, i + 25).map(async (s) => {
+      try {
+        await serveur.subscribe({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } })
+          .pushTextMessage(message, { ttl: 86400, urgency: webpush.Urgency.High });
+        envoyees++;
+      } catch (e) {
+        const st = (e as webpush.PushMessageError)?.response?.status;
+        if (st === 404 || st === 410) perimes.push(s.endpoint); // appareil désinscrit : on le retire
+        else { echecs++; if (erreurs.length < 3) erreurs.push(st ? 'code ' + st + ' ' + (await (e as webpush.PushMessageError).response.text().catch(() => '')).slice(0, 120) : String((e as Error)?.message || e)); }
+      }
+    }));
+  }
+  if (perimes.length) await service.from('push_abonnements').delete().in('endpoint', perimes);
+  return { envoyees, echecs, perimes, erreurs };
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
   if (req.method !== 'POST') return json({ error: 'Méthode non autorisée' }, 405);
@@ -90,8 +132,25 @@ Deno.serve(async (req) => {
         appareil: typeof body.appareil === 'string' ? body.appareil.slice(0, 40) : null,
         user_id: await utilisateur(req), vu_le: new Date().toISOString(),
       };
-      const { error } = await service.from('push_abonnements').upsert(ligne, { onConflict: 'endpoint' });
+      // Choix de l'abonné pour les nouveaux articles (supabase/redaction-ia.sql) : enregistré seulement s'il est envoyé
+      const prefs = prefsArticles(body);
+      if (prefs) Object.assign(ligne, prefs);
+      let { error } = await service.from('push_abonnements').upsert(ligne, { onConflict: 'endpoint' });
+      if (error && prefs) { // colonnes pas encore créées : on enregistre l'appareil sans le choix
+        delete ligne.articles; delete ligne.suivis;
+        ({ error } = await service.from('push_abonnements').upsert(ligne, { onConflict: 'endpoint' }));
+      }
       if (error) return json({ error: 'Enregistrement impossible : ' + error.message }, 500);
+      return json({ ok: true });
+    }
+
+    // ----- L'abonné change ce qu'il veut recevoir quand un article sort (Mon espace › Notifications) -----
+    if (action === 'preferences') {
+      if (!endpointValide(body.endpoint)) return json({ error: 'Adresse invalide' }, 400);
+      const prefs = prefsArticles(body);
+      if (!prefs) return json({ error: 'Choix invalide' }, 400);
+      const { error } = await service.from('push_abonnements').update(prefs).eq('endpoint', body.endpoint);
+      if (error) return json({ error: 'Réglage pas encore installé (supabase/redaction-ia.sql).' }, 501);
       return json({ ok: true });
     }
 
@@ -101,8 +160,160 @@ Deno.serve(async (req) => {
       return json({ ok: true });
     }
 
+    // ----- Casa Lineup : une composition a été envoyée, ou on a répondu à un envoi -----
+    if (action === 'lineup') {
+      const moi = await utilisateur(req);
+      if (!moi) return json({ error: 'Connexion requise' }, 401);
+      const id = String(body.envoi ?? '');
+      if (!/^[0-9a-f-]{36}$/i.test(id)) return json({ error: 'Envoi invalide' }, 400);
+      const { data: e } = await service.from('lineup_envois').select('id, lineup_id, expediteur, expediteur_nom, dest_libelle, statut, repondu_par, repondu_nom, notifie').eq('id', id).maybeSingle();
+      if (!e) return json({ ok: true, envoyees: 0 });
+      let cibles: string[] = []; let titre = ''; let texte = '';
+      if (e.statut === 'envoye' && e.expediteur === moi && e.notifie !== 'envoye') {
+        const { data } = await service.rpc('lineup_destinataires', { e: id });
+        cibles = ((data ?? []) as string[]).filter((u) => u && u !== moi);
+        titre = 'Nouvelle composition reçue';
+        texte = (e.expediteur_nom || 'Quelqu’un') + ' vous a envoyé une composition. Ouvrez-la pour l’accepter, la refuser ou proposer une modification.';
+      } else if (e.statut !== 'envoye' && e.repondu_par === moi && e.notifie !== e.statut) {
+        cibles = e.expediteur && e.expediteur !== moi ? [e.expediteur] : [];
+        const mot = e.statut === 'accepte' ? 'a accepté' : e.statut === 'refuse' ? 'a refusé' : 'propose une modification de';
+        titre = 'Réponse à votre composition';
+        texte = (e.repondu_nom || e.dest_libelle || 'Le destinataire') + ' ' + mot + ' votre composition.';
+      } else return json({ ok: true, envoyees: 0 });
+      await service.from('lineup_envois').update({ notifie: e.statut }).eq('id', id); // une seule notification par étape
+      if (!cibles.length) return json({ ok: true, envoyees: 0 });
+      const { data: appareils } = await service.from('push_abonnements').select('endpoint, p256dh, auth').in('user_id', cibles.slice(0, 500)).limit(5000);
+      const r = await pousser(appareils ?? [], titre, texte, '/?compo=' + e.lineup_id + '&envoi=' + e.id);
+      return json({ ok: true, envoyees: r.envoyees });
+    }
+
+    // ----- Causeries du Vestiaire : le coach publie, les joueurs autorisés sont prévenus (une seule fois) -----
+    if (action === 'causerie') {
+      const moi = await utilisateur(req);
+      if (!moi) return json({ error: 'Connexion requise' }, 401);
+      const id = String(body.causerie ?? '');
+      if (!/^[0-9a-f-]{36}$/i.test(id)) return json({ error: 'Causerie invalide' }, 400);
+      const { data: z } = await service.from('causeries').select('id, club, titre, statut, notifier, notifie, ouvre_le, auteur_nom').eq('id', id).maybeSingle();
+      if (!z || z.statut !== 'publie' || !z.notifier || z.notifie) return json({ ok: true, envoyees: 0 });
+      const { data: staff } = await clientDe(req).rpc('vs_staff', { c: z.club });
+      if (staff !== true) return json({ error: 'Réservé au staff du club' }, 403);
+      await service.from('causeries').update({ notifie: true }).eq('id', id);
+      const { data } = await service.rpc('cz_destinataires', { cid: id });
+      const cibles = ((data ?? []) as string[]).filter((u) => u && u !== moi);
+      if (!cibles.length) return json({ ok: true, envoyees: 0 });
+      const ouvre = z.ouvre_le && new Date(z.ouvre_le).getTime() > Date.now()
+        ? ' Lisible à partir du ' + new Date(z.ouvre_le).toLocaleString('fr-FR', { timeZone: 'Europe/Paris', weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) + '.' : '';
+      const { data: appareils } = await service.from('push_abonnements').select('endpoint, p256dh, auth').in('user_id', cibles.slice(0, 500)).limit(5000);
+      const r = await pousser(appareils ?? [], 'La causerie est arrivée', (z.auteur_nom ? 'Coach ' + z.auteur_nom + ' : ' : '') + String(z.titre).slice(0, 80) + '.' + ouvre, '/?causerie=' + z.id + '&club=' + encodeURIComponent(z.club));
+      return json({ ok: true, envoyees: r.envoyees });
+    }
+
+    // ----- Discussions du Club House : un message vient d'être écrit, on prévient les membres qui l'ont choisi -----
+    if (action === 'discussion') {
+      const moi = await utilisateur(req);
+      if (!moi) return json({ error: 'Connexion requise' }, 401);
+      const id = String(body.message ?? '');
+      if (!/^[0-9a-f-]{36}$/i.test(id)) return json({ error: 'Message invalide' }, 400);
+      const { data: m } = await service.from('discussions_messages').select('id, groupe_id, user_id, auteur, texte, pieces, notifie').eq('id', id).maybeSingle();
+      if (!m || m.user_id !== moi || m.notifie) return json({ ok: true, envoyees: 0 }); // seul l'auteur prévient, une seule fois
+      const { data: g } = await service.from('discussions_groupes').select('id, nom, type').eq('id', m.groupe_id).maybeSingle();
+      if (!g) return json({ ok: true, envoyees: 0 });
+      const { data, error } = await service.rpc('dc_destinataires', { mid: id });
+      if (error) return json({ error: 'Notifications des discussions pas encore installées (supabase/discussions-plus.sql).' }, 501);
+      const cibles = ((data ?? []) as string[]).filter((u) => u && u !== moi);
+      if (!cibles.length) return json({ ok: true, envoyees: 0 });
+      const pieces = Array.isArray(m.pieces) ? m.pieces.length : 0;
+      const contenu = String(m.texte || '').trim() || (pieces > 1 ? '📎 ' + pieces + ' pièces jointes' : '📎 Pièce jointe');
+      const auteur = m.auteur || 'Un membre';
+      const titre = g.type === 'prive' ? auteur + ' (message privé)' : String(g.nom).slice(0, 60);
+      const texte = (g.type === 'prive' ? '' : auteur + ' : ') + contenu.slice(0, 140);
+      const { data: appareils } = await service.from('push_abonnements').select('endpoint, p256dh, auth').in('user_id', cibles.slice(0, 1000)).limit(5000);
+      const r = await pousser(appareils ?? [], titre, texte, '/?discussion=' + g.id, 'dc-' + g.id);
+      return json({ ok: true, envoyees: r.envoyees });
+    }
+
+    // ----- Recherche de personnes : une demande d'ajout (ou un ajout direct) vient d'être faite, on prévient la personne -----
+    if (action === 'invitation') {
+      const moi = await utilisateur(req);
+      if (!moi) return json({ error: 'Connexion requise' }, 401);
+      const id = String(body.invitation ?? '');
+      if (!/^[0-9a-f-]{36}$/i.test(id)) return json({ error: 'Invitation invalide' }, 400);
+      const { data: i } = await service.from('invitations').select('id, de, pour, type, statut, de_nom, libelle, club, groupe_id, notifie').eq('id', id).maybeSingle();
+      if (!i || i.de !== moi || i.notifie) return json({ ok: true, envoyees: 0 }); // seul l'expéditeur prévient, une seule fois
+      await service.from('invitations').update({ notifie: true }).eq('id', id);
+      const qui = String(i.de_nom || 'Un membre BE+').slice(0, 60);
+      const ajoute = i.statut === 'ajoute';
+      const ou = i.type === 'vestiaire' ? 'le Vestiaire du club' : i.type === 'groupe' ? 'le groupe « ' + String(i.libelle || '').slice(0, 60) + ' »' : '';
+      const titre = i.type === 'prive' ? qui + ' veut discuter avec vous' : ajoute ? qui + ' vous a ajouté' : qui + ' vous invite';
+      const texte = i.type === 'prive' ? 'Acceptez sa demande pour ouvrir la conversation privée.' : (ajoute ? 'Vous êtes maintenant dans ' : 'Rejoindre ') + ou + (ajoute ? '.' : ' ? Répondez dans Mon espace.');
+      const lien = ajoute && i.type === 'groupe' ? '/?discussion=' + i.groupe_id : ajoute && i.type === 'vestiaire' ? '/#/vestiaire/' + encodeURIComponent(i.club || '') : '/?invitations=1';
+      const { data: appareils } = await service.from('push_abonnements').select('endpoint, p256dh, auth').eq('user_id', i.pour).limit(20);
+      const r = await pousser(appareils ?? [], titre, texte, lien, 'inv-' + i.id);
+      return json({ ok: true, envoyees: r.envoyees });
+    }
+
+    // ----- Club PRO : le staff envoie un message à tout le club (ou à une section) -----
+    if (action === 'club') {
+      const moi = await utilisateur(req);
+      if (!moi) return json({ error: 'Connexion requise' }, 401);
+      const club = String(body.club ?? '').slice(0, 60);
+      const section = ['club', 'seniors', 'jeunes'].includes(body.section) ? body.section : 'club';
+      const titre = String(body.titre ?? '').trim().slice(0, 80);
+      const texte = String(body.texte ?? '').trim().slice(0, 240);
+      if (!club || !titre) return json({ error: 'Le titre est obligatoire' }, 400);
+      const { data: staff } = await clientDe(req).rpc('vs_staff', { c: club });
+      if (staff !== true) return json({ error: 'Réservé au staff du club' }, 403);
+      const { data: pro, error: ePro } = await service.rpc('club_pro_actif', { c: club });
+      if (ePro) return json({ error: 'Club PRO n’est pas encore installé (supabase/offres.sql).' }, 501);
+      if (pro !== true) return json({ error: 'Le message à tout le club fait partie de Club PRO.' }, 403);
+      const hier = new Date(Date.now() - 86400000).toISOString();
+      const { count } = await service.from('notifications_envoyees').select('id', { count: 'exact', head: true }).eq('par', moi).gte('cree_le', hier);
+      if ((count ?? 0) >= 5) return json({ error: 'Cinq messages envoyés ces dernières 24 heures : réessayez demain.' }, 429);
+      const { data } = await service.rpc('club_destinataires', { c: club, sec: section });
+      const cibles = ((data ?? []) as string[]).filter((u) => u && u !== moi);
+      const lien = '/#/vestiaire/' + encodeURIComponent(club);
+      let r = { envoyees: 0, echecs: 0, perimes: [] as unknown[] };
+      if (cibles.length) {
+        const { data: appareils } = await service.from('push_abonnements').select('endpoint, p256dh, auth').in('user_id', cibles.slice(0, 2000)).limit(10000);
+        r = await pousser(appareils ?? [], titre, texte, lien);
+      }
+      await service.from('notifications_envoyees').insert({ titre: '[' + club + '] ' + titre, texte: texte || null, lien, essai: false, envoyees: r.envoyees, echecs: r.echecs, retirees: r.perimes.length, par: moi });
+      return json({ ok: true, envoyees: r.envoyees });
+    }
+
     // ----- réservé à l'administrateur -----
     if (!(await estAdmin(req))) return json({ error: 'Réservé à l’administrateur' }, 403);
+
+    // ----- Un article vient d'être publié : on prévient les abonnés qui l'acceptent (une seule fois par article) -----
+    // { article: { id, titre, texte, lien, sport, clubs[] }, public: 'tous' | 'suivis' }
+    if (action === 'article') {
+      const a = body.article || {};
+      const id = String(a.id ?? '').slice(0, 120);
+      const titre = String(a.titre ?? '').trim().slice(0, 80);
+      const texte = String(a.texte ?? '').trim().slice(0, 240);
+      let lien = String(a.lien ?? '').trim().slice(0, 500) || '/';
+      if (!/^(https:\/\/|\/)/.test(lien)) lien = '/' + lien.replace(/^\/+/, '');
+      if (!id || !titre) return json({ error: 'Article ou titre manquant' }, 400);
+      const pub = body.public === 'suivis' ? 'suivis' : 'tous';
+      const { data: deja, error: eDeja } = await service.from('articles_annonces').select('article_id').eq('article_id', id).maybeSingle();
+      if (eDeja) return json({ error: 'Annonce des articles pas encore installée : lancez supabase/redaction-ia.sql.' }, 501);
+      if (deja && !body.renvoyer) return json({ ok: true, deja: true, envoyees: 0 });
+      const { data, error } = await service.from('push_abonnements').select('endpoint, p256dh, auth, articles, suivis').neq('articles', 'aucun').limit(50000);
+      if (error) return json({ error: error.message }, 500);
+      const clubs = (Array.isArray(a.clubs) ? a.clubs : []).map(String);
+      const sport = String(a.sport ?? '');
+      const suit = (s: { suivis?: { clubs?: string[]; sports?: string[] } }) => {
+        const f = s.suivis || {};
+        return (f.clubs || []).some((c) => clubs.includes(c)) || (!!sport && (f.sports || []).includes(sport));
+      };
+      // Public « suivis » choisi par l'administrateur, ou abonné qui ne veut que ses clubs : il faut suivre le club ou la discipline
+      const liste = (data ?? []).filter((s) => (pub === 'suivis' || s.articles === 'suivis') ? suit(s) : true);
+      const r = liste.length ? await pousser(liste, titre, texte, lien, 'art-' + id) : { envoyees: 0, echecs: 0, perimes: [] as string[], erreurs: [] as string[] };
+      const par = await utilisateur(req);
+      await service.from('articles_annonces').upsert({ article_id: id, titre, public: pub, envoyees: r.envoyees, par }, { onConflict: 'article_id' });
+      await service.from('notifications_envoyees').insert({ titre, texte: texte || null, lien, essai: false, envoyees: r.envoyees, echecs: r.echecs, retirees: r.perimes.length, par });
+      return json({ ok: true, envoyees: r.envoyees, echecs: r.echecs });
+    }
 
     if (action === 'etat') {
       const { count } = await service.from('push_abonnements').select('endpoint', { count: 'exact', head: true });
@@ -122,34 +333,39 @@ Deno.serve(async (req) => {
       const essai = typeof body.essai === 'string' ? body.essai : null;
       if (essai !== null && !endpointValide(essai)) return json({ error: 'Cet appareil n’a pas activé les notifications' }, 400);
 
-      let q = service.from('push_abonnements').select('endpoint, p256dh, auth, langue');
-      if (essai) q = q.eq('endpoint', essai);
-      const { data: liste, error } = await q.limit(50000);
-      if (error) return json({ error: error.message }, 500);
-      if (essai && !(liste ?? []).length) return json({ error: 'Cet appareil n’est pas inscrit : touchez d’abord « Activer les notifications » sur le site.' }, 400);
-
-      const contact = Deno.env.get('NOTIF_CONTACT') || Deno.env.get('EXPEDITEUR_EMAIL') || 'contact@casabesports.fr';
-      const serveur = await webpush.ApplicationServer.new({ contactInformation: 'mailto:' + contact, vapidKeys: (await cles()).keys });
-      const message = JSON.stringify({ title: titre, body: texte, url: lien, tag: 'casa-' + Date.now().toString(36) });
-
-      let envoyees = 0, echecs = 0; const perimes: string[] = []; const erreurs: string[] = [];
-      const lignes = liste ?? [];
-      for (let i = 0; i < lignes.length; i += 25) { // 25 appareils à la fois
-        await Promise.all(lignes.slice(i, i + 25).map(async (s) => {
-          try {
-            await serveur.subscribe({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } })
-              .pushTextMessage(message, { ttl: 86400, urgency: webpush.Urgency.High });
-            envoyees++;
-          } catch (e) {
-            const st = (e as webpush.PushMessageError)?.response?.status;
-            if (st === 404 || st === 410) perimes.push(s.endpoint); // appareil désinscrit : on le retire
-            else { echecs++; if (erreurs.length < 3) erreurs.push(st ? 'code ' + st + ' ' + (await (e as webpush.PushMessageError).response.text().catch(() => '')).slice(0, 120) : String((e as Error)?.message || e)); }
-          }
-        }));
+      // Destinataires choisis : une personne ou un groupe (identifiants des comptes)
+      let personnes: string[] | null = null;
+      if (!essai && Array.isArray(body.personnes)) {
+        personnes = [...new Set((body.personnes as unknown[]).filter((x): x is string => typeof x === 'string' && /^[0-9a-f-]{36}$/i.test(x)))];
+        if (!personnes.length) return json({ error: 'Choisissez au moins une personne' }, 400);
+        if (personnes.length > 20000) return json({ error: 'Trop de destinataires d’un coup' }, 400);
       }
-      if (perimes.length) await service.from('push_abonnements').delete().in('endpoint', perimes);
-      await service.from('notifications_envoyees').insert({ titre, texte: texte || null, lien, essai: !!essai, envoyees, echecs, retirees: perimes.length, par: await utilisateur(req) });
-      return json({ ok: true, envoyees, echecs, retirees: perimes.length, erreurs });
+      const cible = personnes ? String(body.cible ?? '').trim().slice(0, 200) || personnes.length + ' personne(s)' : null;
+
+      let liste: { endpoint: string; p256dh: string; auth: string }[] = [];
+      if (personnes) {
+        for (let i = 0; i < personnes.length; i += 150) { // par paquets, pour ne pas dépasser la longueur d'une adresse
+          const { data, error } = await service.from('push_abonnements').select('endpoint, p256dh, auth, user_id').in('user_id', personnes.slice(i, i + 150)).limit(5000);
+          if (error) return json({ error: error.message }, 500);
+          liste = liste.concat(data ?? []);
+        }
+      } else {
+        let q = service.from('push_abonnements').select('endpoint, p256dh, auth, langue');
+        if (essai) q = q.eq('endpoint', essai);
+        const { data, error } = await q.limit(50000);
+        if (error) return json({ error: error.message }, 500);
+        liste = data ?? [];
+      }
+      if (essai && !liste.length) return json({ error: 'Cet appareil n’est pas inscrit : touchez d’abord « Activer les notifications » sur le site.' }, 400);
+      const joignables = personnes ? new Set(liste.map((l: any) => l.user_id)).size : null;
+      if (personnes && !liste.length) return json({ error: 'Aucune des personnes choisies n’a activé les notifications sur son téléphone ou son ordinateur. Écrivez-leur plutôt un e-mail (Messagerie).' }, 400);
+
+      const { envoyees, echecs, perimes, erreurs } = await pousser(liste, titre, texte, lien);
+      const histo: Record<string, unknown> = { titre, texte: texte || null, lien, essai: !!essai, envoyees, echecs, retirees: perimes.length, par: await utilisateur(req) };
+      if (cible) histo.cible = cible;
+      const ins = await service.from('notifications_envoyees').insert(histo);
+      if (ins.error && cible) { delete histo.cible; histo.titre = titre + ' (à : ' + cible + ')'; await service.from('notifications_envoyees').insert(histo); } // colonne « cible » pas encore créée
+      return json({ ok: true, envoyees, echecs, retirees: perimes.length, erreurs, personnes: joignables });
     }
 
     return json({ error: 'Action inconnue' }, 400);

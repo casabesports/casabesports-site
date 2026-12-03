@@ -13,7 +13,7 @@ cd "$(dirname "$0")/.."
 OUT=_site
 rm -rf "$OUT"
 mkdir -p "$OUT"
-for f in index.html icon.svg manifest.webmanifest sw.js hors-ligne.html robots.txt sitemap.xml _headers _redirects; do
+for f in index.html icon.svg favicon.ico manifest.webmanifest sw.js hors-ligne.html robots.txt sitemap.xml _headers _redirects; do
   [ -e "$f" ] && cp "$f" "$OUT/"
 done
 for d in assets js contenus; do
@@ -33,9 +33,9 @@ TODAY=$(date +%Y-%m-%d)
 sed -i "s#<changefreq>#<lastmod>$TODAY</lastmod><changefreq>#" "$OUT/sitemap.xml"
 # 4. Référencement : données lues par la fonction Cloudflare (functions/[[path]].js) et liste des adresses qu'elle traite
 if command -v node >/dev/null 2>&1; then node outils/seo-donnees.js "$OUT/contenus/seo.json" || echo "seo-donnees : ignoré"; fi
-SECTIONS="actualites videos clubs joueurs boutique disciplines a-propos contact partenaires abonnements le-terrain club-house culture territoire meteo mentions-legales pro trophees"
+SECTIONS="actualites videos clubs joueurs boutique disciplines a-propos contact partenaires abonnements le-terrain club-house handisport culture territoire meteo mentions-legales pro trophees"
 {
-  printf '{"version":1,"include":["/sitemap.xml"'
+  printf '{"version":1,"include":["/sitemap.xml","/partage-visuel/*"'
   for s in $SECTIONS; do printf ',"/%s","/%s/*"' "$s" "$s"; done
   printf '],"exclude":[]}\n'
 } > "$OUT/_routes.json"

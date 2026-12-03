@@ -93,6 +93,27 @@ Ce fichier se lance **après** `supabase/administration.sql` (déjà fait le 202
 - Le compte administrateur ne peut pas être modifié depuis le site.
 - Utilisez ces coordonnées uniquement pour Casa Besports ; ne les exportez pas et ne les transmettez à personne.
 
+## 4 quater. Outils réservés de la rédaction (Réseau, Certifications, CRM & agents, Exports)
+
+Dans l'espace Rédaction, ces quatre outils ne sont visibles **que par vous**. Personne d'autre ne les voit, même un chef d'édition, tant que vous ne l'avez pas autorisé.
+
+Pour autoriser quelqu'un :
+
+1. Espace admin › **Abonnés**, retrouvez la personne.
+2. Elle doit avoir l'étiquette **Rédacteur** ou **Chef d'édition**.
+3. Sous « Outils réservés de la rédaction », touchez l'outil à lui ouvrir (Réseau, Certifications, CRM & agents ou Exports). Touchez-le à nouveau pour le retirer.
+4. L'outil apparaît à sa prochaine ouverture du site.
+
+Ce qui change selon l'outil :
+
+- **Réseau** : mises en relation, annuaire des commerces et fiches clubs.
+- **Certifications** : vérifier et certifier les CV. Supabase lui donne aussi le droit de lire et de décider les demandes (sinon, la liste resterait vide pour elle).
+- **CRM & agents** et **Exports** : l'onglet apparaît dans sa rédaction.
+
+### Installation (une seule fois, 1 minute)
+
+Supabase › SQL Editor › New query, collez tout le fichier `supabase/outils-redaction.sql`, cliquez **Run**. À lancer après `administration.sql`, `abonnes.sql` et `badges.sql` (déjà faits). Tant que ce fichier n'est pas lancé, vous seul voyez ces outils et l'onglet Abonnés vous le rappelle.
+
 ## 4 ter. Rédaction : articles enregistrés en ligne et accès cloisonnés
 
 Jusqu'ici, les articles écrits dans l'espace **Rédaction** restaient dans la page ouverte : ils disparaissaient en rechargeant. Désormais ils sont enregistrés dans Supabase, quelques secondes après chaque modification.
@@ -116,6 +137,8 @@ Tant que ce n'est pas fait, l'espace Rédaction affiche un bandeau « Étape à 
 ## 5. Messagerie
 
 Dès l'installation, toutes les demandes du site arrivent ici : contact, OlistO, newsletter, commandes, demandes d'accès. Filtres : Reçus, Non lus, Demandes du site, E-mails, Envoyés, Traités.
+
+Les messages d'une même personne (même e-mail, sinon même téléphone ou même nom) sont **regroupés** en un seul fil avec vos réponses (choix « Par personne » ; « Un par un » remet la liste détaillée). Les **pièces jointes** du formulaire de contact s'ouvrent depuis le message, et « 📎 Joindre un fichier » ajoute des fichiers à vos e-mails. Mise en place : docs/DISCUSSIONS.md, partie « Nouveautés ».
 
 **Répondre** : tant que l'envoi direct n'est pas activé, le site vous propose « ouvrir dans ma messagerie » (votre Outlook, avec le texte déjà rempli) et garde une trace de la réponse.
 
@@ -176,6 +199,28 @@ Les sites des fédérations (FFF, FFBB…) refusent la lecture automatique : la 
 Ce qui est publié ici remplace le fichier `contenus/sport.js` du dépôt (y compris ce que l'automatisation y écrit) tant que vous ne cliquez pas sur « Version d'origine ». Les équipes dont le nom correspond exactement à une fiche club sont reliées automatiquement à leur club.
 
 
+## Ajouter une vidéo (page Vidéos)
+
+Contenus du site › **Vidéos** › encadré « + Ajouter une vidéo » :
+
+1. **Un fichier** : bouton « Envoyer un fichier vidéo » (depuis l'ordinateur ou le téléphone, .mp4, 50 Mo maximum). Il est stocké en ligne et se lit directement sur le site et dans l'application.
+2. **Ou un lien** : collez un lien YouTube, Vimeo, Dailymotion (lecture directe sur le site, vignette YouTube prise automatiquement), ou Facebook, Instagram, TikTok (la vignette ouvre la vidéo dans un nouvel onglet), puis « Ajouter ce lien ».
+3. La vidéo s'ajoute en tête de liste : vérifiez le titre (rempli tout seul pour YouTube et Vimeo quand c'est possible), ajoutez la rubrique si vous voulez, puis « **Enregistrer et publier** ».
+
+Les fiches restées vides sont retirées automatiquement à la publication ; l'identifiant et la date se remplissent seuls. Vidéo plus lourde que 50 Mo : publiez-la sur YouTube (même « non répertoriée ») et collez le lien. Le stockage des fichiers vidéo utilise le même réglage que les vidéos en arrière-plan (`supabase/videos.sql`, déjà lancé).
+
+## Mises à jour automatiques chez les visiteurs et dans l'application
+
+Tout ce que vous publiez (retouches « ✎ Retoucher », articles, vidéos, n'importe quelle section de Contenus du site) arrive **tout seul** chez chaque visiteur et dans l'application installée des abonnés, sans qu'ils aient à recharger ou réinstaller :
+
+- dès qu'ils reviennent sur le site ou l'appli (retour au premier plan, réseau retrouvé) ;
+- sinon en moins d'une minute tant que la page est ouverte ;
+- **en une seconde** pour les personnes connectées, après avoir lancé une fois `supabase/contenus-direct.sql` (Supabase › SQL Editor › New query › coller › Run).
+
+La mise à jour attend poliment qu'une personne ait fini d'écrire dans un champ, et ne s'applique pas pendant que vous retouchez ou modifiez une section (vos changements non publiés ne sont jamais écrasés).
+
+Une nouvelle version du site lui-même (après la fusion d'une PR) est vérifiée toutes les 5 minutes et au retour sur l'appli : elle s'installe seule au retour, ou après 2 minutes sans toucher l'écran ; sinon le bandeau « Nouvelle version disponible » propose « Mettre à jour ».
+
 ## Vidéos en arrière-plan
 
 Sur le site, bouton « ✎ Retoucher », cliquez sur une grande image (par exemple en haut de l’accueil ou de la page Culture), puis « Envoyer une vidéo ». La vidéo remplace l’image à cet endroit : sans le son, en boucle, lancée toute seule, aussi sur iPhone. L’image reste visible le temps du chargement et pour les visiteurs qui ont demandé moins d’animations.
@@ -189,6 +234,14 @@ Conseils : fichier .mp4, moins de 15 secondes, 1080p au plus, 50 Mo maximum (id�
 Contenus du site › **Podcast** : un épisode = un titre, une phrase de présentation, le type (« Émission » pour le podcast de la rédaction, « Réaction » pour l'après-match), qui parle (Joueur, Coach, Staff ou Supporter), son nom, son club, la date (2026-11-16), la durée et le fichier audio (bouton « Envoyer un fichier audio », .mp3 ou .m4a, 50 Mo maximum). Le bouton « Écouter le podcast » de l'accueil ouvre la page « Le podcast » ; l'épisode joue dans un petit lecteur qui suit la navigation.
 
 À faire une seule fois avant le premier envoi : Supabase › SQL Editor › New query, collez le contenu de `supabase/podcast.sql`, puis « Run ». Sans cette étape, le stockage refuse les fichiers audio. Publiez une réaction seulement avec l'accord de la personne enregistrée.
+
+### Le livre audio de la semaine
+
+Contenus du site › **Podcast · Livre audio de la semaine** (ou, sur la page « Le podcast », bouton administrateur « + Livre audio de la semaine »). Un livre = la semaine (le lundi, 2026-12-07), le titre, l'auteur, la voix, la durée, un résumé, « pourquoi BE+ le suggère », une image (facultatif : sinon le disque or), le fichier à écouter (.mp3), le lien de téléchargement gratuit (.zip ou page de la source), la source, la licence et la page de la source.
+
+Droits : seulement des livres libres de droits. Domaine public (LibriVox, Littérature audio : vérifiez la licence affichée sur la page du livre) ou accord écrit de l'auteur ou de l'éditeur. Jamais un livre acheté (Audible…) ni un fichier trouvé sans licence. Cochez « Droits vérifiés » : sans cette case, le livre ne s'affiche pas.
+
+Le livre de la semaine en cours s'affiche en grand sur la page « Le podcast » ; les anciens restent dans le filtre « Livres audio ». Un livre daté d'une semaine à venir n'apparaît qu'à partir de son lundi. Pour retirer un livre : décochez « Affiché sur le site » ou « Supprimer », puis « Enregistrer et publier ».
 
 ## Accueil épuré et couleurs des fonds
 
@@ -213,3 +266,22 @@ Sous « Déplacer », le bloc **Police d'écriture** : police (League Spartan, C
 - **Apparence** : « Masquer cet élément pour les visiteurs » (il reste visible en transparence, bordé de rouge, en mode retouche pour pouvoir le réafficher), couleur du texte, couleur du fond (doré, blanc, noir, gris, transparent ou toute autre couleur). « Où » : cette page ou toutes les pages (utile pour l'en-tête et le pied de page).
 - **Lien du bouton** : apparaît quand on clique sur un bouton ou un lien. Choisir une page du site ou une autre adresse (site, mailto:, tel:) ; les sites extérieurs s'ouvrent dans un nouvel onglet. Pour l'essayer, passez en « Naviguer ».
 - Tout se retrouve dans Contenus du site › Retouches des pages (« Polices, couleurs et éléments masqués », « Liens modifiés »).
+
+## Carnet de contacts
+
+Votre carnet personnel des personnes avec qui vous traitez directement : clubs, associations, entreprises, villes et collectivités, médias, partenaires et contacts utiles. **Vous seul le voyez** (vérifié par Supabase) ; les abonnés ne savent pas s'ils y figurent.
+
+**À faire une seule fois** (2 minutes) :
+
+1. Ouvrez supabase.com, connectez-vous et ouvrez le projet Casa Besports.
+2. Menu de gauche : **SQL Editor**, puis **New query**.
+3. Sur GitHub, ouvrez le fichier `supabase/carnet.sql`, cliquez l'icône **Copy raw file**, puis collez tout dans Supabase.
+4. Cliquez **Run**. Le message « Success. No rows returned » s'affiche : c'est bon.
+5. Revenez dans l'espace admin, onglet **Carnet de contacts**, et cliquez **Actualiser**.
+
+**Utilisation** :
+
+- Onglet **Abonnés** › fiche d'une personne › **＋ Ajouter aux contacts** : choisissez la catégorie, complétez structure, fonction, ville et notes, puis **Ajouter au carnet**. Ses coordonnées sont reprises de son compte. La fiche porte ensuite l'étiquette « contact » et le bouton devient **✓ Dans mes contacts** ; le filtre **Dans mon carnet** les regroupe.
+- Onglet **Carnet de contacts** : filtre par catégorie, recherche (nom, structure, ville, note), contacts prioritaires (★ en tête), **Lui écrire**, **Appeler**, **Modifier**, **Retirer du carnet**, **Exporter (tableur)**.
+- **＋ Nouveau contact** pour quelqu'un qui n'est pas inscrit sur le site.
+- Retirer un contact du carnet ne touche pas à son compte abonné. Si un compte abonné est supprimé, sa fiche reste dans le carnet.
