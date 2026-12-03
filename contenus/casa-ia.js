@@ -95,6 +95,7 @@ window.CASA_IA = {
     { mots: ['creer un compte', 'creer mon compte', 'me connecter', 'mot de passe', 'se connecter'], reponse: 'Pour créer un compte ou vous connecter : touchez « Mon espace » (ou le bouton de connexion), puis e-mail et mot de passe, lien reçu par e-mail ou code par SMS.', lien: 'account' },
     { mots: ['victoire de la journee', 'mon quotidien'], reponse: 'Mon quotidien (dans Mon espace) : Ma journée, Agenda, Listes, Activité, Budget sport et la Victoire de la journée en 3 étapes (physique, mentale, spirituelle).', lien: 'private' },
     { mots: ['devenir partenaire', 'sponsoriser', 'sponsor'], reponse: 'Les partenaires BE+ et les formules pour le devenir sont sur la page Partenaires (menu Plus). Pour en parler, écrivez-nous depuis Contact.', lien: 'partners' },
+    { mots: ['faq', 'questions frequentes', 'foire aux questions', 'presentation de l application', 'comment ca marche', 'diapos'], reponse: 'Les diapos BE+ expliquent tout : la présentation de l’application étape par étape et la FAQ (questions fréquentes). Page Application › « Découvrir BE+ en diapos », ou les liens « FAQ BE+ » et « Découvrir BE+ en diapos » en bas de chaque page.', lien: 'app' },
     { mots: ['inscrire mon club', 'ajouter mon club', 'mon club n est pas'], reponse: 'Pour ajouter votre club sur BE+, envoyez son nom, sa discipline, sa ville et son logo depuis la page Contact. Il apparaîtra dans Clubs et disciplines.', lien: 'contact' }
   ]
 };

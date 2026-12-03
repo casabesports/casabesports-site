@@ -5,6 +5,14 @@
  * Fichier partagé par le site, l’application et l’Atelier.
  */
 var CASA_AIDE = [
+  { id: 'diapos-be', titre: 'Les diapos BE+ : présentation, FAQ et présentations adaptables', espaces: ['admin'], ecrans: ['diapos'], motscles: 'diapo diapos slides carrousel présentation powerpoint faq questions rendez-vous chiffres public club entreprise association athlète instagram 4:5 pdf vidéo',
+    resume: 'Des diapos au format publication Instagram (4:5), aux couleurs et polices BE+, modifiables ici et téléchargeables en PNG, ZIP, PDF ou vidéo.',
+    sections: [
+      { h: 'Où les trouver', l: ['Admin › Diapos.', 'Sur le site : page Application (« Découvrir BE+ en diapos »), page Contact et bas de chaque page (« FAQ BE+ », « Découvrir BE+ en diapos »).', 'Lien direct à partager : adresse du site suivie de ?diapos=faq ou ?diapos=presentation (&n=3 pour ouvrir la 3e diapo).'] },
+      { h: 'Présentation et FAQ (publiques)', l: ['Choisissez « Présentation de l’application » ou « FAQ BE+ » dans la liste, modifiez une diapo (texte, image, ordre), puis « Publier ».', '« Version d’origine » revient aux diapos du fichier contenus/diapos.js.'] },
+      { h: 'Présentation adaptable (privée)', l: ['« ＋ Nouvelle présentation » : choisissez le public (clubs, associations, entreprises, collectivités, athlètes) et le nom de votre interlocuteur.', 'Le modèle se remplit avec les vrais chiffres du site (clubs, compétitions, disciplines, partenaires), les avantages et les tarifs de ce public.', 'Diapo « Chiffres » : ajoutez vos propres chiffres vérifiés et leur source, en grands chiffres ou en barres. Diapo « Rendez-vous » : date, heure, objet, lieu.', '« Enregistrer » : vous seul la voyez (supabase/diapos.sql, à lancer une fois ; sinon elle reste sur cet appareil). « Dupliquer » pour en faire une variante.'] },
+      { h: 'Présenter et télécharger', l: ['« ▶ Présenter » : plein écran, glisser ou flèches du clavier, lecture automatique animée.', 'PNG (la diapo), ZIP (toutes en PNG pour un carrousel), PDF (impression, e-mail) ou Vidéo (MP4 ou WebM 4:5 pour un Reel ; elle s’enregistre en temps réel).', 'Les captures marquées « Exemple » montrent des noms fictifs.'] }
+    ] },
   { id: 'redaction-ia', titre: 'Rédiger un article ou une page de Gazette avec l’IA', espaces: ['admin'], ecrans: ['articles', 'editions'], motscles: 'ia intelligence artificielle assistant rédiger photos notes recadrage recherche web sources gazette notification',
     resume: 'Des photos et quelques notes : un article complet au ton Casa Besports, que vous validez avant publication.',
     sections: [

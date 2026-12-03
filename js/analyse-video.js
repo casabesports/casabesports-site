@@ -64,7 +64,22 @@
       '#cbar .av-ia{border:1px solid rgba(242,179,61,.5);border-radius:12px;padding:.8rem;font-size:13.5px;line-height:1.5;color:#c9d6e3}' +
       '#cbar .av-ia b{color:#f6f0e1}' +
       '#cbar .av-pro{display:inline-flex;align-items:center;gap:.3rem;font:800 11px "Barlow Condensed",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#10283a;background:#f2b33d;border-radius:999px;padding:.2rem .55rem}' +
-      '#cbar .av-pro.off{background:rgba(255,255,255,.12);color:#f6f0e1}';
+      '#cbar .av-pro.off{background:rgba(255,255,255,.12);color:#f6f0e1}' +
+      // Infographie du rapport et placement des actions sur le terrain
+      '#cbar .av-pitch{width:100%;max-width:520px;display:block;background:#10283a;border-radius:10px;cursor:crosshair;touch-action:manipulation}' +
+      '#cbar .av-pitch .ln{fill:none;stroke:rgba(255,255,255,.7);stroke-width:.45}' +
+      '#cbar .av-place{border:1px solid rgba(242,179,61,.55);border-radius:12px;padding:.7rem;display:flex;flex-direction:column;gap:.5rem}' +
+      '#cbar .av-place b{font:800 14px Mulish,sans-serif}' +
+      '#cbar .av-ig{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:.7rem}' +
+      '#cbar .av-card{background:linear-gradient(160deg,#163a55,#10283a);border-radius:12px;padding:.8rem;display:flex;flex-direction:column;gap:.5rem}' +
+      '#cbar .av-card h4{margin:0;font:700 12.5px "Barlow Condensed",sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#f2b33d}' +
+      '#cbar .av-ring{display:flex;align-items:center;gap:.8rem}#cbar .av-ring svg{width:84px;height:84px;flex:none;transform:rotate(-90deg)}' +
+      '#cbar .av-ring circle{fill:none;stroke-width:10}#cbar .av-ring .f{stroke:rgba(255,255,255,.14)}' +
+      '#cbar .av-ring strong{font:900 26px "League Spartan","Arial Black",sans-serif;display:block}#cbar .av-ring span{font-size:12.5px;color:#c9d6e3}' +
+      '#cbar .av-duel{display:grid;grid-template-columns:2.2em 1fr 2.2em;gap:.4rem;align-items:center;font-size:13px}' +
+      '#cbar .av-duel .n{font:800 14px Mulish,sans-serif;text-align:center}#cbar .av-duel .k{grid-column:1/-1;font-size:12px;color:#c9d6e3;margin-bottom:-.25rem}' +
+      '#cbar .av-duel .b{display:flex;height:10px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,.1)}' +
+      '#cbar .av-leg{display:flex;gap:.8rem;flex-wrap:wrap;font-size:12px;color:#c9d6e3}#cbar .av-leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:.3rem;vertical-align:-1px}';
     document.head.appendChild(el('style', { id: 'cbav-css' }, c));
   }
 
@@ -234,13 +249,40 @@
       if (t > limit()) return;
       var note = '';
       if (type === 'note') { note = prompt('Votre note à ' + fmt(t) + ' :', '') || ''; if (!note.trim()) return; }
-      S.events.push({ t: t, type: type, team: type === 'mi' ? '' : S.team, note: note.trim().slice(0, 200) });
+      var ev = { t: t, type: type, team: type === 'mi' ? '' : S.team, note: note.trim().slice(0, 200) };
+      S.events.push(ev); S.aPlacer = type === 'mi' || type === 'note' ? null : ev;
       S.events.sort(function (a, b) { return a.t - b.t; }); save(); renderMarks(); renderPanel();
     }
     function renderMarks() {
       if (!marks) return; marks.innerHTML = ''; var d = dur(); if (!d) return;
       if (!pro && d > ESSAI) marks.appendChild(el('div', { class: 'av-essai', style: 'left:' + (ESSAI / d * 100) + '%', title: 'Au-delà : réservé à l’offre Pro' }));
       S.events.forEach(function (ev) { marks.appendChild(el('button', { type: 'button', class: 'av-mk', style: 'left:' + (ev.t / d * 100) + '%;background:' + teamCol(ev.team), title: fmt(ev.t) + ' · ' + (ev.type === 'mi' ? 'Mi-temps' : NAME[ev.type]), 'aria-label': fmt(ev.t) + ' ' + (NAME[ev.type] || 'Mi-temps'), onclick: function () { seek(ev.t - 3); } })); });
+    }
+    // Terrain schématique (105 × 68), attaque de gauche à droite ; points = actions placées
+    var PCOL = { but: '#f2b33d', tir: '#ffffff', occasion: '#3aa0ff', recup: '#4fbf86', perte: '#e03040', faute: '#c98bff', cpa: '#9aa6b4', fort: '#f2b33d' };
+    function pitchSvg(evts, attrs) {
+      var d = '<rect class="ln" x="1" y="1" width="103" height="66"/><line class="ln" x1="52.5" y1="1" x2="52.5" y2="67"/><circle class="ln" cx="52.5" cy="34" r="9.15"/>' +
+        '<rect class="ln" x="1" y="13.84" width="16.5" height="40.32"/><rect class="ln" x="87.5" y="13.84" width="16.5" height="40.32"/><rect class="ln" x="1" y="24.84" width="5.5" height="18.32"/><rect class="ln" x="98.5" y="24.84" width="5.5" height="18.32"/>' +
+        '<text x="78.75" y="66.3" fill="rgba(255,255,255,.55)" font-size="2.6" text-anchor="middle" font-family="Barlow Condensed,sans-serif" letter-spacing=".3">SENS DE NOTRE ATTAQUE →</text>';
+      (evts || []).forEach(function (e) { if (e.x == null) return; var big = e.type === 'but'; d += '<circle cx="' + (1 + e.x * 103).toFixed(1) + '" cy="' + (1 + e.y * 66).toFixed(1) + '" r="' + (big ? 2.2 : 1.6) + '" fill="' + (e.type === 'tir' ? 'none' : (PCOL[e.type] || '#fff')) + '" stroke="' + (PCOL[e.type] || '#fff') + '" stroke-width=".6" opacity=".95"/>'; });
+      var svg = el('div', {}, '<svg class="av-pitch" viewBox="0 0 105 68" role="img" aria-label="' + esc((attrs && attrs.label) || 'Terrain') + '">' + d + '</svg>');
+      return svg.firstChild;
+    }
+    function placerSur(ev) {
+      var box = el('div', { class: 'av-place' });
+      box.appendChild(el('b', {}, 'Où ? ' + esc(label(ev)) + ' à ' + fmt(ev.t)));
+      box.appendChild(el('p', { class: 'av-small' }, 'Touchez l’endroit du terrain (facultatif) : les cartes du rapport se remplissent. Nous attaquons vers la droite.'));
+      var pg = pitchSvg(S.events.filter(function (e) { return e === ev; }), { label: 'Touchez pour placer l’action' });
+      pg.addEventListener('click', function (e) { var r = pg.getBoundingClientRect(); ev.x = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); ev.y = Math.max(0, Math.min(1, (e.clientY - r.top) / r.height)); S.aPlacer = null; save(); renderPanel(); });
+      box.appendChild(pg);
+      box.appendChild(btn('Passer', function () { S.aPlacer = null; renderPanel(); }));
+      return box;
+    }
+    function anneau(titre, n, total, couleur, detail) {
+      var c = el('div', { class: 'av-card' }); c.appendChild(el('h4', {}, titre));
+      var pc = total ? Math.round(n / total * 100) : 0;
+      c.appendChild(el('div', { class: 'av-ring' }, '<svg viewBox="0 0 100 100" aria-hidden="true"><circle class="f" cx="50" cy="50" r="40"/><circle cx="50" cy="50" r="40" stroke="' + couleur + '" stroke-linecap="round" stroke-dasharray="' + (pc * 2.513).toFixed(1) + ' 300"/></svg><div><strong>' + pc + ' %</strong><span>' + esc(detail) + '</span></div>'));
+      return c;
     }
     function half() { var m = S.events.find(function (e) { return e.type === 'mi'; }); return m ? m.t : dur() / 2; }
     function label(ev) { return (ev.type === 'mi' ? 'Mi-temps' : NAME[ev.type]) + (ev.team ? ' · ' + (ev.team === 'nous' ? 'Nous' : 'Adversaire') : '') + (ev.note ? ' — ' + esc(ev.note) : ''); }
@@ -267,13 +309,15 @@
       ar.appendChild(btn('⏱ Mi-temps', function () { S.events = S.events.filter(function (e) { return e.type !== 'mi'; }); addEvent('mi'); }, false, 'Marque le début de la 2e période'));
       panel.appendChild(ar);
       panel.appendChild(el('p', { class: 'av-small' }, 'Touchez une action au moment où elle se passe : elle est placée sur la ligne du temps. Touchez l’heure d’une action pour la revoir.'));
+      if (S.aPlacer && S.events.indexOf(S.aPlacer) >= 0) panel.appendChild(placerSur(S.aPlacer));
       if (!S.events.length) { panel.appendChild(el('p', { class: 'av-small' }, 'Aucune action marquée pour l’instant.')); return; }
       S.events.slice().reverse().forEach(function (ev) {
         var row = el('div', { class: 'av-ev' });
         row.appendChild(el('span', { class: 'av-dot', style: 'background:' + teamCol(ev.team) }));
         row.appendChild(el('button', { type: 'button', class: 't', onclick: function () { seek(ev.t - 3); } }, fmt(ev.t)));
         row.appendChild(el('span', {}, label(ev)));
-        row.appendChild(el('button', { type: 'button', class: 'x', 'aria-label': 'Supprimer', onclick: function () { S.events.splice(S.events.indexOf(ev), 1); save(); renderMarks(); renderPanel(); } }, '×'));
+        if (ev.type !== 'mi' && ev.type !== 'note') row.appendChild(el('button', { type: 'button', class: 'x', title: ev.x != null ? 'Placée sur le terrain : changer' : 'Placer sur le terrain', 'aria-label': 'Placer sur le terrain', style: 'margin-left:auto;opacity:' + (ev.x != null ? 1 : .45), onclick: function () { S.aPlacer = ev; renderPanel(); } }, '📍'));
+        row.appendChild(el('button', { type: 'button', class: 'x', style: 'margin-left:0', 'aria-label': 'Supprimer', onclick: function () { S.events.splice(S.events.indexOf(ev), 1); save(); renderMarks(); renderPanel(); } }, '×'));
         panel.appendChild(row);
       });
     }
@@ -309,6 +353,38 @@
     function renderReport() {
       var m = half(), all = counts(), p1 = counts(function (e) { return e.t < m; }), p2 = counts(function (e) { return e.t >= m; });
       var types = ACTIONS.filter(function (a) { return a[0] !== 'note'; });
+      // ----- Infographie : anneaux, duels nous / adversaire, cartes du terrain, chronologie (uniquement vos actions marquées)
+      var n = function (k, t) { return all[k + ':' + t] || 0; };
+      var ig = el('div', { class: 'av-ig' });
+      var tirsN = n('but', 'nous') + n('tir', 'nous'), tirsA = n('but', 'adv') + n('tir', 'adv'), balN = n('recup', 'nous') + n('perte', 'nous');
+      if (tirsN) ig.appendChild(anneau('Efficacité devant le but · nous', n('but', 'nous'), tirsN, '#f2b33d', n('but', 'nous') + ' but(s) sur ' + tirsN + ' tir(s) marqué(s)'));
+      if (tirsA) ig.appendChild(anneau('Efficacité devant le but · adversaire', n('but', 'adv'), tirsA, '#e03040', n('but', 'adv') + ' but(s) sur ' + tirsA + ' tir(s) marqué(s)'));
+      if (balN) ig.appendChild(anneau('Ballons gagnés · nous', n('recup', 'nous'), balN, '#4fbf86', n('recup', 'nous') + ' récupération(s), ' + n('perte', 'nous') + ' perte(s)'));
+      var duels = types.filter(function (a) { return a[0] !== 'mi' && (n(a[0], 'nous') + n(a[0], 'adv')) > 0; });
+      if (duels.length) {
+        var dc = el('div', { class: 'av-card' }); dc.appendChild(el('h4', {}, 'Nous · adversaire'));
+        duels.forEach(function (a) { var x = n(a[0], 'nous'), y = n(a[0], 'adv'), t = x + y; dc.appendChild(el('div', { class: 'av-duel' }, '<span class="k">' + a[1] + '</span><span class="n" style="color:#f2b33d">' + x + '</span><span class="b"><i style="width:' + (x / t * 100) + '%;background:#f2b33d"></i><i style="width:' + (y / t * 100) + '%;background:#e03040"></i></span><span class="n" style="color:#e03040">' + y + '</span>')); });
+        ig.appendChild(dc);
+      }
+      var places = S.events.filter(function (e) { return e.x != null; });
+      [['Nos tirs et buts', function (e) { return e.team === 'nous' && (e.type === 'tir' || e.type === 'but'); }, [['but', 'But'], ['tir', 'Tir']]],
+       ['Nos récupérations et pertes', function (e) { return e.team === 'nous' && (e.type === 'recup' || e.type === 'perte'); }, [['recup', 'Récupération'], ['perte', 'Perte']]],
+       ['Actions de l’adversaire', function (e) { return e.team === 'adv'; }, [['but', 'But'], ['tir', 'Tir'], ['occasion', 'Occasion'], ['recup', 'Récupération']]]].forEach(function (m) {
+        var lst = places.filter(m[1]); if (!lst.length) return;
+        var cc = el('div', { class: 'av-card' }); cc.appendChild(el('h4', {}, m[0] + ' (' + lst.length + ')')); cc.appendChild(pitchSvg(lst, { label: m[0] }));
+        cc.appendChild(el('div', { class: 'av-leg' }, m[2].map(function (l) { return '<span><i style="background:' + (l[0] === 'tir' ? 'transparent;border:1.5px solid #fff' : PCOL[l[0]]) + '"></i>' + l[1] + '</span>'; }).join('')));
+        ig.appendChild(cc);
+      });
+      var d0 = dur(), chrono = S.events.filter(function (e) { return e.type !== 'mi' && e.type !== 'note'; });
+      if (d0 && chrono.length) {
+        var tc = el('div', { class: 'av-card', style: 'grid-column:1/-1' }); tc.appendChild(el('h4', {}, 'Le match dans le temps'));
+        var pts = chrono.map(function (e) { var x = (e.t / d0 * 100).toFixed(2), y = e.team === 'adv' ? 30 : 10; return '<circle cx="' + x + '" cy="' + y + '" r="' + (e.type === 'but' ? 2.6 : 1.6) + '" fill="' + (e.type === 'but' ? '#f2b33d' : teamCol(e.team)) + '"><title>' + fmt(e.t) + ' · ' + esc(label(e)) + '</title></circle>'; }).join('');
+        tc.appendChild(el('div', {}, '<svg viewBox="0 0 100 40" preserveAspectRatio="none" style="width:100%;height:90px;display:block"><line x1="0" y1="20" x2="100" y2="20" stroke="rgba(255,255,255,.25)" stroke-width=".3"/><line x1="' + (m / d0 * 100).toFixed(2) + '" y1="2" x2="' + (m / d0 * 100).toFixed(2) + '" y2="38" stroke="rgba(255,255,255,.4)" stroke-width=".3" stroke-dasharray="1 1"/>' + pts + '</svg>'));
+        tc.appendChild(el('div', { class: 'av-leg' }, '<span><i style="background:#f2b33d"></i>Nous (en haut)</span><span><i style="background:#e03040"></i>Adversaire (en bas)</span><span>Gros point : but · pointillés : mi-temps</span>'));
+        ig.appendChild(tc);
+      }
+      if (ig.children.length) panel.appendChild(ig);
+      if (!places.length && chrono.length) panel.appendChild(el('p', { class: 'av-small' }, 'Astuce : touchez 📍 à côté d’une action pour la placer sur le terrain. Les cartes des tirs, des récupérations et des actions adverses apparaissent ici.'));
       var rows = types.map(function (a) { var k = a[0]; return '<tr><td>' + a[1] + '</td><td>' + (all[k + ':nous'] || 0) + '</td><td>' + (all[k + ':adv'] || 0) + '</td><td>' + (p1[k + ':nous'] || 0) + ' – ' + (p1[k + ':adv'] || 0) + '</td><td>' + (p2[k + ':nous'] || 0) + ' – ' + (p2[k + ':adv'] || 0) + '</td></tr>'; }).join('');
       panel.appendChild(el('div', { style: 'overflow-x:auto' }, '<table class="av-tbl"><thead><tr><th>Action</th><th>Nous</th><th>Adv.</th><th>1re période</th><th>2e période</th></tr></thead><tbody>' + rows + '</tbody></table>'));
       panel.appendChild(el('p', { class: 'av-small' }, S.events.some(function (e) { return e.type === 'mi'; }) ? 'Périodes séparées par votre repère « Mi-temps » (' + fmt(m) + ').' : 'Sans repère « Mi-temps », la vidéo est coupée en deux moitiés égales.'));

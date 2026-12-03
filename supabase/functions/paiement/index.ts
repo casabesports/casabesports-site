@@ -1,4 +1,4 @@
-// Casa Besports — ouverture d'une page de paiement sécurisée Stripe (abonnement, abonnement offert, commande boutique).
+// Casa Besports — ouverture d'une page de paiement sécurisée Stripe (abonnement, abonnement offert, commande boutique, livre numérique).
 // Déploiement : voir docs/PAIEMENTS.md (Supabase › Edge Functions › nom « paiement »).
 // Secrets à créer dans Supabase › Edge Functions › Secrets :
 //   STRIPE_SECRET_KEY   clé secrète Stripe (dashboard.stripe.com › Développeurs › Clés API), sk_test_… pour les essais, sk_live_… en vrai
@@ -171,6 +171,31 @@ Deno.serve(async (req) => {
         cancel_url: site + '/?paiement=annule&type=commande#/shop',
       });
       return json({ url: session.url, numero });
+    }
+
+    // ---------- Livre numérique de la Bibliothèque (contenus/bibliotheque.js, docs/BIBLIOTHEQUE.md) ----------
+    // Réservé aux personnes connectées : l'achat est rangé dans leur compte (table livres_achetes, par stripe-webhook)
+    if (b.type === 'livre') {
+      if (!user) return json({ error: 'Connectez-vous avec un compte qui a une adresse e-mail confirmée pour acheter ce livre : il sera rangé dans « Mes livres ».', code: 'connexion' }, 401);
+      const livres = await contenu(sb, 'CASA_BIBLIOTHEQUE', 'bibliotheque.js');
+      const l = livres.find((x) => x && String(x.id) === String(b.id));
+      const prix = l ? Number(String(l.prix ?? '').replace(',', '.')) : 0;
+      if (!l || l.acces !== 'payant' || !(prix > 0) || !l.fichierPrive || l.droitsVerifies !== true || l.actif === false) return json({ error: 'Ce livre n’est pas en vente pour le moment.' }, 400);
+      const { data: deja } = await sb.from('livres_achetes').select('id').eq('user_id', user.id).eq('livre_id', String(l.id)).limit(1);
+      if (deja?.length) return json({ error: 'Ce livre est déjà dans « Mes livres ».', code: 'deja' }, 409);
+      const md = { type: 'livre', livre: txt(l.id, 100), user_id: user.id, email: user.email };
+      const session = await stripe.checkout.sessions.create({
+        mode: 'payment',
+        locale: 'fr',
+        line_items: [{ quantity: 1, price_data: { currency: 'eur', unit_amount: cents(prix), product_data: { name: txt('Livre numérique : ' + l.titre, 120), ...(l.auteur ? { description: txt(l.auteur, 200) } : {}), metadata: { livre: txt(l.id, 100) } } } }],
+        customer_email: user.email,
+        metadata: md,
+        payment_intent_data: { metadata: md, description: txt('Livre numérique ' + l.titre, 200) },
+        allow_promotion_codes: true,
+        success_url: site + '/?paiement=reussi&type=livre&livre=' + encodeURIComponent(String(l.id)) + '#/bibliotheque',
+        cancel_url: site + '/?paiement=annule&type=livre#/bibliotheque',
+      });
+      return json({ url: session.url });
     }
 
     return json({ error: 'Demande inconnue.' }, 400);

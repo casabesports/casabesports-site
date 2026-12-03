@@ -118,6 +118,19 @@ async function sessionPayee(s: any) {
     return;
   }
 
+  // Livre numérique de la Bibliothèque : l'acheteur peut l'ouvrir aussitôt (supabase/bibliotheque.sql)
+  if (md.type === 'livre') {
+    if (!md.user_id || !md.livre) throw new Error('Achat de livre sans compte ou sans livre');
+    const { data: deja } = await sb.from('livres_achetes').select('id').eq('stripe_session', s.id).limit(1);
+    const { error } = await sb.from('livres_achetes').upsert({
+      user_id: md.user_id, email: (md.email || email || '').toLowerCase() || null, livre_id: md.livre, montant: (s.amount_total || 0) / 100,
+      stripe_session: s.id, stripe_paiement: typeof s.payment_intent === 'string' ? s.payment_intent : s.payment_intent?.id || null,
+    }, { onConflict: 'stripe_session' });
+    if (error) throw error;
+    if (!deja?.length) await avis('Livre vendu : ' + md.livre, `${email || md.email} a acheté le livre numérique « ${md.livre} » (${eur(s.amount_total)}).`, s.customer_details?.name, email || md.email);
+    return;
+  }
+
   if (md.type === 'commande') {
     const li = await stripe.checkout.sessions.listLineItems(s.id, { limit: 100, expand: ['data.price.product'] });
     const lignes = li.data.map((l: any) => ({ nom: l.description, variante: l.price?.product?.description || null, quantite: l.quantity, total: (l.amount_total || 0) / 100, produit: l.price?.product?.metadata?.produit || null, taille: l.price?.product?.metadata?.taille || null }));
