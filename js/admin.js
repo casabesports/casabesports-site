@@ -37,7 +37,7 @@
     { key: 'CASA_CULTURE', label: 'Culture', desc: 'Œuvres et photographies des salles Culture.', item: 'title' },
     { key: 'CASA_FONDS', label: 'Fonds de page', desc: 'L’image derrière chaque page du site.' },
     { key: 'CASA_APROPOS', label: 'À propos', desc: 'L’histoire de Casa Besports : ouverture, manifeste, étapes, piliers, conviction et appel final.' },
-    { key: 'CASA_VISITES', label: 'Visites À propos et Culture', desc: 'À propos : la visite du phare. Cochez « Photos sur le plan » pour accrocher une photo à chaque étape (décochée = le plan seul). Pour chaque lieu : son nom, le point du plan où la caméra se pose (x de 0 à 941 en partant de la gauche, y de 0 à 1672 en partant du haut) et le zoom (1 = tout le plan, 3 = de près). Les textes de l’À propos se modifient dans la section « À propos ». Culture : la grande image en haut de la page (la gare maritime) et ses textes ; envoyez une autre image pour la changer.' },
+    { key: 'CASA_VISITES', label: 'Visites À propos et Culture', desc: 'À propos : la visite du phare. Cochez « Photos sur le plan » pour accrocher une photo à chaque étape (décochée = le plan seul). Pour chaque lieu : son nom, le point du plan où la caméra se pose (x de 0 à 941 en partant de la gauche, y de 0 à 1672 en partant du haut) et le zoom (1 = tout le plan, 3 = de près). Les textes de l’À propos se modifient dans la section « À propos ». Culture : le titre de la page, le cadeau de réservation BE+ et les lieux de culture (billetterie officielle, gestionnaire du lieu, t-shirt Casa × gestionnaire seulement si un accord est signé). Les demandes de cadeau arrivent dans la Messagerie.' },
     { key: 'CASA_ENCARTS', label: 'Encarts sponsors', desc: 'Les publicités de vos sponsors, affichées nettes dans les marges des articles en décor « Gazette d’époque » (sur ordinateur). Nom, visuel, adresse du site et une phrase.', item: 'nom' },
     { key: 'CASA_RESEAUX', label: 'Réseaux sociaux', desc: 'Les liens Instagram, YouTube, TikTok, Facebook, X et LinkedIn en bas de chaque page. Collez l’adresse complète de votre page (https://…). Laissez vide pour masquer un réseau.' },
     { key: 'CASA_LEGAL', label: 'Pages légales', desc: 'Mentions légales, confidentialité, CGV, CGU.' },
@@ -1350,13 +1350,15 @@
   // ================= VIDÉOS : ajout simple (fichier envoyé ou lien YouTube / Vimeo / Facebook) =================
   // Visites sur les plans (contenus/visites.js)
   var VISITE_LABELS = {
-    apropos: 'À propos : le phare', culture: 'Culture : l’image en haut de la page', image: 'Image (la gare maritime ; envoyez-en une autre pour la changer)', photos: 'Photos sur le plan (décoché = le plan seul, sans photo)',
+    apropos: 'À propos : le phare', culture: 'Culture : titre de la page et lieux de culture', image: 'Image (plus utilisée sur la page Culture)',
+    cadeauTitre: 'Cadeau de réservation : titre', cadeauTexte: 'Cadeau de réservation : explication', lieuxDeCulture: 'Lieux de culture', lieu: 'Nom du lieu', genre: 'Type de lieu (filtre)', ville: 'Ville', presentation: 'Présentation', billetterie: 'Billetterie officielle (adresse https://… ; vide = bouton « Trouver la billetterie »)', gestionnaire: 'Gestionnaire du lieu (ville, département, association…)', cadeauCasaX: 'Proposer aussi le t-shirt « Casa × gestionnaire » (seulement si un accord est signé)', histoire: 'Repère du « moment d’histoire » (gare, rade, jobourg, sme, gatteville ; vide = aucun)', photos: 'Photos sur le plan (décoché = le plan seul, sans photo)',
     lieux: 'Lieux de la visite', arrets: 'Arrêts de la visite (le premier = ouverture de la page)', cle: 'Repère du lieu (ne pas changer)', nom: 'Nom du lieu, affiché sur le plan', nomEn: 'Nom du lieu (anglais)',
     x: 'Position x sur le plan (0 = bord gauche, 941 = bord droit)', y: 'Position y sur le plan (0 = en haut, 1672 = en bas)', zoom: 'Zoom (1 = tout le plan, 3 = de près)',
     cadre: 'Style de la photo', photo: 'Photo accrochée (si « Photos sur le plan » est coché)', alt: 'Description de la photo',
     surtitre: 'Petit titre doré (au-dessus)', salle: 'Grand repère (ex. Salle 1)', titre: 'Titre', titreBandeau: 'Titre en grand bandeau blanc', chapo: 'Phrase d’accroche', texte: 'Texte (ligne vide = nouveau paragraphe)', bouton: 'Texte du bouton (vide = pas de bouton)', ouvre: 'Le bouton ouvre'
   };
   var VISITE_SELECTS = {
+    genre: [['Musée', 'Musée'], ['Patrimoine', 'Patrimoine'], ['Spectacle', 'Spectacle']],
     cadre: [['', 'Automatique'], ['suspendue', 'Cadre suspendu à un clou'], ['tableau', 'Tableau doré'], ['affiche', 'Tirage à coins en laiton']],
     ouvre: [['', 'Rien (pas de bouton)'], ['expo', 'L’exposition'], ['parcours', 'Les Escales du Cotentin'], ['concours', 'Le concours photo'], ['oeuvre', 'L’œuvre du jour'], ['lieux', 'Les lieux de culture']]
   };
