@@ -5316,8 +5316,8 @@ img, video, canvas, svg { max-width: 100%; }
       <div class="cav-txt">
         <span class="cav-k">Pour les coachs et les clubs</span>
         <h2 class="cav-t">Analyse vidéo <em>Pro</em></h2>
-        <p class="cav-p">Déposez la vidéo d’un match ou d’un entraînement : ralenti, image par image, dessins tactiques, actions marquées, rapport et montage des moments clés. La vidéo reste sur votre appareil.</p>
-        <ul class="cav-l"><li>Ralenti et image par image</li><li>Dessins tactiques sur l’image</li><li>Actions marquées, rapport et export</li><li>Montage des moments à revoir</li></ul>
+        <p class="cav-p">Choisissez la discipline, déposez la vidéo d’un match ou d’un entraînement : le terrain et les actions s’adaptent à votre sport. La vidéo reste sur votre appareil.</p>
+        <ul class="cav-l"><li>Neuf disciplines, terrains adaptés</li><li>Ralenti, image par image, boucle A-B</li><li>Flèche, course, joueur, projecteur</li><li>Actions par joueur et sur le terrain</li><li>Séquences à revoir pour la causerie</li><li>Rapport, fiche PDF et tableur</li></ul>
         <div class="cav-a">
           <button type="button" class="cav-b" onClick="{{vidPro.ouvrir}}">Ouvrir l’analyse vidéo</button>
           <sc-if value="{{vidPro.essai}}" hint-placeholder-val="{{ true }}"><button type="button" class="cav-b ghost" onClick="{{vidPro.offre}}">Voir l’offre</button></sc-if>
@@ -11593,7 +11593,7 @@ img, video, canvas, svg { max-width: 100%; }
 <script>
   /* Chargement à la demande : la 3D (réalité augmentée) et la carte de Normandie ne sont téléchargées
      que lorsqu'on ouvre ces fonctions, pour que le site s'affiche plus vite. */
-  window.CASA_LIBS = { ar: ['js/three.min.js', 'js/analyse-video.js?v=__VERSION__', 'js/ar-main.js?v=__VERSION__', 'js/realite-augmentee.js?v=__VERSION__'], carte: ['js/leaflet.js?v=__VERSION__', 'js/carte-normandie.js?v=__VERSION__'], parcours: ['js/leaflet.js?v=__VERSION__', 'js/parcours.js?v=__VERSION__'], lineup: ['contenus/droits.js?v=__VERSION__', 'js/lineup.js?v=__VERSION__'], studio: ['js/studio.js?v=__VERSION__'], causeries: ['js/causeries-tableau.js?v=__VERSION__', 'js/causeries.js?v=__VERSION__'], trajectoire: ['js/trajectoire.js?v=__VERSION__'], sponsors: ['js/sponsors.js?v=__VERSION__'], diapos: ['js/diapos.js?v=__VERSION__'] };
+  window.CASA_LIBS = { analyse: ['js/analyse-video.js?v=__VERSION__'], ar: ['js/three.min.js', 'js/ar-main.js?v=__VERSION__', 'js/realite-augmentee.js?v=__VERSION__'], carte: ['js/leaflet.js?v=__VERSION__', 'js/carte-normandie.js?v=__VERSION__'], parcours: ['js/leaflet.js?v=__VERSION__', 'js/parcours.js?v=__VERSION__'], lineup: ['contenus/droits.js?v=__VERSION__', 'js/lineup.js?v=__VERSION__'], studio: ['js/studio.js?v=__VERSION__'], causeries: ['js/causeries-tableau.js?v=__VERSION__', 'js/causeries.js?v=__VERSION__'], trajectoire: ['js/trajectoire.js?v=__VERSION__'], sponsors: ['js/sponsors.js?v=__VERSION__'], diapos: ['js/diapos.js?v=__VERSION__'] };
   window.CasaCharge = (function () {
     var done = {};
     function one(src) {
