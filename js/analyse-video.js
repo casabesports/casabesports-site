@@ -1,171 +1,378 @@
 /* Casa Besports · Analyse vidéo Pro (clubs, coachs, éducateurs).
-   On dépose une vidéo de match ou d'entraînement : lecture image par image, ralenti, dessins sur l'image
-   (flèches, cercles, zones, trait libre), marquage des actions (but, tir, perte de balle…), rapport,
-   montage des temps forts et questions posées en français sur les actions marquées.
+   Espace unique : la rubrique Vidéos (bloc #analyse-video, lien #/videos/analyse). Ce n'est plus un mode de Ma compo AR.
+   On choisit la discipline (terrain et actions adaptés), on dépose une vidéo de match ou d'entraînement :
+   lecture image par image, ralenti, boucle A-B et séquences, dessins (flèche, course, cercle, projecteur, zone, trait),
+   actions marquées avec numéro de joueur et position sur le terrain, rapport (anneaux, cartes, joueurs, chronologie),
+   fiche d'analyse imprimable (PDF), montage des temps forts et questions calculées à partir des actions marquées.
    Tout se passe dans le navigateur : la vidéo n'est envoyée nulle part.
    Sans abonnement « Analyse vidéo Pro » : essai gratuit sur les 5 premières minutes de la vidéo.
-   Ouvert depuis js/realite-augmentee.js (mode « analyse »). */
+   Ouverture : window.CasaAnalyse.open({ pro, sport, offre }) depuis js/app.js (openAnalyse). */
 (function () {
   'use strict';
   var ESSAI = 300; // secondes analysables sans abonnement
-  var COLORS = [['Jaune', '#f2b33d'], ['Rouge', '#e03040'], ['Bleu', '#3aa0ff'], ['Blanc', '#ffffff']];
-  var TOOLS = [['main', '✋ Aucun'], ['fleche', '➜ Flèche'], ['cercle', '◯ Cercle'], ['zone', '▭ Zone'], ['trait', '✎ Trait libre']];
-  // Actions marquables : [id, libellé, mots reconnus dans les questions]
-  var ACTIONS = [
-    ['but', 'But', /\bbut|\bbuts|marque|essai|panier|point/],
-    ['tir', 'Tir', /\btir|frappe|shoot/],
-    ['occasion', 'Occasion', /occasion|danger/],
-    ['recup', 'Récupération', /recup|recuper|interception|gagn/],
-    ['perte', 'Perte de balle', /perte|perdu|perd|ballon perdu|deposs/],
-    ['faute', 'Faute', /faute|carton|sanction/],
-    ['cpa', 'Coup de pied arrêté', /corner|coup franc|coup de pied|arrete|touche|penalty|cpa/],
-    ['fort', 'Temps fort', /temps fort|bonne sequence|belle action/],
-    ['note', 'Note', /\bnote|remarque|commentaire/]
-  ];
-  var NAME = {}; ACTIONS.forEach(function (a) { NAME[a[0]] = a[1]; });
+  var GOLD = '#f2b33d', RED = '#e8505b', CYAN = '#5fd4ff';
+  var COLORS = [['Or', GOLD], ['Rouge', RED], ['Cyan', CYAN], ['Blanc', '#ffffff']];
+  var TOOLS = [['main', 'Lecture'], ['fleche', '➜ Flèche'], ['course', '⇢ Course'], ['cercle', '◯ Joueur'], ['projecteur', '◉ Projecteur'], ['zone', '▭ Zone'], ['trait', '✎ Trait']];
+
+  /* ---------- Disciplines : terrain réel (mètres), actions et mots reconnus dans les questions ----------
+     Ids communs pour le rapport : but (réussi), tir (tentative manquée), recup, perte, faute, cpa, fort, note. */
+  var R = { but: /\bbut|\bbuts|marque|essai|panier|point gagn|point marqu/, tir: /\btir|frappe|shoot|tente|manque/, occasion: /occasion|danger|franchiss/, recup: /recup|recuper|interception|gagn|rebond|defense reussie/,
+    perte: /perte|perdu|perd|deposs|faute directe|point perdu|en avant/, faute: /faute|carton|sanction|exclusion|2 min|penalite concedee|double faute/, cpa: /corner|coup franc|coup de pied|arrete|touche|penalty|cpa|melee|lancer franc|jet de 7/,
+    fort: /temps fort|bonne sequence|belle action/, note: /\bnote|remarque|commentaire/, arret: /arret|parade/, ace: /\bace/, contre: /\bcontre\b/, plaquage: /plaquage|plaque/,
+    depart: /depart/, passage: /passage|split|tour/, arrivee: /arrivee|chrono final|temps final/, tech: /technique|appui|foulee|posture/ };
+  function A(id, label) { return [id, label, R[id] || /$^/]; }
+  var DISC = {
+    football: { label: 'Football', len: 105, wid: 68, surf: 'herbe', n: 18, mi: 'Mi-temps', eff: ['but', 'tir', 'Efficacité devant le but'],
+      actions: [A('but', 'But'), A('tir', 'Tir manqué'), A('occasion', 'Occasion'), A('recup', 'Récupération'), A('perte', 'Perte de balle'), A('faute', 'Faute'), A('cpa', 'Coup de pied arrêté'), A('fort', 'Temps fort'), A('note', 'Note')] },
+    rugby: { label: 'Rugby', len: 120, wid: 70, surf: 'herbe', n: 23, mi: 'Mi-temps', eff: ['but', 'occasion', 'Franchissements conclus'],
+      actions: [A('but', 'Essai'), A('occasion', 'Franchissement'), A('cpa', 'Mêlée / touche'), A('plaquage', 'Plaquage réussi'), A('recup', 'Ballon gagné'), A('perte', 'En-avant / perte'), A('faute', 'Pénalité concédée'), A('fort', 'Temps fort'), A('note', 'Note')] },
+    basket: { label: 'Basket', len: 28, wid: 15, surf: 'parquet', n: 15, mi: 'Mi-temps', eff: ['but', 'tir', 'Adresse aux tirs'],
+      actions: [A('but', 'Panier'), A('tir', 'Tir manqué'), A('cpa', 'Lancer franc'), A('recup', 'Rebond / interception'), A('perte', 'Balle perdue'), A('faute', 'Faute'), A('fort', 'Temps fort'), A('note', 'Note')] },
+    hand: { label: 'Handball', len: 40, wid: 20, surf: 'salle', n: 16, mi: 'Mi-temps', eff: ['but', 'tir', 'Efficacité aux tirs'],
+      actions: [A('but', 'But'), A('tir', 'Tir manqué'), A('arret', 'Arrêt du gardien'), A('recup', 'Récupération'), A('perte', 'Perte de balle'), A('faute', '2 min / faute'), A('cpa', 'Jet de 7 m'), A('fort', 'Temps fort'), A('note', 'Note')] },
+    volley: { label: 'Volley', len: 18, wid: 9, surf: 'volley', n: 14, mi: null, eff: ['but', 'tir', 'Efficacité en attaque'],
+      actions: [A('but', 'Point marqué'), A('tir', 'Attaque manquée'), A('ace', 'Ace'), A('contre', 'Contre'), A('recup', 'Défense réussie'), A('perte', 'Point perdu'), A('faute', 'Faute de service'), A('fort', 'Temps fort'), A('note', 'Note')] },
+    waterpolo: { label: 'Water-polo', len: 30, wid: 20, surf: 'eau', n: 13, mi: 'Mi-temps', eff: ['but', 'tir', 'Efficacité aux tirs'],
+      actions: [A('but', 'But'), A('tir', 'Tir manqué'), A('arret', 'Arrêt du gardien'), A('recup', 'Récupération'), A('perte', 'Perte de balle'), A('faute', 'Exclusion'), A('cpa', 'Penalty'), A('fort', 'Temps fort'), A('note', 'Note')] },
+    tennis: { label: 'Tennis', len: 36.6, wid: 18.3, surf: 'tennis', n: 2, mi: null, eff: ['but', 'perte', 'Coups gagnants / fautes directes'],
+      actions: [A('but', 'Coup gagnant'), A('ace', 'Ace'), A('perte', 'Faute directe'), A('faute', 'Double faute'), A('recup', 'Point gagné en défense'), A('fort', 'Temps fort'), A('note', 'Note')] },
+    roller: { label: 'Roller hockey', len: 40, wid: 20, surf: 'roller', n: 14, mi: 'Mi-temps', eff: ['but', 'tir', 'Efficacité aux tirs'],
+      actions: [A('but', 'But'), A('tir', 'Tir manqué'), A('arret', 'Arrêt du gardien'), A('recup', 'Récupération'), A('perte', 'Perte du palet'), A('faute', 'Pénalité'), A('fort', 'Temps fort'), A('note', 'Note')] },
+    athle: { label: 'Athlétisme', len: 176, wid: 92, surf: 'piste', n: 8, mi: null, solo: true, noPlace: true,
+      actions: [A('depart', 'Départ'), A('passage', 'Temps de passage'), A('arrivee', 'Arrivée'), A('tech', 'Point technique'), A('note', 'Note')] }
+  };
+  var ORDER = ['football', 'rugby', 'basket', 'hand', 'volley', 'waterpolo', 'tennis', 'roller', 'athle'];
+  var SPORT_OF = { football: 'football', foot: 'football', rugby: 'rugby', basket: 'basket', basketball: 'basket', handball: 'hand', hand: 'hand', volley: 'volley', 'volley-ball': 'volley', 'water-polo': 'waterpolo', waterpolo: 'waterpolo', tennis: 'tennis', 'roller hockey': 'roller', roller: 'roller', 'rink hockey': 'roller', athletisme: 'athle', 'athlétisme': 'athle', 'course à pied': 'athle' };
 
   function el(tag, attrs, html) { var e = document.createElement(tag); if (attrs) for (var k in attrs) { if (k === 'style') e.style.cssText = attrs[k]; else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), attrs[k]); else e.setAttribute(k, attrs[k]); } if (html != null) e.innerHTML = html; return e; }
-  function btn(label, fn, primary, title) { var b = el('button', { type: 'button', class: 'cbar-btn' + (primary ? ' cbar-primary' : ''), onclick: fn }, label); if (title) b.title = title; return b; }
+  function btn(label, fn, primary, title) { var b = el('button', { type: 'button', class: 'av-btn' + (primary ? ' av-primary' : ''), onclick: fn }, label); if (title) b.title = title; return b; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function fmt(t) { t = Math.max(0, Math.floor(t || 0)); var h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, s = t % 60; return (h ? h + ':' + (m < 10 ? '0' : '') : '') + m + ':' + (s < 10 ? '0' : '') + s; }
+  function fmtC(t) { t = Math.max(0, t || 0); var m = Math.floor(t / 60), s = t - m * 60; return (m ? m + ':' + (s < 10 ? '0' : '') : '') + s.toFixed(2).replace('.', ',') + (m ? '' : ' s'); }
+  // pluriel simple du premier mot (« perte de balle » → « pertes de balle »)
+  function pl(w) { return String(w).toLowerCase().split(' / ')[0].replace(/^(\S+)/, function (x) { return /[sx]$/.test(x) ? x : x + 's'; }); }
   function norm(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’']/g, ' '); }
   var LS = { get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
 
+  /* ---------- Terrains (SVG, attaque de gauche à droite) ---------- */
+  var SURF = { herbe: ['#1f5a3a', '#236444'], parquet: ['#8a5a32', '#93613a'], salle: ['#2f5f8a', '#2f5f8a'], volley: ['#c4703a', '#c4703a'], eau: ['#1f6f9a', '#237aa8'], tennis: ['#2b5f93', '#2b5f93'], roller: ['#3b4f63', '#3b4f63'], piste: ['#a4432f', '#a4432f'] };
+  function lines(key) {
+    var L = '', ln = function (s) { L += s; };
+    if (key === 'football') {
+      ln('<rect class="ln" x="0" y="0" width="105" height="68"/><line class="ln" x1="52.5" y1="0" x2="52.5" y2="68"/><circle class="ln" cx="52.5" cy="34" r="9.15"/><circle cx="52.5" cy="34" r=".5" fill="#fff"/>');
+      ln('<rect class="ln" x="0" y="13.84" width="16.5" height="40.32"/><rect class="ln" x="88.5" y="13.84" width="16.5" height="40.32"/><rect class="ln" x="0" y="24.84" width="5.5" height="18.32"/><rect class="ln" x="99.5" y="24.84" width="5.5" height="18.32"/>');
+      ln('<path class="ln" d="M16.5 26.7A9.15 9.15 0 0 1 16.5 41.3M88.5 26.7A9.15 9.15 0 0 0 88.5 41.3"/><rect class="gl" x="-1.6" y="30.34" width="1.6" height="7.32"/><rect class="gl" x="105" y="30.34" width="1.6" height="7.32"/>');
+    } else if (key === 'rugby') {
+      ln('<rect x="0" y="0" width="10" height="70" fill="rgba(255,255,255,.07)"/><rect x="110" y="0" width="10" height="70" fill="rgba(255,255,255,.07)"/><rect class="ln" x="0" y="0" width="120" height="70"/>');
+      [10, 32, 60, 88, 110].forEach(function (x) { ln('<line class="ln" x1="' + x + '" y1="0" x2="' + x + '" y2="70"/>'); });
+      [50, 70, 15, 105].forEach(function (x) { ln('<line class="ln dash" x1="' + x + '" y1="0" x2="' + x + '" y2="70"/>'); });
+      [5, 15, 55, 65].forEach(function (y) { ln('<line class="ln dash" x1="10" y1="' + y + '" x2="110" y2="' + y + '"/>'); });
+      ln('<line class="gl2" x1="10" y1="32.2" x2="10" y2="37.8"/><line class="gl2" x1="110" y1="32.2" x2="110" y2="37.8"/>');
+    } else if (key === 'basket') {
+      ln('<rect class="ln" x="0" y="0" width="28" height="15"/><line class="ln" x1="14" y1="0" x2="14" y2="15"/><circle class="ln" cx="14" cy="7.5" r="1.8"/>');
+      ln('<rect class="ln" x="0" y="5.05" width="5.8" height="4.9" fill="rgba(16,40,58,.35)"/><rect class="ln" x="22.2" y="5.05" width="5.8" height="4.9" fill="rgba(16,40,58,.35)"/><circle class="ln" cx="5.8" cy="7.5" r="1.8"/><circle class="ln" cx="22.2" cy="7.5" r="1.8"/>');
+      ln('<path class="ln" d="M0 .9H2.99A6.75 6.75 0 0 1 2.99 14.1H0M28 .9H25.01A6.75 6.75 0 0 0 25.01 14.1H28"/><circle class="gl2c" cx="1.575" cy="7.5" r=".3"/><circle class="gl2c" cx="26.425" cy="7.5" r=".3"/>');
+    } else if (key === 'hand' || key === 'roller') {
+      if (key === 'roller') ln('<rect class="ln" x="0" y="0" width="40" height="20" rx="3"/><line class="ln" x1="20" y1="0" x2="20" y2="20"/><circle class="ln" cx="20" cy="10" r="3"/><line class="ln" x1="3" y1="0.5" x2="3" y2="19.5"/><line class="ln" x1="37" y1="0.5" x2="37" y2="19.5"/><path class="ln" d="M3 7.5A2.5 2.5 0 0 1 3 12.5M37 7.5A2.5 2.5 0 0 0 37 12.5" fill="rgba(95,212,255,.18)"/><rect class="gl" x="2" y="8.95" width="1" height="2.1"/><rect class="gl" x="37" y="8.95" width="1" height="2.1"/>');
+      else {
+        ln('<rect class="ln" x="0" y="0" width="40" height="20"/><line class="ln" x1="20" y1="0" x2="20" y2="20"/>');
+        ln('<path class="ln" d="M0 2.5A6 6 0 0 1 6 8.5V11.5A6 6 0 0 1 0 17.5" fill="rgba(255,255,255,.08)"/><path class="ln" d="M40 2.5A6 6 0 0 0 34 8.5V11.5A6 6 0 0 0 40 17.5" fill="rgba(255,255,255,.08)"/>');
+        ln('<path class="ln dash" d="M0 -0.5A9 9 0 0 1 9 8.5V11.5A9 9 0 0 1 0 20.5M40 -0.5A9 9 0 0 0 31 8.5V11.5A9 9 0 0 0 40 20.5" style="clip-path:inset(0)"/><line class="ln" x1="7" y1="9.7" x2="7" y2="10.3"/><line class="ln" x1="33" y1="9.7" x2="33" y2="10.3"/><rect class="gl" x="-1" y="8.5" width="1" height="3"/><rect class="gl" x="40" y="8.5" width="1" height="3"/>');
+      }
+    } else if (key === 'volley') {
+      ln('<rect class="ln" x="0" y="0" width="18" height="9"/><line class="ln" x1="6" y1="0" x2="6" y2="9"/><line class="ln" x1="12" y1="0" x2="12" y2="9"/><line x1="9" y1="-.6" x2="9" y2="9.6" stroke="#fff" stroke-width=".22"/>');
+    } else if (key === 'waterpolo') {
+      ln('<rect class="ln" x="0" y="0" width="30" height="20"/>');
+      [[2, '#e8505b'], [5, '#f2d23d'], [15, '#ffffff'], [25, '#f2d23d'], [28, '#e8505b']].forEach(function (x) { ln('<line x1="' + x[0] + '" y1="0" x2="' + x[0] + '" y2="20" stroke="' + x[1] + '" stroke-width=".18" stroke-dasharray=".6 .5"/>'); });
+      ln('<rect class="gl" x="-.8" y="8.5" width=".8" height="3"/><rect class="gl" x="30" y="8.5" width=".8" height="3"/>');
+    } else if (key === 'tennis') {
+      ln('<rect x="6.4" y="3.66" width="23.77" height="10.97" fill="#2f6fae"/><rect class="ln" x="6.4" y="3.66" width="23.77" height="10.97"/><line class="ln" x1="6.4" y1="5.03" x2="30.17" y2="5.03"/><line class="ln" x1="6.4" y1="13.26" x2="30.17" y2="13.26"/>');
+      ln('<line class="ln" x1="11.89" y1="5.03" x2="11.89" y2="13.26"/><line class="ln" x1="24.68" y1="5.03" x2="24.68" y2="13.26"/><line class="ln" x1="11.89" y1="9.15" x2="24.68" y2="9.15"/><line x1="18.29" y1="3" x2="18.29" y2="15.3" stroke="#fff" stroke-width=".2"/>');
+    } else if (key === 'athle') {
+      // piste de 400 m : lignes droites 84,39 m, virages de rayon 36,5 m, 8 couloirs de 1,22 m
+      var cx1 = 45.8, cx2 = 130.2, cy = 46;
+      ln('<path d="M' + cx1 + ' ' + (cy - 36.5) + 'H' + cx2 + 'A36.5 36.5 0 0 1 ' + cx2 + ' ' + (cy + 36.5) + 'H' + cx1 + 'A36.5 36.5 0 0 1 ' + cx1 + ' ' + (cy - 36.5) + 'Z" fill="#1f5a3a"/>');
+      for (var i = 0; i <= 8; i++) { var r = 36.5 + i * 1.22; ln('<path class="ln thin" d="M' + cx1 + ' ' + (cy - r) + 'H' + cx2 + 'A' + r + ' ' + r + ' 0 0 1 ' + cx2 + ' ' + (cy + r) + 'H' + cx1 + 'A' + r + ' ' + r + ' 0 0 1 ' + cx1 + ' ' + (cy - r) + 'Z"/>'); }
+      ln('<line class="ln" x1="' + cx2 + '" y1="' + (cy + 36.5) + '" x2="' + cx2 + '" y2="' + (cy + 46.3) + '"/>');
+    }
+    return L;
+  }
+  // part : 'full' | 'right' (moitié offensive) | 'left' (notre moitié)
+  function terrainSvg(key, evts, o) {
+    o = o || {}; var D = DISC[key] || DISC.football, mg = key === 'athle' || key === 'tennis' ? 0 : Math.max(1.2, D.len * 0.025);
+    var x0 = -mg, w = D.len + mg * 2;
+    if (o.part === 'right') { x0 = D.len / 2 - mg * 0.5; w = D.len / 2 + mg * 1.5; } else if (o.part === 'left') { w = D.len / 2 + mg * 1.5; }
+    var s = SURF[D.surf] || SURF.herbe, sw = Math.max(0.12, D.len / 260);
+    var bg = '<rect x="' + (-mg) + '" y="' + (-mg) + '" width="' + (D.len + mg * 2) + '" height="' + (D.wid + mg * 2) + '" fill="' + s[0] + '"/>';
+    if (s[0] !== s[1]) for (var i = 0; i < 12; i += 2) bg += '<rect x="' + (D.len / 12 * i) + '" y="0" width="' + (D.len / 12) + '" height="' + D.wid + '" fill="' + s[1] + '"/>';
+    if (key === 'tennis') bg = '<rect x="0" y="0" width="36.6" height="18.3" fill="#3f7a4f"/>';
+    if (key === 'athle') bg = '<rect x="0" y="0" width="176" height="92" fill="#0f3550"/><path d="M45.8 0H130.2A46 46 0 0 1 130.2 92H45.8A46 46 0 0 1 45.8 0Z" fill="#a4432f"/>';
+    var pts = '';
+    (evts || []).forEach(function (e) { if (e.x == null) return; var c = PCOL[e.type] || '#fff', big = e.type === 'but', r = D.len / (big ? 48 : 64); pts += '<circle cx="' + (e.x * D.len).toFixed(2) + '" cy="' + (e.y * D.wid).toFixed(2) + '" r="' + r.toFixed(2) + '" fill="' + (e.type === 'tir' ? 'none' : c) + '" stroke="' + (e.team === 'adv' && e.type !== 'tir' ? '#0b1d2b' : c) + '" stroke-width="' + (sw * 1.6).toFixed(2) + '"/>'; });
+    var arrow = o.arrow === false || D.solo ? '' : '<text x="' + (D.len * 0.75) + '" y="' + (D.wid + mg * 0.72) + '" fill="rgba(255,255,255,.7)" font-size="' + (mg * 0.62).toFixed(2) + '" text-anchor="middle" font-family="League Spartan,sans-serif" font-weight="700" letter-spacing=".08em">NOTRE ATTAQUE →</text>';
+    var vb = (key === 'athle' || key === 'tennis' ? '0 0 ' + D.len + ' ' + D.wid : x0 + ' ' + (-mg) + ' ' + w + ' ' + (D.wid + mg * 2));
+    var st = '<style>.ln{fill:none;stroke:rgba(255,255,255,.85);stroke-width:' + sw.toFixed(2) + '}.ln.thin{stroke-width:' + (sw * 0.5).toFixed(2) + ';stroke:rgba(255,255,255,.6)}.ln.dash{stroke-dasharray:' + (sw * 6).toFixed(2) + ' ' + (sw * 5).toFixed(2) + ';stroke:rgba(255,255,255,.55)}.gl{fill:#fff}.gl2{stroke:#fff;stroke-width:' + (sw * 2.4).toFixed(2) + '}.gl2c{fill:none;stroke:#f2b33d;stroke-width:' + (sw * 1.2).toFixed(2) + '}</style>';
+    var w0 = el('div', {}, '<svg class="av-pitch" viewBox="' + vb + '" role="img" aria-label="' + esc(o.label || D.label) + '">' + st + bg + lines(key) + pts + arrow + '</svg>');
+    return w0.firstChild;
+  }
+  var PCOL = { but: GOLD, tir: '#ffffff', occasion: CYAN, recup: '#4fbf86', perte: RED, faute: '#c98bff', cpa: '#9aa6b4', fort: GOLD, arret: '#4fbf86', ace: GOLD, contre: CYAN, plaquage: '#4fbf86' };
+
+  /* ---------- Styles : fond de mer, thème BE+ (bleu nuit, or, League Spartan), angles droits ---------- */
   function css() {
     if (document.getElementById('cbav-css')) return;
-    var c = '#cbar .av-wrap{flex:1;min-height:0;overflow-y:auto;padding:.8rem;display:flex;flex-direction:column;gap:.7rem;max-width:1100px;width:100%;margin:0 auto;box-sizing:border-box}' +
-      '#cbar .av-drop{border:2px dashed rgba(255,255,255,.3);border-radius:16px;padding:2rem 1rem;text-align:center;display:flex;flex-direction:column;gap:.7rem;align-items:center}' +
-      '#cbar .av-drop.on{border-color:#f2b33d;background:rgba(242,179,61,.08)}' +
-      '#cbar .av-drop b{font-family:"League Spartan","Arial Black",sans-serif;font-weight:800;text-transform:uppercase;font-size:22px}' +
-      '#cbar .av-drop p,#cbar .av-small{margin:0;font-size:13.5px;color:#c9d6e3;line-height:1.5;max-width:560px}' +
-      '#cbar .av-player{flex:none;position:relative;background:#000;border-radius:12px;overflow:hidden;align-self:center;max-width:100%}' +
-      '#cbar .av-player video{position:static;display:block;width:100%;height:100%;object-fit:contain}' +
-      '#cbar .av-player canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}' +
-      '#cbar .av-player.draw canvas{cursor:crosshair}' +
-      '#cbar .av-lock{position:absolute;inset:0;background:rgba(5,9,15,.88);display:flex;flex-direction:column;gap:.6rem;align-items:center;justify-content:center;text-align:center;padding:1rem;z-index:2}' +
-      '#cbar .av-tl{position:relative;height:30px}' +
-      '#cbar .av-tl input{position:absolute;left:0;right:0;bottom:0;width:100%;margin:0;min-height:18px;padding:0;accent-color:#f2b33d}' +
-      '#cbar .av-mk{position:absolute;top:0;width:3px;height:14px;border-radius:2px;transform:translateX(-1px);cursor:pointer;border:0;padding:0}' +
-      '#cbar .av-essai{position:absolute;top:16px;height:4px;background:rgba(224,48,64,.6);right:0}' +
-      '#cbar .av-time{font:700 14px Mulish,sans-serif;min-width:96px;text-align:center}' +
-      '#cbar .av-tabs{display:flex;gap:.3rem;flex-wrap:wrap;border-bottom:1px solid rgba(255,255,255,.14);padding-bottom:.4rem}' +
-      '#cbar .av-sec{display:flex;flex-direction:column;gap:.5rem}' +
-      '#cbar .av-ev{display:flex;gap:.5rem;align-items:center;padding:.35rem .5rem;border-radius:8px;background:rgba(255,255,255,.05);font-size:13.5px}' +
-      '#cbar .av-ev button.t{border:0;background:#f2b33d;color:#10283a;font:800 12px Mulish,sans-serif;border-radius:999px;padding:.25rem .55rem;cursor:pointer}' +
-      '#cbar .av-ev .x{margin-left:auto;border:0;background:none;color:#c9d6e3;font-size:18px;cursor:pointer;min-width:32px;min-height:32px}' +
-      '#cbar .av-dot{width:10px;height:10px;border-radius:50%;flex:none}' +
-      '#cbar .av-tbl{width:100%;border-collapse:collapse;font-size:13.5px}' +
-      '#cbar .av-tbl th,#cbar .av-tbl td{padding:.35rem .4rem;border-bottom:1px solid rgba(255,255,255,.1);text-align:center}' +
-      '#cbar .av-tbl th:first-child,#cbar .av-tbl td:first-child{text-align:left}' +
-      '#cbar .av-tbl th{font:700 11px "Barlow Condensed",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#f2b33d}' +
-      '#cbar .av-ans{background:rgba(255,255,255,.06);border-radius:12px;padding:.7rem .8rem;font-size:14.5px;line-height:1.55}' +
-      '#cbar .av-ans .q{font-size:12.5px;color:#9aa6b4;margin-bottom:.2rem}' +
-      '#cbar .av-ans button{border:0;background:#f2b33d;color:#10283a;font:800 12px Mulish,sans-serif;border-radius:999px;padding:.15rem .5rem;margin:0 .15rem;cursor:pointer}' +
-      '#cbar .av-ia{border:1px solid rgba(242,179,61,.5);border-radius:12px;padding:.8rem;font-size:13.5px;line-height:1.5;color:#c9d6e3}' +
-      '#cbar .av-ia b{color:#f6f0e1}' +
-      '#cbar .av-pro{display:inline-flex;align-items:center;gap:.3rem;font:800 11px "Barlow Condensed",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#10283a;background:#f2b33d;border-radius:999px;padding:.2rem .55rem}' +
-      '#cbar .av-pro.off{background:rgba(255,255,255,.12);color:#f6f0e1}' +
-      // Infographie du rapport et placement des actions sur le terrain
-      '#cbar .av-pitch{width:100%;max-width:520px;display:block;background:#10283a;border-radius:10px;cursor:crosshair;touch-action:manipulation}' +
-      '#cbar .av-pitch .ln{fill:none;stroke:rgba(255,255,255,.7);stroke-width:.45}' +
-      '#cbar .av-place{border:1px solid rgba(242,179,61,.55);border-radius:12px;padding:.7rem;display:flex;flex-direction:column;gap:.5rem}' +
-      '#cbar .av-place b{font:800 14px Mulish,sans-serif}' +
-      '#cbar .av-ig{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:.7rem}' +
-      '#cbar .av-card{background:linear-gradient(160deg,#163a55,#10283a);border-radius:12px;padding:.8rem;display:flex;flex-direction:column;gap:.5rem}' +
-      '#cbar .av-card h4{margin:0;font:700 12.5px "Barlow Condensed",sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#f2b33d}' +
-      '#cbar .av-ring{display:flex;align-items:center;gap:.8rem}#cbar .av-ring svg{width:84px;height:84px;flex:none;transform:rotate(-90deg)}' +
-      '#cbar .av-ring circle{fill:none;stroke-width:10}#cbar .av-ring .f{stroke:rgba(255,255,255,.14)}' +
-      '#cbar .av-ring strong{font:900 26px "League Spartan","Arial Black",sans-serif;display:block}#cbar .av-ring span{font-size:12.5px;color:#c9d6e3}' +
-      '#cbar .av-duel{display:grid;grid-template-columns:2.2em 1fr 2.2em;gap:.4rem;align-items:center;font-size:13px}' +
-      '#cbar .av-duel .n{font:800 14px Mulish,sans-serif;text-align:center}#cbar .av-duel .k{grid-column:1/-1;font-size:12px;color:#c9d6e3;margin-bottom:-.25rem}' +
-      '#cbar .av-duel .b{display:flex;height:10px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,.1)}' +
-      '#cbar .av-leg{display:flex;gap:.8rem;flex-wrap:wrap;font-size:12px;color:#c9d6e3}#cbar .av-leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:.3rem;vertical-align:-1px}';
+    var SP = '"League Spartan","Arial Black",system-ui,sans-serif';
+    var c = '#cbav{position:fixed;inset:0;z-index:9999;color:#f4efe2;font-family:"League Spartan",Mulish,system-ui,sans-serif;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);' +
+        'background:radial-gradient(120% 60% at 50% 0%,#17405f 0%,rgba(23,64,95,0) 60%),linear-gradient(180deg,#0a1a29 0%,#0c2438 46%,#0e3049 72%,#0b2a40 100%);overflow:hidden}' +
+      '#cbav *{box-sizing:border-box}' +
+      '#cbav .av-sea{position:absolute;left:0;right:0;bottom:0;height:46%;pointer-events:none;z-index:0;opacity:.9}' +
+      '#cbav .av-sea svg{position:absolute;left:0;width:200%;height:100%}' +
+      '#cbav .av-sea .w1{animation:avW 38s linear infinite}#cbav .av-sea .w2{animation:avW 26s linear infinite reverse}#cbav .av-sea .w3{animation:avW 60s linear infinite}' +
+      '@keyframes avW{from{transform:translateX(0)}to{transform:translateX(-50%)}}' +
+      '@media (prefers-reduced-motion:reduce){#cbav .av-sea svg{animation:none!important}}' +
+      '#cbav .av-horizon{position:absolute;left:0;right:0;top:54%;height:1px;background:linear-gradient(90deg,transparent,rgba(242,179,61,.35),transparent);pointer-events:none}' +
+      '#cbav .av-top{position:relative;z-index:2;display:flex;align-items:center;gap:.8rem;padding:.6rem 1rem;border-bottom:2px solid ' + GOLD + ';background:rgba(8,22,35,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}' +
+      '#cbav .av-logo{font:900 22px/1 ' + SP + ';letter-spacing:-.02em}#cbav .av-logo i{font-style:normal;color:' + GOLD + '}' +
+      '#cbav .av-ttl{display:flex;flex-direction:column;gap:.15rem;min-width:0;flex:1}' +
+      '#cbav .av-ttl b{font:800 17px/1.25 ' + SP + ';text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+      '#cbav .av-top{user-select:none;-webkit-user-select:none}#cbav .av-ttl span{font:600 11.5px/1.3 ' + SP + ';text-transform:uppercase;letter-spacing:.12em;color:#9fb3c6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+      '#cbav .av-x{width:44px;height:44px;flex:none;border:1px solid rgba(255,255,255,.22);background:transparent;color:#fff;font-size:24px;line-height:1;cursor:pointer}' +
+      '#cbav .av-x:hover{border-color:' + GOLD + ';color:' + GOLD + '}' +
+      '#cbav .av-body{position:relative;z-index:1;flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}' +
+      '#cbav .av-wrap{padding:1rem;display:flex;flex-direction:column;gap:.8rem;max-width:1320px;margin:0 auto}' +
+      '#cbav .av-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(320px,1fr);gap:1rem;align-items:start}' +
+      '#cbav .av-col{display:flex;flex-direction:column;gap:.7rem;min-width:0}' +
+      '@media (max-width:980px){#cbav .av-grid{grid-template-columns:1fr}#cbav .av-grid>.av-col:first-child{display:contents}#cbav .av-grid .av-player{position:sticky;top:0;z-index:3;box-shadow:0 10px 24px rgba(0,0,0,.45)}}' +
+      '#cbav .av-box{background:rgba(9,25,40,.78);border:1px solid #2a4c6c;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:.9rem}' +
+      '#cbav .av-box.gold{border-left:3px solid ' + GOLD + '}' +
+      '#cbav .av-k{font:700 11.5px/1 ' + SP + ';text-transform:uppercase;letter-spacing:.14em;color:' + GOLD + ';margin:0 0 .5rem}' +
+      '#cbav h2.av-h{margin:0;font:900 clamp(24px,4.2vw,40px)/1 ' + SP + ';text-transform:uppercase;letter-spacing:-.01em}#cbav h2.av-h em{font-style:normal;background:' + GOLD + ';color:#0b1d2b;padding:0 .25em}' +
+      '#cbav .av-btn{min-height:42px;padding:0 .95rem;border:1px solid rgba(255,255,255,.24);background:rgba(255,255,255,.03);color:#f4efe2;font:700 13.5px/1 ' + SP + ';letter-spacing:.02em;cursor:pointer;border-radius:0;display:inline-flex;align-items:center;gap:.35rem}' +
+      '#cbav .av-btn:hover{border-color:' + GOLD + '}' +
+      '#cbav .av-btn[aria-pressed=true]{background:' + GOLD + ';border-color:' + GOLD + ';color:#0b1d2b}' +
+      '#cbav .av-primary{background:' + GOLD + ';border-color:' + GOLD + ';color:#0b1d2b;text-transform:uppercase;font-weight:800}' +
+      '#cbav .av-btn:disabled{opacity:.4;cursor:default}' +
+      '#cbav select,#cbav input[type=text]{min-height:42px;border:1px solid rgba(255,255,255,.24);background:#0b1d2b;color:#f4efe2;font:600 14px ' + SP + ';padding:0 .6rem;border-radius:0}' +
+      '#cbav .av-row{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}' +
+      '#cbav .av-lbl{font:700 11.5px/1 ' + SP + ';text-transform:uppercase;letter-spacing:.12em;color:#9fb3c6;margin-right:.2rem}' +
+      '#cbav .av-small{margin:0;font:400 13.5px/1.5 Mulish,' + SP + ';color:#c3d1de;max-width:640px}' +
+      '#cbav .av-pro{display:inline-flex;align-items:center;gap:.3rem;font:800 11px/1 ' + SP + ';letter-spacing:.14em;text-transform:uppercase;color:#0b1d2b;background:' + GOLD + ';padding:.35rem .55rem}' +
+      '#cbav .av-pro.off{background:transparent;border:1px solid rgba(242,179,61,.6);color:' + GOLD + '}' +
+      // accueil : choix de la discipline + dépôt
+      '#cbav .av-sports{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.5rem}' +
+      '#cbav .av-sp{display:flex;flex-direction:column;gap:.4rem;padding:.5rem;border:1px solid #2a4c6c;background:rgba(9,25,40,.7);color:#f4efe2;cursor:pointer;text-align:left;font:800 13px/1 ' + SP + ';text-transform:uppercase;letter-spacing:.04em}' +
+      '#cbav .av-sp svg{width:100%;height:auto;display:block;aspect-ratio:auto}' +
+      '#cbav .av-sp[aria-pressed=true]{border-color:' + GOLD + ';box-shadow:inset 0 0 0 1px ' + GOLD + '}' +
+      '#cbav .av-drop{border:1px dashed rgba(242,179,61,.6);padding:1.6rem 1rem;text-align:center;display:flex;flex-direction:column;gap:.7rem;align-items:center;background:rgba(9,25,40,.6)}' +
+      '#cbav .av-drop.on{border-style:solid;background:rgba(242,179,61,.08)}' +
+      '#cbav .av-drop b{font:800 20px/1.1 ' + SP + ';text-transform:uppercase}' +
+      '#cbav .av-feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:.5rem}' +
+      '#cbav .av-feat div{border-top:2px solid ' + GOLD + ';padding:.55rem .1rem 0;font:400 13px/1.45 Mulish,sans-serif;color:#c3d1de}#cbav .av-feat b{display:block;font:800 14px/1.2 ' + SP + ';color:#fff;text-transform:uppercase;margin-bottom:.2rem}' +
+      // lecteur
+      '#cbav .av-player{position:relative;background:#000;overflow:hidden;align-self:center;max-width:100%;border:1px solid #2a4c6c}' +
+      '#cbav .av-player video{display:block;width:100%;height:100%;object-fit:contain}' +
+      '#cbav .av-player canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}' +
+      '#cbav .av-player.draw canvas{cursor:crosshair}' +
+      '#cbav .av-lock{position:absolute;inset:0;background:rgba(5,14,24,.9);display:flex;flex-direction:column;gap:.6rem;align-items:center;justify-content:center;text-align:center;padding:1rem;z-index:2}' +
+      '#cbav .av-tag{position:absolute;left:.5rem;top:.5rem;z-index:1;font:800 11px/1 ' + SP + ';letter-spacing:.12em;text-transform:uppercase;background:rgba(11,29,43,.82);border-left:3px solid ' + GOLD + ';padding:.35rem .5rem;pointer-events:none}' +
+      '#cbav .av-tl{position:relative;height:34px}' +
+      '#cbav .av-tl input{position:absolute;left:0;right:0;bottom:0;width:100%;margin:0;min-height:18px;padding:0;accent-color:' + GOLD + '}' +
+      '#cbav .av-mk{position:absolute;top:0;width:3px;height:15px;transform:translateX(-1px);cursor:pointer;border:0;padding:0}' +
+      '#cbav .av-seqb{position:absolute;top:0;height:4px;background:rgba(95,212,255,.6);pointer-events:none}' +
+      '#cbav .av-ab{position:absolute;top:0;height:15px;background:rgba(242,179,61,.18);border-left:2px solid ' + GOLD + ';border-right:2px solid ' + GOLD + ';pointer-events:none}' +
+      '#cbav .av-essai{position:absolute;top:18px;height:4px;background:rgba(232,80,91,.65);right:0}' +
+      '#cbav .av-time{font:800 15px/1 ' + SP + ';min-width:110px;text-align:center;font-variant-numeric:tabular-nums}' +
+      '#cbav .av-tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:0;border:1px solid #2a4c6c;margin:-.9rem -.9rem .8rem}' +
+      '#cbav .av-tabs button{min-height:44px;border:0;border-right:1px solid #2a4c6c;background:transparent;color:#c3d1de;font:800 12px/1.1 ' + SP + ';text-transform:uppercase;letter-spacing:.06em;cursor:pointer;padding:0 .2rem}' +
+      '#cbav .av-tabs button:last-child{border-right:0}#cbav .av-tabs button[aria-selected=true]{background:' + GOLD + ';color:#0b1d2b}' +
+      '#cbav .av-sec{display:flex;flex-direction:column;gap:.6rem}' +
+      '#cbav .av-acts{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:.35rem}' +
+      '#cbav .av-acts .av-btn{justify-content:flex-start;min-height:46px;position:relative;padding-left:.7rem;border-left:3px solid var(--c,#9aa6b4)}' +
+      '#cbav .av-acts .av-btn kbd{margin-left:auto;font:700 10.5px ' + SP + ';color:#7f97ad;border:1px solid #3a5a78;padding:.1rem .3rem}' +
+      '#cbav .av-ev{display:flex;gap:.5rem;align-items:center;padding:.4rem .5rem;background:rgba(255,255,255,.04);border-left:3px solid var(--c,#9aa6b4);font-size:13.5px}' +
+      '#cbav .av-ev button.t{border:0;background:' + GOLD + ';color:#0b1d2b;font:800 12px ' + SP + ';padding:.3rem .5rem;cursor:pointer;font-variant-numeric:tabular-nums}' +
+      '#cbav .av-ev .x{border:0;background:none;color:#c3d1de;font-size:17px;cursor:pointer;min-width:34px;min-height:34px}' +
+      '#cbav .av-ev .num{font:800 12px ' + SP + ';color:' + CYAN + '}' +
+      '#cbav .av-tbl{width:100%;border-collapse:collapse;font-size:13.5px}' +
+      '#cbav .av-tbl th,#cbav .av-tbl td{padding:.4rem;border-bottom:1px solid rgba(255,255,255,.1);text-align:center}' +
+      '#cbav .av-tbl th:first-child,#cbav .av-tbl td:first-child{text-align:left}' +
+      '#cbav .av-tbl th{font:800 11px ' + SP + ';letter-spacing:.12em;text-transform:uppercase;color:' + GOLD + '}' +
+      '#cbav .av-ans{background:rgba(255,255,255,.05);border-left:3px solid ' + CYAN + ';padding:.7rem .8rem;font-size:14.5px;line-height:1.55}' +
+      '#cbav .av-ans .q{font-size:12.5px;color:#9fb3c6;margin-bottom:.2rem}' +
+      '#cbav .av-ans button{border:0;background:' + GOLD + ';color:#0b1d2b;font:800 12px ' + SP + ';padding:.15rem .45rem;margin:.1rem .15rem;cursor:pointer}' +
+      '#cbav .av-ia{border:1px solid rgba(242,179,61,.45);padding:.8rem;font-size:13px;line-height:1.5;color:#c3d1de}#cbav .av-ia b{color:#fff}' +
+      '#cbav .av-pitch{width:100%;display:block;cursor:crosshair;touch-action:manipulation}' +
+      '#cbav .av-place{border:1px solid ' + GOLD + ';padding:.7rem;display:flex;flex-direction:column;gap:.5rem;background:rgba(242,179,61,.05)}' +
+      '#cbav .av-place b{font:800 14px ' + SP + '}' +
+      '#cbav .av-nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:.25rem}#cbav .av-nums .av-btn{justify-content:center;padding:0;min-height:38px}' +
+      '#cbav .av-ig{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:.6rem}' +
+      '#cbav .av-card{background:rgba(9,25,40,.85);border:1px solid #2a4c6c;padding:.8rem;display:flex;flex-direction:column;gap:.5rem}' +
+      '#cbav .av-card h4{margin:0;font:800 12px ' + SP + ';letter-spacing:.14em;text-transform:uppercase;color:' + GOLD + '}' +
+      '#cbav .av-ring{display:flex;align-items:center;gap:.8rem}#cbav .av-ring svg{width:84px;height:84px;flex:none;transform:rotate(-90deg)}' +
+      '#cbav .av-ring circle{fill:none;stroke-width:10}#cbav .av-ring .f{stroke:rgba(255,255,255,.12)}' +
+      '#cbav .av-ring strong{font:900 28px ' + SP + ';display:block}#cbav .av-ring span{font-size:12.5px;color:#c3d1de}' +
+      '#cbav .av-duel{display:grid;grid-template-columns:2.2em 1fr 2.2em;gap:.4rem;align-items:center;font-size:13px}' +
+      '#cbav .av-duel .n{font:800 14px ' + SP + ';text-align:center}#cbav .av-duel .k{grid-column:1/-1;font-size:12px;color:#c3d1de;margin-bottom:-.25rem}' +
+      '#cbav .av-duel .b{display:flex;height:8px;overflow:hidden;background:rgba(255,255,255,.1)}#cbav .av-duel .b i{display:block}' +
+      '#cbav .av-leg{display:flex;gap:.8rem;flex-wrap:wrap;font-size:12px;color:#c3d1de}#cbav .av-leg i{display:inline-block;width:10px;height:10px;margin-right:.3rem;vertical-align:-1px}' +
+      '#cbav .av-keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:.3rem .8rem;font-size:12.5px;color:#c3d1de}#cbav .av-keys kbd{font:700 11px ' + SP + ';border:1px solid #3a5a78;padding:.1rem .35rem;margin-right:.35rem;color:#fff}' +
+      '#cbav details summary{cursor:pointer;font:700 12px ' + SP + ';text-transform:uppercase;letter-spacing:.1em;color:#9fb3c6;list-style:none}' +
+      '@media (pointer:coarse){#cbav .av-acts .av-btn kbd{display:none}}' +
+      '@media (max-width:600px){#cbav .av-wrap{padding:.7rem}#cbav .av-tabs button{font-size:10.5px;letter-spacing:.02em}#cbav .av-ttl b{font-size:15px}#cbav .av-time{min-width:0}}';
     document.head.appendChild(el('style', { id: 'cbav-css' }, c));
   }
+  function seaSvg() {
+    var wave = function (cls, y, amp, col, op) {
+      var d = 'M0 ' + y; for (var i = 0; i <= 8; i++) d += ' Q' + (i * 250 + 62.5) + ' ' + (y - amp) + ' ' + (i * 250 + 125) + ' ' + y + ' T' + (i * 250 + 250) + ' ' + y;
+      return '<svg class="' + cls + '" viewBox="0 0 2000 300" preserveAspectRatio="none" aria-hidden="true"><path d="' + d + ' V300 H0Z" fill="' + col + '" opacity="' + op + '"/></svg>';
+    };
+    return '<div class="av-horizon"></div><div class="av-sea">' + wave('w3', 70, 14, '#123a58', .55) + wave('w1', 120, 18, '#0f3350', .75) + wave('w2', 180, 12, '#0b2840', .9) + '</div>';
+  }
 
-  /* data : { pro: bool, offre: fn (ouvre l'offre Pro), sport } */
-  function mount(root, data) {
+  /* ---------- Ouverture : plein écran autonome ---------- */
+  var cur = null;
+  function open(data) {
+    data = data || {}; css(); if (cur) cur.close();
+    var root = el('div', { id: 'cbav', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Analyse vidéo Pro' });
+    root.innerHTML = seaSvg();
+    var top = el('div', { class: 'av-top' });
+    top.appendChild(el('div', { class: 'av-logo', 'aria-hidden': 'true' }, 'BE<i>+</i>'));
+    var ttl = el('div', { class: 'av-ttl' }, '<b>Analyse vidéo Pro</b><span>Vidéos · coachs et clubs</span>'); top.appendChild(ttl);
+    var closeB = el('button', { type: 'button', class: 'av-x', 'aria-label': 'Fermer l’analyse vidéo', onclick: function () { inst.close(); } }, '×'); top.appendChild(closeB);
+    root.appendChild(top);
+    var body = el('div', { class: 'av-body' }); root.appendChild(body);
+    document.body.appendChild(root); document.documentElement.style.overflow = 'hidden';
+    var offre = data.offre ? function () { inst.close(); data.offre(); } : null;
+    var m = mount(body, { pro: data.pro, sport: data.sport, offre: offre, setSub: function (t) { ttl.lastChild.textContent = t; } });
+    var inst = { close: function () { if (!root.parentNode) return; m.close(); root.remove(); document.documentElement.style.overflow = ''; if (cur === inst) cur = null; } };
+    cur = inst; try { closeB.focus(); } catch (e) {}
+    return inst;
+  }
+
+  /* data : { pro: bool, offre: fn (ouvre l'offre Pro), sport, setSub } */
+  function mount(host, data) {
     css(); data = data || {};
     var pro = !!data.pro;
-    var wrap = el('div', { class: 'av-wrap' }); root.appendChild(wrap);
-    var S = { file: null, key: '', events: [], drawings: [], team: 'nous', tool: 'main', color: COLORS[0][1], tab: 'actions', play: null, url: '' };
+    var wrap = el('div', { class: 'av-wrap' }); host.appendChild(wrap);
+    var sk = SPORT_OF[norm(data.sport || '')] || SPORT_OF[String(data.sport || '').toLowerCase()] || LS.get('cb-analyse-sport', 'football');
+    if (!DISC[sk]) sk = 'football';
+    var S = { file: null, key: '', sport: sk, events: [], drawings: [], seqs: [], team: 'nous', num: null, tool: 'main', color: GOLD, tab: 'actions', play: null, url: '', A: null, B: null, loop: false };
+    var D = function () { return DISC[S.sport]; };
+    var NAME = function (t) { if (t === 'mi') return D().mi || 'Pause'; var a = D().actions.filter(function (x) { return x[0] === t; })[0]; return a ? a[1] : t; };
     var badge = function () { return '<span class="av-pro' + (pro ? '' : ' off') + '">' + (pro ? '★ Pro actif' : 'Essai gratuit · 5 min') + '</span>'; };
+    function sub() { if (data.setSub) data.setSub(D().label + (S.file ? ' · ' + S.file.name : ' · choisir une vidéo')); }
 
-    // ---------- 1. Dépôt de la vidéo ----------
     var input = el('input', { type: 'file', accept: 'video/*', style: 'display:none' });
-    var drop = el('div', { class: 'av-drop' });
-    drop.innerHTML = badge() + '<b>Déposez une vidéo de match ou d’entraînement</b>' +
-      '<p>Filmée au téléphone, avec une caméra de club ou récupérée sur votre ordinateur (MP4, MOV, WebM). Ralenti, image par image, dessins tactiques, marquage des actions, rapport et questions sur le match.</p>' +
-      '<p><b style="font-family:inherit;font-size:inherit">La vidéo reste sur votre appareil</b> : rien n’est envoyé sur internet.</p>';
-    drop.appendChild(btn('Choisir une vidéo', function () { input.click(); }, true));
-    if (!pro) drop.appendChild(el('p', {}, 'Sans abonnement, l’analyse porte sur les 5 premières minutes de la vidéo.'));
-    if (!pro && data.offre) drop.appendChild(btn('Voir l’offre Analyse vidéo Pro', data.offre));
-    wrap.appendChild(drop); wrap.appendChild(input);
-    ['dragenter', 'dragover'].forEach(function (n) { drop.addEventListener(n, function (e) { e.preventDefault(); drop.classList.add('on'); }); });
-    ['dragleave', 'drop'].forEach(function (n) { drop.addEventListener(n, function (e) { e.preventDefault(); drop.classList.remove('on'); }); });
-    drop.addEventListener('drop', function (e) { var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if (f) load(f); });
     input.addEventListener('change', function () { if (input.files && input.files[0]) load(input.files[0]); });
 
-    var video, canvas, g, player, range, marks, timeLbl, playBtn, lock, panel;
+    // ---------- 1. Accueil : discipline + dépôt ----------
+    function home() {
+      wrap.innerHTML = ''; sub();
+      var hero = el('div', { class: 'av-box gold' });
+      hero.appendChild(el('div', { class: 'av-row', style: 'justify-content:space-between;margin-bottom:.6rem' }, '<span class="av-k" style="margin:0">Pour les coachs et les clubs</span>' + badge()));
+      hero.appendChild(el('h2', { class: 'av-h' }, 'Analyse vidéo <em>Pro</em>'));
+      hero.appendChild(el('p', { class: 'av-small', style: 'margin-top:.6rem' }, 'Choisissez la discipline : le terrain et les actions à marquer s’adaptent. Puis déposez la vidéo du match ou de l’entraînement. <b style="color:#fff">La vidéo reste sur votre appareil</b>, rien n’est envoyé sur internet.'));
+      wrap.appendChild(hero);
+      var box = el('div', { class: 'av-box' }); box.appendChild(el('div', { class: 'av-k' }, '1 · Discipline analysée'));
+      var grid = el('div', { class: 'av-sports', role: 'radiogroup', 'aria-label': 'Discipline' });
+      ORDER.forEach(function (k) {
+        var b = el('button', { type: 'button', class: 'av-sp', role: 'radio', 'aria-pressed': String(S.sport === k), 'aria-checked': String(S.sport === k), onclick: function () { S.sport = k; LS.set('cb-analyse-sport', k); home(); } });
+        b.appendChild(terrainSvg(k, [], { arrow: false, label: DISC[k].label })); b.appendChild(el('span', {}, esc(DISC[k].label)));
+        grid.appendChild(b);
+      });
+      box.appendChild(grid); wrap.appendChild(box);
+      var drop = el('div', { class: 'av-drop' });
+      drop.innerHTML = '<span class="av-k" style="margin:0">2 · La vidéo · ' + esc(D().label) + '</span><b>Déposez une vidéo de match ou d’entraînement</b><p class="av-small">Filmée au téléphone, avec une caméra de club ou récupérée sur l’ordinateur (MP4, MOV, WebM).</p>';
+      drop.appendChild(btn('Choisir une vidéo', function () { input.value = ''; input.click(); }, true));
+      if (!pro) drop.appendChild(el('p', { class: 'av-small' }, 'Sans abonnement, l’analyse porte sur les 5 premières minutes de la vidéo.'));
+      if (!pro && data.offre) drop.appendChild(btn('Voir l’offre Analyse vidéo Pro', data.offre));
+      ['dragenter', 'dragover'].forEach(function (n) { drop.addEventListener(n, function (e) { e.preventDefault(); drop.classList.add('on'); }); });
+      ['dragleave', 'drop'].forEach(function (n) { drop.addEventListener(n, function (e) { e.preventDefault(); drop.classList.remove('on'); }); });
+      drop.addEventListener('drop', function (e) { var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if (f) load(f); });
+      wrap.appendChild(drop); wrap.appendChild(input);
+      wrap.appendChild(el('div', { class: 'av-feat' },
+        '<div><b>Ralenti, image par image</b>Vitesse ×0,25 à ×2, boucle A-B sur un passage.</div>' +
+        '<div><b>Dessins de coach</b>Flèche, course, joueur, projecteur, zone, trait libre.</div>' +
+        '<div><b>Actions et joueurs</b>Un bouton par action, le numéro du joueur, la position sur le terrain.</div>' +
+        '<div><b>Rapport et fiche PDF</b>Anneaux, cartes du terrain, joueurs, séquences, à imprimer pour la causerie.</div>'));
+    }
 
-    function save() { if (S.key) LS.set(S.key, { events: S.events, drawings: S.drawings }); }
+    var video, canvas, g, player, range, marks, timeLbl, playBtn, lock, panel, tagEl;
+    function save() { if (S.key) LS.set(S.key, { events: S.events, drawings: S.drawings, seqs: S.seqs, sport: S.sport }); }
     function limit() { return pro ? Infinity : ESSAI; }
     function dur() { return video && isFinite(video.duration) ? video.duration : 0; }
 
     function load(f) {
       if (!/^video\//.test(f.type || '') && !/\.(mp4|mov|m4v|webm|mkv|avi)$/i.test(f.name)) { alert('Ce fichier n’est pas une vidéo.'); return; }
       S.file = f; S.key = 'cb-analyse:' + f.name + ':' + f.size;
-      var old = LS.get(S.key, null); S.events = (old && old.events) || []; S.drawings = (old && old.drawings) || [];
+      var old = LS.get(S.key, null);
+      S.events = (old && old.events) || []; S.drawings = (old && old.drawings) || []; S.seqs = (old && old.seqs) || [];
+      if (old && old.sport && DISC[old.sport]) S.sport = old.sport;
+      S.A = S.B = null; S.loop = false; S.num = null;
       if (S.url) URL.revokeObjectURL(S.url);
       S.url = URL.createObjectURL(f);
-      build();
-      video.src = S.url;
+      build(); video.src = S.url; sub();
     }
 
     // ---------- 2. Lecteur + dessins ----------
     function build() {
       wrap.innerHTML = '';
-      var head = el('div', { class: 'cbar-row', style: 'justify-content:space-between;margin:0' });
-      head.appendChild(el('div', { class: 'av-small', style: 'max-width:none' }, badge() + ' &nbsp;' + esc(S.file.name)));
-      head.appendChild(btn('Changer de vidéo', function () { input.value = ''; input.click(); }));
-      wrap.appendChild(head); wrap.appendChild(input);
+      var head = el('div', { class: 'av-row', style: 'justify-content:space-between' });
+      head.appendChild(el('div', { class: 'av-row' }, badge() + '<span class="av-pro off" style="border-color:#3a6488;color:#fff">' + esc(D().label) + '</span>'));
+      var hr = el('div', { class: 'av-row' });
+      var sel = el('select', { 'aria-label': 'Discipline' }, ORDER.map(function (k) { return '<option value="' + k + '"' + (k === S.sport ? ' selected' : '') + '>' + esc(DISC[k].label) + '</option>'; }).join(''));
+      sel.addEventListener('change', function () { S.sport = sel.value; LS.set('cb-analyse-sport', S.sport); save(); sub(); head.firstChild.lastChild.textContent = D().label; S.aPlacer = null; renderPanel(); renderMarks(); });
+      hr.appendChild(sel); hr.appendChild(btn('Changer de vidéo', function () { input.value = ''; input.click(); }));
+      head.appendChild(hr); wrap.appendChild(head); wrap.appendChild(input);
+
+      var grid = el('div', { class: 'av-grid' }), left = el('div', { class: 'av-col' }), right = el('div', { class: 'av-col' });
+      grid.appendChild(left); grid.appendChild(right); wrap.appendChild(grid);
 
       player = el('div', { class: 'av-player' });
       video = el('video', { playsinline: '', 'webkit-playsinline': '', preload: 'auto' });
-      video.muted = false;
-      canvas = el('canvas');
-      player.appendChild(video); player.appendChild(canvas);
+      canvas = el('canvas'); tagEl = el('div', { class: 'av-tag', style: 'display:none' });
+      player.appendChild(video); player.appendChild(canvas); player.appendChild(tagEl);
       lock = el('div', { class: 'av-lock', style: 'display:none' });
-      lock.innerHTML = '<b style="font-family:League Spartan,Arial Black,sans-serif;font-weight:800;text-transform:uppercase;font-size:20px">Fin de l’essai gratuit</b><p class="av-small">L’essai couvre les 5 premières minutes. Avec Analyse vidéo Pro, toute la vidéo, le rapport, les captures et le montage des temps forts.</p>';
+      lock.innerHTML = '<b style="font:800 20px League Spartan,Arial Black,sans-serif;text-transform:uppercase">Fin de l’essai gratuit</b><p class="av-small">L’essai couvre les 5 premières minutes. Avec Analyse vidéo Pro : toute la vidéo, les captures, le montage des temps forts et la fiche d’analyse.</p>';
       if (data.offre) lock.appendChild(btn('Découvrir l’offre Pro', data.offre, true));
       lock.appendChild(btn('Revenir au début', function () { lock.style.display = 'none'; video.currentTime = 0; }));
       player.appendChild(lock);
-      wrap.appendChild(player);
+      left.appendChild(player);
       g = canvas.getContext('2d');
 
       var tl = el('div', { class: 'av-tl' });
-      marks = el('div', { style: 'position:absolute;left:0;right:0;top:0;height:14px' });
+      marks = el('div', { style: 'position:absolute;left:0;right:0;top:0;height:16px' });
       range = el('input', { type: 'range', min: '0', max: '1000', value: '0', 'aria-label': 'Position dans la vidéo' });
-      tl.appendChild(marks); tl.appendChild(range); wrap.appendChild(tl);
+      tl.appendChild(marks); tl.appendChild(range); left.appendChild(tl);
       range.addEventListener('input', function () { seek(range.value / 1000 * dur()); });
 
-      // commandes de lecture
-      var ctr = el('div', { class: 'cbar-row', style: 'justify-content:center;margin:0' });
-      ctr.appendChild(btn('−5 s', function () { seek(video.currentTime - 5); }, false, 'Reculer de 5 secondes'));
-      ctr.appendChild(btn('◀ image', function () { video.pause(); seek(video.currentTime - 1 / 25); }, false, 'Image précédente'));
-      playBtn = btn('▶ Lecture', toggle, true); ctr.appendChild(playBtn);
-      ctr.appendChild(btn('image ▶', function () { video.pause(); seek(video.currentTime + 1 / 25); }, false, 'Image suivante'));
-      ctr.appendChild(btn('+5 s', function () { seek(video.currentTime + 5); }, false, 'Avancer de 5 secondes'));
-      var sp = el('select', { 'aria-label': 'Vitesse' }, ['0.25', '0.5', '1', '1.5', '2'].map(function (v) { return '<option value="' + v + '"' + (v === '1' ? ' selected' : '') + '>×' + v.replace('.', ',') + '</option>'; }).join(''));
+      var ctr = el('div', { class: 'av-row', style: 'justify-content:center' });
+      ctr.appendChild(btn('−5 s', function () { seek(video.currentTime - 5); }, false, 'Reculer de 5 secondes (Maj + ←)'));
+      ctr.appendChild(btn('◀ Image', function () { video.pause(); seek(video.currentTime - 1 / 25); }, false, 'Image précédente (←)'));
+      playBtn = btn('▶ Lecture', toggle, true, 'Lecture / pause (Espace)'); ctr.appendChild(playBtn);
+      ctr.appendChild(btn('Image ▶', function () { video.pause(); seek(video.currentTime + 1 / 25); }, false, 'Image suivante (→)'));
+      ctr.appendChild(btn('+5 s', function () { seek(video.currentTime + 5); }, false, 'Avancer de 5 secondes (Maj + →)'));
+      var sp = el('select', { 'aria-label': 'Vitesse' }, ['0.25', '0.5', '0.75', '1', '1.5', '2'].map(function (v) { return '<option value="' + v + '"' + (v === '1' ? ' selected' : '') + '>×' + v.replace('.', ',') + '</option>'; }).join(''));
       sp.addEventListener('change', function () { video.playbackRate = Number(sp.value); });
       ctr.appendChild(sp);
       timeLbl = el('span', { class: 'av-time' }, '0:00 / 0:00'); ctr.appendChild(timeLbl);
-      wrap.appendChild(ctr);
+      left.appendChild(ctr);
 
-      panel = el('div', { class: 'av-sec' }); wrap.appendChild(panel);
+      // boucle A-B, toujours sous la main
+      var ab = el('div', { class: 'av-row', style: 'justify-content:center' });
+      ab.appendChild(el('span', { class: 'av-lbl' }, 'Boucle'));
+      ab.appendChild(btn('[ A', function () { S.A = video.currentTime; if (S.B != null && S.B <= S.A) S.B = null; renderMarks(); abInfo(); }, false, 'Début de la boucle (touche A)'));
+      ab.appendChild(btn('B ]', function () { if (S.A == null) S.A = Math.max(0, video.currentTime - 8); S.B = video.currentTime; if (S.B <= S.A) { S.B = null; return; } S.loop = true; renderMarks(); abInfo(); seek(S.A); video.play().catch(function () {}); }, false, 'Fin de la boucle (touche B)'));
+      var bLoop = btn('↻ Boucle', function () { if (S.A == null || S.B == null) { toastIn('Placez A puis B sur la vidéo'); return; } S.loop = !S.loop; abInfo(); }, false, 'Lire en boucle (touche L)');
+      ab.appendChild(bLoop);
+      ab.appendChild(btn('✕', function () { S.A = S.B = null; S.loop = false; renderMarks(); abInfo(); }, false, 'Effacer la boucle'));
+      var abLbl = el('span', { class: 'av-small', style: 'min-width:120px' }); ab.appendChild(abLbl);
+      function abInfo() { bLoop.setAttribute('aria-pressed', String(!!S.loop)); abLbl.textContent = S.A != null ? fmt(S.A) + ' → ' + (S.B != null ? fmt(S.B) : '…') : ''; if (S.tab === 'seq') renderPanel(); }
+      S.abInfo = abInfo; left.appendChild(ab);
+
+      panel = el('div', { class: 'av-box av-sec' }); right.appendChild(panel);
 
       video.addEventListener('error', function () {
-        lock.innerHTML = '<b style="font-family:League Spartan,Arial Black,sans-serif;font-weight:800;text-transform:uppercase;font-size:20px">Cette vidéo ne se lit pas ici</b><p class="av-small">Son format n’est pas reconnu par ce navigateur. Les vidéos d’iPhone (HEVC) se lisent dans Safari ; sur ordinateur Windows, exportez-la d’abord en MP4 (H.264), par exemple avec l’application Photos ou Clipchamp.</p>';
+        lock.innerHTML = '<b style="font:800 20px League Spartan,Arial Black,sans-serif;text-transform:uppercase">Cette vidéo ne se lit pas ici</b><p class="av-small">Son format n’est pas reconnu par ce navigateur. Les vidéos d’iPhone (HEVC) se lisent dans Safari ; sur ordinateur Windows, exportez-la d’abord en MP4 (H.264), par exemple avec l’application Photos ou Clipchamp.</p>';
         lock.appendChild(btn('Choisir une autre vidéo', function () { input.value = ''; input.click(); }, true));
         lock.style.display = 'flex';
       });
@@ -174,31 +381,34 @@
       video.addEventListener('seeked', function () { redraw(); onTime(); });
       video.addEventListener('play', function () { playBtn.textContent = '⏸ Pause'; tick(); });
       video.addEventListener('pause', function () { playBtn.textContent = '▶ Lecture'; redraw(); });
-      window.addEventListener('resize', fit);
-      setupDraw();
-      renderPanel();
+      setupDraw(); renderPanel();
     }
+    var toastT;
+    function toastIn(t) { if (!tagEl) return; tagEl.textContent = t; tagEl.style.display = ''; clearTimeout(toastT); toastT = setTimeout(function () { tagEl.style.display = 'none'; }, 2200); }
     function fit() {
-      if (!video || !video.videoWidth) return;
-      var maxW = wrap.clientWidth - 2, maxH = Math.max(200, window.innerHeight * 0.48);
+      if (!video || !video.videoWidth || !player.parentNode) return;
+      var maxW = player.parentNode.clientWidth - 2, maxH = Math.max(180, window.innerHeight * (window.innerWidth > 980 ? 0.62 : 0.34));
       var r = video.videoWidth / video.videoHeight, w = Math.min(maxW, maxH * r), h = w / r;
       player.style.width = Math.round(w) + 'px'; player.style.height = Math.round(h) + 'px';
       var dpr = Math.min(2, window.devicePixelRatio || 1);
       canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
       redraw();
     }
+    window.addEventListener('resize', fit);
     function seek(t) {
       if (!video) return;
       var lim = Math.min(dur() || 0, limit());
       t = Math.max(0, Math.min(t, lim - 0.05 > 0 ? lim - 0.05 : lim));
       video.currentTime = t;
     }
-    function toggle() { if (video.paused) { if (video.currentTime >= limit() - 0.1) { lock.style.display = 'flex'; return; } video.play().catch(function () {}); } else video.pause(); }
-    function tick() { if (!video || video.paused) return; redraw(); requestAnimationFrame(tick); }
+    function toggle() { if (!video) return; if (video.paused) { if (video.currentTime >= limit() - 0.1) { lock.style.display = 'flex'; return; } video.play().catch(function () {}); } else video.pause(); }
+    function tick() { if (!video || video.paused) return; redraw(); checkLoop(); requestAnimationFrame(tick); }
+    function checkLoop() { if (S.loop && S.A != null && S.B != null && !S.play && video.currentTime >= S.B) video.currentTime = S.A; }
     function onTime() {
       var t = video.currentTime, d = dur();
       if (t >= limit()) { video.pause(); video.currentTime = limit() - 0.05; lock.style.display = 'flex'; S.play = null; }
-      if (S.play) { var c = S.play.list[S.play.i]; if (c && t >= c[1]) { S.play.i++; var n = S.play.list[S.play.i]; if (n) video.currentTime = n[0]; else { video.pause(); S.play = null; renderPanel(); } } }
+      checkLoop();
+      if (S.play) { var c = S.play.list[S.play.i]; if (c && t >= c[1]) { S.play.i++; var n = S.play.list[S.play.i]; if (n) { video.currentTime = n[0]; toastIn(n[2] || ('Extrait ' + (S.play.i + 1) + ' / ' + S.play.list.length)); } else { video.pause(); S.play = null; renderPanel(); } } }
       if (d) range.value = String(Math.round(t / d * 1000));
       timeLbl.textContent = fmt(t) + ' / ' + fmt(d);
     }
@@ -208,16 +418,23 @@
     function paint(ctx, W, H, list) {
       list.forEach(function (d) {
         var p = d.pts.map(function (q) { return [q[0] * W, q[1] * H]; }), lw = Math.max(3, W / 220);
+        if (!p.length) return;
         ctx.save(); ctx.strokeStyle = d.color; ctx.fillStyle = d.color; ctx.lineWidth = lw; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
         ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = lw;
-        if (!p.length) { ctx.restore(); return; }
         var a = p[0], b = p[p.length - 1];
-        if (d.kind === 'fleche') {
-          ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
-          var ang = Math.atan2(b[1] - a[1], b[0] - a[0]), L = lw * 5;
-          ctx.beginPath(); ctx.moveTo(b[0], b[1]); ctx.lineTo(b[0] - L * Math.cos(ang - 0.45), b[1] - L * Math.sin(ang - 0.45)); ctx.lineTo(b[0] - L * Math.cos(ang + 0.45), b[1] - L * Math.sin(ang + 0.45)); ctx.closePath(); ctx.fill();
+        var head = function () { var ang = Math.atan2(b[1] - a[1], b[0] - a[0]), L = lw * 5; ctx.setLineDash([]); ctx.beginPath(); ctx.moveTo(b[0], b[1]); ctx.lineTo(b[0] - L * Math.cos(ang - 0.45), b[1] - L * Math.sin(ang - 0.45)); ctx.lineTo(b[0] - L * Math.cos(ang + 0.45), b[1] - L * Math.sin(ang + 0.45)); ctx.closePath(); ctx.fill(); };
+        if (d.kind === 'fleche' || d.kind === 'course') {
+          if (d.kind === 'course') ctx.setLineDash([lw * 2.6, lw * 2]);
+          ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); head();
         } else if (d.kind === 'cercle') {
-          ctx.beginPath(); ctx.ellipse((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.abs(b[0] - a[0]) / 2 + 1, Math.abs(b[1] - a[1]) / 2 + 1, 0, 0, Math.PI * 2); ctx.stroke();
+          // joueur : ellipse au sol (perspective) + petit repère
+          var rx = Math.max(Math.abs(b[0] - a[0]), lw * 4), ry = rx * 0.38;
+          ctx.beginPath(); ctx.ellipse(a[0], a[1], rx, ry, 0, 0, Math.PI * 2); ctx.stroke();
+          ctx.globalAlpha = 0.18; ctx.fill(); ctx.globalAlpha = 1;
+        } else if (d.kind === 'projecteur') {
+          var r = Math.max(Math.hypot(b[0] - a[0], b[1] - a[1]), lw * 6);
+          ctx.shadowBlur = 0; ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.arc(a[0], a[1], r, 0, Math.PI * 2, true); ctx.fill('evenodd');
+          ctx.strokeStyle = d.color; ctx.beginPath(); ctx.arc(a[0], a[1], r, 0, Math.PI * 2); ctx.stroke();
         } else if (d.kind === 'zone') {
           ctx.globalAlpha = 0.22; ctx.fillRect(Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1])); ctx.globalAlpha = 1;
           ctx.setLineDash([lw * 3, lw * 2]); ctx.strokeRect(Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1]));
@@ -227,119 +444,136 @@
         ctx.restore();
       });
     }
-    var cur = null;
-    function redraw() { if (!g) return; g.clearRect(0, 0, canvas.width, canvas.height); paint(g, canvas.width, canvas.height, visibleDrawings().concat(cur ? [cur] : [])); }
+    var drawing = null;
+    function redraw() { if (!g) return; g.clearRect(0, 0, canvas.width, canvas.height); paint(g, canvas.width, canvas.height, visibleDrawings().concat(drawing ? [drawing] : [])); }
     function setupDraw() {
       function pos(e) { var r = canvas.getBoundingClientRect(); return [Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)), Math.max(0, Math.min(1, (e.clientY - r.top) / r.height))]; }
       canvas.addEventListener('pointerdown', function (e) {
         if (S.tool === 'main') { toggle(); return; }
-        video.pause(); canvas.setPointerCapture(e.pointerId);
-        cur = { t: video.currentTime, kind: S.tool, color: S.color, pts: [pos(e)] }; redraw();
+        video.pause(); try { canvas.setPointerCapture(e.pointerId); } catch (x) {}
+        drawing = { t: video.currentTime, kind: S.tool, color: S.color, pts: [pos(e)] }; redraw();
       });
-      canvas.addEventListener('pointermove', function (e) { if (!cur) return; var p = pos(e); if (cur.kind === 'trait') cur.pts.push(p); else cur.pts[1] = p; redraw(); });
-      function end() { if (!cur) return; if (cur.pts.length > 1) { S.drawings.push(cur); save(); } cur = null; redraw(); }
+      canvas.addEventListener('pointermove', function (e) { if (!drawing) return; var p = pos(e); if (drawing.kind === 'trait') drawing.pts.push(p); else drawing.pts[1] = p; redraw(); });
+      function end() { if (!drawing) return; if (drawing.pts.length > 1 || drawing.kind === 'cercle' || drawing.kind === 'projecteur') { if (drawing.pts.length < 2) drawing.pts.push(drawing.pts[0]); S.drawings.push(drawing); save(); } drawing = null; redraw(); }
       canvas.addEventListener('pointerup', end); canvas.addEventListener('pointercancel', end);
     }
+    function undoDraw() { var v = visibleDrawings(); var last = v[v.length - 1] || S.drawings[S.drawings.length - 1]; if (!last) return; S.drawings.splice(S.drawings.indexOf(last), 1); save(); redraw(); }
 
     // ---------- 3. Actions marquées ----------
-    function teamCol(t) { return t === 'adv' ? '#e03040' : t === 'nous' ? '#f2b33d' : '#9aa6b4'; }
+    function teamCol(t) { return t === 'adv' ? RED : t === 'nous' ? GOLD : '#9aa6b4'; }
     function addEvent(type) {
       if (!video) return;
       var t = video.currentTime;
       if (t > limit()) return;
       var note = '';
       if (type === 'note') { note = prompt('Votre note à ' + fmt(t) + ' :', '') || ''; if (!note.trim()) return; }
-      var ev = { t: t, type: type, team: type === 'mi' ? '' : S.team, note: note.trim().slice(0, 200) };
+      var ev = { t: t, type: type, team: type === 'mi' || D().solo ? '' : S.team, note: note.trim().slice(0, 200) };
+      if (S.num != null && type !== 'mi') ev.n = S.num;
       S.events.push(ev); S.aPlacer = type === 'mi' || type === 'note' ? null : ev;
       S.events.sort(function (a, b) { return a.t - b.t; }); save(); renderMarks(); renderPanel();
+      toastIn(fmt(t) + ' · ' + NAME(type) + (ev.n != null ? ' · n° ' + ev.n : ''));
     }
     function renderMarks() {
       if (!marks) return; marks.innerHTML = ''; var d = dur(); if (!d) return;
       if (!pro && d > ESSAI) marks.appendChild(el('div', { class: 'av-essai', style: 'left:' + (ESSAI / d * 100) + '%', title: 'Au-delà : réservé à l’offre Pro' }));
-      S.events.forEach(function (ev) { marks.appendChild(el('button', { type: 'button', class: 'av-mk', style: 'left:' + (ev.t / d * 100) + '%;background:' + teamCol(ev.team), title: fmt(ev.t) + ' · ' + (ev.type === 'mi' ? 'Mi-temps' : NAME[ev.type]), 'aria-label': fmt(ev.t) + ' ' + (NAME[ev.type] || 'Mi-temps'), onclick: function () { seek(ev.t - 3); } })); });
-    }
-    // Terrain schématique (105 × 68), attaque de gauche à droite ; points = actions placées
-    var PCOL = { but: '#f2b33d', tir: '#ffffff', occasion: '#3aa0ff', recup: '#4fbf86', perte: '#e03040', faute: '#c98bff', cpa: '#9aa6b4', fort: '#f2b33d' };
-    function pitchSvg(evts, attrs) {
-      var d = '<rect class="ln" x="1" y="1" width="103" height="66"/><line class="ln" x1="52.5" y1="1" x2="52.5" y2="67"/><circle class="ln" cx="52.5" cy="34" r="9.15"/>' +
-        '<rect class="ln" x="1" y="13.84" width="16.5" height="40.32"/><rect class="ln" x="87.5" y="13.84" width="16.5" height="40.32"/><rect class="ln" x="1" y="24.84" width="5.5" height="18.32"/><rect class="ln" x="98.5" y="24.84" width="5.5" height="18.32"/>' +
-        '<text x="78.75" y="66.3" fill="rgba(255,255,255,.55)" font-size="2.6" text-anchor="middle" font-family="Barlow Condensed,sans-serif" letter-spacing=".3">SENS DE NOTRE ATTAQUE →</text>';
-      (evts || []).forEach(function (e) { if (e.x == null) return; var big = e.type === 'but'; d += '<circle cx="' + (1 + e.x * 103).toFixed(1) + '" cy="' + (1 + e.y * 66).toFixed(1) + '" r="' + (big ? 2.2 : 1.6) + '" fill="' + (e.type === 'tir' ? 'none' : (PCOL[e.type] || '#fff')) + '" stroke="' + (PCOL[e.type] || '#fff') + '" stroke-width=".6" opacity=".95"/>'; });
-      var svg = el('div', {}, '<svg class="av-pitch" viewBox="0 0 105 68" role="img" aria-label="' + esc((attrs && attrs.label) || 'Terrain') + '">' + d + '</svg>');
-      return svg.firstChild;
+      S.seqs.forEach(function (q) { marks.appendChild(el('div', { class: 'av-seqb', style: 'left:' + (q.a / d * 100) + '%;width:' + Math.max(0.3, (q.b - q.a) / d * 100) + '%' })); });
+      if (S.A != null) marks.appendChild(el('div', { class: 'av-ab', style: 'left:' + (S.A / d * 100) + '%;width:' + Math.max(0.3, ((S.B != null ? S.B : S.A) - S.A) / d * 100) + '%' }));
+      S.events.forEach(function (ev) { marks.appendChild(el('button', { type: 'button', class: 'av-mk', style: 'left:' + (ev.t / d * 100) + '%;background:' + (ev.team ? teamCol(ev.team) : CYAN), title: fmt(ev.t) + ' · ' + NAME(ev.type), 'aria-label': fmt(ev.t) + ' ' + NAME(ev.type), onclick: function () { seek(ev.t - 3); } })); });
     }
     function placerSur(ev) {
       var box = el('div', { class: 'av-place' });
-      box.appendChild(el('b', {}, 'Où ? ' + esc(label(ev)) + ' à ' + fmt(ev.t)));
-      box.appendChild(el('p', { class: 'av-small' }, 'Touchez l’endroit du terrain (facultatif) : les cartes du rapport se remplissent. Nous attaquons vers la droite.'));
-      var pg = pitchSvg(S.events.filter(function (e) { return e === ev; }), { label: 'Touchez pour placer l’action' });
-      pg.addEventListener('click', function (e) { var r = pg.getBoundingClientRect(); ev.x = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); ev.y = Math.max(0, Math.min(1, (e.clientY - r.top) / r.height)); S.aPlacer = null; save(); renderPanel(); });
-      box.appendChild(pg);
-      box.appendChild(btn('Passer', function () { S.aPlacer = null; renderPanel(); }));
+      box.appendChild(el('b', {}, esc(label(ev)) + ' à ' + fmt(ev.t)));
+      if (!D().noPlace) {
+        box.appendChild(el('p', { class: 'av-small' }, 'Où ? Touchez l’endroit du terrain (facultatif) : les cartes du rapport se remplissent.'));
+        var pg = terrainSvg(S.sport, [ev], { label: 'Touchez pour placer l’action' });
+        pg.addEventListener('click', function (e) {
+          var r = pg.getBoundingClientRect(), vb = pg.viewBox.baseVal, Dd = D();
+          var X = vb.x + (e.clientX - r.left) / r.width * vb.width, Y = vb.y + (e.clientY - r.top) / r.height * vb.height;
+          ev.x = Math.max(0, Math.min(1, X / Dd.len)); ev.y = Math.max(0, Math.min(1, Y / Dd.wid)); S.aPlacer = null; save(); renderPanel();
+        });
+        box.appendChild(pg);
+      }
+      box.appendChild(numPad(ev));
+      box.appendChild(btn('Terminé', function () { S.aPlacer = null; renderPanel(); }));
       return box;
     }
-    function anneau(titre, n, total, couleur, detail) {
-      var c = el('div', { class: 'av-card' }); c.appendChild(el('h4', {}, titre));
-      var pc = total ? Math.round(n / total * 100) : 0;
-      c.appendChild(el('div', { class: 'av-ring' }, '<svg viewBox="0 0 100 100" aria-hidden="true"><circle class="f" cx="50" cy="50" r="40"/><circle cx="50" cy="50" r="40" stroke="' + couleur + '" stroke-linecap="round" stroke-dasharray="' + (pc * 2.513).toFixed(1) + ' 300"/></svg><div><strong>' + pc + ' %</strong><span>' + esc(detail) + '</span></div>'));
-      return c;
+    // Numéro du joueur : pour l'action en cours (ev) ou pour les prochaines actions (ev = null)
+    function numPad(ev) {
+      var w = el('div', { class: 'av-sec', style: 'gap:.35rem' });
+      w.appendChild(el('span', { class: 'av-lbl' }, ev ? 'Qui ? numéro du joueur (facultatif)' : (D().solo ? 'Athlète suivi (n° ou couloir)' : 'Joueur des prochaines actions')));
+      var pad = el('div', { class: 'av-nums' }), curN = ev ? ev.n : S.num;
+      var none = btn('—', function () { if (ev) { delete ev.n; save(); } else S.num = null; renderPanel(); }, false, 'Aucun'); none.setAttribute('aria-pressed', String(curN == null)); pad.appendChild(none);
+      for (var i = 1; i <= D().n; i++) (function (k) { var b = btn(String(k), function () { if (ev) { ev.n = k; save(); } else S.num = k; renderPanel(); }); b.setAttribute('aria-pressed', String(curN === k)); pad.appendChild(b); })(i);
+      w.appendChild(pad); return w;
     }
     function half() { var m = S.events.find(function (e) { return e.type === 'mi'; }); return m ? m.t : dur() / 2; }
-    function label(ev) { return (ev.type === 'mi' ? 'Mi-temps' : NAME[ev.type]) + (ev.team ? ' · ' + (ev.team === 'nous' ? 'Nous' : 'Adversaire') : '') + (ev.note ? ' — ' + esc(ev.note) : ''); }
-
+    function label(ev) { return NAME(ev.type) + (ev.team ? ' · ' + (ev.team === 'nous' ? 'Nous' : 'Adversaire') : '') + (ev.n != null ? ' · n° ' + ev.n : '') + (ev.note ? ' — ' + esc(ev.note) : ''); }
     function proOnly(label2, fn) { return pro ? btn(label2, fn) : btn('🔒 ' + label2, function () { if (data.offre) data.offre(); }, false, 'Réservé à l’offre Analyse vidéo Pro'); }
 
     function renderPanel() {
       if (!panel) return; panel.innerHTML = '';
       var tabs = el('div', { class: 'av-tabs', role: 'tablist' });
-      [['actions', 'Marquer les actions'], ['dessin', 'Dessiner'], ['questions', 'Poser une question'], ['rapport', 'Rapport']].forEach(function (x) {
-        var b = btn(x[1], function () { S.tab = x[0]; renderPanel(); }); b.setAttribute('aria-pressed', String(S.tab === x[0])); b.setAttribute('role', 'tab'); tabs.appendChild(b);
+      [['actions', 'Actions'], ['dessin', 'Dessin'], ['seq', 'Séquences'], ['rapport', 'Rapport'], ['questions', 'Questions']].forEach(function (x) {
+        tabs.appendChild(el('button', { type: 'button', role: 'tab', 'aria-selected': String(S.tab === x[0]), onclick: function () { S.tab = x[0]; renderPanel(); } }, x[1]));
       });
       panel.appendChild(tabs);
       if (S.tab === 'dessin') return renderDraw();
       if (S.tab === 'questions') return renderAsk();
       if (S.tab === 'rapport') return renderReport();
+      if (S.tab === 'seq') return renderSeq();
       // actions
-      var tr = el('div', { class: 'cbar-row', style: 'margin:0' });
-      tr.appendChild(el('span', { class: 'cbar-lbl', style: 'width:auto;margin:0 .3rem 0 0' }, 'Équipe'));
-      [['nous', 'Nous'], ['adv', 'Adversaire']].forEach(function (x) { var b = btn(x[1], function () { S.team = x[0]; renderPanel(); }); b.setAttribute('aria-pressed', String(S.team === x[0])); tr.appendChild(b); });
-      panel.appendChild(tr);
-      var ar = el('div', { class: 'cbar-row', style: 'margin:0' });
-      ACTIONS.forEach(function (a) { ar.appendChild(btn(a[1], function () { addEvent(a[0]); })); });
-      ar.appendChild(btn('⏱ Mi-temps', function () { S.events = S.events.filter(function (e) { return e.type !== 'mi'; }); addEvent('mi'); }, false, 'Marque le début de la 2e période'));
+      if (!D().solo) {
+        var tr = el('div', { class: 'av-row' });
+        tr.appendChild(el('span', { class: 'av-lbl' }, 'Équipe'));
+        [['nous', 'Nous'], ['adv', 'Adversaire']].forEach(function (x) { var b = btn(x[1], function () { S.team = x[0]; renderPanel(); }, false, x[0] === 'nous' ? 'Touche N' : 'Touche V'); b.setAttribute('aria-pressed', String(S.team === x[0])); tr.appendChild(b); });
+        panel.appendChild(tr);
+      }
+      var ar = el('div', { class: 'av-acts' });
+      D().actions.forEach(function (a, i) { var b = btn(esc(a[1]) + (i < 9 ? '<kbd>' + (i + 1) + '</kbd>' : ''), function () { addEvent(a[0]); }); b.style.setProperty('--c', PCOL[a[0]] || '#9aa6b4'); ar.appendChild(b); });
+      if (D().mi) { var bm = btn('⏱ ' + D().mi, function () { S.events = S.events.filter(function (e) { return e.type !== 'mi'; }); addEvent('mi'); }, false, 'Marque le début de la 2e période'); bm.style.setProperty('--c', CYAN); ar.appendChild(bm); }
       panel.appendChild(ar);
-      panel.appendChild(el('p', { class: 'av-small' }, 'Touchez une action au moment où elle se passe : elle est placée sur la ligne du temps. Touchez l’heure d’une action pour la revoir.'));
       if (S.aPlacer && S.events.indexOf(S.aPlacer) >= 0) panel.appendChild(placerSur(S.aPlacer));
+      else { var det = el('details', {}); det.appendChild(el('summary', {}, (S.num != null ? 'N° ' + S.num + ' sélectionné · ' : '') + 'Joueur des prochaines actions ▾')); det.appendChild(numPad(null)); if (S.num != null) det.open = true; panel.appendChild(det); }
+      panel.appendChild(el('p', { class: 'av-small' }, 'Touchez une action au moment où elle se passe : elle se place sur la ligne du temps. Touchez l’heure d’une action pour la revoir.'));
+      if (window.matchMedia && window.matchMedia('(pointer: fine)').matches) {
+        var kd = el('details', {}); kd.appendChild(el('summary', {}, '⌨ Raccourcis clavier ▾'));
+        kd.appendChild(el('div', { class: 'av-keys', style: 'margin-top:.5rem' }, '<div><kbd>Espace</kbd>Lecture / pause</div><div><kbd>← →</kbd>Image par image</div><div><kbd>Maj ← →</kbd>5 secondes</div><div><kbd>1 à 9</kbd>Marquer l’action</div><div><kbd>N V</kbd>Nous / adversaire</div><div><kbd>A B L</kbd>Boucle A-B</div><div><kbd>S</kbd>Garder la séquence</div><div><kbd>Z</kbd>Annuler le dessin</div>'));
+        panel.appendChild(kd);
+      }
       if (!S.events.length) { panel.appendChild(el('p', { class: 'av-small' }, 'Aucune action marquée pour l’instant.')); return; }
+      var list = el('div', { class: 'av-sec', style: 'gap:.3rem;max-height:360px;overflow-y:auto' });
       S.events.slice().reverse().forEach(function (ev) {
-        var row = el('div', { class: 'av-ev' });
-        row.appendChild(el('span', { class: 'av-dot', style: 'background:' + teamCol(ev.team) }));
+        var row = el('div', { class: 'av-ev', style: '--c:' + (ev.team ? teamCol(ev.team) : CYAN) });
         row.appendChild(el('button', { type: 'button', class: 't', onclick: function () { seek(ev.t - 3); } }, fmt(ev.t)));
-        row.appendChild(el('span', {}, label(ev)));
-        if (ev.type !== 'mi' && ev.type !== 'note') row.appendChild(el('button', { type: 'button', class: 'x', title: ev.x != null ? 'Placée sur le terrain : changer' : 'Placer sur le terrain', 'aria-label': 'Placer sur le terrain', style: 'margin-left:auto;opacity:' + (ev.x != null ? 1 : .45), onclick: function () { S.aPlacer = ev; renderPanel(); } }, '📍'));
-        row.appendChild(el('button', { type: 'button', class: 'x', style: 'margin-left:0', 'aria-label': 'Supprimer', onclick: function () { S.events.splice(S.events.indexOf(ev), 1); save(); renderMarks(); renderPanel(); } }, '×'));
-        panel.appendChild(row);
+        row.appendChild(el('span', { style: 'flex:1;min-width:0' }, label(ev)));
+        if (ev.type !== 'mi' && ev.type !== 'note') row.appendChild(el('button', { type: 'button', class: 'x', title: 'Position et joueur', 'aria-label': 'Position et joueur', style: 'opacity:' + (ev.x != null || ev.n != null ? 1 : .5), onclick: function () { S.aPlacer = ev; renderPanel(); } }, '📍'));
+        row.appendChild(el('button', { type: 'button', class: 'x', 'aria-label': 'Supprimer', onclick: function () { S.events.splice(S.events.indexOf(ev), 1); save(); renderMarks(); renderPanel(); } }, '×'));
+        list.appendChild(row);
       });
+      panel.appendChild(list);
     }
     function renderDraw() {
-      var r1 = el('div', { class: 'cbar-row', style: 'margin:0' });
+      var r1 = el('div', { class: 'av-row' });
       TOOLS.forEach(function (x) { var b = btn(x[1], function () { S.tool = x[0]; player.classList.toggle('draw', x[0] !== 'main'); renderPanel(); }); b.setAttribute('aria-pressed', String(S.tool === x[0])); r1.appendChild(b); });
       panel.appendChild(r1);
-      var r2 = el('div', { class: 'cbar-row', style: 'margin:0' });
-      COLORS.forEach(function (c) { var b = el('button', { type: 'button', class: 'cbar-btn', 'aria-label': c[0], 'aria-pressed': String(S.color === c[1]), style: 'min-width:42px;padding:0;background:' + c[1] + ';border-color:' + (S.color === c[1] ? '#fff' : 'transparent'), onclick: function () { S.color = c[1]; renderPanel(); } }); r2.appendChild(b); });
-      r2.appendChild(btn('Effacer les dessins de ce moment', function () { var v = visibleDrawings(); S.drawings = S.drawings.filter(function (d) { return v.indexOf(d) < 0; }); save(); redraw(); }));
-      r2.appendChild(proOnly('📷 Capture', capture));
+      var r2 = el('div', { class: 'av-row' });
+      r2.appendChild(el('span', { class: 'av-lbl' }, 'Couleur'));
+      COLORS.forEach(function (c) { r2.appendChild(el('button', { type: 'button', class: 'av-btn', 'aria-label': c[0], 'aria-pressed': String(S.color === c[1]), style: 'min-width:42px;padding:0;background:' + c[1] + ';border:2px solid ' + (S.color === c[1] ? '#fff' : 'transparent'), onclick: function () { S.color = c[1]; renderPanel(); } })); });
       panel.appendChild(r2);
-      panel.appendChild(el('p', { class: 'av-small' }, 'Choisissez un outil puis dessinez sur l’image : la vidéo se met en pause. Le dessin reste affiché 4 secondes à cet endroit de la vidéo, à chaque lecture. Idéal pour montrer un placement, une course ou un espace libre.'));
+      var r3 = el('div', { class: 'av-row' });
+      r3.appendChild(btn('↶ Annuler', undoDraw, false, 'Annuler le dernier dessin (Z)'));
+      r3.appendChild(btn('Effacer ce moment', function () { var v = visibleDrawings(); S.drawings = S.drawings.filter(function (d) { return v.indexOf(d) < 0; }); save(); redraw(); }));
+      r3.appendChild(proOnly('📷 Capture', capture));
+      panel.appendChild(r3);
+      panel.appendChild(el('p', { class: 'av-small' }, '<b style="color:#fff">Flèche</b> : une passe. <b style="color:#fff">Course</b> : un déplacement sans ballon (pointillés). <b style="color:#fff">Joueur</b> : touchez le joueur puis glissez pour la taille. <b style="color:#fff">Projecteur</b> : assombrit tout sauf le joueur visé. La vidéo se met en pause ; le dessin reste affiché 4 secondes à cet endroit, à chaque lecture.'));
     }
     // Téléphone : feuille de partage (enregistrer dans Photos, WhatsApp…) ; sinon (ou si refusé) : téléchargement
     function download(b, nom) { var u = URL.createObjectURL(b); var a = el('a', { href: u, download: nom }); document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 60000); }
     function give(b, nom) {
       var f = null; try { f = new File([b], nom, { type: b.type }); } catch (e) {}
       var touch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
-      if (touch && f && navigator.canShare && navigator.canShare({ files: [f] })) {
-        navigator.share({ files: [f], title: nom }).catch(function (e) { if (!e || e.name !== 'AbortError') download(b, nom); });
-      } else download(b, nom);
+      if (touch && f && navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f], title: nom }).catch(function (e) { if (!e || e.name !== 'AbortError') download(b, nom); });
+      else download(b, nom);
     }
     function capture() {
       var c = document.createElement('canvas'); c.width = video.videoWidth; c.height = video.videoHeight;
@@ -348,82 +582,182 @@
       c.toBlob(function (b) { if (b) give(b, nom); }, 'image/png');
     }
 
-    // ---------- 4. Rapport ----------
+    // ---------- 4. Séquences (boucle A-B gardée) ----------
+    function keepSeq() {
+      if (S.A == null || S.B == null) { toastIn('Placez A puis B sur la vidéo'); return; }
+      var nm = prompt('Nom de la séquence :', 'Séquence ' + (S.seqs.length + 1)); if (nm == null) return;
+      S.seqs.push({ a: S.A, b: S.B, nom: (nm.trim() || ('Séquence ' + (S.seqs.length + 1))).slice(0, 60) });
+      S.seqs.sort(function (x, y) { return x.a - y.a; }); save(); renderMarks(); renderPanel(); toastIn('Séquence gardée');
+    }
+    function renderSeq() {
+      panel.appendChild(el('p', { class: 'av-small' }, 'Isolez un passage : touchez <b style="color:#fff">[ A</b> au début, <b style="color:#fff">B ]</b> à la fin (sous la vidéo), puis gardez-le. Vos séquences se rejouent une à une ou à la suite, pour la causerie.'));
+      var r = el('div', { class: 'av-row' });
+      r.appendChild(btn('＋ Garder la boucle A-B', keepSeq, true, 'Touche S'));
+      if (S.seqs.length) r.appendChild(proOnly('▶ Tout enchaîner', function () { montageList(S.seqs.map(function (q) { return [q.a, q.b, q.nom]; })); }));
+      panel.appendChild(r);
+      if (S.A != null) panel.appendChild(el('p', { class: 'av-small' }, 'Boucle en cours : ' + fmt(S.A) + ' → ' + (S.B != null ? fmt(S.B) : '…')));
+      if (!S.seqs.length) { panel.appendChild(el('p', { class: 'av-small' }, 'Aucune séquence gardée pour l’instant.')); return; }
+      S.seqs.forEach(function (q, i) {
+        var row = el('div', { class: 'av-ev', style: '--c:' + CYAN });
+        row.appendChild(el('button', { type: 'button', class: 't', onclick: function () { S.A = q.a; S.B = q.b; S.loop = true; renderMarks(); if (S.abInfo) S.abInfo(); seek(q.a); video.play().catch(function () {}); } }, '▶ ' + fmt(q.a)));
+        row.appendChild(el('span', { style: 'flex:1;min-width:0' }, esc(q.nom) + ' <span style="color:#9fb3c6">· ' + Math.round(q.b - q.a) + ' s</span>'));
+        row.appendChild(el('button', { type: 'button', class: 'x', 'aria-label': 'Renommer', onclick: function () { var n = prompt('Nom de la séquence :', q.nom); if (n && n.trim()) { q.nom = n.trim().slice(0, 60); save(); renderPanel(); } } }, '✎'));
+        row.appendChild(el('button', { type: 'button', class: 'x', 'aria-label': 'Supprimer', onclick: function () { S.seqs.splice(i, 1); save(); renderMarks(); renderPanel(); } }, '×'));
+        panel.appendChild(row);
+      });
+    }
+
+    // ---------- 5. Rapport ----------
     function counts(filter) { var o = {}; S.events.filter(filter || function () { return true; }).forEach(function (e) { if (e.type === 'mi' || e.type === 'note') return; var k = e.type + ':' + e.team; o[k] = (o[k] || 0) + 1; }); return o; }
+    function anneau(titre, n, total, couleur, detail) {
+      var c = el('div', { class: 'av-card' }); c.appendChild(el('h4', {}, esc(titre)));
+      var pc = total ? Math.round(n / total * 100) : 0;
+      c.appendChild(el('div', { class: 'av-ring' }, '<svg viewBox="0 0 100 100" aria-hidden="true"><circle class="f" cx="50" cy="50" r="40"/><circle cx="50" cy="50" r="40" stroke="' + couleur + '" stroke-dasharray="' + (pc * 2.513).toFixed(1) + ' 300"/></svg><div><strong>' + pc + ' %</strong><span>' + esc(detail) + '</span></div>'));
+      return c;
+    }
+    function athleSplits() {
+      var rows = [], start = {}, last = {};
+      S.events.forEach(function (e) {
+        var who = e.n != null ? 'n° ' + e.n : 'Athlète';
+        if (e.type === 'depart') { start[who] = e.t; last[who] = e.t; rows.push([who, 'Départ', fmt(e.t), '0 s', '']); return; }
+        if ((e.type === 'passage' || e.type === 'arrivee') && start[who] != null) { rows.push([who, NAME(e.type), fmt(e.t), fmtC(e.t - start[who]), fmtC(e.t - last[who])]); last[who] = e.t; }
+      });
+      return rows;
+    }
     function renderReport() {
+      var Dd = D(), types = Dd.actions.filter(function (a) { return a[0] !== 'note'; });
+      if (Dd.solo) {
+        var rows = athleSplits();
+        panel.appendChild(el('div', { class: 'av-k' }, 'Chronos · ' + esc(Dd.label)));
+        if (!rows.length) panel.appendChild(el('p', { class: 'av-small' }, 'Marquez « Départ », puis « Temps de passage » et « Arrivée » au bon moment : les temps se calculent ici. Choisissez le numéro de l’athlète pour suivre plusieurs couloirs.'));
+        else panel.appendChild(el('div', { style: 'overflow-x:auto' }, '<table class="av-tbl"><thead><tr><th>Athlète</th><th>Repère</th><th>Vidéo</th><th>Depuis le départ</th><th>Intervalle</th></tr></thead><tbody>' + rows.map(function (r) { return '<tr>' + r.map(function (c) { return '<td>' + esc(c) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>'));
+        panel.appendChild(el('p', { class: 'av-small' }, 'Précision : celle de la vidéo (environ 1/25e de seconde avec « Image par image »). Ce n’est pas un chronométrage officiel.'));
+        var tech = S.events.filter(function (e) { return e.type === 'tech' || e.type === 'note'; });
+        tech.forEach(function (e) { var r0 = el('div', { class: 'av-ev', style: '--c:' + CYAN }); r0.appendChild(el('button', { type: 'button', class: 't', onclick: function () { seek(e.t - 2); } }, fmt(e.t))); r0.appendChild(el('span', {}, label(e))); panel.appendChild(r0); });
+        panel.appendChild(reportActions());
+        return;
+      }
       var m = half(), all = counts(), p1 = counts(function (e) { return e.t < m; }), p2 = counts(function (e) { return e.t >= m; });
-      var types = ACTIONS.filter(function (a) { return a[0] !== 'note'; });
-      // ----- Infographie : anneaux, duels nous / adversaire, cartes du terrain, chronologie (uniquement vos actions marquées)
       var n = function (k, t) { return all[k + ':' + t] || 0; };
       var ig = el('div', { class: 'av-ig' });
-      var tirsN = n('but', 'nous') + n('tir', 'nous'), tirsA = n('but', 'adv') + n('tir', 'adv'), balN = n('recup', 'nous') + n('perte', 'nous');
-      if (tirsN) ig.appendChild(anneau('Efficacité devant le but · nous', n('but', 'nous'), tirsN, '#f2b33d', n('but', 'nous') + ' but(s) sur ' + tirsN + ' tir(s) marqué(s)'));
-      if (tirsA) ig.appendChild(anneau('Efficacité devant le but · adversaire', n('but', 'adv'), tirsA, '#e03040', n('but', 'adv') + ' but(s) sur ' + tirsA + ' tir(s) marqué(s)'));
-      if (balN) ig.appendChild(anneau('Ballons gagnés · nous', n('recup', 'nous'), balN, '#4fbf86', n('recup', 'nous') + ' récupération(s), ' + n('perte', 'nous') + ' perte(s)'));
-      var duels = types.filter(function (a) { return a[0] !== 'mi' && (n(a[0], 'nous') + n(a[0], 'adv')) > 0; });
+      var ok = Dd.eff[0], ko = Dd.eff[1];
+      [['nous', 'nous', GOLD], ['adv', 'adversaire', RED]].forEach(function (x) { var t = n(ok, x[0]) + n(ko, x[0]); if (t) ig.appendChild(anneau(Dd.eff[2] + ' · ' + x[1], n(ok, x[0]), t, x[2], n(ok, x[0]) + ' sur ' + t + ' · ' + NAME(ok).toLowerCase() + ' / ' + NAME(ko).toLowerCase())); });
+      var balN = n('recup', 'nous') + n('perte', 'nous');
+      if (balN && ko !== 'perte') ig.appendChild(anneau('Ballons gagnés · nous', n('recup', 'nous'), balN, '#4fbf86', NAME('recup') + ' : ' + n('recup', 'nous') + ' · ' + NAME('perte') + ' : ' + n('perte', 'nous')));
+      var duels = types.filter(function (a) { return (n(a[0], 'nous') + n(a[0], 'adv')) > 0; });
       if (duels.length) {
         var dc = el('div', { class: 'av-card' }); dc.appendChild(el('h4', {}, 'Nous · adversaire'));
-        duels.forEach(function (a) { var x = n(a[0], 'nous'), y = n(a[0], 'adv'), t = x + y; dc.appendChild(el('div', { class: 'av-duel' }, '<span class="k">' + a[1] + '</span><span class="n" style="color:#f2b33d">' + x + '</span><span class="b"><i style="width:' + (x / t * 100) + '%;background:#f2b33d"></i><i style="width:' + (y / t * 100) + '%;background:#e03040"></i></span><span class="n" style="color:#e03040">' + y + '</span>')); });
+        duels.forEach(function (a) { var x = n(a[0], 'nous'), y = n(a[0], 'adv'), t = x + y; dc.appendChild(el('div', { class: 'av-duel' }, '<span class="k">' + esc(a[1]) + '</span><span class="n" style="color:' + GOLD + '">' + x + '</span><span class="b"><i style="width:' + (x / t * 100) + '%;background:' + GOLD + '"></i><i style="width:' + (y / t * 100) + '%;background:' + RED + '"></i></span><span class="n" style="color:' + RED + '">' + y + '</span>')); });
         ig.appendChild(dc);
       }
+      // cartes du terrain, cadrées selon l'analyse : moitié offensive pour nos tirs, notre moitié pour ceux de l'adversaire
       var places = S.events.filter(function (e) { return e.x != null; });
-      [['Nos tirs et buts', function (e) { return e.team === 'nous' && (e.type === 'tir' || e.type === 'but'); }, [['but', 'But'], ['tir', 'Tir']]],
-       ['Nos récupérations et pertes', function (e) { return e.team === 'nous' && (e.type === 'recup' || e.type === 'perte'); }, [['recup', 'Récupération'], ['perte', 'Perte']]],
-       ['Actions de l’adversaire', function (e) { return e.team === 'adv'; }, [['but', 'But'], ['tir', 'Tir'], ['occasion', 'Occasion'], ['recup', 'Récupération']]]].forEach(function (m) {
-        var lst = places.filter(m[1]); if (!lst.length) return;
-        var cc = el('div', { class: 'av-card' }); cc.appendChild(el('h4', {}, m[0] + ' (' + lst.length + ')')); cc.appendChild(pitchSvg(lst, { label: m[0] }));
-        cc.appendChild(el('div', { class: 'av-leg' }, m[2].map(function (l) { return '<span><i style="background:' + (l[0] === 'tir' ? 'transparent;border:1.5px solid #fff' : PCOL[l[0]]) + '"></i>' + l[1] + '</span>'; }).join('')));
+      var shotT = ok === 'but' && ko === 'tir';
+      [[NAME('but') + (shotT ? ' et tirs · nous' : ' · nous'), function (e) { return e.team === 'nous' && (e.type === ok || e.type === ko || e.type === 'occasion'); }, shotT && S.sport !== 'volley' ? 'right' : 'full', [ok, ko, 'occasion']],
+       ['Ballons gagnés et perdus · nous', function (e) { return e.team === 'nous' && (e.type === 'recup' || e.type === 'perte'); }, 'full', ['recup', 'perte']],
+       [NAME('but') + (shotT ? ' et tirs · adversaire' : ' · adversaire'), function (e) { return e.team === 'adv' && (e.type === ok || e.type === ko || e.type === 'occasion'); }, shotT && S.sport !== 'volley' ? 'left' : 'full', [ok, ko, 'occasion']]].forEach(function (mp) {
+        var lst = places.filter(mp[1]); if (!lst.length) return;
+        var cc = el('div', { class: 'av-card' }); cc.appendChild(el('h4', {}, esc(mp[0]) + ' (' + lst.length + ')')); cc.appendChild(terrainSvg(S.sport, lst, { label: mp[0], part: mp[2], arrow: mp[2] === 'full' }));
+        cc.appendChild(el('div', { class: 'av-leg' }, mp[3].filter(function (k) { return Dd.actions.some(function (a) { return a[0] === k; }); }).map(function (k) { return '<span><i style="background:' + (k === 'tir' ? 'transparent;border:1.5px solid #fff' : PCOL[k]) + '"></i>' + esc(NAME(k)) + '</span>'; }).join('')));
         ig.appendChild(cc);
       });
+      // par joueur (nos actions avec un numéro)
+      var byN = {}; S.events.forEach(function (e) { if (e.n == null || e.team === 'adv' || e.type === 'mi' || e.type === 'note') return; (byN[e.n] = byN[e.n] || {})[e.type] = (byN[e.n][e.type] || 0) + 1; });
+      var nums = Object.keys(byN).map(Number).sort(function (a, b) { return a - b; });
+      if (nums.length) {
+        var used = types.filter(function (a) { return nums.some(function (k) { return byN[k][a[0]]; }); });
+        var pc = el('div', { class: 'av-card', style: 'grid-column:1/-1' }); pc.appendChild(el('h4', {}, 'Par joueur · nous'));
+        pc.appendChild(el('div', { style: 'overflow-x:auto' }, '<table class="av-tbl"><thead><tr><th>N°</th>' + used.map(function (a) { return '<th>' + esc(a[1]) + '</th>'; }).join('') + '<th>Total</th></tr></thead><tbody>' + nums.map(function (k) { var tot = 0; return '<tr><td>' + k + '</td>' + used.map(function (a) { var v = byN[k][a[0]] || 0; tot += v; return '<td>' + (v || '·') + '</td>'; }).join('') + '<td><b>' + tot + '</b></td></tr>'; }).join('') + '</tbody></table>'));
+        ig.appendChild(pc);
+      }
       var d0 = dur(), chrono = S.events.filter(function (e) { return e.type !== 'mi' && e.type !== 'note'; });
       if (d0 && chrono.length) {
         var tc = el('div', { class: 'av-card', style: 'grid-column:1/-1' }); tc.appendChild(el('h4', {}, 'Le match dans le temps'));
-        var pts = chrono.map(function (e) { var x = (e.t / d0 * 100).toFixed(2), y = e.team === 'adv' ? 30 : 10; return '<circle cx="' + x + '" cy="' + y + '" r="' + (e.type === 'but' ? 2.6 : 1.6) + '" fill="' + (e.type === 'but' ? '#f2b33d' : teamCol(e.team)) + '"><title>' + fmt(e.t) + ' · ' + esc(label(e)) + '</title></circle>'; }).join('');
-        tc.appendChild(el('div', {}, '<svg viewBox="0 0 100 40" preserveAspectRatio="none" style="width:100%;height:90px;display:block"><line x1="0" y1="20" x2="100" y2="20" stroke="rgba(255,255,255,.25)" stroke-width=".3"/><line x1="' + (m / d0 * 100).toFixed(2) + '" y1="2" x2="' + (m / d0 * 100).toFixed(2) + '" y2="38" stroke="rgba(255,255,255,.4)" stroke-width=".3" stroke-dasharray="1 1"/>' + pts + '</svg>'));
-        tc.appendChild(el('div', { class: 'av-leg' }, '<span><i style="background:#f2b33d"></i>Nous (en haut)</span><span><i style="background:#e03040"></i>Adversaire (en bas)</span><span>Gros point : but · pointillés : mi-temps</span>'));
+        var pts = chrono.map(function (e) { var x = (e.t / d0 * 100).toFixed(2), y = e.team === 'adv' ? 30 : 10; return '<circle cx="' + x + '" cy="' + y + '" r="' + (e.type === 'but' ? 2.6 : 1.6) + '" fill="' + (e.type === 'but' ? GOLD : teamCol(e.team)) + '"><title>' + fmt(e.t) + ' · ' + esc(label(e)) + '</title></circle>'; }).join('');
+        tc.appendChild(el('div', {}, '<svg viewBox="0 0 100 40" preserveAspectRatio="none" style="width:100%;height:90px;display:block"><line x1="0" y1="20" x2="100" y2="20" stroke="rgba(255,255,255,.25)" stroke-width=".3"/>' + (Dd.mi ? '<line x1="' + (m / d0 * 100).toFixed(2) + '" y1="2" x2="' + (m / d0 * 100).toFixed(2) + '" y2="38" stroke="rgba(255,255,255,.4)" stroke-width=".3" stroke-dasharray="1 1"/>' : '') + pts + '</svg>'));
+        tc.appendChild(el('div', { class: 'av-leg' }, '<span><i style="background:' + GOLD + '"></i>Nous (en haut)</span><span><i style="background:' + RED + '"></i>Adversaire (en bas)</span><span>Gros point : ' + esc(NAME('but').toLowerCase()) + (Dd.mi ? ' · pointillés : ' + esc(Dd.mi.toLowerCase()) : '') + '</span>'));
         ig.appendChild(tc);
       }
       if (ig.children.length) panel.appendChild(ig);
-      if (!places.length && chrono.length) panel.appendChild(el('p', { class: 'av-small' }, 'Astuce : touchez 📍 à côté d’une action pour la placer sur le terrain. Les cartes des tirs, des récupérations et des actions adverses apparaissent ici.'));
-      var rows = types.map(function (a) { var k = a[0]; return '<tr><td>' + a[1] + '</td><td>' + (all[k + ':nous'] || 0) + '</td><td>' + (all[k + ':adv'] || 0) + '</td><td>' + (p1[k + ':nous'] || 0) + ' – ' + (p1[k + ':adv'] || 0) + '</td><td>' + (p2[k + ':nous'] || 0) + ' – ' + (p2[k + ':adv'] || 0) + '</td></tr>'; }).join('');
-      panel.appendChild(el('div', { style: 'overflow-x:auto' }, '<table class="av-tbl"><thead><tr><th>Action</th><th>Nous</th><th>Adv.</th><th>1re période</th><th>2e période</th></tr></thead><tbody>' + rows + '</tbody></table>'));
-      panel.appendChild(el('p', { class: 'av-small' }, S.events.some(function (e) { return e.type === 'mi'; }) ? 'Périodes séparées par votre repère « Mi-temps » (' + fmt(m) + ').' : 'Sans repère « Mi-temps », la vidéo est coupée en deux moitiés égales.'));
-      var r = el('div', { class: 'cbar-row', style: 'margin:0' });
-      [['but', 'Montage des buts'], ['occasion', 'Montage des occasions'], ['perte', 'Montage des pertes de balle'], ['', 'Montage de toutes les actions']].forEach(function (x) { r.appendChild(proOnly('▶ ' + x[1], function () { montage(function (e) { return e.type !== 'mi' && (!x[0] || e.type === x[0] || (x[0] === 'occasion' && e.type === 'tir')); }); })); });
-      r.appendChild(proOnly('⬇ Télécharger le rapport (tableur)', csv));
-      panel.appendChild(r);
+      if (!places.length && chrono.length) panel.appendChild(el('p', { class: 'av-small' }, 'Astuce : touchez 📍 à côté d’une action pour la placer sur le terrain et noter le joueur. Les cartes et le tableau par joueur apparaissent ici.'));
+      var per = !!Dd.mi;
+      var rows2 = types.map(function (a) { var k = a[0]; return '<tr><td>' + esc(a[1]) + '</td><td>' + (all[k + ':nous'] || 0) + '</td><td>' + (all[k + ':adv'] || 0) + '</td>' + (per ? '<td>' + (p1[k + ':nous'] || 0) + ' – ' + (p1[k + ':adv'] || 0) + '</td><td>' + (p2[k + ':nous'] || 0) + ' – ' + (p2[k + ':adv'] || 0) + '</td>' : '') + '</tr>'; }).join('');
+      panel.appendChild(el('div', { style: 'overflow-x:auto' }, '<table class="av-tbl"><thead><tr><th>Action</th><th>Nous</th><th>Adv.</th>' + (per ? '<th>1re période</th><th>2e période</th>' : '') + '</tr></thead><tbody>' + rows2 + '</tbody></table>'));
+      if (per) panel.appendChild(el('p', { class: 'av-small' }, S.events.some(function (e) { return e.type === 'mi'; }) ? 'Périodes séparées par votre repère « ' + esc(Dd.mi) + ' » (' + fmt(m) + ').' : 'Sans repère « ' + esc(Dd.mi) + ' », la vidéo est coupée en deux moitiés égales.'));
+      panel.appendChild(reportActions());
+    }
+    function reportActions() {
+      var r = el('div', { class: 'av-row' }), Dd = D();
+      if (!Dd.solo) {
+        [['but', 'Montage : ' + NAME('but').toLowerCase()], ['perte', 'Montage : ' + NAME('perte').toLowerCase()], ['', 'Montage de toutes les actions']].forEach(function (x) {
+          if (x[0] && !Dd.actions.some(function (a) { return a[0] === x[0]; })) return;
+          r.appendChild(proOnly('▶ ' + x[1], function () { montage(function (e) { return e.type !== 'mi' && (!x[0] || e.type === x[0]); }); }));
+        });
+      }
+      r.appendChild(proOnly('🖨 Fiche d’analyse (PDF)', fiche));
+      r.appendChild(proOnly('⬇ Tableur (CSV)', csv));
+      return r;
     }
     function montage(filter) {
-      var list = S.events.filter(filter).map(function (e) { return [Math.max(0, e.t - 5), e.t + 3]; });
+      var list = S.events.filter(filter).map(function (e) { return [Math.max(0, e.t - 5), e.t + 3, fmt(e.t) + ' · ' + NAME(e.type)]; });
       if (!list.length) { alert('Aucune action de ce type n’est marquée.'); return; }
-      // fusionne les extraits qui se chevauchent
       var merged = [list[0]]; list.slice(1).forEach(function (c) { var l = merged[merged.length - 1]; if (c[0] <= l[1]) l[1] = Math.max(l[1], c[1]); else merged.push(c); });
-      S.play = { list: merged, i: 0 }; video.currentTime = merged[0][0]; video.play().catch(function () {});
+      montageList(merged);
     }
+    function montageList(list) { S.loop = false; if (S.abInfo) S.abInfo(); S.play = { list: list, i: 0 }; video.currentTime = list[0][0]; toastIn(list[0][2] || 'Extrait 1 / ' + list.length); video.play().catch(function () {}); }
     function csv() {
-      var lines = [['Temps', 'Secondes', 'Action', 'Équipe', 'Note']].concat(S.events.map(function (e) { return [fmt(e.t), Math.round(e.t), e.type === 'mi' ? 'Mi-temps' : NAME[e.type], e.team === 'nous' ? 'Nous' : e.team === 'adv' ? 'Adversaire' : '', e.note || '']; }));
+      var lines = [['Discipline', 'Temps', 'Secondes', 'Action', 'Équipe', 'Joueur', 'Position X (%)', 'Position Y (%)', 'Note']].concat(S.events.map(function (e) { return [D().label, fmt(e.t), Math.round(e.t), NAME(e.type), e.team === 'nous' ? 'Nous' : e.team === 'adv' ? 'Adversaire' : '', e.n != null ? e.n : '', e.x != null ? Math.round(e.x * 100) : '', e.y != null ? Math.round(e.y * 100) : '', e.note || '']; }));
+      S.seqs.forEach(function (q) { lines.push([D().label, fmt(q.a), Math.round(q.a), 'Séquence (' + Math.round(q.b - q.a) + ' s)', '', '', '', '', q.nom]); });
       var txt = '﻿' + lines.map(function (l) { return l.map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(';'); }).join('\r\n');
       download(new Blob([txt], { type: 'text/csv;charset=utf-8' }), 'rapport-' + S.file.name.replace(/\.[^.]+$/, '') + '.csv');
     }
+    // Fiche d'analyse imprimable (Enregistrer en PDF depuis la fenêtre d'impression) : uniquement vos actions marquées
+    function fiche() {
+      var tmp = el('div', { style: 'position:absolute;left:-9999px;top:0;width:900px' }), keep = panel, keepTab = S.tab;
+      panel = el('div'); S.tab = 'rapport'; renderReport(); var rep = panel; panel = keep; S.tab = keepTab;
+      rep.querySelectorAll('button').forEach(function (b) { b.remove(); });
+      tmp.appendChild(rep);
+      var evs = S.events.map(function (e) { return '<tr><td>' + fmt(e.t) + '</td><td>' + esc(NAME(e.type)) + '</td><td>' + (e.team === 'nous' ? 'Nous' : e.team === 'adv' ? 'Adversaire' : '') + '</td><td>' + (e.n != null ? e.n : '') + '</td><td>' + esc(e.note || '') + '</td></tr>'; }).join('');
+      var seqs = S.seqs.map(function (q) { return '<tr><td>' + fmt(q.a) + ' → ' + fmt(q.b) + '</td><td colspan="4">' + esc(q.nom) + '</td></tr>'; }).join('');
+      var d = new Date(), date = d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+      var st = '@page{size:A4;margin:12mm}body{font-family:"League Spartan",Arial,sans-serif;color:#0b1d2b;margin:0}h1{font-size:26px;text-transform:uppercase;margin:0}h1 i{font-style:normal;color:#b8860b}.k{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#7a6a3a;margin:16px 0 6px;font-weight:800}' +
+        '.bar{border-bottom:3px solid #f2b33d;padding-bottom:8px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:flex-end}.bar small{font-size:12px;color:#556}' +
+        '.av-ig{display:grid;grid-template-columns:1fr 1fr;gap:8px}.av-card{border:1px solid #cfd8e0;padding:8px;break-inside:avoid;background:#0f2a40;color:#fff}.av-card h4{margin:0 0 6px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#f2b33d}' +
+        '.av-ring{display:flex;gap:10px;align-items:center}.av-ring svg{width:70px;height:70px;transform:rotate(-90deg)}.av-ring circle{fill:none;stroke-width:10}.av-ring .f{stroke:rgba(255,255,255,.15)}.av-ring strong{font-size:22px;display:block}.av-ring span{font-size:11px}' +
+        '.av-duel{display:grid;grid-template-columns:2em 1fr 2em;gap:4px;align-items:center;font-size:11px}.av-duel .k{grid-column:1/-1}.av-duel .b{display:flex;height:7px;background:rgba(255,255,255,.15)}.av-duel .b i{display:block}.av-leg{font-size:10px;display:flex;gap:8px;flex-wrap:wrap}.av-leg i{display:inline-block;width:8px;height:8px;margin-right:3px}' +
+        '.av-pitch{width:100%;display:block}table{width:100%;border-collapse:collapse;font-size:11.5px}th,td{border-bottom:1px solid #dde3ea;padding:4px;text-align:left}th{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#7a6a3a}.av-card td,.av-card th{border-color:rgba(255,255,255,.15);color:#fff}.av-small{font-size:11px;color:#556}' +
+        '*{-webkit-print-color-adjust:exact;print-color-adjust:exact}';
+      var html = '<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Fiche d’analyse · ' + esc(S.file.name) + '</title><style>' + st + '</style></head><body>' +
+        '<div class="bar"><div><h1>BE<i>+</i> · Fiche d’analyse</h1><small>' + esc(D().label) + ' · ' + esc(S.file.name) + '</small></div><small>' + esc(date) + '</small></div>' +
+        '<div class="k">Rapport</div>' + rep.innerHTML +
+        (seqs ? '<div class="k">Séquences à revoir</div><table><tbody>' + seqs + '</tbody></table>' : '') +
+        '<div class="k">Actions marquées (' + S.events.length + ')</div><table><thead><tr><th>Temps</th><th>Action</th><th>Équipe</th><th>N°</th><th>Note</th></tr></thead><tbody>' + evs + '</tbody></table>' +
+        '<p class="av-small">Établie à partir des actions marquées par le coach sur la vidéo. Analyse vidéo Pro · Casa Besports.</p></body></html>';
+      var fr = el('iframe', { style: 'position:fixed;right:0;bottom:0;width:0;height:0;border:0', title: 'Fiche d’analyse' });
+      document.body.appendChild(fr);
+      var w = fr.contentWindow, docu = w.document; docu.open(); docu.write(html); docu.close();
+      setTimeout(function () { try { w.focus(); w.print(); } catch (e) { download(new Blob([html], { type: 'text/html' }), 'fiche-analyse.html'); } setTimeout(function () { fr.remove(); }, 60000); }, 400);
+    }
 
-    // ---------- 5. Questions (réponses calculées à partir des actions marquées) ----------
+    // ---------- 6. Questions (réponses calculées à partir des actions marquées) ----------
     var history = [];
     function answer(q) {
-      var n = norm(q), m = half();
+      var n = norm(q), m = half(), Dd = D();
       var ev = S.events.filter(function (e) { return e.type !== 'mi'; });
-      if (!ev.length) return { text: 'Je réponds à partir des actions que vous marquez. Ouvrez « Marquer les actions » et touchez un bouton (But, Tir, Perte de balle…) au bon moment : je pourrai ensuite tout vous dire sur votre match.' };
-      if (/(quel|notre|leur|son|mon).{0,20}temps (fort|faible)|meilleur moment|moins bon moment|quand .{0,30}(mieux|domin)/.test(n)) {
+      if (!ev.length) return { text: 'Je réponds à partir des actions que vous marquez. Ouvrez « Actions » et touchez un bouton (' + Dd.actions.slice(0, 3).map(function (a) { return a[1]; }).join(', ') + '…) au bon moment : je pourrai ensuite tout vous dire sur votre ' + (Dd.solo ? 'course' : 'match') + '.' };
+      if (/(quel|notre|leur|son|mon).{0,20}temps (fort|faible)|meilleur moment|moins bon moment|quand .{0,30}(mieux|domin)/.test(n) && !Dd.solo) {
         var tm = /advers|adverse|\beux\b|\bleur\b/.test(n) ? 'adv' : null;
         return { text: densest(ev, /faible|moins bon/.test(n), tm) };
       }
-      var type = null; ACTIONS.forEach(function (a) { if (!type && a[2].test(n)) type = a[0]; });
+      var num = (n.match(/(?:n°|no|numero|joueur)\s*(\d{1,2})/) || [])[1]; num = num != null ? Number(num) : null;
+      var type = null; Dd.actions.forEach(function (a) { if (!type && (a[2].test(n) || n.indexOf(norm(a[1])) >= 0)) type = a[0]; });
       var team = /advers|adverse|\beux\b|\bils\b|en face|l autre equipe|visiteur/.test(n) ? 'adv' : /\bnous\b|\bon\b|\bnos\b|\bnotre\b|mon equipe|mes joueurs/.test(n) ? 'nous' : null;
       var per = /(1re|1ere|premiere|1er)\s*(mi|periode|partie)|avant la pause/.test(n) ? 1 : /(2e|2eme|deuxieme|seconde)\s*(mi|periode|partie)|apres la pause/.test(n) ? 2 : 0;
-      var list = ev.filter(function (e) { return (!type || e.type === type) && (!team || e.team === team) && (!per || (per === 1 ? e.t < m : e.t >= m)); });
-      var what = type ? NAME[type].toLowerCase() : 'action';
-      var who = team === 'adv' ? ' pour l’adversaire' : team === 'nous' ? ' pour nous' : '';
+      var list = ev.filter(function (e) { return (!type || e.type === type) && (!team || e.team === team) && (num == null || e.n === num) && (!per || (per === 1 ? e.t < m : e.t >= m)); });
+      var what = type ? NAME(type).toLowerCase() : 'action';
+      var who = (team === 'adv' ? ' pour l’adversaire' : team === 'nous' ? ' pour nous' : '') + (num != null ? ' du n° ' + num : '');
       var when = per ? (per === 1 ? ' en 1re période' : ' en 2e période') : '';
-      var plural = function (k, w) { return k + ' ' + (k > 1 ? w.replace(/(^|\s)(\S+)/, function (x, sp, wd) { return sp + wd + 's'; }).replace(/ss\b/, 's') : w); };
+      var plural = function (k, w) { return k + ' ' + (k > 1 ? w.split(' / ')[0].replace(/^(\S+)/, function (wd) { return /[sx]$/.test(wd) ? wd : wd + 's'; }) : w); };
       if (/montre|voir|revoir|video|montage|rejoue|regarder/.test(n)) {
         if (!list.length) return { text: 'Rien de marqué pour cette question (' + what + who + when + ').' };
         if (!pro) return { text: 'Le montage automatique fait partie de l’offre Analyse vidéo Pro. Voici les moments à revoir :', times: list };
@@ -431,26 +765,26 @@
         return { text: 'Je lance le montage : ' + plural(list.length, 'extrait') + ' (' + what + who + when + ').', times: list };
       }
       if (/resume|bilan|synthese|rapport|comment s est passe|analyse/.test(n) && !type) {
+        if (Dd.solo) { var sp = athleSplits(); return { text: sp.length ? 'Chronos calculés : ' + sp.filter(function (r) { return r[1] !== 'Départ'; }).map(function (r) { return r[0] + ' ' + r[1].toLowerCase() + ' en ' + r[3]; }).join(' ; ') + '.' : 'Marquez un départ puis une arrivée pour obtenir un chrono.' }; }
         var c = counts(), tot = function (k) { return (c[k + ':nous'] || 0) + ' pour nous, ' + (c[k + ':adv'] || 0) + ' pour l’adversaire'; };
-        var parts = ['but', 'tir', 'occasion', 'recup', 'perte', 'faute'].filter(function (k) { return c[k + ':nous'] || c[k + ':adv']; }).map(function (k) { return NAME[k] + ' : ' + tot(k); });
+        var parts = Dd.actions.map(function (a) { return a[0]; }).filter(function (k) { return k !== 'note' && k !== 'fort' && (c[k + ':nous'] || c[k + ':adv']); }).map(function (k) { return NAME(k) + ' : ' + tot(k); });
         return { text: 'Bilan des ' + ev.length + ' actions marquées. ' + (parts.join('. ') || 'Seulement des notes pour l’instant') + '. ' + densest(ev) };
       }
-      if (/compar|difference|plus que|moins que|qui a/.test(n) && type) {
+      if (/compar|difference|plus que|moins que|qui a/.test(n) && type && !Dd.solo) {
         var a1 = ev.filter(function (e) { return e.type === type && e.team === 'nous' && (!per || (per === 1 ? e.t < m : e.t >= m)); }).length;
         var a2 = ev.filter(function (e) { return e.type === type && e.team === 'adv' && (!per || (per === 1 ? e.t < m : e.t >= m)); }).length;
-        return { text: NAME[type] + when + ' : ' + a1 + ' pour nous, ' + a2 + ' pour l’adversaire. ' + (a1 === a2 ? 'Égalité.' : (a1 > a2 ? 'Avantage pour nous.' : 'Avantage pour l’adversaire.')) };
+        return { text: NAME(type) + when + ' : ' + a1 + ' pour nous, ' + a2 + ' pour l’adversaire. ' + (a1 === a2 ? 'Égalité.' : (a1 > a2 ? 'Avantage pour nous.' : 'Avantage pour l’adversaire.')) };
       }
       if (/quand|a quel moment|minute|ou |liste/.test(n) || !/combien|nombre/.test(n)) {
         if (!list.length) return { text: 'Rien de marqué pour cette question (' + what + who + when + ').' };
-        return { text: plural(list.length, type ? NAME[type].toLowerCase() : 'action') + who + when + ', aux moments suivants (touchez pour revoir) :', times: list.slice(0, 30) };
+        return { text: plural(list.length, what) + who + when + ', aux moments suivants (touchez pour revoir) :', times: list.slice(0, 30) };
       }
-      return { text: plural(list.length, type ? NAME[type].toLowerCase() : 'action') + who + when + '.', times: list.slice(0, 30) };
+      return { text: plural(list.length, what) + who + when + '.', times: list.slice(0, 30) };
     }
-    // la période de 5 minutes la plus (ou la moins) riche en actions positives pour nous
-    // (tm = 'adv' : du point de vue de l'adversaire). Fenêtre = un neuvième de la vidéo (10 min pour un match de 90 min)
+    // la période la plus (ou la moins) riche en actions positives pour nous (tm = 'adv' : du point de vue de l'adversaire)
     function densest(ev, faible, tm) {
       var d = Math.min(dur() || 0, limit()) || (ev.length ? ev[ev.length - 1].t + 1 : 0); if (!ev.length || !d) return '';
-      var good = { but: 3, tir: 1, occasion: 2, recup: 1, fort: 2, cpa: 0.5 }, bad = { perte: -1, faute: -0.5 };
+      var good = { but: 3, tir: 1, occasion: 2, recup: 1, fort: 2, cpa: 0.5, ace: 2, contre: 1.5, arret: 1, plaquage: 0.5 }, bad = { perte: -1, faute: -0.5 };
       var W = Math.max(60, Math.min(600, Math.round(d / 9))), step = Math.max(10, Math.round(W / 6)), best = null;
       for (var s = 0; s < Math.max(1, d - W + 1); s += step) {
         var sc = 0; ev.forEach(function (e) { if (e.t >= s && e.t < s + W) { var v = (good[e.type] || bad[e.type] || 0); sc += (e.team === 'adv') !== (tm === 'adv') ? -v : v; } });
@@ -459,24 +793,49 @@
       return (tm === 'adv' ? (faible ? 'Le temps faible de l’adversaire : ' : 'Le temps fort de l’adversaire : ') : (faible ? 'Votre temps faible : ' : 'Votre temps fort : ')) + 'entre ' + fmt(best.s) + ' et ' + fmt(Math.min(d, best.s + W)) + '.';
     }
     function renderAsk() {
-      var form = el('form', { class: 'cbar-row', style: 'margin:0' });
-      var q = el('input', { type: 'text', placeholder: 'Ex. : combien de pertes de balle en 2e période ?', 'aria-label': 'Votre question', style: 'flex:1;min-width:200px' });
-      form.appendChild(q); form.appendChild(el('button', { type: 'submit', class: 'cbar-btn cbar-primary' }, 'Demander'));
-      form.addEventListener('submit', function (e) { e.preventDefault(); var v = q.value.trim(); if (!v) return; history.unshift({ q: v, a: answer(v) }); history = history.slice(0, 8); renderPanel(); });
+      var form = el('form', { class: 'av-row' });
+      var q = el('input', { type: 'text', placeholder: 'Ex. : combien de ' + pl(NAME('perte')) + ' en 2e période ?', 'aria-label': 'Votre question', style: 'flex:1;min-width:180px' });
+      form.appendChild(q); form.appendChild(el('button', { type: 'submit', class: 'av-btn av-primary' }, 'Demander'));
+      function ask(v) { history.unshift({ q: v, a: answer(v) }); history = history.slice(0, 8); renderPanel(); }
+      form.addEventListener('submit', function (e) { e.preventDefault(); var v = q.value.trim(); if (v) ask(v); });
       panel.appendChild(form);
-      var sug = el('div', { class: 'cbar-row', style: 'margin:0' });
-      ['Fais-moi le bilan', 'Combien de tirs pour nous ?', 'Quand avons-nous perdu le ballon en 2e période ?', 'Quel a été notre temps fort ?', 'Qui a eu le plus d’occasions ?', 'Montre-moi les buts'].forEach(function (s) { sug.appendChild(btn(s, function () { history.unshift({ q: s, a: answer(s) }); history = history.slice(0, 8); renderPanel(); })); });
+      var sug = el('div', { class: 'av-row' }), Dd = D();
+      var list = Dd.solo ? ['Fais-moi le bilan', 'Quand a eu lieu l’arrivée ?', 'Liste les points techniques'] :
+        ['Fais-moi le bilan', 'Combien de ' + pl(NAME('but')) + ' pour nous ?', 'Quel a été notre temps fort ?', 'Qui a eu le plus de ' + pl(NAME('recup')) + ' ?', 'Quand le n° 10 est-il intervenu ?', 'Montre-moi les ' + pl(NAME(Dd.eff[0]))];
+      list.forEach(function (s) { sug.appendChild(btn(esc(s), function () { ask(s); })); });
       panel.appendChild(sug);
       history.forEach(function (h) {
         var box = el('div', { class: 'av-ans' }); box.appendChild(el('div', { class: 'q' }, esc(h.q)));
         var p = el('div', {}, esc(h.a.text)); (h.a.times || []).forEach(function (e) { p.appendChild(el('button', { type: 'button', title: label(e).replace(/<[^>]+>/g, ''), onclick: function () { seek(e.t - 3); } }, fmt(e.t))); });
         box.appendChild(p); panel.appendChild(box);
       });
-      panel.appendChild(el('div', { class: 'av-ia' }, '<b>Bientôt, en option : l’analyse par intelligence artificielle.</b> Aujourd’hui, les réponses sont calculées à partir des actions que vous marquez, gratuitement et sans que la vidéo quitte votre appareil. Une IA pourrait regarder la vidéo elle-même et répondre à des questions libres (placement, pressing, transitions). Elle demande d’envoyer des images de la vidéo à un service payant : cette option n’est pas encore activée.'));
+      panel.appendChild(el('div', { class: 'av-ia' }, '<b>Bientôt, en option : l’analyse par intelligence artificielle.</b> Aujourd’hui, les réponses sont calculées à partir des actions que vous marquez, gratuitement et sans que la vidéo quitte votre appareil. Une IA pourrait regarder la vidéo elle-même ; elle demande d’envoyer des images à un service payant : cette option n’est pas encore activée.'));
     }
 
-    return { close: function () { try { if (video) video.pause(); } catch (e) {} if (S.url) URL.revokeObjectURL(S.url); window.removeEventListener('resize', fit); } };
+    // ---------- Raccourcis clavier (ordinateur) ----------
+    function onKey(e) {
+      if (!video || e.metaKey || e.ctrlKey || e.altKey) return;
+      var tg = e.target && e.target.tagName; if (tg === 'INPUT' || tg === 'TEXTAREA' || tg === 'SELECT') return;
+      var k = e.key, done = true;
+      if (k === ' ') toggle();
+      else if (k === 'ArrowLeft') { if (e.shiftKey) seek(video.currentTime - 5); else { video.pause(); seek(video.currentTime - 1 / 25); } }
+      else if (k === 'ArrowRight') { if (e.shiftKey) seek(video.currentTime + 5); else { video.pause(); seek(video.currentTime + 1 / 25); } }
+      else if (/^[1-9]$/.test(k) && D().actions[Number(k) - 1]) addEvent(D().actions[Number(k) - 1][0]);
+      else if ((k === 'n' || k === 'N') && !D().solo) { S.team = 'nous'; renderPanel(); toastIn('Équipe : nous'); }
+      else if ((k === 'v' || k === 'V') && !D().solo) { S.team = 'adv'; renderPanel(); toastIn('Équipe : adversaire'); }
+      else if (k === 'a' || k === 'A') { S.A = video.currentTime; if (S.B != null && S.B <= S.A) S.B = null; renderMarks(); if (S.abInfo) S.abInfo(); toastIn('A · ' + fmt(S.A)); }
+      else if (k === 'b' || k === 'B') { if (S.A == null) S.A = Math.max(0, video.currentTime - 8); if (video.currentTime > S.A) { S.B = video.currentTime; S.loop = true; renderMarks(); if (S.abInfo) S.abInfo(); toastIn('Boucle ' + fmt(S.A) + ' → ' + fmt(S.B)); } }
+      else if (k === 'l' || k === 'L') { if (S.A != null && S.B != null) { S.loop = !S.loop; if (S.abInfo) S.abInfo(); } }
+      else if (k === 's' || k === 'S') keepSeq();
+      else if (k === 'z' || k === 'Z') undoDraw();
+      else done = false;
+      if (done) e.preventDefault();
+    }
+    document.addEventListener('keydown', onKey);
+
+    home();
+    return { close: function () { try { if (video) video.pause(); } catch (e) {} if (S.url) URL.revokeObjectURL(S.url); window.removeEventListener('resize', fit); document.removeEventListener('keydown', onKey); } };
   }
 
-  window.CasaAnalyse = { mount: mount, ESSAI: ESSAI };
+  window.CasaAnalyse = { open: open, mount: mount, ESSAI: ESSAI, terrain: terrainSvg };
 })();

@@ -1639,7 +1639,21 @@ class Component extends DCLogic {
       siteUrl: cbSiteUrl(), connect: () => this.setState({ loginOpen: true }) }, o);
     if (s.lineupN) this.setState({ lineupN: 0 });
   }
+  // Analyse vidéo Pro (js/analyse-video.js) : plein écran autonome, ouvert seulement depuis la rubrique Vidéos
+  openAnalyse() {
+    const s = this.state;
+    if (typeof window === 'undefined') return;
+    if (!window.CasaAnalyse && window.CasaCharge && !this._avLoad) {
+      this._avLoad = true; this.say('Chargement de l’analyse vidéo…');
+      window.CasaCharge(window.CASA_LIBS.analyse).then(() => { this._avLoad = false; this.openAnalyse(); }).catch(() => { this._avLoad = false; this.say('L’analyse vidéo n’a pas pu se charger. Vérifiez votre connexion.'); });
+      return;
+    }
+    if (this._avLoad || !window.CasaAnalyse) return;
+    window.CasaAnalyse.open({ pro: !!(s.arPro || s.role === 'admin'), sport: (s.view === 'discipline' && s.discId) || s.dSport || '',
+      offre: () => { this.go('work'); setTimeout(() => { try { const el = document.getElementById('pro-ar'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} }, 300); } });
+  }
   openAR(mode) {
+    if (mode === 'analyse') { this.go('video', { videoId: 'analyse' }); return; }
     const s = this.state;
     // 3D et réalité augmentée : téléchargées seulement quand on les ouvre
     if (typeof window !== 'undefined' && !window.CasaAR && window.CasaCharge && !this._arLoad) {
@@ -2334,7 +2348,7 @@ class Component extends DCLogic {
     const mxRaw = allM.find((m) => m.id === s.matchId);
     const mx = Object.assign({}, mxRaw || allM[0] || {});
     // Feuille de stats du match (js/visuels.js) : saison des deux équipes calculée sur les résultats publiés + stats saisies par la rédaction
-    { const fm = mxRaw && typeof CasaVisuels !== 'undefined' ? CasaVisuels.feuilleMatch(mxRaw, allM) : null; mx.fm = fm || { h: { forme: [], donut: { segs: [], leg: [] } }, a: { forme: [], donut: { segs: [], leg: [] } }, comp: [], sections: [], poss: { segs: [], leg: [] } }; mx.hasFm = !!(fm && fm.has); mx.openAnalyse = () => { this.setState({ matchId: null }); this.openAR('analyse'); }; }
+    { const fm = mxRaw && typeof CasaVisuels !== 'undefined' ? CasaVisuels.feuilleMatch(mxRaw, allM) : null; mx.fm = fm || { h: { forme: [], donut: { segs: [], leg: [] } }, a: { forme: [], donut: { segs: [], leg: [] } }, comp: [], sections: [], poss: { segs: [], leg: [] } }; mx.hasFm = !!(fm && fm.has); mx.openAnalyse = () => { this.setState({ matchId: null }); this.go('video', { videoId: 'analyse' }); }; }
 
     // ---------- BOUTIQUE ----------
     const lineName = { casa: 'Casa Besports', cherwood: 'Cherwood × Casa', goodies: 'Goodies', vikings: 'Collection Vikings', atelier: 'Créations Casa' };
@@ -2943,16 +2957,16 @@ class Component extends DCLogic {
         const actif = !!s.arPro;
         return { name: P.name, mois: e2(P.mois), an: e2(P.an), economie: P.mois && P.an ? 'soit ' + e2(P.an / 12) + ' par mois' : '',
           perks: (P.perks || []).map((t) => ({ t })), actif, inactif: !actif,
-          essayer: () => this.openAR('analyse'), compo: () => this.openAR('lineup'),
+          essayer: () => this.go('video', { videoId: 'analyse' }), compo: () => this.openAR('lineup'),
           mensuel: () => this.go('checkout', { subPlan: 'ar-pro', step: 1, isGift: false, period: 'mois' }),
           annuel: () => this.go('checkout', { subPlan: 'ar-pro', step: 1, isGift: false, period: 'an' }),
           devis: toContact('Analyse vidéo Pro · plusieurs équipes', 'Club') };
       })()
     };
-    // Analyse vidéo Pro : son espace principal est la rubrique Vidéos (bloc #analyse-video) ; Casa PRO et Ma compo AR y mènent aussi
+    // Analyse vidéo Pro : uniquement dans la rubrique Vidéos (bloc #analyse-video) ; Casa PRO, la fiche de match et l'après-paiement y mènent
     const vidPro = (() => { const A = workVals.ar; const pro = !!(s.arPro || s.role === 'admin');
       return { pro, essai: !pro, statut: pro ? '★ Pro actif · vidéo entière' : 'Essai gratuit · 5 premières minutes', prix: A.mois && A.mois !== '0 €' ? A.mois + ' par mois' : '',
-        ouvrir: () => this.openAR('analyse'),
+        ouvrir: () => this.openAnalyse(),
         offre: () => { this.go('work'); setTimeout(() => { try { const el = document.getElementById('pro-ar'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} }, 300); } }; })();
     workVals.hasTarifs = workVals.tarifs.length > 0; workVals.hasClubPro = workVals.clubPro.length > 0; workVals.clubProActif = !!s.clubPro;
     // Réseaux sociaux du pied de page (contenus/reseaux.js, modifiables dans l'admin) : un réseau sans adresse est masqué
@@ -3977,7 +3991,7 @@ class Component extends DCLogic {
       },
       doneTitle: s.subPending ? 'Demande envoyée, merci ' + (s.name || '') : s.isGift ? 'Cadeau envoyé à ' + (s.name || 'votre proche') : 'Bienvenue, ' + (s.name || 'supporter'),
       doneText: !s.subPending && sp.clubPro ? 'Dernière étape : ouvrez le Vestiaire de votre club et touchez « Activer Club PRO ». Le badge et la vitrine de vos sponsors apparaissent alors sur la fiche du club.' + (sp.arPro ? ' L’Analyse vidéo Pro est déjà débloquée sur ce compte.' : '') : !s.subPending && sp.famille && !s.isGift ? 'BE+ Famille est actif. Ajoutez vos 3 proches dans Mon espace : il leur suffit ensuite de se connecter avec leur adresse e-mail.' : !s.subPending && sp.arPro ? 'L’Analyse vidéo Pro est débloquée sur ce compte : vidéo entière, rapport, captures et montage des temps forts.' : s.subPending ? 'Le paiement en ligne ouvre très bientôt. L’équipe Casa Besports vous écrit à ' + (s.email || 'votre adresse') + ' pour régler ' + sp.name + ' ; l’abonnement sera activé dès le paiement reçu.' : s.isGift ? 'Un e-mail avec la carte cadeau vient de partir.' : sp.gazette ? (sp.paper ? 'Votre premier numéro papier part au prochain bouclage. La liseuse est déjà ouverte.' : 'Le dernier numéro est disponible dans la liseuse.') : 'Tous les contenus Premium sont débloqués.',
-      doneCta: () => (!s.subPending && sp.clubPro ? this.go('vestiaire') : !s.subPending && sp.famille && !s.isGift ? this.go('account') : !s.subPending && sp.arPro ? this.openAR('analyse') : s.subPending ? this.go('offers') : sp.gazette && !s.isGift ? this.setState({ readerOpen: true, page: 0 }) : this.go('article', { articleId: 'pointe-hague' })), doneCtaLabel: !s.subPending && sp.clubPro ? 'Ouvrir le Vestiaire' : !s.subPending && sp.famille && !s.isGift ? 'Ajouter mes proches' : !s.subPending && sp.arPro ? 'Ouvrir l’analyse vidéo' : s.subPending ? 'Revenir aux abonnements' : sp.gazette && !s.isGift ? 'Ouvrir la Gazette' : 'Lire un article Premium',
+      doneCta: () => (!s.subPending && sp.clubPro ? this.go('vestiaire') : !s.subPending && sp.famille && !s.isGift ? this.go('account') : !s.subPending && sp.arPro ? this.go('video', { videoId: 'analyse' }) : s.subPending ? this.go('offers') : sp.gazette && !s.isGift ? this.setState({ readerOpen: true, page: 0 }) : this.go('article', { articleId: 'pointe-hague' })), doneCtaLabel: !s.subPending && sp.clubPro ? 'Ouvrir le Vestiaire' : !s.subPending && sp.famille && !s.isGift ? 'Ajouter mes proches' : !s.subPending && sp.arPro ? 'Ouvrir l’analyse vidéo' : s.subPending ? 'Revenir aux abonnements' : sp.gazette && !s.isGift ? 'Ouvrir la Gazette' : 'Lire un article Premium',
       subPayLabel: s.payBusy ? 'Ouverture du paiement sécurisé…' : 'Payer ' + eur(priceOf(s.subPlan)) + ' ' + perLabel, payError: s.step === 3 ? s.formError : '',
       cancelLabel: s.paidSubs ? 'Gérer ou résilier' : 'Résilier',
       // Abonnement payé en ligne : espace client Stripe (carte, factures, résiliation)
