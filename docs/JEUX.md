@@ -34,6 +34,16 @@ Le format de jeu de sport le plus partagé en ligne (grille du jour façon « Im
 - Une case n'est tirée que si au moins 2 joueurs de la liste y répondent.
 - Les joueurs et les critères sont dans `contenus/grille-joueurs.js` (176 joueurs, faits stables vérifiés : clubs en équipe première, pays, palmarès). Pour en ajouter, une ligne de plus au même format. N'écrivez pour un joueur que les clubs de la liste où il a joué.
 
+### La Grille BE+ à deux (décembre 2026)
+
+En haut de l'onglet, trois choix : **Seul** (la grille du jour), **À deux · un téléphone**, **À deux · chacun le sien**.
+
+- Une **grille neuve** à chaque partie (la grille du jour n'est pas dévoilée).
+- Chacun son tour : on touche une case libre et on donne un joueur. Bonne réponse : la case prend sa couleur (bleu pour le joueur 1, or pour le joueur 2). Raté, « Passer mon tour » ou fin du chrono de 30 secondes (facultatif) : la main passe. Un joueur ne sert qu'une fois dans la partie.
+- **Trois cases alignées** (ligne, colonne ou diagonale) : gagné. Grille pleine ou « Terminer la partie » : celui qui a le plus de cases gagne.
+- Points : 15 par case prise, 30 de bonus pour le gagnant. Sur un seul téléphone, « C'est moi » en fin de partie ; sur deux téléphones, chacun reçoit ses points.
+- « Chacun le sien » : même fonctionnement que le quiz (code à 4 caractères, canaux temps réel de Supabase, aucun SQL). L'organisateur lance la partie et la revanche.
+
 ## 3. Mes cartes : les points des jeux débloquent les cartes joueurs
 
 Les points gagnés aux jeux vont dans une cagnotte, onglet **Mes cartes** :
@@ -45,6 +55,10 @@ Les points gagnés aux jeux vont dans une cagnotte, onglet **Mes cartes** :
 - Les points et les cartes sont gardés sur le téléphone, pour le compte connecté (comme l'album). Aucun SQL.
 
 Pour changer le prix d'une carte ou la limite du jour : `PRIX_CARTE` et `MAX_JOUR` dans `js/jeux.js` (points de la grille : `POINTS_CASE` et `BONUS_GRILLE`).
+
+## 4. Cadeaux BE+ : un cadeau au choix tous les 10 000 points
+
+Onglet « Cadeaux BE+ ». Pour un compte connecté, les points des jeux sont aussi comptés en ligne (sur tous ses appareils). À 10 000 points, l'abonné choisit un cadeau : carte cadeau chez un partenaire, offre commerciale, bon chez un commerçant. Mise en place et gestion : **docs/CADEAUX-BE.md**.
 
 ## Où sont les fichiers
 
