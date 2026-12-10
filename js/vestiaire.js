@@ -364,6 +364,55 @@ var CasaVestiaire = (function () {
       secOpts: secs.map(function (k) { return { v: k, l: 'Fil ' + (k === 'club' ? 'de tout le club' : k) }; }), multi: secs.length > 1,
       reste: String(1000 - String(f.texte || '').length), isJeunes: cur === 'jeunes', send: send, busy: !!f.busy, err: f.err || '', hasErr: !!f.err, sendLabel: f.busy ? 'Publication…' : 'Publier' };
   }
+
+  // ---------- Administrateur : ajouter n'importe quel inscrit par son nom ou son prénom ----------
+  // Recherche dans la liste des comptes (rpc liste_abonnes, réservée à l'administrateur), puis ajout direct et validé
+  // avec rpc admin_vestiaire (supabase/postes-notifications.sql) : seniors ou jeunes, joueur, parent, encadrant ou coach / staff.
+  var ADM = { rows: null, busy: false, err: '' };
+  function normTxt(t) { return String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9@+.]+/g, ' ').trim(); }
+  function adminFinder(app, club, cd, aj) {
+    if (ADM.rows === null && !ADM.busy) {
+      ADM.busy = true;
+      db(function (c) { return c.rpc('liste_abonnes'); }).then(function (r) { ADM.rows = r || []; ADM.err = ''; }, function (e) { ADM.rows = []; ADM.err = (e && e.message) || 'Liste indisponible'; })
+        .then(function () { ADM.busy = false; tick(app); });
+    }
+    var q = aj.q || '', k = normTxt(q), sec = aj.sec === 'jeunes' ? 'jeunes' : 'seniors';
+    var poste = ['joueur', 'parent', 'encadrant', 'staff'].indexOf(aj.poste) >= 0 ? aj.poste : 'joueur';
+    var deja = {}; (cd.membres || []).forEach(function (m) { if (m.statut === 'valide' && m.section === sec) deja[m.user_id] = 1; });
+    var mots = k.split(' ').filter(Boolean);
+    var rows = k.length >= 2 && ADM.rows ? ADM.rows.filter(function (u) {
+      if (u.etiquette === 'admin') return false;
+      var t = normTxt([u.nom, u.email, u.telephone, u.numero_membre].join(' '));
+      return mots.every(function (w) { return t.indexOf(w) >= 0; });
+    }).slice(0, 10) : [];
+    var faits = aj.faits || {};
+    var LAB = { joueur: 'Joueur', parent: 'Parent', encadrant: 'Encadrant', staff: 'Coach / staff' };
+    return {
+      q: q, onQ: function (e) { setForm(app, 'ajout', { q: val(e) }); },
+      res: rows.map(function (u) {
+        var nom = u.nom || (u.email ? u.email.split('@')[0] : '') || (u.telephone ? '+' + String(u.telephone).replace(/^\+/, '') : 'Sans nom');
+        var dedans = !!deja[u.id], fait = faits[u.id];
+        var ini = String(nom).split(/\s+/).map(function (w) { return w.charAt(0); }).join('').slice(0, 2).toUpperCase();
+        return { nom: nom, sous: [u.email, u.telephone ? '+' + String(u.telephone).replace(/^\+/, '') : ''].filter(Boolean).join(' · ') || 'Compte sans e-mail',
+          ini: ini, color: '#2a4a6b', mode: dedans ? 'Déjà dans le vestiaire' : 'Ajout direct (admin)', modeCls: dedans ? '' : 'is-direct',
+          label: fait || (dedans ? 'Mettre à jour' : 'Ajouter'), fait: !!fait, pas: !fait,
+          go: function () {
+            if (fait) return;
+            db(function (c) { return c.rpc('admin_vestiaire', { u: u.id, club: club, section: sec, qualite: poste === 'staff' ? 'encadrant' : poste, staff: poste === 'staff', nom: nom }); }).then(function () {
+              var f = Object.assign({}, faits); f[u.id] = 'Ajouté ✓'; setForm(app, 'ajout', { faits: f });
+              app.say(nom + ' ajouté au vestiaire (' + LAB[poste] + ', ' + sec + ').'); refresh(app, club);
+            }, function (e) { var m = (e && e.message) || ''; app.say(/admin_vestiaire|function|schema cache|PGRST202/i.test(m) ? 'Étape à faire une fois : lancer supabase/postes-notifications.sql dans Supabase.' : m || 'Ajout impossible'); });
+          } };
+      }),
+      busy: k.length >= 2 && (ADM.rows === null), court: k.length > 0 && k.length < 2,
+      vide: k.length >= 2 && ADM.rows !== null && !rows.length && !ADM.err, sql: !!ADM.err, sqlTxt: 'Liste des inscrits indisponible : ' + ADM.err + ' (lancer supabase/abonnes.sql si ce n’est pas fait).',
+      aide: 'Tapez au moins 2 lettres du nom, du prénom, de l’e-mail ou du téléphone.', placeholder: 'Nom, prénom, e-mail ou téléphone…', hasQ: !!q, off: false,
+      // réglages propres à l'administrateur
+      admin: true, sec: sec, poste: poste,
+      secs: [['seniors', 'Seniors'], ['jeunes', 'Jeunes']].map(function (x) { return { l: x[1], cls: sec === x[0] ? 'is-on' : '', p: sec === x[0] ? 'true' : 'false', go: function () { setForm(app, 'ajout', { sec: x[0], faits: {} }); } }; }),
+      postes: [['joueur', 'Joueur'], ['parent', 'Parent'], ['encadrant', 'Encadrant'], ['staff', 'Coach / staff']].map(function (x) { return { l: x[1], cls: poste === x[0] ? 'is-on' : '', p: poste === x[0] ? 'true' : 'false', go: function () { setForm(app, 'ajout', { poste: x[0], faits: {} }); } }; })
+    };
+  }
   function staffVals(app, club, cd) {
     var upd = function (m, patch, msg) { db(function (c) { return c.from('vestiaire_membres').update(patch).eq('id', m.id); }).then(function () { app.say(msg); refresh(app, club); }, function (e) { app.say(e.message); }); };
     var info = function (m) { return [SECTIONS[m.section], m.equipe, QUAL[m.qualite]].filter(Boolean).join(' · '); };
@@ -371,12 +420,13 @@ var CasaVestiaire = (function () {
     var val0 = (cd.membres || []).filter(function (m) { return m.statut === 'valide'; });
     // Ajouter par son nom (js/annuaire.js) : seniors seulement, ajout direct si la personne l'a autorisé, sinon demande
     var aj = ui(app).ajout || {}, comme = aj.comme === 'encadrant' ? 'encadrant' : 'joueur';
-    var trouver = window.CasaAnnuaire && cd.staff ? window.CasaAnnuaire.finder(app, 'vs-' + club, {
+    var estAdmin = app.state.role === 'admin';
+    var trouver = estAdmin && cd.staff ? adminFinder(app, club, cd, aj) : window.CasaAnnuaire && cd.staff ? window.CasaAnnuaire.finder(app, 'vs-' + club, {
       exclure: (cd.membres || []).filter(function (m) { return m.statut !== 'refuse' && m.section === 'seniors'; }).map(function (m) { return m.user_id; }),
       label: function (p) { return p.direct ? 'Ajouter' : 'Envoyer une demande'; },
       action: function (p) { return window.CasaAnnuaire.inviterVestiaire(club, p, comme, aj.equipe || null).then(function (r) { refresh(app, club); return r.msg; }); } }) : {};
     return {
-      trouver: trouver, ajoutOuvert: !!aj.open, pAjout: aj.open ? 'true' : 'false', toggleAjout: function () { setForm(app, 'ajout', { open: !aj.open }); }, equipe: aj.equipe || '', onEquipe: function (e) { setForm(app, 'ajout', { equipe: val(e) }); },
+      trouver: trouver, estAdmin: estAdmin, pasAdmin: !estAdmin, ajoutOuvert: !!aj.open, pAjout: aj.open ? 'true' : 'false', toggleAjout: function () { setForm(app, 'ajout', { open: !aj.open }); }, equipe: aj.equipe || '', onEquipe: function (e) { setForm(app, 'ajout', { equipe: val(e) }); },
       clsJoueur: comme === 'joueur' ? 'is-on' : '', clsEncadrant: comme === 'encadrant' ? 'is-on' : '', pJoueur: comme === 'joueur' ? 'true' : 'false', pEncadrant: comme === 'encadrant' ? 'true' : 'false',
       commeJoueur: function () { setForm(app, 'ajout', { comme: 'joueur' }); }, commeEncadrant: function () { setForm(app, 'ajout', { comme: 'encadrant' }); },
       is: !!cd.staff, hasPending: pend.length > 0, nPending: String(pend.length),
