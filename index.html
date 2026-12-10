@@ -3967,6 +3967,61 @@ img, video, canvas, svg { max-width: 100%; }
   .jx-cta, .jx-act .btn { width: 100%; }
   .jx-grid { grid-template-columns: minmax(64px, .8fr) repeat(3, minmax(0, 1fr)); gap: 3px; } .jx-gc { min-height: 78px; padding: .3rem; } .jx-gc.is-tete { font-size: 10.5px; letter-spacing: 0; } .jx-case .jx-ex { font-size: 10.5px; } .jx-case.is-ok b { font-size: 12px; }
 }
+/* ----- 4 onglets (Cadeaux BE+) ----- */
+.jx-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 980px; }
+@media (max-width: 560px) { .jx-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); } .jx-tab:nth-child(2n) { border-right: 0; } .jx-tab:nth-child(-n+2) { border-bottom: 1px solid var(--line); } }
+/* ----- La Grille BE+ à deux ----- */
+.jx-modes-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 820px; }
+@media (max-width: 560px) { .jx-modes-3 { grid-template-columns: 1fr; gap: .35rem; } .jx-modes-3 .jx-mode { min-height: 0; padding: .6rem .8rem; } }
+.jx-duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; margin: .4rem 0 .6rem; }
+.jx-duo-j { display: flex; flex-direction: column; gap: .3rem; padding: .6rem; }
+.jx-duo-j span { font: 800 12px/1 var(--bn-font, sans-serif); text-transform: uppercase; letter-spacing: .08em; }
+.jx-duo-j.is-j1 { background: var(--jx-rade); color: #fff; } .jx-duo-j.is-j2 { background: var(--jx-sun); color: #10283a; }
+.jx-duo-j input { min-height: 46px; padding: .5rem .7rem; border: 0; font: inherit; font-size: 16px; background: #fff; color: #10283a; border-radius: 0; }
+@media (max-width: 480px) { .jx-duo { grid-template-columns: 1fr; } }
+.jx-dsb { display: flex; gap: .4rem; max-width: 640px; margin: 0 0 .7rem; }
+.jx-dj { flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .55rem .8rem; font: 800 15px/1.1 var(--bn-font, sans-serif); text-transform: uppercase; letter-spacing: .02em; opacity: .55; transition: opacity .2s; }
+.jx-dj span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .jx-dj b { font-size: 26px; line-height: 1; }
+.jx-dj.is-j1 { background: var(--jx-rade); color: #fff; } .jx-dj.is-j2 { background: var(--jx-sun); color: #10283a; }
+.jx-dj.is-on { opacity: 1; box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--ink); }
+.jx-dtour { max-width: 640px; align-items: center; }
+.jx-dtour .jx-sec { margin-left: auto; }
+.jx-dtour.is-j2 { border-left-color: #fff; box-shadow: inset 6px 0 0 var(--jx-sun); }
+.jx-dlast { max-width: 640px; margin: 0 0 .8rem; padding: .55rem .8rem; background: var(--surface-2); color: var(--text); font-weight: 700; line-height: 1.4; border-left: 4px solid var(--line-2); }
+.jx-dlast.is-ok { border-left-color: var(--jx-sun); } .jx-dlast.is-rate { border-left-color: var(--danger, #b3261e); }
+.jx-case.is-j1 { background: var(--jx-rade); border-color: var(--jx-rade); color: #fff; cursor: default; }
+.jx-case.is-j2 { background: var(--jx-sun); border-color: var(--jx-sun); color: #10283a; cursor: default; }
+.jx-case.is-j1 b, .jx-case.is-j2 b { font: 800 14px/1.15 var(--bn-font, sans-serif); text-transform: uppercase; }
+.jx-case .jx-qui { font: 700 10px/1 var(--bn-font, sans-serif); text-transform: uppercase; letter-spacing: .08em; opacity: .75; }
+.jx-case.is-j1 .jx-ex { color: #c7d3dc; } .jx-case.is-j2 .jx-ex { color: #10283a; opacity: .75; }
+.jx-case.is-gagne { box-shadow: inset 0 0 0 3px #fff; outline: 3px solid var(--ink); outline-offset: -1px; }
+.jx-case.is-attente { cursor: default; } .jx-case.is-attente .jx-plus { opacity: .5; }
+.jx-pod li.is-j1 .r, .jx-pod li.is-j2 .r { font-size: 22px; }
+@media (max-width: 640px) { .jx-case.is-j1 b, .jx-case.is-j2 b { font-size: 12px; } .jx-dj { font-size: 13px; padding: .5rem .6rem; } .jx-dj b { font-size: 22px; } }
+/* ----- Cadeaux BE+ ----- */
+.jx-cads, .jx-mes { list-style: none; margin: .8rem 0 0; padding: 0; display: grid; gap: .6rem; }
+.jx-cad { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: .9rem; align-items: center; padding: .9rem; border: 1.5px solid var(--line-2); background: var(--surface); }
+.jx-cad.is-dispo { border-color: var(--jx-sun); box-shadow: inset 4px 0 0 var(--jx-sun); }
+.jx-cad-l { width: 56px; height: 56px; display: grid; place-items: center; overflow: hidden; background: var(--jx-rade); color: var(--jx-sun); font: 800 18px/1 var(--bn-font, sans-serif); }
+.jx-cad-l img { width: 100%; height: 100%; object-fit: contain; background: #fff; }
+.jx-cad-t { display: flex; flex-direction: column; gap: .25rem; min-width: 0; }
+.jx-cad-t .jx-k { color: var(--muted); font-size: 11px; } .jx-cad-t b { font: 800 18px/1.15 var(--bn-font, sans-serif); text-transform: uppercase; letter-spacing: .01em; color: var(--ink); }
+.jx-cad-p { font-weight: 700; color: var(--text); } .jx-cad-d { color: var(--text-2); line-height: 1.45; font-size: 14.5px; } .jx-cad-c { color: var(--muted); font-size: 12.5px; line-height: 1.4; }
+.jx-cad-a { display: flex; flex-direction: column; align-items: flex-end; gap: .4rem; }
+.jx-cad-pts { font: 800 24px/1 var(--bn-font, sans-serif); color: var(--ink); text-align: right; } .jx-cad-pts small { display: block; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.jx-cad-a .btn { min-height: 44px; padding: .4rem .9rem; font-size: 14px; white-space: nowrap; } .jx-cad-a .btn[disabled] { opacity: .45; cursor: default; background: transparent; border-color: var(--line-2); color: var(--muted); }
+.jx-cad-ok { grid-column: 1 / -1; padding-top: .7rem; border-top: 1px solid var(--line); }
+.jx-cad-ok p { margin: 0 0 .5rem; } .jx-cad-ok textarea { width: 100%; min-height: 64px; padding: .6rem .7rem; border: 1.5px solid var(--line-2); font: inherit; font-size: 16px; background: var(--surface); color: var(--text); border-radius: 0; box-sizing: border-box; }
+.jx-mes li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .3rem .8rem; align-items: center; padding: .7rem .8rem; background: var(--surface-2); }
+.jx-mes li > span:first-child { display: flex; flex-direction: column; gap: .15rem; } .jx-mes small { color: var(--muted); font-size: 12.5px; }
+.jx-mes li > .jx-code-cad, .jx-mes li > .jx-cad-c { grid-column: 1 / -1; }
+.jx-st { font: 800 11.5px/1 var(--bn-font, sans-serif); text-transform: uppercase; letter-spacing: .06em; padding: .4rem .55rem; background: var(--line); color: var(--text); }
+.jx-st.is-att { background: #f6e3b4; color: #5a3d00; } .jx-st.is-ok { background: var(--jx-sun); color: #10283a; } .jx-st.is-fini { background: var(--jx-rade); color: #fff; }
+.jx-code-cad { padding: .6rem .8rem; background: var(--jx-rade); color: #fff; font: 700 15px/1.4 ui-monospace, Menlo, monospace; white-space: pre-wrap; word-break: break-word; border-left: 4px solid var(--jx-sun); }
+@media (max-width: 640px) {
+  .jx-cad { grid-template-columns: 46px minmax(0, 1fr); } .jx-cad-l { width: 46px; height: 46px; }
+  .jx-cad-a { grid-column: 1 / -1; flex-direction: row; justify-content: space-between; align-items: center; }
+}
 </style>
 <style>
 /* ===== Club House › Discussions : le chat entre amis BE+ (js/discussions.js) — thème Marée ===== */
@@ -6141,6 +6196,137 @@ img, video, canvas, svg { max-width: 100%; }
 
       <!-- ===== La Grille BE+ : une grille 3 × 3 par jour ===== -->
       <sc-if value="{{jx.isGrille}}" hint-placeholder-val="{{ false }}">
+        <sc-if value="{{jx.duel.choixMode}}" hint-placeholder-val="{{ true }}">
+          <div class="jx-modes jx-modes-3" role="radiogroup" aria-label="Comment jouer à La Grille BE+"><sc-for list="{{jx.duel.modes}}" as="m" hint-placeholder-count="3"><button type="button" role="radio" class="jx-mode {{m.cls}}" aria-checked="{{m.sel}}" onClick="{{m.pick}}"><b>{{m.label}}</b><span>{{m.sub}}</span></button></sc-for></div>
+        </sc-if>
+
+        <!-- ===== La Grille BE+ à deux, un téléphone : réglages ===== -->
+        <sc-if value="{{jx.duel.reglageDeux}}" hint-placeholder-val="{{ false }}">
+          <div class="jx-set">
+            <div class="jx-card">
+              <h2>La Grille BE+ à deux</h2>
+              <p class="jx-p">Une grille neuve rien que pour vous deux. Chacun son tour, touchez une case libre et donnez un joueur qui coche sa ligne et sa colonne : la case prend votre couleur. Raté ? La main passe. <b>Trois cases alignées</b> (ligne, colonne ou diagonale) et c’est gagné. Un joueur ne sert qu’une fois.</p>
+              <div class="jx-duo">
+                <label class="jx-duo-j is-j1"><span>Joueur 1 · bleu</span><input type="text" value="{{jx.duel.nom1}}" onChange="{{jx.duel.onNom1}}" placeholder="Joueur 1" aria-label="Prénom du joueur 1" maxlength="20" autocomplete="off"></label>
+                <label class="jx-duo-j is-j2"><span>Joueur 2 · or</span><input type="text" value="{{jx.duel.nom2}}" onChange="{{jx.duel.onNom2}}" placeholder="Joueur 2" aria-label="Prénom du joueur 2" maxlength="20" autocomplete="off"></label>
+              </div>
+              <div class="jx-row"><span class="jx-p" style="margin: 0">Chrono de 30 secondes par tour</span><button type="button" class="jx-sw" role="switch" aria-checked="{{jx.duel.chronoPressed}}" onClick="{{jx.duel.basculerChrono}}" aria-label="Chrono de 30 secondes par tour"><span></span></button></div>
+            </div>
+            <div class="jx-go">
+              <button type="button" class="btn jx-cta" onClick="{{jx.duel.lancer}}">C’est parti</button>
+              <span class="jx-p" style="margin: 0">15 points par case prise, 30 de bonus pour le gagnant</span>
+            </div>
+          </div>
+        </sc-if>
+
+        <!-- ===== La Grille BE+ à deux, chacun son téléphone : réglages ===== -->
+        <sc-if value="{{jx.duel.reglageReseau}}" hint-placeholder-val="{{ false }}">
+          <div class="jx-set">
+            <div class="jx-card">
+              <h2>1. Votre prénom</h2>
+              <p class="jx-p">Chacun sur son téléphone, la même grille en direct. Trois cases alignées pour gagner. Il faut un peu de réseau.</p>
+              <div class="jx-form"><input type="text" value="{{jx.duel.prenom}}" onChange="{{jx.duel.onPrenom}}" placeholder="Votre prénom" aria-label="Votre prénom" maxlength="20" autocomplete="given-name"></div>
+            </div>
+            <div class="jx-card">
+              <h2>2. Créer la partie</h2>
+              <p class="jx-p">L’un de vous crée la partie, puis donne le code à l’autre.</p>
+              <div class="jx-row"><span class="jx-p" style="margin: 0">Chrono de 30 secondes par tour</span><button type="button" class="jx-sw" role="switch" aria-checked="{{jx.duel.chronoPressed}}" onClick="{{jx.duel.basculerChrono}}" aria-label="Chrono de 30 secondes par tour"><span></span></button></div>
+              <div class="jx-go" style="margin-top: .8rem"><button type="button" class="btn jx-cta" onClick="{{jx.duel.creer}}">Créer une partie</button></div>
+            </div>
+            <div class="jx-card">
+              <h2>Ou rejoindre une partie</h2>
+              <p class="jx-p">Tapez le code à 4 lettres affiché sur le téléphone de votre adversaire.</p>
+              <div class="jx-form"><input type="text" class="jx-code-in" value="{{jx.duel.code}}" onInput="{{jx.duel.onCode}}" onKeyDown="{{jx.duel.onToucheCode}}" placeholder="CODE" aria-label="Code de la partie" maxlength="4" autocomplete="off" autocapitalize="characters"><button type="button" class="btn btn-dark" onClick="{{jx.duel.rejoindre}}" style="min-height: 50px">Rejoindre</button></div>
+            </div>
+          </div>
+        </sc-if>
+
+        <!-- ===== La Grille BE+ à deux : la partie ===== -->
+        <sc-if value="{{jx.duel.actif}}" hint-placeholder-val="{{ false }}">
+          <div class="jx-quiz">
+            <sc-if value="{{jx.duel.connexion}}" hint-placeholder-val="{{ false }}"><div class="jx-card"><h2>Connexion…</h2><p class="jx-p">On cherche la partie {{jx.duel.code}}. Gardez l’appli ouverte.</p></div></sc-if>
+            <sc-if value="{{jx.duel.introuvable}}" hint-placeholder-val="{{ false }}"><div class="jx-card"><h2>Partie introuvable</h2><p class="jx-p">Vérifiez le code {{jx.duel.code}} avec votre adversaire, et que son appli est bien ouverte.</p></div></sc-if>
+            <sc-if value="{{jx.duel.erreur}}" hint-placeholder-val="{{ false }}"><div class="jx-card"><h2>Pas de connexion</h2><p class="jx-p">Le jeu sur deux téléphones a besoin de réseau. Sans réseau, jouez sur un seul téléphone en vous le passant.</p></div></sc-if>
+            <sc-if value="{{jx.duel.ferme}}" hint-placeholder-val="{{ false }}"><div class="jx-card"><h2>Partie terminée</h2><p class="jx-p">Votre adversaire a fermé la partie.</p></div></sc-if>
+
+            <sc-if value="{{jx.duel.salle}}" hint-placeholder-val="{{ false }}">
+              <div class="jx-fin">
+                <div class="jx-k">La Grille BE+ à deux · code de la partie</div>
+                <div class="jx-code">{{jx.duel.code}}</div>
+                <p class="jx-p" style="color: #c7d3dc; margin: 0">{{jx.duel.nbJoueurs}}</p>
+                <ul class="jx-lobby"><sc-for list="{{jx.duel.lobby}}" as="p" hint-placeholder-count="2"><li class="{{p.cls}}">{{p.nom}}</li></sc-for></ul>
+              </div>
+              <sc-if value="{{jx.duel.hote}}" hint-placeholder-val="{{ false }}">
+                <p class="jx-note">Donnez le code à votre adversaire : il choisit « À deux · chacun le sien », puis « Rejoindre ».</p>
+                <div class="jx-act"><button type="button" class="btn jx-cta" disabled="{{jx.duel.lancerDis}}" onClick="{{jx.duel.lancer}}">{{jx.duel.lancerLabel}}</button></div>
+              </sc-if>
+              <sc-if value="{{jx.duel.invite}}" hint-placeholder-val="{{ false }}"><p class="jx-note" role="status">{{jx.duel.attente}}</p></sc-if>
+            </sc-if>
+
+            <sc-if value="{{jx.duel.enJeu}}" hint-placeholder-val="{{ false }}">
+              <div class="jx-dsb"><sc-for list="{{jx.duel.p.score}}" as="x" hint-placeholder-count="2"><span class="jx-dj {{x.cls}}"><span>{{x.nom}}</span><b>{{x.cases}}</b></span></sc-for></div>
+              <sc-if value="{{jx.duel.p.enCours}}" hint-placeholder-val="{{ true }}">
+                <div class="jx-tour jx-dtour {{jx.duel.p.tourCls}}"><span>{{jx.duel.p.tourLabel}}</span><b>{{jx.duel.p.tourDe}}</b><sc-if value="{{jx.duel.p.chrono}}" hint-placeholder-val="{{ false }}"><span class="jx-sec {{jx.duel.p.urgent}}" aria-live="off">{{jx.duel.p.reste}} s</span></sc-if></div>
+                <sc-if value="{{jx.duel.p.chrono}}" hint-placeholder-val="{{ false }}"><div class="jx-prog" aria-hidden="true" style="max-width: 640px"><div class="{{jx.duel.p.urgent}}" style="width: {{jx.duel.p.chronoPct}}"></div></div></sc-if>
+              </sc-if>
+              <sc-if value="{{jx.duel.p.hasDernier}}" hint-placeholder-val="{{ false }}"><p class="jx-dlast {{jx.duel.p.dernierCls}}" role="status">{{jx.duel.p.dernier}}</p></sc-if>
+              <div class="jx-grid jx-dgrid" role="grid" aria-label="La grille de la partie à deux">
+                <div class="jx-gc is-coin" aria-hidden="true"><span>BE<em>+</em></span></div>
+                <sc-for list="{{jx.duel.p.cols}}" as="c" hint-placeholder-count="3"><div class="jx-gc is-tete" role="columnheader"><small>{{c.type}}</small>{{c.label}}</div></sc-for>
+                <sc-for list="{{jx.duel.p.lignes}}" as="l" hint-placeholder-count="3">
+                  <div class="jx-gc is-tete is-ligne" role="rowheader"><small>{{l.type}}</small>{{l.label}}</div>
+                  <sc-for list="{{l.cases}}" as="k" hint-placeholder-count="3">
+                    <button type="button" class="jx-gc jx-case {{k.cls}}" onClick="{{k.choisir}}" aria-label="{{k.aria}}">
+                      <sc-if value="{{k.ok}}" hint-placeholder-val="{{ false }}"><b>{{k.nom}}</b><small class="jx-qui">{{k.qui}}</small></sc-if>
+                      <sc-if value="{{k.libre}}" hint-placeholder-val="{{ true }}"><span class="jx-plus" aria-hidden="true">+</span></sc-if>
+                      <sc-if value="{{k.manque}}" hint-placeholder-val="{{ false }}"><span class="jx-ex">{{k.nbRep}} réponses</span></sc-if>
+                      <sc-if value="{{jx.duel.p.fini}}" hint-placeholder-val="{{ false }}"><small class="jx-ex">{{k.exemples}}</small></sc-if>
+                    </button>
+                  </sc-for>
+                </sc-for>
+              </div>
+              <sc-if value="{{jx.duel.p.choix}}" hint-placeholder-val="{{ false }}">
+                <div class="jx-card jx-gform">
+                  <div class="jx-k" style="color: var(--muted)">{{jx.duel.p.choixTxt}}</div>
+                  <div class="jx-form" style="margin-top: .6rem">
+                    <input type="text" list="jx-dnoms" value="{{jx.duel.p.saisie}}" onChange="{{jx.duel.p.onSaisie}}" onKeyDown="{{jx.duel.p.onTouche}}" placeholder="Nom du joueur…" aria-label="Votre réponse : nom du joueur" autocomplete="off" autofocus>
+                    <button type="button" class="btn btn-dark" onClick="{{jx.duel.p.valider}}" style="min-height: 50px">Valider</button>
+                    <button type="button" class="btn" onClick="{{jx.duel.p.annuler}}" style="min-height: 50px; background: transparent; color: var(--ink); border: 2px solid var(--ink)">Annuler</button>
+                  </div>
+                </div>
+              </sc-if>
+              <datalist id="jx-dnoms"><sc-for list="{{jx.duel.noms}}" as="n" hint-placeholder-count="3"><option value="{{n.n}}"></option></sc-for></datalist>
+              <sc-if value="{{jx.duel.p.aide}}" hint-placeholder-val="{{ false }}"><p class="jx-note">Touchez une case libre, puis donnez un joueur. Pas d’idée ? « Passer mon tour ».</p></sc-if>
+              <sc-if value="{{jx.duel.p.attend}}" hint-placeholder-val="{{ false }}"><p class="jx-note" role="status">{{jx.duel.p.attente}}</p></sc-if>
+              <sc-if value="{{jx.duel.p.enCours}}" hint-placeholder-val="{{ true }}">
+                <p class="jx-note">{{jx.duel.p.utilises}}</p>
+                <div class="jx-act">
+                  <sc-if value="{{jx.duel.p.peut}}" hint-placeholder-val="{{ true }}"><button type="button" class="btn" onClick="{{jx.duel.p.passer}}" style="background: transparent; color: var(--ink); border: 2px solid var(--ink)">Passer mon tour</button></sc-if>
+                  <sc-if value="{{jx.duel.p.peutArreter}}" hint-placeholder-val="{{ false }}"><button type="button" class="btn" onClick="{{jx.duel.p.arreter}}" style="background: transparent; color: var(--ink); border: 2px solid var(--ink)">Terminer la partie</button></sc-if>
+                </div>
+              </sc-if>
+              <sc-if value="{{jx.duel.p.fini}}" hint-placeholder-val="{{ false }}">
+                <div class="jx-fin" style="margin-top: 1rem">
+                  <div class="jx-k">La Grille BE+ à deux · fin de partie</div>
+                  <div class="jx-big">{{jx.duel.p.fin.titre}}</div>
+                  <p class="jx-p" style="color: #c7d3dc">{{jx.duel.p.fin.sous}}</p>
+                  <sc-if value="{{jx.duel.p.demandeMoi}}" hint-placeholder-val="{{ false }}"><p class="jx-p" style="color: #f2b33d; margin: .8rem 0 0; font-weight: 700">À qui est ce téléphone ? Touchez « C’est moi » à côté de votre prénom : vos points vont à vos cartes joueurs et à vos cadeaux.</p></sc-if>
+                  <ol class="jx-pod"><sc-for list="{{jx.duel.p.fin.podium}}" as="p" hint-placeholder-count="2"><li class="{{p.cls}}"><span class="r">{{p.rang}}</span><span class="n">{{p.nom}}<small>{{p.detail}}</small></span><span class="p">{{p.pts}}</span><sc-if value="{{p.cMoi}}" hint-placeholder-val="{{ false }}"><button type="button" class="jx-moi" onClick="{{p.moi}}" aria-label="{{p.moiAria}}">C’est moi</button></sc-if></li></sc-for></ol>
+                </div>
+                <p class="jx-note" style="margin-top: .6rem">Sous chaque case, d’autres bonnes réponses possibles.</p>
+                <sc-if value="{{jx.duel.p.hasGain}}" hint-placeholder-val="{{ false }}"><div class="jx-gain" role="status"><span>🎴 {{jx.duel.p.gain}}</span><button type="button" onClick="{{jx.duel.p.voirCartes}}">Mes cartes</button></div></sc-if>
+                <sc-if value="{{jx.duel.p.attenteRevanche}}" hint-placeholder-val="{{ false }}"><p class="jx-note">Votre adversaire peut lancer une revanche depuis son téléphone.</p></sc-if>
+                <div class="jx-act">
+                  <sc-if value="{{jx.duel.p.peutRejouer}}" hint-placeholder-val="{{ false }}"><button type="button" class="btn jx-cta" onClick="{{jx.duel.p.rejouer}}">Revanche (nouvelle grille)</button></sc-if>
+                  <button type="button" class="btn" onClick="{{jx.duel.p.partager}}" style="background: transparent; color: var(--ink); border: 2px solid var(--ink)">Partager le résultat</button>
+                  <sc-if value="{{jx.duel.p.peutReglages}}" hint-placeholder-val="{{ false }}"><button type="button" class="btn" onClick="{{jx.duel.p.reglages}}" style="background: transparent; color: var(--ink); border: 2px solid var(--ink)">Changer les joueurs</button></sc-if>
+                </div>
+              </sc-if>
+            </sc-if>
+            <button type="button" class="lnk jx-quit" onClick="{{jx.duel.quitter}}">{{jx.duel.quitterLabel}}</button>
+          </div>
+        </sc-if>
+
         <div class="jx-quiz">
           <sc-if value="{{jx.grille.has}}" hint-placeholder-val="{{ true }}">
             <h2 class="jx-h2">La grille du jour</h2>
@@ -6257,6 +6443,78 @@ img, video, canvas, svg { max-width: 100%; }
             </ul>
             <p class="jx-note">Jusqu’à {{jx.cartes.max}} points par jour. Sur un téléphone partagé, celui qui touche « C’est moi » en fin de partie récupère ses points. Les points et les cartes sont gardés sur ce téléphone, pour le compte connecté.</p>
             <div class="jx-act"><button type="button" class="btn jx-cta" onClick="{{jx.cartes.jouer}}">Jouer au quiz du bus</button></div>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- ===== Cadeaux BE+ : un cadeau au choix tous les 10 000 points (supabase/recompenses.sql, contenus/recompenses.js) ===== -->
+      <sc-if value="{{jx.isCadeaux}}" hint-placeholder-val="{{ false }}">
+        <div class="jx-set">
+          <div class="jx-wallet jx-cad-w">
+            <div class="jx-wallet-n">{{jx.cadeaux.solde}}<small>points cadeaux</small></div>
+            <div>
+              <p>{{jx.cadeaux.msg}}</p>
+              <div class="jx-wbar" aria-hidden="true"><span style="width: {{jx.cadeaux.pct}}"></span></div>
+              <div class="jx-wstat"><span>{{jx.cadeaux.total}} points gagnés en tout</span><span>{{jx.cadeaux.depenses}} échangés</span><span>{{jx.cadeaux.duJour}}</span></div>
+            </div>
+          </div>
+          <sc-if value="{{jx.cadeaux.deconnecte}}" hint-placeholder-val="{{ false }}">
+            <div class="jx-card"><h2>Connectez-vous pour gagner des cadeaux</h2><p class="jx-p">Connecté, chaque point gagné au quiz du bus et à La Grille BE+ compte pour les cadeaux, sur tous vos appareils. Tous les {{jx.cadeaux.palier}} points, choisissez un cadeau : carte cadeau chez un partenaire, offre commerciale, bon chez un commerçant.</p><div class="jx-act"><button type="button" class="btn jx-cta" onClick="{{jx.cadeaux.connexion}}">Me connecter</button></div></div>
+          </sc-if>
+          <sc-if value="{{jx.cadeaux.sql}}" hint-placeholder-val="{{ false }}">
+            <div class="jx-card"><h2>Les cadeaux arrivent bientôt</h2><p class="jx-p">Continuez à jouer : vos points pour les cartes joueurs sont bien gardés.</p><sc-if value="{{jx.cadeaux.sqlAdmin}}" hint-placeholder-val="{{ false }}"><p class="jx-note" style="color: var(--danger)">Administrateur : lancez une fois supabase/recompenses.sql (Supabase › SQL Editor › New query › coller › Run). Guide : docs/CADEAUX-BE.md.</p></sc-if></div>
+          </sc-if>
+          <sc-if value="{{jx.cadeaux.reseau}}" hint-placeholder-val="{{ false }}"><p class="jx-note">Pas de réseau pour le moment : vos points s’envoient tout seuls dès que la connexion revient.</p></sc-if>
+          <sc-if value="{{jx.cadeaux.charge}}" hint-placeholder-val="{{ false }}"><p class="jx-note">Chargement de vos points…</p></sc-if>
+
+          <div class="jx-card">
+            <h2>Les cadeaux au choix</h2>
+            <p class="jx-p">Échangez vos points contre un cadeau de nos partenaires. L’équipe BE+ prépare votre cadeau et vous envoie le code ou les infos dans « Mes cadeaux ».</p>
+            <sc-if value="{{jx.cadeaux.admin}}" hint-placeholder-val="{{ false }}"><p class="jx-note"><button type="button" class="lnk" onClick="{{jx.cadeaux.gerer}}">Gérer les cadeaux (admin)</button> · les cadeaux pas encore proposés n’apparaissent que pour vous.</p></sc-if>
+            <sc-if value="{{jx.cadeaux.hasItems}}" hint-placeholder-val="{{ false }}">
+              <ul class="jx-cads"><sc-for list="{{jx.cadeaux.items}}" as="c" hint-placeholder-count="3"><li class="jx-cad {{c.cls}}">
+                <span class="jx-cad-l"><sc-if value="{{c.hasImg}}" hint-placeholder-val="{{ false }}"><img src="{{c.img}}" alt="" loading="lazy"></sc-if><sc-if value="{{c.noImg}}" hint-placeholder-val="{{ true }}">{{c.ini}}</sc-if></span>
+                <span class="jx-cad-t">
+                  <small class="jx-k">{{c.type}}<sc-if value="{{c.cache}}" hint-placeholder-val="{{ false }}"> · pas encore proposé</sc-if></small>
+                  <b>{{c.titre}}</b>
+                  <sc-if value="{{c.hasPartenaire}}" hint-placeholder-val="{{ false }}"><span class="jx-cad-p">{{c.partenaire}}<sc-if value="{{c.hasValeur}}" hint-placeholder-val="{{ false }}"> · {{c.valeur}}</sc-if></span></sc-if>
+                  <sc-if value="{{c.hasDescription}}" hint-placeholder-val="{{ false }}"><span class="jx-cad-d">{{c.description}}</span></sc-if>
+                  <sc-if value="{{c.hasConditions}}" hint-placeholder-val="{{ false }}"><small class="jx-cad-c">{{c.conditions}}</small></sc-if>
+                </span>
+                <span class="jx-cad-a"><span class="jx-cad-pts">{{c.cout}}<small>points</small></span><button type="button" class="btn jx-cta" disabled="{{c.dis}}" onClick="{{c.choisir}}">{{c.btn}}</button></span>
+                <sc-if value="{{c.ouvert}}" hint-placeholder-val="{{ false }}">
+                  <div class="jx-cad-ok">
+                    <p><b>Échanger {{c.cout}} points contre « {{c.titre}} » ?</b></p>
+                    <textarea class="cb-in" rows="2" value="{{c.txt}}" onChange="{{c.onTxt}}" placeholder="Une précision pour l’équipe BE+ ? (facultatif : magasin, taille, disponibilités…)" aria-label="Précision pour l’équipe BE+" maxlength="500"></textarea>
+                    <div class="jx-act"><button type="button" class="btn jx-cta" disabled="{{c.attente}}" onClick="{{c.confirmer}}">{{c.confirmerLabel}}</button><button type="button" class="btn" onClick="{{c.annuler}}" style="background: transparent; color: var(--ink); border: 2px solid var(--ink)">Annuler</button></div>
+                  </div>
+                </sc-if>
+              </li></sc-for></ul>
+            </sc-if>
+            <sc-if value="{{jx.cadeaux.rien}}" hint-placeholder-val="{{ false }}"><p class="jx-vide">Les premiers cadeaux de nos partenaires arrivent bientôt. Vos points sont gardés en attendant.</p></sc-if>
+          </div>
+
+          <sc-if value="{{jx.cadeaux.hasMes}}" hint-placeholder-val="{{ false }}">
+            <div class="jx-card">
+              <h2>Mes cadeaux</h2>
+              <ul class="jx-mes"><sc-for list="{{jx.cadeaux.mes}}" as="d" hint-placeholder-count="2"><li>
+                <span><b>{{d.titre}}</b><small>{{d.partenaire}} · demandé le {{d.date}} · {{d.cout}} points</small></span>
+                <span class="jx-st {{d.cls}}">{{d.statut}}</span>
+                <sc-if value="{{d.hasCode}}" hint-placeholder-val="{{ false }}"><div class="jx-code-cad">{{d.code}}</div></sc-if>
+                <sc-if value="{{d.hasNote}}" hint-placeholder-val="{{ false }}"><small class="jx-cad-c">{{d.note}}</small></sc-if>
+              </li></sc-for></ul>
+            </div>
+          </sc-if>
+
+          <div class="jx-card">
+            <h2>Comment ça marche</h2>
+            <ul class="jx-regle">
+              <li><b>10 à 20</b><span>points par bonne réponse au quiz du bus</span></li>
+              <li><b>15 à 150</b><span>points avec La Grille BE+ seul, et jusqu’à 165 à deux (15 par case, 30 de bonus pour le gagnant)</span></li>
+              <li><b>{{jx.cadeaux.palier}}</b><span>points pour un cadeau au choix. Débloquer des cartes joueurs ne fait pas baisser vos points cadeaux.</span></li>
+            </ul>
+            <p class="jx-note">Il faut être connecté. Jusqu’à 500 points par jour, une seule fois par partie. Les points sont comptés à partir de l’ouverture des cadeaux. Un cadeau refusé rend les points.</p>
+            <div class="jx-act"><button type="button" class="btn jx-cta" onClick="{{jx.cadeaux.jouer}}">Jouer à La Grille BE+</button></div>
           </div>
         </div>
       </sc-if>
@@ -11821,6 +12079,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 <script src="contenus/livres-audio.js?v=__VERSION__"></script>
 <script src="contenus/bibliotheque.js?v=__VERSION__"></script>
 <script src="contenus/quiz.js?v=__VERSION__"></script>
+<script src="contenus/recompenses.js?v=__VERSION__"></script>
 <script src="contenus/quiz-sports.js?v=__VERSION__"></script>
 <script src="contenus/grille-joueurs.js?v=__VERSION__"></script>
 <script src="contenus/culture.js?v=__VERSION__"></script>
