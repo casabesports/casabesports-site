@@ -45,6 +45,15 @@ Le script peut être relancé sans risque. Il a besoin des scripts déjà lancé
 2. Dans **Admin › Abonnés**, donnez-lui l'étiquette **Correspondant de club** et choisissez son club.
 3. Il ouvre le Vestiaire de son club : il peut ajouter le planning, valider les joueurs, nommer des encadrants et publier dans le fil.
 
+## Ajouter un membre par son nom (administrateur)
+
+1. Ouvrez le Vestiaire du club (connecté avec le compte administrateur).
+2. Bloc « Les membres » › **+ Ajouter un membre par son nom ou son prénom (administrateur)**.
+3. Choisissez la section (**Seniors** ou **Jeunes**) puis le rôle : joueur, parent d'un jeune (écrivez alors le prénom de l'enfant + l'initiale), encadrant, ou coach / staff.
+4. Tapez le nom, le prénom, l'e-mail ou le téléphone : la recherche porte sur **tous les comptes inscrits**. Touchez « Ajouter » : la personne est dans le Vestiaire tout de suite, sans demande à accepter.
+
+Règles gardées : section Jeunes = prénom + initiale seulement ; un enfant de moins de 15 ans s'ajoute par le compte de son parent. Un parent déjà inscrit pour un enfant ajoute le deuxième depuis son propre compte (« Inscrire une autre personne »). Nécessite supabase/postes-notifications.sql (déjà utilisé par Admin › Abonnés › Offres et postes). Autre chemin : Admin › Abonnés › dépliez la ligne de la personne › « Offres et postes ».
+
 ## Covoiturage et messages du déplacement
 
 Sous chaque match, plateau ou entraînement, le bouton **Covoiturage** ouvre l'espace du déplacement :

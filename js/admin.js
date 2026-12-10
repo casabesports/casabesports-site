@@ -298,6 +298,22 @@
     '#cba .cba-chip[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}' +
     '#cba .cba-tag{font-family:var(--cf);font-weight:700;letter-spacing:.08em;background:var(--cn);color:var(--co);padding:.22rem .45rem .14rem;margin-left:0}' +
     '#cba .cba-tag.dr{background:var(--co);color:var(--cn)}' +
+    // Abonnés en lignes repliables
+    '#cba .cba-abs{border-top:1px solid var(--line)}' +
+    '#cba .cba-ab{border-bottom:1px solid var(--line);background:var(--surface)}' +
+    '#cba .cba-ab.is-open{box-shadow:inset 3px 0 0 var(--co);margin:.4rem 0;border:1px solid var(--line)}' +
+    '#cba .cba-ab-l{display:flex;align-items:center;gap:.7rem;width:100%;min-height:56px;padding:.5rem .7rem;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}' +
+    '#cba .cba-ab-l:hover{background:color-mix(in srgb,var(--co) 8%,var(--surface))}' +
+    '#cba .cba-ab-l:focus-visible{outline:2px solid var(--co);outline-offset:-2px}' +
+    '#cba .cba-ab-av{flex:none;width:34px;height:34px;display:grid;place-items:center;background:var(--cn,#10283a);color:var(--co,#c9a227);font-family:var(--cf);font-weight:800;font-size:13px;letter-spacing:.02em}' +
+    '#cba .cba-ab-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:.1rem}' +
+    '#cba .cba-ab-t strong{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+    '#cba .cba-ab-t small{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+    '#cba .cba-ab-p{flex:none;display:flex;gap:.25rem;flex-wrap:wrap;justify-content:flex-end;max-width:45%}' +
+    '#cba .cba-ab-pt{font-family:var(--cf);font-weight:700;font-size:10px;letter-spacing:.08em;text-transform:uppercase;padding:.18rem .38rem .12rem;white-space:nowrap}' +
+    '#cba .cba-ab-ch{flex:none;color:var(--muted);font-size:14px;width:1rem;text-align:center}' +
+    '#cba .cba-ab-d{padding:.2rem .9rem .9rem;border-top:1px solid var(--line)}' +
+    '@media (max-width:560px){#cba .cba-ab-f{flex-wrap:nowrap;overflow-x:auto;padding-bottom:.3rem}#cba .cba-ab-f>*{flex:none}#cba .cba-ab-p{display:none}#cba .cba-ab-l{padding:.5rem .4rem}}' +
     '#cba .cba-it.on{box-shadow:inset 4px 0 0 var(--co)}' +
     '#cba .cba-nb{background:var(--cn);color:var(--co)}' +
     // Écran des sections
@@ -712,7 +728,7 @@
       right = S.compose ? viewCompose() : sel ? viewOneMsg(sel) : null;
     }
     var left = E('div', {},
-      E('div', { class: 'cba-row', style: 'margin-bottom:.6rem' }, chips.map(function (c) { return E('button', { type: 'button', class: 'cba-chip', 'aria-pressed': String(S.mf === c[0]), onclick: function () { S.mf = c[0]; render(); } }, c[1]); })),
+      E('div', { class: 'cba-row cba-ab-f', style: 'margin-bottom:.6rem' }, chips.map(function (c) { return E('button', { type: 'button', class: 'cba-chip', 'aria-pressed': String(S.mf === c[0]), onclick: function () { S.mf = c[0]; render(); } }, c[1]); })),
       E('div', { class: 'cba-row', style: 'margin-bottom:.6rem;font-size:14px' }, E('span', { style: 'color:var(--muted)' }, 'Affichage :'),
         E('button', { type: 'button', class: 'cba-chip', 'aria-pressed': String(par), onclick: function () { setGrouper(true); } }, 'Par personne'),
         E('button', { type: 'button', class: 'cba-chip', 'aria-pressed': String(!par), onclick: function () { setGrouper(false); } }, 'Un par un')),
@@ -2204,9 +2220,23 @@
       ['Inscrit le', u.inscrit_le ? new Date(u.inscrit_le).toLocaleDateString('fr-FR') : '—'], ['Vu le', u.derniere_connexion ? fmtDate(u.derniere_connexion) : '—']];
     if (u.appareils != null) kv.push(['Notifications', u.appareils ? 'activées sur ' + u.appareils + ' appareil' + (u.appareils > 1 ? 's' : '') : 'pas activées']);
     var ouvert = !!(S.subOpen && S.subOpen[u.id]);
-    return E('div', { class: 'cba-card' },
+    // Ligne compacte (nom, abonnement, contact) : on la touche pour déplier la fiche complète
+    var choix = S.subRow && S.subRow[u.id], deplie = choix != null ? choix : (S.subAll === true || S._subSeul === u.id);
+    var nomU = u.nom || u.email || (u.telephone ? '+' + String(u.telephone).replace(/^\+/, '') : 'Sans nom');
+    var ini = String(nomU).replace(/@.*/, '').split(/[\s.’'_+-]+/).filter(Boolean).map(function (w) { return w.charAt(0); }).join('').slice(0, 2).toUpperCase() || '?';
+    var resume = [aboActif(u) ? abo : (u.etiquette ? etiquetteLabel(u.etiquette) + (u.club ? ' · ' + clubName(u.club) : '') : 'Compte gratuit'), u.nom ? (u.email || (u.telephone ? '+' + String(u.telephone).replace(/^\+/, '') : '')) : '', u.derniere_connexion ? 'vu le ' + new Date(u.derniere_connexion).toLocaleDateString('fr-FR') : ''].filter(Boolean).join(' · ');
+    var pastilles = [aboActif(u) ? ['abonné', 'var(--co,#c9a227)', 'var(--cn,#10283a)'] : null, u.etiquette ? [etiquetteLabel(u.etiquette), '#1d5e3a', '#fff'] : null,
+      (u.vestiaires || []).some(function (m) { return m.statut === 'valide'; }) ? ['vestiaire', '#2a4a6b', '#fff'] : null,
+      u.demande === 'en_attente' ? ['demande', '#8a5a00', '#fff'] : null, doublon(u) ? ['doublon ?', '#a3471b', '#fff'] : null, carnetDe(u) ? ['contact', catOf(carnetDe(u).categorie)[2], '#fff'] : null].filter(Boolean);
+    var ligne = E('button', { type: 'button', class: 'cba-ab-l', 'aria-expanded': String(deplie), onclick: function () { S.subRow = S.subRow || {}; S.subRow[u.id] = !deplie; render(); } },
+      E('span', { class: 'cba-ab-av', 'aria-hidden': 'true' }, ini),
+      E('span', { class: 'cba-ab-t' }, E('strong', {}, nomU), E('small', {}, resume)),
+      E('span', { class: 'cba-ab-p' }, pastilles.slice(0, 3).map(function (t) { return E('span', { class: 'cba-ab-pt', style: 'background:' + t[1] + ';color:' + t[2] }, t[0]); })),
+      E('span', { class: 'cba-ab-ch', 'aria-hidden': 'true' }, deplie ? '▴' : '▾'));
+    if (!deplie) return E('div', { class: 'cba-ab' }, ligne);
+    return E('div', { class: 'cba-ab is-open' }, ligne, E('div', { class: 'cba-ab-d' },
       E('div', { class: 'cba-row', style: 'justify-content:space-between' },
-        E('strong', { style: 'font-size:1.05rem' }, u.nom || u.email || (u.telephone ? '+' + String(u.telephone).replace(/^\+/, '') : 'Sans nom'),
+        E('span', {},
           u.etiquette ? E('span', { class: 'cba-tag', style: 'background:#1d5e3a' }, etiquetteLabel(u.etiquette) + (u.club ? ' · ' + clubName(u.club) : '')) : null,
           aboActif(u) ? E('span', { class: 'cba-tag dr' }, 'abonné') : null,
           (u.vestiaires || []).filter(function (m) { return m.statut === 'valide'; }).slice(0, 3).map(function (m) { return E('span', { class: 'cba-tag', style: 'background:#2a4a6b' }, posteVs(m) + ' · ' + clubName(m.club)); }),
@@ -2231,17 +2261,23 @@
             clubsList().map(function (c) { return E('option', { value: c.id, selected: c.id === u.club ? true : null }, c.name + (c.sport ? ' · ' + c.sport : '')); }))) : null,
         outilsBloc(u)],
       u.etiquette === 'admin' ? null : E('button', { type: 'button', class: 'cba-btn sm', style: 'margin-top:.8rem', 'aria-expanded': String(ouvert), onclick: function () { S.subOpen = S.subOpen || {}; S.subOpen[u.id] = !ouvert; render(); } }, ouvert ? 'Masquer les offres et postes' : 'Offres et postes (BE+, Vestiaire, coach…)'),
-      ouvert ? postesBloc(u) : null);
+      ouvert ? postesBloc(u) : null));
   }
   function subList() {
     var list = S.subs.filter(subMatches);
-    return E('div', {}, E('p', { style: 'color:var(--muted);margin:.4rem 0 .8rem' }, list.length + ' compte' + (list.length > 1 ? 's' : '') + (list.length !== S.subs.length ? ' sur ' + S.subs.length : '')),
-      list.length ? list.slice(0, 300).map(subCard) : E('p', {}, 'Aucun compte ne correspond.'),
+    S._subSeul = list.length === 1 ? list[0].id : null; // un seul résultat : sa fiche s'ouvre d'elle-même
+    var tout = S.subAll === true;
+    return E('div', {}, E('div', { class: 'cba-row', style: 'justify-content:space-between;margin:.4rem 0 .6rem' },
+        E('span', { style: 'color:var(--muted)' }, list.length + ' compte' + (list.length > 1 ? 's' : '') + (list.length !== S.subs.length ? ' sur ' + S.subs.length : '') + ' · touchez une ligne pour voir la fiche'),
+        list.length > 1 ? E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { S.subAll = !tout; S.subRow = {}; render(); } }, tout ? 'Tout replier' : 'Tout déplier') : null),
+      list.length ? E('div', { class: 'cba-abs' }, list.slice(0, 300).map(subCard)) : E('p', {}, 'Aucun compte ne correspond.'),
       list.length > 300 ? E('p', { style: 'color:var(--muted)' }, 'Seuls les 300 premiers sont affichés : affinez la recherche.') : null);
   }
   function viewSubs() {
     var head = [E('h1', { class: 'cba-h' }, 'Abonnés'),
-      E('p', { class: 'cba-sub' }, 'Toutes les personnes inscrites sur le site, avec leurs coordonnées et leur abonnement. Donnez ou retirez un accès à la rédaction avec les étiquettes : Rédacteur, Chef d’édition ou Correspondant de club (rattaché à un seul club). Les outils Réseau, Certifications, CRM & agents et Exports restent visibles par vous seul : autorisez-les une personne à la fois avec « Outils réservés ». Le bouton « Offres et postes » permet d’offrir une formule BE+ (ou Club PRO, Analyse vidéo, La Gazette…) et de placer la personne dans le Vestiaire d’un club comme joueur, parent, encadrant ou coach / staff. L’accès s’applique à leur prochaine ouverture du site.'),
+      E('p', { class: 'cba-sub' }, 'Toutes les personnes inscrites sur le site, une ligne par personne : touchez une ligne pour déplier sa fiche (coordonnées, abonnement, accès à la rédaction, offres et postes).'),
+      E('details', { class: 'cba-plus-info', style: 'margin:-.3rem 0 .8rem;color:var(--text-2)' }, E('summary', { style: 'cursor:pointer;font-weight:700' }, 'Ce que vous pouvez faire ici'),
+        E('p', { style: 'margin:.4rem 0 0' }, 'Étiquettes Rédacteur, Chef d’édition ou Correspondant de club (rattaché à un seul club) pour donner un accès à la rédaction. « Outils réservés » : Réseau, Certifications, CRM & agents et Exports, une personne à la fois. « Offres et postes » : offrir une formule BE+ (Club PRO, Analyse vidéo, La Gazette…) et placer la personne dans le Vestiaire d’un club comme joueur, parent, encadrant ou coach / staff. Autre façon d’ajouter des membres à un Vestiaire : ouvrez le Vestiaire du club › « + Ajouter un membre par son nom ou son prénom ». L’accès s’applique à leur prochaine ouverture du site.')),
       E('div', { class: 'cba-note' }, E('strong', {}, 'Données personnelles. '), 'Cette liste n’est visible que par vous (vérifié par Supabase). Utilisez ces coordonnées uniquement pour Casa Besports (RGPD) : ne les copiez pas ailleurs et ne les transmettez à personne.')];
     if (!S.loaded.subs) return head.concat(E('p', {}, 'Chargement…'));
     if (S.subsErr === 'sql') return head.concat(E('div', { class: 'cba-note' }, E('strong', {}, 'Une étape à faire une seule fois. '), 'Ouvrez Supabase › SQL Editor › New query, collez le contenu du fichier supabase/abonnes.sql du dépôt, puis cliquez « Run ». Revenez ensuite ici et cliquez « Actualiser ». (Guide : docs/ESPACE-ADMIN.md, partie « Abonnés »)'), E('button', { type: 'button', class: 'cba-btn', onclick: function () { S.loaded.subs = false; render(); loadSubs(); } }, 'Actualiser'));

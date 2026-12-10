@@ -4005,6 +4005,8 @@ img, video, canvas, svg { max-width: 100%; }
 .an-opt { text-align: left; border: 1.5px solid var(--line-2); background: var(--surface); color: var(--text); font: inherit; padding: .75rem .85rem; cursor: pointer; display: flex; flex-direction: column; gap: .2rem; min-height: 56px; }
 .an-opt b { font-size: 15px; }
 .an-opt span { font-size: 12.5px; color: var(--text-2); line-height: 1.4; }
+.vs-sec-choix { grid-template-columns: 1fr 1fr; }
+.vs-sec-choix .an-opt { min-height: 44px; align-items: center; }
 .an-opt.is-on { border-color: var(--rade, #10283a); box-shadow: inset 0 0 0 1.5px var(--rade, #10283a); background: var(--surface-2, var(--surface)); }
 .an-inv { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; justify-content: space-between; padding: .7rem 0; border-bottom: 1px solid var(--line); }
 .an-inv-t { flex: 1 1 220px; font-size: 14.5px; color: var(--text); line-height: 1.4; }
@@ -5632,19 +5634,25 @@ img, video, canvas, svg { max-width: 100%; }
           <sc-if value="{{vs.gestion.is}}" hint-placeholder-val="{{ false }}">
             <section class="vs-box" aria-labelledby="vs-ge">
               <span class="vs-k">Réservé au club</span><h3 id="vs-ge" class="vs-box-t" style="margin-bottom: .4rem">Les membres</h3>
-              <p style="margin: .2rem 0 .5rem"><button type="button" class="vs-lnk" onClick="{{vs.gestion.toggleAjout}}" aria-expanded="{{vs.gestion.pAjout}}">+ Ajouter un joueur ou un encadrant par son nom</button></p>
+              <p style="margin: .2rem 0 .5rem"><button type="button" class="vs-lnk" onClick="{{vs.gestion.toggleAjout}}" aria-expanded="{{vs.gestion.pAjout}}">{{vs.gestion.ajoutLabel}}</button></p>
               <sc-if value="{{vs.gestion.ajoutOuvert}}" hint-placeholder-val="{{ false }}"><div class="an-vs">
-                <p class="an-aide" style="margin-bottom: .5rem">Tapez son nom ou son prénom : s’il l’a autorisé, il entre tout de suite dans le Vestiaire (section seniors) ; sinon il reçoit une demande à accepter. Les jeunes restent inscrits par leurs parents.</p>
-                <div class="an-choix" role="group" aria-label="Ajouter comme">
-                  <button type="button" class="an-opt {{vs.gestion.clsJoueur}}" aria-pressed="{{vs.gestion.pJoueur}}" onClick="{{vs.gestion.commeJoueur}}"><b>Joueur ou joueuse</b><span>Répond aux convocations</span></button>
-                  <button type="button" class="an-opt {{vs.gestion.clsEncadrant}}" aria-pressed="{{vs.gestion.pEncadrant}}" onClick="{{vs.gestion.commeEncadrant}}"><b>Encadrant</b><span>Coach, dirigeant (nommez-le encadrant ensuite pour qu’il gère le planning)</span></button>
+                <p class="an-aide" style="margin-bottom: .5rem">{{vs.gestion.aideAjout}}</p>
+                <sc-if value="{{vs.gestion.admin}}" hint-placeholder-val="{{ false }}">
+                  <div class="an-choix vs-sec-choix" role="group" aria-label="Section">
+                    <sc-for list="{{vs.gestion.sections}}" as="o" hint-placeholder-count="2"><button type="button" class="an-opt {{o.cls}}" aria-pressed="{{o.p}}" onClick="{{o.pick}}"><b>{{o.l}}</b></button></sc-for>
+                  </div>
+                </sc-if>
+                <div class="an-choix" role="group" aria-label="Ajouter comme" style="margin-top: .5rem">
+                  <sc-for list="{{vs.gestion.commes}}" as="o" hint-placeholder-count="2"><button type="button" class="an-opt {{o.cls}}" aria-pressed="{{o.p}}" onClick="{{o.pick}}"><b>{{o.b}}</b><span>{{o.sub}}</span></button></sc-for>
                 </div>
+                <sc-if value="{{vs.gestion.parent}}" hint-placeholder-val="{{ false }}"><label class="dc-l" style="margin-top: .5rem">Prénom de l’enfant et initiale du nom<input class="field" value="{{vs.gestion.enfant}}" onChange="{{vs.gestion.onEnfant}}" maxlength="40" placeholder="ex. Lina M."></label><p class="an-aide">Seuls le prénom et l’initiale apparaissent, visibles du club et du parent seulement.</p></sc-if>
+                <sc-if value="{{vs.gestion.jeuneJoueur}}" hint-placeholder-val="{{ false }}"><p class="an-aide">Section jeunes : son nom s’affichera en prénom + initiale. Pour un enfant de moins de 15 ans, ajoutez plutôt le compte du parent (rôle « Parent d’un jeune »).</p></sc-if>
                 <label class="dc-l" style="margin-top: .5rem">Équipe (facultatif)<input class="field" value="{{vs.gestion.equipe}}" onChange="{{vs.gestion.onEquipe}}" maxlength="30" placeholder="ex. Seniors A"></label>
                 <div class="an-find">
                   <label class="dc-l">Nom ou prénom<input class="field" type="search" value="{{vs.gestion.trouver.q}}" onChange="{{vs.gestion.trouver.onQ}}" placeholder="{{vs.gestion.trouver.placeholder}}" autocomplete="off"></label>
                   <sc-if value="{{vs.gestion.trouver.court}}" hint-placeholder-val="{{ false }}"><p class="an-aide">{{vs.gestion.trouver.aide}}</p></sc-if>
                   <sc-if value="{{vs.gestion.trouver.busy}}" hint-placeholder-val="{{ false }}"><p class="an-aide">Recherche…</p></sc-if>
-                  <sc-if value="{{vs.gestion.trouver.vide}}" hint-placeholder-val="{{ false }}"><p class="an-aide">Personne à ce nom parmi les membres qui acceptent d’être retrouvés. Essayez le prénom seul, ou son pseudo.</p></sc-if>
+                  <sc-if value="{{vs.gestion.trouver.vide}}" hint-placeholder-val="{{ false }}"><p class="an-aide">{{vs.gestion.videTxt}}</p></sc-if>
                   <sc-if value="{{vs.gestion.trouver.sql}}" hint-placeholder-val="{{ false }}"><p class="an-aide">{{vs.gestion.trouver.sqlTxt}}</p></sc-if>
                   <div class="an-res">
                     <sc-for list="{{vs.gestion.trouver.res}}" as="p" hint-placeholder-count="0">
