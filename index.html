@@ -3914,6 +3914,18 @@ img, video, canvas, svg { max-width: 100%; }
 .jx-duo-pod button { min-height: 40px; padding: 0 .9rem; background: #10283a; color: #fff; border: 0; font: 800 13px/1 var(--bn-font, sans-serif); text-transform: uppercase; cursor: pointer; }
 .jx-duo-ok { font-size: 13px; color: var(--muted); }
 @media (max-width: 520px) { .jx-duo-noms, .jx-duo-score { grid-template-columns: 1fr; } }
+.jx-cad { margin-top: 1rem; } .jx-cad-tete { display: flex; justify-content: space-between; align-items: flex-start; gap: .8rem; }
+.jx-cad-badge { flex: none; background: var(--jx-sun); color: #10283a; font: 800 18px/1 var(--bn-font, sans-serif); padding: .45rem .7rem; }
+.jx-cad-bar { background: var(--surface-2); } .jx-cad-etat { font: 800 14px/1.3 var(--bn-font, sans-serif); margin: .5rem 0 .8rem; color: var(--ink); } .jx-cad-etat small { font: 400 12px/1.3 var(--font-body, sans-serif); color: var(--muted); }
+.jx-cad-liste { display: grid; gap: .5rem; }
+.jx-cad-it { border: 1.5px solid var(--line-2); background: var(--surface); } .jx-cad-it.is-on { border-color: var(--jx-rade); box-shadow: inset 4px 0 0 var(--jx-sun); }
+.jx-cad-b { display: flex; gap: .8rem; align-items: center; width: 100%; padding: .75rem .9rem; background: none; border: 0; text-align: left; color: var(--ink); cursor: pointer; font-family: inherit; }
+.jx-cad-b img { width: 56px; height: 56px; object-fit: cover; flex: none; }
+.jx-cad-b span { display: flex; flex-direction: column; gap: .15rem; } .jx-cad-b b { font: 800 15px/1.2 var(--bn-font, sans-serif); text-transform: uppercase; }
+.jx-cad-b em { font-style: normal; font-size: 13px; font-weight: 700; } .jx-cad-b i { font-style: normal; font: 800 13px/1 var(--bn-font, sans-serif); color: #a5710f; } .jx-cad-b small { font-size: 13px; color: var(--muted); line-height: 1.35; }
+.jx-cad-go { display: flex; flex-wrap: wrap; gap: .6rem; align-items: flex-end; padding: 0 .9rem .9rem; } .jx-cad-go .btn { min-height: 48px; }
+.jx-cad-go select { min-height: 48px; padding: 0 .6rem; font-size: 15px; border: 1.5px solid var(--line-2); background: var(--bg); color: var(--ink); border-radius: 0; text-transform: none; letter-spacing: 0; font-weight: 400; }
+.jx-cad-dem { margin: .3rem 0 0; padding-left: 1.1rem; font-size: 14px; } .jx-cad-dem small { color: var(--muted); }
 .jx-modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; margin-bottom: 1rem; }
 .jx-mode { display: flex; flex-direction: column; align-items: flex-start; gap: .25rem; min-height: 72px; padding: .8rem .9rem; border: 1.5px solid var(--line-2); background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: inherit; border-radius: 0; }
 .jx-mode b { font: 800 16px/1.1 var(--bn-font, sans-serif); text-transform: uppercase; letter-spacing: .02em; }
@@ -6304,6 +6316,40 @@ img, video, canvas, svg { max-width: 100%; }
               <div class="jx-wstat"><span>{{jx.cartes.cartes}} carte(s) débloquée(s) avec les jeux</span><span>{{jx.cartes.total}} points gagnés en tout</span><span>{{jx.cartes.aujourdhui}}</span></div>
             </div>
           </div>
+
+          <!-- Cadeaux de fidélité : tous les 10 000 points gagnés (contenus/cadeaux.js, js/jeux.js valsCadeaux) -->
+          <section class="jx-card jx-cad" aria-labelledby="jx-cad-t">
+            <div class="jx-cad-tete">
+              <div><span class="jx-k">Cadeaux de fidélité</span><h2 id="jx-cad-t" class="jx-h2">Tous les {{jx.cadeaux.seuil}} points, un cadeau</h2></div>
+              <sc-if value="{{jx.cadeaux.aDispo}}" hint-placeholder-val="{{ false }}"><span class="jx-cad-badge">🎁 {{jx.cadeaux.dispo}}</span></sc-if>
+            </div>
+            <p class="jx-p" style="margin: 0 0 .7rem">{{jx.cadeaux.intro}}</p>
+            <div class="jx-wbar jx-cad-bar" aria-hidden="true"><span style="width: {{jx.cadeaux.pct}}"></span></div>
+            <p class="jx-cad-etat">{{jx.cadeaux.etat}} <small>({{jx.cadeaux.total}} points gagnés en tout)</small></p>
+            <div class="jx-cad-liste">
+              <sc-for list="{{jx.cadeaux.liste}}" as="g" hint-placeholder-count="3">
+                <div class="jx-cad-it {{g.cls}}">
+                  <button type="button" class="jx-cad-b" onClick="{{g.choisir}}" aria-expanded="{{g.on}}">
+                    <sc-if value="{{g.hasImg}}" hint-placeholder-val="{{ false }}"><img src="{{g.img}}" alt="" loading="lazy"></sc-if>
+                    <span><b>{{g.titre}}</b><sc-if value="{{g.hasPart}}" hint-placeholder-val="{{ false }}"><em>{{g.part}}</em></sc-if><sc-if value="{{g.hasValeur}}" hint-placeholder-val="{{ false }}"><i>{{g.valeur}}</i></sc-if><small>{{g.desc}}</small></span>
+                  </button>
+                  <sc-if value="{{g.on}}" hint-placeholder-val="{{ false }}">
+                    <div class="jx-cad-go">
+                      <sc-if value="{{g.auChoix}}" hint-placeholder-val="{{ false }}">
+                        <label class="jx-duo-l">Chez quel partenaire ?<x-select class="field" value="{{g.partSel}}" onChange="{{g.onPart}}"><x-option value="">Choisir…</x-option><sc-for list="{{g.parts}}" as="o" hint-placeholder-count="3"><x-option value="{{o.v}}">{{o.l}}</x-option></sc-for></x-select></label>
+                      </sc-if>
+                      <button type="button" class="btn btn-dark" onClick="{{g.demander}}">Demander ce cadeau</button>
+                    </div>
+                  </sc-if>
+                </div>
+              </sc-for>
+            </div>
+            <sc-if value="{{jx.cadeaux.pasDispo}}" hint-placeholder-val="{{ true }}"><p class="jx-note">Choisissez votre cadeau dès que le palier est atteint. Les points restent à vous : débloquer des cartes joueurs ne vous fait pas perdre votre cadeau.</p></sc-if>
+            <sc-if value="{{jx.cadeaux.hasDemandes}}" hint-placeholder-val="{{ false }}">
+              <p class="jx-k" style="margin-top: .9rem">Mes demandes</p>
+              <ul class="jx-cad-dem"><sc-for list="{{jx.cadeaux.demandes}}" as="d" hint-placeholder-count="1"><li>{{d.titre}} <small>· demandé le {{d.le}}</small></li></sc-for></ul>
+            </sc-if>
+          </section>
 
           <sc-if value="{{jx.cartes.hasDer}}" hint-placeholder-val="{{ false }}">
             <div class="jx-card">
@@ -11925,6 +11971,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 <script src="contenus/quiz.js?v=__VERSION__"></script>
 <script src="contenus/quiz-sports.js?v=__VERSION__"></script>
 <script src="contenus/grille-joueurs.js?v=__VERSION__"></script>
+<script src="contenus/cadeaux.js?v=__VERSION__"></script>
 <script src="contenus/culture.js?v=__VERSION__"></script>
 <script src="contenus/fonds.js?v=__VERSION__"></script>
 <script src="contenus/legal.js?v=__VERSION__"></script>

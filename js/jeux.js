@@ -11,6 +11,8 @@
  *     À deux sur un téléphone : chacun son tour, trois cases alignées pour gagner (nouvelle grille à chaque partie).
  *     Joueurs et critères : contenus/grille-joueurs.js.
  *  3. Mes cartes : les points gagnés aux jeux débloquent les cartes des joueurs des clubs (albums des clubs).
+ *  4. Cadeaux de fidélité : tous les 10 000 points gagnés, un cadeau au choix (carte cadeau partenaire, offre BE+…),
+ *     demandé à l'administrateur (Messagerie). Catalogue : contenus/cadeaux.js.
  *     100 points = 1 carte, 500 points au plus par jour. Chaque question affiche sa discipline en grand.
  *
  * Réglages, prénoms et parties gardés sur l'appareil (localStorage « cb-jeux-v1 »). En réseau, seuls le prénom,
@@ -650,7 +652,8 @@ var CasaJeux = (function () {
   function cagnotte() {
     var v = lireLS(clePts(), {}) || {};
     return { solde: Math.max(0, +v.solde || 0), total: Math.max(0, +v.total || 0), cartes: Math.max(0, +v.cartes || 0), jour: v.jour || '', duJour: +v.duJour || 0,
-      parties: Array.isArray(v.parties) ? v.parties : [], derniere: v.derniere || null };
+      parties: Array.isArray(v.parties) ? v.parties : [], derniere: v.derniere || null,
+      cadeaux: Math.max(0, +v.cadeaux || 0), demandes: Array.isArray(v.demandes) ? v.demandes : [] };
   }
   // Ajoute des points (une seule fois par partie), dans la limite de MAX_JOUR par jour
   function crediter(pts, idPartie) {
@@ -726,6 +729,63 @@ var CasaJeux = (function () {
     };
   }
 
+
+  /* ================= 4. Les cadeaux de fidélité : tous les 10 000 points gagnés ================= */
+  // Catalogue : contenus/cadeaux.js (Espace admin › Contenus du site › Jeux : cadeaux de fidélité),
+  // plus les cadeaux proposés par les partenaires dans leur espace et validés par l'administrateur (js/espace-partenaire.js).
+  // Le palier compte les points GAGNÉS (pas le solde) : débloquer des cartes joueurs ne fait pas perdre le cadeau.
+  // La demande part dans la Messagerie de l'administrateur, qui vérifie et remet le cadeau.
+  function catalogue() {
+    var C = window.CASA_CADEAUX || {}, seuil = Math.max(1000, +C.seuil || 10000);
+    var parts = (window.CASA_PARTENAIRES || []).filter(function (p) { return p && p.id && p.name && p.real !== false; });
+    var nomPart = function (id) { var p = parts.find(function (x) { return x.id === id; }); return p ? p.name : ''; };
+    var liste = (Array.isArray(C.cadeaux) ? C.cadeaux : []).filter(function (x) { return x && x.titre && x.actif !== false; });
+    try { if (window.CasaEspacePartenaire && window.CasaEspacePartenaire.cadeaux) liste = liste.concat(window.CasaEspacePartenaire.cadeaux()); } catch (e) {}
+    return { seuil: seuil, intro: C.intro || '', parts: parts, liste: liste.map(function (x, i) {
+      return { id: String(x.id || 'c' + i), titre: String(x.titre), type: x.type || 'offre', partenaire: x.partenaire || '', partNom: nomPart(x.partenaire) || x.partNom || '',
+        valeur: String(x.valeur || ''), description: String(x.description || ''), img: x.img || '', auChoix: x.type === 'partenaire' && !x.partenaire };
+    }) };
+  }
+  function valsCadeaux(s) {
+    var K = catalogue(), c = cagnotte(), A = window.CasaAuth || {};
+    var gagnes = Math.floor(c.total / K.seuil), dispo = Math.max(0, gagnes - c.cadeaux);
+    var reste = K.seuil - (c.total % K.seuil);
+    var sel = s.jxCad || '', partSel = s.jxCadPart || '';
+    var demander = function (x) {
+      if (dispo < 1) { dire('Encore ' + reste + ' points avant votre prochain cadeau.'); return; }
+      if (!A.on || !A.user) { dire('Connectez-vous pour recevoir votre cadeau : il est envoyé à votre compte.'); if (app) app.setState({ loginOpen: true }); return; }
+      if (x.auChoix && !partSel) { dire('Choisissez le partenaire chez qui utiliser votre carte cadeau.'); return; }
+      var part = x.auChoix ? (K.parts.find(function (p) { return p.id === partSel; }) || {}).name : x.partNom;
+      var u = A.user, m = u.user_metadata || {}, nom = m.name || m.full_name || (app && app.state && app.state.name) || '';
+      var titre = x.titre + (part ? ' · ' + part : '') + (x.valeur ? ' · ' + x.valeur : '');
+      if (!window.confirm('Demander « ' + titre + ' » ?\nCasa Besports vérifie vos points puis vous remet le cadeau (par e-mail ou dans votre compte).')) return;
+      var lead = { source: 'Cadeau fidélité BE+', nom: nom, email: u.email || '', telephone: u.phone ? '+' + String(u.phone).replace(/^\+/, '') : '', sujet: 'Cadeau 10 000 points : ' + titre,
+        message: 'Cadeau choisi : ' + titre + '\nPoints gagnés aux jeux : ' + c.total + ' (palier n° ' + (c.cadeaux + 1) + ' de ' + K.seuil + ' points)\nCartes joueurs débloquées : ' + c.cartes + '\nCompte : ' + (u.id || '') +
+          '\n\nÀ vérifier : les points sont comptés sur l’appareil de l’abonné.', page: '#/jeux', consentement: 'oui' };
+      if (!A.saveLead) { dire('Envoi impossible pour l’instant : réessayez plus tard.'); return; }
+      A.saveLead(lead).then(function () {
+        var c2 = cagnotte(); c2.cadeaux += 1; c2.demandes = c2.demandes.concat([{ titre: titre, le: new Date().toISOString() }]).slice(-20); ecrireLS(clePts(), c2);
+        dire('Demande envoyée : Casa Besports vous contacte pour vous remettre « ' + titre + ' ».'); if (app) app.setState({ jxCad: '', jxCadPart: '' });
+      }, function (e) { dire('Envoi impossible : ' + ((e && e.message) || 'réessayez plus tard')); });
+    };
+    return {
+      seuil: K.seuil.toLocaleString('fr-FR'), intro: K.intro, dispo: dispo, aDispo: dispo > 0, pasDispo: dispo < 1,
+      pct: Math.round((c.total % K.seuil) / K.seuil * 100) + '%',
+      etat: dispo > 0 ? (dispo > 1 ? dispo + ' cadeaux à choisir !' : 'Un cadeau à choisir !') : 'Encore ' + reste.toLocaleString('fr-FR') + ' points avant votre prochain cadeau',
+      total: c.total.toLocaleString('fr-FR'),
+      liste: K.liste.map(function (x) {
+        var on = sel === x.id;
+        return { titre: x.titre, valeur: x.valeur || (x.type === 'partenaire' ? 'Montant précisé à la validation' : ''), hasValeur: !!(x.valeur || x.type === 'partenaire'), desc: x.description,
+          part: x.partNom, hasPart: !!x.partNom, img: x.img, hasImg: !!x.img, cls: on ? 'is-on' : '', on: on && dispo > 0, auChoix: on && x.auChoix,
+          parts: K.parts.map(function (p) { return { v: p.id, l: p.name + (p.city ? ' · ' + p.city : '') }; }), partSel: partSel,
+          onPart: function (e) { app.setState({ jxCadPart: e.target.value }); },
+          choisir: function () { app.setState({ jxCad: on ? '' : x.id, jxCadPart: '' }); }, demander: function () { demander(x); } };
+      }),
+      vide: !K.liste.length,
+      demandes: c.demandes.slice().reverse().map(function (d) { return { titre: d.titre, le: new Date(d.le).toLocaleDateString('fr-FR') }; }), hasDemandes: c.demandes.length > 0
+    };
+  }
+
   /* ================= la page ================= */
   function vals(a, ctx) {
     app = a;
@@ -743,7 +803,7 @@ var CasaJeux = (function () {
       }),
       isQuiz: tab === 'quiz', isGrille: tab === 'grille', isCartes: tab === 'cartes',
       pts: { solde: String(cg.solde), dispo: Math.floor(cg.solde / PRIX_CARTE), msg: cg.solde >= PRIX_CARTE ? Math.floor(cg.solde / PRIX_CARTE) + ' carte' + (cg.solde >= 2 * PRIX_CARTE ? 's' : '') + ' joueur à débloquer' : 'Encore ' + (PRIX_CARTE - cg.solde) + ' points pour une carte joueur', voir: voirCartes, show: tab !== 'cartes' },
-      quiz: Q, net: N, grille: tab === 'grille' && !duo ? valsGrille(s) : {}, duo: tab === 'grille' && duo ? valsDuo(s) : {}, cartes: tab === 'cartes' ? valsCartes(s, ctx) : {},
+      quiz: Q, net: N, grille: tab === 'grille' && !duo ? valsGrille(s) : {}, duo: tab === 'grille' && duo ? valsDuo(s) : {}, cartes: tab === 'cartes' ? valsCartes(s, ctx) : {}, cadeaux: tab === 'cartes' ? valsCadeaux(s) : {},
       gSolo: !duo, gDuo: duo, gSoloCls: duo ? '' : 'is-on', gDuoCls: duo ? 'is-on' : '', gSoloP: duo ? 'false' : 'true', gDuoP: duo ? 'true' : 'false',
       goSolo: function () { mem.grilleMode = 'solo'; save(); a.setState({ jxCase: -1, jxGr: '' }); }, goDuo: function () { mem.grilleMode = 'duo'; save(); a.setState({ jxCase: -1, jxGr: '' }); }
     };
