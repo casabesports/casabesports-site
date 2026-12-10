@@ -469,6 +469,7 @@
     else if (t === 'team') loadTeam();
     else if (t === 'subs') loadSubs();
     else if (t === 'carnet') loadCarnet();
+    else if (t === 'parts') loadParts();
     else if (t === 'clics') loadClics();
     else if (t === 'notif') loadNotif();
     else if (t === 'img') loadImages();
@@ -492,7 +493,7 @@
     // Fenêtres ouvertes par-dessus (assistant IA, rognage) : gardées quand l'espace se redessine
     var garder = Array.prototype.slice.call(root.children).filter(function (c) { return c.classList && c.classList.contains('cba-keep'); });
     root.textContent = '';
-    var tabs = [['msg', 'Messagerie', unread()], ['content', 'Contenus du site', 0], ['sport', 'Résultats', 0], ['direct', 'Direct BE+', 0], ['img', 'Images', 0], ['subs', 'Abonnés', 0], ['carnet', 'Carnet de contacts', 0], ['clics', 'Clics boutiques', 0], ['notif', 'Notifications', 0], ['diapos', 'Diapos', 0], ['valid', 'Demandes à valider', pendingVal()], ['team', 'Équipe et accès', pendingReqs()], ['help', 'Aide', 0]];
+    var tabs = [['msg', 'Messagerie', unread()], ['content', 'Contenus du site', 0], ['sport', 'Résultats', 0], ['direct', 'Direct BE+', 0], ['img', 'Images', 0], ['subs', 'Abonnés', 0], ['carnet', 'Carnet de contacts', 0], ['parts', 'Partenaires', (S.pp || []).filter(function (x) { return x.statut === 'propose'; }).length], ['clics', 'Clics boutiques', 0], ['notif', 'Notifications', 0], ['diapos', 'Diapos', 0], ['valid', 'Demandes à valider', pendingVal()], ['team', 'Équipe et accès', pendingReqs()], ['help', 'Aide', 0]];
     // Onglets en panneau latéral gauche (même style que le menu « Plus » du site) : toujours visible sur grand écran, tiroir sur téléphone
     var cur = tabs.filter(function (t) { return t[0] === S.tab; })[0] || tabs[0];
     var alerts = tabs.reduce(function (n, t) { return n + (t[2] || 0); }, 0);
@@ -520,7 +521,7 @@
     var w = E('div', { class: 'cba-wrap' });
     if (S.setup === 'sql') add(w, E('div', { class: 'cba-note' }, E('strong', {}, 'Une étape à faire une seule fois. '), 'La base de l’espace administrateur n’est pas encore installée : ouvrez Supabase › SQL Editor › New query, collez le contenu du fichier supabase/administration.sql du dépôt, puis cliquez « Run ». Rechargez ensuite cette page. (Guide : docs/ESPACE-ADMIN.md)'));
     else if (S.setup === 'norole') add(w, E('div', { class: 'cba-note' }, 'Votre compte n’est pas reconnu comme administrateur par Supabase : vérifiez que votre adresse e-mail est confirmée et qu’elle figure dans la table « equipe » avec le rôle admin.'));
-    add(w, ({ msg: viewMsg, content: viewContent, sport: viewSport, direct: viewDirect, img: viewImages, subs: viewSubs, carnet: viewCarnet, clics: viewClics, notif: viewNotif, diapos: viewDiapos, valid: viewValid, team: viewTeam, help: viewHelp })[S.tab]());
+    add(w, ({ msg: viewMsg, content: viewContent, sport: viewSport, direct: viewDirect, img: viewImages, subs: viewSubs, carnet: viewCarnet, parts: viewParts, clics: viewClics, notif: viewNotif, diapos: viewDiapos, valid: viewValid, team: viewTeam, help: viewHelp })[S.tab]());
     add(body, w); add(main, body);
     body.scrollTop = y;
     garder.forEach(function (c) { root.appendChild(c); });
@@ -1461,7 +1462,7 @@
     id: 'Identifiant (laissez vide : rempli automatiquement)'
   };
   function vSrc(u) { return typeof window.cbVideoSource === 'function' ? window.cbVideoSource(u) : { kind: u ? 'lien' : 'vide', thumb: '', embed: '' }; }
-  function dateFr() { try { return new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }); } catch (e) { return ''; } }
+  function dateJour() { try { return new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }); } catch (e) { return ''; } }
   // Avant publication : on retire les fiches restées vides et on complète ce qui manque
   function videosCleanup(arr) {
     for (var i = arr.length - 1; i >= 0; i--) {
@@ -1470,8 +1471,8 @@
       var vide = !String(x.url || '').trim() && !String(x.title || '').trim() && !String(x.dek || '').trim() && !String(x.img || '').trim();
       if (vide) { arr.splice(i, 1); continue; }
       x.url = String(x.url || '').trim();
-      if (!x.title) x.title = 'Vidéo du ' + (x.date || dateFr());
-      if (!x.date) x.date = dateFr();
+      if (!x.title) x.title = 'Vidéo du ' + (x.date || dateJour());
+      if (!x.date) x.date = dateJour();
       if (!x.id) x.id = slug(x.title) + '-' + Math.random().toString(36).slice(2, 6);
     }
   }
@@ -1482,7 +1483,7 @@
     return fetch(api + encodeURIComponent(url)).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { return d || null; }, function () { return null; });
   }
   function newVideo(url, extra) {
-    var it = Object.assign(clone(TEMPLATES.CASA_VIDEOS), { url: url || '', date: dateFr() }, extra || {});
+    var it = Object.assign(clone(TEMPLATES.CASA_VIDEOS), { url: url || '', date: dateJour() }, extra || {});
     S.work.unshift(it); S.openCards = {}; S.openCards[S.key + '[0]'] = true; mark(); render();
     var b = root && root.querySelector('.cba-vid-list'); if (b) b.scrollIntoView({ block: 'start' });
     return it;
@@ -2304,6 +2305,77 @@
       holder);
   }
 
+
+  // ================= PARTENAIRES : accès à l'espace partenaire et fiches à valider (supabase/partenaires-redaction.sql) =================
+  // Une adresse e-mail = un partenaire. Le partenaire propose produits, offres aux abonnés et cadeaux de fidélité ;
+  // rien n'apparaît sur le site avant « Publier ». Guide : docs/ESPACE-PARTENAIRES.md
+  var PP_TYPES = { produit: 'Produit', offre: 'Offre abonnés', cadeau: 'Cadeau fidélité' };
+  var PP_ST = { propose: ['À valider', '#8a5a00'], publie: ['En ligne', '#1d5e3a'], refuse: ['Refusée', '#9b1c2b'], retire: ['Retirée', '#4a5560'] };
+  function ppSql(e) { return /partenaires_|mon_partenaire|does not exist|PGRST20[25]|42P01|schema cache/i.test(String((e && (e.message || e.code)) || '')); }
+  function loadParts() {
+    S.ppErr = null;
+    Promise.all([db(function (c) { return c.from('partenaires_acces').select('*').order('cree_le', { ascending: false }); }),
+      db(function (c) { return c.from('partenaires_produits').select('*').order('modifie_le', { ascending: false }).limit(300); })])
+      .then(function (r) { S.ppAcc = r[0] || []; S.pp = r[1] || []; S.loaded.parts = true; render(); }, function (e) { S.ppErr = ppSql(e) ? 'sql' : (e && e.message) || 'Erreur'; S.loaded.parts = true; render(); });
+  }
+  function ppPartenaires() { return (Array.isArray(window.CASA_PARTENAIRES) ? window.CASA_PARTENAIRES : []).filter(function (p) { return p && p.id && p.name; }); }
+  function ppNom(id) { var p = ppPartenaires().filter(function (x) { return x.id === id; })[0]; return p ? p.name : id; }
+  function ppStatut(x, statut, note) {
+    db(function (c) { return c.from('partenaires_produits').update({ statut: statut, note_admin: note || null }).eq('id', x.id); }).then(function () {
+      toast(statut === 'publie' ? 'Fiche publiée sur la page du partenaire' : statut === 'refuse' ? 'Fiche refusée : le partenaire voit votre message' : 'Fiche retirée du site');
+      loadParts(); if (window.CasaEspacePartenaire) window.CasaEspacePartenaire.charger(true);
+    }, err);
+  }
+  function viewParts() {
+    var head = [E('h1', { class: 'cba-h' }, 'Partenaires'),
+      E('details', { class: 'cba-aide-pli' }, E('summary', {}, 'Comment ça marche'), E('p', { class: 'cba-sub' }, 'Donnez un accès à l’espace partenaire : l’adresse e-mail du commerçant, reliée à sa fiche de la page Partenaires. Il se connecte avec cette adresse et ouvre « Espace partenaires » (bas de page). Il y propose ses produits, ses offres pour les abonnés BE+ et ses cadeaux de fidélité (Jeux, 10 000 points). Rien n’apparaît sur le site avant que vous cliquiez « Publier ». Les fiches partenaires elles-mêmes (logo, adresse, horaires) se modifient toujours dans Contenus du site › Partenaires.'))];
+    if (!S.loaded.parts) return head.concat(E('p', {}, 'Chargement…'));
+    if (S.ppErr === 'sql') return head.concat(E('div', { class: 'cba-note' }, E('strong', {}, 'Une étape à faire une seule fois. '), 'Supabase › SQL Editor › New query, collez supabase/partenaires-redaction.sql, « Run », puis « Actualiser ».'), E('button', { type: 'button', class: 'cba-btn', onclick: function () { S.loaded.parts = false; render(); loadParts(); } }, 'Actualiser'));
+    if (S.ppErr) return head.concat(E('div', { class: 'cba-note' }, 'Chargement impossible : ' + S.ppErr), E('button', { type: 'button', class: 'cba-btn', onclick: loadParts }, 'Réessayer'));
+    var parts = ppPartenaires(), f = S.ppForm = S.ppForm || { email: '', partenaire: '' };
+    var aValider = (S.pp || []).filter(function (x) { return x.statut === 'propose'; }), autres = (S.pp || []).filter(function (x) { return x.statut !== 'propose'; });
+    var fiche = function (x) {
+      var st = PP_ST[x.statut] || PP_ST.propose;
+      return E('div', { class: 'cba-card' },
+        E('div', { style: 'display:flex;gap:.8rem;align-items:flex-start' },
+          x.image ? E('img', { src: x.image, alt: '', style: 'width:84px;height:84px;object-fit:cover;flex:none' }) : null,
+          E('div', { style: 'flex:1;min-width:0' },
+            E('strong', { style: 'font-size:1.02rem' }, x.titre), E('span', { class: 'cba-tag', style: 'background:' + st[1] }, st[0]), E('span', { class: 'cba-tag dr' }, PP_TYPES[x.type] || x.type),
+            E('p', { style: 'margin:.25rem 0;color:var(--muted);font-size:13px' }, [ppNom(x.partenaire), x.prix, x.debut ? 'dès le ' + dateFr(x.debut) : '', x.fin ? 'jusqu’au ' + dateFr(x.fin) : '', 'modifiée le ' + dateFr(x.modifie_le)].filter(Boolean).join(' · ')),
+            x.description ? E('p', { style: 'margin:.3rem 0;white-space:pre-line' }, x.description) : null,
+            x.lien ? E('a', { href: x.lien, target: '_blank', rel: 'noopener noreferrer' }, x.lien) : null,
+            x.type === 'cadeau' ? E('p', { class: 'cba-note', style: 'margin:.5rem 0 0' }, 'Cadeau de fidélité : une fois publié, il apparaît dans Jeux › Mes cartes. Vérifiez la valeur avec le partenaire.') : null)),
+        E('div', { class: 'cba-row', style: 'margin-top:.6rem' },
+          x.statut !== 'publie' ? E('button', { type: 'button', class: 'cba-btn sm pri', onclick: function () { ppStatut(x, 'publie'); } }, 'Publier') : null,
+          x.statut === 'propose' ? E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { var n = prompt('Message pour le partenaire (ce qu’il doit corriger) :', ''); if (n === null) return; ppStatut(x, 'refuse', n); } }, 'Refuser avec un message') : null,
+          x.statut === 'publie' ? E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { ppStatut(x, 'retire'); } }, 'Retirer du site') : null,
+          E('button', { type: 'button', class: 'cba-btn sm dan', onclick: function () { if (!confirm('Supprimer définitivement « ' + x.titre + ' » ?')) return; db(function (c) { return c.from('partenaires_produits').delete().eq('id', x.id); }).then(function () { toast('Fiche supprimée'); loadParts(); }, err); } }, 'Supprimer')));
+    };
+    return head.concat(
+      E('div', { class: 'cba-row', style: 'justify-content:flex-end' }, E('button', { type: 'button', class: 'cba-btn sm', onclick: loadParts }, 'Actualiser')),
+      E('h2', { style: 'font-size:1.1rem;margin:.6rem 0' }, 'À valider (' + aValider.length + ')'),
+      aValider.length ? aValider.map(fiche) : E('p', { style: 'color:var(--muted)' }, 'Aucune fiche en attente.'),
+      E('h2', { style: 'font-size:1.1rem;margin:1.2rem 0 .6rem' }, 'Accès à l’espace partenaire'),
+      E('div', { class: 'cba-card' },
+        E('div', { class: 'cba-row' },
+          E('input', { class: 'cba-in', type: 'email', style: 'flex:2 1 220px;width:auto', placeholder: 'Adresse e-mail du partenaire', value: f.email, oninput: function (e) { f.email = e.target.value; } }),
+          E('select', { class: 'cba-in', style: 'flex:1 1 180px;width:auto', 'aria-label': 'Partenaire', onchange: function (e) { f.partenaire = e.target.value; } },
+            E('option', { value: '' }, 'Choisir le partenaire…'), parts.map(function (p) { return E('option', { value: p.id, selected: p.id === f.partenaire ? true : null }, p.name); })),
+          E('button', { type: 'button', class: 'cba-btn sm pri', onclick: function () {
+            var m = String(f.email || '').trim().toLowerCase();
+            if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)) { toast('Adresse e-mail invalide', true); return; }
+            if (!f.partenaire) { toast('Choisissez le partenaire', true); return; }
+            db(function (c) { return c.from('partenaires_acces').upsert({ email: m, partenaire: f.partenaire, nom: ppNom(f.partenaire) }, { onConflict: 'email' }); }).then(function () { toast('Accès donné : ' + m + ' gère « ' + ppNom(f.partenaire) + ' »'); S.ppForm = null; loadParts(); }, err);
+          } }, 'Donner l’accès')),
+        (S.ppAcc || []).length ? E('ul', { style: 'margin:.8rem 0 0;padding-left:1.1rem' }, S.ppAcc.map(function (a) {
+          return E('li', { style: 'margin:.3rem 0' }, E('strong', {}, a.email), ' → ', ppNom(a.partenaire),
+            E('button', { type: 'button', class: 'cba-btn sm dan', style: 'margin-left:.5rem', onclick: function () { if (!confirm('Retirer l’accès de ' + a.email + ' ?')) return; db(function (c) { return c.from('partenaires_acces').delete().eq('email', a.email); }).then(function () { toast('Accès retiré'); loadParts(); }, err); } }, 'Retirer'));
+        })) : E('p', { style: 'color:var(--muted);margin:.6rem 0 0' }, 'Aucun accès donné pour l’instant.'),
+        E('p', { style: 'color:var(--muted);font-size:13px;margin:.6rem 0 0' }, 'Le partenaire doit se connecter avec exactement cette adresse (e-mail confirmé).')),
+      E('h2', { style: 'font-size:1.1rem;margin:1.2rem 0 .6rem' }, 'Toutes les fiches (' + autres.length + ')'),
+      autres.length ? autres.map(fiche) : E('p', { style: 'color:var(--muted)' }, 'Aucune fiche publiée, refusée ou retirée.'));
+  }
+
   // ================= CARNET DE CONTACTS (supabase/carnet.sql) =================
   // Les personnes avec qui l'administrateur traite directement : clubs, associations, entreprises, villes, médias, contacts utiles.
   // Alimenté depuis l'onglet Abonnés (« Ajouter aux contacts ») ou à la main. Lisible par l'administrateur seul (RLS est_admin).
@@ -2990,7 +3062,7 @@
       E('input', { class: 'cba-in', type: 'search', placeholder: 'Chercher dans l’aide (vidéo, notification, abonné, photo…)', 'aria-label': 'Chercher dans l’aide', value: S.helpQ || '', style: 'margin:.2rem 0 1rem;max-width:520px', oninput: function (e) { S.helpQ = e.target.value; draw(); } }),
       list];
   }
-  var AIDE_TABS = { msg: 'Messagerie', content: 'Contenus du site', sport: 'Résultats', direct: 'Direct BE+', img: 'Images', subs: 'Abonnés', carnet: 'Carnet de contacts', clics: 'Clics boutiques', notif: 'Notifications', diapos: 'Diapos', valid: 'Demandes à valider', team: 'Équipe et accès' };
+  var AIDE_TABS = { msg: 'Messagerie', content: 'Contenus du site', sport: 'Résultats', direct: 'Direct BE+', img: 'Images', subs: 'Abonnés', carnet: 'Carnet de contacts', parts: 'Partenaires', clics: 'Clics boutiques', notif: 'Notifications', diapos: 'Diapos', valid: 'Demandes à valider', team: 'Équipe et accès' };
 
   window.CasaAdmin = { open: open, close: close, uploadFile: uploadFile, uploadVideo: uploadVideo, ensureCss: function () { if (!document.getElementById('cba-css')) document.head.appendChild(E('style', { id: 'cba-css', text: CSS })); }, editGazette: editGazette, editSection: function (k, i) { if (!S.open) open(); editSection(k, i == null ? null : i); }, wantOpen: wantOpen, cropImage: cropImage, isOpen: function () { return S.open; },
     // Outils prêtés à l'assistant IA de rédaction (js/redaction-ia.js)
