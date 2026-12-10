@@ -11,7 +11,7 @@
 <meta property="og:site_name" content="Casa Besports">
 <meta property="og:title" content="Casa Besports — Le média sport de la Manche">
 <meta property="og:description" content="Le sport local mérite une vitrine d’élite.">
-<meta property="og:image" content="__SITE_URL__/assets/hero.jpg">
+<meta property="og:image" content="https://casabesports.fr/assets//BEplus-apercu-lien-1200x1200.png">
 <meta property="og:url" content="__SITE_URL__/">
 <meta property="og:type" content="website">
 <link rel="canonical" href="__SITE_URL__/">
@@ -19,7 +19,7 @@
 <link rel="alternate" hreflang="en" href="__SITE_URL__/?lang=en">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Casa Besports — Le média sport de la Manche">
-<meta name="twitter:image" content="__SITE_URL__/assets/hero.jpg">
+<meta name="twitter:image" content="https://casabesports.fr/assets//BEplus-apercu-lien-1200x1200.png">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"NewsMediaOrganization","@id":"__SITE_URL__/#organisation","name":"Casa Besports","alternateName":"BE+","url":"__SITE_URL__/","logo":{"@type":"ImageObject","url":"__SITE_URL__/assets/app/icon-512.png","width":512,"height":512},"areaServed":"Cotentin, Manche, Normandie","inLanguage":["fr","en"],"sameAs":[]},{"@type":"WebSite","@id":"__SITE_URL__/#site","name":"Casa Besports","alternateName":"BE+","url":"__SITE_URL__/","publisher":{"@id":"__SITE_URL__/#organisation"},"inLanguage":"fr"}]}</script>
 <meta property="og:locale" content="fr_FR">
@@ -3937,7 +3937,7 @@ img, video, canvas, svg { max-width: 100%; }
 }
 </style>
 <style>
-/* ===== Jeux (#/jeux) : le quiz du bus et Devine le joueur — couleurs Marée ===== */
+/* ===== Jeux (#/jeux) : le quiz du bus et La Grille BE+ — couleurs Marée ===== */
 .jx { --jx-rade: var(--rade, #10283a); --jx-sun: var(--sun, #f2b33d); }
 .jx-hero { background: var(--jx-rade); color: #f8f3e8; border-bottom: 4px solid var(--jx-sun); }
 .jx-hero .wrap { padding-top: 2.2rem; padding-bottom: 2.8rem; }
@@ -4009,15 +4009,23 @@ img, video, canvas, svg { max-width: 100%; }
 .jx-pod .n { font: 800 17px/1.2 var(--bn-font, sans-serif); } .jx-pod .n small { display: block; font: 400 12px/1.3 var(--font-body, sans-serif); color: #9fb1bf; }
 .jx-pod .p { font: 800 24px/1 var(--bn-font, sans-serif); color: var(--jx-sun); }
 .jx-pod li.is-top .n { font-size: 20px; }
-/* Devine le joueur */
-.jx-ind { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; gap: .4rem; }
-.jx-ind li { display: grid; grid-template-columns: 34px minmax(0, 1fr); align-items: center; min-height: 48px; border: 1px solid var(--line); background: var(--surface); }
-.jx-ind .n { align-self: stretch; display: grid; place-items: center; background: var(--jx-rade); color: var(--jx-sun); font: 800 15px/1 var(--bn-font, sans-serif); }
-.jx-ind .t { padding: .45rem .7rem; font-size: 15px; } .jx-ind .t small { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
-.jx-ind li.is-cache { border-style: dashed; color: var(--muted); } .jx-ind li.is-cache .n { background: var(--surface-2); color: var(--muted); }
+/* La Grille BE+ */
 .jx-rates { display: flex; flex-wrap: wrap; gap: .35rem; margin: .8rem 0 0; } .jx-rates span { font-size: 13px; padding: .3rem .5rem; background: var(--surface-2); color: var(--muted); text-decoration: line-through; }
-.jx-rev { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 1rem; align-items: center; }
-.jx-rev img { width: 110px; height: 130px; object-fit: cover; filter: grayscale(1); border-bottom: 4px solid var(--jx-sun); }
+.jx-grid { display: grid; grid-template-columns: minmax(84px, 1fr) repeat(3, minmax(0, 1.3fr)); gap: 4px; max-width: 640px; }
+.jx-gc { min-height: 92px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .2rem; padding: .45rem; text-align: center; overflow-wrap: break-word; hyphens: auto; }
+.jx-gc.is-coin { background: var(--jx-rade); color: #fff; font: 800 26px/1 var(--bn-font, sans-serif); } .jx-gc.is-coin em { font-style: normal; color: var(--jx-sun); }
+.jx-gc.is-tete { background: var(--jx-rade); color: #fff; font: 800 13.5px/1.15 var(--bn-font, sans-serif); text-transform: uppercase; letter-spacing: .02em; border-bottom: 3px solid var(--jx-sun); }
+.jx-gc.is-ligne { border-bottom: 0; border-right: 3px solid var(--jx-sun); }
+.jx-gc.is-tete small { font: 700 10px/1 var(--bn-font, sans-serif); letter-spacing: .1em; color: var(--jx-sun); }
+.jx-case { border: 1.5px solid var(--line-2); background: var(--surface); color: var(--ink); cursor: pointer; font-family: inherit; border-radius: 0; }
+.jx-case:hover { border-color: var(--jx-rade); } .jx-case:focus-visible { outline: 3px solid var(--jx-sun); outline-offset: 1px; }
+.jx-case .jx-plus { font: 800 30px/1 var(--bn-font, sans-serif); color: var(--line-2); }
+.jx-case.is-sel { border-color: var(--jx-rade); box-shadow: inset 0 0 0 3px var(--jx-sun); } .jx-case.is-sel .jx-plus { color: var(--jx-rade); }
+.jx-case.is-ok { background: var(--jx-sun); border-color: var(--jx-sun); color: #10283a; cursor: default; } .jx-case.is-ok b { font: 800 14px/1.15 var(--bn-font, sans-serif); text-transform: uppercase; }
+.jx-case.is-manque { background: var(--surface-2); cursor: default; }
+.jx-case .jx-ex { font-size: 11px; line-height: 1.3; color: var(--muted); } .jx-case.is-ok .jx-ex { color: #10283a; opacity: .75; }
+.jx-gscore { display: flex; justify-content: space-between; gap: 1rem; max-width: 640px; margin: .7rem 0 0; font: 800 14px/1 var(--bn-font, sans-serif); text-transform: uppercase; letter-spacing: .06em; color: var(--ink); }
+.jx-gform { max-width: 640px; margin-top: .8rem; }
 .jx-modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; margin-bottom: 1rem; }
 .jx-mode { display: flex; flex-direction: column; align-items: flex-start; gap: .25rem; min-height: 72px; padding: .8rem .9rem; border: 1.5px solid var(--line-2); background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; font-family: inherit; border-radius: 0; }
 .jx-mode b { font: 800 16px/1.1 var(--bn-font, sans-serif); text-transform: uppercase; letter-spacing: .02em; }
@@ -4032,7 +4040,7 @@ img, video, canvas, svg { max-width: 100%; }
 .jx-opt.is-choisi { background: var(--jx-rade); border-color: var(--jx-rade); color: #fff; }
 .jx-sb span.is-moi { background: var(--jx-rade); color: #fff; } .jx-sb span.is-ok { box-shadow: inset 0 -3px 0 var(--jx-sun); }
 .jx-vide { border: 1px dashed var(--line-2); padding: 1.4rem; color: var(--text-2); line-height: 1.55; }
-/* trois onglets : quiz, devine, mes cartes */
+/* trois onglets : quiz, grille, mes cartes */
 .jx-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 820px; }
 .jx-tab .jx-ok { width: auto; min-width: 18px; padding: 0 4px; }
 /* la discipline de la question, bien en vue */
@@ -4089,7 +4097,7 @@ img, video, canvas, svg { max-width: 100%; }
   .jx-opts { grid-template-columns: 1fr; }
   .jx-mode { min-height: 64px; padding: .7rem; } .jx-mode b { font-size: 14px; } .jx-mode span { font-size: 12px; }
   .jx-cta, .jx-act .btn { width: 100%; }
-  .jx-rev { grid-template-columns: 84px minmax(0, 1fr); } .jx-rev img { width: 84px; height: 100px; }
+  .jx-grid { grid-template-columns: minmax(64px, .8fr) repeat(3, minmax(0, 1fr)); gap: 3px; } .jx-gc { min-height: 78px; padding: .3rem; } .jx-gc.is-tete { font-size: 10.5px; letter-spacing: 0; } .jx-case .jx-ex { font-size: 10.5px; } .jx-case.is-ok b { font-size: 12px; }
 }
 </style>
 <style>
@@ -4596,6 +4604,24 @@ img, video, canvas, svg { max-width: 100%; }
 .cdv-m small { color: rgba(233,239,238,.7); font-size: 12.5px; }
 .cdv-m .q { color: #f2b33d; font: 800 12px/1 'League Spartan', sans-serif; text-transform: uppercase; letter-spacing: .05em; }
 .cdv-vide { margin: 0; color: rgba(233,239,238,.75); font-size: 14.5px; }
+.cav { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 1.6rem; align-items: center; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-left: 4px solid #f2b33d; padding: 1.5rem; margin: 0 0 2.5rem; scroll-margin-top: 90px; }
+.cav-k { display: block; font: 800 12.5px/1 'League Spartan', sans-serif; text-transform: uppercase; letter-spacing: .08em; color: var(--gold-text); margin-bottom: .55rem; }
+.cav-t { margin: 0 0 .7rem; font: 800 clamp(1.5rem, 3.4vw, 2.3rem)/1 'League Spartan', 'Arial Black', sans-serif; text-transform: uppercase; color: var(--ink); }
+.cav-t em { font-style: normal; background: #f2b33d; color: #10283a; padding: 0 .3rem; }
+.cav-p { margin: 0 0 .9rem; color: var(--text-2); font-size: 15px; line-height: 1.55; }
+.cav-l { list-style: none; margin: 0 0 1.1rem; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem .9rem; }
+.cav-l li { position: relative; padding-left: 1rem; font: 600 13.5px/1.3 'League Spartan', sans-serif; color: var(--ink); }
+.cav-l li::before { content: ''; position: absolute; left: 0; top: .38em; width: 7px; height: 7px; background: #f2b33d; }
+.cav-a { display: flex; flex-wrap: wrap; gap: .55rem; margin-bottom: .7rem; }
+.cav-b { min-height: 44px; padding: 0 1.05rem; border: 1.5px solid #f2b33d; background: #f2b33d; color: #10283a; font: 800 13.5px/1 'League Spartan', 'Arial Black', sans-serif; text-transform: uppercase; letter-spacing: .04em; cursor: pointer; }
+.cav-b:hover { filter: brightness(1.06); }
+.cav-b.ghost { background: transparent; border-color: var(--ink); color: var(--ink); }
+.cav-s { display: block; font: 700 12.5px/1.35 'League Spartan', sans-serif; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.cav-vis { position: relative; display: block; width: 100%; padding: 0; border: 0; background: #0b1d2b; cursor: pointer; line-height: 0; }
+.cav-vis svg { width: 100%; height: auto; display: block; }
+.cav-play { position: absolute; left: 50%; top: 44%; transform: translate(-50%, -50%); width: 58px; height: 58px; border-radius: 50%; background: #f2b33d; color: #10283a; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 24px rgba(0,0,0,.35); transition: transform .2s; }
+.cav-vis:hover .cav-play { transform: translate(-50%, -50%) scale(1.08); }
+@media (max-width: 760px) { .cav { grid-template-columns: 1fr; padding: 1.2rem 16px; margin-left: -16px; margin-right: -16px; border-left: 0; border-top: 4px solid #f2b33d; } .cav-vis { order: -1; } .cav-l { grid-template-columns: 1fr; } }
 @media (max-width: 640px) { .cdv { margin-left: -16px; margin-right: -16px; padding: 1.1rem 16px 1.2rem; } .cdv-live { aspect-ratio: 4 / 3; } .cdv-go { left: 1.1rem; right: auto; bottom: .9rem; } .cdv-etat { bottom: 3.1rem; } .cdv-teams { bottom: 4.6rem; } }
 </style>
 </head>
@@ -5418,6 +5444,23 @@ img, video, canvas, svg { max-width: 100%; }
       </sc-if>
       <sc-if value="{{dir.vide}}" hint-placeholder-val="{{ false }}"><p class="cdv-vide">Aucun match en direct pour le moment. Les prochaines retransmissions BE+ s’afficheront ici, avec leur date.</p></sc-if>
     </section>
+    <section class="cav" id="analyse-video" aria-label="Analyse vidéo Pro">
+      <div class="cav-txt">
+        <span class="cav-k">Pour les coachs et les clubs</span>
+        <h2 class="cav-t">Analyse vidéo <em>Pro</em></h2>
+        <p class="cav-p">Choisissez la discipline, déposez la vidéo d’un match ou d’un entraînement : le terrain et les actions s’adaptent à votre sport. La vidéo reste sur votre appareil.</p>
+        <ul class="cav-l"><li>Neuf disciplines, terrains adaptés</li><li>Ralenti, image par image, boucle A-B</li><li>Flèche, course, joueur, projecteur</li><li>Actions par joueur et sur le terrain</li><li>Séquences à revoir pour la causerie</li><li>Rapport, fiche PDF et tableur</li></ul>
+        <div class="cav-a">
+          <button type="button" class="cav-b" onClick="{{vidPro.ouvrir}}">Ouvrir l’analyse vidéo</button>
+          <sc-if value="{{vidPro.essai}}" hint-placeholder-val="{{ true }}"><button type="button" class="cav-b ghost" onClick="{{vidPro.offre}}">Voir l’offre</button></sc-if>
+        </div>
+        <span class="cav-s">{{vidPro.statut}}<sc-if value="{{vidPro.essai}}" hint-placeholder-val="{{ true }}"><sc-if value="{{vidPro.prix}}" hint-placeholder-val="{{ false }}"> · Offre complète : {{vidPro.prix}}</sc-if></sc-if></span>
+      </div>
+      <button type="button" class="cav-vis" onClick="{{vidPro.ouvrir}}" aria-label="Ouvrir l’analyse vidéo">
+        <svg viewBox="0 0 320 200" aria-hidden="true"><rect x="0" y="0" width="320" height="200" fill="#0b1d2b"/><rect x="14" y="14" width="292" height="148" fill="#163a52" stroke="rgba(233,239,238,.25)"/><line x1="160" y1="14" x2="160" y2="162" stroke="rgba(233,239,238,.35)"/><circle cx="160" cy="88" r="26" fill="none" stroke="rgba(233,239,238,.35)"/><rect x="14" y="58" width="34" height="60" fill="none" stroke="rgba(233,239,238,.35)"/><rect x="272" y="58" width="34" height="60" fill="none" stroke="rgba(233,239,238,.35)"/><path d="M70 120 Q120 60 196 70" fill="none" stroke="#f2b33d" stroke-width="3" stroke-dasharray="7 6"/><path d="M190 62 l10 8 -12 4z" fill="#f2b33d"/><circle cx="70" cy="120" r="9" fill="none" stroke="#f2b33d" stroke-width="3"/><circle cx="232" cy="108" r="9" fill="none" stroke="#fff" stroke-width="2.5"/><rect x="14" y="174" width="292" height="6" fill="rgba(233,239,238,.2)"/><rect x="14" y="174" width="118" height="6" fill="#f2b33d"/><rect x="74" y="170" width="3" height="14" fill="#fff"/><rect x="190" y="170" width="3" height="14" fill="#fff"/><rect x="250" y="170" width="3" height="14" fill="#fff"/></svg>
+        <span class="cav-play" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"></path></svg></span>
+      </button>
+    </section>
     <div class="grid3">
       <sc-for list="{{videos}}" as="v" hint-placeholder-count="3">
         <div class="card cb-deep" style="border: 0; background: var(--inv-bg)"><button type="button" class="hit" onClick="{{v.open}}" style="aspect-ratio: 16 / 10; position: relative; color: var(--on-inv)">
@@ -6064,14 +6107,14 @@ img, video, canvas, svg { max-width: 100%; }
   </div>
 </sc-if>
 
-<!-- ================= JEUX : le quiz du bus (un téléphone ou chacun le sien) et Devine le joueur (js/jeux.js) ================= -->
+<!-- ================= JEUX : le quiz du bus (un téléphone ou chacun le sien) et La Grille BE+ (js/jeux.js) ================= -->
 <sc-if value="{{isJeux}}" hint-placeholder-val="{{ false }}">
   <div class="jx">
     <section class="jx-hero">
       <div class="wrap">
         <div class="jx-k">Les jeux BE+</div>
         <h1 class="jx-h1">Le quiz du bus</h1>
-        <p class="jx-intro">Foot, basket, hand, volley et hockey : de la culture sport à jouer entre coéquipiers sur la route du match. Sur un seul téléphone qu’on se passe, ou chacun sur le sien, tous en même temps.</p>
+        <p class="jx-intro">Foot, basket, hand, volley et hockey : de la culture sport à jouer entre coéquipiers sur la route du match. Sur un seul téléphone qu’on se passe, ou chacun sur le sien, tous en même temps. Et chaque jour, La Grille BE+.</p>
       </div>
     </section>
     <section class="wrap" style="padding-bottom: 5rem">
@@ -6228,36 +6271,55 @@ img, video, canvas, svg { max-width: 100%; }
         </sc-if>
       </sc-if>
 
-      <!-- ===== Devine le joueur ===== -->
-      <sc-if value="{{jx.isDevine}}" hint-placeholder-val="{{ false }}">
+      <!-- ===== La Grille BE+ : une grille 3 × 3 par jour ===== -->
+      <sc-if value="{{jx.isGrille}}" hint-placeholder-val="{{ false }}">
         <div class="jx-quiz">
-          <h2 class="jx-h2">Qui est-ce ?</h2>
-          <ol class="jx-ind">
-            <sc-for list="{{jx.devine.indices}}" as="i" hint-placeholder-count="2"><li><span class="n">{{i.n}}</span><span class="t"><small>{{i.k}}</small>{{i.v}}</span></li></sc-for>
-            <sc-for list="{{jx.devine.caches}}" as="c" hint-placeholder-count="4"><li class="is-cache"><span class="n">{{c.n}}</span><span class="t">Indice caché</span></li></sc-for>
-          </ol>
-          <sc-if value="{{jx.devine.joue}}" hint-placeholder-val="{{ true }}">
-            <div class="jx-form">
-              <input type="text" list="jx-noms" value="{{jx.devine.saisie}}" onChange="{{jx.devine.onSaisie}}" onKeyDown="{{jx.devine.onTouche}}" placeholder="Nom du joueur…" aria-label="Votre réponse : nom du joueur" autocomplete="off">
-              <button type="button" class="btn btn-dark" onClick="{{jx.devine.valider}}" style="min-height: 50px">Valider</button>
-              <button type="button" class="btn" onClick="{{jx.devine.passer}}" style="min-height: 50px; background: transparent; color: var(--ink); border: 2px solid var(--ink)">Indice suivant</button>
+          <sc-if value="{{jx.grille.has}}" hint-placeholder-val="{{ true }}">
+            <h2 class="jx-h2">La grille du jour</h2>
+            <p class="jx-p" style="margin: 0 0 1rem">Pour chaque case, trouvez un joueur qui coche le critère de sa ligne et celui de sa colonne. Touchez une case pour répondre. 9 essais, un joueur ne sert qu’une fois.</p>
+            <div class="jx-grid" role="grid" aria-label="La grille du jour">
+              <div class="jx-gc is-coin" aria-hidden="true"><span>BE<em>+</em></span></div>
+              <sc-for list="{{jx.grille.cols}}" as="c" hint-placeholder-count="3"><div class="jx-gc is-tete" role="columnheader"><small>{{c.type}}</small>{{c.label}}</div></sc-for>
+              <sc-for list="{{jx.grille.lignes}}" as="l" hint-placeholder-count="3">
+                <div class="jx-gc is-tete is-ligne" role="rowheader"><small>{{l.type}}</small>{{l.label}}</div>
+                <sc-for list="{{l.cases}}" as="k" hint-placeholder-count="3">
+                  <button type="button" class="jx-gc jx-case {{k.cls}}" onClick="{{k.choisir}}" aria-label="{{k.aria}}">
+                    <sc-if value="{{k.ok}}" hint-placeholder-val="{{ false }}"><b>{{k.nom}}</b></sc-if>
+                    <sc-if value="{{k.libre}}" hint-placeholder-val="{{ true }}"><span class="jx-plus" aria-hidden="true">+</span></sc-if>
+                    <sc-if value="{{k.manque}}" hint-placeholder-val="{{ false }}"><span class="jx-ex">{{k.nbRep}} réponses</span></sc-if>
+                    <sc-if value="{{jx.grille.fini}}" hint-placeholder-val="{{ false }}"><small class="jx-ex">{{k.exemples}}</small></sc-if>
+                  </button>
+                </sc-for>
+              </sc-for>
             </div>
-            <datalist id="jx-noms"><sc-for list="{{jx.devine.noms}}" as="n" hint-placeholder-count="3"><option value="{{n.n}}"></option></sc-for></datalist>
-            <p class="jx-note">{{jx.devine.reste}} · Plus vous trouvez tôt, plus vous marquez (6 points au premier essai, soit 120 points pour vos cartes joueurs).</p>
-            <sc-if value="{{jx.devine.hasEssais}}" hint-placeholder-val="{{ false }}"><div class="jx-rates" aria-label="Réponses déjà tentées"><sc-for list="{{jx.devine.essais}}" as="e" hint-placeholder-count="2"><span>{{e.nom}}</span></sc-for></div></sc-if>
-          </sc-if>
-          <sc-if value="{{jx.devine.fini}}" hint-placeholder-val="{{ false }}">
-            <div class="jx-card">
-              <div class="jx-rev">
-                <sc-if value="{{jx.devine.hasImg}}" hint-placeholder-val="{{ false }}"><img src="{{jx.devine.img}}" alt="{{jx.devine.nom}}" loading="lazy"></sc-if>
-                <div><div class="jx-k" style="color: var(--muted)">{{jx.devine.resultat}}</div><div class="jx-h2" style="font-size: 26px; margin: .4rem 0 .2rem">{{jx.devine.nom}}</div><div style="color: var(--text-2)">{{jx.devine.role}} · {{jx.devine.club}}</div></div>
+            <sc-if value="{{jx.grille.joue}}" hint-placeholder-val="{{ true }}">
+              <div class="jx-gscore"><span>{{jx.grille.score}} cases</span><span>{{jx.grille.reste}}</span></div>
+              <sc-if value="{{jx.grille.choix}}" hint-placeholder-val="{{ false }}">
+                <div class="jx-card jx-gform">
+                  <div class="jx-k" style="color: var(--muted)">{{jx.grille.choixTxt}}</div>
+                  <div class="jx-form" style="margin-top: .6rem">
+                    <input type="text" list="jx-gnoms" value="{{jx.grille.saisie}}" onChange="{{jx.grille.onSaisie}}" onKeyDown="{{jx.grille.onTouche}}" placeholder="Nom du joueur…" aria-label="Votre réponse : nom du joueur" autocomplete="off" autofocus>
+                    <button type="button" class="btn btn-dark" onClick="{{jx.grille.valider}}" style="min-height: 50px">Valider</button>
+                    <button type="button" class="btn" onClick="{{jx.grille.annuler}}" style="min-height: 50px; background: transparent; color: var(--ink); border: 2px solid var(--ink)">Annuler</button>
+                  </div>
+                </div>
+              </sc-if>
+              <datalist id="jx-gnoms"><sc-for list="{{jx.grille.noms}}" as="n" hint-placeholder-count="3"><option value="{{n.n}}"></option></sc-for></datalist>
+              <sc-if value="{{jx.grille.hasRates}}" hint-placeholder-val="{{ false }}"><div class="jx-rates" aria-label="Réponses ratées"><sc-for list="{{jx.grille.rates}}" as="e" hint-placeholder-count="2"><span>{{e.nom}}</span></sc-for></div></sc-if>
+              <p class="jx-note">{{jx.grille.pts}} points par case trouvée, et {{jx.grille.bonus}} de bonus pour une grille parfaite ({{jx.grille.max}} points pour vos cartes joueurs). Une nouvelle grille chaque jour, la même pour tout le monde.</p>
+              <div class="jx-act"><button type="button" class="btn" onClick="{{jx.grille.terminer}}" style="background: transparent; color: var(--ink); border: 2px solid var(--ink)">J’arrête ici</button></div>
+            </sc-if>
+            <sc-if value="{{jx.grille.fini}}" hint-placeholder-val="{{ false }}">
+              <div class="jx-card" style="margin-top: 1rem">
+                <div class="jx-h2" style="font-size: 24px">{{jx.grille.resultat}}</div>
+                <p class="jx-note" style="margin-top: .2rem">Sous chaque case, d’autres bonnes réponses possibles.</p>
+                <sc-if value="{{jx.grille.hasGain}}" hint-placeholder-val="{{ false }}"><div class="jx-gain" role="status"><span>🎴 {{jx.grille.gain}}</span><button type="button" onClick="{{jx.grille.voirCartes}}">Mes cartes</button></div></sc-if>
+                <p class="jx-note">Série de grilles à 5 cases ou plus : {{jx.grille.serie}} jour(s). Une nouvelle grille demain.</p>
+                <div class="jx-act"><button type="button" class="btn btn-dark" onClick="{{jx.grille.partager}}">Partager ma grille</button></div>
               </div>
-              <sc-if value="{{jx.devine.hasGain}}" hint-placeholder-val="{{ false }}"><div class="jx-gain" role="status"><span>🎴 {{jx.devine.gain}}</span><button type="button" onClick="{{jx.devine.voirCartes}}">Mes cartes</button></div></sc-if>
-              <p class="jx-note">Série de joueurs trouvés : {{jx.devine.serie}} jour(s). Un nouveau joueur demain.</p>
-              <div class="jx-act"><button type="button" class="btn btn-dark" onClick="{{jx.devine.partager}}">Partager</button><button type="button" class="btn" onClick="{{jx.devine.fiche}}" style="background: transparent; color: var(--ink); border: 2px solid var(--ink)">Voir sa fiche</button></div>
-            </div>
+            </sc-if>
           </sc-if>
-          <sc-if value="{{jx.devine.vide}}" hint-placeholder-val="{{ false }}"><p class="jx-vide">Le jeu se prépare : il a besoin de fiches joueurs sur le site.</p></sc-if>
+          <sc-if value="{{jx.grille.vide}}" hint-placeholder-val="{{ false }}"><p class="jx-vide">La grille se prépare : elle a besoin de la liste des joueurs (contenus/grille-joueurs.js).</p></sc-if>
         </div>
       </sc-if>
 
@@ -6322,7 +6384,7 @@ img, video, canvas, svg { max-width: 100%; }
             <h2>Comment gagner des points</h2>
             <ul class="jx-regle">
               <li><b>10 à 20</b><span>par bonne réponse au quiz du bus (plus vous répondez vite avec le chrono, plus vous marquez)</span></li>
-              <li><b>20 à 120</b><span>en trouvant le joueur du jour à Devine le joueur (120 au premier essai)</span></li>
+              <li><b>15 à 150</b><span>avec La Grille BE+ : 15 par case trouvée, 15 de bonus pour une grille parfaite</span></li>
               <li><b>{{jx.cartes.prix}}</b><span>points pour débloquer une carte joueur, au club de votre choix</span></li>
             </ul>
             <p class="jx-note">Jusqu’à {{jx.cartes.max}} points par jour. Sur un téléphone partagé, celui qui touche « C’est moi » en fin de partie récupère ses points. Les points et les cartes sont gardés sur ce téléphone, pour le compte connecté.</p>
@@ -11818,7 +11880,7 @@ img, video, canvas, svg { max-width: 100%; }
 <script>
   /* Chargement à la demande : la 3D (réalité augmentée) et la carte de Normandie ne sont téléchargées
      que lorsqu'on ouvre ces fonctions, pour que le site s'affiche plus vite. */
-  window.CASA_LIBS = { ar: ['js/three.min.js', 'js/analyse-video.js?v=__VERSION__', 'js/ar-main.js?v=__VERSION__', 'js/realite-augmentee.js?v=__VERSION__'], carte: ['js/leaflet.js?v=__VERSION__', 'js/carte-normandie.js?v=__VERSION__'], parcours: ['js/leaflet.js?v=__VERSION__', 'js/parcours.js?v=__VERSION__'], lineup: ['contenus/droits.js?v=__VERSION__', 'js/lineup.js?v=__VERSION__'], studio: ['js/studio.js?v=__VERSION__'], causeries: ['js/causeries-tableau.js?v=__VERSION__', 'js/causeries.js?v=__VERSION__'], trajectoire: ['js/trajectoire.js?v=__VERSION__'], sponsors: ['js/sponsors.js?v=__VERSION__'], diapos: ['js/diapos.js?v=__VERSION__'] };
+  window.CASA_LIBS = { analyse: ['js/analyse-video.js?v=__VERSION__'], ar: ['js/three.min.js', 'js/ar-main.js?v=__VERSION__', 'js/realite-augmentee.js?v=__VERSION__'], carte: ['js/leaflet.js?v=__VERSION__', 'js/carte-normandie.js?v=__VERSION__'], parcours: ['js/leaflet.js?v=__VERSION__', 'js/parcours.js?v=__VERSION__'], lineup: ['contenus/droits.js?v=__VERSION__', 'js/lineup.js?v=__VERSION__'], studio: ['js/studio.js?v=__VERSION__'], causeries: ['js/causeries-tableau.js?v=__VERSION__', 'js/causeries.js?v=__VERSION__'], trajectoire: ['js/trajectoire.js?v=__VERSION__'], sponsors: ['js/sponsors.js?v=__VERSION__'], diapos: ['js/diapos.js?v=__VERSION__'] };
   window.CasaCharge = (function () {
     var done = {};
     function one(src) {
@@ -12048,6 +12110,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 <script src="contenus/bibliotheque.js?v=__VERSION__"></script>
 <script src="contenus/quiz.js?v=__VERSION__"></script>
 <script src="contenus/quiz-sports.js?v=__VERSION__"></script>
+<script src="contenus/grille-joueurs.js?v=__VERSION__"></script>
 <script src="contenus/culture.js?v=__VERSION__"></script>
 <script src="contenus/fonds.js?v=__VERSION__"></script>
 <script src="contenus/legal.js?v=__VERSION__"></script>
