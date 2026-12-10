@@ -1713,6 +1713,7 @@
   }
   function studioPosts() { try { return (window.CasaSite && window.CasaSite.posts ? window.CasaSite.posts() : []).filter(function (p) { return p && p.title && (p.body || p.dek); }); } catch (e) { return []; } }
   function pickFormat(done) {
+    try { if (window.CasaSite && window.CasaSite.rxLoad && !window.CasaSite._rxLoaded) window.CasaSite.rxLoad(); } catch (e) {}
     var m = E('div', { class: 'cba-modal', onclick: function (e) { if (e.target === m) m.remove(); } });
     var posts = studioPosts();
     var box = E('div', {},
@@ -1723,7 +1724,7 @@
         return E('button', { type: 'button', class: 'cba-card cba-fmt', onclick: function () { m.remove(); done(newArticle(f[0])); } }, E('strong', {}, f[1]), E('span', {}, f[2]));
       })),
       posts.length ? [E('h2', { style: 'margin:1.2rem 0 .3rem;font-size:1.05rem' }, 'Ou reprendre un article de l’espace Rédaction'),
-        E('p', { class: 'cba-sub' }, 'Les articles écrits dans l’espace Rédaction de cet appareil. Une fois repris ici, ils peuvent être publiés pour tous les visiteurs.'),
+        E('p', { class: 'cba-sub' }, 'Les articles de l’espace Rédaction (les vôtres et ceux des rédacteurs), avec leurs photos. Une fois repris ici, ils peuvent être publiés pour tous les visiteurs.'),
         E('div', { class: 'cba-list', style: 'max-height:40vh' }, posts.slice(0, 60).map(function (p) {
           return E('button', { type: 'button', class: 'cba-it', onclick: function () {
             m.remove();
@@ -1814,19 +1815,31 @@
     var bodyInfo = E('span', { class: 'cba-count' });
     var upd = function () { a.read = readTime(a.body); var n = plainText(a.body).split(/\s+/).filter(Boolean).length; bodyInfo.textContent = n + ' mots · ' + a.read + ' de lecture'; };
     ta.addEventListener('input', function () { a.body = ta.value; mark(); upd(); });
+    // Photo dans le texte : recadrage puis envoi, insérée à l'endroit du curseur
+    var photoCorps = function (file) {
+      cropImage(file, { file: file, ratio: '16:9' }).then(function (x) { if (!x) return; toast('Envoi de la photo…'); return uploadFile(x).then(function (u) { var leg = prompt('Légende de la photo (facultatif) :', '') || ''; insertAt(ta, a, '\n\n![' + leg.replace(/[\[\]]/g, '') + '](' + u + ')\n\n'); upd(); toast('Photo insérée dans le texte'); }); }).catch(err);
+    };
     ta.addEventListener('paste', function (e) {
-      var html = e.clipboardData && e.clipboardData.getData('text/html');
+      var cd = e.clipboardData; if (!cd) return;
+      var html = cd.getData('text/html') || '';
+      // une image seule dans le presse-papiers (capture d'écran, photo copiée) : envoyée puis insérée
+      var it = Array.prototype.slice.call(cd.items || []).find(function (x) { return x.kind === 'file' && /^image\//.test(x.type); });
+      if (it && !html.replace(/<img[^>]*>/gi, '').replace(/<[^>]+>/g, '').trim()) { e.preventDefault(); var f = it.getAsFile(); if (f) photoCorps(f); return; }
       if (!html || !window.CasaRedac || !window.CasaRedac.htmlToMarkup) return;
-      var mk = window.CasaRedac.htmlToMarkup(html, 'article'); if (!mk) return;
-      e.preventDefault(); insertAt(ta, a, mk); upd(); toast('Texte collé : intertitres, citations et listes conservés');
+      var r = window.CasaRedac.htmlToMarkup(html, 'article'), mk = r && typeof r === 'object' ? r.text : r; if (!mk) return;
+      e.preventDefault(); insertAt(ta, a, mk); upd(); toast('Texte collé : intertitres, citations, listes et photos en ligne conservés');
     });
+    ta.addEventListener('dragover', function (e) { if (e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') >= 0) e.preventDefault(); });
+    ta.addEventListener('drop', function (e) { var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if (f && /^image\//.test(f.type)) { e.preventDefault(); photoCorps(f); } });
     upd();
     var bodyImg = function () {
-      var f = E('input', { type: 'file', accept: 'image/*', style: 'display:none', onchange: function (e) {
-        var file = e.target.files && e.target.files[0]; if (!file) return;
-        cropImage(file, { file: file, ratio: '16:9' }).then(function (x) { if (!x) return; toast('Envoi de la photo…'); return uploadFile(x).then(function (u) { var leg = prompt('Légende de la photo (facultatif) :', '') || ''; insertAt(ta, a, '\n\n![' + leg.replace(/[\[\]]/g, '') + '](' + u + ')\n\n'); upd(); toast('Photo insérée dans le texte'); }); }).catch(err);
-      } });
+      var f = E('input', { type: 'file', accept: 'image/*', style: 'display:none', onchange: function (e) { var file = e.target.files && e.target.files[0]; if (file) photoCorps(file); } });
       root.appendChild(f); f.click(); setTimeout(function () { f.remove(); }, 60000);
+    };
+    var nettoyer = function () {
+      if (!window.CasaRedac || !window.CasaRedac.nettoyerTexte) return;
+      var b = window.CasaRedac.nettoyerTexte(ta.value); if (b === ta.value) { toast('Texte déjà propre'); return; }
+      ta.value = b; a.body = b; mark(); upd(); toast('Texte nettoyé : espaces, lignes coupées, guillemets et apostrophes');
     };
     var tools = [
       ['Intertitre', function (s) { return '\n\n## ' + (s || 'Intertitre') + '\n\n'; }, 'Intertitre'],
@@ -1835,7 +1848,9 @@
       ['Paragraphe', '\n\nNouveau paragraphe.', 'Nouveau paragraphe.']
     ];
     var bar = E('div', { class: 'cba-row cba-tbar' }, tools.map(function (t) { return E('button', { type: 'button', class: 'cba-btn sm', onmousedown: function (e) { e.preventDefault(); }, onclick: function () { insertAt(ta, a, t[1], t[2]); upd(); } }, t[0]); }),
-      E('button', { type: 'button', class: 'cba-btn sm', onclick: bodyImg }, 'Photo dans le texte'),
+      E('button', { type: 'button', class: 'cba-btn sm', onclick: bodyImg }, '📷 Photo dans le texte'),
+      E('button', { type: 'button', class: 'cba-btn sm', onclick: nettoyer }, '✨ Nettoyer le texte'),
+      E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { var t = ta.value; try { navigator.clipboard.writeText(t).then(function () { toast('Texte copié'); }, function () { ta.select(); document.execCommand('copy'); toast('Texte copié'); }); } catch (x) { ta.select(); document.execCommand('copy'); toast('Texte copié'); } } }, '⧉ Copier le texte'),
       E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { var f = fmtOf(a.format); if (!f[4]) return; if (a.body && !confirm('Ajouter le plan « ' + f[1] + ' » à la fin du texte ?')) return; insertAt(ta, a, (a.body ? '\n\n' : '') + f[4]); upd(); } }, 'Insérer le plan du format'));
 
     // assistant intégré (sans IA en ligne : résumé à partir du texte)
@@ -1889,7 +1904,7 @@
         E('label', { class: 'cba-radio', style: 'margin-top:.7rem' }, E('input', { type: 'checkbox', checked: a.premium || null, onchange: function (e) { a.premium = e.target.checked; mark(); } }), 'Réservé aux abonnés BE+')),
       E('div', { class: 'cba-card' }, E('div', { class: 'cba-lbl', style: 'margin-top:0' }, 'Photo principale'), imgField(a, 'img', '16:9'), txt(a, 'alt', 'Description de la photo (pour les malvoyants et Google)'), txt(a, 'credit', 'Crédit photo', { ph: 'Nom du photographe ou Casa Besports' })),
       E('div', { class: 'cba-card' }, E('label', { class: 'cba-lbl', style: 'margin-top:0' }, 'Texte de l’article', bodyInfo), bar, ta, assist,
-        E('p', { style: 'margin:.4rem 0 0;font-size:13px;color:var(--muted,#666)' }, 'Sélectionnez un mot puis cliquez « Intertitre » ou « Citation » pour le transformer. Vous pouvez coller un texte depuis Word ou une page web : la mise en forme est reprise.')),
+        E('p', { style: 'margin:.4rem 0 0;font-size:13px;color:var(--muted,#666)' }, 'Sélectionnez un mot puis cliquez « Intertitre » ou « Citation » pour le transformer. Collez un texte depuis Word, Google Docs, une page web ou un e-mail : la mise en forme est reprise. Collez ou glissez une photo dans le texte : elle est envoyée et insérée à l’endroit du curseur. « Nettoyer le texte » répare un texte copié depuis un PDF ou un téléphone.')),
       E('div', { class: 'cba-card' }, E('div', { class: 'cba-lbl', style: 'margin-top:0' }, 'Points clés (2 ou 3, affichés en encadré)'), pts),
       clubs.length ? E('div', { class: 'cba-card' }, E('div', { class: 'cba-lbl', style: 'margin-top:0' }, 'Clubs liés'), clubBox) : null,
       E('details', { class: 'cba-card' }, E('summary', { style: 'font-weight:800;cursor:pointer' }, 'Version anglaise (facultatif, bouton EN du site)'),

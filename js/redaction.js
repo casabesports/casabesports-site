@@ -79,6 +79,8 @@ var CasaRedac = (function () {
       });
       return s;
     };
+    // Photos collées depuis une page web : gardées si elles ont une adresse en ligne (https), légende = texte alternatif
+    var imgMk = function (im, leg) { var src = im.getAttribute('src') || ''; if (!/^https:\/\//i.test(src)) return ''; return '![' + String(leg || im.getAttribute('alt') || '').replace(/[\[\]]/g, '').trim() + '](' + src.replace(/[()\s]/g, encodeURIComponent) + ')'; };
     var block = function (node) {
       node.childNodes.forEach(function (n) {
         if (n.nodeType === 3) { var t = n.nodeValue.trim(); if (t) out.push(t); return; }
@@ -87,13 +89,78 @@ var CasaRedac = (function () {
         if (/^h[1-6]$/.test(tg) || (n.classList && n.classList.contains('ttl'))) { var t1 = inline(n).trim(); if (!t1) return; if (ok.h) out.push('## ' + t1.replace(/\*\*/g, '')); else { out.push(t1); dropped++; } return; }
         if (tg === 'blockquote') { var t2 = inline(n).trim(); if (!t2) return; if (ok.q) out.push('> ' + t2); else { out.push(t2); dropped++; } return; }
         if (tg === 'ul' || tg === 'ol') { var items = []; n.querySelectorAll('li').forEach(function (li) { var t3 = inline(li).trim(); if (t3) items.push(t3); }); if (!items.length) return; if (ok.l) out.push(items.map(function (x) { return '- ' + x; }).join('\n')); else { out.push(items.join(' ')); dropped++; } return; }
-        if (tg === 'p' || tg === 'div' && !n.querySelector('p,div,h1,h2,h3,h4,ul,ol,blockquote')) { var t4 = inline(n).trim(); if (t4) out.push(t4); return; }
+        if (tg === 'img') { var im0 = imgMk(n); if (im0) out.push(im0); return; }
+        if (tg === 'figure') { var im1 = n.querySelector('img'), cap = n.querySelector('figcaption'); var mk1 = im1 ? imgMk(im1, cap ? cap.textContent.trim() : '') : ''; if (mk1) out.push(mk1); else if (cap && cap.textContent.trim()) out.push(cap.textContent.trim()); return; }
+        if (tg === 'p' || tg === 'div' && !n.querySelector('p,div,h1,h2,h3,h4,ul,ol,blockquote')) { var t4 = inline(n).trim(); if (t4) out.push(t4); n.querySelectorAll('img').forEach(function (im) { var mk = imgMk(im); if (mk) out.push(mk); }); return; }
         if (tg === 'script' || tg === 'style') return;
         block(n);
       });
     };
     block(doc.body);
     return { text: out.join('\n\n'), dropped: dropped };
+  }
+
+
+  /* ================= photos des articles (rédaction et administrateur) ================= */
+  // Réduit la photo (1600 px max, JPEG), l'envoie dans le stockage « site » (dossier redaction/), renvoie son adresse.
+  // Si l'envoi est refusé (script supabase/partenaires-redaction.sql pas encore lancé), la photo est gardée dans l'article
+  // en version légère (1200 px) : elle s'affiche quand même, et pourra être remplacée plus tard.
+  function reduire(file, max, q) {
+    return new Promise(function (res) {
+      if (!/^image\//.test(file.type) || /gif|svg/.test(file.type)) { res(file); return; }
+      var url = URL.createObjectURL(file), im = new Image();
+      im.onload = function () {
+        var w = im.naturalWidth, h = im.naturalHeight, r = Math.min(1, max / Math.max(w, h));
+        var cv = document.createElement('canvas'); cv.width = Math.round(w * r); cv.height = Math.round(h * r);
+        var ctx = cv.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height); ctx.drawImage(im, 0, 0, cv.width, cv.height); URL.revokeObjectURL(url);
+        cv.toBlob(function (b) { res(b || file); }, 'image/jpeg', q);
+      };
+      im.onerror = function () { URL.revokeObjectURL(url); res(file); };
+      im.src = url;
+    });
+  }
+  function versDataUrl(blob) { return new Promise(function (res, rej) { var r = new FileReader(); r.onload = function () { res(r.result); }; r.onerror = rej; r.readAsDataURL(blob); }); }
+  function envoyerPhoto(file) {
+    if (!file || !/^image\//.test(file.type)) return Promise.reject(new Error('Choisissez une photo (JPEG, PNG, WebP…)'));
+    if (file.size > 25 * 1024 * 1024) return Promise.reject(new Error('Photo trop lourde (25 Mo maximum)'));
+    var A = window.CasaAuth || {}, u = A.user;
+    var nom = String(file.name || 'photo').replace(/\.[a-z0-9]+$/i, '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'photo';
+    return reduire(file, 1600, 0.82).then(function (b) {
+      if (!A.on || !u || !A.uploadImage) throw new Error('hors ligne');
+      return A.uploadImage(b, 'redaction/' + u.id + '/' + Date.now().toString(36) + '-' + nom + '.jpg').then(function (url) { return { url: url, local: false }; });
+    }).catch(function () {
+      return reduire(file, 1200, 0.78).then(versDataUrl).then(function (d) { return { url: d, local: true }; });
+    });
+  }
+  // Choisir une photo sur l'appareil (ordinateur, téléphone : galerie ou appareil photo)
+  function choisirPhoto(cb) {
+    var f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*'; f.style.display = 'none';
+    f.onchange = function () { var x = f.files && f.files[0]; f.remove(); if (x) cb(x); };
+    document.body.appendChild(f); f.click(); setTimeout(function () { if (f.parentNode) f.remove(); }, 120000);
+  }
+  // Insère du texte à l'endroit du curseur dans le corps de l'article (ou à la fin si le curseur est ailleurs)
+  function corpsZone() { return document.querySelector('textarea[data-corps="article"]'); }
+  function insererCorps(body, snip, upd) {
+    var t = corpsZone(), a = body.length, b = body.length;
+    if (t && typeof t.selectionStart === 'number' && t.value === body) { a = t.selectionStart; b = t.selectionEnd; }
+    var choisi = body.slice(a, b), ins = typeof snip === 'function' ? snip(choisi) : snip;
+    upd({ body: body.slice(0, a) + ins + body.slice(b) });
+    setTimeout(function () { var z = corpsZone(); if (z) { try { z.focus(); z.selectionStart = z.selectionEnd = a + ins.length; } catch (e) {} } }, 30);
+  }
+
+
+  // « Nettoyer le texte » : ce que laissent souvent un copier-coller depuis un PDF, un e-mail ou un téléphone
+  function nettoyerTexte(t) {
+    return String(t || '').replace(/\r\n?/g, '\n').replace(/ /g, ' ')
+      .split(/\n{2,}/).map(function (bloc) {
+        var l = bloc.split('\n');
+        // lignes coupées au milieu d'une phrase (copie depuis un PDF) : recollées, sauf intertitres, citations, listes, photos
+        if (l.length > 1 && !l.some(function (x) { return /^\s*(##|>|[-•]\s|!\[)/.test(x); })) return l.map(function (x) { return x.trim(); }).join(' ');
+        return l.map(function (x) { return x.replace(/\s+$/, ''); }).join('\n');
+      }).join('\n\n')
+      .replace(/[ \t]{2,}/g, ' ').replace(/ +([,.])/g, '$1')
+      .replace(/(\w)'(\w)/g, '$1’$2').replace(/"([^"\n]+)"/g, '« $1 »').replace(/«\s*/g, '« ').replace(/\s*»/g, ' »')
+      .replace(/\n{3,}/g, '\n\n').trim();
   }
 
   /* ================= versions et comparaison ================= */
@@ -475,7 +542,7 @@ var CasaRedac = (function () {
   return {
     norm: norm, clone: clone, nid: nid, fmtDate: fmtDate, fmtDateTime: fmtDateTime, signes: signes, plain: plain, words: words, serverOn: serverOn, call: call,
     CONTRAINTES: CONTRAINTES, ROLES_REGLES: ROLES_REGLES, MODES: MODES, defaultWf: defaultWf,
-    CANAUX: CANAUX, DROITS: DROITS, droitOk: droitOk, allRights: allRights, TYPES: TYPES, typeOf: typeOf, htmlToMarkup: htmlToMarkup,
+    CANAUX: CANAUX, DROITS: DROITS, droitOk: droitOk, allRights: allRights, TYPES: TYPES, typeOf: typeOf, htmlToMarkup: htmlToMarkup, envoyerPhoto: envoyerPhoto, choisirPhoto: choisirPhoto, insererCorps: insererCorps, nettoyerTexte: nettoyerTexte,
     SNAP_KEYS: SNAP_KEYS, snapOf: snapOf, addVersion: addVersion, diffWords: diffWords, diffBody: diffBody, diffStats: diffStats,
     similar: similar, search: search, snippet: snippet,
     UNE_MAX: UNE_MAX, uneAdd: uneAdd, uneReplace: uneReplace, uneMove: uneMove,
@@ -697,6 +764,35 @@ var CasaRedac = (function () {
       setTimeout(function () { try { t.selectionStart = t.selectionEnd = a + ins.length; } catch (er) {} }, 0);
     };
     E.pasteMsg = u.pasteMsg || ''; E.hasPasteMsg = !!u.pasteMsg;
+    // Photos : envoyer la photo de une ou une photo dans le texte depuis l'appareil, coller ou glisser une image
+    var photoFaite = function (r, quoi) { R.ui(self, { photoBusy: '', pasteMsg: r.local ? quoi + ' gardée dans l’article (envoi en ligne pas encore activé : voir docs/ARTICLES-PHOTOS.md).' : quoi + ' envoyée.' }); };
+    var photoErr = function (e) { R.ui(self, { photoBusy: '' }); self.say((e && e.message) || 'Photo non envoyée'); };
+    var photoDansTexte = function (file) {
+      R.ui(self, { photoBusy: 'Envoi de la photo…' });
+      R.envoyerPhoto(file).then(function (r) {
+        var leg = (window.prompt('Légende de la photo (facultatif) :', '') || '').replace(/[\[\]]/g, '').trim();
+        R.insererCorps(p.body || '', '\n\n![' + leg + '](' + r.url + ')\n\n', upd); photoFaite(r, 'Photo');
+      }, photoErr);
+    };
+    E.photoBusy = u.photoBusy || ''; E.hasPhotoBusy = !!u.photoBusy;
+    E.envoyerUne = function () { if (locked) return; R.choisirPhoto(function (file) { R.ui(self, { photoBusy: 'Envoi de la photo de une…' }); R.envoyerPhoto(file).then(function (r) { upd({ img: r.url }); photoFaite(r, 'Photo de une'); }, photoErr); }); };
+    E.photoTexte = function () { if (locked) return; R.choisirPhoto(photoDansTexte); };
+    var collerPhoto = E.onPaste;
+    E.onPaste = function (e) {
+      var it = !locked && e.clipboardData ? Array.prototype.slice.call(e.clipboardData.items || []).find(function (x) { return x.kind === 'file' && /^image\//.test(x.type); }) : null;
+      if (it && !(e.clipboardData.getData('text/html') || '').replace(/<img[^>]*>/gi, '').replace(/<[^>]+>/g, '').trim()) { e.preventDefault(); var f = it.getAsFile(); if (f) photoDansTexte(f); return; }
+      collerPhoto(e);
+    };
+    E.onDrop = function (e) {
+      var f = !locked && e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (f && /^image\//.test(f.type)) { e.preventDefault(); photoDansTexte(f); }
+    };
+    E.onDragOver = function (e) { if (e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') >= 0) e.preventDefault(); };
+    E.nettoyer = function () {
+      if (locked) return;
+      var b = R.nettoyerTexte(p.body || ''); if (b === (p.body || '')) { R.ui(self, { pasteMsg: 'Texte déjà propre.' }); return; }
+      upd({ body: b }); R.ui(self, { pasteMsg: 'Texte nettoyé : espaces doubles, retours à la ligne au milieu des phrases, guillemets et apostrophes.' });
+    };
     // versions
     var vs = (p.versions || []).slice().reverse();
     E.versions = vs.map(function (x) {
