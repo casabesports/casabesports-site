@@ -241,8 +241,9 @@
     db: function (fn) { return use(fn); },
     client: function () { return ready; },
     // Image envoyée dans le stockage public « site » : renvoie son adresse publique
-    uploadImage: function (blob, path) {
-      return use(function (c) { return c.storage.from('site').upload(path, blob, { upsert: true, contentType: blob.type || 'image/jpeg', cacheControl: '31536000' }); }).then(function () {
+    // opts.nouveau : fichier neuf, jamais remplacé (droit d'envoi seul, suffisant pour la rédaction)
+    uploadImage: function (blob, path, opts) {
+      return use(function (c) { return c.storage.from('site').upload(path, blob, { upsert: !(opts && opts.nouveau), contentType: blob.type || 'image/jpeg', cacheControl: '31536000' }); }).then(function () {
         return ready.then(function (c) { return c.storage.from('site').getPublicUrl(path).data.publicUrl; });
       });
     },
