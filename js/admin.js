@@ -5,6 +5,7 @@
  *  - Contenus : toutes les sections modifiables (articles, Gazette, lieux, boutique, vidéos, culture, fonds, À propos, pages légales)
  *  - Images : envoi de photos (redimensionnées automatiquement) dans le stockage du site
  *  - Abonnés : coordonnées des inscrits, étiquettes de la rédaction (supabase/abonnes.sql)
+ *  - Espace partenaires : fiches proposées par les partenaires (produits, offres, cartes cadeaux), à publier ou renvoyer (js/espace-partenaire.js)
  *  - Carnet de contacts : clubs, associations, entreprises, contacts utiles, ajoutés depuis les abonnés (supabase/carnet.sql)
  *  - Équipe : demandes d'accès à la rédaction, rédacteurs habilités
  * Les droits sont vérifiés par Supabase (supabase/administration.sql) : ce fichier n'est que l'interface.
@@ -419,6 +420,7 @@
     try { document.title = 'Espace administrateur · Casa Besports'; } catch (e) {}
     if (A.myRole) A.myRole().then(function (r) { S.setup = r === 'admin' ? 'ok' : 'norole'; render(); }, function () { S.setup = 'sql'; render(); });
     loadTab(S.tab); if (S.tab !== 'valid') loadValid();
+    if (S.tab !== 'parts' && window.CasaEspacePartenaire) window.CasaEspacePartenaire.adminCharger(partsAide()).catch(function () {});
     timer = setInterval(function () { if (S.tab === 'msg' && !S.compose) loadMsgs(true); }, 60000);
   }
   function close(fromPop) {
@@ -458,6 +460,7 @@
     else if (t === 'team') loadTeam();
     else if (t === 'subs') loadSubs();
     else if (t === 'carnet') loadCarnet();
+    else if (t === 'parts' && window.CasaEspacePartenaire) window.CasaEspacePartenaire.adminCharger(partsAide());
     else if (t === 'clics') loadClics();
     else if (t === 'notif') loadNotif();
     else if (t === 'img') loadImages();
@@ -481,7 +484,7 @@
     // Fenêtres ouvertes par-dessus (assistant IA, rognage) : gardées quand l'espace se redessine
     var garder = Array.prototype.slice.call(root.children).filter(function (c) { return c.classList && c.classList.contains('cba-keep'); });
     root.textContent = '';
-    var tabs = [['msg', 'Messagerie', unread()], ['content', 'Contenus du site', 0], ['sport', 'Résultats', 0], ['direct', 'Direct BE+', 0], ['img', 'Images', 0], ['subs', 'Abonnés', 0], ['carnet', 'Carnet de contacts', 0], ['clics', 'Clics boutiques', 0], ['notif', 'Notifications', 0], ['diapos', 'Diapos', 0], ['valid', 'Demandes à valider', pendingVal()], ['team', 'Équipe et accès', pendingReqs()], ['help', 'Aide', 0]];
+    var tabs = [['msg', 'Messagerie', unread()], ['content', 'Contenus du site', 0], ['sport', 'Résultats', 0], ['direct', 'Direct BE+', 0], ['img', 'Images', 0], ['subs', 'Abonnés', 0], ['carnet', 'Carnet de contacts', 0], ['parts', 'Espace partenaires', window.CasaEspacePartenaire ? window.CasaEspacePartenaire.adminEnAttente() : 0], ['clics', 'Clics boutiques', 0], ['notif', 'Notifications', 0], ['diapos', 'Diapos', 0], ['valid', 'Demandes à valider', pendingVal()], ['team', 'Équipe et accès', pendingReqs()], ['help', 'Aide', 0]];
     // Onglets en panneau latéral gauche (même style que le menu « Plus » du site) : toujours visible sur grand écran, tiroir sur téléphone
     var cur = tabs.filter(function (t) { return t[0] === S.tab; })[0] || tabs[0];
     var alerts = tabs.reduce(function (n, t) { return n + (t[2] || 0); }, 0);
@@ -509,7 +512,7 @@
     var w = E('div', { class: 'cba-wrap' });
     if (S.setup === 'sql') add(w, E('div', { class: 'cba-note' }, E('strong', {}, 'Une étape à faire une seule fois. '), 'La base de l’espace administrateur n’est pas encore installée : ouvrez Supabase › SQL Editor › New query, collez le contenu du fichier supabase/administration.sql du dépôt, puis cliquez « Run ». Rechargez ensuite cette page. (Guide : docs/ESPACE-ADMIN.md)'));
     else if (S.setup === 'norole') add(w, E('div', { class: 'cba-note' }, 'Votre compte n’est pas reconnu comme administrateur par Supabase : vérifiez que votre adresse e-mail est confirmée et qu’elle figure dans la table « equipe » avec le rôle admin.'));
-    add(w, ({ msg: viewMsg, content: viewContent, sport: viewSport, direct: viewDirect, img: viewImages, subs: viewSubs, carnet: viewCarnet, clics: viewClics, notif: viewNotif, diapos: viewDiapos, valid: viewValid, team: viewTeam, help: viewHelp })[S.tab]());
+    add(w, ({ msg: viewMsg, content: viewContent, sport: viewSport, direct: viewDirect, img: viewImages, subs: viewSubs, carnet: viewCarnet, parts: viewParts, clics: viewClics, notif: viewNotif, diapos: viewDiapos, valid: viewValid, team: viewTeam, help: viewHelp })[S.tab]());
     add(body, w); add(main, body);
     body.scrollTop = y;
     garder.forEach(function (c) { root.appendChild(c); });
@@ -2259,6 +2262,13 @@
       holder);
   }
 
+  // ================= ESPACE PARTENAIRES (js/espace-partenaire.js, supabase/espace-partenaires.sql) =================
+  function partsAide() { return { E: E, add: add, db: db, toast: toast, render: render, setTab: setTab, abonnes: function () { return S.loaded.subs ? (S.subs || []) : null; }, chargerAbonnes: function () { if (!S.partsSubs) { S.partsSubs = 1; loadSubs(); } } }; }
+  function viewParts() {
+    if (!window.CasaEspacePartenaire) return [E('h1', { class: 'cba-h' }, 'Espace partenaires'), E('p', {}, 'Module non chargé : rechargez la page.')];
+    return window.CasaEspacePartenaire.adminView(partsAide());
+  }
+
   // ================= CARNET DE CONTACTS (supabase/carnet.sql) =================
   // Les personnes avec qui l'administrateur traite directement : clubs, associations, entreprises, villes, médias, contacts utiles.
   // Alimenté depuis l'onglet Abonnés (« Ajouter aux contacts ») ou à la main. Lisible par l'administrateur seul (RLS est_admin).
@@ -2904,6 +2914,11 @@
       'Pour y mettre un abonné : onglet Abonnés, fiche de la personne, « ＋ Ajouter aux contacts », choisissez la catégorie, complétez la structure, la fonction et vos notes, puis « Ajouter au carnet ». Pour quelqu’un qui n’est pas inscrit : « ＋ Nouveau contact ».',
       'Filtrez par catégorie, cherchez par nom, structure, ville ou note, marquez vos contacts prioritaires (★), écrivez ou appelez en un clic, et exportez la liste en tableur.',
       'À lancer une fois : supabase/carnet.sql.'] },
+    { t: 'Espace partenaires', tab: 'parts', p: [
+      'Vos partenaires (Le Narval, Driver50, OlistO…) proposent eux-mêmes leurs produits, offres, cartes cadeaux et événements depuis leur espace (adresse du site suivie de #/espace-partenaire, ou Mon espace › Mon espace partenaire).',
+      'Pour ouvrir un accès : la personne crée son compte sur le site, puis « Accès des partenaires » : choisissez le partenaire, tapez son nom, touchez son compte, « Donner l’accès ». Plusieurs personnes peuvent gérer le même partenaire.',
+      'Rien n’est publié sans vous : « ✓ Publier » met la fiche en ligne (page Partenaires et fiche du partenaire) ; « À corriger » la renvoie avec votre note. Une fiche publiée que le partenaire modifie revient « À valider ». Chaque partenaire ne voit que ses fiches.',
+      'À lancer une fois : supabase/espace-partenaires.sql. Guide : docs/ESPACE-PARTENAIRES.md.'] },
     { t: 'Clics boutiques', tab: 'clics', p: [
       'Combien de visiteurs Casa Besports a envoyés vers la boutique de chaque club (« Vos maillots de cœur »), mois par mois. C’est votre preuve chiffrée pour proposer un partenariat à un club ou à son équipementier. Aucun nom, e-mail ni adresse IP n’est enregistré.'] },
     { t: 'Notifications', tab: 'notif', p: [
@@ -2945,9 +2960,9 @@
       E('input', { class: 'cba-in', type: 'search', placeholder: 'Chercher dans l’aide (vidéo, notification, abonné, photo…)', 'aria-label': 'Chercher dans l’aide', value: S.helpQ || '', style: 'margin:.2rem 0 1rem;max-width:520px', oninput: function (e) { S.helpQ = e.target.value; draw(); } }),
       list];
   }
-  var AIDE_TABS = { msg: 'Messagerie', content: 'Contenus du site', sport: 'Résultats', direct: 'Direct BE+', img: 'Images', subs: 'Abonnés', carnet: 'Carnet de contacts', clics: 'Clics boutiques', notif: 'Notifications', diapos: 'Diapos', valid: 'Demandes à valider', team: 'Équipe et accès' };
+  var AIDE_TABS = { msg: 'Messagerie', content: 'Contenus du site', sport: 'Résultats', direct: 'Direct BE+', img: 'Images', subs: 'Abonnés', carnet: 'Carnet de contacts', parts: 'Espace partenaires', clics: 'Clics boutiques', notif: 'Notifications', diapos: 'Diapos', valid: 'Demandes à valider', team: 'Équipe et accès' };
 
-  window.CasaAdmin = { open: open, close: close, uploadFile: uploadFile, uploadVideo: uploadVideo, ensureCss: function () { if (!document.getElementById('cba-css')) document.head.appendChild(E('style', { id: 'cba-css', text: CSS })); }, editGazette: editGazette, editSection: function (k, i) { if (!S.open) open(); editSection(k, i == null ? null : i); }, wantOpen: wantOpen, cropImage: cropImage, isOpen: function () { return S.open; },
+  window.CasaAdmin = { css: function () { return CSS; }, open: open, close: close, uploadFile: uploadFile, uploadVideo: uploadVideo, ensureCss: function () { if (!document.getElementById('cba-css')) document.head.appendChild(E('style', { id: 'cba-css', text: CSS })); }, editGazette: editGazette, editSection: function (k, i) { if (!S.open) open(); editSection(k, i == null ? null : i); }, wantOpen: wantOpen, cropImage: cropImage, isOpen: function () { return S.open; },
     // Outils prêtés à l'assistant IA de rédaction (js/redaction-ia.js)
     E: E, toast: toast, root: function () { return root || document.body; } };
 })();
