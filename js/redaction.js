@@ -58,42 +58,159 @@ var CasaRedac = (function () {
   var typeOf = function (id) { return TYPES.find(function (t) { return t[0] === (id || 'article'); }) || TYPES[0]; };
 
   /* Collage : HTML (autre article, traitement de texte, page web) → balisage de l’éditeur.
-     Les mises en forme compatibles avec le type de l’article sont conservées ; sinon le paragraphe passe en « Texte ». */
+     Les mises en forme compatibles avec le type de l’article sont conservées ; sinon le paragraphe passe en « Texte ».
+     Photos : celles d’une page web sont reprises (![légende](adresse)), celles collées « dans » le presse-papiers
+     (data:) deviennent un repère ![](collage:N) remplacé après l’envoi (voir importerImages) ; celles de Word
+     (file:///) ne sont pas lisibles par un navigateur : elles sont comptées dans « perdues ». */
   function htmlToMarkup(html, typeId) {
     var ok = typeOf(typeId)[2];
-    var dropped = 0;
-    if (typeof DOMParser === 'undefined') return { text: String(html || '').replace(/<[^>]+>/g, ''), dropped: 0 };
+    var dropped = 0, perdues = 0, donnees = [];
+    if (typeof DOMParser === 'undefined') return { text: String(html || '').replace(/<[^>]+>/g, ''), dropped: 0, perdues: 0, donnees: [] };
     var doc = new DOMParser().parseFromString(String(html || ''), 'text/html');
     var out = [];
+    var styleOf = function (n) { return (n.getAttribute && n.getAttribute('style')) || ''; };
     var inline = function (node) {
       var s = '';
       node.childNodes.forEach(function (n) {
-        if (n.nodeType === 3) { s += n.nodeValue.replace(/\s+/g, ' '); return; }
+        if (n.nodeType === 3) { s += n.nodeValue.replace(/[\s ]+/g, function (m) { return / /.test(m) && m.length === 1 ? ' ' : ' '; }); return; }
         if (n.nodeType !== 1) return;
-        var tg = n.tagName.toLowerCase(); var inner = inline(n);
+        var tg = n.tagName.toLowerCase(); var w = styleOf(n);
+        if (/mso-list:\s*ignore/i.test(w) || tg === 'img' || tg === 'script' || tg === 'style') return; // puce de Word, photo (traitée à part)
+        var inner = inline(n);
         if (tg === 'br') { s += ' '; return; }
-        var w = n.getAttribute('style') || '';
-        if ((tg === 'strong' || tg === 'b' || /font-weight:\s*(bold|[6-9]00)/.test(w)) && inner.trim()) { if (ok.b) s += '**' + inner.trim() + '**'; else { s += inner; dropped++; } return; }
+        var gras = (tg === 'strong' || tg === 'b' || /font-weight:\s*(bold|[6-9]00)/.test(w)) && !/font-weight:\s*(normal|[1-4]00)/.test(w);
+        if (gras && inner.trim()) { if (ok.b) s += '**' + inner.trim() + '**'; else { s += inner; dropped++; } return; }
         if ((tg === 'em' || tg === 'i' || /font-style:\s*italic/.test(w)) && inner.trim()) { if (ok.i) s += '*' + inner.trim() + '*'; else { s += inner; dropped++; } return; }
         s += inner;
       });
       return s;
     };
+    var photo = function (im) {
+      var src = (im.getAttribute('src') || '').trim(), alt = (im.getAttribute('alt') || im.getAttribute('title') || '').replace(/[\[\]\n]/g, ' ').trim();
+      if (/^https?:\/\//i.test(src)) { out.push('![' + alt + '](' + src.replace(/[()\s]/g, encodeURIComponent) + ')'); return; }
+      if (/^data:image\//i.test(src)) { donnees.push(src); out.push('![' + alt + '](collage:' + (donnees.length - 1) + ')'); return; }
+      if (src) perdues++;
+    };
+    var photosDans = function (n) { if (n.querySelectorAll) n.querySelectorAll('img').forEach(photo); };
+    var estListeWord = function (n) { return /MsoList/i.test(n.className || '') || /mso-list:\s*l\d/i.test(styleOf(n)); };
     var block = function (node) {
       node.childNodes.forEach(function (n) {
         if (n.nodeType === 3) { var t = n.nodeValue.trim(); if (t) out.push(t); return; }
         if (n.nodeType !== 1) return;
         var tg = n.tagName.toLowerCase();
-        if (/^h[1-6]$/.test(tg) || (n.classList && n.classList.contains('ttl'))) { var t1 = inline(n).trim(); if (!t1) return; if (ok.h) out.push('## ' + t1.replace(/\*\*/g, '')); else { out.push(t1); dropped++; } return; }
-        if (tg === 'blockquote') { var t2 = inline(n).trim(); if (!t2) return; if (ok.q) out.push('> ' + t2); else { out.push(t2); dropped++; } return; }
-        if (tg === 'ul' || tg === 'ol') { var items = []; n.querySelectorAll('li').forEach(function (li) { var t3 = inline(li).trim(); if (t3) items.push(t3); }); if (!items.length) return; if (ok.l) out.push(items.map(function (x) { return '- ' + x; }).join('\n')); else { out.push(items.join(' ')); dropped++; } return; }
-        if (tg === 'p' || tg === 'div' && !n.querySelector('p,div,h1,h2,h3,h4,ul,ol,blockquote')) { var t4 = inline(n).trim(); if (t4) out.push(t4); return; }
-        if (tg === 'script' || tg === 'style') return;
+        if (tg === 'script' || tg === 'style' || tg === 'head' || tg === 'title' || tg === 'meta') return;
+        if (tg === 'img') { photo(n); return; }
+        if (tg === 'figure' && n.querySelector('img')) { var im0 = n.querySelector('img'), cap = n.querySelector('figcaption'); if (cap && cap.textContent.trim()) im0.setAttribute('alt', cap.textContent.trim()); n.querySelectorAll('img').forEach(photo); return; }
+        if (/^h[1-6]$/.test(tg) || (n.classList && n.classList.contains('ttl'))) { var t1 = inline(n).trim(); if (t1) { if (ok.h) out.push('## ' + t1.replace(/\*+/g, '')); else { out.push(t1); dropped++; } } photosDans(n); return; }
+        if (tg === 'blockquote') { var t2 = inline(n).trim(); if (t2) { if (ok.q) out.push('> ' + t2); else { out.push(t2); dropped++; } } photosDans(n); return; }
+        if (tg === 'ul' || tg === 'ol') { var items = []; n.querySelectorAll('li').forEach(function (li) { var t3 = inline(li).trim(); if (t3) items.push(t3); }); if (items.length) { if (ok.l) out.push(items.map(function (x) { return '- ' + x; }).join('\n')); else { out.push(items.join(' ')); dropped++; } } photosDans(n); return; }
+        if ((tg === 'p' || tg === 'li') && estListeWord(n)) { var t5 = inline(n).trim().replace(/^[·•▪◦o§\-–]\s+/, ''); if (t5) { if (ok.l) out.push('- ' + t5); else { out.push(t5); dropped++; } } photosDans(n); return; }
+        if (tg === 'p' || tg === 'li' || tg === 'figcaption' || (tg === 'div' || tg === 'td' || tg === 'figure') && !n.querySelector('p,div,h1,h2,h3,h4,h5,h6,ul,ol,blockquote,table,figure')) { var t4 = inline(n).trim(); if (t4) out.push(t4); photosDans(n); return; }
         block(n);
       });
     };
     block(doc.body);
-    return { text: out.join('\n\n'), dropped: dropped };
+    // listes Word : des paragraphes « - » qui se suivent forment une seule liste
+    var text = out.join('\n\n');
+    while (/(^- [^\n]*)\n\n(?=- )/m.test(text)) text = text.replace(/(^- [^\n]*)\n\n(?=- )/m, '$1\n');
+    return { text: text, dropped: dropped, perdues: perdues, donnees: donnees };
+  }
+
+  /* Texte brut collé (notes du téléphone, messagerie, PDF) : puces en « - », espaces en trop retirés */
+  function nettoyerTexte(t) {
+    t = String(t || '').replace(/\r\n?/g, '\n').replace(/[ \t ]+\n/g, '\n').replace(/^[ \t]*[•·▪◦●■►➢✓✔]\s*/gm, '- ').replace(/\n{3,}/g, '\n\n');
+    // Notes du téléphone, messageries : un simple retour à la ligne entre deux paragraphes. Sur le site, il faut
+    // une ligne vide, sinon tout se colle en un seul bloc. Un texte de PDF (lignes coupées au milieu des phrases) reste tel quel.
+    var lignes = t.trim().split('\n').filter(function (l) { return l.trim() && !/^- /.test(l); });
+    if (!/\n\s*\n/.test(t.trim()) && lignes.length > 1) {
+      var finies = lignes.filter(function (l) { return /[.!?…:;»"”)]\s*$/.test(l.trim()) || l.trim().length < 40; }).length;
+      if (finies / lignes.length >= 0.6) t = t.replace(/\n(?!- )/g, '\n\n').replace(/^(- [^\n]*)\n\n(?=- )/gm, '$1\n');
+    }
+    return t;
+  }
+
+  /* ================= photos dans le texte ================= */
+  var IMG_LIGNE = /^!\[([^\]]*)\]\(([^)\s]+)\)\s*$/;
+  // Photos placées dans le texte (une par ligne) : numéro de ligne, légende, adresse
+  function photosDuTexte(body) {
+    var out = []; String(body || '').split('\n').forEach(function (l, i) { var m = l.trim().match(IMG_LIGNE); if (m) out.push({ ligne: i, legende: m[1], src: m[2] }); }); return out;
+  }
+  // Bloc à part (intertitre, citation, photo) : juste ce qu'il faut de lignes vides autour, jamais plus
+  function bloc(core) {
+    return function (sel, avant, apres) {
+      var c = typeof core === 'function' ? core(String(sel || '').trim()) : core;
+      var pre = !String(avant || '').trim() ? '' : /\n\s*\n\s*$/.test(avant) ? '' : /\n\s*$/.test(avant) ? '\n' : '\n\n';
+      var post = !String(apres || '').trim() ? '\n\n' : /^\s*\n\s*\n/.test(apres) ? '' : /^\s*\n/.test(apres) ? '\n' : '\n\n';
+      return pre + c + post;
+    };
+  }
+  function lignePhoto(src, legende) { return '![' + String(legende || '').replace(/[\[\]\n]/g, ' ').trim() + '](' + src + ')'; }
+  // Fichiers images d'un presse-papiers ou d'un glisser-déposer (capture d'écran, « Copier la photo » du téléphone)
+  function fichiersImages(dt) {
+    var out = []; if (!dt) return out;
+    Array.prototype.forEach.call(dt.files || [], function (f) { if (f && /^image\//.test(f.type)) out.push(f); });
+    if (!out.length && dt.items) Array.prototype.forEach.call(dt.items, function (it) { if (it.kind === 'file' && /^image\//.test(it.type)) { var f = it.getAsFile(); if (f) out.push(f); } });
+    return out;
+  }
+  // Photo allégée (1600 px, JPEG) avant l'envoi : une photo de téléphone passe de 4-8 Mo à ~300 Ko
+  function allegerPhoto(file) {
+    return new Promise(function (res) {
+      if (!/^image\/(jpeg|png|webp|heic|heif)/.test(file.type || '') || typeof document === 'undefined') { res(file); return; }
+      var url = URL.createObjectURL(file), im = new Image();
+      im.onload = function () {
+        URL.revokeObjectURL(url);
+        var k = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight)); if (k >= 1 && file.size < 900000) { res(file); return; }
+        var cv = document.createElement('canvas'); cv.width = Math.round(im.naturalWidth * k); cv.height = Math.round(im.naturalHeight * k);
+        var ctx = cv.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height); ctx.drawImage(im, 0, 0, cv.width, cv.height);
+        cv.toBlob(function (b) { res(b ? new File([b], (file.name || 'photo').replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' }) : file); }, 'image/jpeg', 0.84);
+      };
+      im.onerror = function () { URL.revokeObjectURL(url); res(file); };
+      im.src = url;
+    });
+  }
+  // Envoi d'une photo de la rédaction dans le stockage du site (dossier redaction/<compte>/, supabase/redaction-photos.sql)
+  function envoyerPhoto(file) {
+    var A = typeof window !== 'undefined' && window.CasaAuth;
+    if (!A || !A.on || !A.uploadImage) return Promise.reject(new Error('Connectez-vous pour ajouter des photos'));
+    if (file.size > 25 * 1024 * 1024) return Promise.reject(new Error('Photo trop lourde (25 Mo maximum)'));
+    var uid = A.user && A.user.id; if (!uid) return Promise.reject(new Error('Connectez-vous pour ajouter des photos'));
+    return allegerPhoto(file).then(function (b) {
+      var ext = b.type === 'image/png' ? 'png' : b.type === 'image/gif' ? 'gif' : b.type === 'image/webp' ? 'webp' : 'jpg';
+      var d = new Date(), nom = norm((file.name || 'photo').replace(/\.[^.]+$/, '')).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'photo';
+      var path = 'redaction/' + uid + '/' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '-' + nom + '-' + Math.random().toString(36).slice(2, 7) + '.' + ext;
+      return A.uploadImage(b, path, { nouveau: true });
+    }).catch(function (e) {
+      var m = String(e && e.message || e);
+      if (/row-level security|policy|unauthorized|403/i.test(m)) throw new Error('Envoi refusé : l’administrateur doit lancer une fois supabase/redaction-photos.sql dans Supabase');
+      throw e;
+    });
+  }
+  /* Photos d'un collage à rapatrier dans le stockage du site :
+     - repères collage:N (photos copiées dans le presse-papiers) → envoyées, ou retirées si l'envoi échoue ;
+     - adresses d'un autre site → copiées si ce site l'autorise, sinon gardées telles quelles.
+     lire() rend le texte actuel, ecrire(t) l'enregistre, envoyer(fichier) renvoie l'adresse en ligne. */
+  function importerImages(res, lire, ecrire, envoyer, dire) {
+    var taches = [];
+    (res.donnees || []).forEach(function (src, k) { taches.push({ ancien: 'collage:' + k, src: src, interne: true }); });
+    photosDuTexte(res.text).forEach(function (x) { if (/^https?:/.test(x.src)) taches.push({ ancien: x.src, src: x.src }); });
+    if (!taches.length) return Promise.resolve();
+    var gardees = 0, envoyees = 0, chaine = Promise.resolve();
+    var remplacer = function (ancien, nouveau) {
+      var t = lire().split('\n').map(function (l) { var m = l.trim().match(IMG_LIGNE); if (!m || m[2] !== ancien) return l; return nouveau ? lignePhoto(nouveau, m[1]) : null; }).filter(function (l) { return l !== null; }).join('\n');
+      ecrire(t.replace(/\n{3,}/g, '\n\n'));
+    };
+    taches.forEach(function (t) {
+      chaine = chaine.then(function () {
+        return fetch(t.src).then(function (r) { if (!r.ok) throw new Error('lecture'); return r.blob(); }).then(function (b) {
+          if (!/^image\//.test(b.type)) throw new Error('pas une image');
+          return envoyer(new File([b], 'photo-collee.' + (b.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg'), { type: b.type }));
+        }).then(function (u) { remplacer(t.ancien, u); envoyees++; }, function () { if (t.interne) remplacer(t.ancien, null); else gardees++; });
+      });
+    });
+    return chaine.then(function () {
+      if (dire && envoyees) dire(envoyees + ' photo' + (envoyees > 1 ? 's' : '') + ' du collage enregistrée' + (envoyees > 1 ? 's' : '') + ' sur le site');
+      if (dire && gardees) dire(gardees + ' photo' + (gardees > 1 ? 's restent' : ' reste') + ' hébergée' + (gardees > 1 ? 's' : '') + ' sur l’autre site : vérifiez que vous avez le droit de l’utiliser, ou remplacez-la par la vôtre', true);
+    });
   }
 
   /* ================= versions et comparaison ================= */
@@ -475,7 +592,7 @@ var CasaRedac = (function () {
   return {
     norm: norm, clone: clone, nid: nid, fmtDate: fmtDate, fmtDateTime: fmtDateTime, signes: signes, plain: plain, words: words, serverOn: serverOn, call: call,
     CONTRAINTES: CONTRAINTES, ROLES_REGLES: ROLES_REGLES, MODES: MODES, defaultWf: defaultWf,
-    CANAUX: CANAUX, DROITS: DROITS, droitOk: droitOk, allRights: allRights, TYPES: TYPES, typeOf: typeOf, htmlToMarkup: htmlToMarkup,
+    CANAUX: CANAUX, DROITS: DROITS, droitOk: droitOk, allRights: allRights, TYPES: TYPES, typeOf: typeOf, htmlToMarkup: htmlToMarkup, nettoyerTexte: nettoyerTexte, photosDuTexte: photosDuTexte, lignePhoto: lignePhoto, bloc: bloc, IMG_LIGNE: IMG_LIGNE, fichiersImages: fichiersImages, allegerPhoto: allegerPhoto, envoyerPhoto: envoyerPhoto, importerImages: importerImages,
     SNAP_KEYS: SNAP_KEYS, snapOf: snapOf, addVersion: addVersion, diffWords: diffWords, diffBody: diffBody, diffStats: diffStats,
     similar: similar, search: search, snippet: snippet,
     UNE_MAX: UNE_MAX, uneAdd: uneAdd, uneReplace: uneReplace, uneMove: uneMove,
@@ -662,6 +779,12 @@ var CasaRedac = (function () {
     R.call('GET', '/redac/sante').then(function (r) { R.ui(self, { sante: r }); }).catch(function () {});
   }
 
+  // Une photo envoyée depuis l'éditeur rejoint la médiathèque (légende, crédit et droits à compléter ensuite)
+  function ajouterMedia(self, url, nom) {
+    var D = R.data(self); if ((D.media || []).some(function (m) { return m.src === url; })) return;
+    R.put(self, { media: [{ id: nid('m'), src: url, kind: 'photo', caption: String(nom || '').replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' '), credit: '', tags: [], rights: R.allRights('?'), duree: '', source: 'import', at: new Date().toISOString(), edited: true }].concat(D.media || []) });
+  }
+
   /* ================= éditeur ================= */
   function edVals(self, c, rx, u, isAdmin, isChef) {
     var p = c.edRaw; if (!p || !p.id) return { versions: [], sim: [], simRes: [], prompts: [], rights: [], typeOpts: [] };
@@ -681,21 +804,74 @@ var CasaRedac = (function () {
     var m = rx.media.find(function (x) { return x.src === p.img || x.id === p.img; });
     E.rights = R.CANAUX.map(function (k) { var d = m && m.rights ? m.rights[k[0]] : '?'; var ok = d === 'libre' || d === 'credit'; return { l: k[1], icon: ok ? '✓' : d === '?' ? '?' : '✕', color: ok ? 'var(--success)' : d === '?' ? 'var(--gold-text)' : 'var(--danger)', title: k[1] + ' : ' + (R.DROITS.find(function (x) { return x[0] === d; }) || ['', 'À vérifier'])[1] }; });
     E.credit = m && m.credit ? '© ' + m.credit : 'Crédit non renseigné';
-    // collage
+    // ----- texte : insertion au curseur, collage, photos -----
+    var zone = function () { return typeof document !== 'undefined' ? document.querySelector('textarea[aria-label="Corps de l’article"]') : null; };
+    // texte actuel : celui de la zone de saisie s'il est plus récent que l'état (frappe pas encore validée)
+    var corpsActuel = function () { var t = zone(); return t && !t.disabled ? t.value : (p.body || ''); };
+    var curseur = function (pos) { setTimeout(function () { var t = zone(); if (!t) return; try { t.focus({ preventScroll: true }); t.setSelectionRange(pos, pos); } catch (er) {} }, 40); };
+    var inserer = function (snip) {
+      if (locked) return;
+      var t = zone(), b = corpsActuel(), a0 = b.length, z0 = b.length;
+      if (t && t.selectionStart != null && t.value === b && (t.selectionStart > 0 || t.selectionEnd > 0 || document.activeElement === t)) { a0 = t.selectionStart; z0 = t.selectionEnd; }
+      var ins = typeof snip === 'function' ? snip(b.slice(a0, z0), b.slice(0, a0), b.slice(z0)) : snip;
+      upd({ body: b.slice(0, a0) + ins + b.slice(z0) }); curseur(a0 + ins.length);
+    };
+    E.inserer = inserer;
+    var envoyerPlusieurs = function (files) {
+      if (locked) return;
+      files = Array.prototype.slice.call(files || []).filter(function (f) { return f && /^image\//.test(f.type); }); if (!files.length) return;
+      var n = 0, chaine = Promise.resolve();
+      R.ui(self, { photoEnvoi: files.length });
+      files.forEach(function (f, i) {
+        chaine = chaine.then(function () {
+          self.say(files.length > 1 ? 'Envoi de la photo ' + (i + 1) + ' sur ' + files.length + '…' : 'Envoi de la photo…');
+          return R.envoyerPhoto(f).then(function (url) { n++; ajouterMedia(self, url, f.name); inserer(R.bloc('![](' + url + ')')); }, function (er) { self.say(er.message || String(er)); });
+        });
+      });
+      chaine.then(function () { R.ui(self, { photoEnvoi: 0 }); if (n) self.say(n > 1 ? n + ' photos ajoutées : écrivez leur légende sous le texte' : 'Photo ajoutée : écrivez sa légende sous le texte'); });
+    };
+    E.onPhotos = function (e) { var l = Array.prototype.slice.call(e.target.files || []); e.target.value = ''; envoyerPlusieurs(l); };
+    E.photoEnvoi = u.photoEnvoi ? 'Envoi en cours : ' + u.photoEnvoi + ' photo' + (u.photoEnvoi > 1 ? 's' : '') + '…' : ''; E.hasPhotoEnvoi = !!u.photoEnvoi;
+    // image de une envoyée depuis l'appareil
+    E.onUne = function (e) {
+      var f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f || locked) return;
+      self.say('Envoi de la photo…');
+      R.envoyerPhoto(f).then(function (url) { ajouterMedia(self, url, f.name); upd({ img: url }); self.say('Image de une enregistrée'); }, function (er) { self.say(er.message || String(er)); });
+    };
+    // photos du texte : légende, déplacement, retrait (sans toucher aux adresses)
+    var lignes = function () { return corpsActuel().split('\n'); };
+    E.photos = R.photosDuTexte(p.body).map(function (x, k) {
+      return { src: x.src, legende: x.legende, num: 'Photo ' + (k + 1),
+        onLegende: function (ev) { var L = lignes(); if (!R.IMG_LIGNE.test(String(L[x.ligne] || '').trim())) return; L[x.ligne] = R.lignePhoto(x.src, ev.target.value); upd({ body: L.join('\n') }); },
+        monter: function () { deplacerPhoto(x, -1); }, descendre: function () { deplacerPhoto(x, 1); },
+        retirer: function () { if (locked) return; var L = lignes(); L.splice(x.ligne, 1); upd({ body: L.join('\n').replace(/\n{3,}/g, '\n\n') }); self.say('Photo retirée du texte'); } };
+    });
+    var deplacerPhoto = function (x, d) {
+      if (locked) return;
+      var blocs = corpsActuel().split(/\n\s*\n/), k = blocs.findIndex(function (b) { var m = b.trim().match(R.IMG_LIGNE); return m && m[2] === x.src; }), j = k + d;
+      if (k < 0 || j < 0 || j >= blocs.length) return; var t = blocs[k]; blocs[k] = blocs[j]; blocs[j] = t; upd({ body: blocs.join('\n\n') });
+    };
+    E.hasPhotos = E.photos.length > 0;
+    // collage : Word, Google Docs, page web, notes du téléphone, capture d'écran
     E.onPaste = function (e) {
       if (locked) return;
       var cd = e.clipboardData; if (!cd) return;
       var html = cd.getData('text/html'); var txt = cd.getData('text/plain');
-      var t = e.target; var a = t.selectionStart || 0, b = t.selectionEnd || 0; var body = p.body || '';
-      var ins, msg;
-      if (html) { var r = R.htmlToMarkup(html, p.type); ins = r.text; msg = r.dropped ? r.dropped + ' mise(s) en forme non compatible(s) avec le type « ' + R.typeOf(p.type)[1] + ' » : passée(s) en texte.' : 'Collage : mises en forme conservées.'; }
-      else { ins = txt; msg = ''; }
-      if (ins == null) return;
+      var files = R.fichiersImages(cd);
+      if (files.length && !String(txt).trim()) { e.preventDefault(); envoyerPlusieurs(files); return; }
+      var t = e.target; var a = t.selectionStart || 0, b = t.selectionEnd || 0; var body = t.value != null ? t.value : (p.body || '');
+      var ins, msg, r = null;
+      if (html) { r = R.htmlToMarkup(html, p.type); ins = r.text; msg = r.dropped ? r.dropped + ' mise(s) en forme non compatible(s) avec le type « ' + R.typeOf(p.type)[1] + ' » : passée(s) en texte.' : 'Collage : mises en forme conservées.'; if (r.perdues) msg += ' ' + r.perdues + ' photo(s) de Word non reprise(s) : ajoutez-les avec le bouton « Photo ».'; if (!String(ins || '').trim()) { ins = R.nettoyerTexte(txt); r = null; } }
+      else { ins = R.nettoyerTexte(txt); msg = ''; }
+      if (ins == null || ins === '') return;
       e.preventDefault();
       var nb = body.slice(0, a) + ins + body.slice(b);
       upd({ body: nb }); if (msg) R.ui(self, { pasteMsg: msg });
       setTimeout(function () { try { t.selectionStart = t.selectionEnd = a + ins.length; } catch (er) {} }, 0);
+      if (r && (r.donnees.length || /!\[/.test(ins))) R.importerImages(r, corpsActuel, function (v) { upd({ body: v }); }, R.envoyerPhoto, function (m) { self.say(m); });
     };
+    E.onDrop = function (e) { var f = R.fichiersImages(e.dataTransfer); if (!f.length) return; e.preventDefault(); envoyerPlusieurs(f); };
+    E.onDragOver = function (e) { if (e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') >= 0) e.preventDefault(); };
     E.pasteMsg = u.pasteMsg || ''; E.hasPasteMsg = !!u.pasteMsg;
     // versions
     var vs = (p.versions || []).slice().reverse();
@@ -1257,6 +1433,9 @@ var CasaRedac = (function () {
           fetch('/api/redac/medias?nom=' + encodeURIComponent(file.name), { method: 'POST', headers: { 'Content-Type': file.type || 'application/octet-stream', 'X-Requested-With': 'cb' }, body: file, credentials: 'same-origin' })
             .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'Envoi refusé'); return j; }); })
             .then(function (j) { withDur(Object.assign(base, j.media || {}), (j.media || {}).url || (j.media || {}).src); }).catch(function (er) { self.say(er.message); });
+        } else if (kind === 'photo' && window.CasaAuth && window.CasaAuth.on) {
+          // photo enregistrée en ligne (stockage du site) : utilisable dans les articles publiés, sur tous les appareils
+          R.envoyerPhoto(file).then(function (u) { base.src = u; add(base); }, function (er) { self.say(er.message || String(er)); });
         } else { var url = URL.createObjectURL(file); base.src = kind === 'photo' ? url : ''; base.url = kind === 'video' ? url : ''; withDur(base, url); }
       });
       e.target.value = '';
