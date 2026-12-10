@@ -8,6 +8,7 @@
  *     Chrono de 20 s facultatif, 10 points par bonne réponse + bonus de rapidité, podium final.
  *     Questions : contenus/quiz-sports.js, plus celles ajoutées dans Admin › Contenus › « Jeux : questions du quiz ».
  *  2. La Grille BE+ : une grille 3 × 3 par jour (clubs, pays, palmarès), trouver un joueur par case en 9 essais.
+ *     À deux sur un téléphone : chacun son tour, trois cases alignées pour gagner (nouvelle grille à chaque partie).
  *     Joueurs et critères : contenus/grille-joueurs.js.
  *  3. Mes cartes : les points gagnés aux jeux débloquent les cartes des joueurs des clubs (albums des clubs).
  *     100 points = 1 carte, 500 points au plus par jour. Chaque question affiche sa discipline en grand.
@@ -453,9 +454,11 @@ var CasaJeux = (function () {
     return out;
   }
   var grilleCache = {};
-  function tirerGrille(d) {
-    if (grilleCache[d] !== undefined) return grilleCache[d];
-    var J = grilleJoueurs(), C = grilleCriteres(), r = rng(hash('grille:' + d)), res = null;
+  // d : le jour (grille du jour, la même pour tout le monde) ; cle : un tirage libre (partie à deux)
+  function tirerGrille(d, cle) {
+    var k = cle || 'grille:' + d;
+    if (grilleCache[k] !== undefined) return grilleCache[k];
+    var J = grilleJoueurs(), C = grilleCriteres(), r = rng(hash(k)), res = null;
     if (J.length && C.clubs.length >= 4) {
       for (var t = 0; t < 600 && !res; t++) {
         var lignes = melange(C.clubs, r).slice(0, 3);
@@ -471,7 +474,7 @@ var CasaJeux = (function () {
         if (ok) res = { lignes: lignes, cols: cols, rep: rep, id: lignes.concat(cols).map(function (c) { return c.id; }).join('|') };
       }
     }
-    grilleCache[d] = res;
+    grilleCache[k] = res;
     return res;
   }
   function valsGrille(s) {
@@ -534,6 +537,108 @@ var CasaJeux = (function () {
       partager: function () { partager('La Grille BE+ · ' + d.split('-').reverse().slice(0, 2).join('/') + ' · ' + nbOk + '/9\n' + emoji + '\n' + adresse()); }
     };
   }
+
+  /* ================= 2 bis. La Grille BE+ à deux, sur un seul téléphone ================= */
+  // Le morpion des joueurs : chacun son tour, on choisit une case et on nomme un joueur qui coche les deux critères.
+  // Bonne réponse : la case prend sa couleur. Erreur ou « Passer » : la main passe à l'autre.
+  // Trois cases alignées (ligne, colonne ou diagonale) : victoire. Grille pleine ou partie arrêtée : le plus de cases gagne.
+  // Une nouvelle grille à chaque partie (tirée au hasard). Points : 15 par case, 30 de bonus au vainqueur,
+  // récupérés par le propriétaire du téléphone (« C'est moi »), une seule fois par partie, dans la limite du jour.
+  var DUO_CASE = 15, DUO_BONUS = 30;
+  var LIGNES_GAGNANTES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
+  function duoNoms() { var n = Array.isArray(mem.duoNoms) ? mem.duoNoms : []; return [String(n[0] || '').slice(0, 20), String(n[1] || '').slice(0, 20)]; }
+  function duoNouvelle(premier) {
+    var noms = duoNoms();
+    var seed = Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36), G = null;
+    for (var t = 0; t < 6 && !G; t++) { seed = seed + t; G = tirerGrille('', 'duo:' + seed); }
+    if (!G) { dire('La grille à deux a besoin de la liste des joueurs (contenus/grille-joueurs.js).'); return; }
+    mem.duo = { id: 'duo-' + seed, seed: seed, noms: [noms[0] || 'Joueur 1', noms[1] || 'Joueur 2'], tour: premier === 1 ? 1 : 0, premier: premier === 1 ? 1 : 0,
+      c: [null, null, null, null, null, null, null, null, null], rates: [], fini: false, gagnant: -1, ligne: [], credit: null };
+    save(); app.setState({ jxCase: -1, jxGr: '' });
+  }
+  function duoAligne(c, j) { return LIGNES_GAGNANTES.find(function (l) { return l.every(function (i) { return c[i] && c[i].j === j; }); }) || null; }
+  function duoPts(D, j) { var n = D.c.filter(function (x) { return x && x.j === j; }).length; return n * DUO_CASE + (D.gagnant === j ? DUO_BONUS : 0); }
+  function valsDuo(s) {
+    var D = mem.duo, J = grilleJoueurs();
+    var noms = duoNoms();
+    var reglage = { j1: noms[0], j2: noms[1],
+      onJ1: function (e) { var n = duoNoms(); n[0] = String(e.target.value || '').slice(0, 20); mem.duoNoms = n; save(); app.setState({ jxT: Date.now() }); },
+      onJ2: function (e) { var n = duoNoms(); n[1] = String(e.target.value || '').slice(0, 20); mem.duoNoms = n; save(); app.setState({ jxT: Date.now() }); },
+      lancer: function () { duoNouvelle(0); } };
+    var G = D ? tirerGrille('', 'duo:' + D.seed) : null;
+    if (!D || !G) return { enCours: false, aRegler: true, reglage: reglage, pts: String(DUO_CASE), bonus: String(DUO_BONUS) };
+    var sel = typeof s.jxCase === 'number' && s.jxCase >= 0 && s.jxCase < 9 && !D.c[s.jxCase] && !D.fini ? s.jxCase : -1;
+    var saisie = s.jxGr || '';
+    var finir = function (raison) {
+      if (D.fini) return;
+      var n0 = D.c.filter(function (x) { return x && x.j === 0; }).length, n1 = D.c.filter(function (x) { return x && x.j === 1; }).length;
+      var l0 = duoAligne(D.c, 0), l1 = duoAligne(D.c, 1);
+      D.fini = true; D.ligne = l0 || l1 || [];
+      D.gagnant = l0 ? 0 : l1 ? 1 : n0 > n1 ? 0 : n1 > n0 ? 1 : -1;
+      D.raison = raison || '';
+      save(); app.setState({ jxCase: -1, jxGr: '' });
+    };
+    var passer = function (msg) { D.tour = 1 - D.tour; save(); if (msg) dire(msg); app.setState({ jxCase: -1, jxGr: '' }); };
+    var tenter = function (essai) {
+      if (D.fini || sel < 0) return;
+      var g = String(essai == null ? saisie : essai).trim(); if (!g) { dire('Écrivez le nom d’un joueur.'); return; }
+      var j = J.find(function (x) { return norm(x.nom) === norm(g); });
+      if (!j) { dire('Ce joueur n’est pas dans la grille : choisissez un nom parmi les suggestions.'); return; }
+      if (D.c.some(function (x) { return x && norm(x.nom) === norm(j.nom); })) { dire(j.nom + ' est déjà sur la grille : un joueur ne sert qu’une fois.'); return; }
+      var li = Math.floor(sel / 3), co = sel % 3, qui = D.noms[D.tour];
+      if (G.lignes[li].test(j) && G.cols[co].test(j)) {
+        D.c[sel] = { nom: j.nom, j: D.tour }; save();
+        if (duoAligne(D.c, D.tour)) { dire(qui + ' aligne trois cases : victoire !'); finir('ligne'); return; }
+        if (D.c.every(Boolean)) { finir('pleine'); return; }
+        passer('Bien joué ' + qui + ' : ' + j.nom + '. À ' + D.noms[1 - D.tour] + ' de jouer.');
+      } else {
+        D.rates = (D.rates || []).concat([j.nom]).slice(-12); save();
+        passer('Raté : ' + j.nom + ' ne coche pas « ' + G.lignes[li].label + ' » et « ' + G.cols[co].label + ' ». À ' + D.noms[1 - D.tour] + ' de jouer.');
+      }
+    };
+    var lignes = G.lignes.map(function (L, li) {
+      return { label: L.label, type: L.type, cases: [0, 1, 2].map(function (co) {
+        var i = li * 3 + co, x = D.c[i], rep = G.rep[i];
+        return { nom: x ? x.nom : '', ok: !!x, libre: !x && !D.fini, manque: !x && D.fini,
+          cls: (x ? 'is-ok is-j' + (x.j + 1) : '') + (D.ligne.indexOf(i) >= 0 ? ' is-win' : '') + (i === sel ? ' is-sel' : '') + (!x && D.fini ? ' is-manque' : ''),
+          aria: L.label + ' et ' + G.cols[co].label + (x ? ' : ' + x.nom + ' (' + D.noms[x.j] + ')' : ' : case libre'),
+          qui: x ? D.noms[x.j] : '', exemples: D.fini && !x ? rep.slice(0, 3).join(', ') : '', nbRep: String(rep.length),
+          choisir: function () { if (!x && !D.fini) app.setState({ jxCase: i, jxGr: '' }); } };
+      }) };
+    });
+    var score = [0, 1].map(function (k) { return { nom: D.noms[k], n: String(D.c.filter(function (x) { return x && x.j === k; }).length), cls: 'is-j' + (k + 1) + (D.tour === k && !D.fini ? ' is-tour' : ''), tour: D.tour === k && !D.fini }; });
+    var gagnant = D.gagnant >= 0 ? D.noms[D.gagnant] : '';
+    var podium = D.fini ? [0, 1].map(function (k) {
+      var pts = duoPts(D, k), pris = D.credit && D.credit.j === k;
+      return { nom: D.noms[k], pts: String(pts), cls: 'is-j' + (k + 1), libre: !D.credit && pts > 0,
+        moi: function () { if (D.credit) return; var r = crediter(pts, D.id); D.credit = { j: k, pts: r.pts, plafond: r.plafond }; save(); rafraichir(); },
+        moiAria: 'C’est moi, ' + D.noms[k] + ' : récupérer mes points', pris: pris };
+    }) : [];
+    return {
+      enCours: true, aRegler: false, reglage: reglage, joue: !D.fini, fini: D.fini,
+      cols: G.cols.map(function (c) { return { label: c.label, type: c.type }; }), lignes: lignes, score: score,
+      aQui: D.noms[D.tour], tourCls: 'is-j' + (D.tour + 1),
+      choix: sel >= 0, choixTxt: sel >= 0 ? G.lignes[Math.floor(sel / 3)].label + ' × ' + G.cols[sel % 3].label : '',
+      saisie: saisie, onSaisie: function (e) { app.setState({ jxGr: e.target.value }); },
+      onTouche: function (e) { if (e && e.key === 'Enter') { e.preventDefault(); tenter(e.target.value); } },
+      valider: function () { tenter(); }, annuler: function () { app.setState({ jxCase: -1, jxGr: '' }); },
+      passer: function () { passer(D.noms[D.tour] + ' passe son tour. À ' + D.noms[1 - D.tour] + ' de jouer.'); },
+      arreter: function () { if (window.confirm('Arrêter la partie ? Celui qui a le plus de cases gagne.')) finir('arret'); },
+      rates: (D.rates || []).map(function (n) { return { nom: n }; }), hasRates: !!(D.rates && D.rates.length),
+      titre: D.gagnant >= 0 ? gagnant + ' gagne !' : 'Match nul !',
+      sous: D.raison === 'ligne' ? 'Trois cases alignées.' : D.gagnant >= 0 ? 'Le plus de cases sur la grille.' : 'Autant de cases chacun.',
+      podium: podium, aCredit: !!D.credit, gain: D.credit ? texteGain(D.credit.pts, D.credit.plafond, D.noms[D.credit.j]) : '', voirCartes: voirCartes,
+      revanche: function () { duoNouvelle(1 - (D.premier || 0)); },
+      reglages: function () { mem.duo = null; save(); app.setState({ jxCase: -1, jxGr: '' }); },
+      partager: function () {
+        var em = [0, 1, 2].map(function (li) { return [0, 1, 2].map(function (co) { var x = D.c[li * 3 + co]; return x ? (x.j === 0 ? '🟦' : '🟨') : '⬜'; }).join(''); }).join('\n');
+        partager('La Grille BE+ à deux · ' + (D.gagnant >= 0 ? gagnant + ' gagne' : 'match nul') + '\n🟦 ' + D.noms[0] + ' · 🟨 ' + D.noms[1] + '\n' + em + '\n' + adresse());
+      },
+      noms: J.map(function (j) { return { n: j.nom }; }).sort(function (a, b) { return a.n.localeCompare(b.n, 'fr'); }),
+      pts: String(DUO_CASE), bonus: String(DUO_BONUS)
+    };
+  }
+
   /* ================= 3. Mes cartes : les points des jeux débloquent les cartes des joueurs des clubs ================= */
   // Les points gagnés au quiz et à La Grille BE+ s'additionnent dans une cagnotte (sur l'appareil, par compte).
   // 100 points = 1 carte, au choix du club ; la carte rejoint l'album du club (même album que la pochette du jour).
@@ -626,8 +731,8 @@ var CasaJeux = (function () {
     app = a;
     var s = a.state, tab = s.jxTab === 'grille' || s.jxTab === 'cartes' ? s.jxTab : 'quiz';
     var cg = cagnotte();
-    var ongl = [['quiz', 'Le quiz du bus', 'Foot, basket, hand, volley, hockey'], ['grille', 'La Grille BE+', '1 grille par jour, 9 essais'], ['cartes', 'Mes cartes', cg.solde + ' points']];
-    var dv = mem.grille[jour()];
+    var ongl = [['quiz', 'Le quiz du bus', 'Foot, basket, hand, volley, hockey'], ['grille', 'La Grille BE+', 'Seul ou à deux'], ['cartes', 'Mes cartes', cg.solde + ' points']];
+    var dv = mem.grille[jour()], duo = mem.grilleMode === 'duo';
     var Q = tab === 'quiz' ? valsQuiz(s) : {}, N = tab === 'quiz' ? valsReseau(s) : {};
     if (N.actif) { Q.reglage = false; Q.enJeu = false; Q.fini = false; }
     Q.reglageTour = !!(Q.reglage && Q.modeTour); Q.reglageReseau = !!(Q.reglage && Q.modeReseau);
@@ -638,7 +743,9 @@ var CasaJeux = (function () {
       }),
       isQuiz: tab === 'quiz', isGrille: tab === 'grille', isCartes: tab === 'cartes',
       pts: { solde: String(cg.solde), dispo: Math.floor(cg.solde / PRIX_CARTE), msg: cg.solde >= PRIX_CARTE ? Math.floor(cg.solde / PRIX_CARTE) + ' carte' + (cg.solde >= 2 * PRIX_CARTE ? 's' : '') + ' joueur à débloquer' : 'Encore ' + (PRIX_CARTE - cg.solde) + ' points pour une carte joueur', voir: voirCartes, show: tab !== 'cartes' },
-      quiz: Q, net: N, grille: tab === 'grille' ? valsGrille(s) : {}, cartes: tab === 'cartes' ? valsCartes(s, ctx) : {}
+      quiz: Q, net: N, grille: tab === 'grille' && !duo ? valsGrille(s) : {}, duo: tab === 'grille' && duo ? valsDuo(s) : {}, cartes: tab === 'cartes' ? valsCartes(s, ctx) : {},
+      gSolo: !duo, gDuo: duo, gSoloCls: duo ? '' : 'is-on', gDuoCls: duo ? 'is-on' : '', gSoloP: duo ? 'false' : 'true', gDuoP: duo ? 'true' : 'false',
+      goSolo: function () { mem.grilleMode = 'solo'; save(); a.setState({ jxCase: -1, jxGr: '' }); }, goDuo: function () { mem.grilleMode = 'duo'; save(); a.setState({ jxCase: -1, jxGr: '' }); }
     };
   }
   return { vals: vals, _banque: banque, _grille: tirerGrille, _selection: selection, _crediter: crediter, _cagnotte: cagnotte, PRIX_CARTE: PRIX_CARTE };
