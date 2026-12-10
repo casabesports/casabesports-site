@@ -32,6 +32,7 @@ Le format de jeu de sport le plus partagé en ligne (grille du jour façon « Im
 - **9 essais** en tout, un joueur ne sert qu'une fois. « J'arrête ici » termine la grille.
 - À la fin : d'autres bonnes réponses s'affichent sous chaque case, et on peut **partager** sa grille (🟨⬛).
 - Une case n'est tirée que si au moins 2 joueurs de la liste y répondent.
+- **À deux, sur un téléphone** (bouton « À deux » en haut de La Grille) : chacun son tour, on choisit une case libre et on nomme un joueur. Bonne réponse : la case prend la couleur du joueur (bleu ou or). Erreur ou « Passer mon tour » : la main passe. **Trois cases alignées** (ligne, colonne ou diagonale) = victoire ; sinon, grille pleine ou « Arrêter la partie » : le plus de cases gagne. Une nouvelle grille à chaque partie (« Revanche »). 15 points par case + 30 au vainqueur, récupérés par le propriétaire du téléphone avec « C'est moi ».
 - Les joueurs et les critères sont dans `contenus/grille-joueurs.js` (176 joueurs, faits stables vérifiés : clubs en équipe première, pays, palmarès). Pour en ajouter, une ligne de plus au même format. N'écrivez pour un joueur que les clubs de la liste où il a joué.
 
 ## 3. Mes cartes : les points des jeux débloquent les cartes joueurs
@@ -43,6 +44,15 @@ Les points gagnés aux jeux vont dans une cagnotte, onglet **Mes cartes** :
 - **100 points = 1 carte**, au club de votre choix (les clubs suivis en premier). La carte d'un joueur pas encore collé est tirée au hasard et rejoint l'**album du club** (le même que la pochette du jour). L'album du club rappelle aussi qu'on peut gagner des cartes en jouant.
 - Limite : 500 points par jour, et une partie ne rapporte qu'une fois.
 - Les points et les cartes sont gardés sur le téléphone, pour le compte connecté (comme l'album). Aucun SQL.
+
+## 4. Les cadeaux de fidélité : tous les 10 000 points
+
+Dans **Mes cartes**, le bloc « Cadeaux de fidélité » : tous les **10 000 points gagnés** (le total, pas le solde : débloquer des cartes ne fait pas perdre le cadeau), l'abonné choisit un cadeau.
+
+- La liste : Espace admin › Contenus du site › **Jeux : cadeaux de fidélité** (`contenus/cadeaux.js`). Par défaut : carte cadeau chez un partenaire (au choix de l'abonné, montant précisé à la validation), un mois BE+ offert, bon d'achat Boutique. Ne promettez une carte cadeau partenaire qu'avec son accord écrit.
+- Les **cadeaux proposés par les partenaires** dans leur espace (type « Cadeau de fidélité ») s'ajoutent une fois publiés (voir `docs/ESPACE-PARTENAIRES.md`).
+- L'abonné doit être connecté. Sa demande arrive dans la **Messagerie** (source « Cadeau fidélité BE+ ») avec son total de points. Les points étant comptés sur son téléphone, vérifiez avant de remettre le cadeau (code de carte cadeau par e-mail, mois offert dans Abonnés › Offres et postes…).
+- Le palier se règle avec « seuil » dans la même section.
 
 Pour changer le prix d'une carte ou la limite du jour : `PRIX_CARTE` et `MAX_JOUR` dans `js/jeux.js` (points de la grille : `POINTS_CASE` et `BONUS_GRILLE`).
 

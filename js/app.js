@@ -2602,7 +2602,8 @@ class Component extends DCLogic {
     const ptOlisto = !!ptRaw && ptRaw.id === 'olisto';
     const ptHoraires = String(ptBase.horaires || '').split('\n').map((l) => l.trim()).filter(Boolean).map((l) => { const i = l.indexOf(':'); return i > 0 ? { j: l.slice(0, i).trim(), h: l.slice(i + 1).trim() } : { j: l, h: '' }; });
     const ptSite = cbPartnerLink(ptBase.site, ptBase.id, 'site');
-    const pt = Object.assign({}, ptBase, {
+    const ptProd = typeof CasaEspacePartenaire !== 'undefined' && ptRaw ? CasaEspacePartenaire.produitsDe(ptRaw.id) : [];
+    const pt = Object.assign({}, ptBase, { hasProduits: ptProd.length > 0,
       siteHref: ptSite, appHref: cbPartnerLink(ptBase.app, ptBase.id, 'application'),
       hasSite: !!ptSite, hasApp: !!cbPartnerLink(ptBase.app, ptBase.id, 'application'),
       siteLabel: /facebook\.com/i.test(ptSite) ? 'Page Facebook ↗' : /instagram\.com/i.test(ptSite) ? 'Page Instagram ↗' : 'Visiter le site ↗',
@@ -2615,6 +2616,9 @@ class Component extends DCLogic {
       email: this.partnerContact(ptBase).email, hasEmail: !!this.partnerContact(ptBase).email, mailHref: this.partnerContact(ptBase).mailHref,
       horaires: ptHoraires, hasHoraires: ptHoraires.length > 0, hasInfos: !!(ptBase.adresse || ptBase.telephone || ptBase.email || ptHoraires.length),
       note: 'Partenaire Casa Besports.',
+      // Fiches proposées par le partenaire dans son espace et validées par l'administrateur (js/espace-partenaire.js)
+      produits: ptProd,
+      espace: () => { if (typeof CasaEspacePartenaire !== 'undefined') CasaEspacePartenaire.ouvrir(); },
       // OlistO : page dédiée ; autres vrais partenaires : bouton seulement s'ils offrent un avantage
       hasClaim: ptOlisto || !(ptRaw && ptRaw.real) || !!ptBase.perk,
       claimLabel: ptOlisto ? 'Découvrir l’offre OlistO' : claimed ? 'Avantage enregistré ✓' : (subscribed ? 'Profiter de l’avantage' : 'Réservé aux abonnés BE+'),
@@ -2737,7 +2741,12 @@ class Component extends DCLogic {
     const sportOpts = ['Football', 'Basketball', 'Rugby', 'Water-polo', 'Trail', 'Handball', 'Natation', 'Tennis', 'Judo', 'Autre'].map((v) => ({ v }));
     const edClubs = D.clubs.slice(0, 14).map((c) => { const on = edRaw.clubs.indexOf(c.id) >= 0; return { label: c.name.replace(/ Football$/, ''), bg: on ? 'var(--inv-bg)' : 'var(--surface)', fg: on ? 'var(--on-inv)' : 'var(--text)', border: on ? 'var(--ink)' : 'var(--line-2)', pick: () => upd({ clubs: on ? edRaw.clubs.filter((x) => x !== c.id) : edRaw.clubs.concat([c.id]) }) }; });
     const edImgs = libImgs.map((m) => ({ src: m.src, ring: edRaw.img === m.src ? accent : 'transparent', pick: () => upd({ img: m.src }) }));
-    const toolbar = [['Intertitre', '\n\n## Intertitre', 'Insérer un intertitre'], ['Citation', '\n\n> Citation', 'Insérer une citation'], ['Liste', '\n- Élément', 'Insérer une liste'], ['Paragraphe', '\n\nNouveau paragraphe.', 'Insérer un paragraphe'], ['Gras', ' **texte important**', 'Insérer du texte en gras']].map(([label, snip, aria]) => ({ label, aria, run: () => upd({ body: edRaw.body + snip }) }));
+    const toolbar = [['Intertitre', '\n\n## Intertitre', 'Insérer un intertitre'], ['Citation', '\n\n> Citation', 'Insérer une citation'], ['Liste', '\n- Élément', 'Insérer une liste'], ['Paragraphe', '\n\nNouveau paragraphe.', 'Insérer un paragraphe'], ['Gras', ' **texte important**', 'Insérer du texte en gras']].map(([label, snip, aria]) => ({ label, aria, run: () => {
+      // à l'endroit du curseur ; un mot sélectionné devient l'intertitre, la citation, l'élément de liste ou le texte en gras
+      const R = typeof CasaRedac !== 'undefined' ? CasaRedac : null;
+      const f = (sel) => !sel ? snip : label === 'Intertitre' ? '\n\n## ' + sel + '\n\n' : label === 'Citation' ? '\n\n> ' + sel + '\n\n' : label === 'Liste' ? '\n' + sel.split('\n').map((l) => '- ' + l).join('\n') + '\n' : label === 'Gras' ? '**' + sel + '**' : sel + snip;
+      if (R && R.insererCorps) R.insererCorps(edRaw.body, f, upd); else upd({ body: edRaw.body + snip });
+    } }));
     const edModes = [['write', 'Rédaction'], ['preview', 'Aperçu']].map(([id, label]) => ({ label, bg: s.edMode === id ? 'var(--inv-bg)' : 'var(--surface)', fg: s.edMode === id ? 'var(--on-inv)' : 'var(--ink)', pick: () => this.setState({ edMode: id }) }));
     // assistant de rédaction
     const STOP = new Set('les des une pour dans avec sur par aux que qui est son ses leur leurs plus mais nous vous elle elles ils cette ces entre comme tout tous sans sont ont fait faire avant apres depuis encore deja aussi bien tres'.split(' '));
@@ -2842,7 +2851,7 @@ class Component extends DCLogic {
       ['Contact', 'contact', 'contact écrire message'], ['Mon espace', 'account', 'mon espace compte profil réglages invitations confidentialité'],
       ['Me retrouver et m’ajouter', 'account', 'confidentialité invitations ajout direct demande retrouver nom'], ['Mon quotidien', 'private', 'quotidien agenda listes budget journée'],
       ['Mon CV', 'cv', 'cv curriculum certification'], ['Ma trajectoire', 'trajectoire', 'trajectoire stats statistiques progression athlète'],
-      ['Mon badge BE+', 'badge:mon', 'badge correspondant'], ['Trombinoscope des correspondants', 'badge:trombi', 'trombinoscope correspondants badges'],
+      ['Mon badge BE+', 'badge:mon', 'badge correspondant'], ['Espace partenaire', 'partenaire:espace', 'espace partenaire commerçant placement produit offre cadeau'], ['Trombinoscope des correspondants', 'badge:trombi', 'trombinoscope correspondants badges'],
       ['Vérifier une carte membre', 'verifier', 'vérifier carte certificat'], ['L’application', 'app', 'application installer téléphone'], ['Informations légales', 'legal', 'mentions légales cgv confidentialité']
     ].concat(s.role === 'admin' ? [['Espace administrateur', 'admin', 'admin administration abonnés gestion']] : []).concat(s.role ? [['Espace rédaction', 'studio', 'rédaction articles écrire']] : []);
     const goRub = (v) => () => {
@@ -2851,6 +2860,7 @@ class Component extends DCLogic {
       else if (v === 'videos:analyse') this.go('video', { videoId: 'analyse' });
       else if (v === 'ar:lineup') this.openAR('lineup'); else if (v === 'lineup') this.openLineup({}); else if (v === 'trajectoire') this.openTrajectoire({});
       else if (v === 'culture:parcours') this.go('culture', { cuTab: 'parcours' }); else if (v === 'offers:gazette') this.go('offers', { offerTab: 'La Gazette' });
+      else if (v === 'partenaire:espace') { if (window.CasaEspacePartenaire) window.CasaEspacePartenaire.ouvrir(); }
       else if (v === 'badge:mon') { if (window.CasaBadge) window.CasaBadge.ouvrir(); } else if (v === 'badge:trombi') { if (window.CasaBadge) window.CasaBadge.trombinoscope(); }
       else this.go(v);
     };
@@ -2974,7 +2984,7 @@ class Component extends DCLogic {
     const reseaux = [['instagram', 'Instagram'], ['youtube', 'YouTube'], ['tiktok', 'TikTok'], ['facebook', 'Facebook'], ['x', 'X'], ['linkedin', 'LinkedIn']]
       .filter(([k]) => /^https:\/\/\S+$/.test(String(RSX[k] || '').trim())).map(([k, label]) => ({ label, href: String(RSX[k]).trim() }));
     // Pied de page : seulement les liens qu'on ne retrouve pas dans « Toutes les rubriques »
-    const footLinks = [['Casa PRO', 'work'], ['Contact', 'contact'], ['FAQ BE+', 'diapos:faq'], ['Découvrir BE+ en diapos', 'diapos:presentation'], ['Vérifier une carte membre', 'verifier'], ['Trombinoscope des correspondants', 'badge:trombi']].map(([label, v]) => ({ label, go: v === 'badge:trombi' ? () => { if (window.CasaBadge) window.CasaBadge.trombinoscope(); } : /^diapos:/.test(v) ? () => this.openDiapos(v.slice(7)) : () => this.go(v) }));
+    const footLinks = [['Casa PRO', 'work'], ['Contact', 'contact'], ['FAQ BE+', 'diapos:faq'], ['Découvrir BE+ en diapos', 'diapos:presentation'], ['Vérifier une carte membre', 'verifier'], ['Trombinoscope des correspondants', 'badge:trombi'], ['Espace partenaires', 'partenaire:espace']].map(([label, v]) => ({ label, go: v === 'partenaire:espace' ? () => { if (window.CasaEspacePartenaire) window.CasaEspacePartenaire.ouvrir(); } : v === 'badge:trombi' ? () => { if (window.CasaBadge) window.CasaBadge.trombinoscope(); } : /^diapos:/.test(v) ? () => this.openDiapos(v.slice(7)) : () => this.go(v) }));
 
     const progress = { handisport: 30, home: 8, news: 20, article: 45, video: 45, videos: 20, disciplines: 20, discipline: 40, clubs: 20, club: 45, players: 20, player: 60, map: 30, offers: 30, checkout: 30 + s.step * 17, partners: 40, about: 40, contact: 50, account: 50, live: 35, shop: 25, product: 55, order: 85, studio: 50, legal: 40, meteo: 30, private: 45, culture: 35, clubhouse: 40, olisto: 45, app: 30, cv: 60, verifier: 40 }[s.view] || 10;
 

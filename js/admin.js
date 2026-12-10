@@ -36,6 +36,7 @@
     { key: 'CASA_LIVRES_AUDIO', label: 'Podcast · Livre audio de la semaine', desc: 'Chaque semaine, un livre audio suggéré par BE+, à écouter et à télécharger gratuitement (page « Le podcast »). Uniquement des livres libres de droits : domaine public (LibriVox, Littérature audio…) ou accord écrit de l’auteur ou de l’éditeur. Jamais un livre acheté. Collez l’adresse du fichier à écouter (.mp3) et celle du téléchargement (.zip ou page de la source), puis cochez « droits vérifiés » : sans cette case, le livre ne s’affiche pas. « Semaine » = le lundi, à choisir dans le calendrier. « Aperçu sur le site » montre le livre même s’il manque quelque chose, avec la raison écrite en jaune. Image : elle remplit tout le fond de l’encadré (une image animée .gif garde son animation). Vidéo de fond : une courte vidéo muette en boucle qui remplace l’image. Vidéo : une vidéo à regarder dans le lecteur.', item: 'titre' },
     { key: 'CASA_BIBLIOTHEQUE', label: 'Bibliothèque : livres numériques', desc: 'Les livres de la Bibliothèque BE+ (menu Plus › Bibliothèque). « Accès » : gratuit ou payant. GRATUIT : envoyez le PDF ou l’EPUB (« Envoyer le livre ») ou collez son adresse chez la source ; uniquement des livres libres de droits (Wikisource, Gallica, Project Gutenberg…) ou avec l’accord écrit de l’auteur. PAYANT vendu par Casa Besports : indiquez le prix puis « Envoyer le fichier protégé » : seul l’acheteur pourra l’ouvrir après paiement par carte (comme la boutique). PAYANT vendu ailleurs : collez le lien d’achat (éditeur, librairie). Cochez « Droits vérifiés » : sans cette case, le livre ne s’affiche pas. Couverture : une image verticale (format livre) ; sans image, une couverture BE+ est créée avec le titre. Ne changez plus l’identifiant d’un livre déjà vendu. Mise en place des ventes : docs/BIBLIOTHEQUE.md.', item: 'titre' },
     { key: 'CASA_QUIZ', label: 'Jeux : questions du quiz', desc: 'Vos questions pour le « Quiz du bus » (rubrique Jeux). Une bonne réponse et trois mauvaises ; l’explication s’affiche après la réponse. Elles forment le thème « Questions de la rédaction » et passent aussi dans « Tous les sports ». « sport » : Football, Basket, Handball, Volley-ball ou Hockey (affiché en grand pendant la question ; vide = « Culture sport »). N’ajoutez que des faits vérifiés.', item: 'question' },
+    { key: 'CASA_CADEAUX', label: 'Jeux : cadeaux de fidélité', desc: 'Les cadeaux offerts tous les 10 000 points gagnés aux jeux (Jeux › Mes cartes). Type « partenaire » = carte cadeau chez un partenaire (partenaire vide = au choix de l’abonné), « offre », « boutique » ou « commercant ». Valeur vide = montant précisé à la validation. Les demandes arrivent dans la Messagerie (« Cadeau fidélité BE+ »). Ne promettez une carte cadeau partenaire qu’avec son accord écrit.' },
     { key: 'CASA_CULTURE', label: 'Culture', desc: 'Œuvres et photographies des salles Culture.', item: 'title' },
     { key: 'CASA_FONDS', label: 'Fonds de page', desc: 'L’image derrière chaque page du site.' },
     { key: 'CASA_APROPOS', label: 'À propos', desc: 'L’histoire de Casa Besports : ouverture, manifeste, étapes, piliers, conviction et appel final.' },
@@ -69,7 +70,7 @@
     CASA_CULTURE: { salle: '3', title: '', author: '', year: '', technique: '', img: '', alt: '', text: '' }
   };
   // Modèle d'un élément ajouté dans une sous-liste vide
-  var NESTED = { statsSaison: { k: '', v: '' }, statsPassees: { saison: '', k: '', v: '' }, chapitres: { debut: '0:00', titre: '' }, extraits: { debut: '0:00', fin: '0:30', titre: '' }, cols3: { h: '', t: '' }, stats: { k: '', l: '' }, enbref: { h: '', t: '' }, card: { k: '', v: '' }, qs: { n: '', q: '', a: '' }, pts: { t: '' }, entries: { w: '', s: '', d: '' }, baro: { dir: 'up', h: '', t: '' }, classement: { t: '' }, blocks: { img: '', sport: '', title: '', text: '' }, retenir: { n: '', h: '', t: '' }, textes: { avant: '', apres: '', apresEn: '', page: '' }, images: { avant: '', apres: '', page: '' }, dates: { annee: '', titre: '', texte: '', titreEn: '', texteEn: '' }, etapes: { annee: '', titre: '', photo: '', alt: '', paragraphes: [] }, etapesEn: { annee: '', titre: '', alt: '', paragraphes: [] }, piliers: { titre: '', texte: '' }, piliersEn: { titre: '', texte: '' }, paras: { t: '' }, sections: ['', ''], collections: { ligne: '', nom: '', accroche: '', titre: '', texte: '', image: '' }, maillots: { nom: '', club: '', sport: 'Football', city: '', logo: '', boutiqueUrl: '', plateforme: '', partenaire: false, codePromo: '', avantage: '', verification: '', actif: true } };
+  var NESTED = { cadeaux: { id: '', type: 'partenaire', titre: '', partenaire: '', valeur: '', description: '', img: '', actif: true }, statsSaison: { k: '', v: '' }, statsPassees: { saison: '', k: '', v: '' }, chapitres: { debut: '0:00', titre: '' }, extraits: { debut: '0:00', fin: '0:30', titre: '' }, cols3: { h: '', t: '' }, stats: { k: '', l: '' }, enbref: { h: '', t: '' }, card: { k: '', v: '' }, qs: { n: '', q: '', a: '' }, pts: { t: '' }, entries: { w: '', s: '', d: '' }, baro: { dir: 'up', h: '', t: '' }, classement: { t: '' }, blocks: { img: '', sport: '', title: '', text: '' }, retenir: { n: '', h: '', t: '' }, textes: { avant: '', apres: '', apresEn: '', page: '' }, images: { avant: '', apres: '', page: '' }, dates: { annee: '', titre: '', texte: '', titreEn: '', texteEn: '' }, etapes: { annee: '', titre: '', photo: '', alt: '', paragraphes: [] }, etapesEn: { annee: '', titre: '', alt: '', paragraphes: [] }, piliers: { titre: '', texte: '' }, piliersEn: { titre: '', texte: '' }, paras: { t: '' }, sections: ['', ''], collections: { ligne: '', nom: '', accroche: '', titre: '', texte: '', image: '' }, maillots: { nom: '', club: '', sport: 'Football', city: '', logo: '', boutiqueUrl: '', plateforme: '', partenaire: false, codePromo: '', avantage: '', verification: '', actif: true } };
   // ---------- La Gazette : 31 pages (la Une, le sommaire, puis 29 pages intérieures) et ses cartons ----------
   var GZ_PAGES = 31, GZ_INNER = 29;
   var GZ_MODELS = [
@@ -268,6 +269,16 @@
     '.cba-pvbar{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:2147483002;display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;justify-content:center;background:#0b0b0b;color:#fff;padding:.6rem .8rem;border:2px solid #fff;box-shadow:0 18px 50px -12px rgba(0,0,0,.6);font-family:var(--font-body,system-ui,sans-serif);font-size:14px;width:max-content;max-width:calc(100vw - 24px)}' +
     '.cba-pvbar .cba-btn{border-color:#fff;background:transparent;color:#fff}.cba-pvbar .cba-btn.pri{background:#fff;color:#0b0b0b}' +
     '.cba-tag.dr{background:#2f5d8a}' +
+    '.cba-sub-list{display:flex;flex-direction:column;gap:0;border-top:1px solid var(--line,#ddd)}' +
+    '.cba-sub-l{border-bottom:1px solid var(--line,#ddd)}' +
+    '.cba-sub-b{display:grid;grid-template-columns:minmax(0,auto) 1fr auto;grid-template-areas:"n t c" "m m c";align-items:center;gap:.15rem .6rem;width:100%;padding:.55rem .4rem;background:none;border:0;text-align:left;color:inherit;font:inherit;cursor:pointer}' +
+    '.cba-sub-b:hover{background:var(--surface-2,#f3f3f3)}' +
+    '.cba-sub-n{grid-area:n;font-weight:800;font-size:.98rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+    '.cba-sub-t{grid-area:t;display:flex;flex-wrap:wrap;gap:.2rem;min-width:0}.cba-sub-t .cba-tag{margin-left:0}' +
+    '.cba-sub-m{grid-area:m;font-size:12.5px;color:var(--muted,#666);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+    '.cba-sub-c{grid-area:c;font-size:1.1rem;color:var(--muted,#666);padding:0 .3rem}' +
+    '.cba-sub-b.is-open{grid-template-areas:"n t c";padding:.2rem 0 .5rem;margin-bottom:.4rem;border-bottom:1px solid var(--line,#ddd)}.cba-sub-b.is-open .cba-sub-n{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted,#666)}' +
+    '.cba-sub-open{margin:.5rem 0}.cba-aide-pli{margin:0 0 .8rem}.cba-aide-pli summary{cursor:pointer;font-weight:800;font-size:13px;color:var(--muted,#666)}' +
     '.cba-gzplan{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:.4rem}.cba-gzt{display:flex;flex-direction:column;gap:.15rem;text-align:left;border:1.5px solid var(--line,#ccc);background:var(--surface,#fff);color:inherit;padding:.45rem .5rem;min-height:74px;cursor:pointer;font:inherit}.cba-gzt .n{font-weight:900;font-size:12px;color:var(--muted,#666)}.cba-gzt .t{font-weight:800;font-size:13px;line-height:1.2;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.cba-gzt .m{font-size:11.5px;color:var(--muted,#666)}.cba-gzt.on{border-color:var(--ink,#111);box-shadow:inset 0 0 0 2px var(--ink,#111)}.cba-gzt.free{border-style:dashed;opacity:.75}.cba-gzt.fix{background:var(--surface-2,#f3f3f3);cursor:default}button.cba-gzt.fix{cursor:pointer}.cba-gzt.warn{border-color:#b26a00}' +
     '.cba-tbl{width:100%;border-collapse:collapse;font-size:14px}.cba-tbl td,.cba-tbl th{border-bottom:1px solid var(--line,#ddd);padding:.5rem .4rem;text-align:left;vertical-align:top}' +
     // ===== Thème BE+ « Marée » des sous-options (bleu nuit #10283a, or #f2b33d, League Spartan) =====
@@ -458,6 +469,7 @@
     else if (t === 'team') loadTeam();
     else if (t === 'subs') loadSubs();
     else if (t === 'carnet') loadCarnet();
+    else if (t === 'parts') loadParts();
     else if (t === 'clics') loadClics();
     else if (t === 'notif') loadNotif();
     else if (t === 'img') loadImages();
@@ -481,7 +493,7 @@
     // Fenêtres ouvertes par-dessus (assistant IA, rognage) : gardées quand l'espace se redessine
     var garder = Array.prototype.slice.call(root.children).filter(function (c) { return c.classList && c.classList.contains('cba-keep'); });
     root.textContent = '';
-    var tabs = [['msg', 'Messagerie', unread()], ['content', 'Contenus du site', 0], ['sport', 'Résultats', 0], ['direct', 'Direct BE+', 0], ['img', 'Images', 0], ['subs', 'Abonnés', 0], ['carnet', 'Carnet de contacts', 0], ['clics', 'Clics boutiques', 0], ['notif', 'Notifications', 0], ['diapos', 'Diapos', 0], ['valid', 'Demandes à valider', pendingVal()], ['team', 'Équipe et accès', pendingReqs()], ['help', 'Aide', 0]];
+    var tabs = [['msg', 'Messagerie', unread()], ['content', 'Contenus du site', 0], ['sport', 'Résultats', 0], ['direct', 'Direct BE+', 0], ['img', 'Images', 0], ['subs', 'Abonnés', 0], ['carnet', 'Carnet de contacts', 0], ['parts', 'Partenaires', (S.pp || []).filter(function (x) { return x.statut === 'propose'; }).length], ['clics', 'Clics boutiques', 0], ['notif', 'Notifications', 0], ['diapos', 'Diapos', 0], ['valid', 'Demandes à valider', pendingVal()], ['team', 'Équipe et accès', pendingReqs()], ['help', 'Aide', 0]];
     // Onglets en panneau latéral gauche (même style que le menu « Plus » du site) : toujours visible sur grand écran, tiroir sur téléphone
     var cur = tabs.filter(function (t) { return t[0] === S.tab; })[0] || tabs[0];
     var alerts = tabs.reduce(function (n, t) { return n + (t[2] || 0); }, 0);
@@ -509,7 +521,7 @@
     var w = E('div', { class: 'cba-wrap' });
     if (S.setup === 'sql') add(w, E('div', { class: 'cba-note' }, E('strong', {}, 'Une étape à faire une seule fois. '), 'La base de l’espace administrateur n’est pas encore installée : ouvrez Supabase › SQL Editor › New query, collez le contenu du fichier supabase/administration.sql du dépôt, puis cliquez « Run ». Rechargez ensuite cette page. (Guide : docs/ESPACE-ADMIN.md)'));
     else if (S.setup === 'norole') add(w, E('div', { class: 'cba-note' }, 'Votre compte n’est pas reconnu comme administrateur par Supabase : vérifiez que votre adresse e-mail est confirmée et qu’elle figure dans la table « equipe » avec le rôle admin.'));
-    add(w, ({ msg: viewMsg, content: viewContent, sport: viewSport, direct: viewDirect, img: viewImages, subs: viewSubs, carnet: viewCarnet, clics: viewClics, notif: viewNotif, diapos: viewDiapos, valid: viewValid, team: viewTeam, help: viewHelp })[S.tab]());
+    add(w, ({ msg: viewMsg, content: viewContent, sport: viewSport, direct: viewDirect, img: viewImages, subs: viewSubs, carnet: viewCarnet, parts: viewParts, clics: viewClics, notif: viewNotif, diapos: viewDiapos, valid: viewValid, team: viewTeam, help: viewHelp })[S.tab]());
     add(body, w); add(main, body);
     body.scrollTop = y;
     garder.forEach(function (c) { root.appendChild(c); });
@@ -1450,7 +1462,7 @@
     id: 'Identifiant (laissez vide : rempli automatiquement)'
   };
   function vSrc(u) { return typeof window.cbVideoSource === 'function' ? window.cbVideoSource(u) : { kind: u ? 'lien' : 'vide', thumb: '', embed: '' }; }
-  function dateFr() { try { return new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }); } catch (e) { return ''; } }
+  function dateJour() { try { return new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }); } catch (e) { return ''; } }
   // Avant publication : on retire les fiches restées vides et on complète ce qui manque
   function videosCleanup(arr) {
     for (var i = arr.length - 1; i >= 0; i--) {
@@ -1459,8 +1471,8 @@
       var vide = !String(x.url || '').trim() && !String(x.title || '').trim() && !String(x.dek || '').trim() && !String(x.img || '').trim();
       if (vide) { arr.splice(i, 1); continue; }
       x.url = String(x.url || '').trim();
-      if (!x.title) x.title = 'Vidéo du ' + (x.date || dateFr());
-      if (!x.date) x.date = dateFr();
+      if (!x.title) x.title = 'Vidéo du ' + (x.date || dateJour());
+      if (!x.date) x.date = dateJour();
       if (!x.id) x.id = slug(x.title) + '-' + Math.random().toString(36).slice(2, 6);
     }
   }
@@ -1471,7 +1483,7 @@
     return fetch(api + encodeURIComponent(url)).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { return d || null; }, function () { return null; });
   }
   function newVideo(url, extra) {
-    var it = Object.assign(clone(TEMPLATES.CASA_VIDEOS), { url: url || '', date: dateFr() }, extra || {});
+    var it = Object.assign(clone(TEMPLATES.CASA_VIDEOS), { url: url || '', date: dateJour() }, extra || {});
     S.work.unshift(it); S.openCards = {}; S.openCards[S.key + '[0]'] = true; mark(); render();
     var b = root && root.querySelector('.cba-vid-list'); if (b) b.scrollIntoView({ block: 'start' });
     return it;
@@ -1702,6 +1714,7 @@
   }
   function studioPosts() { try { return (window.CasaSite && window.CasaSite.posts ? window.CasaSite.posts() : []).filter(function (p) { return p && p.title && (p.body || p.dek); }); } catch (e) { return []; } }
   function pickFormat(done) {
+    try { if (window.CasaSite && window.CasaSite.rxLoad && !window.CasaSite._rxLoaded) window.CasaSite.rxLoad(); } catch (e) {}
     var m = E('div', { class: 'cba-modal', onclick: function (e) { if (e.target === m) m.remove(); } });
     var posts = studioPosts();
     var box = E('div', {},
@@ -1712,7 +1725,7 @@
         return E('button', { type: 'button', class: 'cba-card cba-fmt', onclick: function () { m.remove(); done(newArticle(f[0])); } }, E('strong', {}, f[1]), E('span', {}, f[2]));
       })),
       posts.length ? [E('h2', { style: 'margin:1.2rem 0 .3rem;font-size:1.05rem' }, 'Ou reprendre un article de l’espace Rédaction'),
-        E('p', { class: 'cba-sub' }, 'Les articles écrits dans l’espace Rédaction de cet appareil. Une fois repris ici, ils peuvent être publiés pour tous les visiteurs.'),
+        E('p', { class: 'cba-sub' }, 'Les articles de l’espace Rédaction (les vôtres et ceux des rédacteurs), avec leurs photos. Une fois repris ici, ils peuvent être publiés pour tous les visiteurs.'),
         E('div', { class: 'cba-list', style: 'max-height:40vh' }, posts.slice(0, 60).map(function (p) {
           return E('button', { type: 'button', class: 'cba-it', onclick: function () {
             m.remove();
@@ -1803,19 +1816,31 @@
     var bodyInfo = E('span', { class: 'cba-count' });
     var upd = function () { a.read = readTime(a.body); var n = plainText(a.body).split(/\s+/).filter(Boolean).length; bodyInfo.textContent = n + ' mots · ' + a.read + ' de lecture'; };
     ta.addEventListener('input', function () { a.body = ta.value; mark(); upd(); });
+    // Photo dans le texte : recadrage puis envoi, insérée à l'endroit du curseur
+    var photoCorps = function (file) {
+      cropImage(file, { file: file, ratio: '16:9' }).then(function (x) { if (!x) return; toast('Envoi de la photo…'); return uploadFile(x).then(function (u) { var leg = prompt('Légende de la photo (facultatif) :', '') || ''; insertAt(ta, a, '\n\n![' + leg.replace(/[\[\]]/g, '') + '](' + u + ')\n\n'); upd(); toast('Photo insérée dans le texte'); }); }).catch(err);
+    };
     ta.addEventListener('paste', function (e) {
-      var html = e.clipboardData && e.clipboardData.getData('text/html');
+      var cd = e.clipboardData; if (!cd) return;
+      var html = cd.getData('text/html') || '';
+      // une image seule dans le presse-papiers (capture d'écran, photo copiée) : envoyée puis insérée
+      var it = Array.prototype.slice.call(cd.items || []).find(function (x) { return x.kind === 'file' && /^image\//.test(x.type); });
+      if (it && !html.replace(/<img[^>]*>/gi, '').replace(/<[^>]+>/g, '').trim()) { e.preventDefault(); var f = it.getAsFile(); if (f) photoCorps(f); return; }
       if (!html || !window.CasaRedac || !window.CasaRedac.htmlToMarkup) return;
-      var mk = window.CasaRedac.htmlToMarkup(html, 'article'); if (!mk) return;
-      e.preventDefault(); insertAt(ta, a, mk); upd(); toast('Texte collé : intertitres, citations et listes conservés');
+      var r = window.CasaRedac.htmlToMarkup(html, 'article'), mk = r && typeof r === 'object' ? r.text : r; if (!mk) return;
+      e.preventDefault(); insertAt(ta, a, mk); upd(); toast('Texte collé : intertitres, citations, listes et photos en ligne conservés');
     });
+    ta.addEventListener('dragover', function (e) { if (e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') >= 0) e.preventDefault(); });
+    ta.addEventListener('drop', function (e) { var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if (f && /^image\//.test(f.type)) { e.preventDefault(); photoCorps(f); } });
     upd();
     var bodyImg = function () {
-      var f = E('input', { type: 'file', accept: 'image/*', style: 'display:none', onchange: function (e) {
-        var file = e.target.files && e.target.files[0]; if (!file) return;
-        cropImage(file, { file: file, ratio: '16:9' }).then(function (x) { if (!x) return; toast('Envoi de la photo…'); return uploadFile(x).then(function (u) { var leg = prompt('Légende de la photo (facultatif) :', '') || ''; insertAt(ta, a, '\n\n![' + leg.replace(/[\[\]]/g, '') + '](' + u + ')\n\n'); upd(); toast('Photo insérée dans le texte'); }); }).catch(err);
-      } });
+      var f = E('input', { type: 'file', accept: 'image/*', style: 'display:none', onchange: function (e) { var file = e.target.files && e.target.files[0]; if (file) photoCorps(file); } });
       root.appendChild(f); f.click(); setTimeout(function () { f.remove(); }, 60000);
+    };
+    var nettoyer = function () {
+      if (!window.CasaRedac || !window.CasaRedac.nettoyerTexte) return;
+      var b = window.CasaRedac.nettoyerTexte(ta.value); if (b === ta.value) { toast('Texte déjà propre'); return; }
+      ta.value = b; a.body = b; mark(); upd(); toast('Texte nettoyé : espaces, lignes coupées, guillemets et apostrophes');
     };
     var tools = [
       ['Intertitre', function (s) { return '\n\n## ' + (s || 'Intertitre') + '\n\n'; }, 'Intertitre'],
@@ -1824,7 +1849,9 @@
       ['Paragraphe', '\n\nNouveau paragraphe.', 'Nouveau paragraphe.']
     ];
     var bar = E('div', { class: 'cba-row cba-tbar' }, tools.map(function (t) { return E('button', { type: 'button', class: 'cba-btn sm', onmousedown: function (e) { e.preventDefault(); }, onclick: function () { insertAt(ta, a, t[1], t[2]); upd(); } }, t[0]); }),
-      E('button', { type: 'button', class: 'cba-btn sm', onclick: bodyImg }, 'Photo dans le texte'),
+      E('button', { type: 'button', class: 'cba-btn sm', onclick: bodyImg }, '📷 Photo dans le texte'),
+      E('button', { type: 'button', class: 'cba-btn sm', onclick: nettoyer }, '✨ Nettoyer le texte'),
+      E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { var t = ta.value; try { navigator.clipboard.writeText(t).then(function () { toast('Texte copié'); }, function () { ta.select(); document.execCommand('copy'); toast('Texte copié'); }); } catch (x) { ta.select(); document.execCommand('copy'); toast('Texte copié'); } } }, '⧉ Copier le texte'),
       E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { var f = fmtOf(a.format); if (!f[4]) return; if (a.body && !confirm('Ajouter le plan « ' + f[1] + ' » à la fin du texte ?')) return; insertAt(ta, a, (a.body ? '\n\n' : '') + f[4]); upd(); } }, 'Insérer le plan du format'));
 
     // assistant intégré (sans IA en ligne : résumé à partir du texte)
@@ -1878,7 +1905,7 @@
         E('label', { class: 'cba-radio', style: 'margin-top:.7rem' }, E('input', { type: 'checkbox', checked: a.premium || null, onchange: function (e) { a.premium = e.target.checked; mark(); } }), 'Réservé aux abonnés BE+')),
       E('div', { class: 'cba-card' }, E('div', { class: 'cba-lbl', style: 'margin-top:0' }, 'Photo principale'), imgField(a, 'img', '16:9'), txt(a, 'alt', 'Description de la photo (pour les malvoyants et Google)'), txt(a, 'credit', 'Crédit photo', { ph: 'Nom du photographe ou Casa Besports' })),
       E('div', { class: 'cba-card' }, E('label', { class: 'cba-lbl', style: 'margin-top:0' }, 'Texte de l’article', bodyInfo), bar, ta, assist,
-        E('p', { style: 'margin:.4rem 0 0;font-size:13px;color:var(--muted,#666)' }, 'Sélectionnez un mot puis cliquez « Intertitre » ou « Citation » pour le transformer. Vous pouvez coller un texte depuis Word ou une page web : la mise en forme est reprise.')),
+        E('p', { style: 'margin:.4rem 0 0;font-size:13px;color:var(--muted,#666)' }, 'Sélectionnez un mot puis cliquez « Intertitre » ou « Citation » pour le transformer. Collez un texte depuis Word, Google Docs, une page web ou un e-mail : la mise en forme est reprise. Collez ou glissez une photo dans le texte : elle est envoyée et insérée à l’endroit du curseur. « Nettoyer le texte » répare un texte copié depuis un PDF ou un téléphone.')),
       E('div', { class: 'cba-card' }, E('div', { class: 'cba-lbl', style: 'margin-top:0' }, 'Points clés (2 ou 3, affichés en encadré)'), pts),
       clubs.length ? E('div', { class: 'cba-card' }, E('div', { class: 'cba-lbl', style: 'margin-top:0' }, 'Clubs liés'), clubBox) : null,
       E('details', { class: 'cba-card' }, E('summary', { style: 'font-weight:800;cursor:pointer' }, 'Version anglaise (facultatif, bouton EN du site)'),
@@ -2204,7 +2231,23 @@
       ['Inscrit le', u.inscrit_le ? new Date(u.inscrit_le).toLocaleDateString('fr-FR') : '—'], ['Vu le', u.derniere_connexion ? fmtDate(u.derniere_connexion) : '—']];
     if (u.appareils != null) kv.push(['Notifications', u.appareils ? 'activées sur ' + u.appareils + ' appareil' + (u.appareils > 1 ? 's' : '') : 'pas activées']);
     var ouvert = !!(S.subOpen && S.subOpen[u.id]);
-    return E('div', { class: 'cba-card' },
+    var deplie = !!(S.subDeplie && S.subDeplie[u.id]) || S.subTout === true || S.subSeul === u.id;
+    var basculer = function () { S.subDeplie = S.subDeplie || {}; S.subDeplie[u.id] = !deplie; if (deplie && S.subSeul === u.id) S.subSeul = null; if (deplie && S.subTout) { S.subTout = false; } render(); };
+    var nomAff = u.nom || u.email || (u.telephone ? '+' + String(u.telephone).replace(/^\+/, '') : 'Sans nom');
+    // Replié : une seule ligne (nom, étiquettes, abonnement) ; un clic déplie la fiche complète
+    if (!deplie) return E('div', { class: 'cba-sub-l' },
+      E('button', { type: 'button', class: 'cba-sub-b', 'aria-expanded': 'false', onclick: basculer },
+        E('span', { class: 'cba-sub-n' }, nomAff),
+        E('span', { class: 'cba-sub-t' },
+          u.etiquette ? E('span', { class: 'cba-tag', style: 'background:#1d5e3a' }, etiquetteLabel(u.etiquette)) : null,
+          aboActif(u) ? E('span', { class: 'cba-tag dr' }, 'abonné') : null,
+          (u.vestiaires || []).filter(function (m) { return m.statut === 'valide'; }).length ? E('span', { class: 'cba-tag', style: 'background:#2a4a6b' }, 'vestiaire') : null,
+          u.demande === 'en_attente' ? E('span', { class: 'cba-tag' }, 'demande') : null,
+          doublon(u) ? E('span', { class: 'cba-tag', style: 'background:#a3471b' }, 'doublon ?') : null),
+        E('span', { class: 'cba-sub-m' }, [u.email && u.nom ? u.email : '', abo].filter(Boolean).join(' · ')),
+        E('span', { class: 'cba-sub-c', 'aria-hidden': 'true' }, '▾')));
+    return E('div', { class: 'cba-card cba-sub-open' },
+      E('button', { type: 'button', class: 'cba-sub-b is-open', 'aria-expanded': 'true', onclick: basculer }, E('span', { class: 'cba-sub-n' }, 'Replier la fiche'), E('span', { class: 'cba-sub-c', 'aria-hidden': 'true' }, '▴')),
       E('div', { class: 'cba-row', style: 'justify-content:space-between' },
         E('strong', { style: 'font-size:1.05rem' }, u.nom || u.email || (u.telephone ? '+' + String(u.telephone).replace(/^\+/, '') : 'Sans nom'),
           u.etiquette ? E('span', { class: 'cba-tag', style: 'background:#1d5e3a' }, etiquetteLabel(u.etiquette) + (u.club ? ' · ' + clubName(u.club) : '')) : null,
@@ -2235,14 +2278,17 @@
   }
   function subList() {
     var list = S.subs.filter(subMatches);
-    return E('div', {}, E('p', { style: 'color:var(--muted);margin:.4rem 0 .8rem' }, list.length + ' compte' + (list.length > 1 ? 's' : '') + (list.length !== S.subs.length ? ' sur ' + S.subs.length : '')),
-      list.length ? list.slice(0, 300).map(subCard) : E('p', {}, 'Aucun compte ne correspond.'),
+    S.subSeul = list.length === 1 ? list[0].id : null;
+    return E('div', {}, E('div', { class: 'cba-row', style: 'justify-content:space-between;margin:.4rem 0 .6rem' },
+        E('span', { style: 'color:var(--muted)' }, list.length + ' compte' + (list.length > 1 ? 's' : '') + (list.length !== S.subs.length ? ' sur ' + S.subs.length : '') + ' · touchez une ligne pour déplier la fiche'),
+        list.length > 1 ? E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { S.subTout = !S.subTout; S.subDeplie = {}; render(); } }, S.subTout ? 'Tout replier' : 'Tout déplier') : null),
+      list.length ? E('div', { class: 'cba-sub-list' }, list.slice(0, 300).map(subCard)) : E('p', {}, 'Aucun compte ne correspond.'),
       list.length > 300 ? E('p', { style: 'color:var(--muted)' }, 'Seuls les 300 premiers sont affichés : affinez la recherche.') : null);
   }
   function viewSubs() {
     var head = [E('h1', { class: 'cba-h' }, 'Abonnés'),
-      E('p', { class: 'cba-sub' }, 'Toutes les personnes inscrites sur le site, avec leurs coordonnées et leur abonnement. Donnez ou retirez un accès à la rédaction avec les étiquettes : Rédacteur, Chef d’édition ou Correspondant de club (rattaché à un seul club). Les outils Réseau, Certifications, CRM & agents et Exports restent visibles par vous seul : autorisez-les une personne à la fois avec « Outils réservés ». Le bouton « Offres et postes » permet d’offrir une formule BE+ (ou Club PRO, Analyse vidéo, La Gazette…) et de placer la personne dans le Vestiaire d’un club comme joueur, parent, encadrant ou coach / staff. L’accès s’applique à leur prochaine ouverture du site.'),
-      E('div', { class: 'cba-note' }, E('strong', {}, 'Données personnelles. '), 'Cette liste n’est visible que par vous (vérifié par Supabase). Utilisez ces coordonnées uniquement pour Casa Besports (RGPD) : ne les copiez pas ailleurs et ne les transmettez à personne.')];
+      E('details', { class: 'cba-aide-pli' }, E('summary', {}, 'Comment ça marche et données personnelles'), E('p', { class: 'cba-sub' }, 'Toutes les personnes inscrites sur le site, avec leurs coordonnées et leur abonnement. Donnez ou retirez un accès à la rédaction avec les étiquettes : Rédacteur, Chef d’édition ou Correspondant de club (rattaché à un seul club). Les outils Réseau, Certifications, CRM & agents et Exports restent visibles par vous seul : autorisez-les une personne à la fois avec « Outils réservés ». Le bouton « Offres et postes » permet d’offrir une formule BE+ (ou Club PRO, Analyse vidéo, La Gazette…) et de placer la personne dans le Vestiaire d’un club comme joueur, parent, encadrant ou coach / staff. L’accès s’applique à leur prochaine ouverture du site.'),
+      E('div', { class: 'cba-note' }, E('strong', {}, 'Données personnelles. '), 'Cette liste n’est visible que par vous (vérifié par Supabase). Utilisez ces coordonnées uniquement pour Casa Besports (RGPD) : ne les copiez pas ailleurs et ne les transmettez à personne.'))];
     if (!S.loaded.subs) return head.concat(E('p', {}, 'Chargement…'));
     if (S.subsErr === 'sql') return head.concat(E('div', { class: 'cba-note' }, E('strong', {}, 'Une étape à faire une seule fois. '), 'Ouvrez Supabase › SQL Editor › New query, collez le contenu du fichier supabase/abonnes.sql du dépôt, puis cliquez « Run ». Revenez ensuite ici et cliquez « Actualiser ». (Guide : docs/ESPACE-ADMIN.md, partie « Abonnés »)'), E('button', { type: 'button', class: 'cba-btn', onclick: function () { S.loaded.subs = false; render(); loadSubs(); } }, 'Actualiser'));
     if (S.subsErr) return head.concat(E('div', { class: 'cba-note' }, 'La liste n’a pas pu être chargée : ' + S.subsErr), E('button', { type: 'button', class: 'cba-btn', onclick: function () { S.loaded.subs = false; render(); loadSubs(); } }, 'Réessayer'));
@@ -2257,6 +2303,77 @@
         E('button', { type: 'button', class: 'cba-btn sm', style: 'margin-left:auto', onclick: function () { loadSubs(); } }, 'Actualiser')),
       E('input', { class: 'cba-in', type: 'search', placeholder: 'Rechercher un nom, un e-mail, un téléphone, un club, une offre, un poste…', value: S.subQ || '', 'aria-label': 'Rechercher un abonné', oninput: function (e) { S.subQ = e.target.value; holder.textContent = ''; add(holder, subList()); } }),
       holder);
+  }
+
+
+  // ================= PARTENAIRES : accès à l'espace partenaire et fiches à valider (supabase/partenaires-redaction.sql) =================
+  // Une adresse e-mail = un partenaire. Le partenaire propose produits, offres aux abonnés et cadeaux de fidélité ;
+  // rien n'apparaît sur le site avant « Publier ». Guide : docs/ESPACE-PARTENAIRES.md
+  var PP_TYPES = { produit: 'Produit', offre: 'Offre abonnés', cadeau: 'Cadeau fidélité' };
+  var PP_ST = { propose: ['À valider', '#8a5a00'], publie: ['En ligne', '#1d5e3a'], refuse: ['Refusée', '#9b1c2b'], retire: ['Retirée', '#4a5560'] };
+  function ppSql(e) { return /partenaires_|mon_partenaire|does not exist|PGRST20[25]|42P01|schema cache/i.test(String((e && (e.message || e.code)) || '')); }
+  function loadParts() {
+    S.ppErr = null;
+    Promise.all([db(function (c) { return c.from('partenaires_acces').select('*').order('cree_le', { ascending: false }); }),
+      db(function (c) { return c.from('partenaires_produits').select('*').order('modifie_le', { ascending: false }).limit(300); })])
+      .then(function (r) { S.ppAcc = r[0] || []; S.pp = r[1] || []; S.loaded.parts = true; render(); }, function (e) { S.ppErr = ppSql(e) ? 'sql' : (e && e.message) || 'Erreur'; S.loaded.parts = true; render(); });
+  }
+  function ppPartenaires() { return (Array.isArray(window.CASA_PARTENAIRES) ? window.CASA_PARTENAIRES : []).filter(function (p) { return p && p.id && p.name; }); }
+  function ppNom(id) { var p = ppPartenaires().filter(function (x) { return x.id === id; })[0]; return p ? p.name : id; }
+  function ppStatut(x, statut, note) {
+    db(function (c) { return c.from('partenaires_produits').update({ statut: statut, note_admin: note || null }).eq('id', x.id); }).then(function () {
+      toast(statut === 'publie' ? 'Fiche publiée sur la page du partenaire' : statut === 'refuse' ? 'Fiche refusée : le partenaire voit votre message' : 'Fiche retirée du site');
+      loadParts(); if (window.CasaEspacePartenaire) window.CasaEspacePartenaire.charger(true);
+    }, err);
+  }
+  function viewParts() {
+    var head = [E('h1', { class: 'cba-h' }, 'Partenaires'),
+      E('details', { class: 'cba-aide-pli' }, E('summary', {}, 'Comment ça marche'), E('p', { class: 'cba-sub' }, 'Donnez un accès à l’espace partenaire : l’adresse e-mail du commerçant, reliée à sa fiche de la page Partenaires. Il se connecte avec cette adresse et ouvre « Espace partenaires » (bas de page). Il y propose ses produits, ses offres pour les abonnés BE+ et ses cadeaux de fidélité (Jeux, 10 000 points). Rien n’apparaît sur le site avant que vous cliquiez « Publier ». Les fiches partenaires elles-mêmes (logo, adresse, horaires) se modifient toujours dans Contenus du site › Partenaires.'))];
+    if (!S.loaded.parts) return head.concat(E('p', {}, 'Chargement…'));
+    if (S.ppErr === 'sql') return head.concat(E('div', { class: 'cba-note' }, E('strong', {}, 'Une étape à faire une seule fois. '), 'Supabase › SQL Editor › New query, collez supabase/partenaires-redaction.sql, « Run », puis « Actualiser ».'), E('button', { type: 'button', class: 'cba-btn', onclick: function () { S.loaded.parts = false; render(); loadParts(); } }, 'Actualiser'));
+    if (S.ppErr) return head.concat(E('div', { class: 'cba-note' }, 'Chargement impossible : ' + S.ppErr), E('button', { type: 'button', class: 'cba-btn', onclick: loadParts }, 'Réessayer'));
+    var parts = ppPartenaires(), f = S.ppForm = S.ppForm || { email: '', partenaire: '' };
+    var aValider = (S.pp || []).filter(function (x) { return x.statut === 'propose'; }), autres = (S.pp || []).filter(function (x) { return x.statut !== 'propose'; });
+    var fiche = function (x) {
+      var st = PP_ST[x.statut] || PP_ST.propose;
+      return E('div', { class: 'cba-card' },
+        E('div', { style: 'display:flex;gap:.8rem;align-items:flex-start' },
+          x.image ? E('img', { src: x.image, alt: '', style: 'width:84px;height:84px;object-fit:cover;flex:none' }) : null,
+          E('div', { style: 'flex:1;min-width:0' },
+            E('strong', { style: 'font-size:1.02rem' }, x.titre), E('span', { class: 'cba-tag', style: 'background:' + st[1] }, st[0]), E('span', { class: 'cba-tag dr' }, PP_TYPES[x.type] || x.type),
+            E('p', { style: 'margin:.25rem 0;color:var(--muted);font-size:13px' }, [ppNom(x.partenaire), x.prix, x.debut ? 'dès le ' + dateFr(x.debut) : '', x.fin ? 'jusqu’au ' + dateFr(x.fin) : '', 'modifiée le ' + dateFr(x.modifie_le)].filter(Boolean).join(' · ')),
+            x.description ? E('p', { style: 'margin:.3rem 0;white-space:pre-line' }, x.description) : null,
+            x.lien ? E('a', { href: x.lien, target: '_blank', rel: 'noopener noreferrer' }, x.lien) : null,
+            x.type === 'cadeau' ? E('p', { class: 'cba-note', style: 'margin:.5rem 0 0' }, 'Cadeau de fidélité : une fois publié, il apparaît dans Jeux › Mes cartes. Vérifiez la valeur avec le partenaire.') : null)),
+        E('div', { class: 'cba-row', style: 'margin-top:.6rem' },
+          x.statut !== 'publie' ? E('button', { type: 'button', class: 'cba-btn sm pri', onclick: function () { ppStatut(x, 'publie'); } }, 'Publier') : null,
+          x.statut === 'propose' ? E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { var n = prompt('Message pour le partenaire (ce qu’il doit corriger) :', ''); if (n === null) return; ppStatut(x, 'refuse', n); } }, 'Refuser avec un message') : null,
+          x.statut === 'publie' ? E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { ppStatut(x, 'retire'); } }, 'Retirer du site') : null,
+          E('button', { type: 'button', class: 'cba-btn sm dan', onclick: function () { if (!confirm('Supprimer définitivement « ' + x.titre + ' » ?')) return; db(function (c) { return c.from('partenaires_produits').delete().eq('id', x.id); }).then(function () { toast('Fiche supprimée'); loadParts(); }, err); } }, 'Supprimer')));
+    };
+    return head.concat(
+      E('div', { class: 'cba-row', style: 'justify-content:flex-end' }, E('button', { type: 'button', class: 'cba-btn sm', onclick: loadParts }, 'Actualiser')),
+      E('h2', { style: 'font-size:1.1rem;margin:.6rem 0' }, 'À valider (' + aValider.length + ')'),
+      aValider.length ? aValider.map(fiche) : E('p', { style: 'color:var(--muted)' }, 'Aucune fiche en attente.'),
+      E('h2', { style: 'font-size:1.1rem;margin:1.2rem 0 .6rem' }, 'Accès à l’espace partenaire'),
+      E('div', { class: 'cba-card' },
+        E('div', { class: 'cba-row' },
+          E('input', { class: 'cba-in', type: 'email', style: 'flex:2 1 220px;width:auto', placeholder: 'Adresse e-mail du partenaire', value: f.email, oninput: function (e) { f.email = e.target.value; } }),
+          E('select', { class: 'cba-in', style: 'flex:1 1 180px;width:auto', 'aria-label': 'Partenaire', onchange: function (e) { f.partenaire = e.target.value; } },
+            E('option', { value: '' }, 'Choisir le partenaire…'), parts.map(function (p) { return E('option', { value: p.id, selected: p.id === f.partenaire ? true : null }, p.name); })),
+          E('button', { type: 'button', class: 'cba-btn sm pri', onclick: function () {
+            var m = String(f.email || '').trim().toLowerCase();
+            if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)) { toast('Adresse e-mail invalide', true); return; }
+            if (!f.partenaire) { toast('Choisissez le partenaire', true); return; }
+            db(function (c) { return c.from('partenaires_acces').upsert({ email: m, partenaire: f.partenaire, nom: ppNom(f.partenaire) }, { onConflict: 'email' }); }).then(function () { toast('Accès donné : ' + m + ' gère « ' + ppNom(f.partenaire) + ' »'); S.ppForm = null; loadParts(); }, err);
+          } }, 'Donner l’accès')),
+        (S.ppAcc || []).length ? E('ul', { style: 'margin:.8rem 0 0;padding-left:1.1rem' }, S.ppAcc.map(function (a) {
+          return E('li', { style: 'margin:.3rem 0' }, E('strong', {}, a.email), ' → ', ppNom(a.partenaire),
+            E('button', { type: 'button', class: 'cba-btn sm dan', style: 'margin-left:.5rem', onclick: function () { if (!confirm('Retirer l’accès de ' + a.email + ' ?')) return; db(function (c) { return c.from('partenaires_acces').delete().eq('email', a.email); }).then(function () { toast('Accès retiré'); loadParts(); }, err); } }, 'Retirer'));
+        })) : E('p', { style: 'color:var(--muted);margin:.6rem 0 0' }, 'Aucun accès donné pour l’instant.'),
+        E('p', { style: 'color:var(--muted);font-size:13px;margin:.6rem 0 0' }, 'Le partenaire doit se connecter avec exactement cette adresse (e-mail confirmé).')),
+      E('h2', { style: 'font-size:1.1rem;margin:1.2rem 0 .6rem' }, 'Toutes les fiches (' + autres.length + ')'),
+      autres.length ? autres.map(fiche) : E('p', { style: 'color:var(--muted)' }, 'Aucune fiche publiée, refusée ou retirée.'));
   }
 
   // ================= CARNET DE CONTACTS (supabase/carnet.sql) =================
@@ -2945,7 +3062,7 @@
       E('input', { class: 'cba-in', type: 'search', placeholder: 'Chercher dans l’aide (vidéo, notification, abonné, photo…)', 'aria-label': 'Chercher dans l’aide', value: S.helpQ || '', style: 'margin:.2rem 0 1rem;max-width:520px', oninput: function (e) { S.helpQ = e.target.value; draw(); } }),
       list];
   }
-  var AIDE_TABS = { msg: 'Messagerie', content: 'Contenus du site', sport: 'Résultats', direct: 'Direct BE+', img: 'Images', subs: 'Abonnés', carnet: 'Carnet de contacts', clics: 'Clics boutiques', notif: 'Notifications', diapos: 'Diapos', valid: 'Demandes à valider', team: 'Équipe et accès' };
+  var AIDE_TABS = { msg: 'Messagerie', content: 'Contenus du site', sport: 'Résultats', direct: 'Direct BE+', img: 'Images', subs: 'Abonnés', carnet: 'Carnet de contacts', parts: 'Partenaires', clics: 'Clics boutiques', notif: 'Notifications', diapos: 'Diapos', valid: 'Demandes à valider', team: 'Équipe et accès' };
 
   window.CasaAdmin = { open: open, close: close, uploadFile: uploadFile, uploadVideo: uploadVideo, ensureCss: function () { if (!document.getElementById('cba-css')) document.head.appendChild(E('style', { id: 'cba-css', text: CSS })); }, editGazette: editGazette, editSection: function (k, i) { if (!S.open) open(); editSection(k, i == null ? null : i); }, wantOpen: wantOpen, cropImage: cropImage, isOpen: function () { return S.open; },
     // Outils prêtés à l'assistant IA de rédaction (js/redaction-ia.js)
