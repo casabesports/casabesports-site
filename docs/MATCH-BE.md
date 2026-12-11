@@ -39,3 +39,10 @@ Accès : Ma compo AR (outil « Postes », bouton « 📚 Postes », clic sur un 
 ## Joueurs animés dans Ma compo AR
 
 Football, rugby, basket, hand, volley et athlétisme utilisent les joueurs articulés du match (`CasaMatch.Visuals`) : course selon la vitesse, passe, frappe, passe à la main, célébration. Water-polo, tennis et roller gardent leurs joueurs équipés (bonnet, raquette, rollers).
+
+## « Je fais quoi ? » (Ma compo AR)
+
+Onglet « Je fais quoi ? » et outil sous le terrain. L'utilisateur place ses joueurs, l'adversaire et le ballon, choisit un joueur et demande où se placer.
+Le conseil (js/je-fais-quoi.js, `CasaJFQ.advise`) se calcule sur l'appareil à partir de règles explicables : qui a le ballon, zone du ballon, pressing du plus proche, marquage côté but, resserrement quand le ballon est de l'autre côté, ligne du hors-jeu, appels, espaces libres, passe la plus sûre, rôle du poste (contenus/postes.js).
+Sur le terrain, une flèche bleue indique un déplacement et une flèche or une passe ou une frappe. Boutons : « Placer le joueur ici », « Jouer la passe », « Fiche du poste ».
+Exemples prêts (`EX` dans js/je-fais-quoi.js) : 5 au football, 1 au basket, 1 au handball.

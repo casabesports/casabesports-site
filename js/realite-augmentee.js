@@ -39,6 +39,7 @@
       '✏': '<path d="M4 20l1.2-4.6L16.5 4.1a1.6 1.6 0 012.3 0l1.1 1.1a1.6 1.6 0 010 2.3L8.6 18.8z"/><path d="M14 6.5l3.5 3.5"/>',
       '⚽': '<circle cx="12" cy="12" r="8.5"/><path d="M12 8.2l3.2 2.3-1.2 3.8h-4l-1.2-3.8z"/><path d="M12 8.2V3.6M15.2 10.5l4.2-1.4M14 14.3l2.6 3.6M10 14.3l-2.6 3.6M8.8 10.5L4.6 9.1"/>',
       '📚': '<path d="M4 4h6v16H4zM10 4h5v16h-5z"/><path d="M15.5 5.2l4.3-1.1 3.2 15.6-4.3 1.1z"/><path d="M4 8h6M10 8h5M4 16h6M10 16h5"/>',
+      '❓': '<circle cx="12" cy="12" r="9"/><path d="M9.3 9.4a2.8 2.8 0 015.4 1c0 1.9-2.7 2.3-2.7 4.1"/><path d="M12 17.6v.4"/>',
       '✕': '<path d="M5 5l14 14M19 5L5 19"/>'
     };
     var o = {}; Object.keys(P).forEach(function (k) { o[k] = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" stroke-linejoin="miter">' + P[k] + '</svg>'; });
@@ -101,6 +102,11 @@
       '#cbar .cbar-lbl{display:flex;align-items:center;gap:.7rem;font:600 11px ' + SP + ';letter-spacing:.22em;text-transform:uppercase;color:#f2b33d;width:100%;margin:.1rem 0 .55rem}' +
       '#cbar .cbar-lbl::after{content:"";flex:1;height:1px;background:rgba(242,179,61,.35)}' +
       '#cbar .cbar-note{font-size:12.5px;line-height:1.45;color:#9fb3c8;margin:-.3rem 0 .9rem}' +
+      '#cbar .cbar-jfq{border:1px solid rgba(242,179,61,.55);border-top:3px solid #f2b33d;background:rgba(242,179,61,.08);padding:.8rem .9rem;margin:0 0 .9rem}' +
+      '#cbar .cbar-jfq>b{display:block;font:800 16px/1.25 "League Spartan","Arial Black",sans-serif;color:#f2b33d;margin-bottom:.45rem}' +
+      '#cbar .cbar-jfq ul{margin:0 0 .6rem;padding-left:1.1rem}#cbar .cbar-jfq li{font-size:13px;line-height:1.45;margin:.2rem 0}' +
+      '#cbar .cbar-exs{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px;margin-bottom:1rem}' +
+      '#cbar .cbar-ex{text-align:left;padding:.55rem .7rem !important;height:auto !important;white-space:normal !important}#cbar .cbar-ex b{display:block;font-size:13px}#cbar .cbar-ex span{display:block;font-size:11.5px;opacity:.75;font-weight:500;text-transform:none;letter-spacing:0;margin-top:.15rem}' +
       '#cbar .cbar-hint{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:rgba(16,40,58,.82);border:1px solid rgba(242,179,61,.3);padding:.4rem .8rem;border-radius:999px;font-size:12.5px;z-index:2;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis;pointer-events:none;transition:opacity .5s}' +
       '#cbar .cbar-hint.off{opacity:0}' +
       '#cbar .cbar-toast{position:absolute;left:50%;bottom:22%;transform:translateX(-50%);background:#f2b33d;color:#10283a;font:700 14px ' + SP + ';padding:.65rem 1.1rem;border-radius:999px;z-index:7;max-width:90%;text-align:center}' +
@@ -148,7 +154,7 @@
       '#cbar.cbar-lineup .cbar-tabs{border-bottom:1px solid rgba(63,208,255,.3)}' +
       '#cbar.cbar-lineup .cbar-tab{display:flex;align-items:center;justify-content:center;gap:.4rem;font-size:11.5px;letter-spacing:.18em;color:#6f9cbc;padding:.2rem .1rem 0}' +
       '#cbar.cbar-lineup .cbar-tab[aria-selected=true]{color:#eaf8ff;border-bottom:2px solid #3fd0ff;text-shadow:0 0 8px rgba(63,208,255,.7)}' +
-      '#cbar .cbar-tab b{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border:1px solid currentColor;font-size:11.5px}' +
+      '#cbar .cbar-tab span{white-space:nowrap}@media (max-width:560px){#cbar.cbar-lineup .cbar-tabs{overflow-x:auto;scrollbar-width:none}#cbar.cbar-lineup .cbar-tab{letter-spacing:.06em;flex:none;padding:.2rem .55rem 0}}#cbar .cbar-tab b{flex:none;display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border:1px solid currentColor;font-size:11.5px}' +
       '#cbar .cbar-tab[aria-selected=true] b{background:#f2b33d;border-color:#f2b33d;color:#000}' +
       '#cbar.cbar-lineup .cbar-tab[aria-selected=true] b{background:rgba(63,208,255,.2);border-color:#3fd0ff;color:#fff;box-shadow:0 0 10px rgba(63,208,255,.6)}' +
       '#cbar.cbar-lineup .cbar-lbl{color:#7fd8ff;letter-spacing:.26em;font-size:10.5px}#cbar.cbar-lineup .cbar-lbl::before{content:"◢";font-size:8px;color:#3fd0ff}#cbar.cbar-lineup .cbar-lbl::after{background:linear-gradient(90deg,rgba(63,208,255,.6),rgba(63,208,255,0))}' +
@@ -1687,7 +1693,7 @@
     }
     function build() {
       if (sim) { sim = null; hush(); setSimBtn(); }
-      tokens.forEach(function (t) { S.root.remove(t.g); if (t.rig) disposeRig(t); else dispose(t.g); }); tokens = [];
+      tokens.forEach(function (t) { S.root.remove(t.g); if (t.rig) disposeRig(t); else dispose(t.g); }); tokens = []; clearJfqG(); jfqRes = null;
       var x = sp(), kit = KITS[L.kit], F = (L.pos[x.id] && L.pos[x.id].length === x.forms[form()].length) ? L.pos[x.id] : x.forms[form()], N = names(), C = cap(), hs = hScale();
       F.forEach(function (pct, i) {
         var gk = i === x.gk, lib = i === x.libero;
@@ -1790,6 +1796,7 @@
       else if (String(drag.userData.index).charAt(0) === 'o') { var O = oppBase().slice(); O[+String(drag.userData.index).slice(1)] = fromPos(drag.position); L.oppPos = L.oppPos || {}; L.oppPos[x.id] = O; }
       else { var F = ((L.pos[x.id] && L.pos[x.id].length === x.forms[form()].length) ? L.pos[x.id] : x.forms[form()]).slice(); F[drag.userData.index] = fromPos(drag.position); L.pos[x.id] = F; }
       bounce(drag); save(); drag = null; lift = 0;
+      if (jfqRes) askJfq(true);
     }
     stage.addEventListener('pointerdown', function (e) { if (hand.mode === 'drag') return; var o = pick(e); if (o) { drag = o; stage.setPointerCapture(e.pointerId); setHint(dragLabel(o)); } });
     stage.addEventListener('pointermove', function (e) { if (drag && hand.mode !== 'drag') moveDrag(e); });
@@ -2148,6 +2155,48 @@
       if (!window.CasaPostes) { toast('Bibliothèque des postes indisponible'); return; }
       window.CasaPostes.open({ sport: sp().id, poste: label, direct: !!label });
     }
+    /* ----- « Je fais quoi ? » : conseil de placement pour un joueur dans la situation posée sur le terrain (js/je-fais-quoi.js) ----- */
+    var jfqG = null, jfqRes = null;
+    function clearJfqG() { if (jfqG) { S.root.remove(jfqG); dispose(jfqG); jfqG = null; } }
+    function jfqWho() { var x = sp(), n = x.forms[form()].length, w = L.jfqWho && L.jfqWho[x.id]; return w != null && w < n ? w : Math.min(1, n - 1); }
+    function drawJfq(r, from) {
+      clearJfqG(); if (!r || !r.target || !from) return;
+      jfqG = new THREE.Group(); jfqG.position.y = y0u + 0.003;
+      var a = toPos(from), z = toPos(r.target); a.y = 0; z.y = 0;
+      var mat = function () { return new THREE.MeshBasicMaterial({ color: new THREE.Color(r.kind === 'course' ? '#3fd0ff' : '#f2b33d'), transparent: true, opacity: 0.95, depthWrite: false, depthTest: false, side: THREE.DoubleSide, toneMapped: false }); };
+      var d = a.distanceTo(z), hs = hScale();
+      if (d > 0.01) {
+        var dir = new THREE.Vector3().subVectors(z, a).normalize(), h = Math.min(0.045, d * 0.4), e = z.clone().addScaledVector(dir, -h * 0.8);
+        var line = new THREE.Mesh(ribbon([a, e], 0.013, r.kind === 'course', false), mat()); line.renderOrder = 6; jfqG.add(line);
+        var n = new THREE.Vector3(-dir.z, 0, dir.x), tg = new THREE.BufferGeometry();
+        tg.setAttribute('position', new THREE.Float32BufferAttribute([z.x, 0, z.z, z.x - dir.x * h + n.x * h * 0.6, 0, z.z - dir.z * h + n.z * h * 0.6, z.x - dir.x * h - n.x * h * 0.6, 0, z.z - dir.z * h - n.z * h * 0.6], 3));
+        var head = new THREE.Mesh(tg, mat()); head.renderOrder = 6; jfqG.add(head);
+      }
+      if (r.kind === 'course') { var ring = new THREE.Mesh(new THREE.RingGeometry(hs * 0.3, hs * 0.4, 32).rotateX(-Math.PI / 2), mat()); ring.position.set(z.x, 0, z.z); ring.renderOrder = 6; jfqG.add(ring); }
+      var me = new THREE.Mesh(new THREE.RingGeometry(hs * 0.34, hs * 0.44, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: new THREE.Color('#f2b33d'), transparent: true, opacity: 0.9, depthWrite: false, depthTest: false, side: THREE.DoubleSide, toneMapped: false }));
+      me.position.set(a.x, 0, a.z); me.renderOrder = 6; jfqG.add(me);
+      S.root.add(jfqG);
+    }
+    function askJfq(quiet) {
+      var x = sp(); if (!window.CasaJFQ) { toast('« Je fais quoi ? » n’est pas encore chargé'); return; }
+      if (x.id === 'athle') { toast('Pas de situation de jeu collectif en athlétisme'); return; }
+      if (sim) stopSim();
+      var F = curPos(), who = jfqWho();
+      var r = window.CasaJFQ.advise({ sport: x.id, len: x.len, wid: x.wid, P: F, O: oppOn() ? cpy(oppBase()) : [], ball: (L.ball[x.id] || x.ballAt || [50, 50]).slice(), who: who, base: x.forms[form()], postes: (x.postes && x.postes[form()]) || [], names: names(), gk: x.gk, oppGk: oppOn() && x.gk >= 0 ? x.gk : null });
+      jfqRes = r; drawJfq(r, F[who]);
+      if (r) setHint(names()[who] + ' : ' + r.title);
+      if (L.tab === 'jfq' || !quiet) { if (L.tab !== 'jfq') { L.tab = 'jfq'; save(); } renderPanel(); }
+    }
+    function jfqExample(ex) {
+      var x = sp(); if (sim) stopSim();
+      if (ex.form && x.forms[ex.form]) L.forms[x.id] = ex.form;
+      L.opp = L.opp || {}; L.opp[x.id] = true; L.oppForm = L.oppForm || {}; if (ex.oppForm && x.forms[ex.oppForm]) L.oppForm[x.id] = ex.oppForm;
+      if (L.oppPos) L.oppPos[x.id] = null;
+      var s2 = window.CasaJFQ.build(ex, x.forms[form()], oppBase());
+      L.pos[x.id] = s2.pos; L.oppPos = L.oppPos || {}; L.oppPos[x.id] = s2.opp; L.ball[x.id] = s2.ball; L.jfqWho = L.jfqWho || {}; L.jfqWho[x.id] = s2.who;
+      save(); build(); askJfq(true); renderPanel();
+      setView(1.3, x.kind === 'stade' ? 1.9 : 1.7, 0); // vue du dessus, terrain entier, pour lire la situation
+    }
     function openMatch() {
       if (!window.CasaMatch) { toast('Le match n’est pas encore chargé, réessayez dans un instant'); return; }
       if (sim) stopSim(); var x = sp(); if (x.id !== 'football') { toast('Le match BE+ existe pour le football'); return; }
@@ -2296,8 +2345,9 @@
       stage.addEventListener('pointermove', function (e) { if (p0 && L.angle !== 'libre' && Math.hypot(e.clientX - p0.x, e.clientY - p0.y) > 12) { p0 = null; setAngle('libre'); setHint('Vue libre : tournez et zoomez au doigt'); } });
       stage.addEventListener('pointerup', function () { p0 = null; }); })();
     var matchBtn = tool('⚽', 'Match 3 min', function () { openMatch(); }, 'Regarder un match avec vos consignes (3 min)'); S.matchBtn = matchBtn;
+    var jfqBtn = tool('❓', 'Je fais quoi ?', function () { askJfq(); }, 'Où me placer dans cette situation de match ?');
     var postesBtn = tool('📚', 'Postes', function () { openPostes(); }, 'Bibliothèque des postes : rôle, zone et déplacements de chaque poste');
-    S.stageButtons = [drawBtn, simBtn, matchBtn, postesBtn, recBtn, recPause, angleTool, tvBtn];
+    S.stageButtons = [drawBtn, simBtn, jfqBtn, matchBtn, postesBtn, recBtn, recPause, angleTool, tvBtn];
     S.stop = function () { sim = null; hush(); if (rec) stopRec(); try { if (foule.ctx()) foule.ctx().close(); } catch (e) {} };
     function sel(label, opts, cur0, fn) { var s = el('select', { 'aria-label': label, title: label }); opts.forEach(function (o) { var op = el('option', { value: o[0] }, o[1]); if (String(o[0]) === String(cur0)) op.selected = true; s.appendChild(op); }); s.onchange = function () { fn(s.value); }; return s; }
     function compoText(sep) { var x = sp(), N = names(), C = cap(); return L.team + ' · ' + x.label + ' (' + form() + ')' + sep + N.map(function (n, i) { return (sep === '\n' ? (i + 1) + '. ' : '') + n + (i === C ? ' (C)' : ''); }).join(sep === '\n' ? '\n' : ', '); }
@@ -2378,7 +2428,7 @@
     }
     renderPanelRef = renderPanel;
     // panneau sous le terrain en trois onglets : on ne voit que ce dont on a besoin
-    var TABS = [['equipe', 'Compo'], ['seance', 'Séance'], ['match', 'Match'], ['decor', 'Terrain']];
+    var TABS = [['equipe', 'Compo'], ['jfq', 'Je fais quoi ?'], ['seance', 'Séance'], ['match', 'Match'], ['decor', 'Terrain']];
     function renderPanel() {
       var keep = panel.scrollTop; panel.innerHTML = '';
       var x = sp(), tab = TABS.some(function (t) { return t[0] === L.tab; }) ? L.tab : 'equipe';
@@ -2428,6 +2478,34 @@
         r2.appendChild(btn('📚 Postes', function () { openPostes(); }));
         r2.appendChild(btn('Réinitialiser', function () { L.pos[x.id] = null; L.ball[x.id] = null; save(); build(); }));
         body.appendChild(r2);
+      } else if (tab === 'jfq') {
+        lbl('Je fais quoi ? · où me placer');
+        if (x.id === 'athle') body.appendChild(el('p', { class: 'cbar-note' }, 'En athlétisme, il n’y a pas de situation de jeu collectif : consultez plutôt les fiches des postes (📚 Postes).'));
+        else {
+          body.appendChild(el('p', { class: 'cbar-note' }, 'Placez vos joueurs, l’adversaire et le ballon comme dans une situation de match (faites-les glisser sur le terrain), choisissez le joueur, puis touchez <b style="color:#f2b33d">❓ Je fais quoi ?</b>. La flèche montre quoi faire : <b style="color:#3fd0ff">bleue</b> = se déplacer, <b style="color:#f2b33d">or</b> = passer ou frapper. Le conseil se met à jour quand vous déplacez quelqu’un.'));
+          var PJ = (x.postes && x.postes[form()]) || [], NJ = names(), wj = jfqWho();
+          grid([['Le joueur', sel('Le joueur', NJ.map(function (n, i) { return [i, (i + 1) + '. ' + n + (PJ[i] ? ' · ' + PJ[i] : '')]; }), wj, function (v) { L.jfqWho = L.jfqWho || {}; L.jfqWho[x.id] = +v; save(); askJfq(true); renderPanel(); })],
+            ['Adversaire', sel('Adversaire', [['0', 'Sans adversaire'], ['1', 'Avec une équipe adverse']], oppOn() ? '1' : '0', function (v) { L.opp = L.opp || {}; L.opp[x.id] = v === '1'; save(); build(); renderPanel(); })]]);
+          var rj = el('div', { class: 'cbar-row' }); rj.appendChild(btn('❓ Je fais quoi ?', function () { askJfq(); }, true));
+          if (jfqRes) rj.appendChild(btn('Effacer le conseil', function () { jfqRes = null; clearJfqG(); renderPanel(); }));
+          body.appendChild(rj);
+          if (!oppOn()) body.appendChild(el('p', { class: 'cbar-note' }, 'Conseil plus précis avec l’équipe adverse sur le terrain (marquage, espaces libres, hors-jeu).'));
+          if (jfqRes) {
+            var bx = el('div', { class: 'cbar-jfq', role: 'status' }, '<b>' + esc(NJ[wj] + ' : ' + jfqRes.title) + '</b><ul>' + jfqRes.lines.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>');
+            var ra = el('div', { class: 'cbar-row', style: 'margin:0' });
+            if (jfqRes.kind === 'course' && jfqRes.target) ra.appendChild(btn('Placer le joueur ici', function () { var F2 = curPos(); F2[wj] = jfqRes.target.slice(); L.pos[x.id] = F2; save(); build(); askJfq(true); renderPanel(); }, true));
+            if (jfqRes.kind === 'passe' && jfqRes.target) ra.appendChild(btn('Jouer la passe', function () { L.ball[x.id] = jfqRes.target.slice(); save(); build(); askJfq(true); renderPanel(); }, true));
+            if (jfqRes.fiche) ra.appendChild(btn('📚 Fiche du poste', function () { openPostes(PJ[wj]); }));
+            bx.appendChild(ra); body.appendChild(bx);
+          }
+          var EXS = window.CasaJFQ ? window.CasaJFQ.examples(x.id) : [];
+          if (EXS.length) {
+            lbl('Exemples de situations');
+            var ge = el('div', { class: 'cbar-exs' });
+            EXS.forEach(function (ex) { ge.appendChild(el('button', { type: 'button', class: 'cbar-btn cbar-ex', onclick: function () { jfqExample(ex); } }, '<b>' + esc(ex.t) + '</b><span>' + esc(ex.q) + '</span>')); });
+            body.appendChild(ge);
+          } else body.appendChild(el('p', { class: 'cbar-note' }, 'Pas encore d’exemple tout prêt pour cette discipline : placez la situation vous-même, le conseil fonctionne aussi.'));
+        }
       } else if (tab === 'seance') {
         var z = seance();
         body.appendChild(el('p', { class: 'cbar-note' }, 'Placez les joueurs et le ballon au doigt, écrivez la consigne, puis <b>« Ajouter l’étape »</b>. Recommencez pour chaque temps de jeu : la lecture enchaîne les déplacements.'));
