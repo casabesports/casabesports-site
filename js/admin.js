@@ -278,6 +278,7 @@
     '.cba-pvbar .cba-btn{border-color:#fff;background:transparent;color:#fff}.cba-pvbar .cba-btn.pri{background:#fff;color:#0b0b0b}' +
     '.cba-tag.dr{background:#2f5d8a}' +
     '.cba-gzplan{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:.4rem}.cba-gzt{display:flex;flex-direction:column;gap:.15rem;text-align:left;border:1.5px solid var(--line,#ccc);background:var(--surface,#fff);color:inherit;padding:.45rem .5rem;min-height:74px;cursor:pointer;font:inherit}.cba-gzt .n{font-weight:900;font-size:12px;color:var(--muted,#666)}.cba-gzt .t{font-weight:800;font-size:13px;line-height:1.2;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.cba-gzt .m{font-size:11.5px;color:var(--muted,#666)}.cba-gzt.on{border-color:var(--ink,#111);box-shadow:inset 0 0 0 2px var(--ink,#111)}.cba-gzt.free{border-style:dashed;opacity:.75}.cba-gzt.fix{background:var(--surface-2,#f3f3f3);cursor:default}button.cba-gzt.fix{cursor:pointer}.cba-gzt.warn{border-color:#b26a00}' +
+    '.cba-imp-zone{display:flex;flex-direction:column;gap:.3rem;border:2px dashed var(--line-2,#bbb);padding:1rem 1.1rem;cursor:pointer;text-align:left}.cba-imp-zone.on,.cba-imp-zone:hover{border-color:var(--gold-text,#b8860b);background:color-mix(in srgb,var(--gold-text,#b8860b) 8%,transparent)}.cba-imp-zone-t{font-weight:800;font-size:15px}.cba-imp-tbl td,.cba-imp-tbl th{padding:.3rem .25rem;white-space:nowrap}' +
     '.cba-tbl{width:100%;border-collapse:collapse;font-size:14px}.cba-tbl td,.cba-tbl th{border-bottom:1px solid var(--line,#ddd);padding:.5rem .4rem;text-align:left;vertical-align:top}' +
     // ===== Thème BE+ « Marée » des sous-options (bleu nuit #10283a, or #f2b33d, League Spartan) =====
     '#cba{--cn:#10283a;--co:#f2b33d;--cf:var(--bn-font,"League Spartan",system-ui,sans-serif)}' +
@@ -2978,7 +2979,7 @@
     var vieux = function (d) { return !d || (Date.now() - new Date(d).getTime()) > 2 * 86400000; };
     var retard = lignes.filter(function (l) { return vieux(l[1]); });
     return E('div', { class: 'cba-card' }, E('strong', {}, 'Mises à jour automatiques'),
-      E('p', { class: 'cba-sub', style: 'margin:.3rem 0 .6rem;font-size:14px' }, 'La tâche planifiée « Résultats et classements » tourne chaque jour vers 7 h 15 et 22 h 15. Les calendriers complets de la saison sont relus chaque matin. Football, basket et rugby : les fédérations refusent la lecture automatique, utilisez « Importer un calendrier » dans une compétition.'),
+      E('p', { class: 'cba-sub', style: 'margin:.3rem 0 .6rem;font-size:14px' }, 'La tâche planifiée « Résultats et classements » tourne chaque jour vers 7 h 15 et 22 h 15. Les calendriers complets de la saison sont relus chaque matin. Football, basket, rugby et les autres disciplines sans lecture automatique : ouvrez une compétition et utilisez « Importer » (capture d’écran, texte copié ou fichier).'),
       E('table', { class: 'cba-tbl' }, E('tbody', {}, lignes.map(function (l) {
         return E('tr', {}, E('td', {}, E('strong', {}, l[0]), E('div', { class: 'cba-sub', style: 'font-size:12.5px' }, l[2])),
           E('td', { style: 'white-space:nowrap' + (vieux(l[1]) ? ';color:var(--danger,#b3261e);font-weight:600' : '') }, l[1] ? fmtDate(l[1]) : 'jamais'));
@@ -2986,13 +2987,19 @@
       retard.length ? E('p', { class: 'cba-note', style: 'margin:.8rem 0 0' }, 'Pas de mise à jour depuis plus de 2 jours pour : ' + retard.map(function (l) { return l[0].replace(/ \(.*$/, ''); }).join(', ') + '. Sur claude.ai › Code › Tâches planifiées, ouvrez « Résultats et classements » et cliquez « Run now ».') : null);
   }
 
-  // ---------- Importer un calendrier (texte copié, fichier .ics ou .csv) ----------
+  // ---------- Importer : capture d'écran, texte copié ou fichier (js/import-resultats.js + js/import-calendrier.js) ----------
+  // Matchs (résultats, calendrier, agenda), classement ou statistiques d'un match. Aperçu modifiable, rien n'est publié avant « Enregistrer et publier ».
+  var IMP_ACCEPT = 'image/*,.png,.jpg,.jpeg,.webp,.heic,.pdf,.xlsx,.xls,.xlsm,.ods,.csv,.tsv,.txt,.ics,.docx,.odt,.html,.htm,text/calendar,text/csv,text/plain';
+  var IMP_GENRES = [['auto', 'Deviner tout seul'], ['matchs', 'Matchs : résultats, calendrier, agenda'], ['classement', 'Classement'], ['stats', 'Statistiques d’un match']];
+  var IMP_COLS = [['', '—'], ['pts', 'Pts'], ['j', 'J'], ['g', 'G'], ['n', 'N'], ['p', 'P'], ['bp', 'BP'], ['bc', 'BC'], ['diff', 'Diff.']];
   function spImport(cur) {
-    var v = S.sp, st = S.spImp && S.spImp.comp === cur.id ? S.spImp : (S.spImp = { comp: cur.id, txt: '', res: null, pick: {} });
-    var cle = window.CasaImportCal ? window.CasaImportCal.cle : function (t) { return String(t || '').toLowerCase(); };
+    var v = S.sp, st = S.spImp && S.spImp.comp === cur.id ? S.spImp : (S.spImp = { comp: cur.id, txt: '', res: null, pick: {}, genre: 'auto', fichiers: [], prog: '' });
+    var IR = window.CasaImportRes, IC = window.CasaImportCal;
+    var cle = IC ? IC.cle : function (t) { return String(t || '').toLowerCase(); };
     var auto = [], A2 = window.CASA_SPORT_AUTO || {}, CAL = window.CASA_CALENDRIERS || {};
     Object.keys(A2).forEach(function (sp) { auto = auto.concat((A2[sp] || {}).matches || []); });
     Object.keys(CAL).forEach(function (k) { auto = auto.concat(CAL[k].matches || []); });
+    var equipes = function () { return spTeams().concat((v.tables[cur.id] || []).map(function (r) { return r.team; })); };
     function existant(m) {
       var k = m.date + '|' + cle(m.home) + '|' + cle(m.away);
       var ici = (v.matches || []).find(function (x) { return x.date + '|' + cle(x.home) + '|' + cle(x.away) === k; });
@@ -3000,56 +3007,209 @@
       var au = auto.find(function (x) { return x.date + '|' + cle(x.home) + '|' + cle(x.away) === k; });
       return au ? { ou: 'l’import automatique', m: au, auto: true } : null;
     }
-    function analyser() {
-      if (!window.CasaImportCal) { toast('Lecteur de calendrier indisponible', true); return; }
-      st.res = window.CasaImportCal.lire(st.txt); st.pick = {};
-      st.res.matches.forEach(function (m, i) {
-        var e = existant(m); m._e = e;
-        // coché d'office : les nouveaux matchs, et les scores qui complètent un match déjà saisi ici
-        st.pick[i] = !e || (!e.auto && e.m.hs == null && m.hs != null);
+    function prog(t) { st.prog = t; var el = document.getElementById('cba-imp-prog'); if (el) el.textContent = t; }
+    // Fichiers et captures : lus l'un après l'autre, le texte lu s'ajoute dans la zone de texte
+    function lireFichiers(files) {
+      files = Array.prototype.slice.call(files || []).filter(Boolean); if (!files.length) return;
+      if (!IR) { toast('Lecteur indisponible : rechargez la page', true); return; }
+      st.busy = true; st.res = null; render();
+      var textes = [], formats = [], chaine = Promise.resolve();
+      files.forEach(function (f, i) {
+        chaine = chaine.then(function () {
+          return IR.extraire(f, { progres: function (t) { prog((files.length > 1 ? 'Fichier ' + (i + 1) + ' / ' + files.length + ' · ' : '') + t + '…'); } })
+            .then(function (r) { textes.push(r.texte); formats.push(r.format); st.fichiers.push((f.name || 'capture') + ' (' + r.format.toLowerCase() + ')'); },
+              function (e) { formats.push('illisible'); toast((f.name || 'Fichier') + ' : ' + ((e && e.message) || 'lecture impossible'), true); });
+        });
       });
+      chaine.then(function () {
+        st.busy = false; prog('');
+        var t = textes.join('\n\n').trim();
+        if (!t) { render(); toast('Aucun texte trouvé. Essayez une capture plus nette, ou collez le texte.', true); return; }
+        st.txt = (st.txt ? st.txt.replace(/\s+$/, '') + '\n\n' : '') + t;
+        st.estImage = formats.some(function (x) { return /capture|scann/i.test(x); });
+        analyser();
+      });
+    }
+    function analyser() {
+      if (!IC || !IR) { toast('Lecteur indisponible : rechargez la page', true); return; }
+      if (!st.txt.trim()) { toast('Collez un texte ou choisissez une capture ou un fichier', true); return; }
+      var g = st.genre === 'auto' ? IR.genre(st.txt) : st.genre, noms = equipes();
+      st.res = { genre: g };
+      if (g === 'matchs') {
+        var r = IC.lire(st.txt); st.res.cal = r; st.pick = {};
+        r.matches.forEach(function (m, i) {
+          ['home', 'away'].forEach(function (k) { var p = IR.rapprocher(m[k], noms); if (p && p !== m[k]) { m['_lu_' + k] = m[k]; m[k] = p; } });
+          var e = existant(m); m._e = e;
+          // coché d'office : les nouveaux matchs, et les scores qui complètent un match déjà saisi ici
+          st.pick[i] = !e || (!e.auto && e.m.hs == null && m.hs != null);
+        });
+      } else if (g === 'classement') {
+        var c = IR.classement(st.txt);
+        c.lignes.forEach(function (l) { var p = IR.rapprocher(l.team, noms); if (p && p !== l.team) { l._lu = l.team; l.team = p; } });
+        st.res.cl = c; st.res.mode = (v.tables[cur.id] || []).length ? 'remplacer' : 'remplacer'; clCalc();
+      } else {
+        var s = IR.stats(st.txt), lignes = [];
+        Object.keys(s.groupes).forEach(function (gr) { s.groupes[gr].forEach(function (x) { lignes.push({ ok: true, groupe: gr, label: x.label, h: x.h, a: x.a }); }); });
+        var ms = v.matches.filter(function (m) { return m.comp === cur.id; }).sort(function (a, b) { return (b.date || '') > (a.date || '') ? 1 : -1; });
+        var joue = ms.find(function (m) { return m.hs != null && m.hs !== ''; }) || ms[0];
+        st.res.st = { lignes: lignes, ignorees: s.ignorees, match: joue ? v.matches.indexOf(joue) : -1 };
+      }
       render();
     }
-    function ajouter() {
-      var n = 0, maj = 0;
-      st.res.matches.forEach(function (m, i) {
+    function clCalc() { var c = st.res.cl; c.rows = c.lignes.map(function (l) { var o = IR.appliquer(l, c.colonnes); o.ok = true; o._lu = l._lu; return o; }); }
+    function vider() { st.res = null; st.txt = ''; st.fichiers = []; st.estImage = false; }
+    function ajouterMatchs() {
+      var n = 0, maj = 0, r = st.res.cal;
+      r.matches.forEach(function (m, i) {
         if (!st.pick[i]) return;
-        if (m._e && !m._e.auto) { if (m.hs != null) { m._e.m.hs = m.hs; m._e.m.as = m.as; maj++; } return; }
-        v.matches.push({ id: '', sport: cur.sport, comp: cur.id, date: m.date, time: m.time || '', home: m.home, away: m.away, hs: m.hs, as: m.as, status: m.hs == null ? 'up' : 'done', venue: m.venue || '', source: st.source || '' });
+        if (!m.date || !String(m.home).trim() || !String(m.away).trim()) return;
+        var e = existant(m);
+        if (e && !e.auto) { if (m.hs != null && m.hs !== '') { e.m.hs = m.hs; e.m.as = m.as; maj++; } if (m.time && !e.m.time) e.m.time = m.time; return; }
+        if (e && e.auto) return;
+        v.matches.push({ id: '', sport: cur.sport, comp: cur.id, date: m.date, time: m.time || '', home: String(m.home).trim(), away: String(m.away).trim(), hs: m.hs, as: m.as, status: m.hs == null ? 'up' : 'done', venue: m.venue || '', source: st.source || '' });
         n++;
       });
-      st.res = null; st.txt = ''; spMark(); render();
+      vider(); spMark(); render();
       toast(n + ' match(s) ajouté(s)' + (maj ? ', ' + maj + ' score(s) mis à jour' : '') + '. Vérifiez avec « Aperçu sur le site », puis « Enregistrer et publier ».');
     }
-    var box = [E('strong', {}, '4. Importer un calendrier dans « ' + cur.label + ' »'),
+    function ajouterClassement() {
+      var rows = st.res.cl.rows.filter(function (r) { return r.ok && String(r.team).trim(); }).map(function (r) {
+        return { team: String(r.team).trim(), j: spNum(r.j), g: spNum(r.g), n: spNum(r.n), p: spNum(r.p), diff: spNum(r.diff), pts: spNum(r.pts), form: r.form || '' };
+      });
+      if (!rows.length) { toast('Aucune équipe cochée', true); return; }
+      var t = v.tables[cur.id] = v.tables[cur.id] || [], nouv = 0;
+      if (st.res.mode === 'remplacer') {
+        // la forme saisie avant est gardée si la capture n'en donne pas
+        rows.forEach(function (r) { var o = t.find(function (x) { return cle(x.team) === cle(r.team); }); if (o && !r.form) r.form = o.form || ''; });
+        v.tables[cur.id] = rows; nouv = rows.length;
+      } else rows.forEach(function (r) { var o = t.find(function (x) { return cle(x.team) === cle(r.team); }); if (o) { if (!r.form) r.form = o.form || ''; Object.assign(o, r); } else { t.push(r); } nouv++; });
+      vider(); spMark(); render();
+      toast(nouv + ' équipe(s) dans le classement. Vérifiez avec « Aperçu sur le site », puis « Enregistrer et publier ».');
+    }
+    function ajouterStats() {
+      var s = st.res.st, m = v.matches[s.match];
+      if (!m) { toast('Choisissez le match', true); return; }
+      var out = {}, n = 0;
+      s.lignes.forEach(function (l) {
+        if (!l.ok || !String(l.label).trim()) return;
+        var h = parseFloat(String(l.h).replace(',', '.')), a = parseFloat(String(l.a).replace(',', '.')); if (isNaN(h) || isNaN(a)) return;
+        var g = String(l.groupe || 'Général').trim() || 'Général';
+        (out[g] = out[g] || {})[String(l.label).trim()] = [h, a]; n++;
+      });
+      if (!n) { toast('Aucune statistique cochée', true); return; }
+      m.stats = s.garder && m.stats ? Object.assign({}, m.stats, out) : out;
+      vider(); spMark(); render();
+      toast(n + ' statistique(s) ajoutée(s) à ' + m.home + ' – ' + m.away + '. Vérifiez avec « Aperçu sur le site », puis « Enregistrer et publier ».');
+    }
+    var cell = function (obj, k, o) {
+      o = o || {};
+      return E('input', { class: 'cba-in', type: o.type || 'text', value: obj[k] == null ? '' : String(obj[k]), placeholder: o.ph || null, list: o.list || null, inputmode: o.type === 'number' ? 'numeric' : null, 'aria-label': o.label || k,
+        style: 'padding:.35rem .45rem;min-width:' + (o.w || 60) + 'px', oninput: function (e) { var x = e.target.value; obj[k] = o.type === 'number' ? (x === '' ? null : +x) : x; } });
+    };
+    var lu = function (t) { return t ? E('div', { class: 'cba-sub', style: 'font-size:11.5px;margin-top:2px' }, 'lu : « ' + t + ' »') : null; };
+
+    var box = [E('strong', {}, '4. Importer dans « ' + cur.label + ' » : capture d’écran, texte ou fichier'),
       E('p', { class: 'cba-sub', style: 'margin:.3rem 0 .6rem;font-size:14px;line-height:1.55' },
-        'Ouvrez la page officielle du calendrier (fff.fr, ffbb, ffr, site du club…) dans votre navigateur, sélectionnez tout (Ctrl+A, ou appui long › Tout sélectionner sur téléphone), copiez, puis collez ici. Vous pouvez aussi choisir un fichier agenda (.ics) ou un tableau (.csv). Rien n’est publié avant « Enregistrer et publier ».'),
-      E('textarea', { class: 'cba-in', rows: 6, style: 'width:100%;font-family:inherit', placeholder: 'Exemple :\nSamedi 29 novembre 2026 - 18h00\nAS Cherbourg 2\nCS Carentan', 'aria-label': 'Calendrier à importer',
-        oninput: function (e) { st.txt = e.target.value; } }, st.txt),
+        'Pour les disciplines sans mise à jour automatique : prenez une capture d’écran du classement, des résultats ou du calendrier (site de la fédération, appli, site du club, affiche, feuille de match…), ou copiez-collez le texte de la page, ou choisissez un fichier (PDF, Excel, Word, .csv, agenda .ics…). La lecture se fait sur cet appareil, gratuitement. Vous vérifiez et corrigez tout dans l’aperçu ; rien n’est publié avant « Enregistrer et publier ».'),
+      E('label', { class: 'cba-imp-zone', tabindex: '0',
+        ondragover: function (e) { e.preventDefault(); e.currentTarget.classList.add('on'); }, ondragleave: function (e) { e.currentTarget.classList.remove('on'); },
+        ondrop: function (e) { e.preventDefault(); e.currentTarget.classList.remove('on'); lireFichiers(e.dataTransfer && e.dataTransfer.files); } },
+        E('span', { class: 'cba-imp-zone-t' }, st.busy ? 'Lecture en cours…' : '＋ Choisir des captures d’écran ou des fichiers'),
+        E('span', { class: 'cba-sub', style: 'font-size:12.5px' }, 'Photos et captures (PNG, JPG), PDF, Excel (.xlsx, .xls, .ods), Word (.docx, .odt), .csv, .txt, .ics, page web .html. Plusieurs à la fois possible. Sur ordinateur, vous pouvez aussi glisser les fichiers ici ou coller une capture (Ctrl+V) dans la zone de texte.'),
+        E('input', { type: 'file', multiple: true, accept: IMP_ACCEPT, disabled: st.busy || null, style: 'display:none', onchange: function (e) { lireFichiers(e.target.files); e.target.value = ''; } })),
+      E('p', { id: 'cba-imp-prog', class: 'cba-sub', 'aria-live': 'polite', style: 'margin:.4rem 0;font-weight:600;min-height:1.2em' }, st.prog || ''),
+      st.fichiers.length ? E('p', { class: 'cba-sub', style: 'font-size:12.5px;margin:0 0 .4rem' }, 'Lu : ' + st.fichiers.join(' · ')) : null,
+      E('label', { class: 'cba-lbl' }, st.estImage ? 'Texte lu sur la capture : corrigez ici une faute de lecture si besoin, puis « Relire »' : 'Texte à lire (collé, ou lu dans vos fichiers)'),
+      E('textarea', { class: 'cba-in', rows: st.txt ? 9 : 6, style: 'width:100%;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px', 'aria-label': 'Texte à importer',
+        placeholder: 'Exemples :\nSamedi 29 novembre 2026 - 18h00\nAS Cherbourg 2 - 1 CS Carentan\n\nou un classement :\n1  AS Cherbourg  25  11  8  1  2  24  10  14',
+        oninput: function (e) { st.txt = e.target.value; },
+        onpaste: function (e) {
+          var it = Array.prototype.slice.call((e.clipboardData && e.clipboardData.items) || []).filter(function (x) { return x.kind === 'file'; });
+          if (!it.length) return; e.preventDefault(); lireFichiers(it.map(function (x) { return x.getAsFile(); }));
+        } }, st.txt),
       E('div', { class: 'cba-row', style: 'margin-top:.5rem' },
-        E('label', { class: 'cba-btn' }, 'Choisir un fichier .ics ou .csv',
-          E('input', { type: 'file', accept: '.ics,.csv,.txt,text/calendar,text/csv,text/plain', style: 'display:none', onchange: function (e) {
-            var f = e.target.files && e.target.files[0]; if (!f) return;
-            var r = new FileReader(); r.onload = function () { st.txt = String(r.result || ''); analyser(); }; r.readAsText(f);
-          } })),
-        E('input', { class: 'cba-in', style: 'flex:1 1 220px', placeholder: 'Adresse de la page copiée (facultatif)', value: st.source || '', 'aria-label': 'Source', oninput: function (e) { st.source = e.target.value; } }),
-        E('button', { type: 'button', class: 'cba-btn pri', onclick: analyser }, 'Lire le calendrier'))];
-    if (st.res) {
-      var r = st.res, nb = r.matches.filter(function (m, i) { return st.pick[i]; }).length;
-      box.push(E('p', { class: 'cba-sub', style: 'margin:.8rem 0 .4rem' }, r.matches.length + ' match(s) trouvé(s)' + (r.format ? ' (' + r.format.toLowerCase() + ')' : '') +
-        (r.doublonsTexte ? ', ' + r.doublonsTexte + ' doublon(s) dans le texte retiré(s)' : '') + (r.ignorees ? ', ' + r.ignorees + ' ligne(s) incomplète(s) ignorée(s)' : '') + '. Décochez ce qui ne doit pas être ajouté.'));
-      if (r.matches.length) box.push(E('div', { style: 'overflow-x:auto' }, E('table', { class: 'cba-tbl' },
-        E('thead', {}, E('tr', {}, ['', 'Date', 'Heure', 'Domicile', 'Score', 'Extérieur', 'État'].map(function (h) { return E('th', {}, h); }))),
+        E('select', { class: 'cba-in', style: 'flex:0 1 270px', 'aria-label': 'Type de données', onchange: function (e) { st.genre = e.target.value; if (st.res) analyser(); } },
+          IMP_GENRES.map(function (g) { return E('option', { value: g[0], selected: st.genre === g[0] || null }, g[1]); })),
+        E('input', { class: 'cba-in', style: 'flex:1 1 200px', placeholder: 'Source : adresse de la page ou nom du document (facultatif)', value: st.source || '', 'aria-label': 'Source', oninput: function (e) { st.source = e.target.value; } }),
+        E('button', { type: 'button', class: 'cba-btn pri', disabled: st.busy || null, onclick: analyser }, st.res ? 'Relire' : 'Lire'),
+        st.txt || st.res ? E('button', { type: 'button', class: 'cba-btn', onclick: function () { vider(); render(); } }, 'Tout effacer') : null)];
+
+    var res = st.res;
+    if (res && res.genre === 'matchs') {
+      var r = res.cal, nb = r.matches.filter(function (m, i) { return st.pick[i]; }).length;
+      box.push(E('p', { class: 'cba-sub', style: 'margin:.9rem 0 .4rem' }, E('strong', {}, 'Aperçu : matchs. '), r.matches.length + ' match(s) trouvé(s)' + (r.format && !st.estImage ? ' (' + r.format.toLowerCase() + ')' : '') +
+        (r.doublonsTexte ? ', ' + r.doublonsTexte + ' doublon(s) retiré(s)' : '') + (r.ignorees ? ', ' + r.ignorees + ' ligne(s) incomplète(s) ignorée(s)' : '') + '. Corrigez une case si besoin, décochez ce qui ne doit pas être ajouté. Score vide = match à venir.'));
+      if (r.matches.length) box.push(E('div', { style: 'overflow-x:auto' }, E('table', { class: 'cba-tbl cba-imp-tbl' },
+        E('thead', {}, E('tr', {}, ['', 'Date', 'Heure', 'Domicile', 'Score', '', 'Extérieur', 'État'].map(function (h) { return E('th', {}, h); }))),
         E('tbody', {}, r.matches.map(function (m, i) {
           var e = m._e, etat = !e ? 'Nouveau' : e.auto ? 'Déjà lu automatiquement' : (e.m.hs == null && m.hs != null ? 'Déjà là : score ajouté' : 'Déjà dans ' + e.ou);
           return E('tr', { style: e && !st.pick[i] ? 'opacity:.6' : null },
             E('td', {}, E('input', { type: 'checkbox', checked: st.pick[i] || null, 'aria-label': 'Ajouter ce match', onchange: function (ev) { st.pick[i] = ev.target.checked; render(); } })),
-            E('td', { style: 'white-space:nowrap' }, new Date(m.date + 'T12:00').toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })),
-            E('td', {}, m.time || '—'), E('td', {}, m.home), E('td', { style: 'white-space:nowrap' }, m.hs == null ? 'à venir' : m.hs + ' – ' + m.as), E('td', {}, m.away),
+            E('td', {}, cell(m, 'date', { type: 'date', label: 'Date', w: 130 })), E('td', {}, cell(m, 'time', { type: 'time', label: 'Heure', w: 90 })),
+            E('td', {}, cell(m, 'home', { list: 'cba-teams', label: 'Domicile', w: 150 }), lu(m._lu_home)),
+            E('td', {}, cell(m, 'hs', { type: 'number', label: 'Score domicile', ph: '–', w: 52 })), E('td', {}, cell(m, 'as', { type: 'number', label: 'Score extérieur', ph: '–', w: 52 })),
+            E('td', {}, cell(m, 'away', { list: 'cba-teams', label: 'Extérieur', w: 150 }), lu(m._lu_away)),
             E('td', { style: 'font-size:12.5px;' + (e ? 'color:var(--gold-text,#8a6d00);font-weight:600' : 'color:#18705f;font-weight:600') }, etat));
         })))));
+      else box.push(E('p', { class: 'cba-note' }, 'Aucun match reconnu. Il faut au moins une date et deux équipes. Corrigez le texte ci-dessus (une date par ligne, puis « Domicile - Extérieur » ou « Domicile 2 - 1 Extérieur ») et cliquez « Relire », ou choisissez « Classement » si c’est un classement.'));
       box.push(E('div', { class: 'cba-row', style: 'margin-top:.6rem' },
-        E('button', { type: 'button', class: 'cba-btn pri', disabled: !nb || null, onclick: ajouter }, 'Ajouter ' + nb + ' match(s) à « ' + cur.label + ' »'),
+        E('button', { type: 'button', class: 'cba-btn pri', disabled: !nb || null, onclick: ajouterMatchs }, 'Ajouter ' + nb + ' match(s) à « ' + cur.label + ' »'),
+        E('button', { type: 'button', class: 'cba-btn', onclick: function () { st.res = null; render(); } }, 'Annuler')));
+    } else if (res && res.genre === 'classement') {
+      var c = res.cl, ncl = c.rows.filter(function (x) { return x.ok; }).length;
+      box.push(E('p', { class: 'cba-sub', style: 'margin:.9rem 0 .4rem' }, E('strong', {}, 'Aperçu : classement. '), c.rows.length + ' équipe(s) trouvée(s)' + (c.ignorees ? ', ' + c.ignorees + ' ligne(s) non reconnue(s)' : '') + '. ' +
+        (c.entete ? 'Colonnes reconnues grâce à l’en-tête du tableau.' : 'Colonnes devinées à partir des chiffres (J = G + N + P…) : vérifiez-les.') + ' Changez une colonne dans les menus si elle est mal rangée.'));
+      if (c.lignes.length) {
+        box.push(E('div', { style: 'overflow-x:auto' }, E('table', { class: 'cba-tbl cba-imp-tbl' },
+          E('thead', {},
+            E('tr', {}, E('th', {}, ''), E('th', {}, 'Colonnes lues →'), c.colonnes.map(function (col, i) {
+              return E('th', {}, E('select', { class: 'cba-in', style: 'padding:.25rem;min-width:62px', 'aria-label': 'Colonne ' + (i + 1), onchange: function (e) { c.colonnes[i] = e.target.value; clCalc(); render(); } },
+                IMP_COLS.map(function (o) { return E('option', { value: o[0], selected: col === o[0] || null }, o[1]); })));
+            })),
+            E('tr', {}, E('th', {}, ''), E('th', {}, 'Équipe'), c.lignes[0].nums.map(function (x, i) { return E('th', { style: 'font-weight:500;opacity:.7' }, 'col. ' + (i + 1)); }))),
+          E('tbody', {}, c.lignes.map(function (l, i) {
+            return E('tr', {}, E('td', {}, ''), E('td', {}, l.team), l.nums.map(function (x) { return E('td', { style: 'opacity:.75' }, isNaN(x) ? '?' : String(x)); }));
+          })))));
+        box.push(E('p', { class: 'cba-sub', style: 'margin:.8rem 0 .3rem;font-size:14px' }, 'Ce qui sera mis dans le classement (modifiable) :'));
+        box.push(E('div', { style: 'overflow-x:auto' }, E('table', { class: 'cba-tbl cba-imp-tbl' },
+          E('thead', {}, E('tr', {}, ['', 'Équipe', 'J', 'G', 'N', 'P', 'Diff.', 'Pts', 'Forme', ''].map(function (h) { return E('th', {}, h); }))),
+          E('tbody', {}, c.rows.map(function (o) {
+            var bad = spNum(o.j) !== spNum(o.g) + spNum(o.n) + spNum(o.p);
+            return E('tr', { style: !o.ok ? 'opacity:.55' : null },
+              E('td', {}, E('input', { type: 'checkbox', checked: o.ok || null, 'aria-label': 'Garder cette équipe', onchange: function (ev) { o.ok = ev.target.checked; render(); } })),
+              E('td', {}, cell(o, 'team', { list: 'cba-teams', label: 'Équipe', w: 170 }), lu(o._lu)),
+              ['j', 'g', 'n', 'p', 'diff', 'pts'].map(function (k) { return E('td', {}, cell(o, k, { type: 'number', label: k, w: 52 })); }),
+              E('td', {}, cell(o, 'form', { label: 'Forme', ph: 'VVNDV', w: 70 })),
+              E('td', { style: 'font-size:12px;color:var(--gold-text,#8a6d00);font-weight:600' }, o._trou ? 'Case illisible sur la capture : à vérifier' : bad ? 'J ≠ G+N+P : à vérifier' : ''));
+          })))));
+        box.push(E('div', { class: 'cba-row', style: 'margin-top:.6rem;gap:1.2rem' },
+          [['remplacer', 'Remplacer tout le classement'], ['completer', 'Mettre à jour seulement ces équipes']].map(function (o) {
+            return E('label', { style: 'display:flex;gap:.4rem;align-items:center;font-size:14px' }, E('input', { type: 'radio', name: 'cba-imp-mode', checked: res.mode === o[0] || null, onchange: function () { res.mode = o[0]; } }), o[1]);
+          })));
+      } else box.push(E('p', { class: 'cba-note' }, 'Aucune ligne de classement reconnue. Il faut une équipe puis au moins 3 chiffres par ligne (ex. « 1 AS Cherbourg 25 11 8 1 2 »). Corrigez le texte et « Relire », ou choisissez « Matchs ».'));
+      box.push(E('div', { class: 'cba-row', style: 'margin-top:.6rem' },
+        E('button', { type: 'button', class: 'cba-btn pri', disabled: !ncl || null, onclick: ajouterClassement }, 'Mettre ' + ncl + ' équipe(s) dans le classement'),
+        E('button', { type: 'button', class: 'cba-btn', onclick: function () { st.res = null; render(); } }, 'Annuler')));
+    } else if (res && res.genre === 'stats') {
+      var s = res.st, msC = v.matches.filter(function (m) { return m.comp === cur.id; }).sort(function (a, b) { return (b.date || '') > (a.date || '') ? 1 : -1; });
+      var nst = s.lignes.filter(function (l) { return l.ok; }).length, mm = v.matches[s.match];
+      box.push(E('p', { class: 'cba-sub', style: 'margin:.9rem 0 .4rem' }, E('strong', {}, 'Aperçu : statistiques d’un match. '), s.lignes.length + ' statistique(s) trouvée(s)' + (s.ignorees ? ', ' + s.ignorees + ' ligne(s) non reconnue(s)' : '') + '. Première valeur = équipe à domicile, seconde = extérieur. Elles s’affichent dans la feuille de stats de la fiche du match.'));
+      box.push(E('div', { class: 'cba-row' }, E('label', { class: 'cba-lbl', style: 'margin:0' }, 'Match'),
+        msC.length ? E('select', { class: 'cba-in', style: 'flex:1 1 300px', 'aria-label': 'Match', onchange: function (e) { s.match = +e.target.value; render(); } },
+          msC.map(function (m) { var k = v.matches.indexOf(m); return E('option', { value: String(k), selected: k === s.match || null }, m.date.split('-').reverse().join('/') + ' · ' + m.home + ' – ' + m.away + (m.hs != null && m.hs !== '' ? ' (' + m.hs + '-' + m.as + ')' : '')); }))
+          : E('span', { class: 'cba-sub' }, 'Aucun match dans cette compétition : ajoutez d’abord le match.')));
+      if (mm && mm.stats) box.push(E('label', { style: 'display:flex;gap:.4rem;align-items:center;font-size:14px;margin-top:.4rem' }, E('input', { type: 'checkbox', checked: s.garder || null, onchange: function (e) { s.garder = e.target.checked; } }), 'Ce match a déjà des stats : les garder et ajouter celles-ci (sinon elles sont remplacées)'));
+      if (s.lignes.length) box.push(E('div', { style: 'overflow-x:auto;margin-top:.5rem' }, E('table', { class: 'cba-tbl cba-imp-tbl' },
+        E('thead', {}, E('tr', {}, ['', 'Rubrique', 'Statistique', mm ? mm.home : 'Domicile', mm ? mm.away : 'Extérieur'].map(function (h) { return E('th', {}, h); }))),
+        E('tbody', {}, s.lignes.map(function (l) {
+          return E('tr', { style: !l.ok ? 'opacity:.55' : null },
+            E('td', {}, E('input', { type: 'checkbox', checked: l.ok || null, 'aria-label': 'Garder', onchange: function (e) { l.ok = e.target.checked; render(); } })),
+            E('td', {}, cell(l, 'groupe', { label: 'Rubrique', w: 110, list: 'cba-imp-groupes' })), E('td', {}, cell(l, 'label', { label: 'Statistique', w: 170 })),
+            E('td', {}, cell(l, 'h', { label: 'Domicile', w: 60 })), E('td', {}, cell(l, 'a', { label: 'Extérieur', w: 60 })));
+        }))), E('datalist', { id: 'cba-imp-groupes' }, ['Général', 'Attaque', 'Milieu', 'Défense', 'Discipline'].map(function (g) { return E('option', { value: g }); }))));
+      else box.push(E('p', { class: 'cba-note' }, 'Aucune statistique reconnue. Une ligne par statistique : « Tirs 12 8 » ou « 55% Possession 45% ».'));
+      box.push(E('div', { class: 'cba-row', style: 'margin-top:.6rem' },
+        E('button', { type: 'button', class: 'cba-btn pri', disabled: !nst || !mm || null, onclick: ajouterStats }, 'Ajouter ' + nst + ' statistique(s) au match'),
         E('button', { type: 'button', class: 'cba-btn', onclick: function () { st.res = null; render(); } }, 'Annuler')));
     }
     return E('div', { class: 'cba-card' }, box);
@@ -3094,7 +3254,7 @@
       'Une nouvelle version du site lui-même (après une PR fusionnée) s’installe aussi seule, au retour sur l’appli ou après quelques minutes.'] },
     { t: 'Résultats et classements', tab: 'sport', p: [
       'Les sites des fédérations de foot et de basket refusent la lecture automatique : saisissez ici. Ajoutez une compétition, remplissez le classement (l’ordre se fait seul par points) et les matchs (scores vides = à venir), puis « Enregistrer et publier » : c’est visible tout de suite dans Le Terrain.',
-      '« Importer un calendrier » : collez le calendrier copié depuis le site de la fédération, cochez les matchs à ajouter. Le handball se met à jour tout seul.',
+      '« Importer » (en bas d’une compétition) : choisissez une ou plusieurs captures d’écran (classement, résultats, calendrier, stats d’un match), un fichier (PDF, Excel, Word, .csv, agenda .ics) ou collez le texte copié d’une page. Le site lit le texte sur votre appareil, gratuitement, et devine s’il s’agit de matchs, d’un classement ou de stats. Vous corrigez dans l’aperçu (noms d’équipes, scores, colonnes du classement), cochez, puis « Ajouter » ; rien n’est en ligne avant « Enregistrer et publier ». Le handball et le volley se mettent à jour tout seuls.',
       'Ce que vous publiez ici remplace le fichier contenus/sport.js tant que vous ne cliquez pas sur « Version d’origine ».'] },
     { t: 'Le Direct BE+', tab: 'direct', p: [
       '« Ouvrir la régie » : choisissez ou créez un direct. Dans « Réglages », remplissez les équipes, la date et collez le lien du flux (HLS .m3u8, DASH .mpd, WebRTC/WHEP, YouTube, Twitch, Facebook, Vimeo, Dailymotion, Kick, Cloudflare Stream…), puis cochez « Publié ».',
