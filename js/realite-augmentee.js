@@ -69,7 +69,7 @@
       // barre d'outils sous le terrain : tout est regroupé ici, le terrain reste dégagé
       '#cbar .cbar-dock{position:relative;z-index:4;display:flex;gap:.15rem;padding:.4rem .4rem;background:#10283a;border-top:1px solid rgba(242,179,61,.35);overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}' +
       '#cbar .cbar-dock::-webkit-scrollbar{display:none}' +
-      '#cbar .cbar-tool{position:relative;flex:1 1 0;min-width:44px;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.2rem;padding:.3rem .2rem;border-radius:12px;border:1px solid transparent;background:none;color:#f6f0e1;cursor:pointer;font:600 11px/1.05 ' + SP + ';text-align:center}' +
+      '#cbar .cbar-tool{position:relative;flex:1 1 0;min-width:44px;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.2rem;padding:.3rem .2rem;border-radius:0;border:1px solid transparent;background:none;color:#f6f0e1;cursor:pointer;font:600 11px/1.05 ' + SP + ';text-align:center}' +
       '#cbar .cbar-tool i{font-style:normal;font-size:19px;line-height:1}' +
       '#cbar .cbar-tool:hover,#cbar .cbar-tool:focus-within{background:rgba(255,255,255,.07)}' +
       '#cbar .cbar-tool[aria-pressed=true]{background:#f2b33d;color:#10283a}' +
@@ -83,12 +83,12 @@
       '#cbar .cbar-field{display:flex;flex-direction:column;gap:.25rem;min-width:0}' +
       '#cbar .cbar-field>span{font:600 10.5px ' + SP + ';letter-spacing:.16em;text-transform:uppercase;color:#9fb3c8}' +
       '#cbar .cbar-field select{width:100%}' +
-      '#cbar .cbar-btn{min-height:44px;padding:0 1rem;border-radius:999px;border:1.5px solid rgba(255,255,255,.25);background:rgba(255,255,255,.04);color:#f6f0e1;font:600 14.5px/1 ' + SP + ';cursor:pointer}' +
+      '#cbar .cbar-btn{min-height:44px;padding:0 1rem;border-radius:0;border:1.5px solid rgba(255,255,255,.25);background:rgba(255,255,255,.04);color:#f6f0e1;font:600 14.5px/1 ' + SP + ';cursor:pointer}' +
       '#cbar .cbar-btn:hover,#cbar .cbar-btn:focus-visible{border-color:#f2b33d}' +
       '#cbar .cbar-btn[aria-pressed=true],#cbar .cbar-primary{background:#f2b33d;border-color:#f2b33d;color:#10283a}' +
       '#cbar .cbar-close{flex:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:none;color:#f6f0e1;font-size:22px;cursor:pointer}' +
       '#cbar .cbar-close:hover,#cbar .cbar-close:focus-visible{background:#f2b33d;color:#10283a;border-color:#f2b33d}' +
-      '#cbar select,#cbar input{min-height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:#10283a;color:#f6f0e1;padding:0 .7rem;font:600 14.5px Mulish,sans-serif;max-width:100%;box-sizing:border-box}' +
+      '#cbar select,#cbar input{min-height:44px;border-radius:0;border:1px solid rgba(255,255,255,.2);background:#10283a;color:#f6f0e1;padding:0 .7rem;font:600 14.5px Mulish,sans-serif;max-width:100%;box-sizing:border-box}' +
       '#cbar select{-webkit-appearance:none;appearance:none;padding-right:2rem;background-image:linear-gradient(45deg,transparent 50%,#f2b33d 50%),linear-gradient(135deg,#f2b33d 50%,transparent 50%);background-position:calc(100% - 17px) 50%,calc(100% - 12px) 50%;background-size:5px 5px;background-repeat:no-repeat;text-overflow:ellipsis}' +
       '#cbar select:focus-visible,#cbar input:focus-visible{outline:2px solid #f2b33d;outline-offset:1px}' +
       '#cbar select option{color:#10283a;background:#fff}' +
@@ -99,17 +99,17 @@
       '#cbar .cbar-lbl{display:flex;align-items:center;gap:.7rem;font:600 11px ' + SP + ';letter-spacing:.22em;text-transform:uppercase;color:#f2b33d;width:100%;margin:.1rem 0 .55rem}' +
       '#cbar .cbar-lbl::after{content:"";flex:1;height:1px;background:rgba(242,179,61,.35)}' +
       '#cbar .cbar-note{font-size:12.5px;line-height:1.45;color:#9fb3c8;margin:-.3rem 0 .9rem}' +
-      '#cbar .cbar-hint{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:rgba(16,40,58,.82);border:1px solid rgba(242,179,61,.3);padding:.4rem .8rem;border-radius:999px;font-size:12.5px;z-index:2;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis;pointer-events:none;transition:opacity .5s}' +
+      '#cbar .cbar-hint{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:rgba(16,40,58,.82);border:1px solid rgba(242,179,61,.3);padding:.4rem .8rem;border-radius:0;font-size:12.5px;z-index:2;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis;pointer-events:none;transition:opacity .5s}' +
       '#cbar .cbar-hint.off{opacity:0}' +
-      '#cbar .cbar-toast{position:absolute;left:50%;bottom:22%;transform:translateX(-50%);background:#f2b33d;color:#10283a;font:700 14px ' + SP + ';padding:.65rem 1.1rem;border-radius:999px;z-index:7;max-width:90%;text-align:center}' +
+      '#cbar .cbar-toast{position:absolute;left:50%;bottom:22%;transform:translateX(-50%);background:#f2b33d;color:#10283a;font:700 14px ' + SP + ';padding:.65rem 1.1rem;border-radius:0;z-index:7;max-width:90%;text-align:center}' +
       '#cbar .cbar-attr{position:absolute;right:6px;bottom:4px;font-size:9.5px;color:rgba(255,255,255,.85);text-shadow:0 1px 2px #000;z-index:2;pointer-events:none;max-width:96%;text-align:right;line-height:1.3;opacity:.8}' +
       '#cbar .cbar-hub{flex:1;overflow-y:auto;padding:1rem;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:.8rem;align-content:start}' +
-      '#cbar .cbar-card{text-align:left;border:1px solid rgba(255,255,255,.12);border-left:3px solid #f2b33d;background:#10283a;border-radius:16px;padding:1.1rem;cursor:pointer;color:#f6f0e1;min-height:150px;display:flex;flex-direction:column;gap:.4rem}' +
+      '#cbar .cbar-card{text-align:left;border:1px solid rgba(255,255,255,.12);border-left:3px solid #f2b33d;background:#10283a;border-radius:0;padding:1.1rem;cursor:pointer;color:#f6f0e1;min-height:150px;display:flex;flex-direction:column;gap:.4rem}' +
       '#cbar .cbar-card b{font-family:' + SP + ';font-weight:700;font-size:23px;line-height:1.05;text-transform:uppercase;letter-spacing:-.01em}' +
       '#cbar .cbar-card span{font-size:13.5px;color:#c9d6e3;line-height:1.45}' +
       '#cbar .cbar-card i{font-style:normal;font:600 11px ' + SP + ';letter-spacing:.2em;text-transform:uppercase;color:#f2b33d}' +
       '#cbar .cbar-shot{position:absolute;inset:0;background:rgba(12,33,49,.94);z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.8rem;padding:1rem}' +
-      '#cbar .cbar-shot img{max-width:100%;max-height:70vh;border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,.6)}' +
+      '#cbar .cbar-shot img{max-width:100%;max-height:70vh;border-radius:0;box-shadow:0 20px 60px rgba(0,0,0,.6)}' +
       '#cbar .cbar-sheet{position:absolute;inset:0;z-index:8;background:rgba(12,33,49,.97);overflow-y:auto;padding:calc(env(safe-area-inset-top,0px) + 1rem) 1rem 2rem}' +
       '#cbar .cbar-sheet>div{max-width:720px;margin:0 auto}' +
       '#cbar .cbar-sheet h3{font-family:' + SP + ';font-weight:700;font-size:28px;text-transform:uppercase;letter-spacing:-.01em;margin:.2rem 0 .6rem;line-height:1.02}' +
@@ -125,7 +125,7 @@
       // plein écran / mode TV : le terrain prend tout l'écran, la barre d'outils flotte en bas
       '#cbar.cbar-full .cbar-top,#cbar.cbar-full .cbar-panel{display:none}' +
       '#cbar.cbar-full .cbar-stage{padding:env(safe-area-inset-top,0px) 0 0}' +
-      '#cbar.cbar-full .cbar-dock{position:absolute;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));margin:0 auto;max-width:760px;border:1px solid rgba(242,179,61,.35);border-radius:18px;background:rgba(16,40,58,.88);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}' +
+      '#cbar.cbar-full .cbar-dock{position:absolute;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));margin:0 auto;max-width:760px;border:1px solid rgba(242,179,61,.35);border-radius:0;background:rgba(16,40,58,.88);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}' +
       '#cbar.cbar-full .cbar-attr{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 4px)}' +
       '#cbar.cbar-full .cbar-hint{font-size:clamp(14px,2.6vw,30px);top:auto;bottom:calc(84px + env(safe-area-inset-bottom,0px));white-space:normal;text-align:center;max-width:88%}' +
       '#cbar details.cbar-more{margin-bottom:.5rem}#cbar details.cbar-more>summary{cursor:pointer;font:600 11px ' + SP + ';letter-spacing:.2em;text-transform:uppercase;color:#f2b33d;padding:.3rem 0;list-style:none}#cbar details.cbar-more>summary::before{content:"▸ "}#cbar details.cbar-more[open]>summary::before{content:"▾ "}' +
@@ -281,7 +281,7 @@
     return 'La caméra n’a pas pu démarrer. Réessayez, ou ouvrez le site dans Safari ou Chrome.';
   }
   function notice(stage, msg) {
-    var o = el('div', { role: 'alert', style: 'position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;max-width:min(92%,420px);background:#10283a;border:1px solid rgba(242,179,61,.45);border-radius:14px;padding:1rem;font-size:14.5px;line-height:1.5;text-align:center' }, esc(msg));
+    var o = el('div', { role: 'alert', style: 'position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;max-width:min(92%,420px);background:#10283a;border:1px solid rgba(242,179,61,.45);border-radius:0;padding:1rem;font-size:14.5px;line-height:1.5;text-align:center' }, esc(msg));
     var r = el('div', { style: 'margin-top:.7rem' }); r.appendChild(btn('Compris', function () { o.remove(); }, true)); o.appendChild(r); stage.appendChild(o);
   }
   function texFromCanvas(THREE, c, srgb) { var t = new THREE.CanvasTexture(c); t.anisotropy = 8; if (srgb) t.encoding = THREE.sRGBEncoding; return t; }
@@ -2175,7 +2175,7 @@
       var type = r.type || 'video/webm', blob = new Blob(r.chunks, { type: type }), url = URL.createObjectURL(blob), ext = /mp4/.test(type) ? 'mp4' : 'webm';
       var name = 'casabesports-' + sp().id + '-' + new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '') + '.' + ext;
       var o = el('div', { class: 'cbar-shot', role: 'dialog', 'aria-label': 'Votre vidéo', style: 'justify-content:flex-start;overflow-y:auto;padding-top:calc(env(safe-area-inset-top,0px) + 1rem)' });
-      var vid = el('video', { src: url, controls: '', playsinline: '', style: 'position:relative;inset:auto;flex:none;width:100%;max-width:720px;height:44vh;object-fit:contain;border-radius:8px;background:#000' }); o.appendChild(vid);
+      var vid = el('video', { src: url, controls: '', playsinline: '', style: 'position:relative;inset:auto;flex:none;width:100%;max-width:720px;height:44vh;object-fit:contain;border-radius:0;background:#000' }); o.appendChild(vid);
       o.appendChild(el('div', { style: 'font-size:13px;color:#c9d6e3;text-align:center;max-width:520px' }, 'Votre montage est prêt. « Enregistrer » le garde sur l’appareil (sur iPhone : Partager › Enregistrer la vidéo). Le commentaire de la voix du téléphone apparaît en sous-titres ; votre voix est enregistrée si le micro était autorisé.'));
       var row = el('div', { class: 'cbar-row', style: 'justify-content:center' });
       row.appendChild(btn('Enregistrer / Partager', function () {
@@ -2494,7 +2494,7 @@
   /* ---------- Photo supporter (cadre) ---------- */
   function photo(stage, panel) {
     var frame = el('div', { style: 'position:absolute;inset:0;pointer-events:none;z-index:1' });
-    frame.innerHTML = '<div style="position:absolute;left:0;right:0;bottom:0;height:22%;background:repeating-linear-gradient(90deg,#10283a 0 60px,#f2b33d 60px 120px);opacity:.92;display:flex;align-items:center;justify-content:center"><span style="background:#10283a;color:#f6f0e1;padding:.4rem 1rem;font:700 20px Barlow Condensed,sans-serif;letter-spacing:.2em">CASA BESPORTS · COTENTIN</span></div><div style="position:absolute;top:12px;right:12px;background:#f2b33d;color:#10283a;border-radius:999px;padding:.4rem .8rem;font:900 16px Mulish,sans-serif">SUPPORTER</div>';
+    frame.innerHTML = '<div style="position:absolute;left:0;right:0;bottom:0;height:22%;background:repeating-linear-gradient(90deg,#10283a 0 60px,#f2b33d 60px 120px);opacity:.92;display:flex;align-items:center;justify-content:center"><span style="background:#10283a;color:#f6f0e1;padding:.4rem 1rem;font:700 20px Barlow Condensed,sans-serif;letter-spacing:.2em">CASA BESPORTS · COTENTIN</span></div><div style="position:absolute;top:12px;right:12px;background:#f2b33d;color:#10283a;border-radius:0;padding:.4rem .8rem;font:900 16px Mulish,sans-serif">SUPPORTER</div>';
     stage.appendChild(frame);
     var facing = 'user';
     function go() { if (st.stream) { st.stream.getTracks().forEach(function (t) { t.stop(); }); if (st.video) st.video.remove(); } startCamera(stage, facing).catch(function (err) { stage.insertBefore(el('div', { style: 'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:2rem;color:#c9d6e3' }, esc(cameraMessage(err))), stage.firstChild); }); }
