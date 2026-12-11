@@ -1103,6 +1103,37 @@ body:has(.mn-side) .rt-fab { display: none !important; } /* le bouton Retoucher 
 @media (min-width: 1061px) { .mn-navs { display: none; } } /* sur ordinateur, ces rubriques sont déjà dans la barre du haut */
 @media (max-width: 899px) { .mn-navs { display: none; } } /* sur téléphone, elles sont dans la barre d'onglets du bas */
 @media (max-height: 700px) { .mn-sl-s { display: none; } .mn-sl { min-height: 48px; padding: .55rem 0; } }
+/* Menu « Plus » aéré (décembre 2026) : rubriques principales en grand, sans sous-titres ni traits ;
+   les liens « Casa Besports » en petit, sur deux colonnes ; angles droits partout (bouton fermer, pastille du compte) */
+.mn-side-h { align-items: center; padding: 1.2rem 1.6rem; border-bottom: 0; }
+.mn-brand { gap: .45rem; }
+.mn-brand img { width: 64px; }
+.mn-x, .mn-acc-i { border-radius: 0; }
+.mn-x { width: 40px; height: 40px; margin: 0 -.3rem 0 0; }
+.mn-side-b { display: flex; flex-direction: column; padding: 1rem 1.6rem 1.4rem; }
+.mn-sg { padding-top: 0; }
+.mn-side .mn-navs { padding-bottom: 1.6rem; margin-bottom: 1rem; border-bottom: 1px solid rgba(255, 255, 255, .08); }
+.mn-side .mn-main .mn-gt { display: none; }
+.mn-side .mn-sl { border-bottom: 0; min-height: 0; padding: .7rem 0 .7rem 0; }
+.mn-side .mn-sl::before { content: ""; position: absolute; left: -1.6rem; top: 50%; width: 4px; height: 0; background: var(--gold-text); transform: translateY(-50%); transition: height .25s ease; }
+.mn-side .mn-sl:hover::before, .mn-side .mn-sl:focus-visible::before { height: 60%; }
+.mn-side .mn-sl-s { display: none; }
+.mn-side .mn-sl-t { font-size: 30px; }
+.mn-side .mn-sl-a { opacity: 0; font-size: 18px; }
+.mn-side .mn-sl:hover .mn-sl-a, .mn-side .mn-sl:focus-visible .mn-sl-a { opacity: 1; }
+.mn-side .mn-mini { margin-top: auto; padding-top: 2.6rem; display: grid; grid-template-columns: 1fr 1fr; column-gap: 1rem; }
+.mn-side .mn-mini .mn-gt { grid-column: 1 / -1; font-size: 10px; padding-bottom: .7rem; }
+.mn-side .mn-mini .mn-sl { padding: .45rem 0; }
+.mn-side .mn-mini .mn-sl::before { display: none; }
+.mn-side .mn-mini .mn-sl-t { font-family: var(--bn-font); font-size: 13px; font-weight: 600; letter-spacing: .14em; color: rgba(255, 255, 255, .72); }
+.mn-side .mn-mini .mn-sl:hover .mn-sl-t { color: var(--gold-text); }
+.mn-side .mn-mini .mn-sl-a { display: none; }
+.mn-side-f { padding: .9rem 1.6rem calc(1rem + env(safe-area-inset-bottom, 0px)); border-top: 1px solid rgba(255, 255, 255, .08); background: #10283a; }
+.mn-acc { padding: 0; gap: .8rem; }
+.mn-acc-i { width: 38px; height: 38px; font-size: 16px; }
+.mn-acc-t strong { font-size: 15px; letter-spacing: .08em; }
+.mn-acc-t span { font-size: 12.5px; }
+@media (max-height: 700px) { .mn-side .mn-sl-t { font-size: 25px; } .mn-side .mn-sl { padding: .5rem 0; } .mn-side .mn-mini { padding-top: 1.6rem; } }
 /* Mon espace › Apparence : repliée par défaut (une ligne), vignettes et options compactes une fois ouverte */
 .pf-app { margin-top: 2.5rem; border: 1px solid var(--line); background: var(--surface); }
 .pf-app-s { list-style: none; display: flex; align-items: center; gap: .85rem; padding: .8rem 1rem; cursor: pointer; min-height: 64px; }
@@ -4713,7 +4744,7 @@ img, video, canvas, svg { max-width: 100%; }
         <sc-for list="{{nav}}" as="n" hint-placeholder-count="5"><button type="button" onClick="{{n.go}}" class="mn-sl mn-navm"><span class="mn-sl-t">{{n.label}}</span><span class="mn-sl-a" aria-hidden="true">→</span></button></sc-for>
       </div>
       <sc-for list="{{menuGroups}}" as="mg" hint-placeholder-count="2">
-        <div class="mn-sg"><div class="mn-gt">{{mg.titre}}</div>
+        <div class="mn-sg {{mg.cls}}"><div class="mn-gt">{{mg.titre}}</div>
           <sc-for list="{{mg.items}}" as="n" hint-placeholder-count="4"><button type="button" onClick="{{n.go}}" class="mn-sl"><span class="mn-sl-t">{{n.label}}</span><span class="mn-sl-s">{{n.sub}}</span><span class="mn-sl-a" aria-hidden="true">→</span></button></sc-for>
         </div>
       </sc-for>
