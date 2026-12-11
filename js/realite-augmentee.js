@@ -135,7 +135,8 @@
       '#cbar.cbar-full .cbar-stage{padding:env(safe-area-inset-top,0px) 0 0}' +
       '#cbar.cbar-full .cbar-dock{position:absolute;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));margin:0 auto;max-width:760px;border:1px solid rgba(242,179,61,.35);border-radius:0;background:rgba(16,40,58,.88);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}' +
       '#cbar.cbar-full .cbar-attr{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 4px)}' +
-      '#cbar.cbar-full .cbar-hint{font-size:clamp(14px,2.6vw,30px);top:auto;bottom:calc(84px + env(safe-area-inset-bottom,0px));white-space:normal;text-align:center;max-width:88%}' +
+      '#cbar.cbar-full .cbar-hint{font-size:clamp(13px,2vw,22px);line-height:1.3;top:auto;bottom:calc(var(--cbar-dockh,84px) + 18px + env(safe-area-inset-bottom,0px));white-space:normal;text-align:center;max-width:min(88%,640px);max-height:5.4em;overflow:hidden}' +
+      '@media (max-width:600px){#cbar.cbar-full .cbar-dock{justify-content:flex-start}#cbar.cbar-full .cbar-tool{flex:0 0 auto;min-width:66px;padding:.3rem .45rem;white-space:nowrap}}' +
       '#cbar details.cbar-more{margin-bottom:.5rem}#cbar details.cbar-more>summary{cursor:pointer;font:600 11px ' + SP + ';letter-spacing:.2em;text-transform:uppercase;color:#f2b33d;padding:.3rem 0;list-style:none}#cbar details.cbar-more>summary::before{content:"▸ "}#cbar details.cbar-more[open]>summary::before{content:"▾ "}' +
       // Ma compo AR : écran futuriste façon HUD (bleu nuit profond, traits fins cyan lumineux, coins en équerre, petites capitales espacées)
       '#cbar.cbar-lineup *{border-radius:0!important}' +
@@ -200,7 +201,7 @@
       '#cbar .cbar-link{background:none;border:0;padding:0;font:inherit;color:#3fd0ff;text-decoration:underline;font-weight:700;cursor:pointer}' +
       '#cbar.cbar-lineup .cbar-framed{background:#020a14}' +
       // téléphone à l'horizontale (mode TV) : barre d'outils plus basse, icône et mot côte à côte
-      '@media (max-height:500px){#cbar.cbar-full .cbar-tool{flex-direction:row;min-height:42px;gap:.35rem}#cbar.cbar-full .cbar-tool i{font-size:16px}#cbar.cbar-full .cbar-dock{padding:.25rem .4rem}#cbar.cbar-full .cbar-hint{bottom:calc(64px + env(safe-area-inset-bottom,0px))}}' +
+      '@media (max-height:500px){#cbar.cbar-full .cbar-tool{flex-direction:row;min-height:42px;gap:.35rem}#cbar.cbar-full .cbar-tool i{font-size:16px}#cbar.cbar-full .cbar-dock{padding:.25rem .4rem}#cbar.cbar-full .cbar-hint{font-size:13px;max-width:60%}#cbar.cbar-full .cbar-tool{flex:0 0 auto;padding:.2rem .5rem;white-space:nowrap}}' +
       '@media (prefers-reduced-motion:reduce){#cbar *{animation:none!important;transition:none!important}}';
     document.head.appendChild(el('style', { id: 'cbar-css' }, css));
     // polices de la DA BE+ chargées avant de dessiner maillots, scores et sous-titres sur les toiles 3D
@@ -238,6 +239,7 @@
       if (f) { var fw = Math.min(w, h * f), fh = fw / f; fw = Math.floor(fw); fh = Math.floor(fh); renderer.setSize(fw, fh); cv.style.left = Math.round((w - fw) / 2) + 'px'; cv.style.top = Math.round((h - fh) / 2) + 'px'; stage.classList.add('cbar-framed'); w = fw; h = fh; }
       else { renderer.setSize(w, h); cv.style.left = cv.style.top = ''; stage.classList.remove('cbar-framed'); }
       camera.aspect = w / h; camera.updateProjectionMatrix();
+      if (out.onAspect) out.onAspect(w, h);
     }
     window.addEventListener('resize', resize);
     var out = { THREE: THREE, renderer: renderer, scene: scene, camera: camera, root: root, view: view, limits: limits, target: target, placeCam: placeCam, resize: resize, real: !!opts.real, frame: null };
@@ -1520,6 +1522,14 @@
   /* ---------- Compo en AR : vrais joueurs, vrai stade, vrai lieu ---------- */
   function lineup(stage, panel, setHint, data) {
     var S = setupScene(stage, { real: true, pitch: 0.95, dist: 1.6, limits: { dmin: 0.12, dmax: 9, pmin: 0.06, pmax: 1.53 } }); var THREE = S.THREE, K = Kit(THREE);
+    // écran en largeur (téléphone couché, plein écran) : le terrain passe en largeur et remplit l'écran
+    var wide = false, WIDE_D = 0.62;
+    S.onAspect = function (w, h) {
+      var full = stage.closest && stage.closest('.cbar-full'), wd = w / h > 1.25 && (!!full || h < 560);
+      if (wd === wide) return; wide = wd;
+      S.wideK = wd ? WIDE_D : 1; S.wideYaw = wd ? -Math.PI / 2 : 0; // même côté que la caméra TV
+      S.view.yaw += wd ? -Math.PI / 2 : Math.PI / 2; S.view.dist *= wd ? WIDE_D : 1 / WIDE_D; S.placeCam();
+    };
     var saved = LS.get('cb-lineup-draft', null);
     var L = saved && saved.v === 2 ? saved : { v: 2, sport: 'football', gender: 'h', team: (saved && saved.team) || TEAMS[0], kit: saved && saved.kit != null ? saved.kit : 1, forms: {}, names: {}, pos: {}, captain: {} };
     ['map', 'amb', 'style', 'surface', 'scale', 'decor'].forEach(function (k, i) { if (!L[k]) L[k] = ['photo', 'reel', 'reel', 'terre', 'agrandie', 'ile'][i]; }); if (!L.ball) L.ball = {}; if (!(L.sport in SPORTS)) L.sport = 'football';
@@ -1628,7 +1638,7 @@
       env.setExtent(stad.extent / u);
       var dk = { ile: 1, ponton: 0.92, parc: 0.95, quartier: 0.95, arene: 0.85, maquette: 0.75 }[decor()] || 1;
       var BS2 = onBoard() && boardStyle(); if (BS2 && !BS2.map) dk = 0.68;
-      S.view.dist = isle() ? dk * (cur.kind === 'stade' ? 2.3 : cur.kind === 'tennis' ? 2.6 : 2.5) : cur.kind === 'stade' ? 1.55 : cur.kind === 'tennis' ? 1.6 : 1.85; S.placeCam();
+      S.view.dist = (isle() ? dk * (cur.kind === 'stade' ? 2.3 : cur.kind === 'tennis' ? 2.6 : 2.5) : cur.kind === 'stade' ? 1.55 : cur.kind === 'tennis' ? 1.6 : 1.85) * (wide ? WIDE_D : 1); S.placeCam();
       ambience();
     }
     function loadMap() { if (!place || isle()) return; geo.load(place, sp(), L.map, stad.foot, function (a) { attr.textContent = a; }); geo.group.visible = !dioOn && !onBoard(); }
@@ -2133,7 +2143,17 @@
     crowdSel.value = PUBLICS[L.crowd] ? L.crowd : 'off'; crowdSel.onchange = function () { L.crowd = crowdSel.value; save();
       if (L.crowd === 'off') foule.calm(); else if (sim) { foule.start(); foule.heat(sim.steps[sim.i].heat || 0); }
       if (L.crowd !== 'off' && !(window.AudioContext || window.webkitAudioContext)) toast('Ce navigateur ne sait pas jouer l’ambiance du public'); };
-    function setSimBtn() { simBtn.innerHTML = sim ? tl('■', 'Arrêter') : tl('▶', 'Simuler'); simBtn.setAttribute('aria-pressed', String(!!sim)); }
+    // vitesse de la simulation (×0,5 à ×2), gardée dans les réglages
+    var SPDS = [0.5, 1, 1.5, 2];
+    function simSpd() { return SPDS.indexOf(L.simSpd) >= 0 ? L.simSpd : 1; }
+    function spdTxt(v) { return '×' + String(v).replace('.', ','); }
+    var spdBtn = tool('⏩', 'Vitesse ' + spdTxt(simSpd()), function () {
+      var old = simSpd(), nv = SPDS[(SPDS.indexOf(old) + 1) % SPDS.length], now = performance.now();
+      if (sim && !sim.pending) sim.t0 = now - (now - sim.t0) * old / nv; // le mouvement en cours garde sa place
+      L.simSpd = nv; save(); spdBtn.innerHTML = tl('⏩', 'Vitesse ' + spdTxt(nv)); toast('Vitesse de la simulation : ' + spdTxt(nv));
+    }, 'Vitesse de la simulation : touchez pour changer (×0,5, ×1, ×1,5, ×2)');
+    spdBtn.style.display = 'none';
+    function setSimBtn() { simBtn.innerHTML = sim ? tl('■', 'Arrêter') : tl('▶', 'Simuler'); simBtn.setAttribute('aria-pressed', String(!!sim)); spdBtn.style.display = sim ? '' : 'none'; }
     function stepText(s) { var lg = L.voice && L.voice !== 'off' ? L.voice : 'fr'; return (s.say && s.say[lg]) || s.label || ''; }
     function sayStep(s) {
       var txt = stepText(s); if (txt) setHint(txt);
@@ -2209,10 +2229,10 @@
     function stopSim() { if (!sim) return; sim = null; hush(); setSimBtn(); build(); setHint(dioOn ? 'Joueurs, ballon et lignes du terrain posés sur l’image de votre caméra' : 'Faites glisser un joueur ou le ballon · deux doigts pour zoomer'); }
     function angTo(a, b, k) { var d = Math.atan2(Math.sin(b - a), Math.cos(b - a)); return a + d * k; }
     function simTick(now) {
-      var s = sim, n = s.steps.length, k = (now - s.t0) / (s.steps[(s.i + 1) % n].dur || 1600);
+      var s = sim, n = s.steps.length, k = (now - s.t0) * simSpd() / (s.steps[(s.i + 1) % n].dur || 1600);
       // on passe à l'action suivante quand le mouvement est fini ET que le commentateur a fini sa phrase
       if (s.pending && now >= s.t0) { s.pending = false; sayStep(s.steps[1]); }
-      if (s.seance && s.i === n - 1) { if (!s.endAt) s.endAt = now + 1500; if (now >= s.endAt) { var film = s.film; stopSim(); if (film && rec) stopRec(); return; } k = 0; }
+      if (s.seance && s.i === n - 1) { if (!s.endAt) s.endAt = now + 1500 / simSpd(); if (now >= s.endAt) { var film = s.film; stopSim(); if (film && rec) stopRec(); return; } k = 0; }
       else if (k >= 1 && !s.talking) { s.i = (s.i + 1) % n; s.t0 = now; k = 0; rigActs(s); if (!(s.seance && s.i === n - 1)) sayStep(s.steps[(s.i + 1) % n]); }
       k = Math.max(0, Math.min(1, k));
       var A = s.steps[s.i], B = s.steps[(s.i + 1) % n], still = B.still == null ? 0.3 : B.still, m = Math.min(1, k / (1 - still || 1));
@@ -2349,11 +2369,11 @@
     var matchBtn = tool('⚽', 'Match 3 min', function () { openMatch(); }, 'Regarder un match avec vos consignes (3 min)'); S.matchBtn = matchBtn;
     var jfqBtn = tool('❓', 'Je fais quoi ?', function () { askJfq(); }, 'Où me placer dans cette situation de match ?');
     var postesBtn = tool('📚', 'Postes', function () { openPostes(); }, 'Bibliothèque des postes : rôle, zone et déplacements de chaque poste');
-    S.stageButtons = [drawBtn, simBtn, jfqBtn, matchBtn, postesBtn, recBtn, recPause, angleTool, tvBtn];
+    S.stageButtons = [drawBtn, simBtn, spdBtn, jfqBtn, matchBtn, postesBtn, recBtn, recPause, angleTool, tvBtn];
     S.stop = function () { sim = null; hush(); if (rec) stopRec(); try { if (foule.ctx()) foule.ctx().close(); } catch (e) {} };
     function sel(label, opts, cur0, fn) { var s = el('select', { 'aria-label': label, title: label }); opts.forEach(function (o) { var op = el('option', { value: o[0] }, o[1]); if (String(o[0]) === String(cur0)) op.selected = true; s.appendChild(op); }); s.onchange = function () { fn(s.value); }; return s; }
     function compoText(sep) { var x = sp(), N = names(), C = cap(); return L.team + ' · ' + x.label + ' (' + form() + ')' + sep + N.map(function (n, i) { return (sep === '\n' ? (i + 1) + '. ' : '') + n + (i === C ? ' (C)' : ''); }).join(sep === '\n' ? '\n' : ', '); }
-    function setView(p, d, y) { setAngle('libre'); S.target.set(0, S.target.y, 0); S.view.pitch = p; S.view.dist = d; if (y != null) S.view.yaw = y; S.placeCam(); }
+    function setView(p, d, y) { setAngle('libre'); S.target.set(0, S.target.y, 0); S.view.pitch = p; S.view.dist = d * (S.wideK || 1); if (y != null) S.view.yaw = y + (S.wideYaw || 0); S.placeCam(); }
     function addPlace() {
       var q = window.prompt('Nom de la commune (en France) :'); if (!q) return;
       fetch('https://geo.api.gouv.fr/communes?nom=' + encodeURIComponent(q) + '&fields=nom,centre,codeDepartement&boost=population&limit=1').then(function (r) { return r.json(); }).then(function (a) {
@@ -2733,7 +2753,7 @@
   function close() {
     if (!st) return; try { if (st.xr) st.xr.end(); } catch (e) {} cancelAnimationFrame(st.raf);
     if (st.stream) st.stream.getTracks().forEach(function (t) { t.stop(); });
-    if (st.stopGyro) st.stopGyro(); if (window.CasaMain) window.CasaMain.stop(); if (st.S && st.S.stop) st.S.stop(); if (st.S) { window.removeEventListener('resize', st.S.resize); st.S.renderer.dispose(); }
+    if (st.stopGyro) st.stopGyro(); if (window.CasaMain) window.CasaMain.stop(); if (st.S && st.S.stop) st.S.stop(); if (st.dockH) window.removeEventListener('resize', st.dockH); if (st.S) { window.removeEventListener('resize', st.S.resize); st.S.renderer.dispose(); }
     st.root.remove(); document.documentElement.style.overflow = ''; st = null;
   }
   function open(mode, data) {
@@ -2828,8 +2848,10 @@
         if (on && !document.fullscreenElement && !document.webkitFullscreenElement) { var rq = root.requestFullscreen || root.webkitRequestFullscreen; if (rq) { var pr = rq.call(root); if (pr && pr.catch) pr.catch(function () {}); } }
         if (!on && (document.fullscreenElement || document.webkitFullscreenElement)) { var ex = document.exitFullscreen || document.webkitExitFullscreen; if (ex) { var pe = ex.call(document); if (pe && pe.catch) pe.catch(function () {}); } }
       } catch (e) {}
-      requestAnimationFrame(function () { S.resize(); setTimeout(S.resize, 300); });
+      requestAnimationFrame(function () { S.resize(); dockH(); setTimeout(function () { S.resize(); dockH(); }, 300); });
     }
+    function dockH() { if (modes.offsetHeight) root.style.setProperty('--cbar-dockh', modes.offsetHeight + 'px'); }
+    window.addEventListener('resize', dockH); st.dockH = dockH;
     function fsSync() { if (!document.fullscreenElement && !document.webkitFullscreenElement && root.classList.contains('cbar-full') && st && st.root === root) setFull(false); }
     document.addEventListener('fullscreenchange', fsSync); document.addEventListener('webkitfullscreenchange', fsSync);
     modes.appendChild(bFull); root.insertBefore(modes, panel);

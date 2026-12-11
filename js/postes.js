@@ -248,7 +248,8 @@
         var c = t.closest('.cbp-chip'); if (c) { cur.sport = c.getAttribute('data-s'); cur.poste = null; cur.direct = false; render(); return; }
         var p = t.closest('[data-p]'); if (p) { cur.poste = p.getAttribute('data-p'); render(); }
       });
-      document.body.appendChild(root);
+      var fs = document.fullscreenElement || document.webkitFullscreenElement; // en plein écran, la fiche doit s'ouvrir dans l'élément affiché
+      (fs && !/^(VIDEO|CANVAS|IMG|IFRAME)$/.test(fs.tagName) ? fs : document.body).appendChild(root);
       document.addEventListener('keydown', onKey);
     }
     render();

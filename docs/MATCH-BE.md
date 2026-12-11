@@ -46,3 +46,12 @@ Onglet « Je fais quoi ? » et outil sous le terrain. L'utilisateur place ses jo
 Le conseil (js/je-fais-quoi.js, `CasaJFQ.advise`) se calcule sur l'appareil à partir de règles explicables : qui a le ballon, zone du ballon, pressing du plus proche, marquage côté but, resserrement quand le ballon est de l'autre côté, ligne du hors-jeu, appels, espaces libres, passe la plus sûre, rôle du poste (contenus/postes.js).
 Sur le terrain, une flèche bleue indique un déplacement et une flèche or une passe ou une frappe. Boutons : « Placer le joueur ici », « Jouer la passe », « Fiche du poste ».
 Exemples prêts (`EX` dans js/je-fais-quoi.js) : 5 au football, 1 au basket, 1 au handball.
+
+## Plein écran et vitesse du jeu (2026-12-11)
+
+- Le match s'ouvre désormais **dans** l'élément affiché en plein écran : lancé depuis le plein écran de Ma compo, il n'est plus caché derrière (même chose pour la bibliothèque des postes).
+- Bouton « ⛶ Plein écran » dans la barre du match : vrai plein écran quand le navigateur le permet, sinon (iPhone) le bandeau du haut est masqué.
+- Sur téléphone, la barre commence par Pause, Vitesse, Plein écran, Consignes, Radar ; les caméras suivent.
+- **Vitesse du jeu** : ×0,5, ×1, ×1,5, ×2, au choix dans la préparation et pendant le match (bouton « Vitesse »), gardée dans les réglages. Les ralentis gardent leur vitesse.
+- Ma compo : bouton « Vitesse » pendant « Simuler » (×0,5 à ×2) ; en plein écran sur téléphone couché, le terrain passe en largeur ; la bulle de commentaire reste au-dessus de la barre d'outils.
+- Téléphone en vertical : la caméra principale est plus haute pour montrer le terrain plutôt que les tribunes.

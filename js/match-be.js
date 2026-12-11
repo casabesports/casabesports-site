@@ -947,7 +947,7 @@
     '#cbm .m-btn{min-height:46px;padding:0 1.1rem;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.04);color:' + IVORY + ';font:700 14px ' + SP + ';text-transform:uppercase;letter-spacing:.05em}' +
     '#cbm .m-btn.m-go{background:' + GOLD + ';border-color:' + GOLD + ';color:' + NAVY + ';font-weight:900}' +
     '#cbm .m-row{display:flex;gap:.5rem;flex-wrap:wrap;margin:.8rem 0}' +
-    '#cbm .m-foot{padding:1.2rem 0 .3rem}#cbm .m-foot.m-stick{position:sticky;bottom:0;background:linear-gradient(transparent,#0c2131 30%)}' +
+    '#cbm .m-foot{padding:1.2rem 0 .3rem}#cbm .m-foot.m-stick{position:sticky;bottom:-1rem;margin-bottom:-1rem;padding-bottom:1rem !important;background:linear-gradient(transparent,#0c2131 30%)}' +
     '#cbm .m-stage{position:relative;flex:1;min-height:0;background:#06121c;overflow:hidden}#cbm .m-stage canvas.m-gl{display:block;width:100%;height:100%;touch-action:none}' +
     '#cbm .m-score{position:absolute;left:12px;top:12px;display:flex;align-items:stretch;font:800 15px/1 ' + SP + ';box-shadow:0 4px 18px rgba(0,0,0,.35);pointer-events:none}' +
     '#cbm .m-score>*{display:flex;align-items:center;padding:.45rem .6rem}#cbm .m-score .m-be{background:' + GOLD + ';color:' + NAVY + ';font-weight:900}#cbm .m-score .m-tm{background:' + NAVY + ';color:' + IVORY + ';gap:.4rem;letter-spacing:.04em}' +
@@ -974,7 +974,8 @@
     '#cbm .m-key{list-style:none;padding:0;margin:0}#cbm .m-key li{display:flex;gap:.7rem;padding:.4rem 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:14px}#cbm .m-key b{font:900 14px ' + SP + ';color:' + GOLD + ';min-width:2.6rem}' +
     '#cbm .m-maps{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:.6rem}#cbm .m-maps figure{margin:0}#cbm .m-maps canvas{width:100%;height:auto;display:block;border:1px solid rgba(255,255,255,.15)}#cbm .m-maps figcaption{font-size:12px;color:#9fb3c8;margin-top:.3rem}' +
     '#cbm .m-rot{display:none}@media (orientation:portrait) and (max-width:700px){#cbm .m-cam{top:50px;left:12px;right:auto;font-size:9.5px}#cbm .m-replay{top:50px}#cbm .m-rot{display:block;position:absolute;left:50%;bottom:120px;transform:translateX(-50%);font:700 11px ' + SP + ';letter-spacing:.1em;text-transform:uppercase;background:rgba(11,24,36,.8);padding:.35rem .6rem;pointer-events:none;white-space:nowrap}#cbm .m-radar{width:110px;height:71px;top:84px;bottom:auto}#cbm .m-score{font-size:12.5px}#cbm .m-sub{font-size:13px;bottom:10px}#cbm .m-third{bottom:76px}#cbm .m-third b{font-size:17px}}' +
-    '@media (max-height:500px){#cbm .m-top{padding:.3rem .6rem}#cbm .m-top h2 small{display:none}#cbm .m-chip{min-height:36px}}';
+    '#cbm.m-full .m-top{display:none}#cbm .m-chip.m-fs{border-color:rgba(242,179,61,.55)}' +
+    '@media (max-height:500px){#cbm .m-top{padding:.3rem .6rem}#cbm .m-top h2 small{display:none}#cbm .m-chip{min-height:36px}#cbm .m-foot{padding:.5rem 0 .2rem}#cbm .m-foot.m-stick{background:linear-gradient(transparent,#0c2131 18%)}#cbm .m-foot .m-btn{min-height:38px}#cbm .m-foot .m-row{flex-wrap:nowrap}}';
 
   var ANG = [['auto', 'Réal. auto'], ['tv', 'Caméra TV'], ['large', 'Plan large'], ['proche', 'Plan serré'], ['but', 'Derrière le but'], ['spider', 'Spidercam'], ['tactique', 'Vue tactique'], ['joueur', 'Caméra joueur']];
   var CAM_NAME = { tv: 'CAM 1 · Caméra principale', large: 'CAM 2 · Plan large', proche: 'CAM 3 · Plan serré', but: 'CAM 4 · Derrière le but', spider: 'CAM 5 · Spidercam', tactique: 'CAM 6 · Vue tactique', joueur: 'CAM 7 · Caméra joueur' };
@@ -993,9 +994,10 @@
       o: o, root: el('div', { id: 'cbm', role: 'dialog', 'aria-label': 'Le match BE+' }),
       cons: Object.assign(defaultCons(), saved.cons || {}), profile: saved.profile || 'equilibre', dur: [60, 120, 180].indexOf(saved.dur) >= 0 ? saved.dur : 180,
       voice: saved.voice || 'sub', replays: saved.replays !== false, form: FORMATIONS[o.form] ? o.form : '4-3-3', oppForm: FORMATIONS[o.oppForm] ? o.oppForm : '4-4-2',
-      insBy: saved.insBy && typeof saved.insBy === 'object' ? saved.insBy : {}
+      insBy: saved.insBy && typeof saved.insBy === 'object' ? saved.insBy : {}, speed: SPEEDS.indexOf(saved.speed) >= 0 ? saved.speed : 1
     };
-    document.body.appendChild(S.root);
+    fsHost().appendChild(S.root);
+    S.onFs = function () { var S2 = cur; if (S2 && S2.fsBtn) setFullUi(S2); }; document.addEventListener('fullscreenchange', S.onFs); document.addEventListener('webkitfullscreenchange', S.onFs);
     S.prevOverflow = document.body.style.overflow; document.body.style.overflow = 'hidden';
     showSetup();
   }
@@ -1005,10 +1007,29 @@
     try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {}
     if (S.renderer) { try { S.renderer.dispose(); S.renderer.forceContextLoss && S.renderer.forceContextLoss(); } catch (e) {} }
     window.removeEventListener('resize', S.onResize);
+    document.removeEventListener('fullscreenchange', S.onFs); document.removeEventListener('webkitfullscreenchange', S.onFs);
+    if (S.ownFs && fsEl() === S.root) exitFs();
     S.root.remove(); document.body.style.overflow = S.prevOverflow || '';
     if (S.o.onClose) try { S.o.onClose(); } catch (e) {}
   }
-  function saveSettings() { var S = cur; LS.set('cb-match-be', { cons: S.cons, profile: S.profile, dur: S.dur, voice: S.voice, replays: S.replays, insBy: S.insBy }); }
+  function saveSettings() { var S = cur; LS.set('cb-match-be', { cons: S.cons, profile: S.profile, dur: S.dur, voice: S.voice, replays: S.replays, insBy: S.insBy, speed: S.speed }); }
+  /* ----- plein écran et vitesse du jeu ----- */
+  var SPEEDS = [0.5, 1, 1.5, 2];
+  function spTxt(v) { return '×' + String(v).replace('.', ','); }
+  function fsEl() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  function fsHost() { var f = fsEl(); return f && !/^(VIDEO|CANVAS|IMG|IFRAME)$/.test(f.tagName) ? f : document.body; }
+  function exitFs() { try { var ex = document.exitFullscreen || document.webkitExitFullscreen; if (ex) { var r = ex.call(document); if (r && r.catch) r.catch(function () {}); } } catch (e) {} }
+  // vrai plein écran quand le navigateur le permet ; sinon (iPhone) on masque le bandeau du haut pour donner toute la place au match
+  function isFull(S) { return !!fsEl() || !!S.pseudo; }
+  function setFullUi(S) { if (!fsEl()) S.ownFs = false; var on = isFull(S); S.root.classList.toggle('m-full', on); S.fsBtn.textContent = on ? '✕ Quitter le plein écran' : '⛶ Plein écran'; S.fsBtn.setAttribute('aria-pressed', String(on)); if (S.onResize) { S.onResize(); setTimeout(function () { if (cur === S) S.onResize(); }, 300); } }
+  function toggleFull(S) {
+    if (isFull(S)) { S.pseudo = false; if (fsEl()) exitFs(); setFullUi(S); return; }
+    var rq = S.root.requestFullscreen || S.root.webkitRequestFullscreen, done = false;
+    function fallback() { if (done) return; done = true; S.pseudo = true; setFullUi(S); } // iPhone : pas de vrai plein écran, on masque le bandeau
+    if (rq) { try { var r = rq.call(S.root); S.ownFs = true; if (r && r.then) r.then(function () { done = true; }, function () { S.ownFs = false; fallback(); }); else done = true; } catch (e) { fallback(); } }
+    else fallback();
+  }
+  function setSpeed(S, v) { S.speed = v; saveSettings(); if (S.spdBtn) S.spdBtn.textContent = '⏩ Vitesse ' + spTxt(v); }
   function insOf(S, form) { var a = (S.insBy[form] || []).slice(0, 11); while (a.length < 11) a.push('auto'); return a.map(function (k) { return INS_BY[k] ? k : 'auto'; }); }
   function posteNom(code) { return POSTE_NOM[code] || code; }
   function openFiche(code) { if (window.CasaPostes) window.CasaPostes.open({ sport: 'football', poste: code, direct: true }); }
@@ -1059,6 +1080,8 @@
     sc.appendChild(optGroup('Profil de l’adversaire', Object.keys(PROFILES).map(function (k) { return [k, PROFILES[k][0]]; }).concat([['hasard', 'Surprise', 'Tiré au sort']]), S.profile, function (v) { S.profile = v; }));
     sc.appendChild(optGroup('Système adverse', Object.keys(FORMATIONS).map(function (f) { return [f, f]; }), S.oppForm, function (v) { S.oppForm = v; }));
     sc.appendChild(optGroup('Durée réelle', [[60, '1 minute'], [120, '2 minutes'], [180, '3 minutes']], S.dur, function (v) { S.dur = +v; }));
+    sc.appendChild(optGroup('Vitesse du jeu', [[0.5, '×0,5', 'Au ralenti, pour bien voir'], [1, '×1', 'Normale'], [1.5, '×1,5', 'Rapide'], [2, '×2', 'Très rapide']], S.speed, function (v) { S.speed = +v; }));
+    sc.appendChild(el('p', { class: 'm-note' }, 'La vitesse se change aussi pendant le match (bouton « Vitesse »). À ×2, un match de 3 minutes dure 1 min 30.'));
     sc.appendChild(optGroup('Commentaire', [['sub', 'Sous-titres'], ['voix', 'Voix + sous-titres', 'Voix du téléphone'], ['off', 'Sans']], S.voice, function (v) { S.voice = v; }));
     sc.appendChild(optGroup('Ralentis', [['1', 'Avec', 'Buts et grosses occasions'], ['0', 'Sans']], S.replays ? '1' : '0', function (v) { S.replays = v === '1'; }));
     var f = el('div', { class: 'm-foot m-stick' }), r = el('div', { class: 'm-row', style: 'margin:0' });
@@ -1120,9 +1143,15 @@
     S.angle = 'auto'; S.angBtns = {};
     ANG.forEach(function (a) { var b = el('button', { type: 'button', class: 'm-chip', 'aria-pressed': String(a[0] === 'auto') }, a[1]); b.onclick = function () { S.angle = a[0]; Object.keys(S.angBtns).forEach(function (k) { S.angBtns[k].setAttribute('aria-pressed', String(k === a[0])); }); S.cut = true; }; S.angBtns[a[0]] = b; bar.appendChild(b); });
     bar.appendChild(el('span', { class: 'm-sep' }));
-    bar.appendChild(el('button', { type: 'button', class: 'm-chip', onclick: function () { showConsignes(); } }, '⚙ Consignes'));
+    bar.appendChild(el('button', { type: 'button', class: 'm-chip m-cons', onclick: function () { showConsignes(); } }, '⚙ Consignes'));
     var pz = el('button', { type: 'button', class: 'm-chip', onclick: function () { S.paused = !S.paused; pz.textContent = S.paused ? '▶ Reprendre' : '⏸ Pause'; if (!S.paused) S.last = performance.now(); } }, '⏸ Pause'); bar.appendChild(pz); S.pauseBtn = pz;
+    var sb = S.spdBtn = el('button', { type: 'button', class: 'm-chip', title: 'Vitesse du jeu : ×0,5, ×1, ×1,5 ou ×2', onclick: function () { setSpeed(S, SPEEDS[(SPEEDS.indexOf(S.speed) + 1) % SPEEDS.length]); } }, ''); bar.insertBefore(sb, pz); setSpeed(S, S.speed);
     var rd = el('button', { type: 'button', class: 'm-chip', 'aria-pressed': 'true', onclick: function () { var on = S.hud.radar.style.display === 'none'; S.hud.radar.style.display = on ? '' : 'none'; rd.setAttribute('aria-pressed', String(on)); } }, 'Radar'); bar.appendChild(rd);
+    S.fsBtn = el('button', { type: 'button', class: 'm-chip m-fs', onclick: function () { toggleFull(S); } }, ''); bar.appendChild(S.fsBtn); setFullUi(S);
+    // sur téléphone, les commandes utiles d'abord (Pause, Vitesse, Plein écran), les caméras ensuite
+    var first = bar.firstChild, sep = bar.querySelector('.m-sep');
+    [pz, sb, S.fsBtn, bar.querySelector('.m-chip.m-cons'), rd].forEach(function (b) { if (b) bar.insertBefore(b, first); });
+    if (sep) bar.insertBefore(sep, first);
     S.onResize = function () { var w = stage.clientWidth || 1, h = stage.clientHeight || 1; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); };
     window.addEventListener('resize', S.onResize); S.onResize(); setTimeout(S.onResize, 250);
     // enregistrement des images pour les ralentis (30 images/s, 8 s)
@@ -1194,6 +1223,8 @@
       case 'joueur': var c = carrier || { x: F.x, z: F.z, yaw: 0 }, fx = Math.sin(c.yaw), fz = Math.cos(c.yaw); o.pos.set(c.x - fx * 5.5, 2.8, c.z - fz * 5.5); o.look.set(c.x + fx * 10, 1, c.z + fz * 10); o.hfov = 64; break;
     }
     if (port && shot === 'tactique') { o.pos.set(0.01, 110, 0); o.look.set(0, 0, 0); }
+    // téléphone en vertical : caméra plus haute et plus plongeante, le terrain remplit l'écran au lieu des tribunes
+    if (port && shot === 'tv') { o.pos.y *= 1.6; o.pos.z -= 6; o.look.z -= 3; }
     var vf = 2 * Math.atan(Math.tan(o.hfov * Math.PI / 360) / Math.max(asp, port ? (shot === 'tactique' ? 0.42 : 0.85) : 0.5)) * 180 / Math.PI; o.vfov = clamp(vf, 8, 85);
     return o;
   }
@@ -1230,9 +1261,9 @@
     if (!S.paused && !S.card) {
       if (S.replay) stepReplay(S, rdt, now);
       else {
-        S.acc += rdt * GS; var h = 1 / 60, n = 0;
-        while (S.acc >= h && n < 8) { E.step(h); S.acc -= h; n++; while (E.out.length) onEvent(E.out.shift()); if (S.card) break; }
-        if (n >= 8) S.acc = 0;
+        S.acc += rdt * GS * (S.speed || 1); var h = 1 / 60, n = 0;
+        while (S.acc >= h && n < 14) { E.step(h); S.acc -= h; n++; while (E.out.length) onEvent(E.out.shift()); if (S.card) break; }
+        if (n >= 14) S.acc = 0;
         S.recAcc += rdt; if (S.recAcc >= 1 / 30) { S.recAcc = 0; S.buf.push(snapFrame(S)); if (S.buf.length > S.bufN) S.buf.shift(); }
         if (S.pendingReplay && (S.pendingReplay.goal ? (performance.now() - (S.director ? S.director.t0 : 0) > 2700 || !S.director) : E.t - S.pendingReplay.t > (S.pendingReplay.after || 1.5))) startReplay(S);
       }
