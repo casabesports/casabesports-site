@@ -867,9 +867,6 @@
         stands.push(slope); return s;
       }
       stand(0, -HW - 8, 2 * HL + 14, Math.PI, standM); stand(HL + 9, 0, 2 * HW + 10, Math.PI / 2, standMz); stand(-HL - 9, 0, 2 * HW + 10, -Math.PI / 2, standMz);
-      // pylônes d'éclairage
-      var lampM = new THREE.MeshBasicMaterial({ color: col('#fff6dc') });
-      [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(function (q) { var x = q[0] * (HL + 16), z = q[1] * (HW + 22); var pole = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.6, 38, 8), roofM); pole.position.set(x, 19, z); g.add(pole); var pan = new THREE.Mesh(new THREE.BoxGeometry(6, 3.2, 0.5), lampM); pan.position.set(x, 38, z); pan.lookAt(0, 0, 0); g.add(pan); });
       V.stands = stands;
       return g;
     };
@@ -891,8 +888,6 @@
       }
       quay(0, 0, 132, 92);
       quay(0, -HW - 8 - 14, 2 * HL + 16, 30); quay(HL + 9 + 14, 0, 30, 2 * HW + 12); quay(-HL - 9 - 14, 0, 30, 2 * HW + 12);
-      // socles des pylônes d'éclairage dans l'eau
-      [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(function (q) { var b = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.9, 2.4, 12), quayM); b.position.set(q[0] * (HL + 16), -0.8, q[1] * (HW + 22)); g.add(b); });
       // montagnes : deux crêtes en anneau (une seule géométrie chacune), voilées par la brume
       function ridge(R, depth, hMin, hMax, colr, seed) {
         var N = 160, pos = [], idx = [], h0 = [];
