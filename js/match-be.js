@@ -27,6 +27,35 @@
     '4-2-3-1': [[50, 92], [15, 72], [38, 75], [62, 75], [85, 72], [38, 58], [62, 58], [18, 38], [50, 40], [82, 38], [50, 18]]
   };
   var ROLES = { '4-4-2': 'GDDDDMMMMAA', '4-3-3': 'GDDDDMMMAAA', '3-5-2': 'GDDDMMMMMAA', '4-2-3-1': 'GDDDDMMMMMA' };
+  // Postes (mêmes libellés que Ma compo AR et la bibliothèque des postes).
+  var POSTES = { '4-4-2': ['G', 'DG', 'DC', 'DC', 'DD', 'MG', 'MC', 'MC', 'MD', 'BU', 'BU'], '4-3-3': ['G', 'DG', 'DC', 'DC', 'DD', 'MC', 'MDC', 'MC', 'AG', 'BU', 'AD'], '3-5-2': ['G', 'DC', 'DC', 'DC', 'PG', 'MC', 'MDC', 'MC', 'PD', 'BU', 'BU'], '4-2-3-1': ['G', 'DG', 'DC', 'DC', 'DD', 'MDC', 'MDC', 'AG', 'MOC', 'AD', 'BU'] };
+  var POSTE_NOM = { G: 'Gardien', DG: 'Latéral gauche', DD: 'Latéral droit', DC: 'Défenseur central', PG: 'Piston gauche', PD: 'Piston droit', MDC: 'Milieu défensif', MC: 'Milieu relayeur', MG: 'Milieu gauche', MD: 'Milieu droit', MOC: 'Meneur de jeu', AG: 'Ailier gauche', AD: 'Ailier droit', BU: 'Avant-centre' };
+
+  /* ---------- Consignes individuelles (par joueur) ---------- */
+  var INS = [
+    ['auto', 'Selon le système', 'Le rôle normal de son poste dans votre système'],
+    ['reste', 'Tient sa zone', 'Reste à son poste, ne se projette pas'],
+    ['appels', 'Appels en profondeur', 'Attaque l’espace dans le dos de la défense'],
+    ['monte', 'Monte', 'Se projette vers l’avant, surtout dans son couloir'],
+    ['decroche', 'Décroche', 'Vient chercher le ballon entre les lignes'],
+    ['presse', 'Presse le porteur', 'Sort sur le porteur dès qu’il est à portée'],
+    ['marque', 'Marque son adversaire', 'Suit l’adversaire le plus proche, côté but'],
+    ['couvre', 'Couvre', 'Reste derrière le ballon pour protéger la défense']
+  ];
+  var INS_BY = {}; INS.forEach(function (c) { INS_BY[c[0]] = c; });
+  // Ce que fait un joueur « selon le système » : dépend de son poste et des consignes d'équipe.
+  function autoIns(form, i, c) {
+    var P = (POSTES[form] || [])[i], couloirs = c && (c.larg === 'couloirs' || c.ment === 'offensive');
+    if (P === 'G' || P === 'DC' || P === 'MC') return 'reste';
+    if (P === 'DG' || P === 'DD') return couloirs ? 'monte' : 'reste';
+    if (P === 'PG' || P === 'PD') return 'monte';
+    if (P === 'MDC') return 'couvre';
+    if (P === 'MOC') return 'decroche';
+    if (P === 'MG' || P === 'MD' || P === 'AG' || P === 'AD') return 'appels';
+    if (P === 'BU') { var F = POSTES[form], first = F.indexOf('BU'); return F.lastIndexOf('BU') !== first && i !== first ? 'decroche' : 'appels'; }
+    return 'reste';
+  }
+  var RUN = { appels: 1.2, monte: 0.45 };
 
   /* ---------- Les consignes ---------- */
   var CONS = [
@@ -65,6 +94,8 @@
           tx: 0, tz: 0, urg: 4, dec: 0, runT: 0, noTouch: 0, cool: 0, hold: 0, drib: null, tried: null, recvAt: -9, look: 0,
           pace: role === 'G' ? 6.6 : role === 'D' ? rnd(7.3, 8.0) : role === 'M' ? rnd(7.4, 8.1) : rnd(7.9, 8.7), h: rnd(1.74, 1.92), skin: Math.floor(Math.random() * 5), hair: Math.floor(Math.random() * 4), hcol: Math.floor(Math.random() * 4) };
         if (role === 'G') P.h = rnd(1.86, 1.95);
+        P.poste = (POSTES[T.form] || [])[i] || role; P.insSel = o.ins && INS_BY[o.ins[i]] ? o.ins[i] : 'auto'; P.ins = P.insSel === 'auto' ? autoIns(T.form, i, T.cons) : P.insSel;
+        P.s = { tou: 0, hi: 0, pa: 0, pc: 0, rec: 0, tk: 0, sh: 0, shB: 0, g: 0, run: 0 };
         T.players.push(P); E.all.push(P);
       });
       return T;
@@ -129,17 +160,27 @@
         var ol = offLine(T);
         T.players.forEach(function (P) {
           var f, l;
+          P.ins = P.insSel === 'auto' ? autoIns(T.form, P.i, c) : P.insSel;
           if (P.role === 'G') { f = -50.6 + clamp((bf + HL) * 0.06, 0, att ? 13 : 5); l = clamp(bl * 0.12, -2.5, 2.5); P.urg = 4; }
           else {
-            var dd = P.dd;
-            if (att && P.role === 'D' && P.wide && (c.larg === 'couloirs' || ment > 0)) dd += 0.32;
+            var dd = P.dd, ins = P.ins;
+            if (att && ins === 'monte') dd += P.wide ? 0.32 : 0.15;
+            if (att && ins === 'couvre') dd -= 0.12;
+            if (att && ins === 'decroche' && P.role === 'A') dd -= 0.2;
+            if (!att && ins === 'couvre') dd -= 0.08;
             if (att && P.role === 'M' && ment > 0) dd += 0.06;
             f = back + dd * len; l = P.w * width / 2 + bl * shift;
-            if (att && P.role !== 'D') {
+            if (att && (P.role !== 'D' || ins === 'monte' || ins === 'appels')) {
               if (P.runT > 0) { f = ol + 9; l = l * 0.7; P.urg = P.pace; }
-              else f = Math.min(f, ol - 0.8);
+              else f = Math.min(f, ol - (ins === 'decroche' ? 7 : 0.8));
             }
             if (!att) f = Math.max(f, -47);
+            if (!att && ins === 'marque') {
+              // il suit l'adversaire le plus proche de sa zone, en se plaçant côté but
+              var gx = f * T.dir, gz = l * T.dir, mo = null, md = 15;
+              opp(T).players.forEach(function (q) { if (q.role === 'G') return; var d = hyp(q.x - gx, q.z - gz); if (d < md) { md = d; mo = q; } });
+              if (mo) { f = Math.max(fr(T, mo.x) - 1.6, -48); l = mo.z * T.dir * 0.95; }
+            }
             P.urg = P.runT > 0 ? P.pace : Math.min(6.4, 2.2 + hyp(f * T.dir - P.x, l * T.dir - P.z) * 0.45);
           }
           f = clamp(f, -51, 49); l = clamp(l, -HW + 1.5, HW - 1.5);
@@ -166,6 +207,11 @@
             var pr = cands[k], gs = k === 0 ? 0.9 : 4.5;
             pr.tx = owner.x - T.dir * gs; pr.tz = owner.z + (k === 0 ? 0 : (owner.z > 0 ? -3 : 3)); pr.urg = k === 0 ? pr.pace * (c.press === 'bas' ? 0.75 : 0.95) : pr.pace * 0.8; pr.pressing = true;
           }
+          // consigne individuelle « Presse le porteur »
+          T.players.forEach(function (p) {
+            if (p.ins !== 'presse' || p.pressing || p.role === 'G' || p.cool > 0 || hyp(p.x - owner.x, p.z - owner.z) > 20) return;
+            p.tx = owner.x - T.dir * 1.4; p.tz = owner.z + (p.z > owner.z ? 1.2 : -1.2); p.urg = p.pace * 0.95; p.pressing = true;
+          });
         }
       });
       // ballon libre ou passe en route : le receveur va au ballon, l'adversaire le plus proche tente l'interception
@@ -271,7 +317,7 @@
         ball.vx = dx / tt; ball.vz = dz / tt; ball.vy = (ty - BR + 0.5 * G * tt * tt) / tt; ball.y = BR + 0.05;
         ball.shot = { T: T, by: P, out: out, xg: xg, tz: tz, ty: ty, arrive: E.t + tt, f: bf, l: bl, min: E.minuteOf(), keeperDone: false };
         ball.flight = null;
-        var s = T.st; s.shots++; s.xg += xg; if (out !== 'miss') s.onT++;
+        var s = T.st; s.shots++; s.xg += xg; if (out !== 'miss') s.onT++; P.s.sh++; if (P.fromBehind) P.s.shB++;
         var sg = seg(); sg.shots[T.id]++; sg.xg[T.id] += xg;
         var sh = { f: bf, l: bl, xg: xg, out: out, min: E.minuteOf(), by: P.name, num: P.num, counter: E.t - (T.recAt || -99) < 10 && (T.recF || 0) < 0, high: E.t - (T.recAt || -99) < 10 && (T.recF || -1) > 0, cross: !!P.fromCross, behind: !!P.fromBehind };
         s.shotList.push(sh); if (sh.counter) s.counterShots++; if (sh.high) s.highRecShots++; if (sh.cross) s.crossShots++; if (sh.behind) s.behindShots++;
@@ -289,9 +335,9 @@
       } else {
         var vEnd = 11 + lenE * 0.15, v0 = Math.min(27, Math.sqrt(vEnd * vEnd + 2 * 2.2 * lenE)); ball.vx = Math.cos(a) * v0; ball.vz = Math.sin(a) * v0; ball.vy = 0;
       }
-      ball.flight = { T: T, from: P, to: k.R, P: { x: Px, z: Pz }, t0: E.t, through: k.through, cross: k.cross, lofted: k.lofted, fwd: fr(T, Px) - fr(T, P.x) > 8 };
+      ball.flight = { T: T, from: P, to: k.R, clear: !!k.clear, P: { x: Px, z: Pz }, t0: E.t, through: k.through, cross: k.cross, lofted: k.lofted, fwd: fr(T, Px) - fr(T, P.x) > 8 };
       E.teams.forEach(function (TT) { TT.players.forEach(function (p) { p.tried = null; }); });
-      var s = T.st; s.passA++; if (k.lofted && !k.cross) s.longA++; if (k.cross) s.cross++;
+      var s = T.st; s.passA++; if (!k.clear) P.s.pa++; if (k.lofted && !k.cross) s.longA++; if (k.cross) s.cross++;
       T.seq = (T.seq || 0) + 1;
       emit(k.cross ? 'cross' : k.clear ? 'clear' : k.through ? 'through' : k.lofted ? 'long' : 'pass', { team: T.id, by: P, to: k.R });
       if (k.through) { var Ot = opp(T); Ot.lastBehindAt = E.t; }
@@ -300,12 +346,14 @@
       var T = P.T, prev = ball.last, prevT = prev && prev.T, fl = ball.flight;
       ball.owner = P; ball.vx = ball.vy = ball.vz = 0; ball.y = BR; ball.shot = null;
       P.dec = rnd(0.12, 0.38) * (T.cons.style === 'possession' ? 0.85 : 1); P.recvAt = E.t; P.drib = null; P.runT = 0;
+      if (how !== 'restart') { P.s.tou++; if (fr(T, P.x) > 17.5) P.s.hi++; }
+      if (fl && fl.T === T && fl.from && fl.from.s && fl.from !== P && !fl.clear) fl.from.s.pc++;
       if (fl && fl.T === T && fl.to) { T.st.passC++; if (fl.lofted && !fl.cross) T.st.longC++; if (fl.fwd) T.st.passFwd++; if (fl.cross) P.fromCross = true; if (fl.through) { P.fromBehind = true; T.st.behind++; } }
       else if (fl && fl.T === T) { T.st.passC++; }
       if (prevT && prevT !== T && how !== 'restart') {
         // récupération
         var f = fr(T, P.x); T.st.rec.push({ f: f, l: P.z * T.dir, t: E.t, how: how, min: E.minuteOf() });
-        T.recAt = E.t; T.recF = f; prevT.lostAt = E.t;
+        T.recAt = E.t; T.recF = f; prevT.lostAt = E.t; P.s.rec++; if (how === 'tackle') P.s.tk++;
         if (T.cons.style === 'contre' || T.cons.style === 'direct') { if (f < 10) T.counterUntil = E.t + 7; }
         if (T.id === 0 && f > 0) seg().highRec++;
         if (prevT.seq) prevT.st.seqLen.push(prevT.seq); prevT.seq = 0;
@@ -457,6 +505,7 @@
     function goal(T) {
       E.score[T.id]++; T.st.goals++; seg().goals[T.id]++;
       var S = ball.shot, scorer = S ? S.by : ball.last && ball.last.T === T ? ball.last : T.players[10];
+      if (scorer.s) scorer.s.g++;
       E.state = 'goal'; E.stT = 0; E.scorer = scorer; E.kickTeam = opp(T); ball.shot = null; ball.flight = null;
       E.log.push({ min: E.minuteOf(), type: 'goal', team: T.id, by: scorer.name, num: scorer.num, xg: S ? S.xg : 0 });
       var g = emit('goal', { team: T.id, by: scorer, score: E.score.slice() });
@@ -478,7 +527,7 @@
         }
         // appels en profondeur
         var T = o.T, rate = { possession: 0.25, equilibre: 0.5, direct: 0.85, contre: 0.75 }[T.cons.style] * (E.t < T.counterUntil ? 2 : 1);
-        if (fr(T, o.x) > -28) T.players.forEach(function (r) { if (r === o || r.runT > 0 || (r.role !== 'A' && !(r.role === 'M' && r.wide))) return; if (Math.random() < rate * dt * 0.5) r.runT = 2.6; });
+        if (fr(T, o.x) > -28) T.players.forEach(function (r) { if (r === o || r.runT > 0 || r.role === 'G') return; var m = RUN[r.ins] || 0; if (m && Math.random() < rate * m * dt * 0.5) { r.runT = 2.6; r.s.run++; } });
       }
     }
     function sample(dt) {
@@ -534,6 +583,10 @@
     }
     E.secondHalf = function () {
       E.half = 2; E.teams.forEach(function (T) { T.dir = -T.dir; T.lastF = null; }); E.kickTeam = A; kickoffPlace(true); E.state = 'kickoff'; E.stT = 0; E.t = Math.max(E.t, E.dur / 2);
+    };
+    E.setIns = function (i, key) {
+      var P = H.players[i]; if (!P || !INS_BY[key] || P.insSel === key) return;
+      P.insSel = key; E.log.push({ min: E.minuteOf(), type: 'ins', team: 0, i: i, key: key });
     };
     E.setCons = function (cons) {
       var sg = seg(); sg.to = E.t; H.cons = Object.assign({}, H.cons, cons);
@@ -837,6 +890,16 @@
     '#cbm .m-kit{display:inline-block;width:12px;height:12px;border:1px solid rgba(255,255,255,.6);vertical-align:-1px;margin-right:.35rem}' +
     '#cbm .m-q{margin:.15rem 0 .9rem}#cbm .m-q h4{margin:0 0 .45rem;font:800 13.5px ' + SP + ';text-transform:uppercase;letter-spacing:.05em}' +
     '#cbm .m-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.4rem}' +
+    '#cbm .m-ins{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:6px;margin:.4rem 0 .5rem}' +
+    '#cbm .m-in{display:grid;grid-template-columns:28px 1fr minmax(150px,48%);align-items:center;gap:8px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.14);padding:6px 8px}' +
+    '#cbm .m-in.on{border-color:' + GOLD + ';box-shadow:inset 3px 0 0 ' + GOLD + '}' +
+    '#cbm .m-in .n{font:800 15px ' + SP + ';color:' + GOLD + ';text-align:center}' +
+    '#cbm .m-in .who{min-width:0}#cbm .m-in .who b{display:block;font:700 13.5px/1.2 Mulish,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+    '#cbm .m-in .who button,#cbm .m-pf{display:block;background:none;border:0;padding:0;margin-top:2px;color:#9fb3c8;font:600 11.5px Mulish,sans-serif;text-align:left;cursor:pointer;text-decoration:underline dotted}' +
+    '#cbm .m-in select{width:100%;min-width:0;background:#0c2131;color:' + IVORY + ';border:1px solid rgba(255,255,255,.3);border-radius:0;padding:8px 6px;font:600 13px Mulish,sans-serif;-webkit-appearance:none;appearance:none}' +
+    '#cbm .m-note{font-size:12px;color:#9fb3c8;margin:.2rem 0 1rem;line-height:1.45}' +
+    '#cbm table.m-ptab td,#cbm table.m-ptab td:first-child,#cbm table.m-ptab td:last-child,#cbm table.m-ptab td:nth-child(2){font:500 13px/1.3 Mulish,sans-serif;text-align:center;text-transform:none;letter-spacing:0;color:' + IVORY + '}#cbm table.m-ptab td:first-child,#cbm table.m-ptab td:nth-child(2){text-align:left}#cbm table.m-ptab tr:first-child td{color:#9fb3c8;font:800 10.5px ' + SP + ';text-transform:uppercase;letter-spacing:.06em}#cbm table.m-ptab b{font-weight:800}' +
+    '#cbm .m-pt{overflow-x:auto}#cbm table.m-ptab td{vertical-align:top}#cbm table.m-ptab td:nth-child(2){min-width:170px}#cbm table.m-ptab small{display:block;color:#9fb3c8;font-size:11.5px;line-height:1.35;margin-top:2px}#cbm table.m-ptab i{color:#9fb3c8;font-style:normal;font-size:11px}' +
     '#cbm .m-opt{min-height:56px;text-align:left;padding:.5rem .65rem;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.18);color:' + IVORY + '}' +
     '#cbm .m-opt b{display:block;font:800 14px ' + SP + '}#cbm .m-opt span{display:block;font:500 11.5px/1.3 Mulish,sans-serif;color:#9fb3c8;margin-top:.2rem}' +
     '#cbm .m-opt[aria-pressed=true]{background:rgba(242,179,61,.14);border-color:' + GOLD + ';box-shadow:inset 0 3px 0 ' + GOLD + '}#cbm .m-opt[aria-pressed=true] span{color:#e9dcc0}' +
@@ -888,7 +951,8 @@
     var S = cur = {
       o: o, root: el('div', { id: 'cbm', role: 'dialog', 'aria-label': 'Le match BE+' }),
       cons: Object.assign(defaultCons(), saved.cons || {}), profile: saved.profile || 'equilibre', dur: [60, 120, 180].indexOf(saved.dur) >= 0 ? saved.dur : 180,
-      voice: saved.voice || 'sub', replays: saved.replays !== false, form: FORMATIONS[o.form] ? o.form : '4-3-3', oppForm: FORMATIONS[o.oppForm] ? o.oppForm : '4-4-2'
+      voice: saved.voice || 'sub', replays: saved.replays !== false, form: FORMATIONS[o.form] ? o.form : '4-3-3', oppForm: FORMATIONS[o.oppForm] ? o.oppForm : '4-4-2',
+      insBy: saved.insBy && typeof saved.insBy === 'object' ? saved.insBy : {}
     };
     document.body.appendChild(S.root);
     S.prevOverflow = document.body.style.overflow; document.body.style.overflow = 'hidden';
@@ -903,7 +967,28 @@
     S.root.remove(); document.body.style.overflow = S.prevOverflow || '';
     if (S.o.onClose) try { S.o.onClose(); } catch (e) {}
   }
-  function saveSettings() { var S = cur; LS.set('cb-match-be', { cons: S.cons, profile: S.profile, dur: S.dur, voice: S.voice, replays: S.replays }); }
+  function saveSettings() { var S = cur; LS.set('cb-match-be', { cons: S.cons, profile: S.profile, dur: S.dur, voice: S.voice, replays: S.replays, insBy: S.insBy }); }
+  function insOf(S, form) { var a = (S.insBy[form] || []).slice(0, 11); while (a.length < 11) a.push('auto'); return a.map(function (k) { return INS_BY[k] ? k : 'auto'; }); }
+  function posteNom(code) { return POSTE_NOM[code] || code; }
+  function openFiche(code) { if (window.CasaPostes) window.CasaPostes.open({ sport: 'football', poste: code, direct: true }); }
+  // Liste « un joueur = une consigne » ; get(i) / set(i, clé) ; cons = consignes d'équipe pour afficher le choix « selon le système ».
+  function insForm(box, form, names, get, set, cons) {
+    box.innerHTML = '';
+    var list = el('div', { class: 'm-ins' }), F = POSTES[form] || [];
+    F.forEach(function (code, i) {
+      var row = el('div', { class: 'm-in' }), au = INS_BY[autoIns(form, i, cons)][1];
+      row.appendChild(el('span', { class: 'n' }, String(i + 1)));
+      var who = el('div', { class: 'who' }, '<b>' + esc((names && names[i]) || (i === 0 ? 'Gardien' : 'Joueur ' + (i + 1))) + '</b>');
+      var fb = el('button', { type: 'button', title: 'Voir la fiche du poste' }, esc(posteNom(code)) + ' ›'); fb.onclick = function () { openFiche(code); }; who.appendChild(fb); row.appendChild(who);
+      var sl = el('select', { 'aria-label': 'Consigne de ' + posteNom(code) });
+      INS.forEach(function (c) { if (code === 'G' && c[0] !== 'auto' && c[0] !== 'reste') return; var op = el('option', { value: c[0] }, c[0] === 'auto' ? 'Auto · ' + au : c[1]); if (get(i) === c[0]) op.selected = true; sl.appendChild(op); });
+      sl.onchange = function () { set(i, sl.value); row.classList.toggle('on', sl.value !== 'auto'); };
+      row.classList.toggle('on', get(i) !== 'auto');
+      row.appendChild(sl); list.appendChild(row);
+    });
+    box.appendChild(list);
+    box.appendChild(el('p', { class: 'm-note' }, 'Auto = le rôle normal du poste dans votre système, il s’adapte à vos consignes d’équipe. Touchez un poste pour lire sa fiche.'));
+  }
   function topBar(title, sub, onX) { var t = el('div', { class: 'm-top' }); t.appendChild(el('h2', null, esc(title) + (sub ? '<small>' + esc(sub) + '</small>' : ''))); t.appendChild(el('button', { type: 'button', class: 'm-x', 'aria-label': 'Fermer', onclick: onX || close }, '✕')); return t; }
   function optGroup(title, list, val, onPick) {
     var q = el('div', { class: 'm-q' }); q.appendChild(el('h4', null, esc(title))); var g = el('div', { class: 'm-opts', role: 'group', 'aria-label': title });
@@ -923,9 +1008,13 @@
     vs.innerHTML = '<div><i>Votre équipe</i><strong><span class="m-kit" style="background:' + esc(kit[1]) + '"></span>' + esc(o.team || 'Mon équipe') + '</strong><span>Système ' + esc(S.form) + '</span></div><b>VS</b><div><i>Adversaire</i><strong><span class="m-kit" style="background:' + esc(ok[1]) + '"></span>' + esc(o.oppName || 'Adversaire') + '</strong><span>Système ' + esc(S.oppForm) + '</span></div>';
     sc.appendChild(vs);
     sc.appendChild(el('div', { class: 'm-lbl' }, 'Vos consignes'));
-    consForm(sc, S.cons);
+    var insBox = el('div');
+    function drawIns() { var a = insOf(S, S.form); insForm(insBox, S.form, o.names, function (i) { return a[i]; }, function (i, k) { a[i] = k; S.insBy[S.form] = a; }, S.cons); }
+    CONS.forEach(function (c) { sc.appendChild(optGroup(c[1], c[2], S.cons[c[0]], function (v) { S.cons[c[0]] = v; drawIns(); })); });
+    sc.appendChild(el('div', { class: 'm-lbl' }, 'Consignes individuelles'));
+    sc.appendChild(insBox);
     sc.appendChild(el('div', { class: 'm-lbl' }, 'L’adversaire et le match'));
-    sc.appendChild(optGroup('Votre système', Object.keys(FORMATIONS).map(function (f) { return [f, f]; }), S.form, function (v) { S.form = v; }));
+    sc.appendChild(optGroup('Votre système', Object.keys(FORMATIONS).map(function (f) { return [f, f]; }), S.form, function (v) { S.form = v; drawIns(); }));
     sc.appendChild(optGroup('Profil de l’adversaire', Object.keys(PROFILES).map(function (k) { return [k, PROFILES[k][0]]; }).concat([['hasard', 'Surprise', 'Tiré au sort']]), S.profile, function (v) { S.profile = v; }));
     sc.appendChild(optGroup('Système adverse', Object.keys(FORMATIONS).map(function (f) { return [f, f]; }), S.oppForm, function (v) { S.oppForm = v; }));
     sc.appendChild(optGroup('Durée réelle', [[60, '1 minute'], [120, '2 minutes'], [180, '3 minutes']], S.dur, function (v) { S.dur = +v; }));
@@ -935,6 +1024,7 @@
     r.appendChild(el('button', { type: 'button', class: 'm-btn m-go', onclick: function () { saveSettings(); startMatch(); } }, '▶ Coup d’envoi'));
     r.appendChild(el('button', { type: 'button', class: 'm-btn', onclick: close }, 'Retour à Ma compo'));
     f.appendChild(r); sc.appendChild(f);
+    drawIns();
   }
 
   /* ----- écran 2 : le match ----- */
@@ -944,7 +1034,7 @@
     var prof = S.profile === 'hasard' ? pick(Object.keys(PROFILES)) : S.profile; S.oppProfile = prof;
     var kit = o.kit || ['Vert', '#1f5f3a', '#f6f0e1'], ok = o.oppKit || ['Bleu', '#1f4fa0', '#ffffff'];
     var homeName = o.team || 'Mon équipe', awayName = o.oppName || 'Adversaire';
-    var E = S.E = Engine({ dur: S.dur * GS, home: { name: homeName, code: codeOf(homeName), form: S.form, names: o.names, cap: o.cap, cons: S.cons }, away: { name: awayName, code: o.oppName ? codeOf(awayName) : 'ADV', form: S.oppForm, cons: PROFILES[prof][1] } });
+    var E = S.E = Engine({ dur: S.dur * GS, home: { name: homeName, code: codeOf(homeName), form: S.form, names: o.names, cap: o.cap, cons: S.cons, ins: insOf(S, S.form) }, away: { name: awayName, code: o.oppName ? codeOf(awayName) : 'ADV', form: S.oppForm, cons: PROFILES[prof][1] } });
     S.kits = [
       { shirt: kit[1], shorts: shade(kit[1], -0.35), socks: kit[1], trim: kit[2] || '#ffffff' },
       { shirt: ok[1], shorts: shade(ok[1], -0.35), socks: ok[1], trim: ok[2] || '#ffffff' }
@@ -1188,7 +1278,16 @@
       ['Appliquer', function () { var ch = {}; Object.keys(cons).forEach(function (x) { if (cons[x] !== E.teams[0].cons[x]) ch[x] = cons[x]; }); if (Object.keys(ch).length) { E.setCons(ch); while (E.out.length) onEvent(E.out.shift()); S.cons = Object.assign({}, E.teams[0].cons); saveSettings(); } closeCard(); if (after) after(); }, true],
       ['Annuler', function () { closeCard(); if (after) after(); }]
     ]);
-    var box = el('div'); consForm(box, cons); k.d.insertBefore(box, k.d.lastChild);
+    var box = el('div'); consForm(box, cons);
+    var H = E.teams[0], pend = H.players.map(function (p) { return p.insSel; }), ib = el('div');
+    box.appendChild(el('div', { class: 'm-lbl' }, 'Consignes individuelles'));
+    insForm(ib, H.form, H.players.map(function (p) { return p.name; }), function (i) { return pend[i]; }, function (i, v) { pend[i] = v; }, cons);
+    box.appendChild(ib);
+    k.d.insertBefore(box, k.d.lastChild);
+    // le bouton Appliquer prend aussi les consignes individuelles
+    var ap = k.d.querySelector('.m-go'), old = ap.onclick;
+    ap.addEventListener('click', function () { var ch = false; pend.forEach(function (v, i) { if (H.players[i].insSel !== v) { E.setIns(i, v); ch = true; } }); if (ch) { S.insBy[H.form] = pend.slice(); saveSettings(); } }, true);
+    void old;
   }
   function halfTime() {
     var S = cur, E = S.E, A = analyse(E);
@@ -1226,6 +1325,8 @@
         sc.appendChild(el('div', { class: 'm-c' + (s.after.xg - s.after.xga > s.before.xg - s.before.xga ? ' ok' : ' mid') }, '<h4>' + s.min + 'e minute<em>' + esc(s.ch) + '</em></h4><p>Avant : possession ' + s.before.poss + ' %, xG ' + f2(s.before.xg) + ' pour / ' + f2(s.before.xga) + ' contre, ' + s.before.rec + ' récupération(s) haute(s), score ' + s.before.g[0] + '-' + s.before.g[1] + '.</p><p>Après : possession ' + s.after.poss + ' %, xG ' + f2(s.after.xg) + ' pour / ' + f2(s.after.xga) + ' contre, ' + s.after.rec + ' récupération(s) haute(s), score ' + s.after.g[0] + '-' + s.after.g[1] + '.</p>'));
       });
     }
+    sc.appendChild(el('div', { class: 'm-lbl' }, 'Joueur par joueur'));
+    sc.appendChild(playerTable(E));
     sc.appendChild(el('div', { class: 'm-lbl' }, 'Les chiffres'));
     sc.appendChild(el('table', { class: 'm-tab' }, '<tr><td>' + esc(H.code) + '</td><td></td><td>' + esc(O.code) + '</td></tr>' + A.rows.map(function (r) { return '<tr><td>' + r[1] + '</td><td>' + r[0] + '</td><td>' + r[2] + '</td></tr>'; }).join('')));
     sc.appendChild(el('div', { class: 'm-lbl' }, 'Sur le terrain'));
@@ -1235,7 +1336,7 @@
     sc.appendChild(maps);
     sc.appendChild(el('div', { class: 'm-lbl' }, 'Moments clés'));
     var ul = el('ul', { class: 'm-key' }), items = [];
-    E.log.forEach(function (l) { if (l.type === 'goal') items.push([l.min, '⚽ But de ' + esc(l.by) + ' (' + esc(E.teams[l.team].code) + ')' + (l.xg ? ' · occasion à ' + Math.round(l.xg * 100) + ' %' : '')]); if (l.type === 'cons') items.push([l.min, '⚙ Changement de consignes : ' + esc(Object.keys(l.cons).map(function (k) { return CONS_BY[k][1].toLowerCase() + ' ' + consLabel(k, l.cons[k]).toLowerCase(); }).join(', '))]); });
+    E.log.forEach(function (l) { if (l.type === 'goal') items.push([l.min, '⚽ But de ' + esc(l.by) + ' (' + esc(E.teams[l.team].code) + ')' + (l.xg ? ' · occasion à ' + Math.round(l.xg * 100) + ' %' : '')]); if (l.type === 'ins') items.push([l.min, '⚙ ' + esc(E.teams[0].players[l.i].name) + ' (' + esc(posteNom(E.teams[0].players[l.i].poste)) + ') : ' + esc(INS_BY[l.key][1].toLowerCase())]); if (l.type === 'cons') items.push([l.min, '⚙ Changement de consignes : ' + esc(Object.keys(l.cons).map(function (k) { return CONS_BY[k][1].toLowerCase() + ' ' + consLabel(k, l.cons[k]).toLowerCase(); }).join(', '))]); });
     E.teams.forEach(function (T) { T.st.shotList.forEach(function (s) { if (s.out !== 'goal' && s.xg > 0.2) items.push([s.min, (s.out === 'save' ? '🧤 Arrêt sur la frappe de ' : '✕ Occasion manquée par ') + esc(s.by) + ' (' + esc(T.code) + ', ' + Math.round(s.xg * 100) + ' %)']); }); });
     items.push([45, 'Mi-temps']); items.sort(function (a, b) { return a[0] - b[0]; });
     items.forEach(function (it) { ul.appendChild(el('li', null, '<b>' + it[0] + '\'</b><span>' + it[1] + '</span>')); });
@@ -1247,6 +1348,26 @@
     r.appendChild(el('button', { type: 'button', class: 'm-btn', onclick: function () { disposeScene(S); showSetup(); } }, '⚙ Changer les consignes'));
     r.appendChild(el('button', { type: 'button', class: 'm-btn', onclick: close }, 'Retour à Ma compo'));
     f.appendChild(r); sc.appendChild(f);
+  }
+  // Bilan de chaque joueur selon sa consigne (calculé sur ce qu'il a vraiment fait pendant le match).
+  function playerVerdict(p) {
+    var s = p.s, k = p.ins, n = function (x, a, b) { return x + ' ' + (x > 1 ? b : a); };
+    if (p.role === 'G') return n(s.tou, 'ballon joué', 'ballons joués') + (p.T.st.saves ? ' · ' + n(p.T.st.saves, 'arrêt', 'arrêts') : '');
+    if (k === 'appels') return s.run ? n(s.run, 'appel', 'appels') + ' en profondeur · ' + (s.shB ? n(s.shB, 'frappe', 'frappes') + ' au bout' : 'jamais servi : jouez plus direct pour le trouver') : 'peu d’appels : le ballon n’est pas arrivé assez haut';
+    if (k === 'monte') return n(s.hi, 'ballon touché', 'ballons touchés') + ' dans le dernier tiers' + (s.run ? ' · ' + n(s.run, 'montée', 'montées') : '');
+    if (k === 'decroche') return n(s.tou, 'ballon touché', 'ballons touchés') + ' · ' + s.pc + '/' + s.pa + ' passes réussies';
+    if (k === 'presse' || k === 'marque' || k === 'couvre') return n(s.rec, 'ballon récupéré', 'ballons récupérés') + (s.tk ? ' dont ' + n(s.tk, 'tacle', 'tacles') : '');
+    return n(s.tou, 'ballon touché', 'ballons touchés') + ' · ' + n(s.rec, 'récupération', 'récupérations');
+  }
+  function playerTable(E) {
+    var H = E.teams[0], w = el('div', { class: 'm-pt' }), h = '<table class="m-tab m-ptab"><tr><td>Joueur</td><td>Consigne</td><td title="Ballons touchés">Bal.</td><td title="Passes réussies / tentées">Passes</td><td title="Ballons récupérés">Récup.</td><td title="Frappes / buts">Frap.</td></tr>';
+    H.players.forEach(function (p) {
+      var s = p.s;
+      h += '<tr><td><b>' + p.num + '. ' + esc(p.name) + '</b><button type="button" class="m-pf" data-c="' + esc(p.poste) + '">' + esc(posteNom(p.poste)) + ' ›</button></td><td>' + esc(INS_BY[p.ins][1]) + (p.insSel === 'auto' ? ' <i>(auto)</i>' : '') + '<small>' + esc(playerVerdict(p)) + '</small></td><td>' + s.tou + '</td><td>' + s.pc + '/' + s.pa + '</td><td>' + s.rec + '</td><td>' + s.sh + (s.g ? ' · ' + s.g + ' ⚽' : '') + '</td></tr>';
+    });
+    w.innerHTML = h + '</table>';
+    [].forEach.call(w.querySelectorAll('.m-pf'), function (b) { b.onclick = function () { openFiche(b.getAttribute('data-c')); }; });
+    return w;
   }
   function disposeScene(S) { if (S.renderer) { try { S.renderer.dispose(); S.renderer.forceContextLoss && S.renderer.forceContextLoss(); } catch (e) {} S.renderer = null; } S.E = null; }
   function mapFig(E, kind, cap) {
