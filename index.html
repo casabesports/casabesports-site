@@ -1125,10 +1125,15 @@ body:has(.mn-side) .rt-fab { display: none !important; } /* le bouton Retoucher 
 .mn-side .mn-mini .mn-gt { grid-column: 1 / -1; font-size: 10px; padding-bottom: .7rem; }
 .mn-side .mn-mini .mn-sl { padding: .45rem 0; }
 .mn-side .mn-mini .mn-sl::before { display: none; }
-.mn-side .mn-mini .mn-sl-t { font-family: var(--bn-font); font-size: 13px; font-weight: 600; letter-spacing: .14em; color: rgba(255, 255, 255, .72); }
+.mn-side .mn-mini .mn-sl-t { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-size: 23px; font-weight: 500; letter-spacing: 0; text-transform: none; color: rgba(255, 255, 255, .85); }
+/* Sans arrière-plan : le panneau laisse voir la page, assombrie et floutée derrière (lisibilité gardée) */
+.mn-side { background: transparent !important; box-shadow: none; }
+.mn-ov:has(+ .mn-side) { background: rgba(6, 14, 22, .78); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.mn-side-f { background: transparent; }
+.mn-side .mn-sl-t, .mn-acc-t strong { text-shadow: 0 1px 12px rgba(0, 0, 0, .35); }
 .mn-side .mn-mini .mn-sl:hover .mn-sl-t { color: var(--gold-text); }
 .mn-side .mn-mini .mn-sl-a { display: none; }
-.mn-side-f { padding: .9rem 1.6rem calc(1rem + env(safe-area-inset-bottom, 0px)); border-top: 1px solid rgba(255, 255, 255, .08); background: #10283a; }
+.mn-side-f { padding: .9rem 1.6rem calc(1rem + env(safe-area-inset-bottom, 0px)); border-top: 1px solid rgba(255, 255, 255, .08); }
 .mn-acc { padding: 0; gap: .8rem; }
 .mn-acc-i { width: 38px; height: 38px; font-size: 16px; }
 .mn-acc-t strong { font-size: 15px; letter-spacing: .08em; }
@@ -4734,7 +4739,7 @@ img, video, canvas, svg { max-width: 100%; }
   <aside class="mn-side bn-scope" role="dialog" aria-modal="true" aria-label="Menu">
     <div class="mn-side-h">
       <div class="mn-brand">
-        <img src="assets/logo-be.svg" alt="BE+" width="80" height="48">
+        <img src="assets/logo-be-transparent.svg" alt="BE+" width="80" height="48">
         <span class="mn-tag">Le sport local du Nord Cotentin</span>
       </div>
       <button type="button" class="mn-x" onClick="{{closeDrawer}}" aria-label="Fermer le menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
