@@ -117,7 +117,9 @@
       '#cbar .cbar-sheet ul{margin:0;padding-left:1.1rem;line-height:1.55;font-size:14.5px;color:#dfe7ee}' +
       '#cbar .cbar-sheet li{margin-bottom:.3rem}' +
       '#cbar .cbar-keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.4rem}' +
-      '#cbar .cbar-keys div{background:#10283a;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:.5rem .6rem;font-size:13.5px;line-height:1.35}' +
+      // Règlement : encadrés en carrés BE+ (angles droits, liseré or), comme le sélecteur et le bouton Fermer
+      '#cbar .cbar-keys div{background:#10283a;border:1px solid rgba(242,179,61,.28);border-top:2px solid #f2b33d;border-radius:0;padding:.55rem .65rem;font-size:13.5px;line-height:1.35}' +
+      '#cbar .cbar-sheet select,#cbar .cbar-sheet .cbar-btn{border-radius:0}' +
       '#cbar .cbar-keys b{display:block;font:600 11px ' + SP + ';letter-spacing:.14em;text-transform:uppercase;color:#f2b33d;margin-bottom:.15rem}' +
       '#cbar .cbar-sheet a{color:#f2b33d}' +
       // plein écran / mode TV : le terrain prend tout l'écran, la barre d'outils flotte en bas
@@ -165,7 +167,7 @@
       '#cbar.cbar-lineup .cbar-sheet,#cbar.cbar-lineup .cbar-shot{background:rgba(2,10,20,.96)}' +
       '#cbar.cbar-lineup .cbar-sheet .cbar-btn,#cbar.cbar-lineup .cbar-shot .cbar-btn{background:rgba(6,24,44,.9);color:#eaf8ff;border-color:rgba(63,208,255,.6)}' +
       '#cbar.cbar-lineup .cbar-sheet .cbar-primary,#cbar.cbar-lineup .cbar-shot .cbar-primary{background:rgba(63,208,255,.25);border-color:#3fd0ff;color:#fff}' +
-      '#cbar.cbar-lineup .cbar-sheet a{color:#3fd0ff}#cbar.cbar-lineup .cbar-keys div{background:rgba(6,24,44,.9);border-color:rgba(63,208,255,.3)}#cbar.cbar-lineup .cbar-keys b{color:#3fd0ff}' +
+      '#cbar.cbar-lineup .cbar-sheet a{color:#3fd0ff}#cbar.cbar-lineup .cbar-keys div{background:rgba(6,24,44,.9);border-color:rgba(63,208,255,.3);border-top-color:#3fd0ff}#cbar.cbar-lineup .cbar-keys b{color:#3fd0ff}' +
       '#cbar.cbar-full.cbar-lineup .cbar-dock{background:rgba(2,10,20,.82);border:1px solid rgba(63,208,255,.45);box-shadow:0 0 18px rgba(63,208,255,.3)}' +
       '#cbar.cbar-lineup details.cbar-more>summary{color:#3fd0ff}' +
       '#cbar.cbar-lineup .cbar-note b[style]{color:#3fd0ff!important}' +
