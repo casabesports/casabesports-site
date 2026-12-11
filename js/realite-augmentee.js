@@ -37,6 +37,7 @@
       '🔄': '<path d="M20 12a8 8 0 01-14.3 4.9M4 12a8 8 0 0114.3-4.9"/><path d="M18.5 3v4.5H14M5.5 21v-4.5H10"/>',
       '🧊': '<path d="M12 2.5l8.5 4.8v9.4L12 21.5l-8.5-4.8V7.3z"/><path d="M3.5 7.3L12 12l8.5-4.7M12 12v9.5"/>',
       '✏': '<path d="M4 20l1.2-4.6L16.5 4.1a1.6 1.6 0 012.3 0l1.1 1.1a1.6 1.6 0 010 2.3L8.6 18.8z"/><path d="M14 6.5l3.5 3.5"/>',
+      '⚽': '<circle cx="12" cy="12" r="8.5"/><path d="M12 8.2l3.2 2.3-1.2 3.8h-4l-1.2-3.8z"/><path d="M12 8.2V3.6M15.2 10.5l4.2-1.4M14 14.3l2.6 3.6M10 14.3l-2.6 3.6M8.8 10.5L4.6 9.1"/>',
       '✕': '<path d="M5 5l14 14M19 5L5 19"/>'
     };
     var o = {}; Object.keys(P).forEach(function (k) { o[k] = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" stroke-linejoin="miter">' + P[k] + '</svg>'; });
@@ -2099,6 +2100,14 @@
       drag = null; bounceT = null; sim = { steps: steps, i: 0, t0: performance.now() }; setSimBtn();
       sayStep(steps[1]); // lancé dans le geste du doigt : indispensable pour que l'iPhone accepte de parler
     }
+    // « Le match BE+ » (js/match-be.js) : match complet simulé avec la compo, le maillot et les noms saisis ici
+    function openMatch() {
+      if (!window.CasaMatch) { toast('Le match n’est pas encore chargé, réessayez dans un instant'); return; }
+      if (sim) stopSim(); var x = sp(); if (x.id !== 'football') { toast('Le match BE+ existe pour le football'); return; }
+      st.paused = true;
+      window.CasaMatch.open({ team: L.team, kit: KITS[L.kit], oppKit: KITS[oppKit()], form: form(), oppForm: oppOn() ? oppForm() : '4-4-2', names: names().slice(), cap: cap(),
+        onClose: function () { if (st) st.paused = false; } });
+    }
     function stopSim() { if (!sim) return; sim = null; hush(); setSimBtn(); build(); setHint(dioOn ? 'Joueurs, ballon et lignes du terrain posés sur l’image de votre caméra' : 'Faites glisser un joueur ou le ballon · deux doigts pour zoomer'); }
     function angTo(a, b, k) { var d = Math.atan2(Math.sin(b - a), Math.cos(b - a)); return a + d * k; }
     function simTick(now) {
@@ -2239,7 +2248,8 @@
     (function () { var p0 = null; stage.addEventListener('pointerdown', function (e) { p0 = drawOn || pick(e) ? null : { x: e.clientX, y: e.clientY }; });
       stage.addEventListener('pointermove', function (e) { if (p0 && L.angle !== 'libre' && Math.hypot(e.clientX - p0.x, e.clientY - p0.y) > 12) { p0 = null; setAngle('libre'); setHint('Vue libre : tournez et zoomez au doigt'); } });
       stage.addEventListener('pointerup', function () { p0 = null; }); })();
-    S.stageButtons = [drawBtn, simBtn, recBtn, recPause, angleTool, tvBtn];
+    var matchBtn = tool('⚽', 'Match 3 min', function () { openMatch(); }, 'Regarder un match avec vos consignes (3 min)'); S.matchBtn = matchBtn;
+    S.stageButtons = [drawBtn, simBtn, matchBtn, recBtn, recPause, angleTool, tvBtn];
     S.stop = function () { sim = null; hush(); if (rec) stopRec(); try { if (foule.ctx()) foule.ctx().close(); } catch (e) {} };
     function sel(label, opts, cur0, fn) { var s = el('select', { 'aria-label': label, title: label }); opts.forEach(function (o) { var op = el('option', { value: o[0] }, o[1]); if (String(o[0]) === String(cur0)) op.selected = true; s.appendChild(op); }); s.onchange = function () { fn(s.value); }; return s; }
     function compoText(sep) { var x = sp(), N = names(), C = cap(); return L.team + ' · ' + x.label + ' (' + form() + ')' + sep + N.map(function (n, i) { return (sep === '\n' ? (i + 1) + '. ' : '') + n + (i === C ? ' (C)' : ''); }).join(sep === '\n' ? '\n' : ', '); }
@@ -2324,6 +2334,7 @@
     function renderPanel() {
       var keep = panel.scrollTop; panel.innerHTML = '';
       var x = sp(), tab = TABS.some(function (t) { return t[0] === L.tab; }) ? L.tab : 'equipe';
+      if (S.matchBtn) S.matchBtn.style.display = x.id === 'football' && window.CasaMatch ? '' : 'none';
       var tabs = el('div', { class: 'cbar-tabs', role: 'tablist' });
       // fiche d'avant-match : l'essentiel lisible d'un coup d'œil (à projeter ou à montrer au groupe)
       var NB = names(), CB = cap(), brief = el('div', { class: 'cbar-brief' });
@@ -2403,6 +2414,12 @@
         body.appendChild(el('p', { class: 'cbar-note' }, 'La vidéo, la capture et le PDF sortent au format choisi (' + esc(FORMATS[L.fmt || 'ecran'][0]) + '), avec les consignes en sous-titres. Sur iPhone : Partager › Enregistrer la vidéo ou Instagram.'));
         if (z.steps.length) { var rz = el('div', { class: 'cbar-row' }); rz.appendChild(btn('Tout effacer', function () { if (window.confirm('Effacer toutes les étapes de la séance ?')) { z.steps = []; save(); renderPanel(); } })); body.appendChild(rz); }
       } else if (tab === 'match') {
+        if (x.id === 'football' && window.CasaMatch) {
+          lbl('Le match BE+ · 3 min');
+          body.appendChild(el('p', { class: 'cbar-note' }, 'Regardez votre équipe jouer un match complet (90 minutes en 3 minutes au plus) avec vos consignes : pressing, bloc, couloirs, style de jeu. Réalisation TV sous plusieurs angles, ralentis, puis analyse de vos choix.'));
+          var rm = el('div', { class: 'cbar-row' }); rm.appendChild(btn('⚽ Regarder un match', openMatch, true)); body.appendChild(rm);
+          lbl('Simulation d’une action');
+        }
         body.appendChild(el('p', { class: 'cbar-note' }, 'Préparez l’opposition, puis touchez <b style="color:#f2b33d">▶ Simuler</b> sous le terrain. <b style="color:#f2b33d">⏺ Vidéo</b> enregistre la scène, <b style="color:#f2b33d">✏ Dessiner</b> trace courses, passes et zones.'));
         var list = [];
         if (x.id !== 'athle') {
@@ -2578,7 +2595,7 @@
     }).catch(function () { return false; });
   }
 
-  function loop(S) { (function f(t) { if (!st || st.S !== S || st.xr) return; if (S.tick) S.tick(t || 0); S.renderer.render(S.scene, S.camera); if (S.afterRender) S.afterRender(); st.raf = requestAnimationFrame(f); })(); }
+  function loop(S) { (function f(t) { if (!st || st.S !== S || st.xr) return; if (!st.paused) { if (S.tick) S.tick(t || 0); S.renderer.render(S.scene, S.camera); if (S.afterRender) S.afterRender(); } st.raf = requestAnimationFrame(f); })(); } // en pause pendant « Le match BE+ » : un seul rendu 3D à la fois
 
   /* ---------- Ouverture / fermeture ---------- */
   var TITLES = { hub: 'Expériences immersives', lineup: 'Ma compo en réalité augmentée', regles: 'Règlements des disciplines', score: 'Tableau d’affichage AR', phare: 'Le phare de Gatteville en 3D', photo: 'Photo supporter' };
