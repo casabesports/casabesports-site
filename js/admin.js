@@ -3061,18 +3061,19 @@
       files = Array.prototype.slice.call(files || []).filter(Boolean); if (!files.length) return;
       if (!IR) { toast('Lecteur indisponible : rechargez la page', true); return; }
       st.busy = true; st.res = null; render();
-      var textes = [], formats = [], chaine = Promise.resolve();
+      var textes = [], formats = [], erreurs = [], chaine = Promise.resolve(); st.erreurLien = ''; st.fait = '';
       files.forEach(function (f, i) {
         chaine = chaine.then(function () {
           return IR.extraire(f, { progres: function (t) { prog((files.length > 1 ? 'Fichier ' + (i + 1) + ' / ' + files.length + ' · ' : '') + t + '…'); } })
             .then(function (r) { textes.push(r.texte); formats.push(r.format); st.fichiers.push((f.name || 'capture') + ' (' + r.format.toLowerCase() + ')'); },
-              function (e) { formats.push('illisible'); toast((f.name || 'Fichier') + ' : ' + ((e && e.message) || 'lecture impossible'), true); });
+              function (e) { formats.push('illisible'); erreurs.push((f.name || 'Fichier') + ' : ' + ((e && e.message) || 'lecture impossible')); });
         });
       });
       chaine.then(function () {
         st.busy = false; prog('');
         var t = textes.join('\n\n').trim();
-        if (!t) { render(); toast('Aucun texte trouvé. Essayez une capture plus nette, ou collez le texte.', true); return; }
+        if (!t) { st.erreurLien = (erreurs.length ? erreurs.join(' · ') + '. ' : 'Aucun texte trouvé sur la capture. ') + 'Essayez une capture plus nette (zoomez sur le tableau avant de la prendre), ou copiez-collez le texte de la page.'; render(); return; }
+        if (erreurs.length) toast(erreurs.join(' · '), true);
         st.txt = (st.txt ? st.txt.replace(/\s+$/, '') + '\n\n' : '') + t;
         st.estImage = formats.some(function (x) { return /capture|scann/i.test(x); });
         analyser();
@@ -3123,6 +3124,8 @@
       render();
     }
     function clCalc() { var c = st.res.cl; c.rows = c.lignes.map(function (l) { var o = IR.appliquer(l, c.colonnes); o.ok = true; o._lu = l._lu; return o; }); }
+    // Après un ajout : message qui reste affiché, avec le bouton pour publier tout de suite
+    function fini(t) { st.fait = String(t).replace(/\. Vérifiez avec.*$/, '.'); render(); toast(st.fait + ' Pensez à publier.'); var el = document.getElementById('cba-imp-fait'); if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
     function vider() { st.res = null; st.txt = ''; st.fichiers = []; st.estImage = false; st.erreurLien = ''; st.creerClubs = true; }
     function ajouterMatchs() {
       var n = 0, maj = 0, r = st.res.cal;
@@ -3137,7 +3140,7 @@
       });
       var cl = appliquerClubs(r.matches.filter(function (m, i) { return st.pick[i]; }).reduce(function (a, m) { return a.concat([m.home, m.away]); }, []));
       vider(); spMark(); render();
-      toast(n + ' match(s) ajouté(s)' + (maj ? ', ' + maj + ' score(s) mis à jour' : '') + (cl.length ? ', ' + cl.length + ' club(s) créé(s)' : '') + '. Vérifiez avec « Aperçu sur le site », puis « Enregistrer et publier ».');
+      fini(n + ' match(s) ajouté(s)' + (maj ? ', ' + maj + ' score(s) mis à jour' : '') + (cl.length ? ', ' + cl.length + ' club(s) créé(s)' : '') + '. Vérifiez avec « Aperçu sur le site », puis « Enregistrer et publier ».');
     }
     function ajouterClassement() {
       var rows = st.res.cl.rows.filter(function (r) { return r.ok && String(r.team).trim(); }).map(function (r) {
@@ -3152,7 +3155,7 @@
       } else rows.forEach(function (r) { var o = t.find(function (x) { return cle(x.team) === cle(r.team); }); if (o) { if (!r.form) r.form = o.form || ''; Object.assign(o, r); } else { t.push(r); } nouv++; });
       var cl = appliquerClubs(rows.map(function (r) { return r.team; }));
       vider(); spMark(); render();
-      toast(nouv + ' équipe(s) dans le classement' + (cl.length ? ', ' + cl.length + ' club(s) créé(s)' : '') + '. Vérifiez avec « Aperçu sur le site », puis « Enregistrer et publier ».');
+      fini(nouv + ' équipe(s) dans le classement' + (cl.length ? ', ' + cl.length + ' club(s) créé(s)' : '') + '. Vérifiez avec « Aperçu sur le site », puis « Enregistrer et publier ».');
     }
     function ajouterStats() {
       var s = st.res.st, m = v.matches[s.match];
@@ -3167,7 +3170,7 @@
       if (!n) { toast('Aucune statistique cochée', true); return; }
       m.stats = s.garder && m.stats ? Object.assign({}, m.stats, out) : out;
       vider(); spMark(); render();
-      toast(n + ' statistique(s) ajoutée(s) à ' + m.home + ' – ' + m.away + '. Vérifiez avec « Aperçu sur le site », puis « Enregistrer et publier ».');
+      fini(n + ' statistique(s) ajoutée(s) à ' + m.home + ' – ' + m.away + '. Vérifiez avec « Aperçu sur le site », puis « Enregistrer et publier ».');
     }
     var cell = function (obj, k, o) {
       o = o || {};
@@ -3202,7 +3205,10 @@
         E('button', { type: 'button', class: 'cba-btn pri', disabled: st.busy || null, onclick: analyser }, st.res ? 'Relire' : 'Lire'),
         estLien(st.source) && st.txt ? E('button', { type: 'button', class: 'cba-btn', disabled: st.busy || null, onclick: function () { st.txt = ''; lireLienUi(st.source); } }, 'Lire la page du lien') : null,
         st.txt || st.res ? E('button', { type: 'button', class: 'cba-btn', onclick: function () { vider(); render(); } }, 'Tout effacer') : null),
-      st.erreurLien ? E('div', { class: 'cba-note', role: 'alert', style: 'margin:.7rem 0 0' }, E('strong', {}, 'Lien non lu. '), st.erreurLien) : null,
+      st.erreurLien ? E('div', { class: 'cba-note', role: 'alert', style: 'margin:.7rem 0 0' }, E('strong', {}, 'Lecture impossible. '), st.erreurLien) : null,
+      st.fait && !st.res ? E('div', { id: 'cba-imp-fait', class: 'cba-note', role: 'status', style: 'margin:.8rem 0 0' },
+        E('strong', {}, '✓ ' + st.fait), E('span', { style: 'display:block;margin:.3rem 0 .6rem' }, S.dirty ? 'C’est dans le brouillon, pas encore en ligne. Vérifiez avec « Aperçu sur le site » si vous voulez, puis publiez :' : 'C’est publié.'),
+        S.dirty ? E('button', { type: 'button', class: 'cba-btn pri', disabled: S.busy || null, onclick: function () { st.fait = ''; spSave(); } }, 'Publier maintenant sur Le Terrain') : null) : null,
       compDe().lien ? E('div', { class: 'cba-row', style: 'margin-top:.6rem;font-size:13.5px' },
         E('span', { class: 'cba-sub', style: 'flex:1 1 240px;overflow-wrap:anywhere' }, 'Lien enregistré pour cette compétition : ' + compDe().lien),
         E('button', { type: 'button', class: 'cba-btn sm', disabled: st.busy || null, onclick: function () { st.txt = ''; lireLienUi(compDe().lien); } }, '↻ Mettre à jour depuis ce lien')) : null];
