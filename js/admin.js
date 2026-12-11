@@ -166,7 +166,7 @@
     '.cba-top{display:flex;align-items:center;gap:.75rem;padding:.55rem 1rem;padding-top:calc(.55rem + env(safe-area-inset-top,0px));padding-left:calc(1rem + env(safe-area-inset-left,0px));padding-right:calc(1rem + env(safe-area-inset-right,0px));background:#10283a;color:#f1f5f6;border-bottom:1px solid rgba(255,255,255,.1);flex:none}' +
     '.cba-burger{position:relative;width:44px;height:44px;flex:none;display:flex;align-items:center;justify-content:center;background:none;border:1px solid rgba(255,255,255,.22);border-radius:50%;color:inherit;cursor:pointer}' +
     '.cba-burger-i{display:flex;flex-direction:column;gap:4px;width:18px}.cba-burger-i i{display:block;height:2px;background:currentColor}.cba-burger-i i:nth-child(2){width:70%}' +
-    '.cba-dot{position:absolute;top:-3px;right:-3px;min-width:19px;height:19px;padding:0 4px;border-radius:10px;background:#f2b33d;color:#10283a;font-size:11px;font-weight:900;line-height:19px;text-align:center}' +
+    '.cba-dot{position:absolute;top:-3px;right:-3px;min-width:19px;height:19px;padding:0 4px;border-radius:0;background:#f2b33d;color:#10283a;font-size:11px;font-weight:900;line-height:19px;text-align:center}' +
     '.cba-brand{display:flex;align-items:center;gap:.6rem;min-width:0}.cba-brand img{width:46px;height:auto;display:block}' +
     '.cba-brand-t{font-family:var(--bn-font,sans-serif);font-weight:700;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#f2b33d;padding-left:.6rem;border-left:1px solid rgba(255,255,255,.2)}' +
     '.cba-cur{margin-left:auto;font-family:var(--bn-font,sans-serif);font-weight:700;font-size:15px;text-transform:uppercase;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}' +
@@ -186,7 +186,7 @@
     '.cba-tab:hover .cba-tab-t{color:#f2b33d;transform:translateX(4px)}.cba-tab:hover .cba-tab-a{opacity:1}' +
     '.cba-tab[aria-selected="true"] .cba-tab-t{color:#f2b33d}.cba-tab[aria-selected="true"] .cba-tab-a{opacity:1}' +
     '.cba-tab[aria-selected="true"]{box-shadow:inset 3px 0 0 #f2b33d;padding-left:.8rem}' +
-    '.cba-badge{display:inline-block;min-width:20px;padding:0 5px;margin-left:.35rem;background:#f2b33d;color:#10283a;font-size:12px;font-weight:900;line-height:20px;text-align:center;border-radius:10px}' +
+    '.cba-badge{display:inline-block;min-width:20px;padding:0 5px;margin-left:.35rem;background:#f2b33d;color:#10283a;font-size:12px;font-weight:900;line-height:20px;text-align:center;border-radius:0}' +
     '@media(min-width:1100px){.cba-burger{display:none}.cba-cur{display:none}.cba-brand{margin-right:auto}}' +
     '@media(max-width:1099px){.cba-side{position:absolute;top:0;bottom:0;left:0;z-index:3;width:min(360px,86vw);transform:translateX(-104%);transition:transform .3s cubic-bezier(.2,.8,.2,1);box-shadow:30px 0 80px -30px rgba(0,0,0,.7);padding-bottom:calc(2rem + env(safe-area-inset-bottom,0px))}.cba-side.is-open{transform:none}.cba-side-h{display:flex}.cba-ov{position:absolute;inset:0;z-index:2;background:rgba(6,14,22,.55)}}' +
     '@media(max-width:520px){.cba-brand-t{display:none}.cba-x{padding:.45rem .6rem}}' +
