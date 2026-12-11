@@ -867,11 +867,46 @@
         stands.push(slope); return s;
       }
       stand(0, -HW - 8, 2 * HL + 14, Math.PI, standM); stand(HL + 9, 0, 2 * HW + 10, Math.PI / 2, standMz); stand(-HL - 9, 0, 2 * HW + 10, -Math.PI / 2, standMz);
-      // pylônes d'éclairage
-      var lampM = new THREE.MeshBasicMaterial({ color: col('#fff6dc') });
-      [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(function (q) { var x = q[0] * (HL + 16), z = q[1] * (HW + 22); var pole = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.6, 38, 8), roofM); pole.position.set(x, 19, z); g.add(pole); var pan = new THREE.Mesh(new THREE.BoxGeometry(6, 3.2, 0.5), lampM); pan.position.set(x, 38, z); pan.lookAt(0, 0, 0); g.add(pan); });
       V.stands = stands;
       return g;
+    };
+    /* ----- le lac autour du stade (comme un stade au bord d'un lac italien) : quai sous le terrain et les tribunes, eau dans les coins, montagnes au loin ----- */
+    V.lake = function (scene) {
+      var g = new THREE.Group(); scene.add(g);
+      // eau : texture de vaguelettes qui glisse lentement
+      var wc = document.createElement('canvas'); wc.width = wc.height = 256; var wg = wc.getContext('2d');
+      var wgr = wg.createLinearGradient(0, 0, 256, 256); wgr.addColorStop(0, '#1d5a70'); wgr.addColorStop(1, '#22667a'); wg.fillStyle = wgr; wg.fillRect(0, 0, 256, 256);
+      for (var k = 0; k < 420; k++) { var x = Math.random() * 256, y = Math.random() * 256, l = 4 + Math.random() * 14; wg.strokeStyle = Math.random() < 0.55 ? 'rgba(190,225,235,' + (0.08 + Math.random() * 0.22) + ')' : 'rgba(8,40,55,' + (0.15 + Math.random() * 0.2) + ')'; wg.lineWidth = 1 + Math.random(); wg.beginPath(); wg.moveTo(x, y); wg.quadraticCurveTo(x + l / 2, y - 1.5, x + l, y); wg.stroke(); }
+      var wt = tex(wc, [90, 90]);
+      var water = new THREE.Mesh(new THREE.PlaneGeometry(1600, 1600), new THREE.MeshStandardMaterial({ map: wt, color: col('#ffffff'), roughness: 0.32, metalness: 0.15 }));
+      water.rotation.x = -Math.PI / 2; water.position.y = -1.1; g.add(water);
+      // quai en pierre : sous le terrain et sous chaque tribune (les coins restent ouverts sur l'eau)
+      var quayM = M('#9a958a', 0.95), edgeM = M('#d8d2c4', 0.8);
+      function quay(cx, cz, w, d) {
+        var q = new THREE.Mesh(new THREE.BoxGeometry(w, 2.2, d), quayM); q.position.set(cx, -1.12, cz); g.add(q);
+        var e = new THREE.Mesh(new THREE.BoxGeometry(w + 0.6, 0.25, d + 0.6), edgeM); e.position.set(cx, -0.13, cz); g.add(e);
+      }
+      quay(0, 0, 132, 92);
+      quay(0, -HW - 8 - 14, 2 * HL + 16, 30); quay(HL + 9 + 14, 0, 30, 2 * HW + 12); quay(-HL - 9 - 14, 0, 30, 2 * HW + 12);
+      // montagnes : deux crêtes en anneau (une seule géométrie chacune), voilées par la brume
+      function ridge(R, depth, hMin, hMax, colr, seed) {
+        var N = 160, pos = [], idx = [], h0 = [];
+        for (var i = 0; i <= N; i++) { var a = i / N * Math.PI * 2, n = Math.sin(a * 3 + seed) * 0.5 + Math.sin(a * 7.3 + seed * 2) * 0.3 + Math.sin(a * 17.1 + seed * 3) * 0.2; h0.push(hMin + (hMax - hMin) * (0.5 + 0.5 * n));
+          var ca = Math.cos(a), sa = Math.sin(a); pos.push(ca * R, -1, sa * R, ca * (R + depth * 0.45), h0[i], sa * (R + depth * 0.45), ca * (R + depth), -1, sa * (R + depth)); }
+        for (var j = 0; j < N; j++) { var o = j * 3; idx.push(o, o + 3, o + 1, o + 1, o + 3, o + 4, o + 1, o + 4, o + 2, o + 2, o + 4, o + 5); }
+        var geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); geo.computeVertexNormals();
+        var m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: col(colr), roughness: 1, flatShading: true, side: THREE.DoubleSide })); g.add(m); return m;
+      }
+      ridge(330, 140, 30, 95, '#3d5a4a', 1.3); ridge(470, 160, 70, 170, '#5b7484', 4.1);
+      // quelques voiliers au loin
+      var hullM = M('#f4f1ea', 0.6), sailM = new THREE.MeshStandardMaterial({ color: col('#fbf8f0'), roughness: 0.7, side: THREE.DoubleSide });
+      [[150, -120, 0.4], [-170, 140, 2.1], [210, 90, 1.2], [-120, -190, 3.0], [60, 210, 0.9]].forEach(function (b) {
+        var bt = new THREE.Group(); bt.position.set(b[0], -1.05, b[1]); bt.rotation.y = b[2];
+        var hull = new THREE.Mesh(new THREE.BoxGeometry(6, 1, 2), hullM); hull.position.y = 0.4; bt.add(hull);
+        var sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute([0, 1, 0, 0, 9, 0, 2.6, 1, 0], 3)); sg.computeVertexNormals();
+        bt.add(new THREE.Mesh(sg, sailM)); g.add(bt);
+      });
+      return { tick: function (t) { wt.offset.x = (t / 90000) % 1; wt.offset.y = (t / 140000) % 1; } };
     };
     return V;
   }
@@ -1055,13 +1090,13 @@
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? 1.6 : 2)); renderer.outputEncoding = THREE.sRGBEncoding; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.08;
     renderer.domElement.className = 'm-gl'; stage.appendChild(renderer.domElement);
     var scene = S.scene = new THREE.Scene(), V = S.V = Visuals(THREE);
-    var sky = document.createElement('canvas'); sky.width = 4; sky.height = 256; var sg = sky.getContext('2d'), grd = sg.createLinearGradient(0, 0, 0, 256); grd.addColorStop(0, '#07131f'); grd.addColorStop(0.55, '#10283a'); grd.addColorStop(0.85, '#1d4a5e'); grd.addColorStop(1, '#2b6676'); sg.fillStyle = grd; sg.fillRect(0, 0, 4, 256);
-    scene.background = V.tex(sky); scene.fog = new THREE.Fog(V.col('#10283a'), 160, 320);
+    var sky = document.createElement('canvas'); sky.width = 4; sky.height = 256; var sg = sky.getContext('2d'), grd = sg.createLinearGradient(0, 0, 0, 256); grd.addColorStop(0, '#1b4468'); grd.addColorStop(0.5, '#4f86ab'); grd.addColorStop(0.85, '#a9c9d8'); grd.addColorStop(1, '#d6e4e6'); sg.fillStyle = grd; sg.fillRect(0, 0, 4, 256);
+    scene.background = V.tex(sky); scene.fog = new THREE.Fog(V.col('#b4cdd8'), 220, 760);
     scene.add(new THREE.HemisphereLight(V.col('#dfe9ff'), V.col('#20402a'), 0.75));
     var sun = new THREE.DirectionalLight(V.col('#fff4e0'), 0.95); sun.position.set(-30, 70, 40); scene.add(sun);
     var fill = new THREE.DirectionalLight(V.col('#bcd6ff'), 0.35); fill.position.set(40, 50, -50); scene.add(fill);
-    V.stadium(scene);
-    var cam = S.cam = new THREE.PerspectiveCamera(30, 1, 0.3, 600); cam.position.set(0, 25, 70);
+    V.stadium(scene); S.lake = V.lake(scene);
+    var cam = S.cam = new THREE.PerspectiveCamera(30, 1, 0.3, 1100); cam.position.set(0, 25, 70);
     // joueurs
     S.rigs = [];
     E.all.forEach(function (p, k) {
@@ -1191,6 +1226,7 @@
     S.raf = requestAnimationFrame(loop);
     var now = performance.now(), rdt = Math.min(0.1, (now - S.last) / 1000); S.last = now;
     var E = S.E; if (!E) return;
+    if (S.lake) S.lake.tick(now);
     if (!S.paused && !S.card) {
       if (S.replay) stepReplay(S, rdt, now);
       else {
