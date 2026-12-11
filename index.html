@@ -1126,33 +1126,9 @@ body:has(.mn-side) .rt-fab { display: none !important; } /* le bouton Retoucher 
 .mn-side .mn-mini .mn-sl { padding: .45rem 0; }
 .mn-side .mn-mini .mn-sl::before { display: none; }
 .mn-side .mn-mini .mn-sl-t { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-size: 23px; font-weight: 500; letter-spacing: 0; text-transform: none; color: rgba(255, 255, 255, .85); }
-/* Sans arrière-plan : le panneau laisse voir la page, assombrie et floutée derrière (lisibilité gardée) */
-.mn-side { background: transparent !important; box-shadow: none; }
-.mn-ov:has(+ .mn-side) { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
-.mn-side-f { background: transparent; }
-/* Astuce lisibilité sans fond : chaque mot sur son propre bandeau bleu nuit (angles droits), la page reste nette derrière */
-.mn-side { border-right: 0; pointer-events: none; }
-.mn-side-h, .mn-side-b, .mn-side-f { pointer-events: none; }
-.mn-side button, .mn-side a { pointer-events: auto; }
-.mn-side .mn-sl { width: auto; justify-self: start; display: block; padding: .35rem 0; }
-.mn-side .mn-sl-t { display: inline-block; background: #10283a; padding: .45rem .8rem .3rem; box-shadow: 0 10px 24px -12px rgba(0, 0, 0, .6); }
-.mn-side .mn-sl:hover .mn-sl-t, .mn-side .mn-sl:focus-visible .mn-sl-t { background: var(--gold-text); color: #10283a; transform: translateX(4px); }
-.mn-side .mn-sl::before, .mn-side .mn-sl-a { display: none; }
-.mn-side .mn-sg { display: flex; flex-direction: column; align-items: flex-start; }
-@media (min-width: 1061px), (max-width: 899px) { .mn-side .mn-navs { display: none; } }
-.mn-side .mn-mini { display: grid; grid-template-columns: auto auto; justify-content: start; column-gap: .5rem; row-gap: .1rem; }
-.mn-side .mn-mini .mn-gt { display: inline-block; justify-self: start; background: #10283a; padding: .35rem .6rem; }
-.mn-side .mn-mini .mn-gt::after { display: none; }
-.mn-side .mn-mini .mn-sl-t { background: #10283a; padding: .2rem .7rem .3rem; }
-.mn-side .mn-mini .mn-sl:hover .mn-sl-t { color: #10283a; }
-.mn-brand { background: #10283a; padding: .7rem .8rem; }
-.mn-x { background: #10283a; }
-.mn-side-f { border-top: 0; }
-.mn-side .mn-acc { width: auto; background: #10283a !important; padding: .55rem .9rem .55rem .55rem; justify-self: start; }
-.mn-side-f { display: flex; }
 .mn-side .mn-mini .mn-sl:hover .mn-sl-t { color: var(--gold-text); }
 .mn-side .mn-mini .mn-sl-a { display: none; }
-.mn-side-f { padding: .9rem 1.6rem calc(1rem + env(safe-area-inset-bottom, 0px)); border-top: 1px solid rgba(255, 255, 255, .08); }
+.mn-side-f { padding: .9rem 1.6rem calc(1rem + env(safe-area-inset-bottom, 0px)); border-top: 1px solid rgba(255, 255, 255, .08); background: #10283a; }
 .mn-acc { padding: 0; gap: .8rem; }
 .mn-acc-i { width: 38px; height: 38px; font-size: 16px; }
 .mn-acc-t strong { font-size: 15px; letter-spacing: .08em; }
