@@ -2039,8 +2039,8 @@ class Component extends DCLogic {
     // Mon quotidien (Mon espace), Météo (Le Terrain), Espace administrateur et rédaction (boutons Admin / Rédaction, Mon espace),
     // Mon badge BE+ (Espace rédaction), Trombinoscope (Espace rédaction et pied de page)
     const menuGroups = [
-      { titre: 'À voir, à lire, à jouer', items: mapGo([['Le podcast', 'podcast', 'Émissions et réactions d’après-match'], ['Ma compo AR', 'ar:lineup', 'Votre équipe posée sur le vrai terrain, en réalité augmentée'], ['Culture', 'culture', 'Parcours, patrimoine et lieux de culture'], ['Bibliothèque', 'bibliotheque', 'Livres numériques gratuits ou à acheter'], ['Jeux', 'jeux', 'Le quiz du bus, La Grille BE+']]) },
-      { titre: 'Casa Besports', items: mapGo([['Offres', 'offers', 'Les abonnements BE+'], ['Partenaires', 'partners', 'Commerces et marques partenaires'], ['À propos', 'about', 'Notre histoire'], ['Contact', 'contact', 'Écrire à la rédaction']]) }
+      { titre: 'À voir, à lire, à jouer', cls: 'mn-main', items: mapGo([['Le podcast', 'podcast', 'Émissions et réactions d’après-match'], ['Ma compo AR', 'ar:lineup', 'Votre équipe posée sur le vrai terrain, en réalité augmentée'], ['Culture', 'culture', 'Parcours, patrimoine et lieux de culture'], ['Bibliothèque', 'bibliotheque', 'Livres numériques gratuits ou à acheter'], ['Jeux', 'jeux', 'Le quiz du bus, La Grille BE+']]) },
+      { titre: 'Casa Besports', cls: 'mn-mini', items: mapGo([['Offres', 'offers', 'Les abonnements BE+'], ['Partenaires', 'partners', 'Commerces et marques partenaires'], ['À propos', 'about', 'Notre histoire'], ['Contact', 'contact', 'Écrire à la rédaction']]) }
     ];
     // « Toutes les rubriques » (bloc facultatif de l'accueil) reste le plan complet du site
     const planGroups = [
