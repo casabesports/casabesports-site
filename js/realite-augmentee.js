@@ -1641,34 +1641,76 @@
         return [Math.max(3, Math.min(97, px)), Math.max(2, Math.min(net ? 46 : 97, py))];
       });
     }
+    /* ----- Joueurs articulés et animés (course, passe, frappe, passe à la main) : mêmes joueurs que « Le match BE+ » ----- */
+    var RIG_SPORTS = { football: 1, rugby: 1, basket: 1, hand: 1, volley: 1, athle: 1 }, HAND_SPORTS = { rugby: 1, basket: 1, hand: 1, volley: 1 };
+    var SKIN_IDX = {}; SKINS.forEach(function (c, k) { SKIN_IDX[c] = k; });
+    function rigV() { if (!window.CasaMatch || !window.CasaMatch.Visuals) return null; try { return S.rigV || (S.rigV = window.CasaMatch.Visuals(THREE)); } catch (e) { return null; } }
+    function rigKit(a, b, c, d) { var key = [a, b, c, d].join('|'); S.rigKits = S.rigKits || {}; return S.rigKits[key] || (S.rigKits[key] = { shirt: a, shorts: b, socks: c, trim: d }); }
+    function makeFig(o, i, own, gk, hs) {
+      var V = RIG_SPORTS[sp().id] && !o.swim ? rigV() : null;
+      if (!V) { var f = buildPlayer(K, o); f.scale.setScalar(hs); if (own) f.rotation.y = Math.PI; return { fig: f }; }
+      var fem = o.gender === 'f', R = V.player(rigKit(o.shirt, o.shorts, o.sock || o.shirt, o.trim || '#ffffff'), { num: o.num, name: '', skin: (SKIN_IDX[o.skin] != null ? SKIN_IDX[o.skin] : i) % 5, hair: fem ? 3 : (i * 5 + 2) % 4, hcol: (i * 3 + 1) % 4, h: fem ? 1.72 : 1.8 + ((i * 7) % 5) * 0.02, keeper: !!gk, cap: !!o.captain, boot: i % 3, pony: fem });
+      R.root.traverse(function (m) { if (m.isMesh) { m.castShadow = true; m.receiveShadow = false; } });
+      var w = new THREE.Group(); w.add(R.root); w.scale.setScalar(hs / 1.8);
+      var s0 = { x: 0, z: 0, yaw: own ? Math.PI : 0, spd: 0, phase: i * 1.3, act: null, actT: 0, actDur: 0, actSide: 1, seed: i };
+      V.pose(R, s0, null);
+      return { fig: w, rig: R, st: s0 };
+    }
+    function disposeRig(t) {
+      t.rig.root.traverse(function (n) { if (n.isMesh && n.material && n.material.map) { n.material.map.dispose(); n.material.dispose(); } });
+      t.g.children.forEach(function (c) { if (c !== t.wrap) dispose(c); });
+    }
+    var animLast = 0;
+    function animRigs(now) {
+      var dt = animLast ? Math.min(0.1, (now - animLast) / 1000) : 0; animLast = now; if (!dt) return;
+      var V = S.rigV; if (!V) return; var k = hScale() / 1.8;
+      tokens.forEach(function (tk) {
+        if (!tk.rig) return; var p = tk.g.position, s = tk.st;
+        if (!tk.lp) tk.lp = p.clone();
+        var v = Math.hypot(p.x - tk.lp.x, p.z - tk.lp.z) / k / dt; tk.lp.copy(p);
+        s.spd += (Math.min(9, v) - s.spd) * Math.min(1, dt * 7);
+        s.phase = (s.phase + dt * (s.spd > 0.3 ? 0.9 + s.spd * 0.125 : 0.25) * Math.PI * 2) % (Math.PI * 2);
+        if (s.act) { s.actT += dt; if (s.actT >= s.actDur) s.act = null; }
+        V.pose(tk.rig, s, null);
+      });
+    }
+    // au début de chaque phase de la simulation : le joueur qui a le ballon fait la passe (au pied ou à la main) ou frappe ; on fête les buts
+    function rigActs(sm) {
+      var n = sm.steps.length, A = sm.steps[sm.i], B = sm.steps[(sm.i + 1) % n], id = sp().id; if (!A || !B || !A.ball || !B.ball || id === 'athle') return;
+      if (A.goal) tokens.forEach(function (tk, i) { if (tk.rig && tk.opp == null && A.pos[i] && Math.hypot(A.pos[i][0] - A.ball[0], A.pos[i][1] - A.ball[1]) < 30) { tk.st.act = 'celebrate'; tk.st.actT = 0; tk.st.actDur = 1.4; } });
+      var bd = Math.hypot(B.ball[0] - A.ball[0], B.ball[1] - A.ball[1]); if (bd < 4) return;
+      var best = null, md = 7;
+      tokens.forEach(function (tk, i) { if (!tk.rig) return; var pa = tk.opp != null ? A.opp && A.opp[tk.opp] : A.pos[i]; if (!pa) return; var d = Math.hypot(pa[0] - A.ball[0], pa[1] - A.ball[1]); if (d < md) { md = d; best = tk; } });
+      if (!best) return;
+      var big = !!B.goal || bd > 30 || (B.lob || 0) > 0.5, act = HAND_SPORTS[id] && !(id === 'rugby' && big && (B.lob || 0) > 0.5) ? 'throw' : big ? 'kick' : 'pass';
+      best.st.act = act; best.st.actT = 0; best.st.actDur = act === 'throw' ? 0.55 : big ? 0.5 : 0.36;
+    }
     function build() {
       if (sim) { sim = null; hush(); setSimBtn(); }
-      tokens.forEach(function (t) { S.root.remove(t.g); dispose(t.g); }); tokens = [];
+      tokens.forEach(function (t) { S.root.remove(t.g); if (t.rig) disposeRig(t); else dispose(t.g); }); tokens = [];
       var x = sp(), kit = KITS[L.kit], F = (L.pos[x.id] && L.pos[x.id].length === x.forms[form()].length) ? L.pos[x.id] : x.forms[form()], N = names(), C = cap(), hs = hScale();
       F.forEach(function (pct, i) {
         var gk = i === x.gk, lib = i === x.libero;
         var gender = L.gender === 'mixte' ? (i % 2 ? 'f' : 'h') : L.gender;
-        var fig = buildPlayer(K, { gender: gender, skin: SKINS[(i * 3 + 1) % SKINS.length], hair: HAIRS[(i * 5 + 2) % HAIRS.length], style: i,
+        var mk = makeFig({ gender: gender, skin: SKINS[(i * 3 + 1) % SKINS.length], hair: HAIRS[(i * 5 + 2) % HAIRS.length], style: i,
           shirt: gk ? (x.pool ? kit[1] : '#c6e03a') : lib ? kit[2] : kit[1], shorts: x.id === 'basket' ? kit[1] : (gk ? '#222222' : lerpCol(kit[1], '#000000', 0.35)), sock: gk ? '#222222' : kit[1], trim: kit[2],
-          captain: i === C, num: i + 1, swim: !!x.pool, cap: x.pool ? (gk ? '#d0473e' : kit[1]) : null, gear: x.id === 'roller' ? 'roller' : x.id === 'tennis' ? 'tennis' : x.id === 'athle' ? 'athle' : null });
-        fig.scale.setScalar(hs); fig.rotation.y = Math.PI;
+          captain: i === C, num: i + 1, swim: !!x.pool, cap: x.pool ? (gk ? '#d0473e' : kit[1]) : null, gear: x.id === 'roller' ? 'roller' : x.id === 'tennis' ? 'tennis' : x.id === 'athle' ? 'athle' : null }, i, true, gk, hs), fig = mk.fig;
         var grp = new THREE.Group(); grp.add(fig); grp.position.copy(toPos(pct));
         var ring = new THREE.Mesh(new THREE.RingGeometry(hs * 0.22, hs * 0.3, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: new THREE.Color(kit[2]).convertSRGBToLinear(), transparent: true, opacity: 0.85, depthWrite: false })); ring.position.y = 0.0015; grp.add(ring);
         if (L.lab !== 'aucune') { var numOnly = L.lab === 'num', spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: texFromCanvas(THREE, labelCanvas(i + 1, numOnly ? (i === C ? 'C' : '') : N[i] + (i === C ? ' (C)' : ''), kit), true), depthTest: false }));
         if (numOnly) spr.scale.set(0.07, 0.035, 1); else spr.scale.set(0.11, 0.055, 1); spr.position.y = hs * (x.pool ? 0.85 : 1.1) + 0.03; grp.add(spr); }
-        grp.userData.index = i; S.root.add(grp); tokens.push({ g: grp });
+        grp.userData.index = i; S.root.add(grp); tokens.push({ g: grp, rig: mk.rig, st: mk.st, wrap: mk.rig ? fig : null });
       });
       ball = buildBall(K, x.ball); var bs = Math.max(1, hs * u / 1.75) * 1.25 / u; ball.scale.setScalar(bs);
       // équipe adverse en face (à la demande) : système miroir, maillot d'une autre couleur, déplaçable au doigt
       if (oppOn()) oppBase().forEach(function (pct, j) {
         var ok = KITS[oppKit()], ogk = j === x.gk;
-        var fig = buildPlayer(K, { gender: L.gender === 'mixte' ? (j % 2 ? 'h' : 'f') : L.gender, skin: SKINS[(j * 5 + 3) % SKINS.length], hair: HAIRS[(j * 3 + 1) % HAIRS.length], style: j + 3,
-          shirt: ogk ? (x.pool ? ok[1] : '#e05a2a') : ok[1], shorts: ogk ? '#222222' : lerpCol(ok[1], '#000000', 0.35), sock: ogk ? '#222222' : ok[1], trim: ok[2], num: j + 1, swim: !!x.pool, cap: x.pool ? (ogk ? '#d0473e' : ok[1]) : null, gear: x.id === 'roller' ? 'roller' : x.id === 'tennis' ? 'tennis' : null });
-        fig.scale.setScalar(hs);
+        var mk = makeFig({ gender: L.gender === 'mixte' ? (j % 2 ? 'h' : 'f') : L.gender, skin: SKINS[(j * 5 + 3) % SKINS.length], hair: HAIRS[(j * 3 + 1) % HAIRS.length], style: j + 3,
+          shirt: ogk ? (x.pool ? ok[1] : '#e05a2a') : ok[1], shorts: ogk ? '#222222' : lerpCol(ok[1], '#000000', 0.35), sock: ogk ? '#222222' : ok[1], trim: ok[2], num: j + 1, swim: !!x.pool, cap: x.pool ? (ogk ? '#d0473e' : ok[1]) : null, gear: x.id === 'roller' ? 'roller' : x.id === 'tennis' ? 'tennis' : null }, j + 3, false, ogk, hs), fig = mk.fig;
         var grp = new THREE.Group(); grp.add(fig); grp.position.copy(toPos(pct));
         var ring = new THREE.Mesh(new THREE.RingGeometry(hs * 0.22, hs * 0.3, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: new THREE.Color(ok[2]).convertSRGBToLinear(), transparent: true, opacity: 0.85, depthWrite: false })); ring.position.y = 0.0015; grp.add(ring);
         if (L.lab !== 'aucune') { var spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: texFromCanvas(THREE, labelCanvas(j + 1, '', ok), true), depthTest: false })); spr.scale.set(0.07, 0.035, 1); spr.position.y = hs * (x.pool ? 0.85 : 1.1) + 0.025; grp.add(spr); }
-        grp.userData.index = 'o' + j; S.root.add(grp); tokens.push({ g: grp, opp: j });
+        grp.userData.index = 'o' + j; S.root.add(grp); tokens.push({ g: grp, opp: j, rig: mk.rig, st: mk.st, wrap: mk.rig ? fig : null });
       });
       var bp = L.ball[x.id] || x.ballAt || [50, 50]; ball.position.copy(toPos(bp)); ball.userData.index = 'ball'; S.root.add(ball); tokens.push({ g: ball });
       if (typeof renderDraw === 'function' && drawBar) renderDraw();
@@ -1823,7 +1865,7 @@
     orbitControls(S, stage, function (e) { return drawOn || !!pick(e); });
     S.tick = function (t) {
       env.tick(); if (stad) stad.ticks.forEach(function (f) { f(t); }); roomTick();
-      if (sim) simTick(performance.now()); camTick(); if (sim) return;
+      if (sim) simTick(performance.now()); animRigs(performance.now()); camTick(); if (sim) return;
       if (bounceT) { var k = (performance.now() - bounceT.t0) / 700; if (k > 1) { bounceT.g.position.y = y0u; bounceT = null; } else bounceT.g.position.y = y0u + Math.abs(Math.sin(k * Math.PI * 2.5)) * (1 - k) * 0.03; }
     };
     S.onCamera = function (on) { dioOn = on; applySupport(); setHint(on ? 'Joueurs, ballon et lignes du terrain posés sur l’image de votre caméra' : 'Faites glisser un joueur ou le ballon · deux doigts pour zoomer'); };
@@ -2098,7 +2140,7 @@
       // intensité de chaque phase : calme à la relance, monte jusqu'au but (3), retombe ensuite
       var gi = -1; steps.forEach(function (s, i) { if (s.goal && gi < 0) gi = i; });
       steps.forEach(function (s, i) { s.heat = s.goal ? 3 : gi > 0 && i < gi ? Math.min(2, Math.floor(i / gi * 3)) : 0; });
-      drag = null; bounceT = null; sim = { steps: steps, i: 0, t0: performance.now() }; setSimBtn();
+      drag = null; bounceT = null; sim = { steps: steps, i: 0, t0: performance.now() }; setSimBtn(); rigActs(sim);
       sayStep(steps[1]); // lancé dans le geste du doigt : indispensable pour que l'iPhone accepte de parler
     }
     // « Le match BE+ » (js/match-be.js) : match complet simulé avec la compo, le maillot et les noms saisis ici
@@ -2120,14 +2162,14 @@
       // on passe à l'action suivante quand le mouvement est fini ET que le commentateur a fini sa phrase
       if (s.pending && now >= s.t0) { s.pending = false; sayStep(s.steps[1]); }
       if (s.seance && s.i === n - 1) { if (!s.endAt) s.endAt = now + 1500; if (now >= s.endAt) { var film = s.film; stopSim(); if (film && rec) stopRec(); return; } k = 0; }
-      else if (k >= 1 && !s.talking) { s.i = (s.i + 1) % n; s.t0 = now; k = 0; if (!(s.seance && s.i === n - 1)) sayStep(s.steps[(s.i + 1) % n]); }
+      else if (k >= 1 && !s.talking) { s.i = (s.i + 1) % n; s.t0 = now; k = 0; rigActs(s); if (!(s.seance && s.i === n - 1)) sayStep(s.steps[(s.i + 1) % n]); }
       k = Math.max(0, Math.min(1, k));
       var A = s.steps[s.i], B = s.steps[(s.i + 1) % n], still = B.still == null ? 0.3 : B.still, m = Math.min(1, k / (1 - still || 1));
       var e = B.lin ? m : m * m * (3 - 2 * m), moving = m < 1, hs = hScale();
       tokens.forEach(function (tk, i) {
         var g = tk.g, op = tk.opp != null, pa = op ? A.opp && A.opp[tk.opp] : A.pos[i], pb = op ? B.opp && B.opp[tk.opp] : B.pos[i]; if (g === ball || !pa || !pb) return;
         var a = toPos(pa), b = toPos(pb), dx = b.x - a.x, dz = b.z - a.z, run = moving && Math.hypot(dx, dz) > 0.004;
-        g.position.lerpVectors(a, b, e); g.position.y = y0u + (run ? Math.abs(Math.sin(now / 85)) * hs * 0.12 : 0);
+        g.position.lerpVectors(a, b, e); g.position.y = y0u + (run && !tk.rig ? Math.abs(Math.sin(now / 85)) * hs * 0.12 : 0);
         g.rotation.y = angTo(g.rotation.y, run ? (op ? Math.atan2(dx, dz) : Math.atan2(-dx, -dz)) : 0, 0.18);
       });
       if (ball) { var ba = toPos(A.ball), bb = toPos(B.ball), d = ba.distanceTo(bb); ball.position.lerpVectors(ba, bb, e); ball.position.y = y0u + Math.sin(Math.PI * Math.min(1, e)) * Math.min(0.08, d * 0.12) * (B.lob == null ? 0.15 : B.lob) * (moving ? 1 : 0); }

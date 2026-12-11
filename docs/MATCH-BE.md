@@ -23,3 +23,19 @@ Une carte par consigne (payant, mitigé, à revoir) avec les chiffres : récupé
 - Joueurs articulés et animations (course, passe, frappe, tacle, tête, plongeon, célébration) dessinés dans le code : aucun modèle, aucune animation ni marque d'un jeu existant.
 - Le moteur (`CasaMatch._Engine`) tourne sans 3D : utile pour régler l'équilibre (nombre de buts, effet des consignes).
 - Le jeu tourne 1,3 fois plus vite que le réel (`GS`) pour avoir plus d'actions en 3 minutes.
+
+## Consignes individuelles (décembre 2026)
+
+Chaque joueur reçoit une consigne en plus des consignes d'équipe (écran de départ et « ⚙ Consignes » pendant le match) :
+Selon le système (auto), Tient sa zone, Appels en profondeur, Monte, Décroche, Presse le porteur, Marque son adversaire, Couvre.
+« Auto » dépend du poste et des consignes d'équipe (`autoIns` dans js/match-be.js) : latéral qui monte avec l'animation par les couloirs, piston qui monte, ailiers en appels, meneur qui décroche, milieu défensif qui couvre, deux attaquants qui se partagent appel et décrochage.
+L'analyse ajoute un tableau « Joueur par joueur » (ballons, passes, récupérations, frappes, et un bilan lié à la consigne).
+
+## Bibliothèque des postes
+
+Textes : contenus/postes.js (modifiables sans toucher au code). Écran : js/postes.js (`CasaPostes.open({ sport, poste })`).
+Accès : Ma compo AR (outil « Postes », bouton « 📚 Postes », clic sur un poste de la feuille de match) et le match BE+ (lien sous chaque joueur).
+
+## Joueurs animés dans Ma compo AR
+
+Football, rugby, basket, hand, volley et athlétisme utilisent les joueurs articulés du match (`CasaMatch.Visuals`) : course selon la vitesse, passe, frappe, passe à la main, célébration. Water-polo, tennis et roller gardent leurs joueurs équipés (bonnet, raquette, rollers).

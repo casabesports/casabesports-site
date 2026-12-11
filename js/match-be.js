@@ -690,6 +690,7 @@
       ear: (function () { var g = new THREE.SphereGeometry(0.022, 8, 6); g.scale(0.45, 1, 0.8); return g; })(),
       eye: new THREE.SphereGeometry(0.011, 6, 5),
       hair: [0.5, 0.56, 0.47, 0.62].map(function (k, i) { var g = new THREE.SphereGeometry(0.112, 16, 10, 0, Math.PI * 2, 0, Math.PI * k); g.scale(0.92, i === 1 ? 1.2 : 1.08, i === 1 ? 1.12 : 1.05); g.rotateX(-0.22); g.translate(0, 0.125, -0.012); return g; }),
+      pony: (function () { var g = new THREE.SphereGeometry(0.05, 10, 8); g.scale(0.8, 1.9, 0.8); return g; })(),
       band: (function () { var g = new THREE.CylinderGeometry(0.058, 0.058, 0.04, 12, 1, true); g.translate(0, -0.1, 0); return g; })(),
       num: new THREE.PlaneGeometry(0.26, 0.26),
       shadow: (function () { var g = new THREE.PlaneGeometry(1.25, 1.25); g.rotateX(-Math.PI / 2); return g; })(),
@@ -727,6 +728,7 @@
       mesh(GEO.head, skin, head); mesh(GEO.jaw, skin, head); mesh(GEO.nose, skin, head);
       [-1, 1].forEach(function (s) { var e = mesh(GEO.ear, skin, head); e.position.set(s * 0.095, 0.1, 0); var y = mesh(GEO.eye, eyeM, head); y.position.set(s * 0.036, 0.125, 0.095); });
       mesh(GEO.hair[o.hair % 4], hair, head);
+      if (o.pony) { var pt = mesh(GEO.pony, hair, head); pt.position.set(0, 0.1, -0.13); pt.rotation.x = -0.5; }
       var arms = [-1, 1].map(function (s) {
         var sh = new THREE.Group(); sh.position.set(s * 0.2, 0.42, 0); spine.add(sh);
         mesh(GEO.upperArm, skin, sh); mesh(o.keeper ? GEO.sleeve : GEO.sleeve, shirtM, sh);
@@ -769,6 +771,10 @@
         rootY = (s.diveHigh ? 0.85 : 0.45) * up + 0.12 * e3; shL = shR = -2.85 * e3; elL = elR = 0.15; abL = abR = 0.15; knL = 0.4; knR = 0.2; swL = 0.2; swR = -0.1; lean = 0;
       } else if (act === 'catch') {
         var e4 = Math.sin(Math.min(1, u * 1.6) * Math.PI * 0.5); shL = shR = -1.15 * e4; elL = elR = 0.6; abL = abR = 0.2; lean = 0.25; knL = knR = 0.35 * e4; hipsY = -0.05;
+      } else if (act === 'throw') {
+        // passe à la main (basket, hand, rugby, volley) : bras armé puis relâché vers l'avant
+        var e5 = u < 0.4 ? u / 0.4 : 1 - (u - 0.4) / 0.6;
+        shR = u < 0.4 ? -2.5 * e5 : -2.5 + 1.9 * (1 - e5); elR = u < 0.4 ? 1.3 : 0.25 + 1.05 * e5; shL = -0.9 * (u < 0.4 ? e5 : 1); elL = 0.6; abL = abR = 0.25; lean = 0.08 + 0.15 * (u > 0.4 ? 1 - e5 : 0); twist = (u < 0.4 ? -0.35 * e5 : -0.35 + 0.7 * (1 - e5));
       } else if (act === 'celebrate') {
         abL = abR = 2.5; elL = elR = 0.25; shL = shR = -0.2; lean = -0.12 + 0.15 * A;
       }
@@ -1407,5 +1413,5 @@
     next();
   }
 
-  window.CasaMatch = { open: open, close: close, _cur: function () { return cur; }, _ff: function (sec, stop) { var S = cur; for (var i = 0; i < sec * 60; i++) { S.E.hold = false; S.pendingReplay = null; S.E.step(1 / 60); while (S.E.out.length) onEvent(S.E.out.shift()); S.recAcc = 1; S.buf.push(snapFrame(S)); if (S.buf.length > S.bufN) S.buf.shift(); if (S.card || (stop && stop(S.E))) break; } }, _Engine: Engine, _analyse: analyse, CONS: CONS, PROFILES: PROFILES };
+  window.CasaMatch = { open: open, close: close, Visuals: Visuals, _cur: function () { return cur; }, _ff: function (sec, stop) { var S = cur; for (var i = 0; i < sec * 60; i++) { S.E.hold = false; S.pendingReplay = null; S.E.step(1 / 60); while (S.E.out.length) onEvent(S.E.out.shift()); S.recAcc = 1; S.buf.push(snapFrame(S)); if (S.buf.length > S.bufN) S.buf.shift(); if (S.card || (stop && stop(S.E))) break; } }, _Engine: Engine, _analyse: analyse, CONS: CONS, PROFILES: PROFILES };
 })();
