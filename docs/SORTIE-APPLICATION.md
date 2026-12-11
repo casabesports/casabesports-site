@@ -38,7 +38,7 @@ Lien à partager : `https://casabesports.pages.dev/#/app` (puis `https://casabes
 ### Bloquants avant d'annoncer l'appli au public
 
 - [ ] **Paiements Stripe en réel** : aujourd'hui en mode TEST, aucun vrai paiement n'est encaissé. Il faut activer le compte Stripe (SIRET, adresse du siège, IBAN de la société, pièce d'identité) puis refaire la clé `sk_live_`, le webhook et le portail client. Voir `docs/PAIEMENTS.md`.
-- [ ] **SIRET et adresse du siège** : la page Informations légales affiche encore `[SIRET]` et « Siège : hybride ». Obligatoire pour un site qui vend. À compléter dans `contenus/legal.js` (ou l'admin).
+- [x] **SIRET et adresse du siège** : complétés le 2026-12-11 dans `contenus/legal.js` (EI Safa Allou, SIRET 931 521 009 00015). Reste : nom du médiateur de la consommation dans les CGV.
 - [ ] **E-mails (Brevo)** : sans Brevo, les e-mails de connexion utilisent le service limité de Supabase (quelques envois par heure). Avec beaucoup de nouveaux inscrits le jour de la sortie, des gens ne recevront pas leur lien. Voir `docs/ESPACE-ADMIN.md`, partie Brevo.
 - [ ] **Domaine casabesports.fr** : l'appli fonctionne sur casabesports.pages.dev, mais il vaut mieux l'annoncer avec la bonne adresse. Attention : une appli installée reste liée à l'adresse où elle a été installée. Ceux qui l'installent sur pages.dev devront la réinstaller après la bascule vers casabesports.fr. Voir `docs/MIGRATION-CASABESPORTS-FR.md`.
 
