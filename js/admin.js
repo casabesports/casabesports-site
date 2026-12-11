@@ -3007,6 +3007,54 @@
       var au = auto.find(function (x) { return x.date + '|' + cle(x.home) + '|' + cle(x.away) === k; });
       return au ? { ou: 'l’import automatique', m: au, auto: true } : null;
     }
+    // Clubs absents du site : créés d'office (dans le brouillon, publiés avec « Enregistrer et publier »), sans aucune donnée personnelle
+    var MOTS_SPORT = /\b(football|foot|basket|basketball|handball|hand|rugby|volley|volley-ball|volleyball|water-polo|natation|judo|tennis|club|fc|bc|hb|rc)\b/g;
+    function cleClub(t) { return cle(t).replace(MOTS_SPORT, ' ').replace(/\s+/g, ' ').trim(); }
+    function clubsDuSport() {
+      var l = spClubs().filter(function (c) { return !c.sport || c.sport === cur.sport; }).map(function (c) { return { id: c.id, name: c.name }; });
+      (v.clubs || []).forEach(function (c) { if ((!c.sport || c.sport === cur.sport) && !l.some(function (x) { return x.id === c.id; })) l.push({ id: c.id, name: c.name }); });
+      return l;
+    }
+    function lienConnu(team) {
+      if (v.teamClub[team]) return true;
+      try { var tc = window.CasaSite && window.CasaSite.more && window.CasaSite.more().teamClub; if (tc && tc[team]) return true; } catch (e) { /* site pas prêt */ }
+      return false;
+    }
+    // pour chaque équipe : club existant (même discipline) ou club à créer
+    function clubsAbsents(teams) {
+      var clubs = clubsDuSport(), a_creer = {}, liens = {};
+      teams.forEach(function (team) {
+        team = String(team || '').trim(); if (!team || lienConnu(team)) return;
+        var base = IR.nomClub(team), k = cleClub(base);
+        var hit = clubs.find(function (c) { return cleClub(c.name) === k || cle(c.name) === cle(team); });
+        if (!hit && k) { var p = IR.rapprocher(base, clubs.map(function (c) { return c.name; })); if (p) hit = clubs.find(function (c) { return c.name === p; }); }
+        if (hit) { liens[team] = hit.id; return; }
+        if (!k) return;
+        var id = a_creer[k] ? a_creer[k].id : null;
+        if (!id) {
+          id = slug(base); var i = 2, pris = function (x) { return clubs.some(function (c) { return c.id === x; }) || spClubs().some(function (c) { return c.id === x; }) || Object.keys(a_creer).some(function (q) { return a_creer[q].id === x; }); };
+          if (pris(id)) id = slug(base + ' ' + cur.sport); while (pris(id)) id = slug(base) + '-' + (i++);
+          a_creer[k] = { id: id, name: base, sport: cur.sport, city: '', teams: [] };
+        }
+        a_creer[k].teams.push(team); liens[team] = id;
+      });
+      return { nouveaux: Object.keys(a_creer).map(function (q) { return a_creer[q]; }), liens: liens };
+    }
+    function appliquerClubs(teams) {
+      if (st.creerClubs === false) return [];
+      var r = clubsAbsents(teams); v.clubs = v.clubs || [];
+      r.nouveaux.forEach(function (c) { v.clubs.push({ id: c.id, name: c.name, sport: c.sport, city: '' }); });
+      Object.keys(r.liens).forEach(function (t) { if (!v.teamClub[t]) v.teamClub[t] = r.liens[t]; });
+      return r.nouveaux.map(function (c) { return c.name; });
+    }
+    function blocClubs(teams) {
+      var r = clubsAbsents(teams); if (!r.nouveaux.length) return null;
+      return E('label', { class: 'cba-note', style: 'display:flex;gap:.6rem;align-items:flex-start;margin:.7rem 0 0;font-size:14px' },
+        E('input', { type: 'checkbox', checked: st.creerClubs !== false || null, style: 'margin-top:.25rem', onchange: function (e) { st.creerClubs = e.target.checked; } }),
+        E('span', {}, E('strong', {}, r.nouveaux.length + ' club(s) pas encore sur le site, créé(s) d’office : '),
+          r.nouveaux.map(function (c) { return c.name + (c.teams.length && c.teams[0] !== c.name ? ' (' + c.teams.join(', ') + ')' : ''); }).join(' · '),
+          E('span', { class: 'cba-sub', style: 'display:block;font-size:12.5px;margin-top:.2rem' }, 'Ils apparaîtront dans Clubs (' + cur.sport + ') et seront reliés à leurs matchs après « Enregistrer et publier ». Ville, logo et infos se complètent ensuite dans Contenus du site › Clubs. Aucune donnée de joueur n’est créée.')));
+    }
     function prog(t) { st.prog = t; var el = document.getElementById('cba-imp-prog'); if (el) el.textContent = t; }
     // Fichiers et captures : lus l'un après l'autre, le texte lu s'ajoute dans la zone de texte
     function lireFichiers(files) {
@@ -3030,9 +3078,27 @@
         analyser();
       });
     }
+    var estLien = function (t) { return /^https?:\/\/\S+\.\S+/i.test(String(t || '').trim()); };
+    var compDe = function () { return (v.comps[cur.sport] || []).find(function (c) { return c.id === cur.id; }) || {}; };
+    // Lien d'une page : lu par le site en ligne (/api/lire-page), puis même aperçu qu'une capture ou un fichier
+    function lireLienUi(url) {
+      url = String(url || '').trim();
+      if (!IR) { toast('Lecteur indisponible : rechargez la page', true); return; }
+      st.busy = true; st.res = null; st.erreurLien = ''; st.source = url; render();
+      var jeton = A.client ? A.client().then(function (c) { return c && c.auth ? c.auth.getSession() : null; }).then(function (r) { return r && r.data && r.data.session ? r.data.session.access_token : ''; }, function () { return ''; }) : Promise.resolve('');
+      jeton.then(function (j) { return IR.lireLien(url, j, function (t) { prog(t + '…'); }); }).then(function (r) {
+        st.busy = false; prog('');
+        st.txt = r.texte.trim(); st.estImage = false; st.fichiers = [r.format];
+        var c = compDe(); if (c.lien !== url) { c.lien = url; spMark(); }
+        analyser();
+      }, function (e) {
+        st.busy = false; prog(''); st.erreurLien = (e && e.message) || 'La page n’a pas pu être lue.'; render();
+      });
+    }
     function analyser() {
       if (!IC || !IR) { toast('Lecteur indisponible : rechargez la page', true); return; }
-      if (!st.txt.trim()) { toast('Collez un texte ou choisissez une capture ou un fichier', true); return; }
+      if (!st.txt.trim() && estLien(st.source)) { lireLienUi(st.source); return; }
+      if (!st.txt.trim()) { toast('Collez un texte, un lien de page, ou choisissez une capture ou un fichier', true); return; }
       var g = st.genre === 'auto' ? IR.genre(st.txt) : st.genre, noms = equipes();
       st.res = { genre: g };
       if (g === 'matchs') {
@@ -3057,7 +3123,7 @@
       render();
     }
     function clCalc() { var c = st.res.cl; c.rows = c.lignes.map(function (l) { var o = IR.appliquer(l, c.colonnes); o.ok = true; o._lu = l._lu; return o; }); }
-    function vider() { st.res = null; st.txt = ''; st.fichiers = []; st.estImage = false; }
+    function vider() { st.res = null; st.txt = ''; st.fichiers = []; st.estImage = false; st.erreurLien = ''; st.creerClubs = true; }
     function ajouterMatchs() {
       var n = 0, maj = 0, r = st.res.cal;
       r.matches.forEach(function (m, i) {
@@ -3069,8 +3135,9 @@
         v.matches.push({ id: '', sport: cur.sport, comp: cur.id, date: m.date, time: m.time || '', home: String(m.home).trim(), away: String(m.away).trim(), hs: m.hs, as: m.as, status: m.hs == null ? 'up' : 'done', venue: m.venue || '', source: st.source || '' });
         n++;
       });
+      var cl = appliquerClubs(r.matches.filter(function (m, i) { return st.pick[i]; }).reduce(function (a, m) { return a.concat([m.home, m.away]); }, []));
       vider(); spMark(); render();
-      toast(n + ' match(s) ajouté(s)' + (maj ? ', ' + maj + ' score(s) mis à jour' : '') + '. Vérifiez avec « Aperçu sur le site », puis « Enregistrer et publier ».');
+      toast(n + ' match(s) ajouté(s)' + (maj ? ', ' + maj + ' score(s) mis à jour' : '') + (cl.length ? ', ' + cl.length + ' club(s) créé(s)' : '') + '. Vérifiez avec « Aperçu sur le site », puis « Enregistrer et publier ».');
     }
     function ajouterClassement() {
       var rows = st.res.cl.rows.filter(function (r) { return r.ok && String(r.team).trim(); }).map(function (r) {
@@ -3083,8 +3150,9 @@
         rows.forEach(function (r) { var o = t.find(function (x) { return cle(x.team) === cle(r.team); }); if (o && !r.form) r.form = o.form || ''; });
         v.tables[cur.id] = rows; nouv = rows.length;
       } else rows.forEach(function (r) { var o = t.find(function (x) { return cle(x.team) === cle(r.team); }); if (o) { if (!r.form) r.form = o.form || ''; Object.assign(o, r); } else { t.push(r); } nouv++; });
+      var cl = appliquerClubs(rows.map(function (r) { return r.team; }));
       vider(); spMark(); render();
-      toast(nouv + ' équipe(s) dans le classement. Vérifiez avec « Aperçu sur le site », puis « Enregistrer et publier ».');
+      toast(nouv + ' équipe(s) dans le classement' + (cl.length ? ', ' + cl.length + ' club(s) créé(s)' : '') + '. Vérifiez avec « Aperçu sur le site », puis « Enregistrer et publier ».');
     }
     function ajouterStats() {
       var s = st.res.st, m = v.matches[s.match];
@@ -3110,7 +3178,7 @@
 
     var box = [E('strong', {}, '4. Importer dans « ' + cur.label + ' » : capture d’écran, texte ou fichier'),
       E('p', { class: 'cba-sub', style: 'margin:.3rem 0 .6rem;font-size:14px;line-height:1.55' },
-        'Pour les disciplines sans mise à jour automatique : prenez une capture d’écran du classement, des résultats ou du calendrier (site de la fédération, appli, site du club, affiche, feuille de match…), ou copiez-collez le texte de la page, ou choisissez un fichier (PDF, Excel, Word, .csv, agenda .ics…). La lecture se fait sur cet appareil, gratuitement. Vous vérifiez et corrigez tout dans l’aperçu ; rien n’est publié avant « Enregistrer et publier ».'),
+        'Pour les disciplines sans mise à jour automatique : prenez une capture d’écran du classement, des résultats ou du calendrier (site de la fédération, appli, site du club, affiche, feuille de match…), ou collez le lien de la page (le site la lit et remplit Le Terrain pour vous quand le site d’origine l’autorise), ou copiez-collez le texte de la page, ou choisissez un fichier (PDF, Excel, Word, .csv, agenda .ics…). Les clubs absents du site sont créés d’office. La lecture est gratuite. Vous vérifiez et corrigez tout dans l’aperçu ; rien n’est publié avant « Enregistrer et publier ».'),
       E('label', { class: 'cba-imp-zone', tabindex: '0',
         ondragover: function (e) { e.preventDefault(); e.currentTarget.classList.add('on'); }, ondragleave: function (e) { e.currentTarget.classList.remove('on'); },
         ondrop: function (e) { e.preventDefault(); e.currentTarget.classList.remove('on'); lireFichiers(e.dataTransfer && e.dataTransfer.files); } },
@@ -3130,14 +3198,19 @@
       E('div', { class: 'cba-row', style: 'margin-top:.5rem' },
         E('select', { class: 'cba-in', style: 'flex:0 1 270px', 'aria-label': 'Type de données', onchange: function (e) { st.genre = e.target.value; if (st.res) analyser(); } },
           IMP_GENRES.map(function (g) { return E('option', { value: g[0], selected: st.genre === g[0] || null }, g[1]); })),
-        E('input', { class: 'cba-in', style: 'flex:1 1 200px', placeholder: 'Source : adresse de la page ou nom du document (facultatif)', value: st.source || '', 'aria-label': 'Source', oninput: function (e) { st.source = e.target.value; } }),
+        E('input', { class: 'cba-in', type: 'url', inputmode: 'url', style: 'flex:1 1 220px', placeholder: 'Lien de la page (site du club, ligue, journal…) : le site la lit pour vous', value: st.source || '', 'aria-label': 'Lien de la page ou source', oninput: function (e) { st.source = e.target.value; } }),
         E('button', { type: 'button', class: 'cba-btn pri', disabled: st.busy || null, onclick: analyser }, st.res ? 'Relire' : 'Lire'),
-        st.txt || st.res ? E('button', { type: 'button', class: 'cba-btn', onclick: function () { vider(); render(); } }, 'Tout effacer') : null)];
+        estLien(st.source) && st.txt ? E('button', { type: 'button', class: 'cba-btn', disabled: st.busy || null, onclick: function () { st.txt = ''; lireLienUi(st.source); } }, 'Lire la page du lien') : null,
+        st.txt || st.res ? E('button', { type: 'button', class: 'cba-btn', onclick: function () { vider(); render(); } }, 'Tout effacer') : null),
+      st.erreurLien ? E('div', { class: 'cba-note', role: 'alert', style: 'margin:.7rem 0 0' }, E('strong', {}, 'Lien non lu. '), st.erreurLien) : null,
+      compDe().lien ? E('div', { class: 'cba-row', style: 'margin-top:.6rem;font-size:13.5px' },
+        E('span', { class: 'cba-sub', style: 'flex:1 1 240px;overflow-wrap:anywhere' }, 'Lien enregistré pour cette compétition : ' + compDe().lien),
+        E('button', { type: 'button', class: 'cba-btn sm', disabled: st.busy || null, onclick: function () { st.txt = ''; lireLienUi(compDe().lien); } }, '↻ Mettre à jour depuis ce lien')) : null];
 
     var res = st.res;
     if (res && res.genre === 'matchs') {
       var r = res.cal, nb = r.matches.filter(function (m, i) { return st.pick[i]; }).length;
-      box.push(E('p', { class: 'cba-sub', style: 'margin:.9rem 0 .4rem' }, E('strong', {}, 'Aperçu : matchs. '), r.matches.length + ' match(s) trouvé(s)' + (r.format && !st.estImage ? ' (' + r.format.toLowerCase() + ')' : '') +
+      box.push(E('p', { class: 'cba-sub', style: 'margin:.9rem 0 .4rem' }, E('strong', {}, 'Aperçu : matchs. '), r.matches.length + ' match(s) trouvé(s)' + (st.fichiers.length ? '' : r.format ? ' (' + r.format.toLowerCase() + ')' : '') +
         (r.doublonsTexte ? ', ' + r.doublonsTexte + ' doublon(s) retiré(s)' : '') + (r.ignorees ? ', ' + r.ignorees + ' ligne(s) incomplète(s) ignorée(s)' : '') + '. Corrigez une case si besoin, décochez ce qui ne doit pas être ajouté. Score vide = match à venir.'));
       if (r.matches.length) box.push(E('div', { style: 'overflow-x:auto' }, E('table', { class: 'cba-tbl cba-imp-tbl' },
         E('thead', {}, E('tr', {}, ['', 'Date', 'Heure', 'Domicile', 'Score', '', 'Extérieur', 'État'].map(function (h) { return E('th', {}, h); }))),
@@ -3152,6 +3225,7 @@
             E('td', { style: 'font-size:12.5px;' + (e ? 'color:var(--gold-text,#8a6d00);font-weight:600' : 'color:#18705f;font-weight:600') }, etat));
         })))));
       else box.push(E('p', { class: 'cba-note' }, 'Aucun match reconnu. Il faut au moins une date et deux équipes. Corrigez le texte ci-dessus (une date par ligne, puis « Domicile - Extérieur » ou « Domicile 2 - 1 Extérieur ») et cliquez « Relire », ou choisissez « Classement » si c’est un classement.'));
+      box.push(blocClubs(r.matches.filter(function (m, i) { return st.pick[i]; }).reduce(function (a, m) { return a.concat([m.home, m.away]); }, [])));
       box.push(E('div', { class: 'cba-row', style: 'margin-top:.6rem' },
         E('button', { type: 'button', class: 'cba-btn pri', disabled: !nb || null, onclick: ajouterMatchs }, 'Ajouter ' + nb + ' match(s) à « ' + cur.label + ' »'),
         E('button', { type: 'button', class: 'cba-btn', onclick: function () { st.res = null; render(); } }, 'Annuler')));
@@ -3187,6 +3261,7 @@
             return E('label', { style: 'display:flex;gap:.4rem;align-items:center;font-size:14px' }, E('input', { type: 'radio', name: 'cba-imp-mode', checked: res.mode === o[0] || null, onchange: function () { res.mode = o[0]; } }), o[1]);
           })));
       } else box.push(E('p', { class: 'cba-note' }, 'Aucune ligne de classement reconnue. Il faut une équipe puis au moins 3 chiffres par ligne (ex. « 1 AS Cherbourg 25 11 8 1 2 »). Corrigez le texte et « Relire », ou choisissez « Matchs ».'));
+      box.push(blocClubs(c.rows.filter(function (x) { return x.ok; }).map(function (x) { return x.team; })));
       box.push(E('div', { class: 'cba-row', style: 'margin-top:.6rem' },
         E('button', { type: 'button', class: 'cba-btn pri', disabled: !ncl || null, onclick: ajouterClassement }, 'Mettre ' + ncl + ' équipe(s) dans le classement'),
         E('button', { type: 'button', class: 'cba-btn', onclick: function () { st.res = null; render(); } }, 'Annuler')));
@@ -3254,7 +3329,7 @@
       'Une nouvelle version du site lui-même (après une PR fusionnée) s’installe aussi seule, au retour sur l’appli ou après quelques minutes.'] },
     { t: 'Résultats et classements', tab: 'sport', p: [
       'Les sites des fédérations de foot et de basket refusent la lecture automatique : saisissez ici. Ajoutez une compétition, remplissez le classement (l’ordre se fait seul par points) et les matchs (scores vides = à venir), puis « Enregistrer et publier » : c’est visible tout de suite dans Le Terrain.',
-      '« Importer » (en bas d’une compétition) : choisissez une ou plusieurs captures d’écran (classement, résultats, calendrier, stats d’un match), un fichier (PDF, Excel, Word, .csv, agenda .ics) ou collez le texte copié d’une page. Le site lit le texte sur votre appareil, gratuitement, et devine s’il s’agit de matchs, d’un classement ou de stats. Vous corrigez dans l’aperçu (noms d’équipes, scores, colonnes du classement), cochez, puis « Ajouter » ; rien n’est en ligne avant « Enregistrer et publier ». Le handball et le volley se mettent à jour tout seuls.',
+      '« Importer » (en bas d’une compétition) : choisissez une ou plusieurs captures d’écran (classement, résultats, calendrier, stats d’un match), un fichier (PDF, Excel, Word, .csv, agenda .ics) ou collez le lien de la page (le site la lit pour vous quand le site d’origine l’autorise ; le lien est gardé pour « ↻ Mettre à jour depuis ce lien »), ou collez le texte copié d’une page. Les clubs absents du site sont créés d’office. Le site lit tout gratuitement et devine s’il s’agit de matchs, d’un classement ou de stats. Vous corrigez dans l’aperçu (noms d’équipes, scores, colonnes du classement), cochez, puis « Ajouter » ; rien n’est en ligne avant « Enregistrer et publier ». Le handball et le volley se mettent à jour tout seuls.',
       'Ce que vous publiez ici remplace le fichier contenus/sport.js tant que vous ne cliquez pas sur « Version d’origine ».'] },
     { t: 'Le Direct BE+', tab: 'direct', p: [
       '« Ouvrir la régie » : choisissez ou créez un direct. Dans « Réglages », remplissez les équipes, la date et collez le lien du flux (HLS .m3u8, DASH .mpd, WebRTC/WHEP, YouTube, Twitch, Facebook, Vimeo, Dailymotion, Kick, Cloudflare Stream…), puis cochez « Publié ».',

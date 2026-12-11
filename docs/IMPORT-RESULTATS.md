@@ -18,3 +18,12 @@ Pour les disciplines sans mise à jour automatique (football, basket, rugby…),
 - Rien n'est inventé : une ligne illisible est signalée, jamais complétée. Une case illisible d'un classement est marquée « à vérifier ». La différence de buts n'est calculée que si BP et BC sont lus.
 - « Remplacer tout le classement » (par défaut) ou « Mettre à jour seulement ces équipes ».
 - Les stats d'un match s'ajoutent à un match existant de la compétition (première valeur = domicile).
+
+## Lien d'une page (remplissage automatique)
+- Collez l'adresse de la page dans le champ « Lien de la page » puis « Lire » (zone de texte vide). Le site en ligne lit la page (fonction Cloudflare `functions/api/lire-page.js`, adresse `/api/lire-page`, réservée à l'administrateur), en tire matchs / classement / stats (tableaux, données schema.org SportsEvent), puis montre l'aperçu habituel.
+- Le lien est gardé sur la compétition : bouton « ↻ Mettre à jour depuis ce lien » pour les fois suivantes.
+- La fonction respecte robots.txt et le refus du site (403…), se présente comme « CasaBesports-lecteur », ne lit que des pages publiques. **FFF, FFBB, FFR refusent la lecture automatique** et leurs pages s'affichent par JavaScript : le site le dit simplement et propose le copier-coller ou la capture. Handball et volley : déjà automatiques.
+- Ne fonctionne que sur le site en ligne (pas sur une copie locale sans fonctions).
+
+## Clubs créés d'office
+- À l'ajout de matchs ou d'un classement, chaque équipe sans club sur le site (même discipline) crée un club dans `CASA_SPORT.clubs` (id, nom sans « 2 », « B », « U17 »…, discipline), relié par `teamClub`. Case à décocher dans l'aperçu. Publié avec « Enregistrer et publier » ; ville, logo et infos se complètent dans Contenus du site › Clubs. Aucune donnée de joueur.

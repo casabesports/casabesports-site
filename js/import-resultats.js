@@ -172,14 +172,38 @@
       return { texte: t, format: e === 'docx' ? 'Word' : 'LibreOffice' };
     });
   }
+  // Données structurées des pages (schema.org SportsEvent / Event en JSON-LD) : une ligne « date heure Domicile - Extérieur » par match
+  function evenementsJsonLd(doc) {
+    var out = [];
+    function nom(x) { return x && (typeof x === 'string' ? x : x.name) || ''; }
+    function voir(o) {
+      if (!o || typeof o !== 'object') return;
+      if (Array.isArray(o)) { o.forEach(voir); return; }
+      var t = [].concat(o['@type'] || []).join(' ');
+      if (/Event/.test(t) && o.startDate) {
+        var d = String(o.startDate).match(/(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?/), dom = nom(o.homeTeam), ext = nom(o.awayTeam);
+        if (!dom && Array.isArray(o.competitor) && o.competitor.length === 2) { dom = nom(o.competitor[0]); ext = nom(o.competitor[1]); }
+        if (!dom && o.name && / [-–] | vs\.? /i.test(o.name)) { var p = o.name.split(/ [-–] | vs\.? /i); dom = p[0]; ext = p[1]; }
+        if (d && dom && ext) { out.push(d[3] + '/' + d[2] + '/' + d[1] + (d[4] ? ' ' + d[4] + 'h' + d[5] : '') + '\n' + dom.trim() + ' - ' + ext.trim()); return; }
+      }
+      Object.keys(o).forEach(function (k) { if (o[k] && typeof o[k] === 'object') voir(o[k]); });
+    }
+    doc.querySelectorAll('script[type="application/ld+json"]').forEach(function (s) { try { voir(JSON.parse(s.textContent)); } catch (e) { /* bloc illisible */ } });
+    return out;
+  }
   function lireHtml(f) {
     return lireTexteFichier(f).then(function (h) {
       var doc = new DOMParser().parseFromString(h, 'text/html');
-      doc.querySelectorAll('script,style,noscript').forEach(function (n) { n.remove(); });
+      var ld = evenementsJsonLd(doc), scripts = doc.querySelectorAll('script').length;
+      doc.querySelectorAll('script,style,noscript,template,svg,nav,footer').forEach(function (n) { n.remove(); });
       doc.querySelectorAll('tr').forEach(function (tr) { tr.textContent = Array.prototype.map.call(tr.children, function (c) { return c.textContent.replace(/\s+/g, ' ').trim(); }).join('\t') + '\n'; });
       doc.querySelectorAll('br').forEach(function (b) { b.replaceWith('\n'); });
       doc.querySelectorAll('p,div,li,h1,h2,h3,h4,h5,h6,section,article').forEach(function (n) { n.append('\n'); });
-      return { texte: (doc.body ? doc.body.textContent : h).replace(/[  ]+/g, ' ').replace(/\n\s*\n+/g, '\n'), format: 'Page web' };
+      var texte = (doc.body ? doc.body.textContent : h).replace(/[ \u00a0]+/g, ' ').replace(/\n\s*\n+/g, '\n').trim();
+      if (ld.length) texte = ld.join('\n') + '\n\n' + texte;
+      // page presque vide alors qu'elle contient beaucoup de scripts : elle s'affiche par JavaScript (données chargées après coup)
+      var vide = !ld.length && texte.replace(/\s/g, '').length < 300 && scripts > 3;
+      return { texte: texte, format: 'Page web', vide: vide };
     });
   }
 
@@ -196,6 +220,60 @@
     if (/^html?$/.test(e) || type === 'text/html') return lireHtml(f);
     if (e === 'doc') return Promise.reject(new Error('Ancien format Word (.doc) : enregistrez-le en .docx ou copiez-collez le texte'));
     return lireTexteFichier(f).then(function (t) { return { texte: t, format: e === 'ics' ? 'Agenda .ics' : (e ? e.toUpperCase() : 'Texte') }; });
+  }
+
+  // ---------- Lien d'une page : lu par la fonction /api/lire-page (functions/api/lire-page.js), puis traité comme un fichier ----------
+  var DEJA_AUTO = [[/(^|\.)ffhandball\.fr$/, 'Le handball'], [/(^|\.)ffvbbeach\.org$/, 'Le volley']];
+  var REFUS_CONNUS = [[/(^|\.)fff\.fr$/, 'La Fédération française de football (fff.fr)'], [/(^|\.)ffbb\.com$/, 'La Fédération française de basket (ffbb.com)'], [/(^|\.)ffr\.fr$/, 'La Fédération française de rugby (ffr.fr)']];
+  var COPIER = 'Ouvrez la page dans votre navigateur, puis copiez-collez son texte ici (Ctrl+A, Ctrl+C, Ctrl+V ; sur téléphone : appui long › Tout sélectionner › Copier) ou faites une capture d’écran.';
+  function erreur(message, extra) { return Object.assign(new Error(message), extra || {}); }
+  function lireLien(adresse, jeton, progres) {
+    var u; try { u = new URL(String(adresse || '').trim()); } catch (e) { return Promise.reject(erreur('Adresse de page invalide : collez l’adresse complète, qui commence par https://')); }
+    var auto = DEJA_AUTO.find(function (d) { return d[0].test(u.hostname); });
+    if (auto) return Promise.reject(erreur(auto[1] + ' se met déjà à jour tout seul chaque jour sur Le Terrain : inutile de l’importer.', { deja: true }));
+    if (!jeton) return Promise.reject(erreur('Connectez-vous avec le compte administrateur pour lire un lien.'));
+    var connu = REFUS_CONNUS.find(function (d) { return d[0].test(u.hostname); });
+    if (progres) progres('Lecture de la page ' + u.hostname);
+    return fetch('/api/lire-page', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + jeton }, body: JSON.stringify({ url: u.href }) })
+      .then(function (r) { return r.json().catch(function () { throw erreur('La lecture des liens n’est pas disponible sur cette version du site (elle fonctionne sur le site en ligne). ' + COPIER, { pasDispo: true }); }); },
+        function () { throw erreur('Connexion impossible : vérifiez internet et réessayez.'); })
+      .then(function (d) {
+        if (!d || !d.ok) {
+          var refus = d && (d.raison === 'refus' || d.raison === 'robots');
+          throw erreur((connu && refus ? connu[1] + ' n’autorise pas la lecture automatique de ses pages. ' : ((d && d.message) || 'La page n’a pas pu être lue.') + ' ') +
+            (refus || (d && d.raison === 'injoignable') ? COPIER : ''), { refus: refus });
+        }
+        var nom = (u.pathname.split('/').filter(Boolean).pop() || u.hostname).slice(0, 80), f;
+        if (d.base64) { var bin = atob(d.base64), u8 = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); f = new File([u8], nom.replace(/\.pdf$/i, '') + '.pdf', { type: 'application/pdf' }); }
+        else {
+          var t = d.type || 'text/html', e = /calendar/.test(t) ? '.ics' : /csv/.test(t) ? '.csv' : /html|xml/.test(t) ? '.html' : '.txt';
+          f = /json/.test(t) ? new File([jsonEnTexte(d.texte)], nom + '.txt', { type: 'text/plain' }) : new File([d.texte], nom.replace(/\.[a-z0-9]+$/i, '') + e, { type: t });
+        }
+        return extraire(f, { progres: progres }).then(function (r) {
+          if (r.vide || !String(r.texte || '').trim()) throw erreur((connu ? connu[1] + ' affiche ses résultats avec JavaScript : ' : 'Cette page affiche ses informations avec JavaScript : ') + 'son contenu ne peut pas être lu par le lien. ' + COPIER, { vide: true });
+          return { texte: r.texte, format: 'page ' + u.hostname, url: d.url || u.href };
+        });
+      });
+  }
+  // une réponse JSON : chaque objet devient une ligne « valeur valeur… » (le lecteur de matchs ou de classement s'en sert ensuite)
+  function jsonEnTexte(t) {
+    var lignes = [];
+    function voir(o) {
+      if (Array.isArray(o)) { o.forEach(voir); return; }
+      if (!o || typeof o !== 'object') return;
+      var simples = Object.keys(o).filter(function (k) { return o[k] != null && typeof o[k] !== 'object'; }).map(function (k) { return String(o[k]); });
+      if (simples.length >= 2) lignes.push(simples.join('\t'));
+      Object.keys(o).forEach(function (k) { if (o[k] && typeof o[k] === 'object') voir(o[k]); });
+    }
+    try { voir(JSON.parse(t)); } catch (e) { return t; }
+    return lignes.join('\n');
+  }
+
+  // ---------- Clubs : nom du club à partir du nom d'équipe (« AS Cherbourg 2 », « US Granville U17 » → club) ----------
+  function nomClub(equipe) {
+    var n = String(equipe || '').replace(/\s+/g, ' ').trim().replace(/\s*[([][^)\]]*[)\]]\s*$/, ''), avant;
+    do { avant = n; n = n.replace(/\s+(\d{1,2}|I{1,3}|IV|[A-F]|U\s?\d{1,2}|-\s?\d{1,2}\s?ans|r[ée]serves?|f[ée]minines?|f[ée]m\.?|seniors?|v[ée]t[ée]rans?|jeunes)$/i, '').trim(); } while (n !== avant && n.length > 2);
+    return n || String(equipe || '').trim();
   }
 
   // ---------- Classement ----------
@@ -368,7 +446,7 @@
     return bs >= 0.8 ? best : null;
   }
 
-  var api = { extraire: extraire, classement: classement, appliquer: appliquer, stats: stats, genre: genre, rapprocher: rapprocher, nettoyerOcr: nettoyerOcr, lignesPdf: lignesPdf, COLS: COLS };
+  var api = { extraire: extraire, lireLien: lireLien, nomClub: nomClub, jsonEnTexte: jsonEnTexte, classement: classement, appliquer: appliquer, stats: stats, genre: genre, rapprocher: rapprocher, nettoyerOcr: nettoyerOcr, lignesPdf: lignesPdf, COLS: COLS };
   root.CasaImportRes = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : this);

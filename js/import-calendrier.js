@@ -62,6 +62,8 @@
     t = propre(t);
     if (t.length < 2 || t.length > 70 || !/[A-Za-zÀ-ÿ]/.test(t)) return false;
     if (BRUIT.test(t) || SEUL.test(t) || JOURS.test(sansAccent(t).toLowerCase())) return false;
+    // ligne de tableau (classement, en-tête) : trop de chiffres ou des symboles de colonnes
+    if ((t.match(/\d+/g) || []).length >= 3 || /[#|]/.test(t)) return false;
     return true;
   }
   // « A 2 - 1 B », « A - B », « A vs B », « A / B »
