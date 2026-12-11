@@ -2304,7 +2304,8 @@ class Component extends DCLogic {
     const dCompId = compsHere.some((c) => c.id === s.dComp) ? s.dComp : (compsHere[0] || {}).id;
     const dComps = compsHere.map((c) => Object.assign(pill(c.id === dCompId), { label: (String(c.label || '').charAt(0).toUpperCase() + String(c.label || '').slice(1)), cur: c.id === dCompId ? 'is-on' : '', pick: () => this.setState({ dComp: c.id }) }));
     const inComp = allM.filter((m) => m.sport === s.dSport && m.compId === dCompId);
-    const sportHasData = inComp.length > 0;
+    // une compétition qui n'a qu'un classement (sans match saisi) a bien des données à montrer
+    const sportHasData = inComp.length > 0 || (X.tables[dCompId] || []).length > 0;
     const tabDefs = [['live', 'Direct'], ['results', 'Résultats'], ['agenda', 'Agenda'], ['cal', 'Calendrier'], ['table', 'Classement'], ['pronos', 'Pronos']];
     const dTabs = tabDefs.map(([id, label]) => ({ label, sel: s.dTab === id ? 'true' : 'false', color: s.dTab === id ? 'var(--ink)' : 'var(--muted)', line: s.dTab === id ? accent : 'transparent', pick: () => this.setState({ dTab: id }) }));
     const liveM = inComp.filter((m) => m.status === 'live');
