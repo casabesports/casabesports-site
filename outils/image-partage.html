@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<!--
+  Casa Besports — fabrique de l'image de partage du site et de l'application (aperçu des liens
+  sur WhatsApp, Facebook, LinkedIn, X, SMS…). Reprend la couverture de la présentation BE+
+  « Le sport du Cotentin dans la poche » (contenus/diapos.js) au format paysage 1200 × 630.
+  Résultat : assets/partage/be-plus-partage-1200x630.jpg (balises og:image / twitter:image de index.html).
+  Pour la refaire : ouvrir ce fichier depuis la racine du site (serveur local), clic droit › Enregistrer l’image (puis convertir en JPEG qualité 88).
+-->
+<html lang="fr"><head><meta charset="utf-8"><title>Image de partage BE+</title>
+<link rel="stylesheet" href="../assets/polices/polices.css">
+<style>html,body{margin:0;background:#10283A}canvas{display:block}</style></head>
+<body><canvas id="c" width="1200" height="630"></canvas>
+<script>
+(async function () {
+  var W = 1200, H = 630, M = 64;
+  var C = { rade: '#10283A', soleil: '#F2B33D', mu: '#B7C5D1', li: 'rgba(255,255,255,.16)' };
+  var LS = "'League Spartan', 'Arial Black', Arial, sans-serif", BC = "'Barlow Condensed', 'Arial Narrow', Arial, sans-serif", MU = "Mulish, Arial, sans-serif";
+  await Promise.all(['900 80px League Spartan', '700 24px Barlow Condensed', '400 26px Mulish'].map(function (f) { return document.fonts.load(f); }));
+  function img(src) { return new Promise(function (ok) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = function () { ok(null); }; i.src = src; }); }
+  var accueil = await img('../assets/diapos/accueil.jpg'), terrain = await img('../assets/diapos/terrain.jpg');
+  var cv = document.getElementById('c'), ctx = cv.getContext('2d');
+  function espace(txt, x, y, sp, align) {
+    var w = 0, ch = txt.split(''); ch.forEach(function (c, k) { w += ctx.measureText(c).width + (k < ch.length - 1 ? sp : 0); });
+    var x0 = align === 'right' ? x - w : align === 'center' ? x - w / 2 : x;
+    ch.forEach(function (c) { ctx.fillText(c, x0, y); x0 += ctx.measureText(c).width + sp; });
+  }
+  function rrect(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+  function telephone(im, x, y, w) {
+    var h = w / 0.462, p = w * 0.035;
+    ctx.save(); ctx.shadowColor = 'rgba(5,12,20,.5)'; ctx.shadowBlur = 44; ctx.shadowOffsetY = 20;
+    ctx.fillStyle = '#05090F'; rrect(x, y, w, h, w * 0.13); ctx.fill(); ctx.restore();
+    ctx.save(); rrect(x + p, y + p, w - 2 * p, h - 2 * p, w * 0.1); ctx.clip();
+    if (im) { var r = Math.max((w - 2 * p) / im.width, (h - 2 * p) / im.height); ctx.drawImage(im, x + p, y + p, im.width * r, im.height * r); }
+    ctx.restore();
+    ctx.fillStyle = '#05090F'; rrect(x + w / 2 - w * 0.14, y + p + 6, w * 0.28, w * 0.065, w * 0.03); ctx.fill();
+  }
+  // fond « rade » + halo
+  ctx.fillStyle = C.rade; ctx.fillRect(0, 0, W, H);
+  var g = ctx.createRadialGradient(W * 0.85, H * 0.1, 40, W * 0.85, H * 0.1, W * 0.9); g.addColorStop(0, 'rgba(255,255,255,.08)'); g.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  // téléphones (à droite, coupés au-dessus du bas de page)
+  ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H - 70); ctx.clip();
+  var pw = 250;
+  ctx.save(); ctx.translate(838, 150); ctx.rotate(-0.06); telephone(terrain, -pw / 2, 0, pw * 0.94); ctx.restore();
+  ctx.save(); ctx.translate(1050, 104); ctx.rotate(0.05); telephone(accueil, -pw / 2, 0, pw); ctx.restore();
+  ctx.restore();
+  // logo BE+
+  ctx.textBaseline = 'alphabetic';
+  ctx.font = '900 44px ' + LS; ctx.fillStyle = '#fff'; ctx.fillText('BE', M, 82);
+  var lw = ctx.measureText('BE').width; ctx.fillStyle = C.soleil; ctx.fillText('+', M + lw + 2, 82);
+  // surtitre
+  ctx.font = '700 25px ' + BC; ctx.fillStyle = C.soleil; espace('CASA BESPORTS · L’APPLICATION', M, 168, 4);
+  // titre
+  ctx.font = '900 78px ' + LS;
+  var lignes = [[['LE', 0], ['SPORT', 0], ['DU', 0]], [['COTENTIN', 1], ['DANS', 0]], [['LA', 0], ['POCHE', 0]]];
+  var y = 248, sp = ctx.measureText(' ').width;
+  lignes.forEach(function (l) { var x = M; l.forEach(function (w) { ctx.fillStyle = w[1] ? C.soleil : '#fff'; ctx.fillText(w[0], x, y); x += ctx.measureText(w[0]).width + sp; }); y += 76; });
+  // texte
+  ctx.font = '400 26px ' + MU; ctx.fillStyle = C.mu;
+  ctx.fillText('Le site Casa Besports et l’application BE+,', M, y + 14);
+  ctx.fillText('expliqués étape par étape.', M, y + 50);
+  // bas de page
+  ctx.fillStyle = C.li; ctx.fillRect(M, H - 70, W - 2 * M, 2);
+  ctx.font = '700 24px ' + BC; ctx.fillStyle = '#fff'; espace('LE MÉDIA SPORT DE LA MANCHE', M, H - 30, 4);
+  espace('CASABESPORTS.FR', W - M, H - 30, 4, 'right');
+  document.title = 'pret';
+})();
+</script></body></html>

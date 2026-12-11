@@ -149,6 +149,8 @@ function render(html, meta) {
   if (meta.image) {
     set(/<meta property="og:image" content="[^"]*">/, '<meta property="og:image" content="' + esc(meta.image) + '">');
     set(/<meta name="twitter:image" content="[^"]*">/, '<meta name="twitter:image" content="' + esc(meta.image) + '">');
+    // Les dimensions et la description de l'image de partage par défaut ne valent pas pour l'image de la page
+    html = html.replace(/<meta property="og:image:(type|width|height|alt)" content="[^"]*">\n?/g, '').replace(/<meta name="twitter:image:alt" content="[^"]*">\n?/, '');
     if (meta.imageAlt) html = html.replace('</head>', '<meta property="og:image:alt" content="' + esc(meta.imageAlt) + '"></head>');
   }
   // Les adresses hreflang pointent vers la page elle-même
