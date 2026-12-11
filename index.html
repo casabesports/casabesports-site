@@ -11450,10 +11450,7 @@ img, video, canvas, svg { max-width: 100%; }
 
 
 <!-- ================= BOUTONS FLOTTANTS ================= -->
-<button type="button" class="fab glass lift16 fab-lieu" onClick="{{togglePlace}}" aria-label="Lieu en arrière-plan : {{place.name}}" style="left: 16px; bottom: 16px; border-radius: 0; min-height: 48px; padding: 0 1rem 0 .5rem; display: flex; align-items: center; gap: .6rem; border: 1px solid var(--line); color: var(--text)">
-  <span style="width: 34px; height: 34px; border-radius: 50%; overflow: hidden; flex: none; border: 2px solid var(--surface)"><img src="{{place.img}}" alt="" style="width: 100%; height: 100%; object-fit: cover"></span>
-  <span class="fab-lieu-txt" style="text-align: left; line-height: 1.1"><span class="cond" style="display: block; font-size: 11px; color: var(--gold-text)">Lieu · {{place.year}}</span><span style="font-weight: 800; font-size: 13.5px">{{place.short}}</span></span>
-</button>
+<!-- bouton flottant « Lieu · année » retiré à la demande (2026-12-11) : la fiche des lieux reste accessible par le lieu du jour et la recherche -->
 <sc-if value="{{showToTop}}" hint-placeholder-val="{{ false }}">
   <button type="button" class="fab lift22" onClick="{{toTop}}" aria-label="Revenir en haut" style="right: 92px; bottom: 22px; width: 48px; height: 48px; border-radius: 50%; background: var(--surface); color: var(--text); border: 1px solid var(--line); display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"></path></svg></button>
 </sc-if>
