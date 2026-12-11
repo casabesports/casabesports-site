@@ -38,6 +38,7 @@
       '🧊': '<path d="M12 2.5l8.5 4.8v9.4L12 21.5l-8.5-4.8V7.3z"/><path d="M3.5 7.3L12 12l8.5-4.7M12 12v9.5"/>',
       '✏': '<path d="M4 20l1.2-4.6L16.5 4.1a1.6 1.6 0 012.3 0l1.1 1.1a1.6 1.6 0 010 2.3L8.6 18.8z"/><path d="M14 6.5l3.5 3.5"/>',
       '⚽': '<circle cx="12" cy="12" r="8.5"/><path d="M12 8.2l3.2 2.3-1.2 3.8h-4l-1.2-3.8z"/><path d="M12 8.2V3.6M15.2 10.5l4.2-1.4M14 14.3l2.6 3.6M10 14.3l-2.6 3.6M8.8 10.5L4.6 9.1"/>',
+      '📚': '<path d="M4 4h6v16H4zM10 4h5v16h-5z"/><path d="M15.5 5.2l4.3-1.1 3.2 15.6-4.3 1.1z"/><path d="M4 8h6M10 8h5M4 16h6M10 16h5"/>',
       '✕': '<path d="M5 5l14 14M19 5L5 19"/>'
     };
     var o = {}; Object.keys(P).forEach(function (k) { o[k] = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" stroke-linejoin="miter">' + P[k] + '</svg>'; });
@@ -2101,6 +2102,10 @@
       sayStep(steps[1]); // lancé dans le geste du doigt : indispensable pour que l'iPhone accepte de parler
     }
     // « Le match BE+ » (js/match-be.js) : match complet simulé avec la compo, le maillot et les noms saisis ici
+    function openPostes(label) {
+      if (!window.CasaPostes) { toast('Bibliothèque des postes indisponible'); return; }
+      window.CasaPostes.open({ sport: sp().id, poste: label, direct: !!label });
+    }
     function openMatch() {
       if (!window.CasaMatch) { toast('Le match n’est pas encore chargé, réessayez dans un instant'); return; }
       if (sim) stopSim(); var x = sp(); if (x.id !== 'football') { toast('Le match BE+ existe pour le football'); return; }
@@ -2249,7 +2254,8 @@
       stage.addEventListener('pointermove', function (e) { if (p0 && L.angle !== 'libre' && Math.hypot(e.clientX - p0.x, e.clientY - p0.y) > 12) { p0 = null; setAngle('libre'); setHint('Vue libre : tournez et zoomez au doigt'); } });
       stage.addEventListener('pointerup', function () { p0 = null; }); })();
     var matchBtn = tool('⚽', 'Match 3 min', function () { openMatch(); }, 'Regarder un match avec vos consignes (3 min)'); S.matchBtn = matchBtn;
-    S.stageButtons = [drawBtn, simBtn, matchBtn, recBtn, recPause, angleTool, tvBtn];
+    var postesBtn = tool('📚', 'Postes', function () { openPostes(); }, 'Bibliothèque des postes : rôle, zone et déplacements de chaque poste');
+    S.stageButtons = [drawBtn, simBtn, matchBtn, postesBtn, recBtn, recPause, angleTool, tvBtn];
     S.stop = function () { sim = null; hush(); if (rec) stopRec(); try { if (foule.ctx()) foule.ctx().close(); } catch (e) {} };
     function sel(label, opts, cur0, fn) { var s = el('select', { 'aria-label': label, title: label }); opts.forEach(function (o) { var op = el('option', { value: o[0] }, o[1]); if (String(o[0]) === String(cur0)) op.selected = true; s.appendChild(op); }); s.onchange = function () { fn(s.value); }; return s; }
     function compoText(sep) { var x = sp(), N = names(), C = cap(); return L.team + ' · ' + x.label + ' (' + form() + ')' + sep + N.map(function (n, i) { return (sep === '\n' ? (i + 1) + '. ' : '') + n + (i === C ? ' (C)' : ''); }).join(sep === '\n' ? '\n' : ', '); }
@@ -2359,7 +2365,8 @@
         lbl('Feuille de match · C = capitaine');
         var g = el('div', { class: 'cbar-grid' }), P = x.postes[form()], N = names(), C = cap();
         N.forEach(function (n, i) {
-          var lab = el('label', null, '<span class="cbar-num">' + (i + 1) + '</span><span class="cbar-pos">' + esc(P[i]) + '</span>');
+          var lab = el('label', null, '<span class="cbar-num">' + (i + 1) + '</span><span class="cbar-pos" role="button" tabindex="0" title="Voir la fiche du poste" style="cursor:pointer;text-decoration:underline dotted">' + esc(P[i]) + '</span>');
+          lab.querySelector('.cbar-pos').addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); openPostes(P[i]); });
           var inp = el('input', { value: n, 'aria-label': 'Joueur ' + (i + 1) }); inp.onchange = function () { names()[i] = inp.value.slice(0, 18) || ('Joueur ' + (i + 1)); save(); build(); if (i === cap()) renderPanel(); };
           var cb = el('button', { type: 'button', title: 'Capitaine', 'aria-label': 'Nommer ' + n + ' capitaine', class: 'cbar-btn', 'aria-pressed': String(i === C), onclick: function () { L.captain[x.id] = i; save(); build(); renderPanel(); } }, 'C');
           lab.appendChild(inp); lab.appendChild(cb); g.appendChild(lab);
@@ -2376,6 +2383,7 @@
           else { LS.set('cb-lineup-pending', txt); toast('Compo prête : ouvrez le Club House pour la publier'); }
         }));
         r2.appendChild(btn('📖 Règlement', function () { showRules(x.id); }));
+        r2.appendChild(btn('📚 Postes', function () { openPostes(); }));
         r2.appendChild(btn('Réinitialiser', function () { L.pos[x.id] = null; L.ball[x.id] = null; save(); build(); }));
         body.appendChild(r2);
       } else if (tab === 'seance') {
