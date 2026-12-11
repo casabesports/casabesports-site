@@ -11,7 +11,13 @@
 <meta property="og:site_name" content="Casa Besports">
 <meta property="og:title" content="Casa Besports — Le média sport de la Manche">
 <meta property="og:description" content="Le sport local mérite une vitrine d’élite.">
-<meta property="og:image" content="https://casabesports.fr/assets//BEplus-apercu-lien-1200x1200.png">
+<!-- Image de partage (WhatsApp, Facebook, LinkedIn, X, SMS…) : fabriquée par outils/image-partage.html.
+     Adresse complète sur casabesports.pages.dev : elle reste valable après la bascule vers casabesports.fr. -->
+<meta property="og:image" content="https://casabesports.pages.dev/assets/partage/be-plus-partage-1200x630.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Le sport du Cotentin dans la poche : le site Casa Besports et l’application BE+">
 <meta property="og:url" content="__SITE_URL__/">
 <meta property="og:type" content="website">
 <link rel="canonical" href="__SITE_URL__/">
@@ -19,7 +25,8 @@
 <link rel="alternate" hreflang="en" href="__SITE_URL__/?lang=en">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Casa Besports — Le média sport de la Manche">
-<meta name="twitter:image" content="https://casabesports.fr/assets//BEplus-apercu-lien-1200x1200.png">
+<meta name="twitter:image" content="https://casabesports.pages.dev/assets/partage/be-plus-partage-1200x630.jpg">
+<meta name="twitter:image:alt" content="Le sport du Cotentin dans la poche : le site Casa Besports et l’application BE+">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"NewsMediaOrganization","@id":"__SITE_URL__/#organisation","name":"Casa Besports","alternateName":"BE+","url":"__SITE_URL__/","logo":{"@type":"ImageObject","url":"__SITE_URL__/assets/app/icon-512.png","width":512,"height":512},"areaServed":"Cotentin, Manche, Normandie","inLanguage":["fr","en"],"sameAs":[]},{"@type":"WebSite","@id":"__SITE_URL__/#site","name":"Casa Besports","alternateName":"BE+","url":"__SITE_URL__/","publisher":{"@id":"__SITE_URL__/#organisation"},"inLanguage":"fr"}]}</script>
 <meta property="og:locale" content="fr_FR">
@@ -11450,10 +11457,7 @@ img, video, canvas, svg { max-width: 100%; }
 
 
 <!-- ================= BOUTONS FLOTTANTS ================= -->
-<button type="button" class="fab glass lift16 fab-lieu" onClick="{{togglePlace}}" aria-label="Lieu en arrière-plan : {{place.name}}" style="left: 16px; bottom: 16px; border-radius: 0; min-height: 48px; padding: 0 1rem 0 .5rem; display: flex; align-items: center; gap: .6rem; border: 1px solid var(--line); color: var(--text)">
-  <span style="width: 34px; height: 34px; border-radius: 50%; overflow: hidden; flex: none; border: 2px solid var(--surface)"><img src="{{place.img}}" alt="" style="width: 100%; height: 100%; object-fit: cover"></span>
-  <span class="fab-lieu-txt" style="text-align: left; line-height: 1.1"><span class="cond" style="display: block; font-size: 11px; color: var(--gold-text)">Lieu · {{place.year}}</span><span style="font-weight: 800; font-size: 13.5px">{{place.short}}</span></span>
-</button>
+<!-- bouton flottant « Lieu · année » retiré à la demande (2026-12-11) : la fiche des lieux reste accessible par le lieu du jour et la recherche -->
 <sc-if value="{{showToTop}}" hint-placeholder-val="{{ false }}">
   <button type="button" class="fab lift22" onClick="{{toTop}}" aria-label="Revenir en haut" style="right: 92px; bottom: 22px; width: 48px; height: 48px; border-radius: 50%; background: var(--surface); color: var(--text); border: 1px solid var(--line); display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"></path></svg></button>
 </sc-if>
@@ -11941,7 +11945,7 @@ img, video, canvas, svg { max-width: 100%; }
 <script>
   /* Chargement à la demande : la 3D (réalité augmentée) et la carte de Normandie ne sont téléchargées
      que lorsqu'on ouvre ces fonctions, pour que le site s'affiche plus vite. */
-  window.CASA_LIBS = { analyse: ['js/analyse-video.js?v=__VERSION__'], ar: ['js/three.min.js', 'js/ar-main.js?v=__VERSION__', 'js/realite-augmentee.js?v=__VERSION__'], carte: ['js/leaflet.js?v=__VERSION__', 'js/carte-normandie.js?v=__VERSION__'], parcours: ['js/leaflet.js?v=__VERSION__', 'js/parcours.js?v=__VERSION__'], lineup: ['contenus/droits.js?v=__VERSION__', 'js/lineup.js?v=__VERSION__'], studio: ['js/studio.js?v=__VERSION__'], causeries: ['js/causeries-tableau.js?v=__VERSION__', 'js/causeries.js?v=__VERSION__'], trajectoire: ['js/trajectoire.js?v=__VERSION__'], sponsors: ['js/sponsors.js?v=__VERSION__'], diapos: ['js/diapos.js?v=__VERSION__'] };
+  window.CASA_LIBS = { analyse: ['js/analyse-video.js?v=__VERSION__'], ar: ['js/three.min.js', 'js/ar-main.js?v=__VERSION__', 'js/realite-augmentee.js?v=__VERSION__', 'js/match-be.js?v=__VERSION__', 'contenus/postes.js?v=__VERSION__', 'js/postes.js?v=__VERSION__', 'js/je-fais-quoi.js?v=__VERSION__'], carte: ['js/leaflet.js?v=__VERSION__', 'js/carte-normandie.js?v=__VERSION__'], parcours: ['js/leaflet.js?v=__VERSION__', 'js/parcours.js?v=__VERSION__'], lineup: ['contenus/droits.js?v=__VERSION__', 'js/lineup.js?v=__VERSION__'], studio: ['js/studio.js?v=__VERSION__'], causeries: ['js/causeries-tableau.js?v=__VERSION__', 'js/causeries.js?v=__VERSION__'], trajectoire: ['js/trajectoire.js?v=__VERSION__'], sponsors: ['js/sponsors.js?v=__VERSION__'], diapos: ['js/diapos.js?v=__VERSION__'] };
   window.CasaCharge = (function () {
     var done = {};
     function one(src) {
@@ -12198,6 +12202,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 <script src="js/app.js?v=__VERSION__"></script>
 <script src="js/apropos-navire.js?v=__VERSION__"></script>
 <script src="js/import-calendrier.js?v=__VERSION__"></script>
+<script src="js/import-resultats.js?v=__VERSION__"></script>
 <script src="js/admin.js?v=__VERSION__"></script>
 <script src="js/espace-partenaire.js?v=__VERSION__"></script>
 <script src="js/redaction-ia.js?v=__VERSION__"></script>
