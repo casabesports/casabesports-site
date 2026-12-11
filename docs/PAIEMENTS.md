@@ -89,7 +89,11 @@ ou Supabase › Edge Functions › `stripe-webhook` › **Logs**.
 
 ## Étape 7 · Passer aux vrais paiements
 
-1. Stripe › **Activer votre compte** : il faut le **SIRET**, l'**adresse du siège**, un **IBAN au nom de la société** et une pièce d'identité du président.
+1. Stripe › **Activer votre compte**. Casa Besports est exploité par une **entreprise individuelle** (micro-entreprise) : choisissez le type
+   « Entreprise individuelle », puis saisissez le **SIREN 931 521 009**, l'adresse du siège (celle de l'avis INSEE / Pappers),
+   l'activité (production audiovisuelle sportive, abonnements numériques et boutique), le site `https://casabesports.pages.dev`,
+   la **pièce d'identité du titulaire** et l'**IBAN** du compte professionnel. L'IBAN se tape uniquement dans Stripe :
+   il ne doit jamais être écrit dans le site, ce dépôt ou une conversation.
 2. Stripe › Paramètres › **Informations publiques** : nom affiché sur les relevés bancaires (ex. CASABESPORTS), e-mail et téléphone du service client.
    Paramètres › **E-mails clients** : activez l'envoi des reçus pour les paiements réussis.
 3. Quittez le mode test (interrupteur « Environnement de test »), puis refaites en mode réel :
