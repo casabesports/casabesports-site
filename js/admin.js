@@ -3040,10 +3040,22 @@
       });
       return { nouveaux: Object.keys(a_creer).map(function (q) { return a_creer[q]; }), liens: liens };
     }
+    // Clubs créés d'office qui ne servent plus (classement remplacé) ou au nom illisible (débris d'une capture mal lue) : retirés
+    function nettoyerClubs() {
+      var utilisees = {}; Object.keys(v.tables || {}).forEach(function (k) { (v.tables[k] || []).forEach(function (r) { utilisees[r.team] = 1; }); });
+      (v.matches || []).forEach(function (m) { utilisees[m.home] = 1; utilisees[m.away] = 1; });
+      var illisible = function (n) { return /[®©@|\[\]{}]/.test(n) || !/^[A-Za-zÀ-ÿ0-9]/.test(String(n).trim()); };
+      Object.keys(v.teamClub || {}).forEach(function (t) { if (!utilisees[t] && illisible(t)) delete v.teamClub[t]; });
+      var servis = {}; Object.keys(v.teamClub || {}).forEach(function (t) { if (utilisees[t]) servis[v.teamClub[t]] = 1; });
+      var avant = (v.clubs || []).length;
+      v.clubs = (v.clubs || []).filter(function (c) { return servis[c.id] || !(c.auto || illisible(c.name)); });
+      Object.keys(v.teamClub || {}).forEach(function (t) { if (!utilisees[t] && !v.clubs.some(function (c) { return c.id === v.teamClub[t]; }) && !spClubs().some(function (c) { return c.id === v.teamClub[t]; })) delete v.teamClub[t]; });
+      return avant - v.clubs.length;
+    }
     function appliquerClubs(teams) {
       if (st.creerClubs === false) return [];
       var r = clubsAbsents(teams); v.clubs = v.clubs || [];
-      r.nouveaux.forEach(function (c) { v.clubs.push({ id: c.id, name: c.name, sport: c.sport, city: '' }); });
+      r.nouveaux.forEach(function (c) { v.clubs.push({ id: c.id, name: c.name, sport: c.sport, city: '', auto: true }); });
       Object.keys(r.liens).forEach(function (t) { if (!v.teamClub[t]) v.teamClub[t] = r.liens[t]; });
       return r.nouveaux.map(function (c) { return c.name; });
     }
@@ -3153,7 +3165,7 @@
         rows.forEach(function (r) { var o = t.find(function (x) { return cle(x.team) === cle(r.team); }); if (o && !r.form) r.form = o.form || ''; });
         v.tables[cur.id] = rows; nouv = rows.length;
       } else rows.forEach(function (r) { var o = t.find(function (x) { return cle(x.team) === cle(r.team); }); if (o) { if (!r.form) r.form = o.form || ''; Object.assign(o, r); } else { t.push(r); } nouv++; });
-      var cl = appliquerClubs(rows.map(function (r) { return r.team; }));
+      var cl = appliquerClubs(rows.map(function (r) { return r.team; })); nettoyerClubs();
       vider(); spMark(); render();
       fini(nouv + ' équipe(s) dans le classement' + (cl.length ? ', ' + cl.length + ' club(s) créé(s)' : '') + '. Vérifiez avec « Aperçu sur le site », puis « Enregistrer et publier ».');
     }
@@ -3238,7 +3250,7 @@
     } else if (res && res.genre === 'classement') {
       var c = res.cl, ncl = c.rows.filter(function (x) { return x.ok; }).length;
       box.push(E('p', { class: 'cba-sub', style: 'margin:.9rem 0 .4rem' }, E('strong', {}, 'Aperçu : classement. '), c.rows.length + ' équipe(s) trouvée(s)' + (c.ignorees ? ', ' + c.ignorees + ' ligne(s) non reconnue(s)' : '') + '. ' +
-        (c.entete ? 'Colonnes reconnues grâce à l’en-tête du tableau.' : 'Colonnes devinées à partir des chiffres (J = G + N + P…) : vérifiez-les.') + ' Changez une colonne dans les menus si elle est mal rangée.'));
+        (c.entete ? 'Colonnes reconnues grâce à l’en-tête du tableau.' : c.parDefaut ? 'Colonnes rangées dans l’ordre habituel (Pts, J, G, N, P…) car certains chiffres sont mal lus : vérifiez-les.' : 'Colonnes devinées à partir des chiffres (J = G + N + P…) : vérifiez-les.') + ' Changez une colonne dans les menus si elle est mal rangée.'));
       if (c.lignes.length) {
         box.push(E('div', { style: 'overflow-x:auto' }, E('table', { class: 'cba-tbl cba-imp-tbl' },
           E('thead', {},

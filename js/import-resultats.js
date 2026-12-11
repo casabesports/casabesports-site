@@ -286,7 +286,8 @@
   // découpe en mots (tabulations comprises) : le nom de l'équipe est recollé ensuite
   function morceaux(l) { return String(l).trim().split(/\s+/).filter(Boolean); }
   function lireLigne(l) {
-    var m = morceaux(l), illisible = 0;
+    // « 8.10 » : deux nombres collés par la lecture de la capture
+    var m = morceaux(l).reduce(function (a, t) { return a.concat(/^\d{1,3}\.\d{1,3}$/.test(t) ? t.split('.') : [t]); }, []), illisible = 0;
     // bouts illisibles en fin de ligne (« =. », « — ») : une case mal lue, gardée vide
     while (m.length && /^[^A-Za-zÀ-ÿ0-9]{1,3}$/.test(m[m.length - 1])) { m.pop(); illisible++; }
     if (m.length < 4) return null;
@@ -300,10 +301,13 @@
     if (nums.length < 3) return null;
     var rang = null;
     if (tete.length && /^\d{1,2}(er|e|è|ème|\.|\))?$/i.test(tete[0])) { rang = parseInt(tete[0], 10); tete = tete.slice(1); }
+    // débris de la capture avant le nom (logo, flèche de progression « ®1 », « (a) », « | », « 422 »…)
+    while (tete.length > 1 && bout(tete[0])) tete = tete.slice(1);
     var team = tete.join(' ').replace(/^[\s.\-–—|·:,;)*]+|[\s.\-–—|·:,;(*]+$/g, '').replace(/\s+/g, ' ').trim();
     if (!/[A-Za-zÀ-ÿ]{2,}/.test(team) || team.length > 70) return null;
     return { rang: rang, team: team, nums: nums, illisible: illisible, forme: forme.replace(/P/g, 'D').replace(/G/g, 'V').slice(-5) };
   }
+  function bout(t) { return /[®©@&|\[\]{}();\/\\#*°§«»<>=_~^%$£€+!?]/.test(t) || /^\d+$/.test(t) || t.length === 1 || /^\d+\W*$/.test(t) || /^\W+$/.test(t) || /^[a-z]\W$/.test(t); }
   function lireEntete(l) {
     var m = morceaux(sansAccent(l).toLowerCase()), out = [], vus = 0;
     m.forEach(function (t) {
@@ -337,7 +341,7 @@
       return true;
     });
     var cols = entete && entete.length >= N ? entete.slice(entete.length - N) : deviner(rows, N);
-    return { lignes: rows, colonnes: cols, entete: !!(entete && entete.length >= N), ignorees: ign };
+    return { lignes: rows, colonnes: cols, entete: !!(entete && entete.length >= N), parDefaut: !!cols.parDefaut, ignorees: ign };
   }
   // Sans en-tête : on cherche les colonnes qui « tiennent » (J = G + N + P, Diff = BP − BC, Pts = 3G + N…)
   function deviner(rows, N) {
@@ -354,7 +358,7 @@
       if (col(a).some(function (x) { return x < 0; }) || !col(a).some(function (x) { return x > 0; }) || (rows.length > 2 && ecart(a) > 4)) continue;
       var s2 = part(function (v) { return v[a] === v[b] + v[c] + (d >= 0 ? v[d] : 0); });
       var sc = s2 + (d >= 0 ? 0.01 : 0) - (a > b ? 0.005 : 0);
-      if (s2 >= 0.8 && (!best || sc > best.sc)) best = { a: a, b: b, c: c, d: d, sc: sc };
+      if (s2 >= 0.7 && (!best || sc > best.sc)) best = { a: a, b: b, c: c, d: d, sc: sc };
     }
     if (best) { cols[best.a] = 'j'; cols[best.b] = 'g'; cols[best.c] = 'p'; if (best.d >= 0) cols[best.d] = 'n'; }
     // diff = bp - bc, parmi les colonnes restantes
@@ -364,9 +368,15 @@
       var s = part(function (v) { return v[c] === v[a] - v[b]; });
       var ok = col(c).some(function (x) { return x !== 0; });
       var sc2 = s + (col(c).some(function (x) { return x < 0; }) ? 0.05 : 0) + (a < b && b < c ? 0.02 : 0);
-      if (ok && s >= 0.8 && (!best || sc2 > best.s)) best = { a: a, b: b, c: c, s: sc2 };
+      if (ok && s >= 0.7 && (!best || sc2 > best.s)) best = { a: a, b: b, c: c, s: sc2 };
     }
     if (best) { cols[best.a] = 'bp'; cols[best.b] = 'bc'; cols[best.c] = 'diff'; }
+    // rien trouvé (chiffres mal lus) : ordre le plus courant sur les sites des fédérations, à vérifier dans l'aperçu
+    if (cols.indexOf('j') < 0) {
+      var ORDRES = { 3: ['pts', 'j', 'diff'], 4: ['pts', 'j', 'g', 'p'], 5: ['pts', 'j', 'g', 'n', 'p'], 6: ['pts', 'j', 'g', 'n', 'p', 'diff'], 7: ['pts', 'j', 'g', 'n', 'p', 'bp', 'bc'],
+        8: ['pts', 'j', 'g', 'n', 'p', 'bp', 'bc', 'diff'], 9: ['pts', 'j', 'g', 'n', 'p', '', 'bp', 'bc', 'diff'], 10: ['pts', 'j', 'g', 'n', 'p', '', 'bp', 'bc', '', 'diff'] };
+      var o = ORDRES[N]; if (o) { cols = o.slice(); cols.parDefaut = true; return cols; }
+    }
     var gi = cols.indexOf('g'), ni = cols.indexOf('n'), pi = cols.indexOf('p');
     // points : une colonne libre qui suit un barème connu, sinon la première ou la dernière libre
     if (gi >= 0) {
