@@ -2740,8 +2740,14 @@ class Component extends DCLogic {
     const upd = (patch) => this.setPost(edRaw.id, patch);
     const sportOpts = ['Football', 'Basketball', 'Rugby', 'Water-polo', 'Trail', 'Handball', 'Natation', 'Tennis', 'Judo', 'Autre'].map((v) => ({ v }));
     const edClubs = D.clubs.slice(0, 14).map((c) => { const on = edRaw.clubs.indexOf(c.id) >= 0; return { label: c.name.replace(/ Football$/, ''), bg: on ? 'var(--inv-bg)' : 'var(--surface)', fg: on ? 'var(--on-inv)' : 'var(--text)', border: on ? 'var(--ink)' : 'var(--line-2)', pick: () => upd({ clubs: on ? edRaw.clubs.filter((x) => x !== c.id) : edRaw.clubs.concat([c.id]) }) }; });
-    const edImgs = libImgs.map((m) => ({ src: m.src, ring: edRaw.img === m.src ? accent : 'transparent', pick: () => upd({ img: m.src }) }));
-    const toolbar = [['Intertitre', '\n\n## Intertitre', 'Insérer un intertitre'], ['Citation', '\n\n> Citation', 'Insérer une citation'], ['Liste', '\n- Élément', 'Insérer une liste'], ['Paragraphe', '\n\nNouveau paragraphe.', 'Insérer un paragraphe'], ['Gras', ' **texte important**', 'Insérer du texte en gras']].map(([label, snip, aria]) => ({ label, aria, run: () => upd({ body: edRaw.body + snip }) }));
+    // Image de une : photos envoyées en ligne (médiathèque) d'abord, puis la photothèque Casa Besports
+    const enLigne = (u) => !!u && !/^(blob:|data:)/.test(u);
+    const mediaPhotos = ((RXD && RXD.media) || []).filter((m) => m.kind === 'photo' && enLigne(m.src) && m.source !== 'casa' && !libImgs.some((l) => l.src === m.src)).slice(0, 30);
+    const edImgs = mediaPhotos.concat(libImgs).map((m) => ({ src: m.src, ring: edRaw.img === m.src ? accent : 'transparent', pick: () => upd({ img: m.src }) }));
+    // Barre d'outils : insère à l'endroit du curseur (ou transforme le texte sélectionné), plus à la fin du texte
+    const insBody = (snip) => { const E2 = RXV && RXV.ed; if (E2 && E2.inserer) E2.inserer(snip); else upd({ body: edRaw.body + (typeof snip === 'function' ? snip('') : snip) }); };
+    const blocR = (f) => (typeof CasaRedac !== 'undefined' && CasaRedac.bloc ? CasaRedac.bloc(f) : (t) => '\n\n' + f(t || '') + '\n\n');
+    const toolbar = [['Intertitre', blocR((t) => '## ' + (t.replace(/^#+\s*/, '') || 'Intertitre')), 'Insérer un intertitre'], ['Citation', blocR((t) => '> « ' + (t.replace(/^>\s*/, '').replace(/^«\s*|\s*»$/g, '') || 'Citation') + ' »'), 'Insérer une citation'], ['Liste', (t) => '\n' + (t ? t.split('\n').map((l) => '- ' + l).join('\n') : '- Élément') + '\n', 'Insérer une liste'], ['Paragraphe', '\n\nNouveau paragraphe.', 'Insérer un paragraphe']].map(([label, snip, aria]) => ({ label, aria, run: () => insBody(snip) }));
     const edModes = [['write', 'Rédaction'], ['preview', 'Aperçu']].map(([id, label]) => ({ label, bg: s.edMode === id ? 'var(--inv-bg)' : 'var(--surface)', fg: s.edMode === id ? 'var(--on-inv)' : 'var(--ink)', pick: () => this.setState({ edMode: id }) }));
     // assistant de rédaction
     const STOP = new Set('les des une pour dans avec sur par aux que qui est son ses leur leurs plus mais nous vous elle elles ils cette ces entre comme tout tous sans sont ont fait faire avant apres depuis encore deja aussi bien tres'.split(' '));

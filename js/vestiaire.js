@@ -47,7 +47,7 @@ var CasaVestiaire = (function () {
   }
 
   // ---------- chargements ----------
-  function resetIfUserChanged() { var u = uid(); if (u !== D.user) { D.user = u; D.mine = null; D.clubs = {}; D.home = null; } }
+  function resetIfUserChanged() { var u = uid(); if (u !== D.user) { D.user = u; D.comptes = null; D.mine = null; D.clubs = {}; D.home = null; } }
   function loadMine(app) {
     if (!uid() || busy.mine) return; busy.mine = 1;
     db(function (c) { return c.from('vestiaire_membres').select('*').eq('user_id', uid()).order('cree_le'); })
@@ -364,18 +364,90 @@ var CasaVestiaire = (function () {
       secOpts: secs.map(function (k) { return { v: k, l: 'Fil ' + (k === 'club' ? 'de tout le club' : k) }; }), multi: secs.length > 1,
       reste: String(1000 - String(f.texte || '').length), isJeunes: cur === 'jeunes', send: send, busy: !!f.busy, err: f.err || '', hasErr: !!f.err, sendLabel: f.busy ? 'Publication…' : 'Publier' };
   }
-  function staffVals(app, club, cd) {
+  // ---------- ajout par l'administrateur : tous les comptes (rpc liste_abonnes) + admin_vestiaire (supabase/postes-notifications.sql) ----------
+  function normA(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’'\-]/g, ' ').replace(/\s+/g, ' ').trim(); }
+  var COULEURS = ['#10283a', '#2f6b4f', '#b5532f', '#3a5a8c', '#7a4f8f', '#8a6d1f', '#2a7f8f'];
+  function couleur(n) { var h = 0; String(n || '').split('').forEach(function (c) { h = (h * 31 + c.charCodeAt(0)) >>> 0; }); return COULEURS[h % COULEURS.length]; }
+  function telA(u) { return u.telephone ? '+' + String(u.telephone).replace(/^\+/, '') : ''; }
+  function nomA(u) { return u.nom || (u.email ? u.email.split('@')[0] : '') || telA(u) || 'Sans nom'; }
+  function loadComptes(app) {
+    if (D.comptes || busy.comptes) return; busy.comptes = 1; D.comptesErr = '';
+    db(function (c) { return c.rpc('liste_abonnes'); }).then(function (r) { D.comptes = r || []; }, function (e) { D.comptes = []; D.comptesErr = String(e && e.message || e || 'Erreur'); })
+      .then(function () { busy.comptes = 0; tick(app); });
+  }
+  function adminFinder(app, club, cd, aj, comme, sec) {
+    var q = aj.q || '', k = normA(q), mots = k.split(' ').filter(Boolean);
+    loadComptes(app);
+    var dans = {}; (cd.membres || []).forEach(function (m) { if (m.statut === 'valide' && m.section === sec && m.qualite !== 'parent') dans[m.user_id] = 1; });
+    var faits = aj.faits || {};
+    var rows = k.length < 2 || !D.comptes ? [] : D.comptes.filter(function (u) {
+      var t = normA([u.nom, u.email, u.telephone, u.numero_membre].join(' '));
+      return mots.every(function (w) { return t.indexOf(w) >= 0; }) && (comme === 'parent' || !dans[u.id] || faits[u.id]);
+    }).slice(0, 8);
+    var res = rows.map(function (u) {
+      var nom = nomA(u), fait = faits[u.id];
+      var deja = (cd.membres || []).filter(function (m) { return m.user_id === u.id && m.statut !== 'refuse'; }).map(function (m) { return SECTIONS[m.section] + (m.statut === 'en_attente' ? ' (demande en attente)' : ''); });
+      return { nom: nom, sous: [u.email, telA(u), deja.length ? 'déjà ici : ' + deja.join(', ') : ''].filter(Boolean).join(' · ') || 'Compte inscrit', ini: initiales(nom) || '?', color: couleur(nom),
+        mode: 'Ajout direct', modeCls: 'is-direct', label: fait || 'Ajouter', fait: !!fait, pas: !fait,
+        go: function () {
+          if (fait || busy['a' + u.id]) return;
+          var enfant = String(aj.enfant || '').trim();
+          if (comme === 'parent' && enfant.length < 2) { app.say('Écrivez d’abord le prénom de l’enfant (et l’initiale du nom).'); return; }
+          var n = comme === 'parent' ? nomCourt(enfant.split(' ')[0], enfant.split(' ').slice(1).join(' ')) || enfant : nom;
+          // Un compte = une ligne par section : on ne remplace pas l'inscription d'un autre enfant
+          var ex = (cd.membres || []).filter(function (m) { return m.user_id === u.id && m.section === sec && m.statut !== 'refuse'; })[0];
+          if (ex && (comme === 'parent' || ex.qualite === 'parent') && normA(ex.nom) !== normA(n)) {
+            app.say(nom + ' est déjà dans la section ' + SECTIONS[sec] + ' (pour ' + ex.nom + '). Un autre enfant s’inscrit depuis le compte du parent : « Rejoindre ce vestiaire » › « Inscrire une autre personne ».'); return;
+          }
+          busy['a' + u.id] = 1;
+          db(function (c) { return c.rpc('admin_vestiaire', { u: u.id, club: club, section: sec, qualite: comme === 'staff' ? 'encadrant' : comme, staff: comme === 'staff', nom: n }); })
+            .then(function (id) {
+              var eq = String(aj.equipe || '').trim().slice(0, 30);
+              return eq && id ? db(function (c) { return c.from('vestiaire_membres').update({ equipe: eq }).eq('id', id); }).catch(function () {}) : null;
+            })
+            .then(function () {
+              var f = Object.assign({}, (ui(app).ajout || {}).faits || {}); f[u.id] = 'Ajouté ✓'; setForm(app, 'ajout', { faits: f });
+              app.say((comme === 'parent' ? nom + ' (parent de ' + n + ')' : nom) + ' est dans le Vestiaire · ' + SECTIONS[sec] + '.'); refresh(app, club);
+            }, function (e) {
+              var m = String(e && e.message || e || '');
+              app.say(/admin_vestiaire|schema cache|PGRST202|does not exist/i.test(m) ? 'Étape à faire une seule fois : lancez supabase/postes-notifications.sql dans Supabase › SQL Editor (guide docs/POSTES-ET-NOTIFICATIONS.md).' : 'Ajout impossible : ' + m.replace(/^.*?ERROR:\s*/, ''));
+            }).then(function () { busy['a' + u.id] = 0; });
+        } };
+    });
+    var sqlTxt = /liste_abonnes|schema cache|PGRST202|does not exist/i.test(D.comptesErr || '') ? 'Étape à faire une seule fois : lancez supabase/abonnes.sql puis supabase/postes-notifications.sql dans Supabase › SQL Editor.' : D.comptesErr ? 'Liste des comptes non chargée : ' + D.comptesErr : '';
+    return { q: q, onQ: function (e) { setForm(app, 'ajout', { q: val(e) }); }, vider: function () { setForm(app, 'ajout', { q: '', faits: {} }); },
+      res: res, has: res.length > 0, busy: k.length >= 2 && !D.comptes, court: k.length > 0 && k.length < 2,
+      vide: k.length >= 2 && !!D.comptes && !D.comptesErr && res.length === 0, sql: !!sqlTxt, sqlTxt: sqlTxt,
+      aide: 'Tapez au moins 2 lettres du nom, du prénom, de l’e-mail ou du téléphone.', placeholder: 'Nom, prénom, e-mail ou téléphone…', hasQ: !!q, off: !uid() };
+  }
+  function staffVals(app, club, cd, admin) {
     var upd = function (m, patch, msg) { db(function (c) { return c.from('vestiaire_membres').update(patch).eq('id', m.id); }).then(function () { app.say(msg); refresh(app, club); }, function (e) { app.say(e.message); }); };
     var info = function (m) { return [SECTIONS[m.section], m.equipe, QUAL[m.qualite]].filter(Boolean).join(' · '); };
     var pend = (cd.membres || []).filter(function (m) { return m.statut === 'en_attente'; });
     var val0 = (cd.membres || []).filter(function (m) { return m.statut === 'valide'; });
     // Ajouter par son nom (js/annuaire.js) : seniors seulement, ajout direct si la personne l'a autorisé, sinon demande
+    // L'administrateur : tous les comptes inscrits, ajout direct, seniors ou jeunes, joueur / parent / encadrant / coach (adminFinder)
     var aj = ui(app).ajout || {}, comme = aj.comme === 'encadrant' ? 'encadrant' : 'joueur';
-    var trouver = window.CasaAnnuaire && cd.staff ? window.CasaAnnuaire.finder(app, 'vs-' + club, {
+    if (admin) comme = ['joueur', 'parent', 'encadrant', 'staff'].indexOf(aj.comme) >= 0 ? aj.comme : 'joueur';
+    var secA = admin && aj.sec === 'jeunes' ? 'jeunes' : 'seniors';
+    var trouver = admin ? adminFinder(app, club, cd, aj, comme, secA) : window.CasaAnnuaire && cd.staff ? window.CasaAnnuaire.finder(app, 'vs-' + club, {
       exclure: (cd.membres || []).filter(function (m) { return m.statut !== 'refuse' && m.section === 'seniors'; }).map(function (m) { return m.user_id; }),
       label: function (p) { return p.direct ? 'Ajouter' : 'Envoyer une demande'; },
       action: function (p) { return window.CasaAnnuaire.inviterVestiaire(club, p, comme, aj.equipe || null).then(function (r) { refresh(app, club); return r.msg; }); } }) : {};
+    var opt = function (k, b, sub) { return { b: b, sub: sub, cls: comme === k ? 'is-on' : '', p: comme === k ? 'true' : 'false', pick: function () { setForm(app, 'ajout', { comme: k }); } }; };
+    var commes = admin ? [opt('joueur', 'Joueur ou joueuse', 'Répond aux convocations'), opt('parent', 'Parent d’un jeune', 'Répond pour son enfant (écrivez son prénom)'),
+      opt('encadrant', 'Encadrant', 'Dirigeant, bénévole'), opt('staff', 'Coach / staff', 'Gère le planning et publie dans le fil')]
+      : [opt('joueur', 'Joueur ou joueuse', 'Répond aux convocations'), opt('encadrant', 'Encadrant', 'Coach, dirigeant (nommez-le encadrant ensuite pour qu’il gère le planning)')];
+    var secOpt = function (k, l) { return { l: l, cls: secA === k ? 'is-on' : '', p: secA === k ? 'true' : 'false', pick: function () { setForm(app, 'ajout', { sec: k }); } }; };
     return {
+      admin: admin, commes: commes, sections: [secOpt('seniors', 'Seniors'), secOpt('jeunes', 'Jeunes')],
+      parent: admin && comme === 'parent', enfant: aj.enfant || '', onEnfant: function (e) { setForm(app, 'ajout', { enfant: val(e) }); },
+      jeuneJoueur: admin && secA === 'jeunes' && comme === 'joueur',
+      ajoutLabel: admin ? '+ Ajouter un membre par son nom ou son prénom (administrateur)' : '+ Ajouter un joueur ou un encadrant par son nom',
+      aideAjout: admin ? 'Vous êtes administrateur : la recherche porte sur tous les comptes inscrits sur le site, et la personne entre tout de suite dans le Vestiaire, sans demande à accepter. Choisissez d’abord la section et le rôle, puis tapez le nom ou le prénom.'
+        : 'Tapez son nom ou son prénom : s’il l’a autorisé, il entre tout de suite dans le Vestiaire (section seniors) ; sinon il reçoit une demande à accepter. Les jeunes restent inscrits par leurs parents.',
+      videTxt: admin ? 'Aucun compte inscrit à ce nom. Essayez le prénom seul, une partie de l’e-mail ou le numéro de téléphone. La personne doit d’abord créer son compte sur le site.'
+        : 'Personne à ce nom parmi les membres qui acceptent d’être retrouvés. Essayez le prénom seul, ou son pseudo.',
       trouver: trouver, ajoutOuvert: !!aj.open, pAjout: aj.open ? 'true' : 'false', toggleAjout: function () { setForm(app, 'ajout', { open: !aj.open }); }, equipe: aj.equipe || '', onEquipe: function (e) { setForm(app, 'ajout', { equipe: val(e) }); },
       clsJoueur: comme === 'joueur' ? 'is-on' : '', clsEncadrant: comme === 'encadrant' ? 'is-on' : '', pJoueur: comme === 'joueur' ? 'true' : 'false', pEncadrant: comme === 'encadrant' ? 'true' : 'false',
       commeJoueur: function () { setForm(app, 'ajout', { comme: 'joueur' }); }, commeEncadrant: function () { setForm(app, 'ajout', { comme: 'encadrant' }); },
@@ -453,7 +525,7 @@ var CasaVestiaire = (function () {
       membre: membre, staff: !!cd.staff, attente: attente.length > 0, attenteNoms: attente.map(function (m) { return m.nom; }).join(', '), refus: refus,
       canJoin: logged && !!co && !cd.staff, joinLabel: membre || attente.length ? 'Inscrire une autre personne' : 'Rejoindre ce vestiaire',
       monStatut: membre ? 'Vous êtes dans ce vestiaire' + (mesClub.filter(function (m) { return m.statut === 'valide' && m.qualite === 'parent'; }).length ? ' (pour ' + mesClub.filter(function (m) { return m.statut === 'valide' && m.qualite === 'parent'; }).map(function (m) { return m.nom; }).join(', ') + ')' : '') + '.' : '',
-      join: join, evForm: evFormVals(app, club), composer: composerVals(app, club, cd, sec === 'tout' ? 'club' : sec), gestion: staffVals(app, club, cd),
+      join: join, evForm: evFormVals(app, club), composer: composerVals(app, club, cd, sec === 'tout' ? 'club' : sec), gestion: staffVals(app, club, cd, s.role === 'admin' && !!cd.staff),
       quitter: membre ? function () { if (!window.confirm('Quitter le vestiaire de ' + (co ? co.name : 'ce club') + ' ? Vos réponses aux convocations seront effacées.')) return; Promise.all(mesClub.map(function (m) { return db(function (c) { return c.from('vestiaire_membres').delete().eq('id', m.id); }); })).then(function () { app.say('Vous avez quitté ce vestiaire.'); D.mine = null; loadMine(app); refresh(app, club); }, function (e) { app.say(e.message); }); } : null,
       canQuit: membre && !cd.staff,
       pro: window.CasaOffres && co ? window.CasaOffres.vestiaire(app, club, co.name, !!cd.staff) : { show: false },

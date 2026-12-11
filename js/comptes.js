@@ -241,8 +241,9 @@
     db: function (fn) { return use(fn); },
     client: function () { return ready; },
     // Image envoyée dans le stockage public « site » : renvoie son adresse publique
-    uploadImage: function (blob, path) {
-      return use(function (c) { return c.storage.from('site').upload(path, blob, { upsert: true, contentType: blob.type || 'image/jpeg', cacheControl: '31536000' }); }).then(function () {
+    // opts.nouveau : fichier neuf, jamais remplacé (droit d'envoi seul, suffisant pour la rédaction)
+    uploadImage: function (blob, path, opts) {
+      return use(function (c) { return c.storage.from('site').upload(path, blob, { upsert: !(opts && opts.nouveau), contentType: blob.type || 'image/jpeg', cacheControl: '31536000' }); }).then(function () {
         return ready.then(function (c) { return c.storage.from('site').getPublicUrl(path).data.publicUrl; });
       });
     },
@@ -294,7 +295,7 @@
   };
 
   // ---------- Contenus en ligne : appliqués avant l'affichage (copie locale), puis mis à jour ----------
-  var CONTENT_KEYS = ['CASA_ARTICLES', 'CASA_LIEUX', 'CASA_BOUTIQUE', 'CASA_PRODUITS', 'CASA_VIDEOS', 'CASA_CULTURE', 'CASA_FONDS', 'CASA_APROPOS', 'CASA_VISITES', 'CASA_LEGAL', 'CASA_LEGAL_MAJ', 'CASA_GAZETTE', 'CASA_GAZETTE_NUMERO', 'CASA_SPORT', 'CASA_CLUBS', 'CASA_JOUEURS', 'CASA_PARTENAIRES', 'CASA_ABONNEMENTS', 'CASA_OFFRES_PRO', 'CASA_TARIFS', 'CASA_CLUBHOUSE', 'CASA_REGLEMENTS', 'CASA_STADES', 'CASA_RETOUCHES', 'CASA_RESEAUX', 'CASA_ENCARTS', 'CASA_PODCAST', 'CASA_LIVRES_AUDIO', 'CASA_BIBLIOTHEQUE', 'CASA_QUIZ', 'CASA_HANDISPORT', 'CASA_DIAPOS'];
+  var CONTENT_KEYS = ['CASA_ARTICLES', 'CASA_LIEUX', 'CASA_BOUTIQUE', 'CASA_PRODUITS', 'CASA_VIDEOS', 'CASA_CULTURE', 'CASA_FONDS', 'CASA_APROPOS', 'CASA_VISITES', 'CASA_LEGAL', 'CASA_LEGAL_MAJ', 'CASA_GAZETTE', 'CASA_GAZETTE_NUMERO', 'CASA_SPORT', 'CASA_CLUBS', 'CASA_JOUEURS', 'CASA_PARTENAIRES', 'CASA_ABONNEMENTS', 'CASA_OFFRES_PRO', 'CASA_TARIFS', 'CASA_CLUBHOUSE', 'CASA_REGLEMENTS', 'CASA_STADES', 'CASA_RETOUCHES', 'CASA_RESEAUX', 'CASA_ENCARTS', 'CASA_PODCAST', 'CASA_LIVRES_AUDIO', 'CASA_BIBLIOTHEQUE', 'CASA_QUIZ', 'CASA_RECOMPENSES', 'CASA_HANDISPORT', 'CASA_DIAPOS'];
   var CKEY = 'cb-contenu';
   var ORIG = {};
   CONTENT_KEYS.forEach(function (k) { try { ORIG[k] = JSON.parse(JSON.stringify(window[k] === undefined ? null : window[k])); } catch (e) { ORIG[k] = window[k]; } });
