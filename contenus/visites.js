@@ -1,6 +1,8 @@
 /* ================================================================
    « À PROPOS » (visite du phare au défilement) ET PAGE « CULTURE » (titre et lieux de culture)
    Modifiable ici ou dans Espace admin › Contenus du site › Visites À propos et Culture.
+   - affichage (À propos) : 'immersion' = plein écran bleu nuit et or (photos en duotone, chapitres au défilement) ;
+     'phare' = la visite sur le plan du phare (réglages ci-dessous).
    - photos (À propos) : true = la photo de chaque étape est accrochée sur le plan (tableau, cadre suspendu, affiche) ;
      false = le plan seul, sans photo.
    - x, y : le point du plan où la caméra se pose, en pixels de l'image (941 de large, 1672 de haut ;
@@ -17,6 +19,7 @@
    ================================================================ */
 window.CASA_VISITES = {
   apropos: {
+    affichage: 'immersion',
     photos: false,
     lieux: [
       { cle: 'intro', nom: 'Le phare', nomEn: 'The lighthouse', x: 470, y: 836, zoom: 1, cadre: '' },

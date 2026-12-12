@@ -4249,14 +4249,19 @@ class Component extends DCLogic {
         let etapes = (A.etapes || []).filter((e) => e && (e.annee || e.titre)).map((e, i) => {
           const x = etEn[i] || {};
           const ps = (x.paragraphes && x.paragraphes.length ? x.paragraphes : (e.paragraphes || (e.texte ? [e.texte] : []))).filter(Boolean);
-          return { annee: x.annee || e.annee || '', titre: x.titre || e.titre || '', photo: photoPlan(e.photo), hasPhoto: !!e.photo, alt: x.alt || e.alt || '', paras: ps.map((t) => ({ t })), side: i % 2 ? 'ab-step ab-rev' : 'ab-step', num: String(i + 1).padStart(2, '0'), pos: NAV_POS[Math.min(i, NAV_POS.length - 1)], l: NAV_LIEU[Math.min(i, NAV_POS.length - 1)] };
+          return { annee: x.annee || e.annee || '', titre: x.titre || e.titre || '', photo: photoPlan(e.photo), img: e.photo || '', hasPhoto: !!e.photo, chap: en ? 'Chapter ' + String(i + 1).padStart(2, '0') : 'Chapitre ' + String(i + 1).padStart(2, '0'), alt: x.alt || e.alt || '', paras: ps.map((t) => ({ t })), side: i % 2 ? 'ab-step ab-rev' : 'ab-step', num: String(i + 1).padStart(2, '0'), pos: NAV_POS[Math.min(i, NAV_POS.length - 1)], l: NAV_LIEU[Math.min(i, NAV_POS.length - 1)] };
         });
         if (!etapes.length) etapes = (A.dates || []).filter((d) => d && d.annee).map((d, i) => ({ annee: d.annee, titre: (en && d.titreEn) || d.titre || '', photo: '', hasPhoto: false, alt: '', paras: [{ t: (en && d.texteEn) || d.texte || '' }], side: i % 2 ? 'ab-step ab-rev' : 'ab-step', num: String(i + 1).padStart(2, '0'), pos: NAV_POS[Math.min(i, NAV_POS.length - 1)], l: NAV_LIEU[Math.min(i, NAV_POS.length - 1)] }));
         let manifeste = arr('manifeste'); if (!manifeste.length) manifeste = arr('paragraphes');
         manifeste = manifeste.map((m, i) => ({ t: m.t, cls: i === 0 ? 'abn-chapo' : 'abn-p' }));
         const piliers = (pick('piliers') || []).filter((p) => p && p.titre).map((p, i) => ({ titre: p.titre, texte: p.texte || '', num: String(i + 1).padStart(2, '0') }));
         const appel = arr('appel');
+        // Présentation choisie dans Espace admin › Visites À propos et Culture : « immersion » (par défaut, plein écran BE+) ou « phare » (le plan)
+        const immersion = VA.affichage !== 'phare';
         return {
+          immersion, phare: !immersion,
+          im: en ? { defiler: 'Scroll', parcours: 'The journey', raison: 'Why we exist', conviction: 'Our conviction', ensemble: 'Together', ouverture: 'Opening', manifeste: 'Manifesto', son: 'Sound' }
+            : { defiler: 'Défiler', parcours: 'Le parcours', raison: 'La raison d’être', conviction: 'La conviction', ensemble: 'Ensemble', ouverture: 'Ouverture', manifeste: 'Le manifeste', son: 'Son' },
           surtitre: pick('surtitre') || 'Notre histoire', titre: pick('titre') || 'Casa Besports', soustitre: pick('soustitre') || '', intro: pick('intro') || '', hasIntro: !!pick('intro'),
           photo: A.photo || 'assets/hero.jpg', photoPlan: photoPlan(A.photo || 'assets/hero.jpg'), photoAlt: pick('photoAlt') || '',
           manifeste, hasManifeste: manifeste.length > 0, citation: pick('citation') || '', hasQuote: !!pick('citation'), manifesteFin: pick('manifesteFin') || '', hasManifesteFin: !!pick('manifesteFin'),

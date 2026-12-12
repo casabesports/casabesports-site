@@ -3462,6 +3462,169 @@ html[data-decor="papier"] .art-txt { font-family: 'Source Serif 4', Georgia, ser
 }
 </style>
 <style>
+/* ===== À propos « Immersion BE+ » (décembre 2026, js/apropos-immersion.js) =====
+   Chapitres plein écran bleu nuit et or, angles droits, League Spartan. Le texte (contenus/apropos.js) s'allume au fil du défilement.
+   --p = avancée du chapitre (0 au début, 1 à la fin), posée par le script sur chaque .abi-sc. */
+.abi { --n0: #000f1f; --n1: #01213f; --n2: #10283a; --or: #f2b33d; --t2: #c9d6dc; --t3: rgba(201,214,220,.55);
+  position: relative; background: var(--n1); color: #fff; font-family: var(--font-body, Mulish, sans-serif); overflow: clip; isolation: isolate; }
+.abi * { border-radius: 0 !important; }
+.abi-grain { position: absolute; inset: 0; pointer-events: none; z-index: 5; opacity: .07; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.abi-sc { position: relative; --p: 0; }
+.abi-pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; display: flex; flex-direction: column; justify-content: center; padding: 96px clamp(22px, 7vw, 120px) 56px; box-sizing: border-box; }
+.abi-eb { display: inline-flex; align-items: center; gap: 14px; font: 600 12.5px/1 'League Spartan', sans-serif; letter-spacing: .28em; text-transform: uppercase; color: var(--or); margin-bottom: 26px; }
+.abi-eb::before { content: ''; width: 38px; height: 2px; background: var(--or); }
+.abi-p { color: var(--t2); font-size: clamp(15.5px, 1.15vw, 17.5px); line-height: 1.7; margin: 0 0 14px; max-width: 62ch; }
+
+/* Rail des chapitres (à droite) */
+.abi-rail { position: fixed; right: clamp(10px, 2vw, 28px); top: 50%; transform: translateY(-50%); z-index: 40; display: flex; flex-direction: column; gap: 14px; opacity: 0; pointer-events: none; transition: opacity .4s ease; }
+.abi-rail.is-on { opacity: 1; pointer-events: auto; }
+.abi-rail a { display: flex; align-items: center; justify-content: flex-end; gap: 12px; color: var(--t3); text-decoration: none; font: 600 11px/1 'League Spartan', sans-serif; letter-spacing: .2em; text-transform: uppercase; min-height: 24px; }
+.abi-rail a { position: relative; }
+.abi-rail a span { position: absolute; right: 24px; top: 50%; margin-top: -5px; opacity: 0; transform: translateX(6px); transition: opacity .25s ease, transform .25s ease; white-space: nowrap; }
+.abi-rail a i { width: 10px; height: 10px; border: 1.5px solid var(--t3); box-sizing: border-box; transition: all .3s ease; transform: rotate(45deg); }
+.abi-rail:hover a span, .abi-rail a:focus-visible span { opacity: 1; transform: none; }
+.abi-rail a span { background: rgba(1,33,63,.92); padding: 4px 8px 2px; margin-top: -9px; }
+.abi-rail a[aria-current="true"] { color: #fff; }
+.abi-rail a[aria-current="true"] i { background: var(--or); border-color: var(--or); }
+.abi-rail a:focus-visible { outline: 2px solid var(--or); outline-offset: 4px; }
+
+/* 1. Ouverture */
+.abi-ouv { height: 190vh; }
+.abi-ouv .abi-pin { justify-content: flex-end; padding-bottom: clamp(70px, 12vh, 140px); }
+.abi-ouv-img { position: absolute; inset: 0; overflow: hidden; background: var(--n2); }
+.abi-ouv-img img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.15) brightness(.9); mix-blend-mode: luminosity; opacity: .9;
+  transform: scale(calc(1.08 + var(--p) * .22)) translateY(calc(var(--p) * -3%)); transform-origin: 50% 40%; will-change: transform; }
+.abi-ouv-img::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(16,40,58,.35), rgba(1,33,63,.9) 75%, var(--n1)); mix-blend-mode: normal; }
+.abi-ouv-img::before { content: ''; position: absolute; inset: 0; z-index: 1; background: var(--n2); mix-blend-mode: color; }
+.abi-ouv-voile { position: absolute; inset: 0; background: var(--n1); opacity: calc(var(--p) * 1.1); }
+.abi-horizon { position: absolute; left: 0; right: 0; top: 62%; height: 1px; background: linear-gradient(90deg, transparent, var(--or) 30%, var(--or) 70%, transparent); transform: scaleX(calc(.15 + var(--p) * 1.4)); opacity: calc(.75 - var(--p)); }
+.abi-ouv-txt { position: relative; z-index: 2; max-width: 1100px; transform: translateY(calc(var(--p) * -22vh)); opacity: calc(1.25 - var(--p) * 1.6); }
+.abi-h1 { margin: 0 0 26px; font: 800 clamp(42px, 7.4vw, 118px)/.94 'League Spartan', 'Arial Black', sans-serif; letter-spacing: -.035em; text-transform: uppercase; color: #fff;
+  animation: abi-lever 1.3s cubic-bezier(.2,.7,.1,1) both .15s; }
+@keyframes abi-lever { from { clip-path: inset(0 0 100% 0); transform: translateY(40px); } to { clip-path: inset(0 0 -10% 0); transform: none; } }
+.abi-ouv .abi-eb { animation: abi-fondu 1s ease both; }
+.abi-chapo { font: 500 clamp(18px, 1.7vw, 25px)/1.45 'League Spartan', sans-serif; color: #fff; max-width: 40ch; margin: 0 0 12px; animation: abi-fondu 1.2s ease both .7s; }
+.abi-intro { color: var(--t2); font-size: clamp(15px, 1.1vw, 17px); line-height: 1.6; max-width: 52ch; margin: 0; border-left: 2px solid var(--or); padding-left: 16px; animation: abi-fondu 1.2s ease both .95s; }
+@keyframes abi-fondu { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.abi-defiler { position: absolute; z-index: 3; left: 50%; transform: translateX(-50%); bottom: 34px; display: flex; flex-direction: column; align-items: center; gap: 12px; background: none; border: 0; color: #fff; cursor: pointer; font: 600 11px/1 'League Spartan', sans-serif; letter-spacing: .3em; text-transform: uppercase; opacity: calc(1 - var(--p) * 4); }
+.abi-defiler i { width: 1px; height: 54px; background: rgba(255,255,255,.25); position: relative; overflow: hidden; }
+.abi-defiler i::after { content: ''; position: absolute; left: 0; top: -40%; width: 1px; height: 40%; background: var(--or); animation: abi-goutte 1.8s ease-in-out infinite; }
+@keyframes abi-goutte { to { top: 100%; } }
+.abi-defiler:focus-visible { outline: 2px solid var(--or); outline-offset: 6px; }
+
+/* 2. Manifeste : le texte s'allume de haut en bas (--q de chaque paragraphe) */
+.abi-man { height: 260vh; background: var(--n1); }
+.abi-man-in { max-width: 1060px; }
+.abi-lecture { --q: 0; margin: 0 0 .8em; font: 600 clamp(21px, 2.75vw, 44px)/1.24 'League Spartan', sans-serif; letter-spacing: -.012em;
+  color: transparent; -webkit-background-clip: text; background-clip: text;
+  background-image: linear-gradient(180deg, #fff calc(var(--q) * 100% - 6%), rgba(255,255,255,.16) calc(var(--q) * 100% + 6%)); }
+.abi-lecture:first-of-type { font-size: clamp(25px, 3.6vw, 58px); line-height: 1.12; }
+.abi-cit { height: 180vh; background: var(--n0); }
+.abi-cit .abi-pin { align-items: flex-start; }
+.abi-cit-txt { margin: 0; max-width: 1150px; font: 800 clamp(30px, 5.4vw, 88px)/1.02 'League Spartan', 'Arial Black', sans-serif; letter-spacing: -.03em; text-transform: uppercase; color: #fff;
+  clip-path: inset(0 calc(100% - var(--p) * 180%) 0 0); position: relative; padding-left: clamp(18px, 2.4vw, 34px); border-left: 6px solid var(--or); }
+.abi-cit-fin { margin: 40px 0 0; opacity: calc(var(--p) * 3 - 1.4); transform: translateY(calc((1 - min(1, var(--p) * 2)) * 20px)); }
+.abi-cit-fin span { display: inline; background: var(--or); color: var(--n2); font: 700 clamp(17px, 1.6vw, 24px)/1.5 'League Spartan', sans-serif; padding: .2em .45em .1em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+
+/* 3. Le parcours : frise horizontale */
+.abi-par { background: var(--n2); }
+.abi-par .abi-pin { padding: 0; justify-content: flex-start; }
+.abi-par-tete { position: absolute; top: 92px; left: clamp(22px, 7vw, 120px); z-index: 3; }
+.abi-piste { display: flex; height: 100%; will-change: transform; transform: translate3d(var(--tx, 0px), 0, 0); }
+.abi-et { position: relative; flex: 0 0 auto; width: 100vw; overflow: hidden; height: 100%; display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: clamp(28px, 4vw, 70px); padding: 140px max(clamp(70px, 10vw, 150px), calc((100vw - 1240px) / 2)) 110px; box-sizing: border-box; border-right: 1px solid rgba(242,179,61,.18); }
+.abi-et-img { position: relative; height: min(58vh, 560px); overflow: hidden; background: var(--n1); }
+.abi-et-img img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.1); opacity: .95; transform: scale(1.12) translateX(var(--ix, 0px)); }
+.abi-et-img::after { content: ''; position: absolute; inset: 0; background: var(--n1); mix-blend-mode: color; }
+.abi-et-img::before { content: ''; position: absolute; z-index: 1; inset: 14px; border: 1px solid rgba(242,179,61,.55); pointer-events: none; }
+.abi-et-an { position: absolute; z-index: 0; left: clamp(10px, 4vw, 70px); bottom: 70px; font: 800 clamp(80px, 11vw, 190px)/.8 'League Spartan', 'Arial Black', sans-serif; letter-spacing: -.05em; text-transform: uppercase; color: transparent; -webkit-text-stroke: 1.5px rgba(242,179,61,.35); white-space: nowrap; pointer-events: none; }
+.abi-et-txt { position: relative; z-index: 1; }
+.abi-et-chap { font: 600 12.5px/1 'League Spartan', sans-serif; letter-spacing: .24em; text-transform: uppercase; color: var(--or); margin-bottom: 18px; }
+.abi-et-chap b { display: inline-block; background: var(--or); color: var(--n2); padding: 5px 7px 3px; margin-right: 8px; letter-spacing: .05em; }
+.abi-h3 { margin: 0 0 18px; font: 800 clamp(26px, 2.9vw, 44px)/1.05 'League Spartan', sans-serif; letter-spacing: -.02em; text-transform: uppercase; color: #fff; }
+.abi-ligne { position: absolute; left: clamp(22px, 7vw, 120px); right: clamp(22px, 7vw, 120px); bottom: 44px; height: 2px; background: rgba(255,255,255,.14); z-index: 3; }
+.abi-ligne i { position: absolute; inset: 0; background: var(--or); transform-origin: 0 50%; transform: scaleX(var(--p)); }
+
+/* 4. La raison d'être */
+.abi-rai { height: 300vh; background: var(--n1); }
+.abi-rai-titre { margin: 0 0 clamp(34px, 6vh, 64px); font: 800 clamp(34px, 5.6vw, 92px)/.98 'League Spartan', 'Arial Black', sans-serif; letter-spacing: -.03em; text-transform: uppercase; color: #fff; max-width: 14ch; }
+.abi-piliers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border-top: 1px solid rgba(255,255,255,.18); }
+.abi-pil { padding: 26px clamp(14px, 2vw, 30px) 0 0; opacity: .28; transition: opacity .5s ease, transform .5s ease; position: relative; }
+.abi-pil::before { content: ''; position: absolute; top: -1px; left: 0; height: 3px; width: 0; background: var(--or); transition: width .6s ease; }
+.abi-pil.is-on { opacity: 1; }
+.abi-pil.is-on::before { width: calc(100% - clamp(14px, 2vw, 30px)); }
+.abi-pil b { display: block; font: 800 14px/1 'League Spartan', sans-serif; color: var(--or); letter-spacing: .1em; margin-bottom: 14px; }
+.abi-pil h3 { margin: 0 0 10px; font: 700 clamp(20px, 1.9vw, 28px)/1.1 'League Spartan', sans-serif; text-transform: uppercase; color: #fff; }
+.abi-pil p { margin: 0; color: var(--t2); font-size: clamp(14.5px, 1.05vw, 16.5px); line-height: 1.6; max-width: 34ch; }
+
+/* 5. La conviction : projecteur */
+.abi-con { height: 220vh; background: var(--n0); }
+.abi-projo { position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(242,179,61,calc(.10 + var(--p) * .22)) 0, rgba(242,179,61,.05) 18%, transparent calc(30% + var(--p) * 40%)); }
+.abi-con-in { position: relative; max-width: 1100px; }
+.abi-con-txt { margin: 0 0 30px; font: 800 clamp(30px, 5vw, 80px)/1.04 'League Spartan', 'Arial Black', sans-serif; letter-spacing: -.03em; text-transform: uppercase;
+  color: transparent; -webkit-background-clip: text; background-clip: text;
+  background-image: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), #fff 0, #fff calc(8% + var(--p) * 120%), rgba(255,255,255,.12) calc(22% + var(--p) * 140%)); background-attachment: fixed; }
+.abi-con-suite { margin: 0; font: 500 clamp(18px, 1.8vw, 27px)/1.45 'League Spartan', sans-serif; color: var(--or); opacity: calc(var(--p) * 2.4 - .6); }
+
+/* 6. Ensemble */
+.abi-ens { background: var(--n2); border-top: 4px solid var(--or); }
+.abi-ens-in { position: relative; padding: clamp(80px, 14vh, 150px) clamp(22px, 7vw, 120px) clamp(70px, 12vh, 130px); max-width: 1200px; }
+.abi-h2 { margin: 0 0 26px; line-height: 1.25; }
+.abi-h2 span { display: inline; background: #fff; color: var(--n2); font: 800 clamp(30px, 4.2vw, 60px)/1.18 'League Spartan', sans-serif; text-transform: uppercase; letter-spacing: -.02em; padding: .1em .22em .02em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.abi-p-grand { font-size: clamp(16px, 1.3vw, 20px); max-width: 60ch; }
+.abi-cta { margin: 40px 0 30px; font: 700 clamp(22px, 2.3vw, 34px)/1.25 'League Spartan', sans-serif; color: #fff; max-width: 30ch; }
+.abi-btns { display: flex; flex-wrap: wrap; gap: 12px; }
+.abi-btn { min-height: 50px; padding: 0 24px; border: 1.5px solid rgba(255,255,255,.4); background: transparent; color: #fff; font: 700 14px/1 'League Spartan', sans-serif; letter-spacing: .1em; text-transform: uppercase; cursor: pointer; transition: background .2s, color .2s, border-color .2s; }
+.abi-btn:hover, .abi-btn:focus-visible { border-color: #fff; background: #fff; color: var(--n2); }
+.abi-btn-or { background: var(--or); border-color: var(--or); color: var(--n2); }
+.abi-btn-or:hover, .abi-btn-or:focus-visible { background: #fff; border-color: #fff; }
+.abi-btn:focus-visible { outline: 2px solid var(--or); outline-offset: 3px; }
+.abi-sign { position: absolute; right: clamp(22px, 7vw, 120px); bottom: clamp(40px, 8vh, 90px); font: 800 clamp(60px, 9vw, 140px)/.8 'League Spartan', 'Arial Black', sans-serif; color: transparent; -webkit-text-stroke: 1.5px rgba(255,255,255,.18); letter-spacing: -.04em; pointer-events: none; }
+.abi-sign b { color: var(--or); -webkit-text-stroke: 0; opacity: .8; }
+
+/* Téléphone et tablette : la frise devient verticale, un chapitre par écran */
+@media (max-width: 899px) {
+  .abi-pin { padding: 84px 22px calc(96px + env(safe-area-inset-bottom, 0px)); }
+  .abi-rail { display: none; }
+  .abi-rail a span { display: none; }
+  .abi-rail a i { width: 8px; height: 8px; }
+  .abi-ouv { height: 170vh; }
+  .abi-man { height: 240vh; }
+  .abi-par { height: auto !important; }
+  .abi-par .abi-pin { position: relative; height: auto; overflow: visible; }
+  .abi-par-tete { position: relative; top: auto; left: auto; padding: 70px 22px 0; }
+  .abi-piste { display: block; transform: none !important; }
+  .abi-et { width: auto; height: auto; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; align-items: stretch; gap: 26px; padding: 40px 22px 110px; border-right: 0; border-bottom: 1px solid rgba(242,179,61,.18); }
+  .abi-et-img { height: 42vh; }
+  .abi-et-img img { transform: scale(1.08); }
+  .abi-et-an { display: none; }
+  .abi-ligne { display: none; }
+  .abi-piliers { grid-template-columns: 1fr; border-top: 0; }
+  .abi-pil { padding: 16px 0 14px; border-top: 1px solid rgba(255,255,255,.16); }
+  .abi-pil p { max-width: none; }
+  .abi-pil:not(.is-on) p { display: none; }
+  .abi-pil.is-on::before { width: 100%; }
+  .abi-con-txt { background-attachment: scroll; }
+  .abi-sign { position: static; margin-top: 50px; }
+  .abi-defiler { display: none; }
+  .abi-ens-in { padding-bottom: 120px; }
+}
+/* Mouvements réduits (réglage du téléphone ou de l'ordinateur) : tout est affiché d'un coup, sans épinglage */
+@media (prefers-reduced-motion: reduce) {
+  .abi-sc { height: auto !important; }
+  .abi-pin { position: relative; height: auto; min-height: 100svh; }
+  .abi-par .abi-pin { height: auto; }
+  .abi-piste { display: block; transform: none !important; }
+  .abi-et { width: auto; min-height: 0; }
+  .abi-lecture, .abi-con-txt { color: #fff; background: none; }
+  .abi-cit-txt { clip-path: none; }
+  .abi-cit-fin, .abi-con-suite, .abi-ouv-txt { opacity: 1 !important; transform: none !important; }
+  .abi-pil { opacity: 1; }
+  .abi-pil p { display: block !important; }
+  .abi-h1, .abi-chapo, .abi-intro, .abi-ouv .abi-eb { animation: none; }
+  .abi-defiler i::after { animation: none; }
+}
 /* ===== Le week-end, la radio du terrain, la carte vivante, l'album (couleurs Marée) ===== */
 .rs-head.wk-head { flex-direction: row; justify-content: space-between; align-items: flex-end; gap: .8rem; flex-wrap: wrap; margin-bottom: 1.2rem; }
 .wk-radio { display: inline-flex; align-items: center; gap: .45rem; min-height: 40px; padding: .45rem .9rem; border: 1.5px solid var(--rade, #10283a); background: var(--sun, #f2b33d); color: #10283a; font: 800 13px/1 var(--bn-font, 'League Spartan', sans-serif); text-transform: uppercase; letter-spacing: .03em; cursor: pointer; border-radius: 0; }
@@ -8982,6 +9145,128 @@ img, video, canvas, svg { max-width: 100%; }
 <!-- Page À propos « dans le phare » (plan assets/apropos/plan-phare.png, 941 × 1672) : le texte vient de contenus/apropos.js (Espace admin › Contenus du site › À propos).
      Le zoom, les cercles et les photos épinglées sont gérés par js/apropos-navire.js. -->
 <sc-if value="{{isAbout}}" hint-placeholder-val="{{ false }}">
+<!-- Page À propos « Immersion BE+ » (par défaut) : chapitres plein écran bleu nuit et or, photos en duotone, texte de contenus/apropos.js.
+     Mouvements (lecture au défilement, frise horizontale, projecteur) : js/apropos-immersion.js. Choix de la présentation : Espace admin › Visites À propos et Culture. -->
+<sc-if value="{{about.immersion}}" hint-placeholder-val="{{ true }}">
+  <article class="abi" aria-labelledby="abi-titre">
+    <div class="abi-grain" aria-hidden="true"></div>
+    <nav class="abi-rail" aria-label="Chapitres de la page">
+      <a href="#abi-ouverture" data-cible="abi-ouverture"><i></i><span>{{about.im.ouverture}}</span></a>
+      <sc-if value="{{about.hasManifeste}}" hint-placeholder-val="{{ true }}"><a href="#abi-manifeste" data-cible="abi-manifeste"><i></i><span>{{about.im.manifeste}}</span></a></sc-if>
+      <sc-if value="{{about.hasEtapes}}" hint-placeholder-val="{{ true }}"><a href="#abi-parcours" data-cible="abi-parcours"><i></i><span>{{about.im.parcours}}</span></a></sc-if>
+      <sc-if value="{{about.hasPiliers}}" hint-placeholder-val="{{ true }}"><a href="#abi-raison" data-cible="abi-raison"><i></i><span>{{about.im.raison}}</span></a></sc-if>
+      <sc-if value="{{about.hasSignature}}" hint-placeholder-val="{{ true }}"><a href="#abi-conviction" data-cible="abi-conviction"><i></i><span>{{about.im.conviction}}</span></a></sc-if>
+      <a href="#abi-ensemble" data-cible="abi-ensemble"><i></i><span>{{about.im.ensemble}}</span></a>
+    </nav>
+
+    <!-- 1. Ouverture : la photo en duotone qui s'approche, le titre qui se lève -->
+    <section class="abi-sc abi-ouv" id="abi-ouverture" data-scene="ouverture">
+      <div class="abi-pin">
+        <div class="abi-ouv-img" aria-hidden="true"><img src="{{about.photo}}" alt=""></div>
+        <div class="abi-ouv-voile" aria-hidden="true"></div>
+        <div class="abi-horizon" aria-hidden="true"></div>
+        <div class="abi-ouv-txt">
+          <div class="abi-eb">{{about.surtitre}}</div>
+          <h1 id="abi-titre" class="abi-h1 abi-mots">{{about.titre}}</h1>
+          <p class="abi-chapo">{{about.soustitre}}</p>
+          <sc-if value="{{about.hasIntro}}" hint-placeholder-val="{{ true }}"><p class="abi-intro">{{about.intro}}</p></sc-if>
+        </div>
+        <button type="button" class="abi-defiler" data-vers="abi-manifeste"><span>{{about.im.defiler}}</span><i aria-hidden="true"></i></button>
+      </div>
+    </section>
+
+    <!-- 2. Le manifeste : le texte s'allume mot à mot au fil de la lecture -->
+    <sc-if value="{{about.hasManifeste}}" hint-placeholder-val="{{ true }}">
+      <section class="abi-sc abi-man" id="abi-manifeste" data-scene="manifeste">
+        <div class="abi-pin">
+          <div class="abi-man-in">
+            <div class="abi-eb">{{about.manifesteSurtitre}}</div>
+            <sc-for list="{{about.manifeste}}" as="am" hint-placeholder-count="2"><p class="abi-lecture abi-mots">{{am.t}}</p></sc-for>
+          </div>
+        </div>
+      </section>
+      <sc-if value="{{about.hasQuote}}" hint-placeholder-val="{{ true }}">
+        <section class="abi-sc abi-cit" data-scene="citation">
+          <div class="abi-pin">
+            <blockquote class="abi-cit-txt abi-mots">{{about.citation}}</blockquote>
+            <sc-if value="{{about.hasManifesteFin}}" hint-placeholder-val="{{ true }}"><p class="abi-cit-fin"><span>{{about.manifesteFin}}</span></p></sc-if>
+          </div>
+        </section>
+      </sc-if>
+    </sc-if>
+
+    <!-- 3. Le parcours : frise horizontale sur ordinateur, chapitres plein écran sur téléphone -->
+    <sc-if value="{{about.hasEtapes}}" hint-placeholder-val="{{ true }}">
+      <section class="abi-sc abi-par" id="abi-parcours" data-scene="parcours">
+        <div class="abi-pin">
+          <div class="abi-par-tete"><div class="abi-eb">{{about.frise}}</div></div>
+          <div class="abi-piste">
+            <sc-for list="{{about.etapes}}" as="ae" hint-placeholder-count="5">
+              <div class="abi-et">
+                <div class="abi-et-img" aria-hidden="true"><sc-if value="{{ae.hasPhoto}}" hint-placeholder-val="{{ true }}"><img src="{{ae.img}}" alt="" loading="lazy"></sc-if></div>
+                <div class="abi-et-an" aria-hidden="true">{{ae.annee}}</div>
+                <div class="abi-et-txt">
+                  <div class="abi-et-chap"><b>{{ae.num}}</b> {{ae.annee}}</div>
+                  <h2 class="abi-h3">{{ae.titre}}</h2>
+                  <sc-for list="{{ae.paras}}" as="ap" hint-placeholder-count="2"><p class="abi-p">{{ap.t}}</p></sc-for>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+          <div class="abi-ligne" aria-hidden="true"><i></i></div>
+        </div>
+      </section>
+    </sc-if>
+
+    <!-- 4. La raison d'être : un mot par écran -->
+    <sc-if value="{{about.hasPiliers}}" hint-placeholder-val="{{ true }}">
+      <section class="abi-sc abi-rai" id="abi-raison" data-scene="raison">
+        <div class="abi-pin">
+          <div class="abi-eb">{{about.raisonSurtitre}}</div>
+          <h2 class="abi-rai-titre">{{about.raisonTitre}}</h2>
+          <div class="abi-piliers">
+            <sc-for list="{{about.piliers}}" as="pl" hint-placeholder-count="3">
+              <div class="abi-pil"><b>{{pl.num}}</b><h3>{{pl.titre}}</h3><p>{{pl.texte}}</p></div>
+            </sc-for>
+          </div>
+        </div>
+      </section>
+    </sc-if>
+
+    <!-- 5. La conviction : un projecteur or qui suit le doigt ou la souris -->
+    <sc-if value="{{about.hasSignature}}" hint-placeholder-val="{{ true }}">
+      <section class="abi-sc abi-con" id="abi-conviction" data-scene="conviction">
+        <div class="abi-pin">
+          <div class="abi-projo" aria-hidden="true"></div>
+          <div class="abi-con-in">
+            <div class="abi-eb">{{about.signatureSurtitre}}</div>
+            <p class="abi-con-txt abi-mots">{{about.signature}}</p>
+            <p class="abi-con-suite">{{about.signatureSuite}}</p>
+          </div>
+        </div>
+      </section>
+    </sc-if>
+
+    <!-- 6. Ensemble : l'appel et la porte d'entrée -->
+    <section class="abi-sc abi-ens" id="abi-ensemble" data-scene="ensemble">
+      <div class="abi-ens-in">
+        <sc-if value="{{about.hasAppel}}" hint-placeholder-val="{{ true }}">
+          <div class="abi-eb">{{about.appelSurtitre}}</div>
+          <h2 class="abi-h2"><span>{{about.appelTitre}}</span></h2>
+          <sc-for list="{{about.appel}}" as="ac" hint-placeholder-count="2"><p class="abi-p abi-p-grand">{{ac.t}}</p></sc-for>
+        </sc-if>
+        <p class="abi-cta">{{about.appelFin}}</p>
+        <div class="abi-btns">
+          <button type="button" class="abi-btn abi-btn-or" onClick="{{proposeTopic}}">Proposer une histoire</button>
+          <button type="button" class="abi-btn" onClick="{{goNews}}">Découvrir nos récits</button>
+          <button type="button" class="abi-btn" onClick="{{goContact}}">Nous contacter</button>
+        </div>
+        <div class="abi-sign" aria-hidden="true">BE<b>+</b></div>
+      </div>
+    </section>
+  </article>
+</sc-if>
+<sc-if value="{{about.phare}}" hint-placeholder-val="{{ false }}">
   <article class="abn abn-phare" data-plan="941x1672" aria-labelledby="ab-titre">
     <div class="abn-voyage">
       <div class="abn-stage" aria-hidden="true" style="background-image: url('/assets/apropos/plan-phare.png?v=__VERSION__')">
@@ -9068,6 +9353,7 @@ img, video, canvas, svg { max-width: 100%; }
       </div>
     </section>
   </article>
+</sc-if>
 </sc-if>
 
 <!-- ================= CONTACT ================= -->
@@ -12265,6 +12551,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 <script src="js/badge.js?v=__VERSION__"></script>
 <script src="js/app.js?v=__VERSION__"></script>
 <script src="js/apropos-navire.js?v=__VERSION__"></script>
+<script src="js/apropos-immersion.js?v=__VERSION__"></script>
 <script src="js/import-calendrier.js?v=__VERSION__"></script>
 <script src="js/import-resultats.js?v=__VERSION__"></script>
 <script src="js/admin.js?v=__VERSION__"></script>
