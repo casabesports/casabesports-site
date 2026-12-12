@@ -99,7 +99,7 @@
     sec: [['À la une', 'À la une'], ['Le terrain', 'Le terrain'], ['Les gens', 'Les gens'], ['Le territoire', 'Le territoire'], ['La pause', 'La pause']]
   };
   var LABELS = {
-    logo: 'Logo (image carrée de préférence)', logoFond: 'Couleur derrière le logo (#ffffff blanc, #000000 noir…)', adresse: 'Adresse', telephone: 'Téléphone (un numéro par ligne, ex. « 07 00 00 00 00 - Prénom Nom »)', email: 'E-mail de contact', horaires: 'Horaires d’ouverture (une ligne par jour, ex. « Lundi : fermé »)', niveau: 'Niveau / championnat (ex. Régional 2, Nationale 3)', handi: 'Handisport : pratiques proposées (une par ligne, ex. Basket fauteuil, Football adapté). Vide = aucune section', handiInfos: 'Handisport : créneaux, lieu, public accueilli, contact du référent (avec son accord)', famille: 'Famille (Handisport ou Sport adapté)', mots: 'Mots qui rangent un club sous cette discipline', appel: 'Appel aux clubs (bas de page)', liens: 'Liens utiles', disciplines: 'Disciplines', fondation: 'Année de création', stade: 'Stade ou salle',
+    logo: 'Logo (image carrée de préférence)', logoFond: 'Couleur derrière le logo (#ffffff blanc, #000000 noir…)', adresse: 'Adresse', telephone: 'Téléphone (un numéro par ligne, ex. « 07 00 00 00 00 - Prénom Nom »)', email: 'E-mail de contact', horaires: 'Horaires d’ouverture (collez-les tels quels, par exemple depuis Google : ils sont remis en ordre, ex. « Du lundi au samedi : 9h30 – 19h »)', niveau: 'Niveau / championnat (ex. Régional 2, Nationale 3)', handi: 'Handisport : pratiques proposées (une par ligne, ex. Basket fauteuil, Football adapté). Vide = aucune section', handiInfos: 'Handisport : créneaux, lieu, public accueilli, contact du référent (avec son accord)', famille: 'Famille (Handisport ou Sport adapté)', mots: 'Mots qui rangent un club sous cette discipline', appel: 'Appel aux clubs (bas de page)', liens: 'Liens utiles', disciplines: 'Disciplines', fondation: 'Année de création', stade: 'Stade ou salle',
     instagram: 'Instagram : adresse de la page (https://www.instagram.com/…)', youtube: 'YouTube : adresse de la chaîne (https://www.youtube.com/@…)', tiktok: 'TikTok : adresse du compte (https://www.tiktok.com/@…)', facebook: 'Facebook : adresse de la page (https://www.facebook.com/…)', x: 'X (Twitter) : adresse du compte (https://x.com/…)', linkedin: 'LinkedIn : adresse de la page (https://www.linkedin.com/company/…)',
     id: 'Identifiant (unique, sans espace ni accent)', title: 'Titre', titre: 'Titre', titleEn: 'Titre (anglais)', titreEn: 'Titre (anglais)', dek: 'Chapeau', dekEn: 'Chapeau (anglais)',
     body: 'Texte de l’article (## intertitre, > citation, ![légende](image))', bodyEn: 'Texte (anglais)', tag: 'Rubrique', tagEn: 'Rubrique (anglais)', sport: 'Discipline', date: 'Date affichée', read: 'Temps de lecture',
@@ -198,6 +198,9 @@
     '.cba-btn.pri{background:var(--ink,#111);color:var(--bg,#fff)}' +
     '.cba-btn.dan{border-color:var(--danger,#c22);color:var(--danger,#c22)}' +
     '.cba-btn.sm{min-height:32px;padding:.25rem .55rem;font-size:13px}' +
+    '.cba-mf{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .5rem;margin:.4rem 0 .2rem;padding:.5rem .65rem;border-left:3px solid #c9a227;background:rgba(201,162,39,.09);font-size:13px}' +
+    '.cba-mf-t{font-weight:700;flex:1 1 200px}' +
+    '.cba-mf-apercu{flex:1 1 100%;white-space:pre-line;line-height:1.45;padding:.35rem .5rem;background:var(--surface,#fff);border:1px solid var(--line,#ddd);font-size:14px}' +
     '.cba-btn[disabled]{opacity:.5;cursor:default}' +
     '.cba-row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}' +
     '.cba-card{border:1.5px solid var(--line,#ddd);background:var(--surface,#fff);padding:1rem;margin-bottom:.8rem}' +
@@ -1359,7 +1362,49 @@
     var long = LONG.test(String(k)) || str.length > 70 || str.indexOf('\n') >= 0;
     var inp = long ? E('textarea', { class: 'cba-in', value: str, rows: String(Math.min(18, Math.max(3, Math.ceil(str.length / 90) + (str.match(/\n/g) || []).length))) }) : E('input', { class: 'cba-in', value: str });
     inp.addEventListener('input', function (e) { parent[k] = (v === null && e.target.value === '') ? null : e.target.value; mark(); });
-    return [lab, inp];
+    var mf = miseEnForme(parent, k, inp, str);
+    return mf ? [lab, inp, mf] : [lab, inp];
+  }
+  // Mise en forme automatique (js/mise-en-forme.js) : à la sortie du champ, le texte est remis en ordre
+  // (horaires, adresse, téléphone, e-mail, ville, lien, ponctuation). « Garder mon texte d'origine » annule.
+  // Pour une fiche déjà enregistrée en désordre, une proposition s'affiche sous le champ avec « Appliquer ».
+  var MF_SANS = ['CASA_RETOUCHES', 'CASA_SPORT', 'CASA_FONDS', 'CASA_RESEAUX'];
+  function miseEnForme(parent, k, inp, str) {
+    var MF = window.CasaMiseEnForme;
+    if (!MF || !MF.concerne(k) || MF_SANS.indexOf(S.key) >= 0) return null;
+    var boite = E('div', { class: 'cba-mf', style: 'display:none' });
+    var garde = null;
+    function poser(val) {
+      inp.value = val; parent[k] = val; mark();
+      if (inp.tagName === 'TEXTAREA') inp.rows = Math.min(18, Math.max(3, Math.ceil(val.length / 90) + (val.match(/\n/g) || []).length));
+    }
+    function montrer() { boite.style.display = ''; boite.innerHTML = ''; for (var i = 0; i < arguments.length; i++) add(boite, arguments[i]); }
+    function cacher() { boite.style.display = 'none'; boite.innerHTML = ''; }
+    function apercu(t) { return E('div', { class: 'cba-mf-apercu' }, t); }
+    function bouton(txt, fn, pri) { return E('button', { type: 'button', class: 'cba-btn sm' + (pri ? ' pri' : ''), onclick: fn }, txt); }
+    inp.addEventListener('change', function () {
+      var avant = inp.value;
+      if (garde !== null && avant === garde) return;
+      garde = null;
+      var apres = MF.champ(k, avant);
+      if (apres === avant) { cacher(); return; }
+      poser(apres);
+      if (MF.memeTexte(avant, apres)) { cacher(); return; }
+      montrer(E('span', { class: 'cba-mf-t' }, '✦ Texte remis en ordre automatiquement.'),
+        bouton('Garder mon texte d’origine', function () {
+          garde = avant; poser(avant);
+          montrer(E('span', { class: 'cba-mf-t' }, 'Texte d’origine gardé.'), bouton('Remettre en ordre', function () { garde = null; poser(apres); cacher(); }));
+        }));
+    });
+    if (str && MF.special(k)) {
+      var prop = MF.champ(k, str);
+      if (prop !== str && !MF.memeTexte(str, prop)) {
+        montrer(E('span', { class: 'cba-mf-t' }, '✦ Proposition de mise en forme :'), apercu(prop),
+          bouton('Appliquer', function () { poser(prop); montrer(E('span', { class: 'cba-mf-t' }, '✦ Mise en forme appliquée.'), bouton('Annuler', function () { poser(str); cacher(); })); }, true),
+          bouton('Ignorer', cacher));
+      }
+    }
+    return boite;
   }
   // Date avec calendrier (téléphone et ordinateur) : enregistrée au format 2026-11-30, accepte aussi 30-11-2026 ou 30/11/2026 tapé à la main
   function isoDate(v) {

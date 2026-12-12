@@ -801,7 +801,8 @@ button.b-card:hover{transform:translateY(-3px);box-shadow:0 20px 40px -26px var(
 .pb-desc { margin: 0 0 .8rem; line-height: 1.6; font-size: 14.5px; color: var(--text-2) }
 .pb-dl { margin: 0 0 1rem; font-size: 14px; line-height: 1.45 }
 .pb-dl dt { font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-top: .55rem }
-.pb-dl dd { margin: .1rem 0 0; font-weight: 600 }
+.pb-dl dd { margin: .1rem 0 0; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; font-size: 18px; letter-spacing: .015em; font-variant-numeric: lining-nums; color: var(--ink); white-space: nowrap; min-width: 0 }
+.pb-dl dd.pb-adr { font-family: inherit; font-weight: 400; font-size: 14px; letter-spacing: 0; color: var(--text) }
 .pb-exp { border-top: 1px solid var(--line); padding-top: 1.25rem; margin-bottom: 1rem }
 .pb-exp p { margin: .6rem 0 .9rem; color: var(--text-2); max-width: 44rem; line-height: 1.55 }
 .pb-fmts { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .8rem }
@@ -3807,6 +3808,30 @@ img, video, canvas, svg { max-width: 100%; }
 .po-moi strong { font-family: var(--bn-font, "League Spartan", system-ui, sans-serif); font-size: 1.15rem; }
 .po-moi .btn { background: #f2b33d; color: #10283a; border-color: #f2b33d; }
 .po-fiche { margin: 0 0 1rem; }
+/* Fiche partenaire : carte de visite BE+ (une information par ligne, sans retour à la ligne) */
+.pt-desc:empty { display: none; }
+.pt-carte { border-top: 3px solid #f2b33d; margin: 0 0 1.25rem; }
+.pt-l { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr) auto; align-items: baseline; gap: .2rem 1rem; padding: .8rem 0; border-bottom: 1px solid var(--line); }
+.pt-lh { grid-template-columns: 7.5rem minmax(0, 1fr); }
+.pt-k { font-family: var(--bn-font); font-weight: 700; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.pt-v { font-size: 16px; line-height: 1.45; color: var(--text); white-space: nowrap; min-width: 0; }
+.pt-v a { color: var(--ink); font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; font-size: 1.24em; letter-spacing: .015em; font-variant-numeric: lining-nums; text-decoration: none; border-bottom: 1px solid #f2b33d; line-height: 1.2; }
+.pt-v a:hover { border-bottom-width: 2px; }
+.pt-nom { color: var(--muted); font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-size: 17px; margin-left: .5rem; }
+.pt-nom::before { content: '· '; }
+.pt-a { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-weight: 600; font-size: 17px; color: var(--ink); white-space: nowrap; text-decoration: none; border-bottom: 1px solid #f2b33d; }
+.pt-h > div { display: flex; align-items: baseline; gap: .5rem; font-size: 15px; padding: .1rem 0; }
+.pt-h > div i { flex: 1; border-bottom: 1px dotted var(--line-2); min-width: 1rem; }
+.pt-h > div b { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; font-size: 1.24em; letter-spacing: .015em; font-variant-numeric: lining-nums; color: var(--ink); white-space: nowrap; }
+.pt-sign { display: flex; align-items: center; gap: .55rem; font-size: 13px; color: var(--muted); margin-bottom: 1.25rem; }
+.pt-sign span { font-family: 'League Spartan', 'Arial Black', sans-serif; font-weight: 900; font-size: 15px; color: var(--ink); letter-spacing: -.02em; }
+@media (max-width: 560px) {
+  .pt-l, .pt-lh { grid-template-columns: minmax(0, 1fr) auto; }
+  .pt-k { grid-row: 1; grid-column: 1; }
+  .pt-a { grid-row: 1; grid-column: 2; }
+  .pt-v { grid-row: 2; grid-column: 1 / -1; }
+  .pt-v { font-size: clamp(13px, 3.9vw, 16px); }
+}
 .po-fiche .po-grid { grid-template-columns: 1fr; gap: .6rem; }
 .po-fiche .po-card { flex-direction: row; }
 .po-fiche .po-img { aspect-ratio: auto; width: 110px; flex: none; min-height: 96px; }
@@ -7752,7 +7777,7 @@ img, video, canvas, svg { max-width: 100%; }
           <sc-if value="{{pboard.sel.hasPerk}}" hint-placeholder-val="{{ false }}"><div class="pb-perk">{{pboard.sel.perk}}</div></sc-if>
           <sc-if value="{{pboard.sel.hasDesc}}" hint-placeholder-val="{{ true }}"><p class="pb-desc">{{pboard.sel.desc}}</p></sc-if>
           <dl class="pb-dl">
-            <sc-if value="{{pboard.sel.hasAdresse}}" hint-placeholder-val="{{ false }}"><dt>Adresse</dt><dd>{{pboard.sel.adresse}}</dd></sc-if>
+            <sc-if value="{{pboard.sel.hasAdresse}}" hint-placeholder-val="{{ false }}"><dt>Adresse</dt><dd class="pb-adr">{{pboard.sel.adresse}}</dd></sc-if>
             <sc-if value="{{pboard.sel.hasTel}}" hint-placeholder-val="{{ false }}"><dt>Téléphone</dt><dd>{{pboard.sel.tel}}</dd></sc-if>
             <sc-if value="{{pboard.sel.hasEmail}}" hint-placeholder-val="{{ false }}"><dt>E-mail</dt><dd>{{pboard.sel.email}}</dd></sc-if>
           </dl>
@@ -11576,7 +11601,7 @@ img, video, canvas, svg { max-width: 100%; }
 <!-- ================= FICHE PARTENAIRE ================= -->
 <sc-if value="{{partnerOpen}}" hint-placeholder-val="{{ false }}">
   <div style="position: fixed; inset: 0; z-index: 57; background: rgba(8,15,26,.45); display: flex; align-items: center; justify-content: center; padding: 1rem">
-    <div role="dialog" aria-label="{{pt.name}}" class="float-in" style="width: 100%; max-width: 560px; background: var(--surface); border-radius: 0; overflow: auto; max-height: calc(100dvh - 2rem); box-shadow: 0 30px 80px rgba(8,15,26,.4)">
+    <div role="dialog" aria-label="{{pt.name}}" class="float-in" style="width: 100%; max-width: 660px; background: var(--surface); border-radius: 0; overflow: auto; max-height: calc(100dvh - 2rem); box-shadow: 0 30px 80px rgba(8,15,26,.4)">
       <div style="background: {{pt.color}}; color: #fdf6df; padding: 1.5rem 1.75rem; display: flex; gap: 1rem; align-items: center; position: relative">
         <sc-if value="{{pt.hasLogo}}" hint-placeholder-val="{{ false }}"><span style="width: 120px; height: 82px; background: {{pt.logoFond}}; display: flex; align-items: center; justify-content: center; flex: none; overflow: hidden"><img src="{{pt.logo}}" alt="Logo {{pt.name}}" style="width: 100%; height: 100%; object-fit: contain"></span></sc-if>
         <sc-if value="{{pt.noLogo}}" hint-placeholder-val="{{ true }}"><span class="ttl" style="width: 72px; height: 72px; border-radius: 0; background: var(--surface); color: {{pt.color}}; display: flex; align-items: center; justify-content: center; font-size: 30px; flex: none">{{pt.mono}}</span></sc-if>
@@ -11584,20 +11609,18 @@ img, video, canvas, svg { max-width: 100%; }
         <button type="button" onClick="{{closePartner}}" aria-label="Fermer" style="position: absolute; top: 10px; right: 10px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(255,255,255,.18); cursor: pointer; font-size: 20px; color: var(--on-inv)">×</button>
       </div>
       <div style="padding: 1.5rem 1.75rem">
-        <p style="margin: 0 0 1rem; line-height: 1.65; color: var(--text)">{{pt.desc}}</p>
+        <p class="pt-desc" style="margin: 0 0 1rem; line-height: 1.65; color: var(--text)">{{pt.desc}}</p>
         <sc-if value="{{pt.hasInfos}}" hint-placeholder-val="{{ false }}">
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 1rem; margin-bottom: 1rem">
-            <div>
-              <sc-if value="{{pt.hasAdresse}}" hint-placeholder-val="{{ false }}"><div class="eb" style="font-size: 12px; margin-bottom: .3rem">Adresse</div><div style="line-height: 1.5; margin-bottom: .35rem">{{pt.adresse}}</div><a href="{{pt.mapsHref}}" target="_blank" rel="noopener" style="font-size: 14px; font-weight: 700; color: var(--text)">Itinéraire ↗</a></sc-if>
-              <sc-if value="{{pt.hasTel}}" hint-placeholder-val="{{ false }}"><div class="eb" style="font-size: 12px; margin: .9rem 0 .3rem">Téléphone</div><sc-for list="{{pt.tels}}" as="tl" hint-placeholder-count="1"><div style="margin-bottom: .3rem"><a href="{{tl.href}}" style="font-weight: 700; color: var(--text)">{{tl.num}}</a><sc-if value="{{tl.hasNom}}" hint-placeholder-val="{{ false }}"><span style="color: var(--muted); font-size: 14px"> · {{tl.nom}}</span></sc-if></div></sc-for></sc-if>
-              <sc-if value="{{pt.hasEmail}}" hint-placeholder-val="{{ false }}"><div class="eb" style="font-size: 12px; margin: .9rem 0 .3rem">E-mail</div><a href="{{pt.mailHref}}" style="font-weight: 700; color: var(--text); word-break: break-all">{{pt.email}}</a></sc-if>
-            </div>
-            <sc-if value="{{pt.hasHoraires}}" hint-placeholder-val="{{ false }}"><div><div class="eb" style="font-size: 12px; margin-bottom: .3rem">Horaires</div><sc-for list="{{pt.horaires}}" as="hr" hint-placeholder-count="7"><div style="display: flex; justify-content: space-between; gap: .75rem; font-size: 14px; padding: .15rem 0; border-bottom: 1px solid var(--line)"><span>{{hr.j}}</span><span style="font-weight: 700">{{hr.h}}</span></div></sc-for></div></sc-if>
+          <div class="pt-carte">
+            <sc-if value="{{pt.hasAdresse}}" hint-placeholder-val="{{ false }}"><div class="pt-l"><div class="pt-k">Adresse</div><div class="pt-v">{{pt.adresse}}</div><a class="pt-a" href="{{pt.mapsHref}}" target="_blank" rel="noopener">Itinéraire ↗</a></div></sc-if>
+            <sc-if value="{{pt.hasTel}}" hint-placeholder-val="{{ false }}"><div class="pt-l"><div class="pt-k">Téléphone</div><div class="pt-v"><sc-for list="{{pt.tels}}" as="tl" hint-placeholder-count="1"><div><a href="{{tl.href}}">{{tl.num}}</a><sc-if value="{{tl.hasNom}}" hint-placeholder-val="{{ false }}"><span class="pt-nom">{{tl.nom}}</span></sc-if></div></sc-for></div></div></sc-if>
+            <sc-if value="{{pt.hasEmail}}" hint-placeholder-val="{{ false }}"><div class="pt-l"><div class="pt-k">E-mail</div><div class="pt-v"><a href="{{pt.mailHref}}">{{pt.email}}</a></div></div></sc-if>
+            <sc-if value="{{pt.hasHoraires}}" hint-placeholder-val="{{ false }}"><div class="pt-l pt-lh"><div class="pt-k">Horaires</div><div class="pt-v pt-h"><sc-for list="{{pt.horaires}}" as="hr" hint-placeholder-count="7"><div><span>{{hr.j}}</span><i></i><b>{{hr.h}}</b></div></sc-for></div></div></sc-if>
           </div>
         </sc-if>
         <sc-if value="{{pt.hasPerk}}" hint-placeholder-val="{{ false }}"><div style="background: var(--surface-2); border-radius: 0; padding: 1rem 1.1rem; margin-bottom: 1rem"><div class="eb" style="font-size: 12px; margin-bottom: .3rem">Avantage supporters</div><div style="font-weight: 700">{{pt.perk}}</div></div></sc-if>
         <sc-if value="{{pt.hasOffres}}" hint-placeholder-val="{{ false }}"><div class="po-fiche"><div class="eb" style="font-size: 12px; margin-bottom: .5rem">En ce moment chez {{pt.name}}</div><div class="po-grid"><sc-for list="{{pt.offres}}" as="po" hint-placeholder-count="2"><article class="po-card"><div class="po-img"><sc-if value="{{po.hasImg}}" hint-placeholder-val="{{ true }}"><img src="{{po.img}}" alt="{{po.titre}}" loading="lazy"></sc-if><sc-if value="{{po.noImg}}" hint-placeholder-val="{{ false }}"><span>BE+</span></sc-if></div><div class="po-c"><div class="po-k">{{po.type}}</div><div class="po-t">{{po.titre}}</div><sc-if value="{{po.hasPrix}}" hint-placeholder-val="{{ false }}"><div class="po-prix">{{po.prix}}</div></sc-if><sc-if value="{{po.hasTexte}}" hint-placeholder-val="{{ true }}"><p class="po-p">{{po.texte}}</p></sc-if><sc-if value="{{po.hasAvantage}}" hint-placeholder-val="{{ false }}"><div class="po-av"><b>BE+</b>{{po.avantage}}</div></sc-if><sc-if value="{{po.hasPeriode}}" hint-placeholder-val="{{ false }}"><div class="po-d">{{po.periode}}</div></sc-if><sc-if value="{{po.hasLien}}" hint-placeholder-val="{{ false }}"><a href="{{po.lien}}" target="_blank" rel="noopener" onClick="{{po.clic}}" style="font-size: 14px; font-weight: 700; color: var(--text)">En savoir plus ↗</a></sc-if></div></article></sc-for></div></div></sc-if>
-        <div style="font-size: 13px; color: var(--muted); margin-bottom: 1.25rem">{{pt.note}}</div>
+        <div class="pt-sign"><span>BE+</span>{{pt.note}}</div>
         <div style="display: flex; gap: .5rem; flex-wrap: wrap"><sc-if value="{{pt.hasClaim}}" hint-placeholder-val="{{ true }}"><button type="button" class="btn btn-dark" onClick="{{pt.claim}}">{{pt.claimLabel}}</button></sc-if><sc-if value="{{pt.hasSite}}" hint-placeholder-val="{{ false }}"><a class="btn btn-ghost" href="{{pt.siteHref}}" target="_blank" rel="noopener">{{pt.siteLabel}}</a></sc-if><sc-if value="{{pt.hasApp}}" hint-placeholder-val="{{ false }}"><a class="btn btn-ghost" href="{{pt.appHref}}" target="_blank" rel="noopener">Ouvrir l’application ↗</a></sc-if><button type="button" class="btn btn-ghost" onClick="{{goPartners}}">Tous les partenaires</button></div>
       </div>
     </div>
@@ -12157,6 +12180,7 @@ img, video, canvas, svg { max-width: 100%; }
 </script>
 <script src="js/pwa.js?v=__VERSION__"></script>
 <script src="js/aide.js?v=__VERSION__"></script>
+<script src="js/mise-en-forme.js?v=__VERSION__"></script>
 <script src="js/redaction.js?v=__VERSION__"></script>
 <script src="js/manuels.js?v=__VERSION__"></script>
 <script>
