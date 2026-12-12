@@ -12,11 +12,12 @@
  * clubs   : [{ id, name, sport, city }]                            clubs supplémentaires
  */
 window.CASA_SPORT = {
-  maj: '2026-12-10T22:30:00+01:00',
+  maj: '2026-12-12T22:30:00+01:00',
   sources: [
     'https://us-avranches.fr/calendrier-resultats-2026-2027/',
     'https://footamateur.ouest-france.fr/national-1-les-resultats-et-buteurs-des-20-et-21-novembre-2026/',
     'https://footamateur.ouest-france.fr/national-1-les-resultats-et-buteurs-des-matchs-des-4-5-et-6-decembre/',
+    'https://footamateur.ouest-france.fr/national-1-les-resultats-des-matchs-avances-du-11-decembre/',
     'https://classementnational.fr/division/national-1-groupe-b/',
     'https://www.ski-nordique.net/?id=6752761'
   ],
@@ -29,7 +30,7 @@ window.CASA_SPORT = {
   tables: {
     'national-1': [
       { team: 'Angoulême Charente FC', j: 11, g: 9, n: 2, p: 0, diff: 11, pts: 29, form: 'VVVVV' },
-      { team: 'US Avranches MSM', j: 11, g: 7, n: 2, p: 2, diff: 13, pts: 23, form: 'VVVDV' },
+      { team: 'US Avranches MSM', j: 12, g: 8, n: 2, p: 2, diff: 14, pts: 26, form: 'VVDVV' },
       { team: 'Aviron Bayonnais FC', j: 11, g: 7, n: 2, p: 2, diff: 5, pts: 23, form: 'VDNVV' },
       { team: 'Dinan Léhon FC', j: 11, g: 5, n: 4, p: 2, diff: 2, pts: 19, form: 'DNVNV' },
       { team: 'Vendée Les Herbiers Football', j: 11, g: 5, n: 3, p: 3, diff: 6, pts: 18, form: 'NNVVV' },
@@ -38,11 +39,11 @@ window.CASA_SPORT = {
       { team: 'FC Lorient 2', j: 11, g: 5, n: 1, p: 5, diff: 8, pts: 16, form: 'VNVDD' },
       { team: 'Saint-Colomban Locminé', j: 11, g: 4, n: 3, p: 4, diff: 1, pts: 15, form: 'VVNVD' },
       { team: 'US Granville', j: 11, g: 3, n: 3, p: 5, diff: -8, pts: 12, form: 'DNDDD' },
-      { team: 'US Saint-Malo', j: 11, g: 3, n: 3, p: 5, diff: 0, pts: 12, form: 'DNDDD' },
-      { team: 'Stade Briochin', j: 11, g: 2, n: 5, p: 4, diff: -3, pts: 11, form: 'NDDND' },
+      { team: 'Stade Briochin', j: 12, g: 2, n: 6, p: 4, diff: -3, pts: 12, form: 'DDNDN' },
+      { team: 'US Saint-Malo', j: 12, g: 3, n: 3, p: 6, diff: -1, pts: 12, form: 'NDDDD' },
       { team: 'Voltigeurs Châteaubriant', j: 11, g: 2, n: 5, p: 4, diff: -6, pts: 11, form: 'NNVDV' },
       { team: 'Olympique Saumur FC', j: 11, g: 3, n: 1, p: 7, diff: -10, pts: 10, form: 'VDDVD' },
-      { team: 'FC Chauray', j: 11, g: 1, n: 2, p: 8, diff: -12, pts: 5, form: 'DDNVD' },
+      { team: 'FC Chauray', j: 12, g: 1, n: 3, p: 8, diff: -12, pts: 6, form: 'DNVDN' },
       { team: 'GSI Pontivy', j: 11, g: 0, n: 5, p: 6, diff: -11, pts: 5, form: 'NNDDD' }
     ]
   },
@@ -50,7 +51,7 @@ window.CASA_SPORT = {
     { id: 'national-1-2026-11-21-vendee-poire-football-us-avranches-msm', sport: 'Football', comp: 'national-1', date: '2026-11-21', time: '', home: 'Vendée Poiré Football', away: 'US Avranches MSM', hs: 2, as: 0, status: 'done', venue: 'Stade de l’Idonnière, Le Poiré-sur-Vie', source: 'https://footamateur.ouest-france.fr/national-1-les-resultats-et-buteurs-des-20-et-21-novembre-2026/' },
     { id: 'national-1-2026-12-04-us-avranches-msm-stade-briochin', sport: 'Football', comp: 'national-1', date: '2026-12-04', time: '', home: 'US Avranches MSM', away: 'Stade Briochin', hs: 3, as: 0, status: 'done', venue: 'Stade René Fenouillère, Avranches', source: 'https://footamateur.ouest-france.fr/national-1-les-resultats-et-buteurs-des-matchs-des-4-5-et-6-decembre/' },
     { id: 'national-1-2026-12-04-vendee-les-herbiers-football-us-granville', sport: 'Football', comp: 'national-1', date: '2026-12-04', time: '', home: 'Vendée Les Herbiers Football', away: 'US Granville', hs: 8, as: 2, status: 'done', venue: '', source: 'https://footamateur.ouest-france.fr/national-1-les-resultats-et-buteurs-des-matchs-des-4-5-et-6-decembre/' },
-    { id: 'national-1-2026-12-12-us-saint-malo-us-avranches-msm', sport: 'Football', comp: 'national-1', date: '2026-12-12', time: '18:00', home: 'US Saint-Malo', away: 'US Avranches MSM', hs: null, as: null, status: 'up', venue: 'Stade de Marville, Saint-Malo', source: 'https://us-avranches.fr/calendrier-resultats-2026-2027/' },
+    { id: 'national-1-2026-12-11-us-saint-malo-us-avranches-msm', sport: 'Football', comp: 'national-1', date: '2026-12-11', time: '', home: 'US Saint-Malo', away: 'US Avranches MSM', hs: 2, as: 3, status: 'done', venue: 'Stade de Marville, Saint-Malo', source: 'https://footamateur.ouest-france.fr/national-1-les-resultats-des-matchs-avances-du-11-decembre/' },
     { id: 'national-1-2026-12-12-us-granville-dinan-lehon-fc', sport: 'Football', comp: 'national-1', date: '2026-12-12', time: '18:00', home: 'US Granville', away: 'Dinan Léhon FC', hs: null, as: null, status: 'up', venue: 'Granville', source: 'https://classementnational.fr/division/national-1-groupe-b/' }
   ],
   teamClub: { 'US Avranches MSM': 'us-avranches', 'US Granville': 'us-granville' },
