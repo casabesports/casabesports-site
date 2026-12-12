@@ -316,5 +316,29 @@
   var API = { champ: champ, genre: genre, concerne: function (k) { return !!genre(k); }, special: function (k) { var g = genre(k); return !!g && g !== 'texte'; },
     memeTexte: memeTexte, fiche: fiche, horaires: horaires, horairesLignes: horairesLignes, adresse: adresse, telephone: telephone, email: email, villes: villes, commune: commune, lien: lien, texte: textePropre, numero: numero };
   root.CasaMiseEnForme = API;
+
+  // Fiche partenaire (carte de visite) : chaque information tient sur une ligne. Si une adresse ou un e-mail est trop long
+  // pour l'écran, la taille du texte diminue juste assez (jusqu'à 12 px) ; en dernier recours seulement, il passe à la ligne.
+  if (typeof document !== 'undefined' && typeof MutationObserver !== 'undefined') {
+    var prevu = false;
+    var ajuster = function () {
+      prevu = false;
+      var els = document.querySelectorAll('.pt-carte .pt-v:not(.pt-h)');
+      for (var i = 0; i < els.length; i++) {
+        var el = els[i];
+        el.style.fontSize = ''; el.style.whiteSpace = '';
+        if (el.scrollWidth <= el.clientWidth + 1) continue;
+        var t = parseFloat(getComputedStyle(el).fontSize) || 16;
+        while (t > 12 && el.scrollWidth > el.clientWidth + 1) { t -= 0.5; el.style.fontSize = t + 'px'; }
+        if (el.scrollWidth > el.clientWidth + 1) el.style.whiteSpace = 'normal';
+      }
+    };
+    var demander = function () { if (!prevu) { prevu = true; (root.requestAnimationFrame || setTimeout)(ajuster); } };
+    var lancer = function () {
+      new MutationObserver(function (ms) { for (var i = 0; i < ms.length; i++) { if (ms[i].addedNodes.length) { demander(); return; } } }).observe(document.body, { childList: true, subtree: true });
+      root.addEventListener('resize', demander);
+    };
+    if (document.body) lancer(); else document.addEventListener('DOMContentLoaded', lancer);
+  }
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })(typeof window !== 'undefined' ? window : this);
