@@ -801,7 +801,8 @@ button.b-card:hover{transform:translateY(-3px);box-shadow:0 20px 40px -26px var(
 .pb-desc { margin: 0 0 .8rem; line-height: 1.6; font-size: 14.5px; color: var(--text-2) }
 .pb-dl { margin: 0 0 1rem; font-size: 14px; line-height: 1.45 }
 .pb-dl dt { font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-top: .55rem }
-.pb-dl dd { margin: .1rem 0 0; font-weight: 600 }
+.pb-dl dd { margin: .1rem 0 0; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; font-size: 18px; letter-spacing: .015em; font-variant-numeric: lining-nums; color: var(--ink); white-space: nowrap; min-width: 0 }
+.pb-dl dd.pb-adr { font-family: inherit; font-weight: 400; font-size: 14px; letter-spacing: 0; color: var(--text) }
 .pb-exp { border-top: 1px solid var(--line); padding-top: 1.25rem; margin-bottom: 1rem }
 .pb-exp p { margin: .6rem 0 .9rem; color: var(--text-2); max-width: 44rem; line-height: 1.55 }
 .pb-fmts { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .8rem }
@@ -3814,14 +3815,14 @@ img, video, canvas, svg { max-width: 100%; }
 .pt-lh { grid-template-columns: 7.5rem minmax(0, 1fr); }
 .pt-k { font-family: var(--bn-font); font-weight: 700; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
 .pt-v { font-size: 16px; line-height: 1.45; color: var(--text); white-space: nowrap; min-width: 0; }
-.pt-v a { color: var(--text); font-weight: 700; text-decoration: none; border-bottom: 1px solid #f2b33d; }
+.pt-v a { color: var(--ink); font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; font-size: 1.24em; letter-spacing: .015em; font-variant-numeric: lining-nums; text-decoration: none; border-bottom: 1px solid #f2b33d; line-height: 1.2; }
 .pt-v a:hover { border-bottom-width: 2px; }
-.pt-nom { color: var(--muted); font-size: 14px; margin-left: .5rem; }
+.pt-nom { color: var(--muted); font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-size: 17px; margin-left: .5rem; }
 .pt-nom::before { content: '· '; }
-.pt-a { font-size: 13px; font-weight: 700; color: var(--text); white-space: nowrap; text-decoration: none; border-bottom: 1px solid currentColor; }
+.pt-a { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-weight: 600; font-size: 17px; color: var(--ink); white-space: nowrap; text-decoration: none; border-bottom: 1px solid #f2b33d; }
 .pt-h > div { display: flex; align-items: baseline; gap: .5rem; font-size: 15px; padding: .1rem 0; }
 .pt-h > div i { flex: 1; border-bottom: 1px dotted var(--line-2); min-width: 1rem; }
-.pt-h > div b { font-weight: 700; }
+.pt-h > div b { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 600; font-size: 1.24em; letter-spacing: .015em; font-variant-numeric: lining-nums; color: var(--ink); white-space: nowrap; }
 .pt-sign { display: flex; align-items: center; gap: .55rem; font-size: 13px; color: var(--muted); margin-bottom: 1.25rem; }
 .pt-sign span { font-family: 'League Spartan', 'Arial Black', sans-serif; font-weight: 900; font-size: 15px; color: var(--ink); letter-spacing: -.02em; }
 @media (max-width: 560px) {
@@ -7776,7 +7777,7 @@ img, video, canvas, svg { max-width: 100%; }
           <sc-if value="{{pboard.sel.hasPerk}}" hint-placeholder-val="{{ false }}"><div class="pb-perk">{{pboard.sel.perk}}</div></sc-if>
           <sc-if value="{{pboard.sel.hasDesc}}" hint-placeholder-val="{{ true }}"><p class="pb-desc">{{pboard.sel.desc}}</p></sc-if>
           <dl class="pb-dl">
-            <sc-if value="{{pboard.sel.hasAdresse}}" hint-placeholder-val="{{ false }}"><dt>Adresse</dt><dd>{{pboard.sel.adresse}}</dd></sc-if>
+            <sc-if value="{{pboard.sel.hasAdresse}}" hint-placeholder-val="{{ false }}"><dt>Adresse</dt><dd class="pb-adr">{{pboard.sel.adresse}}</dd></sc-if>
             <sc-if value="{{pboard.sel.hasTel}}" hint-placeholder-val="{{ false }}"><dt>Téléphone</dt><dd>{{pboard.sel.tel}}</dd></sc-if>
             <sc-if value="{{pboard.sel.hasEmail}}" hint-placeholder-val="{{ false }}"><dt>E-mail</dt><dd>{{pboard.sel.email}}</dd></sc-if>
           </dl>

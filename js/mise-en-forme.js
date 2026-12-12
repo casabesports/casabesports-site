@@ -323,7 +323,7 @@
     var prevu = false;
     var ajuster = function () {
       prevu = false;
-      var els = document.querySelectorAll('.pt-carte .pt-v:not(.pt-h)');
+      var els = document.querySelectorAll('.pt-carte .pt-v:not(.pt-h), .pb-dl dd');
       for (var i = 0; i < els.length; i++) {
         var el = els[i];
         el.style.fontSize = ''; el.style.whiteSpace = '';
