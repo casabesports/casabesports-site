@@ -14,7 +14,12 @@
     'gold-edition': ['Gold Edition', 'Noir et or, pour les émissions premium et les masterclass'],
     'classic-microphone': ['Classic Microphone', 'Noir et blanc, sobre et documentaire'],
     'studio-session': ['Studio Session', 'Le studio d’enregistrement, lumières froides'],
-    'warm-studio': ['Warm Studio', 'Chaleureux et intimiste, pour les interviews et les récits']
+    'warm-studio': ['Warm Studio', 'Chaleureux et intimiste, pour les interviews et les récits'],
+    // Images choisies par l'administrateur (2026-12-12) : 3e valeur = mention de crédit affichée dans le lecteur
+    'platine-vinyle': ['Platine Vinyle', 'Noir et turquoise, ambiance hi-fi et collection', 'image choisie par BE+'],
+    'cassette-or': ['Cassette Or', 'Cassette transparente et or, rétro et premium', 'image choisie par BE+'],
+    'argentique': ['Argentique', 'Appareil photo en noir et blanc, portraits et récits', 'image choisie par BE+'],
+    'studio-couchant': ['Studio Couchant', 'Studio au coucher du soleil, chaleureux et posé', 'image choisie par BE+']
   };
   var LISTE = 'cb-pod-liste';
   function el(tag, attrs) {
@@ -118,7 +123,7 @@
     var bg = el('div', { class: 'cbs-bg', style: 'background-image:url("' + String(bgImg).replace(/"/g, '%22') + '")' });
     root.appendChild(bg);
     if (ep.fondVideo && !ep.video) { var bv = el('video', { class: 'cbs-bgv', muted: true, loop: true, playsinline: true, autoplay: true, src: ep.fondVideo, 'aria-hidden': 'true' }); bv.muted = true; bg.appendChild(bv); }
-    var credit = !ep.fondPerso && !ep.fondVideo ? 'Ambiance ' + FONDS[f][0] + ' · illustration Casa Besports' : '';
+    var credit = !ep.fondPerso && !ep.fondVideo ? 'Ambiance ' + FONDS[f][0] + ' · ' + (FONDS[f][2] || 'illustration Casa Besports') : '';
     root.appendChild(el('div', { class: 'cbs-top' }, el('div', { class: 'cbs-brand' }, el('img', { src: 'assets/logo-be.svg', alt: 'BE+' }), 'Casa Studio'),
       el('button', { type: 'button', class: 'cbs-ic', onclick: partager, 'aria-label': 'Partager' }, 'Partager'),
       el('button', { type: 'button', class: 'cbs-ic', onclick: fermer, 'aria-label': 'Fermer le lecteur' }, '✕')));

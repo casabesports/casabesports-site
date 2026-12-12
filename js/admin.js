@@ -1397,14 +1397,14 @@
         E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { pickImage(set); } }, 'Bibliothèque'),
         parent[k] ? E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { set(''); } }, 'Retirer') : null)));
   }
-  // Casa Studio : les 4 ambiances dessinées pour Casa Besports (assets/studio/), avec aperçu
-  var STUDIO_FONDS = [['auto', 'Automatique (Studio Session pour une émission, Warm Studio pour une réaction)'], ['gold-edition', 'Gold Edition · noir et or, émissions premium et masterclass'], ['classic-microphone', 'Classic Microphone · noir et blanc, sobre et documentaire'], ['studio-session', 'Studio Session · studio d’enregistrement'], ['warm-studio', 'Warm Studio · chaleureux, interviews et récits']];
+  // Casa Studio : les 8 ambiances (4 dessinées pour Casa Besports + 4 images ajoutées le 2026-12-12, assets/studio/), avec aperçu
+  var STUDIO_FONDS = [['auto', 'Automatique (Studio Session pour une émission, Warm Studio pour une réaction)'], ['gold-edition', 'Gold Edition · noir et or, émissions premium et masterclass'], ['classic-microphone', 'Classic Microphone · noir et blanc, sobre et documentaire'], ['studio-session', 'Studio Session · studio d’enregistrement'], ['warm-studio', 'Warm Studio · chaleureux, interviews et récits'], ['platine-vinyle', 'Platine Vinyle · noir et turquoise, hi-fi'], ['cassette-or', 'Cassette Or · rétro et premium'], ['argentique', 'Argentique · noir et blanc, portraits et récits'], ['studio-couchant', 'Studio Couchant · coucher de soleil, chaleureux']];
   function fondStudioField(parent, k) {
     var prev = E('img', { alt: '', style: 'width:160px;height:90px;object-fit:cover;display:block;margin-top:.35rem;background:#111' });
     var maj = function () { var v = parent[k] && parent[k] !== 'auto' ? parent[k] : (/mission/i.test(parent.type || '') ? 'studio-session' : 'warm-studio'); prev.src = 'assets/studio/' + v + '-paysage.jpg'; };
     var sel = E('select', { class: 'cba-in', onchange: function (e) { parent[k] = e.target.value; maj(); mark(); } }, STUDIO_FONDS.map(function (o) { return E('option', { value: o[0], selected: (parent[k] || 'auto') === o[0] || null }, o[1]); }));
     maj();
-    return E('div', {}, sel, prev, E('p', { class: 'cba-sub', style: 'margin:.3rem 0 0' }, 'Illustrations créées pour Casa Besports (droits maîtrisés). Une image ou une vidéo de fond ajoutée plus bas les remplace.'));
+    return E('div', {}, sel, prev, E('p', { class: 'cba-sub', style: 'margin:.3rem 0 0' }, '8 ambiances au choix (4 illustrations Casa Besports + 4 images ajoutées par BE+). Une image ou une vidéo de fond ajoutée plus bas les remplace.'));
   }
   // Fichier audio du podcast (ou vidéo de Casa Studio) : envoi dans le stockage du site (dossier podcast/) ou adresse collée
   function audioField(parent, k, kind) {
