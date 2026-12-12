@@ -20,6 +20,16 @@
 window.CASA_VISITES = {
   apropos: {
     affichage: 'immersion',
+    // Présentation « Immersion BE+ » : une photo par chapitre (paysages du Cotentin conseillés). Vide = la photo de l'À propos.
+    // credit : auteur et licence de la photo, affichés en petit sur l'image (obligatoire pour une photo Wikimedia Commons).
+    photosImmersion: [
+      { chapitre: 'Ouverture', photo: '', credit: '' },
+      { chapitre: 'Avant 2024', photo: '', credit: '' },
+      { chapitre: '2024', photo: '', credit: '' },
+      { chapitre: '2025', photo: '', credit: '' },
+      { chapitre: '2026', photo: '', credit: '' },
+      { chapitre: 'Demain', photo: '', credit: '' }
+    ],
     photos: false,
     lieux: [
       { cle: 'intro', nom: 'Le phare', nomEn: 'The lighthouse', x: 470, y: 836, zoom: 1, cadre: '' },

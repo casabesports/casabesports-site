@@ -4245,11 +4245,14 @@ class Component extends DCLogic {
           return { n, x: l.x != null && l.x !== '' ? String(l.x) : '', y: l.y != null && l.y !== '' ? String(l.y) : '', k: l.zoom ? String(l.zoom) : '', d: l.cadre || '' }; };
         const photoPlan = (u) => avecPhotos ? (u || '') : '';
         const NAV_LIEU = [lieu('porte', 'La porte', 'The door'), lieu('palier', 'Le premier palier', 'The first landing'), lieu('escalier', 'L’escalier', 'The staircase'), lieu('palier2', 'Le dernier palier', 'The last landing'), lieu('veille', 'La chambre de veille', 'The watch room')];
+        // Immersion BE+ : photo choisie pour chaque chapitre dans l'admin (0 = ouverture, puis une par étape), sinon celle de l'À propos
+        const PI = Array.isArray(VA.photosImmersion) ? VA.photosImmersion : [];
+        const imPhoto = (i, def) => { const x = PI[i] || {}; return x.photo ? { src: x.photo, credit: x.credit || '' } : { src: def || '', credit: '' }; };
         const etEn = en ? (A.etapesEn || []) : [];
         let etapes = (A.etapes || []).filter((e) => e && (e.annee || e.titre)).map((e, i) => {
           const x = etEn[i] || {};
           const ps = (x.paragraphes && x.paragraphes.length ? x.paragraphes : (e.paragraphes || (e.texte ? [e.texte] : []))).filter(Boolean);
-          return { annee: x.annee || e.annee || '', titre: x.titre || e.titre || '', photo: photoPlan(e.photo), img: e.photo || '', hasPhoto: !!e.photo, chap: en ? 'Chapter ' + String(i + 1).padStart(2, '0') : 'Chapitre ' + String(i + 1).padStart(2, '0'), alt: x.alt || e.alt || '', paras: ps.map((t) => ({ t })), side: i % 2 ? 'ab-step ab-rev' : 'ab-step', num: String(i + 1).padStart(2, '0'), pos: NAV_POS[Math.min(i, NAV_POS.length - 1)], l: NAV_LIEU[Math.min(i, NAV_POS.length - 1)] };
+          return { annee: x.annee || e.annee || '', titre: x.titre || e.titre || '', photo: photoPlan(e.photo), img: imPhoto(i + 1, e.photo).src, credit: imPhoto(i + 1, e.photo).credit, hasCredit: !!imPhoto(i + 1, e.photo).credit, hasPhoto: !!imPhoto(i + 1, e.photo).src, chap: en ? 'Chapter ' + String(i + 1).padStart(2, '0') : 'Chapitre ' + String(i + 1).padStart(2, '0'), alt: x.alt || e.alt || '', paras: ps.map((t) => ({ t })), side: i % 2 ? 'ab-step ab-rev' : 'ab-step', num: String(i + 1).padStart(2, '0'), pos: NAV_POS[Math.min(i, NAV_POS.length - 1)], l: NAV_LIEU[Math.min(i, NAV_POS.length - 1)] };
         });
         if (!etapes.length) etapes = (A.dates || []).filter((d) => d && d.annee).map((d, i) => ({ annee: d.annee, titre: (en && d.titreEn) || d.titre || '', photo: '', hasPhoto: false, alt: '', paras: [{ t: (en && d.texteEn) || d.texte || '' }], side: i % 2 ? 'ab-step ab-rev' : 'ab-step', num: String(i + 1).padStart(2, '0'), pos: NAV_POS[Math.min(i, NAV_POS.length - 1)], l: NAV_LIEU[Math.min(i, NAV_POS.length - 1)] }));
         let manifeste = arr('manifeste'); if (!manifeste.length) manifeste = arr('paragraphes');
@@ -4263,7 +4266,7 @@ class Component extends DCLogic {
           im: en ? { defiler: 'Scroll', parcours: 'The journey', raison: 'Why we exist', conviction: 'Our conviction', ensemble: 'Together', ouverture: 'Opening', manifeste: 'Manifesto', son: 'Sound' }
             : { defiler: 'Défiler', parcours: 'Le parcours', raison: 'La raison d’être', conviction: 'La conviction', ensemble: 'Ensemble', ouverture: 'Ouverture', manifeste: 'Le manifeste', son: 'Son' },
           surtitre: pick('surtitre') || 'Notre histoire', titre: pick('titre') || 'Casa Besports', soustitre: pick('soustitre') || '', intro: pick('intro') || '', hasIntro: !!pick('intro'),
-          photo: A.photo || 'assets/hero.jpg', photoPlan: photoPlan(A.photo || 'assets/hero.jpg'), photoAlt: pick('photoAlt') || '',
+          photo: A.photo || 'assets/hero.jpg', imOuv: imPhoto(0, A.photo || 'assets/hero.jpg'), photoPlan: photoPlan(A.photo || 'assets/hero.jpg'), photoAlt: pick('photoAlt') || '',
           manifeste, hasManifeste: manifeste.length > 0, citation: pick('citation') || '', hasQuote: !!pick('citation'), manifesteFin: pick('manifesteFin') || '', hasManifesteFin: !!pick('manifesteFin'),
           etapes, hasEtapes: etapes.length > 0, frise: en ? 'Our story, step by step' : 'Notre histoire, étape par étape',
           raisonSurtitre: pick('raisonSurtitre') || 'Notre raison d’être', raisonTitre: pick('raisonTitre') || '', piliers, hasPiliers: piliers.length > 0,
