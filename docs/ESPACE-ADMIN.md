@@ -288,3 +288,15 @@ Votre carnet personnel des personnes avec qui vous traitez directement : clubs, 
 - Onglet **Carnet de contacts** : filtre par catégorie, recherche (nom, structure, ville, note), contacts prioritaires (★ en tête), **Lui écrire**, **Appeler**, **Modifier**, **Retirer du carnet**, **Exporter (tableur)**.
 - **＋ Nouveau contact** pour quelqu'un qui n'est pas inscrit sur le site.
 - Retirer un contact du carnet ne touche pas à son compte abonné. Si un compte abonné est supprimé, sa fiche reste dans le carnet.
+
+## Mise en forme automatique des textes
+
+Quand vous tapez ou collez une information dans une fiche, puis passez au champ suivant, le site la remet en ordre tout seul (gratuit, rien n'est envoyé à l'extérieur, fichier `js/mise-en-forme.js`) :
+
+- **Horaires** : collez-les tels quels (par exemple depuis Google). « Lun / 09:30 - 19:00 / … / Dim / Fermé » devient « Du lundi au samedi : 9h30 – 19h » et « Dimanche : fermé ».
+- **Adresse** : « 189 RUE DES MARAIS 50460 QUERQUEVILLE » devient « 189 rue des Marais, 50460 Querqueville ».
+- **Téléphone** : « 0258370030 » devient « 02 58 37 00 30 » (un numéro par ligne, le nom après un tiret).
+- **E-mail** : espaces, majuscules et « mailto: » retirés. **Ville** : « Querqueville - Carentan-Les-Marais » devient « Querqueville, Carentan-les-Marais ». **Site** : « https:// » ajouté si besoin.
+- **Textes** (description, avantage…) : espaces en trop, apostrophes, « ... » → « … », espace avant « : ; ! ? ».
+
+Un encadré doré s'affiche sous le champ : « Garder mon texte d'origine » annule la mise en forme. Pour une fiche déjà enregistrée, une « Proposition de mise en forme » apparaît avec « Appliquer » ou « Ignorer ». Les fiches partenaires déjà en ligne s'affichent déjà remises en ordre sur le site, même sans les réenregistrer.

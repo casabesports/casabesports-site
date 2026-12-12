@@ -369,7 +369,7 @@ class Component extends DCLogic {
     // Lieux (arrière-plans « Lieux de légende », lieu du jour) : contenus/lieux.js
     const places = (typeof window !== 'undefined' && Array.isArray(window.CASA_LIEUX) && window.CASA_LIEUX.length) ? window.CASA_LIEUX.filter((p) => p && p.id).map((p) => Object.assign({}, p, { img: p.photo || p.img, isPhoto: !!p.photo })) : [{ id: 'rade', name: 'Casa Besports', short: 'Casa Besports', where: 'Cotentin', year: '', img: 'assets/hero.jpg', hook: '', desc: '', moment: '' }];
     // Partenaires : contenus/partenaires.js (modifiable dans l'espace administrateur)
-    const partners = ((typeof window !== 'undefined' && window.CASA_PARTENAIRES) || []).filter((p) => p && p.id && p.name).map((p) => Object.assign({ sector: '', city: '', tier: '', since: new Date().getFullYear(), perk: '', desc: '', real: true }, p, { mono: p.mono || (p.name || '?')[0].toUpperCase(), color: p.color || '#163a5f' }));
+    const partners = ((typeof window !== 'undefined' && window.CASA_PARTENAIRES) || []).filter((p) => p && p.id && p.name).map((p) => (window.CasaMiseEnForme ? window.CasaMiseEnForme.fiche(p) : p)).map((p) => Object.assign({ sector: '', city: '', tier: '', since: new Date().getFullYear(), perk: '', desc: '', real: true }, p, { mono: p.mono || (p.name || '?')[0].toUpperCase(), color: p.color || '#163a5f' }));
     const team = ((typeof window !== 'undefined' && window.CASA_EQUIPE) || []).map((m, i) => ({ id: i === 0 ? 'admin' : 'm' + i, name: m.name, mail: m.email, role: m.role === 'admin' ? 'admin' : 'writer' }));
     const seedPosts = [];
     const seedAt = {};
@@ -2604,7 +2604,8 @@ class Component extends DCLogic {
     const ptBase = ptRaw || X.partners[0] || {};
     const ptOlisto = !!ptRaw && ptRaw.id === 'olisto';
     const ptOffres = ptRaw ? esPart.de(ptRaw.id) : [];
-    const ptHoraires = String(ptBase.horaires || '').split('\n').map((l) => l.trim()).filter(Boolean).map((l) => { const i = l.indexOf(':'); return i > 0 ? { j: l.slice(0, i).trim(), h: l.slice(i + 1).trim() } : { j: l, h: '' }; });
+    // horaires remis en ordre (js/mise-en-forme.js) : « Du lundi au samedi : 9h30 – 19h »
+    const ptHoraires = window.CasaMiseEnForme ? window.CasaMiseEnForme.horairesLignes(ptBase.horaires || '') : String(ptBase.horaires || '').split('\n').map((l) => l.trim()).filter(Boolean).map((l) => { const i = l.indexOf(':'); return i > 0 ? { j: l.slice(0, i).trim(), h: l.slice(i + 1).trim() } : { j: l, h: '' }; });
     const ptSite = cbPartnerLink(ptBase.site, ptBase.id, 'site');
     const pt = Object.assign({}, ptBase, {
       siteHref: ptSite, appHref: cbPartnerLink(ptBase.app, ptBase.id, 'application'),
@@ -2617,7 +2618,7 @@ class Component extends DCLogic {
       // un numéro par ligne : « 07 00 00 00 00 - Prénom Nom »
       tels: String(ptBase.telephone || '').split('\n').map((l) => l.trim()).filter(Boolean).map((l) => { const m = l.match(/^([+0-9][0-9 .+()]*[0-9])\s*(?:[-–—:·]\s*)?(.*)$/); const num = m ? m[1].trim() : l; return { num, nom: m ? m[2].trim() : '', hasNom: !!(m && m[2].trim()), href: 'tel:' + num.replace(/[^0-9+]/g, '').replace(/^0/, '+33') }; }),
       hasTel: !!String(ptBase.telephone || '').trim(), logoFond: ptBase.logoFond || '#ffffff',
-      email: this.partnerContact(ptBase).email, hasEmail: !!this.partnerContact(ptBase).email, mailHref: this.partnerContact(ptBase).mailHref,
+      email: this.partnerContact(ptBase).email, emailA: this.partnerContact(ptBase).email.split('@')[0], emailB: this.partnerContact(ptBase).email ? '@' + this.partnerContact(ptBase).email.split('@').slice(1).join('@') : '', hasEmail: !!this.partnerContact(ptBase).email, mailHref: this.partnerContact(ptBase).mailHref,
       horaires: ptHoraires, hasHoraires: ptHoraires.length > 0, hasInfos: !!(ptBase.adresse || ptBase.telephone || ptBase.email || ptHoraires.length),
       note: 'Partenaire Casa Besports.',
       // OlistO : page dédiée ; autres vrais partenaires : bouton seulement s'ils offrent un avantage
