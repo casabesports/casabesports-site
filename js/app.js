@@ -2570,17 +2570,33 @@ class Component extends DCLogic {
       carteGo: () => this.go('contact', { subject: 'Partenariat — à la carte', profile: 'Entreprise', contactSent: false, formError: '' })
     };
     const partnerTiers = tiersDef.map(([id, label, line, min, h]) => ({ label, line, min, h, items: partners.filter((p) => tierOf(p) === id) })).filter((t) => t.items.length);
-    // Tableau des partenaires : tous les logos sur un grand fond blanc ; survol, toucher ou clavier = fiche du partenaire à côté
-    const boardTaille = { Platinum: 'is-plat', Or: 'is-or', Club: 'is-club' };
+    // Tableau des partenaires : le mur bleu nuit ; survol, toucher ou clavier = fiche du partenaire à côté
     const boardOrdre = (p) => tiersDef.findIndex((t) => t[0] === tierOf(p));
     const boardSel = partners.find((p) => p.id === s.boardSel) || null;
+    // Le mur des partenaires (js/mur-partenaires.js) : fond bleu nuit, logos passés en blanc, répétés en quinconce avec BE+.
+    // Un partenaire ajouté dans l'admin entre tout seul dans le motif ; « murImage » = logo déjà blanc fourni par le partenaire.
+    const CM = typeof window !== 'undefined' && window.CasaMur;
+    if (!this._murPret) this._murPret = () => { if (this._murT) return; this._murT = setTimeout(() => { this._murT = null; this.setState({ tick: (this.state.tick || 0) + 1 }); }, 40); };
+    const murListe = [{ be: true, id: '_be' }].concat(partners.slice().sort((a, b) => boardOrdre(a) - boardOrdre(b)));
+    const murCases = (colonnes, rangs) => {
+      if (!CM || s.view !== 'partners') return [];
+      const vus = {};
+      return CM.motif(murListe, colonnes, rangs).map((c) => {
+        const p = c.item, style = 'left:' + c.x.toFixed(3) + '%;top:' + c.y.toFixed(3) + '%;width:' + c.w.toFixed(3) + '%;height:' + c.h.toFixed(3) + '%';
+        if (p.be) { const be = CM.blanc('assets/logo-be-transparent.svg', this._murPret, true); return { isBe: true, isP: false, style, img: be || '', hasBe: !!be, cls: 'pw-c pw-be' + (boardSel ? ' is-autre' : '') }; }
+        const src = p.murImage || p.logo, url = src ? CM.blanc(src, this._murPret, !!p.murImage) : false, premier = !vus[p.id];
+        vus[p.id] = true;
+        const on = !!(boardSel && boardSel.id === p.id);
+        return {
+          isBe: false, isP: true, style, name: p.name, img: url || '', hasImg: !!url, noImg: url === false,
+          cls: 'pw-c' + (on ? ' is-on' : '') + (boardSel && !on ? ' is-autre' : ''), tab: premier ? '0' : '-1', hidden: premier ? 'false' : 'true', on: on ? 'true' : 'false',
+          voir: () => { if (this.state.boardSel !== p.id) this.setState({ boardSel: p.id }); },
+          choisir: () => this.setState({ boardSel: p.id })
+        };
+      });
+    };
     const pBoard = {
-      logos: partners.slice().sort((a, b) => boardOrdre(a) - boardOrdre(b)).map((p) => ({
-        id: p.id, name: p.name, logo: p.logo, hasLogo: p.hasLogo, noLogo: p.noLogo, mono: p.mono, color: p.color, logoFond: p.logoFond,
-        cls: 'pb-logo ' + boardTaille[tierOf(p)] + (boardSel && boardSel.id === p.id ? ' is-on' : ''), on: boardSel && boardSel.id === p.id ? 'true' : 'false',
-        voir: () => { if (this.state.boardSel !== p.id) this.setState({ boardSel: p.id }); },
-        choisir: () => this.setState({ boardSel: p.id })
-      })),
+      murOrdi: murCases(6, 7), murTel: murCases(3, 9),
       has: !!boardSel, vide: !boardSel,
       sel: boardSel ? (() => {
         const ct = this.partnerContact(boardSel);
@@ -2594,7 +2610,7 @@ class Component extends DCLogic {
           fiche: () => this.setState({ partnerId: boardSel.id })
         };
       })() : {},
-      formats: [['a3', 'Affiche A3 portrait'], ['a3p', 'Affiche A3 paysage'], ['ecran', 'Écran 16:9'], ['carre', 'Carré réseaux']].map(([id, label]) => ({ id, label, cls: 'pb-fmt' + (s.sponsorFmt === id ? ' is-on' : ''), on: s.sponsorFmt === id ? 'true' : 'false', pick: () => this.setState({ sponsorFmt: id }) })),
+      formats: [['a3', 'Affiche A3 portrait'], ['a3p', 'Affiche A3 paysage'], ['ecran', 'Écran 16:9'], ['carre', 'Carré réseaux'], ['mur', 'Mur de presse 3 × 2 m']].map(([id, label]) => ({ id, label, cls: 'pb-fmt' + (s.sponsorFmt === id ? ' is-on' : ''), on: s.sponsorFmt === id ? 'true' : 'false', pick: () => this.setState({ sponsorFmt: id }) })),
       png: () => this.exportSponsors('png'), jpg: () => this.exportSponsors('jpg'), pdf: () => this.exportSponsors('pdf'), svg: () => this.exportSponsors('svg'), print: () => this.exportSponsors('print')
     };
     // Espace partenaire (js/espace-partenaire.js) : fiches publiées (produits, offres, cartes cadeaux) et accès « Mon espace partenaire »

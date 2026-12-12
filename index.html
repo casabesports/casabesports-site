@@ -776,22 +776,23 @@ button.b-card:hover{transform:translateY(-3px);box-shadow:0 20px 40px -26px var(
 
 /* ---------- Partenaires : le grand tableau blanc des logos (toujours blanc, même en thème sombre) ---------- */
 .pb { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 1.25rem; align-items: start; margin-bottom: 1.5rem }
-.pb-board { background: #ffffff; color: #10283a; border: 1px solid #dfe3e8; box-shadow: 0 18px 50px rgba(8,15,26,.12); padding: clamp(1rem, 3vw, 2.25rem); min-height: 340px; position: relative }
-.pb-board::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 6px; background: #10283a }
-.pb-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem }
-.pb-be { height: 34px; width: auto; display: block }
+/* Le mur des partenaires (mur de presse bleu nuit, logos blancs en quinconce) */
+.pw-cadre { min-width: 0 }
+.pw { position: relative; overflow: hidden; aspect-ratio: 16 / 10.5; background: #10283a; background-image: radial-gradient(ellipse 75% 65% at 50% 38%, rgba(64,110,150,.28), rgba(16,40,58,0) 70%), linear-gradient(180deg, #132f45 0%, #10283a 55%, #0b1d2b 100%); border-top: 3px solid #f2b33d; box-shadow: 0 22px 60px rgba(8,15,26,.28) }
+.pw::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(90deg, rgba(255,255,255,.018) 0 1px, transparent 1px 4px); box-shadow: inset 0 0 90px rgba(0,0,0,.35) }
+.pw-motif { position: absolute; inset: 2.5% 1.5% }
+.pw-tel { display: none }
+.pw-c { position: absolute; display: flex; align-items: center; justify-content: center; appearance: none; background: none; border: 0; padding: 0; margin: 0; color: #fff; cursor: pointer; transition: opacity .2s ease, transform .2s ease, filter .2s ease; -webkit-tap-highlight-color: transparent }
+.pw-c img { display: block; max-width: 66%; max-height: 56%; width: auto; height: auto; object-fit: contain; pointer-events: none; user-select: none }
+.pw-be { cursor: default }
+.pw-be img { max-width: 38%; max-height: 36% }
+.pw-nom { font-family: 'League Spartan', 'Arial Black', sans-serif; font-weight: 800; font-size: clamp(11px, 1.35vw, 17px); letter-spacing: .04em; text-transform: uppercase; color: #fff; text-align: center; line-height: 1.05; max-width: 86% }
+.pw:hover .pw-c:not(:hover):not(.is-on), .pw .pw-c.is-autre { opacity: .42 }
+.pw .pw-c:hover, .pw .pw-c:focus-visible, .pw .pw-c.is-on { opacity: 1; transform: scale(1.08); filter: drop-shadow(0 0 10px rgba(242,179,61,.6)); outline: none }
+.pw-pied { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding: .75rem 0 0 }
+.pw-aide { font-size: 13px; color: var(--muted) }
 .pb-eb { font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700; font-size: 13px; letter-spacing: .2em; text-transform: uppercase; color: #9a6410; display: flex; align-items: center; gap: .6rem }
 .pb-eb::before { content: ''; width: 24px; height: 2px; background: #e8a830; flex: none }
-.pb-grid { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: clamp(.75rem, 2vw, 1.5rem) }
-.pb-logo { appearance: none; border: 1px solid #e3e6ea; padding: 0; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; flex: none }
-.pb-logo img { width: 100%; height: 100%; object-fit: contain; padding: 8%; box-sizing: border-box; display: block; pointer-events: none }
-.pb-logo.is-plat { width: min(100%, 340px); aspect-ratio: 16 / 10 }
-.pb-logo.is-or { width: min(46%, 250px); aspect-ratio: 16 / 10 }
-.pb-logo.is-club { width: min(46%, 200px); aspect-ratio: 16 / 10 }
-.pb-logo:hover, .pb-logo:focus-visible, .pb-logo.is-on { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(16,40,58,.18); border-color: #e8a830; outline: none }
-.pb-logo.is-on { box-shadow: 0 0 0 3px #e8a830, 0 14px 30px rgba(16,40,58,.18) }
-.pb-mono { width: 42%; aspect-ratio: 1; display: flex; align-items: center; justify-content: center; color: #fff; font-family: 'League Spartan', 'Arial Black', sans-serif; font-weight: 900; font-size: 28px }
-.pb-nom { font-family: 'League Spartan', 'Arial Black', sans-serif; font-weight: 800; font-size: 15px; color: #10283a; margin-top: .4rem }
 .pb-info { background: var(--surface); border: 1px solid var(--line); padding: 1.25rem 1.35rem; position: sticky; top: 90px; color: var(--text) }
 .pb-info .pb-eb { color: var(--gold-text) }
 .pb-hint p { margin: .7rem 0 0; color: var(--text-2); line-height: 1.6 }
@@ -811,8 +812,12 @@ button.b-card:hover{transform:translateY(-3px);box-shadow:0 20px 40px -26px var(
 @media (max-width: 860px) {
   .pb { grid-template-columns: 1fr }
   .pb-info { position: static }
-  .pb-board { min-height: 0 }
-  .pb-be { height: 26px }
+  .pw { aspect-ratio: 3 / 4.4 }
+  .pw-ordi { display: none }
+  .pw-tel { display: block }
+  .pw-nom { font-size: 13px }
+  .pw-c img { max-width: 80%; max-height: 60% }
+  .pw-be img { max-width: 50%; max-height: 38% }
 }
 </style>
 <style>
@@ -7728,18 +7733,21 @@ img, video, canvas, svg { max-width: 100%; }
     <div class="eb" style="margin-bottom: .5rem">Partenaires</div>
     <h1 class="h1" style="font-size: clamp(2.4rem, 5vw, 4.2rem); margin-bottom: 1rem; max-width: 820px">Ils font briller le sport du Cotentin</h1>
     <p style="color: var(--text-2); font-size: 1.05rem; margin: 0 0 2rem; max-width: 40rem">Chaque partenaire offre un avantage aux abonnés BE+. <span style="color: var(--gold-text); font-weight: 700">OlistO est partenaire officiel de Casa Besports.</span></p>
-    <!-- Le tableau des partenaires : tous les logos sur un grand fond blanc ; survoler ou toucher un logo affiche sa fiche à côté -->
+    <!-- Le mur des partenaires, façon mur de presse : fond bleu nuit, logos en blanc répétés en quinconce avec BE+ (js/mur-partenaires.js).
+         Chaque partenaire ajouté dans l’admin s’y incruste tout seul ; survoler ou toucher un logo affiche sa fiche à côté -->
     <div class="pb">
-      <div class="pb-board" role="group" aria-label="Tableau des partenaires">
-        <div class="pb-head"><span class="pb-eb">Nos partenaires</span><img src="assets/logo-be.svg" alt="BE+" class="pb-be"></div>
-        <div class="pb-grid">
-          <sc-for list="{{pboard.logos}}" as="bl" hint-placeholder-count="3">
-            <button type="button" class="{{bl.cls}}" aria-pressed="{{bl.on}}" aria-label="{{bl.name}}" title="{{bl.name}}" onMouseEnter="{{bl.voir}}" onFocus="{{bl.voir}}" onClick="{{bl.choisir}}" style="background: {{bl.logoFond}}">
-              <sc-if value="{{bl.hasLogo}}" hint-placeholder-val="{{ true }}"><img src="{{bl.logo}}" alt="Logo {{bl.name}}" loading="lazy"></sc-if>
-              <sc-if value="{{bl.noLogo}}" hint-placeholder-val="{{ false }}"><span class="pb-mono" style="background: {{bl.color}}">{{bl.mono}}</span><span class="pb-nom">{{bl.name}}</span></sc-if>
-            </button>
-          </sc-for>
+      <div class="pw-cadre">
+        <div class="pw" role="group" aria-label="Mur des partenaires">
+          <div class="pw-motif pw-ordi"><sc-for list="{{pboard.murOrdi}}" as="mc" hint-placeholder-count="20">
+            <sc-if value="{{mc.isBe}}" hint-placeholder-val="{{ false }}"><span class="{{mc.cls}}" style="{{mc.style}}" aria-hidden="true"><sc-if value="{{mc.hasBe}}" hint-placeholder-val="{{ true }}"><img src="{{mc.img}}" alt=""></sc-if></span></sc-if>
+            <sc-if value="{{mc.isP}}" hint-placeholder-val="{{ true }}"><button type="button" class="{{mc.cls}}" style="{{mc.style}}" tabindex="{{mc.tab}}" aria-hidden="{{mc.hidden}}" aria-pressed="{{mc.on}}" aria-label="{{mc.name}}" title="{{mc.name}}" onMouseEnter="{{mc.voir}}" onFocus="{{mc.voir}}" onClick="{{mc.choisir}}"><sc-if value="{{mc.hasImg}}" hint-placeholder-val="{{ true }}"><img src="{{mc.img}}" alt=""></sc-if><sc-if value="{{mc.noImg}}" hint-placeholder-val="{{ false }}"><span class="pw-nom">{{mc.name}}</span></sc-if></button></sc-if>
+          </sc-for></div>
+          <div class="pw-motif pw-tel"><sc-for list="{{pboard.murTel}}" as="mc" hint-placeholder-count="20">
+            <sc-if value="{{mc.isBe}}" hint-placeholder-val="{{ false }}"><span class="{{mc.cls}}" style="{{mc.style}}" aria-hidden="true"><sc-if value="{{mc.hasBe}}" hint-placeholder-val="{{ true }}"><img src="{{mc.img}}" alt=""></sc-if></span></sc-if>
+            <sc-if value="{{mc.isP}}" hint-placeholder-val="{{ true }}"><button type="button" class="{{mc.cls}}" style="{{mc.style}}" tabindex="{{mc.tab}}" aria-hidden="{{mc.hidden}}" aria-pressed="{{mc.on}}" aria-label="{{mc.name}}" title="{{mc.name}}" onMouseEnter="{{mc.voir}}" onFocus="{{mc.voir}}" onClick="{{mc.choisir}}"><sc-if value="{{mc.hasImg}}" hint-placeholder-val="{{ true }}"><img src="{{mc.img}}" alt=""></sc-if><sc-if value="{{mc.noImg}}" hint-placeholder-val="{{ false }}"><span class="pw-nom">{{mc.name}}</span></sc-if></button></sc-if>
+          </sc-for></div>
         </div>
+        <div class="pw-pied"><span class="pb-eb">Nos partenaires</span><span class="pw-aide">Survolez ou touchez un logo pour le découvrir</span></div>
       </div>
       <aside class="pb-info" aria-live="polite">
         <sc-if value="{{pboard.vide}}" hint-placeholder-val="{{ true }}">
@@ -12177,6 +12185,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 <script src="js/direct.js?v=__VERSION__"></script>
 <script src="js/annuaire.js?v=__VERSION__"></script>
 <script src="js/offres.js?v=__VERSION__"></script>
+<script src="js/mur-partenaires.js?v=__VERSION__"></script>
 <script src="js/profil.js?v=__VERSION__"></script>
 <script src="js/visuels.js?v=__VERSION__"></script>
 <script src="js/config.js?v=__VERSION__"></script>
