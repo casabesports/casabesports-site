@@ -1,6 +1,8 @@
 /* ================================================================
    « À PROPOS » (visite du phare au défilement) ET PAGE « CULTURE » (titre et lieux de culture)
    Modifiable ici ou dans Espace admin › Contenus du site › Visites À propos et Culture.
+   - affichage (À propos) : 'immersion' = plein écran bleu nuit et or (photos en duotone, chapitres au défilement) ;
+     'phare' = la visite sur le plan du phare (réglages ci-dessous).
    - photos (À propos) : true = la photo de chaque étape est accrochée sur le plan (tableau, cadre suspendu, affiche) ;
      false = le plan seul, sans photo.
    - x, y : le point du plan où la caméra se pose, en pixels de l'image (941 de large, 1672 de haut ;
@@ -17,6 +19,17 @@
    ================================================================ */
 window.CASA_VISITES = {
   apropos: {
+    affichage: 'immersion',
+    // Présentation « Immersion BE+ » : une photo par chapitre (paysages du Cotentin conseillés). Vide = la photo de l'À propos.
+    // credit : auteur et licence de la photo, affichés en petit sur l'image (obligatoire pour une photo Wikimedia Commons).
+    photosImmersion: [
+      { chapitre: 'Ouverture', photo: '', credit: '' },
+      { chapitre: 'Avant 2024', photo: '', credit: '' },
+      { chapitre: '2024', photo: '', credit: '' },
+      { chapitre: '2025', photo: '', credit: '' },
+      { chapitre: '2026', photo: '', credit: '' },
+      { chapitre: 'Demain', photo: '', credit: '' }
+    ],
     photos: false,
     lieux: [
       { cle: 'intro', nom: 'Le phare', nomEn: 'The lighthouse', x: 470, y: 836, zoom: 1, cadre: '' },
