@@ -40,7 +40,8 @@
       '⚽': '<circle cx="12" cy="12" r="8.5"/><path d="M12 8.2l3.2 2.3-1.2 3.8h-4l-1.2-3.8z"/><path d="M12 8.2V3.6M15.2 10.5l4.2-1.4M14 14.3l2.6 3.6M10 14.3l-2.6 3.6M8.8 10.5L4.6 9.1"/>',
       '📚': '<path d="M4 4h6v16H4zM10 4h5v16h-5z"/><path d="M15.5 5.2l4.3-1.1 3.2 15.6-4.3 1.1z"/><path d="M4 8h6M10 8h5M4 16h6M10 16h5"/>',
       '❓': '<circle cx="12" cy="12" r="9"/><path d="M9.3 9.4a2.8 2.8 0 015.4 1c0 1.9-2.7 2.3-2.7 4.1"/><path d="M12 17.6v.4"/>',
-      '✕': '<path d="M5 5l14 14M19 5L5 19"/>'
+      '✕': '<path d="M5 5l14 14M19 5L5 19"/>',
+      '▦': '<rect x="2.5" y="3.5" width="19" height="13"/><path d="M12 16.5v4M8 20.5h8"/><circle cx="7" cy="8" r="1.4"/><path d="M9 12.5c2.5-3 5-3.5 8-4"/><path d="M15 7.5l2 1-1 2"/>'
     };
     var o = {}; Object.keys(P).forEach(function (k) { o[k] = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" stroke-linejoin="miter">' + P[k] + '</svg>'; });
     return o;
@@ -202,6 +203,13 @@
       '#cbar.cbar-lineup .cbar-framed{background:#020a14}' +
       // téléphone à l'horizontale (mode TV) : barre d'outils plus basse, icône et mot côte à côte
       '@media (max-height:500px){#cbar.cbar-full .cbar-tool{flex-direction:row;min-height:42px;gap:.35rem}#cbar.cbar-full .cbar-tool i{font-size:16px}#cbar.cbar-full .cbar-dock{padding:.25rem .4rem}#cbar.cbar-full .cbar-hint{font-size:13px;max-width:60%}#cbar.cbar-full .cbar-tool{flex:0 0 auto;padding:.2rem .5rem;white-space:nowrap}}' +
+      // toutes les options visibles sans défilement latéral (outils en grille sur téléphone)
+      '#cbar .cbar-dock,#cbar.cbar-full .cbar-dock{flex-wrap:wrap;overflow:visible}' +
+      '#cbar .cbar-dock>.cbar-tool[hidden],#cbar .cbar-dock>.cbar-tool[style*="display: none"]{display:none!important}' +
+      '@media (max-width:700px){#cbar .cbar-dock,#cbar.cbar-full .cbar-dock{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:.2rem;justify-content:stretch}#cbar .cbar-tool,#cbar.cbar-full .cbar-tool{min-width:0;min-height:46px;padding:.2rem .1rem;white-space:normal;font-size:10px}#cbar .cbar-tool i{font-size:16px}}' +
+      '@media (max-height:500px){#cbar.cbar-full .cbar-dock{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:.15rem;max-width:none}#cbar.cbar-full .cbar-tool{min-width:0;min-height:34px;white-space:nowrap;font-size:10px}}' +
+      '@media (max-width:560px){#cbar.cbar-lineup .cbar-tabs{display:grid!important;grid-template-columns:repeat(3,1fr);overflow:visible}#cbar.cbar-lineup .cbar-tab{flex:auto;justify-content:center;padding:.35rem .2rem;letter-spacing:.04em;font-size:11px}#cbar.cbar-lineup .cbar-tab span{white-space:normal}}' +
+      '#cbar .cbar-drawbar{flex-wrap:wrap;overflow:visible;justify-content:center}' +
       '@media (prefers-reduced-motion:reduce){#cbar *{animation:none!important;transition:none!important}}';
     document.head.appendChild(el('style', { id: 'cbar-css' }, css));
     // polices de la DA BE+ chargées avant de dessiner maillots, scores et sous-titres sur les toiles 3D
@@ -1660,17 +1668,21 @@
       });
     }
     /* ----- Joueurs articulés et animés (course, passe, frappe, passe à la main) : mêmes joueurs que « Le match BE+ » ----- */
-    var RIG_SPORTS = { football: 1, rugby: 1, basket: 1, hand: 1, volley: 1, athle: 1 }, HAND_SPORTS = { rugby: 1, basket: 1, hand: 1, volley: 1 };
+    var RIG_SPORTS = { football: 1, rugby: 1, basket: 1, hand: 1, volley: 1, athle: 1, waterpolo: 1, tennis: 1, roller: 1 }, HAND_SPORTS = { rugby: 1, basket: 1, hand: 1, volley: 1 };
     var SKIN_IDX = {}; SKINS.forEach(function (c, k) { SKIN_IDX[c] = k; });
     function rigV() { if (!window.CasaMatch || !window.CasaMatch.Visuals) return null; try { return S.rigV || (S.rigV = window.CasaMatch.Visuals(THREE)); } catch (e) { return null; } }
     function rigKit(a, b, c, d) { var key = [a, b, c, d].join('|'); S.rigKits = S.rigKits || {}; return S.rigKits[key] || (S.rigKits[key] = { shirt: a, shorts: b, socks: c, trim: d }); }
     function makeFig(o, i, own, gk, hs) {
-      var V = RIG_SPORTS[sp().id] && !o.swim ? rigV() : null;
+      var V = RIG_SPORTS[sp().id] ? rigV() : null, sid = sp().id;
       if (!V) { var f = buildPlayer(K, o); f.scale.setScalar(hs); if (own) f.rotation.y = Math.PI; return { fig: f }; }
-      var fem = o.gender === 'f', R = V.player(rigKit(o.shirt, o.shorts, o.sock || o.shirt, o.trim || '#ffffff'), { num: o.num, name: '', skin: (SKIN_IDX[o.skin] != null ? SKIN_IDX[o.skin] : i) % 5, hair: fem ? 3 : (i * 5 + 2) % 4, hcol: (i * 3 + 1) % 4, h: fem ? 1.72 : 1.8 + ((i * 7) % 5) * 0.02, keeper: !!gk, cap: !!o.captain, boot: i % 3, pony: fem });
+      var fem = o.gender === 'f', R = V.player(rigKit(o.shirt, o.shorts, o.sock || o.shirt, o.trim || '#ffffff'), { num: o.num, name: '', skin: (SKIN_IDX[o.skin] != null ? SKIN_IDX[o.skin] : i) % 5, hair: fem ? 3 : (i * 5 + 2) % 4, hcol: (i * 3 + 1) % 4, h: fem ? 1.72 : 1.8 + ((i * 7) % 5) * 0.02, keeper: !!gk && !o.swim, cap: !!o.captain, boot: i % 3, pony: fem,
+        gear: sid === 'roller' ? 'skates' : sid === 'tennis' ? 'racket' : null, swimCap: o.swim ? (o.cap || o.shirt) : null });
+      if (sid === 'roller') { var st0 = new THREE.Group(); R.arms[1].wr.add(st0); st0.position.y = -0.06; st0.rotation.x = 0.5; // crosse en plus des patins
+        var sh0 = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.015, 1.3, 6), new THREE.MeshStandardMaterial({ color: 0x1c1c1c, roughness: 0.4 })); sh0.position.y = -0.55; st0.add(sh0);
+        var bl0 = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.07, 0.3), new THREE.MeshStandardMaterial({ color: gk ? 0xf3f3f3 : 0xf2b33d, roughness: 0.5 })); bl0.position.set(0, -1.2, 0.12); st0.add(bl0); if (gk) st0.scale.set(1, 0.75, 1); }
       R.root.traverse(function (m) { if (m.isMesh) { m.castShadow = true; m.receiveShadow = false; } });
       var w = new THREE.Group(); w.add(R.root); w.scale.setScalar(hs / 1.8);
-      var s0 = { x: 0, z: 0, yaw: own ? Math.PI : 0, spd: 0, phase: i * 1.3, act: null, actT: 0, actDur: 0, actSide: 1, seed: i };
+      var s0 = { x: 0, z: 0, yaw: own ? Math.PI : 0, spd: 0, phase: i * 1.3, act: null, actT: 0, actDur: 0, actSide: 1, seed: i, style: o.swim ? 'swim' : sid === 'roller' ? 'skate' : null, stick: sid === 'roller' };
       V.pose(R, s0, null);
       return { fig: w, rig: R, st: s0 };
     }
@@ -1701,7 +1713,8 @@
       tokens.forEach(function (tk, i) { if (!tk.rig) return; var pa = tk.opp != null ? A.opp && A.opp[tk.opp] : A.pos[i]; if (!pa) return; var d = Math.hypot(pa[0] - A.ball[0], pa[1] - A.ball[1]); if (d < md) { md = d; best = tk; } });
       if (!best) return;
       var big = !!B.goal || bd > 30 || (B.lob || 0) > 0.5, act = HAND_SPORTS[id] && !(id === 'rugby' && big && (B.lob || 0) > 0.5) ? 'throw' : big ? 'kick' : 'pass';
-      best.st.act = act; best.st.actT = 0; best.st.actDur = act === 'throw' ? 0.55 : big ? 0.5 : 0.36;
+      if (id === 'waterpolo') act = 'throw'; else if (id === 'tennis') { act = 'swing'; best.st.actSide = Math.random() < 0.6 ? 1 : -1; } else if (id === 'roller') act = 'slap';
+      best.st.act = act; best.st.actT = 0; best.st.actDur = act === 'throw' ? 0.55 : act === 'swing' ? 0.6 : act === 'slap' ? (big ? 0.5 : 0.38) : big ? 0.5 : 0.36;
     }
     function build() {
       if (sim) { sim = null; hush(); setSimBtn(); }
@@ -2221,7 +2234,14 @@
     }
     function openMatch() {
       if (!window.CasaMatch) { toast('Le match n’est pas encore chargé, réessayez dans un instant'); return; }
-      if (sim) stopSim(); var x = sp(); if (x.id !== 'football') { toast('Le match BE+ existe pour le football'); return; }
+      if (sim) stopSim(); var x = sp();
+      if (x.id !== 'football') { // les autres disciplines : même écran, moteur propre à chaque sport
+        if (!window.CasaMatchSports || !window.CasaMatchSports.supports(x.id)) { toast('Le match n’est pas encore chargé, réessayez dans un instant'); return; }
+        st.paused = true;
+        window.CasaMatchSports.open({ sport: x.id, team: L.team, kit: KITS[L.kit], oppKit: KITS[oppKit()], form: form(), oppForm: oppOn() ? oppForm() : form(), names: names().slice(), cap: cap(), gender: L.gender, decor: decor(), surface: L.surface,
+          onClose: function () { if (st) st.paused = false; } });
+        return;
+      }
       st.paused = true;
       window.CasaMatch.open({ team: L.team, kit: KITS[L.kit], oppKit: KITS[oppKit()], form: form(), oppForm: oppOn() ? oppForm() : '4-4-2', names: names().slice(), cap: cap(),
         onClose: function () { if (st) st.paused = false; } });
@@ -2236,12 +2256,18 @@
       else if (k >= 1 && !s.talking) { s.i = (s.i + 1) % n; s.t0 = now; k = 0; rigActs(s); if (!(s.seance && s.i === n - 1)) sayStep(s.steps[(s.i + 1) % n]); }
       k = Math.max(0, Math.min(1, k));
       var A = s.steps[s.i], B = s.steps[(s.i + 1) % n], still = B.still == null ? 0.3 : B.still, m = Math.min(1, k / (1 - still || 1));
-      var e = B.lin ? m : m * m * (3 - 2 * m), moving = m < 1, hs = hScale();
+      // trajectoires fluides : courbe passant par les positions précédente et suivante (pas d'arrêt sec entre deux phases), vitesse douce au départ et à l'arrivée
+      var e = B.lin ? m : 0.45 * m + 0.55 * m * m * (3 - 2 * m), moving = m < 1, hs = hScale();
+      var P0 = s.steps[(s.i + n - 1) % n], P3 = s.steps[(s.i + 2) % n], curve = !s.seance || (s.i > 0 && s.i < n - 2);
       tokens.forEach(function (tk, i) {
-        var g = tk.g, op = tk.opp != null, pa = op ? A.opp && A.opp[tk.opp] : A.pos[i], pb = op ? B.opp && B.opp[tk.opp] : B.pos[i]; if (g === ball || !pa || !pb) return;
-        var a = toPos(pa), b = toPos(pb), dx = b.x - a.x, dz = b.z - a.z, run = moving && Math.hypot(dx, dz) > 0.004;
-        g.position.lerpVectors(a, b, e); g.position.y = y0u + (run && !tk.rig ? Math.abs(Math.sin(now / 85)) * hs * 0.12 : 0);
-        g.rotation.y = angTo(g.rotation.y, run ? (op ? Math.atan2(dx, dz) : Math.atan2(-dx, -dz)) : 0, 0.18);
+        var g = tk.g, op = tk.opp != null, pick = function (st) { return st ? (op ? st.opp && st.opp[tk.opp] : st.pos[i]) : null; }, pa = pick(A), pb = pick(B); if (g === ball || !pa || !pb) return;
+        var a = toPos(pa), b = toPos(pb), q0 = curve && pick(P0) ? toPos(pick(P0)) : a, q3 = curve && pick(P3) ? toPos(pick(P3)) : b;
+        var ox = g.position.x, oz = g.position.z, t = e, t2 = t * t, t3 = t2 * t;
+        var cr = function (p0, p1, p2, p3) { return 0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 + (-p0 + 3 * p1 - 3 * p2 + p3) * t3); };
+        if (a.distanceTo(b) < 1e-5) g.position.copy(a); else { g.position.x = cr(q0.x, a.x, b.x, q3.x); g.position.z = cr(q0.z, a.z, b.z, q3.z); }
+        var dx = g.position.x - ox, dz = g.position.z - oz, run = moving && Math.hypot(dx, dz) > 1e-4;
+        g.position.y = y0u + (run && !tk.rig ? Math.abs(Math.sin(now / 85)) * hs * 0.12 : 0);
+        g.rotation.y = angTo(g.rotation.y, run ? (op ? Math.atan2(dx, dz) : Math.atan2(-dx, -dz)) : 0, run ? 0.14 : 0.04);
       });
       if (ball) { var ba = toPos(A.ball), bb = toPos(B.ball), d = ba.distanceTo(bb); ball.position.lerpVectors(ba, bb, e); ball.position.y = y0u + Math.sin(Math.PI * Math.min(1, e)) * Math.min(0.08, d * 0.12) * (B.lob == null ? 0.15 : B.lob) * (moving ? 1 : 0); }
     }
@@ -2366,10 +2392,17 @@
     (function () { var p0 = null; stage.addEventListener('pointerdown', function (e) { p0 = drawOn || pick(e) ? null : { x: e.clientX, y: e.clientY }; });
       stage.addEventListener('pointermove', function (e) { if (p0 && L.angle !== 'libre' && Math.hypot(e.clientX - p0.x, e.clientY - p0.y) > 12) { p0 = null; setAngle('libre'); setHint('Vue libre : tournez et zoomez au doigt'); } });
       stage.addEventListener('pointerup', function () { p0 = null; }); })();
-    var matchBtn = tool('⚽', 'Match 3 min', function () { openMatch(); }, 'Regarder un match avec vos consignes (3 min)'); S.matchBtn = matchBtn;
+    var matchBtn = tool('▶', 'Match', function () { openMatch(); }, 'Regarder un match avec vos consignes'); S.matchBtn = matchBtn;
+    var bancBtn = tool('▦', 'Banc tactique', function () { openBanc(); }, 'Tableau blanc : expliquer un schéma, l’animer et l’exporter en vidéo');
+    function openBanc() {
+      if (!window.CasaBanc) { toast('Le banc tactique n’est pas encore chargé, réessayez dans un instant'); return; }
+      if (sim) stopSim(); var x = sp(); st.paused = true;
+      var F = (L.pos[x.id] && L.pos[x.id].length === x.forms[form()].length) ? L.pos[x.id] : x.forms[form()];
+      window.CasaBanc.open({ sport: x.id, team: L.team, names: names().slice(), form: form(), pos: F.map(function (q) { return q.slice(); }), gk: x.gk, cap: cap(), kit: KITS[L.kit], onClose: function () { if (st) st.paused = false; } });
+    }
     var jfqBtn = tool('❓', 'Je fais quoi ?', function () { askJfq(); }, 'Où me placer dans cette situation de match ?');
     var postesBtn = tool('📚', 'Postes', function () { openPostes(); }, 'Bibliothèque des postes : rôle, zone et déplacements de chaque poste');
-    S.stageButtons = [drawBtn, simBtn, spdBtn, jfqBtn, matchBtn, postesBtn, recBtn, recPause, angleTool, tvBtn];
+    S.stageButtons = [drawBtn, simBtn, spdBtn, jfqBtn, matchBtn, bancBtn, postesBtn, recBtn, recPause, angleTool, tvBtn];
     S.stop = function () { sim = null; hush(); if (rec) stopRec(); try { if (foule.ctx()) foule.ctx().close(); } catch (e) {} };
     function sel(label, opts, cur0, fn) { var s = el('select', { 'aria-label': label, title: label }); opts.forEach(function (o) { var op = el('option', { value: o[0] }, o[1]); if (String(o[0]) === String(cur0)) op.selected = true; s.appendChild(op); }); s.onchange = function () { fn(s.value); }; return s; }
     function compoText(sep) { var x = sp(), N = names(), C = cap(); return L.team + ' · ' + x.label + ' (' + form() + ')' + sep + N.map(function (n, i) { return (sep === '\n' ? (i + 1) + '. ' : '') + n + (i === C ? ' (C)' : ''); }).join(sep === '\n' ? '\n' : ', '); }
@@ -2454,7 +2487,7 @@
     function renderPanel() {
       var keep = panel.scrollTop; panel.innerHTML = '';
       var x = sp(), tab = TABS.some(function (t) { return t[0] === L.tab; }) ? L.tab : 'equipe';
-      if (S.matchBtn) S.matchBtn.style.display = x.id === 'football' && window.CasaMatch ? '' : 'none';
+      if (S.matchBtn) { var mOk = x.id === 'football' ? !!window.CasaMatch : !!(window.CasaMatchSports && window.CasaMatchSports.supports(x.id)); S.matchBtn.style.display = mOk ? '' : 'none'; S.matchBtn.innerHTML = tl('▶', x.id === 'athle' ? 'Course' : 'Match'); }
       var tabs = el('div', { class: 'cbar-tabs', role: 'tablist' });
       // fiche d'avant-match : l'essentiel lisible d'un coup d'œil (à projeter ou à montrer au groupe)
       var NB = names(), CB = cap(), brief = el('div', { class: 'cbar-brief' });
@@ -2530,6 +2563,10 @@
         }
       } else if (tab === 'seance') {
         var z = seance();
+        lbl('Banc tactique');
+        body.appendChild(el('p', { class: 'cbar-note' }, 'Le tableau blanc du coach, vu de dessus : placez vos joueurs et l’adversaire, tracez courses, passes et zones, enchaînez les étapes, puis animez et exportez en vidéo. Schémas types fournis pour chaque discipline.'));
+        var rb = el('div', { class: 'cbar-row' }); rb.appendChild(btn('▦ Ouvrir le banc tactique', openBanc, true)); body.appendChild(rb);
+        lbl('Séance en 3D');
         body.appendChild(el('p', { class: 'cbar-note' }, 'Placez les joueurs et le ballon au doigt, écrivez la consigne, puis <b>« Ajouter l’étape »</b>. Recommencez pour chaque temps de jeu : la lecture enchaîne les déplacements.'));
         grid([
           ['Arrière-plan', sel('Arrière-plan', SUPPORTS, BOARD[L.support] ? L.support : 'pelouse', function (v) { L.support = v; save(); buildField(); })],
@@ -2564,10 +2601,19 @@
         body.appendChild(el('p', { class: 'cbar-note' }, 'La vidéo, la capture et le PDF sortent au format choisi (' + esc(FORMATS[L.fmt || 'ecran'][0]) + '), avec les consignes en sous-titres. Sur iPhone : Partager › Enregistrer la vidéo ou Instagram.'));
         if (z.steps.length) { var rz = el('div', { class: 'cbar-row' }); rz.appendChild(btn('Tout effacer', function () { if (window.confirm('Effacer toutes les étapes de la séance ?')) { z.steps = []; save(); renderPanel(); } })); body.appendChild(rz); }
       } else if (tab === 'match') {
-        if (x.id === 'football' && window.CasaMatch) {
-          lbl('Le match BE+ · 3 min');
-          body.appendChild(el('p', { class: 'cbar-note' }, 'Regardez votre équipe jouer un match complet (90 minutes en 3 minutes au plus) avec vos consignes : pressing, bloc, couloirs, style de jeu. Réalisation TV sous plusieurs angles, ralentis, puis analyse de vos choix.'));
-          var rm = el('div', { class: 'cbar-row' }); rm.appendChild(btn('⚽ Regarder un match', openMatch, true)); body.appendChild(rm);
+        var MTXT = { football: ['Le match BE+ · 3 min', 'Regardez votre équipe jouer un match complet (90 minutes en 3 minutes au plus) avec vos consignes : pressing, bloc, couloirs, style de jeu. Réalisation TV sous plusieurs angles, ralentis, puis analyse de vos choix.', '⚽ Regarder un match'],
+          rugby: ['Le match BE+', 'Rucks, plaquages, passes vers l’arrière, jeu au pied, essais et transformations, selon votre animation offensive, votre défense et votre façon de jouer les rucks. Réalisation TV, ralentis, analyse.', '🏉 Regarder un match'],
+          basket: ['Le match BE+', 'Quatre quart-temps condensés : défense individuelle, zone ou press, pick and roll, jeu intérieur ou tirs à 3 points. 24 secondes, rebonds, lancers francs. Réalisation TV, ralentis, analyse.', '🏀 Regarder un match'],
+          hand: ['Le match BE+', 'Défense 6-0, 5-1 ou 3-2-1, attaque placée ou jeu rapide, tirs de près ou de loin. Jets de 7 m, parades, contre-attaques. Réalisation TV, ralentis, analyse.', '🤾 Regarder un match'],
+          volley: ['Le match BE+', 'Un set joué point par point : service, réception, passe, attaque, contre, rotations. Réalisation TV, ralentis, analyse.', '🏐 Regarder un match'],
+          waterpolo: ['Le match BE+', 'Quatre périodes condensées dans le bassin : pressing ou zone, jeu sur la pointe ou tirs extérieurs, contre-attaques à la nage. Réalisation TV, ralentis, analyse.', '🤽 Regarder un match'],
+          tennis: ['Le match BE+', 'Un jeu décisif ou un set court, point par point : service, échanges, montées au filet, comptage officiel. Réalisation TV, ralentis, analyse.', '🎾 Regarder un match'],
+          roller: ['Le match BE+', 'Deux mi-temps condensées sur la piste : patinage, passes à la crosse, tirs, arrêts du gardien, pressing haut ou repli. Réalisation TV, ralentis, analyse.', '🏒 Regarder un match'],
+          athle: ['La course BE+', '100 m, 200 m, 400 m ou relais 4 × 100 m, chrono en main : départ, gestion de course, passages de témoin. Caméra travelling, ligne d’arrivée, résultats et analyse.', '🏃 Regarder une course'] }[x.id];
+        if (MTXT && (x.id === 'football' ? window.CasaMatch : window.CasaMatchSports)) {
+          lbl(MTXT[0]);
+          body.appendChild(el('p', { class: 'cbar-note' }, MTXT[1]));
+          var rm = el('div', { class: 'cbar-row' }); rm.appendChild(btn(MTXT[2], openMatch, true)); body.appendChild(rm);
           lbl('Simulation d’une action');
         }
         body.appendChild(el('p', { class: 'cbar-note' }, 'Préparez l’opposition, puis touchez <b style="color:#f2b33d">▶ Simuler</b> sous le terrain. <b style="color:#f2b33d">⏺ Vidéo</b> enregistre la scène, <b style="color:#f2b33d">✏ Dessiner</b> trace courses, passes et zones.'));
@@ -2857,5 +2903,12 @@
     modes.appendChild(bFull); root.insertBefore(modes, panel);
     tryWebXR(S, modes, setHint);
   }
-  window.CasaAR = { open: open, close: close, available: function () { return !!window.THREE; }, _kit: function () { return { Kit: Kit, buildPlayer: buildPlayer, buildBall: buildBall }; }, diorama: function (on) { if (st && st.S && st.S.onCamera) st.S.onCamera(!!on); } };
+  // Pour « Le match BE+ » de chaque discipline : le même terrain, le même décor et les mêmes ballons que Ma compo, en mètres
+  function venue(THREE, id, o) {
+    o = o || {}; var K = Kit(THREE), sp = Object.assign({}, SPORTS[id] || SPORTS.football); sp.id = SPORTS[id] ? id : 'football';
+    var d = DECORS[o.decor] && o.decor !== 'lieu' ? o.decor : (DECOR_DEF[sp.id] || 'arene');
+    var res = buildDecor(K, sp, { decor: d, style: o.style || 'reel', surface: o.surface || 'terre', kit: o.kit || KITS[0], sky: null, title: o.title || 'CASA BESPORTS' });
+    res.decor = d; res.sp = sp; res.K = K; return res;
+  }
+  window.CasaAR = { open: open, close: close, venue: venue, trackXZ: trackXZ, TRACK: TR, SPORTS: SPORTS, DECORS: DECORS, DECOR_DEF: DECOR_DEF, KITS: KITS, ball: function (THREE, type) { return buildBall(Kit(THREE), type); }, dispose: dispose, available: function () { return !!window.THREE; }, _kit: function () { return { Kit: Kit, buildPlayer: buildPlayer, buildBall: buildBall }; }, diorama: function (on) { if (st && st.S && st.S.onCamera) st.S.onCamera(!!on); } };
 })();
