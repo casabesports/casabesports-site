@@ -33,7 +33,7 @@
     { key: 'CASA_BOUTIQUE', label: 'Boutique : présentation', desc: 'Bandeau de la boutique, affiches des collections et « Vos maillots de cœur » (les boutiques officielles des clubs du Cotentin : nom, club lié, logo, adresse de la boutique).' },
     { key: 'CASA_PRODUITS', label: 'Boutique : produits', desc: 'Fiches produits : nom, prix, photos, tailles, couleurs.', item: 'name' },
     { key: 'CASA_VIDEOS', label: 'Vidéos', desc: 'Les vidéos de la page Vidéos : « + Ajouter une vidéo » en haut, puis envoyez un fichier vidéo ou collez un lien YouTube, Vimeo ou Facebook. La vidéo se lit directement sur le site et dans l’application.', item: 'title' },
-    { key: 'CASA_PODCAST', label: 'Podcast · Casa Studio', desc: 'Les épisodes du podcast BE+ (page « Le podcast », lecteur Casa Studio). Fichier audio ou vidéo, ambiance (4 fonds Casa Besports, votre image, une image animée .gif ou une vidéo de fond en boucle), invité, chapitres, extraits, transcription, partenaire (affiché « Contenu sponsorisé ») et date de publication programmée. Type : « Émission » ou « Réaction » (après-match). Qui : Joueur, Coach, Staff ou Supporter. Date au format 2026-11-16. Envoyez le fichier audio (.mp3 ou .m4a, 50 Mo maximum). Publiez une réaction seulement avec l’accord de la personne enregistrée.', item: 'title' },
+    { key: 'CASA_PODCAST', label: 'Podcast · Casa Studio', desc: 'Les épisodes du podcast BE+ (page « Le podcast », lecteur Casa Studio). Fichier audio ou vidéo, ambiance (8 fonds BE+, ou vos images et vidéos ajoutées d’un clic et réutilisables ; convertisseur vidéo intégré pour les .mov ou vidéos trop lourdes), invité, chapitres, extraits, transcription, partenaire (affiché « Contenu sponsorisé ») et date de publication programmée. Type : « Émission » ou « Réaction » (après-match). Qui : Joueur, Coach, Staff ou Supporter. Date au format 2026-11-16. Envoyez le fichier audio (.mp3 ou .m4a, 50 Mo maximum). Publiez une réaction seulement avec l’accord de la personne enregistrée.', item: 'title' },
     { key: 'CASA_LIVRES_AUDIO', label: 'Podcast · Livre audio de la semaine', desc: 'Chaque semaine, un livre audio suggéré par BE+, à écouter et à télécharger gratuitement (page « Le podcast »). Uniquement des livres libres de droits : domaine public (LibriVox, Littérature audio…) ou accord écrit de l’auteur ou de l’éditeur. Jamais un livre acheté. Collez l’adresse du fichier à écouter (.mp3) et celle du téléchargement (.zip ou page de la source), puis cochez « droits vérifiés » : sans cette case, le livre ne s’affiche pas. « Semaine » = le lundi, à choisir dans le calendrier. « Aperçu sur le site » montre le livre même s’il manque quelque chose, avec la raison écrite en jaune. Image : elle remplit tout le fond de l’encadré (une image animée .gif garde son animation). Vidéo de fond : une courte vidéo muette en boucle qui remplace l’image. Vidéo : une vidéo à regarder dans le lecteur.', item: 'titre' },
     { key: 'CASA_BIBLIOTHEQUE', label: 'Bibliothèque : livres numériques', desc: 'Les livres de la Bibliothèque BE+ (menu Plus › Bibliothèque). « Accès » : gratuit ou payant. GRATUIT : envoyez le PDF ou l’EPUB (« Envoyer le livre ») ou collez son adresse chez la source ; uniquement des livres libres de droits (Wikisource, Gallica, Project Gutenberg…) ou avec l’accord écrit de l’auteur. PAYANT vendu par Casa Besports : indiquez le prix puis « Envoyer le fichier protégé » : seul l’acheteur pourra l’ouvrir après paiement par carte (comme la boutique). PAYANT vendu ailleurs : collez le lien d’achat (éditeur, librairie). Cochez « Droits vérifiés » : sans cette case, le livre ne s’affiche pas. Couverture : une image verticale (format livre) ; sans image, une couverture BE+ est créée avec le titre. Ne changez plus l’identifiant d’un livre déjà vendu. Mise en place des ventes : docs/BIBLIOTHEQUE.md.', item: 'titre' },
     { key: 'CASA_QUIZ', label: 'Jeux : questions du quiz', desc: 'Vos questions pour le « Quiz du bus » (rubrique Jeux). Une bonne réponse et trois mauvaises ; l’explication s’affiche après la réponse. Elles forment le thème « Questions de la rédaction » et passent aussi dans « Tous les sports ». « sport » : Football, Basket, Handball, Volley-ball ou Hockey (affiché en grand pendant la question ; vide = « Culture sport »). N’ajoutez que des faits vérifiés.', item: 'question' },
@@ -1397,14 +1397,68 @@
         E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { pickImage(set); } }, 'Bibliothèque'),
         parent[k] ? E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { set(''); } }, 'Retirer') : null)));
   }
-  // Casa Studio : les 4 ambiances dessinées pour Casa Besports (assets/studio/), avec aperçu
-  var STUDIO_FONDS = [['auto', 'Automatique (Studio Session pour une émission, Warm Studio pour une réaction)'], ['gold-edition', 'Gold Edition · noir et or, émissions premium et masterclass'], ['classic-microphone', 'Classic Microphone · noir et blanc, sobre et documentaire'], ['studio-session', 'Studio Session · studio d’enregistrement'], ['warm-studio', 'Warm Studio · chaleureux, interviews et récits']];
+  // Casa Studio : les 8 ambiances (4 dessinées pour Casa Besports + 4 images ajoutées le 2026-12-12, assets/studio/), avec aperçu
+  var STUDIO_FONDS = [['auto', 'Automatique (Studio Session pour une émission, Warm Studio pour une réaction)'], ['gold-edition', 'Gold Edition · noir et or, émissions premium et masterclass'], ['classic-microphone', 'Classic Microphone · noir et blanc, sobre et documentaire'], ['studio-session', 'Studio Session · studio d’enregistrement'], ['warm-studio', 'Warm Studio · chaleureux, interviews et récits'], ['platine-vinyle', 'Platine Vinyle · noir et turquoise, hi-fi'], ['cassette-or', 'Cassette Or · rétro et premium'], ['argentique', 'Argentique · noir et blanc, portraits et récits'], ['studio-couchant', 'Studio Couchant · coucher de soleil, chaleureux']];
+  // Galerie des ambiances : les 8 fonds par défaut + « Vos ambiances » (images et vidéos déjà utilisées sur un épisode, réutilisables d'un clic)
+  // + boutons pour ajouter tout de suite une image ou une vidéo (convertie si besoin) : elle rejoint la galerie pour les prochains podcasts.
+  function vosAmbiances() {
+    var vu = {}, out = [];
+    [].concat(S.work || [], window.CASA_PODCAST || []).forEach(function (e) {
+      if (!e || typeof e !== 'object') return;
+      [['img', e.fondPerso], ['video', e.fondVideo]].forEach(function (x) { var u = String(x[1] || '').trim(); if (u && !vu[u]) { vu[u] = 1; out.push({ kind: x[0], url: u }); } });
+    });
+    return out;
+  }
   function fondStudioField(parent, k) {
-    var prev = E('img', { alt: '', style: 'width:160px;height:90px;object-fit:cover;display:block;margin-top:.35rem;background:#111' });
-    var maj = function () { var v = parent[k] && parent[k] !== 'auto' ? parent[k] : (/mission/i.test(parent.type || '') ? 'studio-session' : 'warm-studio'); prev.src = 'assets/studio/' + v + '-paysage.jpg'; };
-    var sel = E('select', { class: 'cba-in', onchange: function (e) { parent[k] = e.target.value; maj(); mark(); } }, STUDIO_FONDS.map(function (o) { return E('option', { value: o[0], selected: (parent[k] || 'auto') === o[0] || null }, o[1]); }));
-    maj();
-    return E('div', {}, sel, prev, E('p', { class: 'cba-sub', style: 'margin:.3rem 0 0' }, 'Illustrations créées pour Casa Besports (droits maîtrisés). Une image ou une vidéo de fond ajoutée plus bas les remplace.'));
+    var maj = function () { render(); mark(); };
+    var choisir = function (o) {
+      if (o.kind === 'defaut') { parent[k] = o.id; parent.fondPerso = ''; parent.fondVideo = ''; }
+      else if (o.kind === 'img') { parent.fondPerso = o.url; parent.fondVideo = ''; }
+      else if (o.kind === 'video') { parent.fondVideo = o.url; }
+      maj();
+    };
+    var actif = function (o) {
+      if (o.kind === 'video') return parent.fondVideo === o.url;
+      if (o.kind === 'img') return !parent.fondVideo && parent.fondPerso === o.url;
+      return !parent.fondVideo && !parent.fondPerso && (parent[k] || 'auto') === o.id;
+    };
+    var tuile = function (o, label) {
+      var on = actif(o), media = o.kind === 'video'
+        ? E('video', { src: o.url + '#t=0.5', muted: true, playsinline: true, preload: 'metadata', style: 'width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#111' })
+        : E('img', { alt: '', loading: 'lazy', src: o.kind === 'defaut' ? 'assets/studio/' + (o.id === 'auto' ? (/mission/i.test(parent.type || '') ? 'studio-session' : 'warm-studio') : o.id) + '-paysage.jpg' : o.url, style: 'width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#111' });
+      return E('button', { type: 'button', 'aria-pressed': String(on), title: label, onclick: function () { choisir(o); },
+        style: 'padding:0;border:2px solid ' + (on ? '#c9a227' : 'transparent') + ';border-radius:6px;overflow:hidden;background:none;cursor:pointer;text-align:left;color:inherit;font:inherit;position:relative' },
+        media, o.kind === 'video' ? E('span', { style: 'position:absolute;top:4px;left:4px;background:rgba(0,0,0,.7);color:#fff;font-size:11px;padding:1px 5px;border-radius:3px' }, '▶ vidéo') : null,
+        E('span', { style: 'display:block;font-size:12px;padding:.25rem .3rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;' + (on ? 'font-weight:800' : '') }, (on ? '✓ ' : '') + label));
+    };
+    var grille = function (items) { return E('div', { style: 'display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:.5rem;margin-top:.35rem' }, items); };
+    var defauts = STUDIO_FONDS.map(function (o) { return tuile({ kind: 'defaut', id: o[0] }, o[0] === 'auto' ? 'Automatique' : o[1].split(' · ')[0]); });
+    var vos = vosAmbiances().map(function (o, i) { return tuile(o, (o.kind === 'video' ? 'Vidéo ' : 'Image ') + (i + 1)); });
+    // Ajout spontané : image (rognage proposé) ou vidéo (convertie si .mov, trop lourde…)
+    var imgIn = E('input', { type: 'file', accept: 'image/*', style: 'display:none', onchange: function (e) {
+      var f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
+      var send = function (x) { addImg.disabled = true; addImg.textContent = 'Envoi…'; uploadFile(x).then(function (u) { parent.fondPerso = u; parent.fondVideo = ''; toast('Image ajoutée à vos ambiances : pensez à « Enregistrer et publier »'); maj(); }, function (er) { addImg.disabled = null; addImg.textContent = '+ Ajouter une image'; err(er); }); };
+      if (f.type === 'image/gif') send(f); else cropImage(f, { file: f, ratio: '16:9' }).then(function (x) { if (x) send(x); });
+    } });
+    var envoyerVideo = function (f) {
+      if (videoABesoinConversion(f)) {
+        if (!formatEnregistrement()) { err(new Error('Vidéo trop lourde ou format non lu partout (.mp4, 50 Mo maximum) : convertissez-la depuis Chrome, Edge ou Safari')); return; }
+        convertirVideo(f, { envoyer: true, muet: true, raison: raisonConversion(f) }).then(function (out) { if (out) envoyerVideo(out); }); return;
+      }
+      var ext = (/\.(mp4|webm|mov)$/i.exec(f.name || '') || [0, 'mp4'])[1].toLowerCase(), d = new Date(), stamp = d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+      addVid.disabled = true; addVid.textContent = 'Envoi…';
+      A.uploadImage(f, 'podcast/' + stamp + '-fond-' + slug(f.name.replace(/\.[^.]+$/, '')) + '-' + Math.random().toString(36).slice(2, 6) + '.' + ext).then(function (u) { parent.fondVideo = u; toast('Vidéo ajoutée à vos ambiances : pensez à « Enregistrer et publier »'); maj(); },
+        function (er) { addVid.disabled = null; addVid.textContent = '+ Ajouter une vidéo'; var m = String((er && er.message) || er); err(/mime|type|size|large|exceed/i.test(m) ? new Error('Le stockage refuse cette vidéo : lancez une fois supabase/podcast.sql (format .mp4, 50 Mo maximum)') : er); });
+    };
+    var vidIn = E('input', { type: 'file', accept: 'video/*,.mp4,.webm,.mov,.mkv,.avi,.m4v', style: 'display:none', onchange: function (e) { var f = e.target.files && e.target.files[0]; e.target.value = ''; if (f) envoyerVideo(f); } });
+    var addImg = E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { imgIn.click(); } }, '+ Ajouter une image');
+    var addVid = E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { vidIn.click(); } }, '+ Ajouter une vidéo');
+    var conv = E('button', { type: 'button', class: 'cba-btn sm', title: 'Transformer une vidéo .mov, .avi, .mkv ou trop lourde en .mp4 léger', onclick: function () { convertirVideo(null, { muet: true }).then(function (out) { if (out) envoyerVideo(out); }); } }, 'Convertisseur vidéo');
+    return E('div', {},
+      E('div', { class: 'cba-row' }, addImg, addVid, conv, imgIn, vidIn),
+      E('p', { class: 'cba-sub', style: 'margin:.5rem 0 0;font-weight:800' }, 'Ambiances BE+'), grille(defauts),
+      vos.length ? [E('p', { class: 'cba-sub', style: 'margin:.7rem 0 0;font-weight:800' }, 'Vos ambiances (déjà ajoutées, réutilisables)'), grille(vos)] : null,
+      E('p', { class: 'cba-sub', style: 'margin:.4rem 0 0' }, 'Touchez une vignette pour la choisir. Une image ou une vidéo ajoutée ici reste proposée pour les prochains podcasts. La vidéo de fond passe en boucle, sans le son. Utilisez seulement des images et vidéos dont vous avez les droits.'));
   }
   // Fichier audio du podcast (ou vidéo de Casa Studio) : envoi dans le stockage du site (dossier podcast/) ou adresse collée
   function audioField(parent, k, kind) {
@@ -1425,16 +1479,22 @@
     var player = E('video', { controls: true, preload: 'none', playsinline: true, src: parent[k] || null, style: 'width:100%;max-width:360px;margin-top:.35rem' + (parent[k] ? '' : ';display:none') });
     var inp = E('input', { class: 'cba-in', value: parent[k] || '', placeholder: 'Adresse du fichier .mp4 ou bouton « Envoyer une vidéo »', oninput: function (e) { parent[k] = e.target.value; player.src = e.target.value; player.style.display = e.target.value ? '' : 'none'; mark(); } });
     var btn = E('button', { type: 'button', class: 'cba-btn sm' }, 'Envoyer une vidéo');
-    var file = E('input', { type: 'file', accept: 'video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov', style: 'display:none', onchange: function (e) {
-      var f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
-      if (f.size > 50 * 1024 * 1024) { err(new Error('Vidéo trop lourde (50 Mo maximum) : exportez-la en .mp4 720p, ou déposez-la sur YouTube et utilisez la section Vidéos')); return; }
+    var file = E('input', { type: 'file', accept: 'video/*,.mp4,.webm,.mov,.mkv,.avi,.m4v', style: 'display:none', onchange: function (e) {
+      var f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return; envoyer(f);
+    } });
+    var envoyer = function (f) {
+      if (videoABesoinConversion(f)) {
+        if (!formatEnregistrement()) { err(new Error('Vidéo trop lourde ou format non lu partout (.mp4, 50 Mo maximum) : convertissez-la depuis Chrome, Edge ou Safari')); return; }
+        convertirVideo(f, { envoyer: true, muet: k === 'fondVideo', raison: raisonConversion(f) }).then(function (out) { if (out) envoyer(out); }); return;
+      }
       var ext = (/\.(mp4|webm|mov)$/i.exec(f.name || '') || [0, 'mp4'])[1].toLowerCase(), d = new Date(), stamp = d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
       btn.disabled = true; btn.textContent = 'Envoi…';
       A.uploadImage(f, 'podcast/' + stamp + '-' + slug(f.name.replace(/\.[^.]+$/, '')) + '-' + Math.random().toString(36).slice(2, 6) + '.' + ext).then(function (u) { parent[k] = u; inp.value = u; player.src = u; player.style.display = ''; mark(); btn.disabled = null; btn.textContent = 'Envoyer une vidéo'; toast('Vidéo enregistrée : pensez à « Enregistrer et publier »'); },
         function (er) { btn.disabled = null; btn.textContent = 'Envoyer une vidéo'; var m = String((er && er.message) || er); err(/mime|type|size|large|exceed/i.test(m) ? new Error('Le stockage refuse cette vidéo : lancez une fois supabase/podcast.sql (format .mp4, 50 Mo maximum)') : er); });
-    } });
+    };
     btn.addEventListener('click', function () { file.click(); });
-    return E('div', {}, inp, E('div', { class: 'cba-row', style: 'margin-top:.35rem' }, btn, file), player);
+    var conv = E('button', { type: 'button', class: 'cba-btn sm', title: 'Transformer une vidéo .mov, .avi, .mkv ou trop lourde en .mp4 léger', onclick: function () { convertirVideo(null, { muet: k === 'fondVideo' }).then(function (out) { if (out) envoyer(out); }); } }, 'Convertisseur vidéo');
+    return E('div', {}, inp, E('div', { class: 'cba-row', style: 'margin-top:.35rem' }, btn, conv, file), player);
   }
   function uploadAudio(file) {
     if (!A.uploadImage) return Promise.reject(new Error('Stockage non configuré'));
@@ -1456,6 +1516,84 @@
     if (typeof x !== 'object') return String(x).slice(0, 80) || '(vide)';
     if (Array.isArray(x)) return String(x[0] || '').slice(0, 80) || 'Élément ' + (i + 1);
     return String(x.title || x.titre || x.name || x.nom || x.annee || x.label || x.id || x.t || ('Élément ' + (i + 1))).slice(0, 80);
+  }
+  // ================= CONVERTISSEUR VIDÉO (dans le navigateur, sans envoi à un service extérieur) =================
+  // Relit la vidéo (.mov, .avi, .mkv, vidéo trop lourde…) et la réenregistre en .mp4 (ou .webm si le navigateur ne sait pas faire de .mp4),
+  // à la taille choisie (720p par défaut) : le fichier obtenu passe sous la limite de 50 Mo du stockage. Durée = durée de la vidéo (lecture en temps réel).
+  var VIDEO_OK = /\.(mp4|webm)$/i, VIDEO_MAX = 50 * 1024 * 1024;
+  function raisonConversion(f) { return (f.size > VIDEO_MAX ? 'Cette vidéo pèse ' + (f.size / 1048576).toFixed(0) + ' Mo (50 Mo maximum)' : 'Ce format (' + ((/\.([^.]+)$/.exec(f.name || '') || [0, '?'])[1]) + ') n’est pas lu partout') + ' : convertissez-la ici en .mp4 léger avant l’envoi. Tout se passe sur cet appareil.'; }
+  function videoABesoinConversion(f) { return !!f && (f.size > VIDEO_MAX || !VIDEO_OK.test(f.name || '')); }
+  function formatEnregistrement() {
+    if (!window.MediaRecorder || !MediaRecorder.isTypeSupported) return '';
+    var c = ['video/mp4;codecs=avc1.42E01F,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
+    for (var i = 0; i < c.length; i++) if (MediaRecorder.isTypeSupported(c[i])) return c[i];
+    return '';
+  }
+  function convertirVideo(source, opts) {
+    opts = opts || {};
+    return new Promise(function (resolve) {
+      var done = false, file = source || null, rec = null, stopLoop = null, actx = null, vurl = '';
+      var finish = function (v) { if (done) return; done = true; try { if (rec && rec.state !== 'inactive') rec.stop(); } catch (e) {} if (stopLoop) stopLoop(); try { if (actx) actx.close(); } catch (e) {} if (vurl) URL.revokeObjectURL(vurl); m.remove(); resolve(v); };
+      var mime = formatEnregistrement();
+      var nomF = E('strong', {}, file ? file.name : 'Aucun fichier choisi');
+      var infoF = E('span', { class: 'cba-sub' }, file ? taille(file.size) : '');
+      var pick = E('input', { type: 'file', accept: 'video/*,.mov,.mp4,.webm,.mkv,.avi,.m4v,.3gp', style: 'display:none', onchange: function (e) { var f = e.target.files && e.target.files[0]; e.target.value = ''; if (f) { file = f; nomF.textContent = f.name; infoF.textContent = taille(f.size); msg.textContent = ''; } } });
+      var qual = E('select', { class: 'cba-in', style: 'max-width:280px' },
+        [['720', 'Téléphone et site · 720p (conseillé)'], ['1080', 'Haute qualité · 1080p'], ['480', 'Léger · 480p']].map(function (o) { return E('option', { value: o[0], selected: o[0] === (opts.qualite || '720') || null }, o[1]); }));
+      var son = E('input', { type: 'checkbox', checked: opts.muet ? null : true });
+      var bar = E('div', { style: 'height:8px;background:rgba(127,127,127,.25);border-radius:4px;overflow:hidden;margin-top:.6rem;display:none' }, E('div', { style: 'height:100%;width:0;background:#c9a227;transition:width .3s' }));
+      var msg = E('p', { class: 'cba-sub', style: 'margin:.5rem 0 0' });
+      var apercu = E('video', { muted: true, playsinline: true, style: 'width:100%;max-height:240px;background:#000;margin-top:.6rem;display:none' });
+      var go = E('button', { type: 'button', class: 'cba-btn pri', onclick: lancer }, opts.envoyer ? 'Convertir et envoyer' : 'Convertir');
+      var dl = E('a', { class: 'cba-btn', style: 'display:none', download: '' }, 'Télécharger la vidéo convertie');
+      var box = E('div', { class: 'cba-crop' },
+        E('div', { class: 'cba-row', style: 'justify-content:space-between' }, E('strong', { style: 'font-size:1.1rem' }, 'Convertisseur vidéo'), E('button', { type: 'button', class: 'cba-btn', onclick: function () { finish(null); } }, 'Fermer')),
+        E('p', { class: 'cba-sub', style: 'margin:.3rem 0 .6rem' }, opts.raison || 'Transforme une vidéo de téléphone ou d’appareil photo (.mov, .avi, .mkv, vidéo trop lourde…) en ' + (/mp4/.test(mime) ? '.mp4' : '.webm') + ' léger, lisible partout. Tout se passe sur cet appareil : la vidéo n’est envoyée nulle part pendant la conversion.'),
+        E('div', { class: 'cba-row' }, E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { pick.click(); } }, file ? 'Choisir une autre vidéo' : 'Choisir une vidéo'), pick, nomF, infoF),
+        E('div', { class: 'cba-row', style: 'margin-top:.6rem' }, E('span', { style: 'font-weight:800' }, 'Taille'), qual),
+        E('label', { class: 'cba-row', style: 'margin-top:.4rem;gap:.4rem' }, son, 'Garder le son'),
+        E('div', { class: 'cba-row', style: 'margin-top:.8rem' }, go, dl), bar, msg, apercu);
+      var m = E('div', { class: 'cba-modal cba-keep', onclick: function (e) { if (e.target === m && !rec) finish(null); } }, box);
+      (root || document.body).appendChild(m);
+      if (!mime) { go.disabled = true; msg.textContent = 'Ce navigateur ne sait pas convertir les vidéos. Utilisez Chrome, Edge ou Safari à jour.'; }
+      function taille(o) { return (o / 1048576).toFixed(o > 10485760 ? 0 : 1).replace('.', ',') + ' Mo'; }
+      function lancer() {
+        if (!file) { msg.textContent = 'Choisissez d’abord une vidéo.'; return; }
+        go.disabled = true; dl.style.display = 'none'; msg.textContent = 'Lecture de la vidéo…';
+        var v = apercu; vurl = URL.createObjectURL(file); v.src = vurl; v.muted = !son.checked; v.style.display = '';
+        v.onerror = function () { go.disabled = null; msg.textContent = 'Ce navigateur ne sait pas lire cette vidéo (format trop rare). Essayez depuis un autre navigateur (Safari sur iPhone/Mac, Chrome ailleurs).'; };
+        v.onloadedmetadata = function () {
+          var h = Math.min(Number(qual.value), v.videoHeight || 720), w = Math.round((v.videoWidth || 1280) * h / (v.videoHeight || 720));
+          if (v.videoWidth < v.videoHeight) { w = Math.min(Number(qual.value), v.videoWidth); h = Math.round(v.videoHeight * w / v.videoWidth); } // vidéo verticale : on limite la largeur
+          w -= w % 2; h -= h % 2;
+          var cv = E('canvas', { width: String(w), height: String(h) }), ctx = cv.getContext('2d');
+          var stream = cv.captureStream(30);
+          if (son.checked) {
+            try { actx = new (window.AudioContext || window.webkitAudioContext)(); var src = actx.createMediaElementSource(v), dest = actx.createMediaStreamDestination(); src.connect(dest); dest.stream.getAudioTracks().forEach(function (t) { stream.addTrack(t); }); } catch (e) { v.muted = true; }
+          }
+          var chunks = [], kbps = h >= 1080 ? 5000 : h >= 720 ? 2500 : 1200;
+          rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: kbps * 1000, audioBitsPerSecond: 128000 });
+          rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+          rec.onstop = function () {
+            if (done) return;
+            var type = mime.split(';')[0], ext = /mp4/.test(type) ? 'mp4' : 'webm';
+            var out = new File(chunks, (file.name || 'video').replace(/\.[^.]+$/, '') + '-converti.' + ext, { type: type });
+            rec = null; bar.firstChild.style.width = '100%';
+            if (out.size > VIDEO_MAX) { go.disabled = null; msg.textContent = 'Encore trop lourde (' + taille(out.size) + ') : choisissez la taille « Léger · 480p » ou raccourcissez la vidéo.'; return; }
+            dl.href = URL.createObjectURL(out); dl.download = out.name; dl.style.display = '';
+            msg.textContent = 'Vidéo convertie : ' + taille(file.size) + ' → ' + taille(out.size) + '.';
+            if (opts.envoyer) finish(out); else { go.disabled = null; go.textContent = 'Utiliser cette vidéo'; go.onclick = function () { finish(out); }; }
+          };
+          var raf = window.requestAnimationFrame.bind(window), id = 0;
+          var draw = function () { ctx.drawImage(v, 0, 0, w, h); var d = v.duration || 1; bar.firstChild.style.width = Math.min(99, v.currentTime / d * 100).toFixed(1) + '%'; msg.textContent = 'Conversion en cours… ' + Math.floor(v.currentTime) + ' s / ' + Math.floor(d) + ' s (gardez cette page ouverte)'; id = raf(draw); };
+          stopLoop = function () { cancelAnimationFrame(id); try { v.pause(); } catch (e) {} };
+          v.onended = function () { stopLoop(); setTimeout(function () { if (rec && rec.state !== 'inactive') rec.stop(); }, 150); };
+          bar.style.display = ''; rec.start(1000);
+          v.currentTime = 0; v.play().then(function () { draw(); }, function () { go.disabled = null; msg.textContent = 'La lecture a été bloquée : appuyez de nouveau sur « Convertir ».'; try { rec.stop(); } catch (e) {} rec = null; });
+        };
+      }
+      if (file && opts.auto) lancer();
+    });
   }
   // ================= VIDÉOS : ajout simple (fichier envoyé ou lien YouTube / Vimeo / Facebook) =================
   // Visites sur les plans (contenus/visites.js)
@@ -1587,7 +1725,7 @@
     };
     linkIn.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); addLink(); } });
     var upBtn = E('button', { type: 'button', class: 'cba-btn pri' }, 'Envoyer un fichier vidéo');
-    var file = E('input', { type: 'file', accept: 'video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov', style: 'display:none', onchange: function (e) {
+    var file = E('input', { type: 'file', accept: 'video/*,.mp4,.webm,.mov,.mkv,.avi,.m4v', style: 'display:none', onchange: function (e) {
       var f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
       upBtn.disabled = true; upBtn.textContent = 'Envoi de la vidéo…';
       uploadVideo(f).then(function (u) {
@@ -1622,7 +1760,7 @@
     };
     var inp = E('input', { class: 'cba-in', value: parent[k] || '', placeholder: 'Lien YouTube / Vimeo, ou bouton « Envoyer un fichier vidéo »', onchange: show, oninput: function (e) { parent[k] = e.target.value.trim(); mark(); } });
     var btn = E('button', { type: 'button', class: 'cba-btn sm' }, 'Envoyer un fichier vidéo');
-    var file = E('input', { type: 'file', accept: 'video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov', style: 'display:none', onchange: function (e) {
+    var file = E('input', { type: 'file', accept: 'video/*,.mp4,.webm,.mov,.mkv,.avi,.m4v', style: 'display:none', onchange: function (e) {
       var f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
       btn.disabled = true; btn.textContent = 'Envoi…';
       uploadVideo(f).then(function (u) { parent[k] = u; inp.value = u; mark(); show(); btn.disabled = null; btn.textContent = 'Envoyer un fichier vidéo'; toast('Vidéo envoyée : pensez à « Enregistrer et publier »'); },
@@ -2100,6 +2238,7 @@
   // Vidéos d'arrière-plan : envoyées telles quelles (pas de redimensionnement), dossier videos/
   function uploadVideo(file) {
     if (!A.uploadImage) return Promise.reject(new Error('Stockage non configuré'));
+    if (videoABesoinConversion(file) && formatEnregistrement()) return convertirVideo(file, { envoyer: true, raison: raisonConversion(file) }).then(function (out) { if (!out) throw new Error('Envoi annulé'); return uploadVideo(out); });
     if (!/^video\//.test(file.type || '') && !/\.(mp4|webm|mov)$/i.test(file.name || '')) return Promise.reject(new Error('Choisissez un fichier vidéo (.mp4)'));
     if (file.size > 50 * 1024 * 1024) return Promise.reject(new Error('Vidéo trop lourde (50 Mo maximum) : raccourcissez-la ou exportez-la en 1080p'));
     var ext = (/\.(mp4|webm|mov)$/i.exec(file.name || '') || [0, 'mp4'])[1].toLowerCase();
