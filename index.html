@@ -3495,9 +3495,9 @@ html[data-decor="papier"] .art-txt { font-family: 'Source Serif 4', Georgia, ser
 .abi-ouv { height: 190vh; }
 .abi-ouv .abi-pin { justify-content: flex-end; padding-bottom: clamp(70px, 12vh, 140px); }
 .abi-ouv-img { position: absolute; inset: 0; overflow: hidden; background: var(--n2); }
-.abi-ouv-img img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.15) brightness(.9); mix-blend-mode: luminosity; opacity: .9;
+.abi-ouv-img img { position: absolute; left: 0; top: -58%; width: 100%; height: 158%; object-fit: cover; filter: grayscale(1) contrast(1.1) brightness(1.15); mix-blend-mode: luminosity; opacity: 1;
   transform: scale(calc(1.08 + var(--p) * .22)) translateY(calc(var(--p) * -3%)); transform-origin: 50% 40%; will-change: transform; }
-.abi-ouv-img::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(16,40,58,.35), rgba(1,33,63,.9) 75%, var(--n1)); mix-blend-mode: normal; }
+.abi-ouv-img::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(16,40,58,.05), rgba(1,33,63,.25) 45%, rgba(1,33,63,.88) 82%, var(--n1)); mix-blend-mode: normal; }
 .abi-ouv-img::before { content: ''; position: absolute; inset: 0; z-index: 1; background: var(--n2); mix-blend-mode: color; }
 .abi-ouv-voile { position: absolute; inset: 0; background: var(--n1); opacity: calc(var(--p) * 1.1); }
 .abi-horizon { position: absolute; left: 0; right: 0; top: 62%; height: 1px; background: linear-gradient(90deg, transparent, var(--or) 30%, var(--or) 70%, transparent); transform: scaleX(calc(.15 + var(--p) * 1.4)); opacity: calc(.75 - var(--p)); }
@@ -3594,6 +3594,7 @@ html[data-decor="papier"] .art-txt { font-family: 'Source Serif 4', Georgia, ser
   .abi-rail a span { display: none; }
   .abi-rail a i { width: 8px; height: 8px; }
   .abi-ouv { height: 170vh; }
+  .abi-ouv-img img { top: -80%; height: 180%; object-position: 30% 50%; }
   .abi-man { height: 240vh; }
   .abi-par { height: auto !important; }
   .abi-par .abi-pin { position: relative; height: auto; overflow: visible; }

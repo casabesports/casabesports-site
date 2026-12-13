@@ -23,12 +23,12 @@ window.CASA_VISITES = {
     // Présentation « Immersion BE+ » : une photo par chapitre (paysages du Cotentin conseillés). Vide = la photo de l'À propos.
     // credit : auteur et licence de la photo, affichés en petit sur l'image (obligatoire pour une photo Wikimedia Commons).
     photosImmersion: [
-      { chapitre: 'Ouverture', photo: '', credit: '' },
-      { chapitre: 'Avant 2024', photo: '', credit: '' },
-      { chapitre: '2024', photo: '', credit: '' },
-      { chapitre: '2025', photo: '', credit: '' },
-      { chapitre: '2026', photo: '', credit: '' },
-      { chapitre: 'Demain', photo: '', credit: '' }
+      { chapitre: 'Ouverture', photo: 'assets/apropos/immersion/fort-rade.jpg', credit: '' },
+      { chapitre: 'Avant 2024', photo: 'assets/apropos/immersion/cotis-capel.jpg', credit: '' },
+      { chapitre: '2024', photo: 'assets/apropos/immersion/jetee-chantereyne.jpg', credit: '' },
+      { chapitre: '2025', photo: 'assets/apropos/immersion/drheam-cup.jpg', credit: '' },
+      { chapitre: '2026', photo: 'assets/apropos/immersion/tampon-media.jpg', credit: '' },
+      { chapitre: 'Demain', photo: 'assets/apropos/immersion/seaorbiter.jpg', credit: '' }
     ],
     photos: false,
     lieux: [
