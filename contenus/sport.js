@@ -12,12 +12,13 @@
  * clubs   : [{ id, name, sport, city }]                            clubs supplémentaires
  */
 window.CASA_SPORT = {
-  maj: '2026-12-12T22:30:00+01:00',
+  maj: '2026-12-13T07:30:00+01:00',
   sources: [
     'https://us-avranches.fr/calendrier-resultats-2026-2027/',
     'https://footamateur.ouest-france.fr/national-1-les-resultats-et-buteurs-des-20-et-21-novembre-2026/',
     'https://footamateur.ouest-france.fr/national-1-les-resultats-et-buteurs-des-matchs-des-4-5-et-6-decembre/',
     'https://footamateur.ouest-france.fr/national-1-les-resultats-des-matchs-avances-du-11-decembre/',
+    'https://footamateur.ouest-france.fr/national-1-les-resultats-et-buteurs-des-matchs-des-11-et-12-decembre/',
     'https://classementnational.fr/division/national-1-groupe-b/',
     'https://www.ski-nordique.net/?id=6752761'
   ],
@@ -52,7 +53,7 @@ window.CASA_SPORT = {
     { id: 'national-1-2026-12-04-us-avranches-msm-stade-briochin', sport: 'Football', comp: 'national-1', date: '2026-12-04', time: '', home: 'US Avranches MSM', away: 'Stade Briochin', hs: 3, as: 0, status: 'done', venue: 'Stade René Fenouillère, Avranches', source: 'https://footamateur.ouest-france.fr/national-1-les-resultats-et-buteurs-des-matchs-des-4-5-et-6-decembre/' },
     { id: 'national-1-2026-12-04-vendee-les-herbiers-football-us-granville', sport: 'Football', comp: 'national-1', date: '2026-12-04', time: '', home: 'Vendée Les Herbiers Football', away: 'US Granville', hs: 8, as: 2, status: 'done', venue: '', source: 'https://footamateur.ouest-france.fr/national-1-les-resultats-et-buteurs-des-matchs-des-4-5-et-6-decembre/' },
     { id: 'national-1-2026-12-11-us-saint-malo-us-avranches-msm', sport: 'Football', comp: 'national-1', date: '2026-12-11', time: '', home: 'US Saint-Malo', away: 'US Avranches MSM', hs: 2, as: 3, status: 'done', venue: 'Stade de Marville, Saint-Malo', source: 'https://footamateur.ouest-france.fr/national-1-les-resultats-des-matchs-avances-du-11-decembre/' },
-    { id: 'national-1-2026-12-12-us-granville-dinan-lehon-fc', sport: 'Football', comp: 'national-1', date: '2026-12-12', time: '18:00', home: 'US Granville', away: 'Dinan Léhon FC', hs: null, as: null, status: 'up', venue: 'Granville', source: 'https://classementnational.fr/division/national-1-groupe-b/' }
+    { id: 'national-1-2026-12-12-us-granville-dinan-lehon-fc', sport: 'Football', comp: 'national-1', date: '2026-12-12', time: '18:00', home: 'US Granville', away: 'Dinan Léhon FC', hs: 3, as: 1, status: 'done', venue: 'Granville', source: 'https://footamateur.ouest-france.fr/national-1-les-resultats-et-buteurs-des-matchs-des-11-et-12-decembre/' }
   ],
   teamClub: { 'US Avranches MSM': 'us-avranches', 'US Granville': 'us-granville' },
   clubs: [{ id: 'us-granville', name: 'US Granville', sport: 'Football', city: 'Granville' }]
