@@ -2848,7 +2848,13 @@
     if (st.stopGyro) st.stopGyro(); if (window.CasaMain) window.CasaMain.stop(); if (st.S && st.S.stop) st.S.stop(); if (st.dockH) window.removeEventListener('resize', st.dockH); if (st.S) { window.removeEventListener('resize', st.S.resize); st.S.renderer.dispose(); }
     st.root.remove(); document.documentElement.style.overflow = ''; st = null;
   }
+  // Banc tactique ouvert depuis « Expériences immersives » (au-dessus de la page des expériences)
+  function openBanc(data) {
+    if (!window.CasaBanc) { toast('Le banc tactique n’est pas encore chargé, réessayez dans un instant'); return; }
+    window.CasaBanc.open({ sport: (data && SPORT_OF[data.sport]) || 'football', onClose: function () {} });
+  }
   function open(mode, data) {
+    if (mode === 'banc') { open('hub', data); openBanc(data); return; }
     injectCss(); if (st) close();
     mode = TITLES[mode] ? mode : 'hub';
     var root = el('div', { id: 'cbar', role: 'dialog', 'aria-label': TITLES[mode] });
@@ -2864,8 +2870,9 @@
     if (mode === 'hub') {
       var hub = el('div', { class: 'cbar-hub' });
       [['lineup', 'Réalité augmentée', 'Ma compo en AR', 'Football, rugby, basket, hand, volley, water-polo, tennis, roller hockey ou athlétisme : votre équipe sur le vrai terrain, à son vrai emplacement, au milieu des photos aériennes et des bâtiments du quartier. Avec le ballon et le règlement.'],
+       ['banc', 'Tableau blanc', 'Banc tactique', 'Expliquez vos schémas, déplacements et mouvements pour chaque discipline, étape par étape, puis animez-les et exportez-les en vidéo.'],
        ['regles', 'Règlements', 'Les règles de chaque sport', 'L’essentiel du règlement de nos neuf disciplines : effectifs, durée, dimensions, points, fautes.']].forEach(function (x) {
-        hub.appendChild(el('button', { type: 'button', class: 'cbar-card', onclick: function () { open(x[0], data); } }, '<i>' + x[1] + '</i><b>' + x[2] + '</b><span>' + x[3] + '</span>'));
+        hub.appendChild(el('button', { type: 'button', class: 'cbar-card', onclick: function () { if (x[0] === 'banc') openBanc(data); else open(x[0], data); } }, '<i>' + x[1] + '</i><b>' + x[2] + '</b><span>' + x[3] + '</span>'));
       });
       root.classList.add('cbar-hubmode'); root.appendChild(hub);
       root.appendChild(el('div', { style: 'padding:0 1rem 1rem;font-size:12.5px;color:#9aa6b4' }, 'Réalité augmentée complète (pose sur une surface) : Chrome sur Android compatible ARCore. Sur iPhone et ailleurs : caméra + 3D, ou 3D seule. Cartes : photos aériennes et plan IGN (Géoplateforme), bâtiments et terrains OpenStreetMap.'));
