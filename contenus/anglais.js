@@ -543,6 +543,7 @@ window.CASA_EN = {
   "Ouvrir l’application": "Open the app",
   "Essayer la réalité augmentée": "Try augmented reality",
   "Ma compo en AR": "My line-up in AR",
+  "Le tableau blanc du coach : schémas animés et exportés en vidéo": "The coach's whiteboard: animated drills exported as video",
   "Posez le terrain sur la table, déplacez vos joueurs.": "Place the pitch on the table, move your players.",
   "Accueil": "Home",
   "Terrain": "Field",

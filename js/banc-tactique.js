@@ -387,10 +387,10 @@
   function toast(t) { if (!st) return; var x = st.root.querySelector('.cb-toast'); if (x) x.remove(); x = el('div', { class: 'cb-toast', role: 'status' }, t); st.root.appendChild(x); setTimeout(function () { x.remove(); }, 2600); }
 
   function build() {
-    var root = el('div', { id: 'cbanc', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Banc tactique' });
+    var root = el('div', { id: 'cbanc', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Banc Tactique' });
     var sel = el('select', { 'aria-label': 'Discipline', onchange: function () { switchSport(sel.value); } });
     ORDER.forEach(function (k) { sel.appendChild(el('option', { value: k, selected: k === st.sport ? true : null }, LABEL[k])); });
-    var top = el('div', { class: 'cb-top' }, el('div', { class: 'cb-brand' }, el('span', { class: 'cb-k' }, 'BE+ · Ma compo'), el('b', {}, 'Banc tactique')), sel, el('button', { type: 'button', class: 'cb-x', onclick: function () { close(); } }, 'Fermer'));
+    var top = el('div', { class: 'cb-top' }, el('div', { class: 'cb-brand' }, el('span', { class: 'cb-k' }, 'BE+ · Tableau blanc'), el('b', {}, 'Banc Tactique')), sel, el('button', { type: 'button', class: 'cb-x', onclick: function () { close(); } }, 'Fermer'));
     var cv = el('canvas', { class: 'cb-cv', 'aria-label': 'Tableau tactique : touchez pour placer, glissez pour tracer' });
     var cap = el('div', { class: 'cb-cap', 'aria-live': 'polite' });
     var stage = el('div', { class: 'cb-stage' }, cv, cap);
@@ -569,7 +569,7 @@
     g.fillStyle = GOLD; g.fillRect(0, 0, W, Math.max(4, Math.round(H * 0.006)));
     g.textBaseline = 'alphabetic'; g.textAlign = 'left';
     g.fillStyle = GOLD; g.font = '900 ' + Math.round(head * 0.46) + 'px ' + SP; g.fillText('BE+', pad, pad + head * 0.5);
-    var bw = g.measureText('BE+ ').width; g.fillStyle = IVORY; g.font = '800 ' + Math.round(head * 0.24) + 'px ' + SP; g.fillText(('Banc tactique · ' + LABEL[st.sport]).toUpperCase(), pad + bw, pad + head * 0.5);
+    var bw = g.measureText('BE+ ').width; g.fillStyle = IVORY; g.font = '800 ' + Math.round(head * 0.24) + 'px ' + SP; g.fillText(('Banc Tactique · ' + LABEL[st.sport]).toUpperCase(), pad + bw, pad + head * 0.5);
     var title = st.sch.titre || 'Schéma tactique'; g.font = '900 ' + Math.round(head * 0.36) + 'px ' + SP; g.fillStyle = IVORY; g.fillText(fitText(g, title.toUpperCase(), W - 2 * pad), pad, pad + head * 0.95);
     var top = pad + head * 1.15, Lo = layout(st.sch, pad, top, W - 2 * pad, H - top - foot - pad, true);
     g.fillStyle = st.fond === 'blanc' ? '#ffffff' : '#07141f';
@@ -608,7 +608,7 @@
     var card = el('div', { class: 'cb-card', role: 'document' }, el('h3', {}, title), el('p', { class: 'cb-note' }, name + ' · ' + Math.max(1, Math.round(blob.size / 1024)) + ' Ko'));
     var row = el('div', { class: 'cb-row', style: 'margin-top:.7rem' });
     row.appendChild(el('a', { class: 'cb-btn', href: url, download: name, style: 'display:inline-flex;align-items:center;justify-content:center;text-decoration:none' }, 'Télécharger'));
-    if (file && navigator.canShare && navigator.canShare({ files: [file] })) row.appendChild(el('button', { type: 'button', class: 'cb-btn cb-ghost', onclick: function () { navigator.share({ files: [file], title: st.sch.titre || 'Banc tactique BE+' }).catch(function () {}); } }, 'Partager'));
+    if (file && navigator.canShare && navigator.canShare({ files: [file] })) row.appendChild(el('button', { type: 'button', class: 'cb-btn cb-ghost', onclick: function () { navigator.share({ files: [file], title: st.sch.titre || 'Banc Tactique BE+' }).catch(function () {}); } }, 'Partager'));
     row.appendChild(el('button', { type: 'button', class: 'cb-btn cb-ghost', onclick: function () { sh.remove(); } }, 'Fermer'));
     card.appendChild(row);
     if (/^video/.test(blob.type)) { var v = el('video', { src: url, controls: true, playsinline: true, muted: true, style: 'width:100%;margin-top:.7rem;background:#000;max-height:46vh' }); card.insertBefore(v, row); }

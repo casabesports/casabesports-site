@@ -112,7 +112,7 @@
       '#cbar .cbar-hint.off{opacity:0}' +
       '#cbar .cbar-toast{position:absolute;left:50%;bottom:22%;transform:translateX(-50%);background:#f2b33d;color:#10283a;font:700 14px ' + SP + ';padding:.65rem 1.1rem;border-radius:0;z-index:7;max-width:90%;text-align:center}' +
       '#cbar .cbar-attr{position:absolute;right:6px;bottom:4px;font-size:9.5px;color:rgba(255,255,255,.85);text-shadow:0 1px 2px #000;z-index:2;pointer-events:none;max-width:96%;text-align:right;line-height:1.3;opacity:.8}' +
-      '#cbar.cbar-hubmode{background:#0b1d2b url(assets/ar/fond-char-a-voile.jpg) center 52%/cover no-repeat}#cbar.cbar-hubmode .cbar-top{background:rgba(8,22,35,.6)}#cbar.cbar-hubmode .cbar-close{border-radius:0}#cbar .cbar-card:hover{border-color:rgba(242,179,61,.6)}@media (max-aspect-ratio:3/4){#cbar.cbar-hubmode{background-position:center}}#cbar .cbar-hub{flex:1;overflow-y:auto;padding:1rem;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:.8rem;align-content:start}' +
+      '#cbar.cbar-hubmode{background:#0b1d2b url(assets/ar/fond-char-a-voile.jpg) center 52%/cover no-repeat}#cbar.cbar-hubmode .cbar-top{background:rgba(8,22,35,.6)}#cbar.cbar-hubmode .cbar-close{border-radius:0}#cbar .cbar-card:hover{border-color:rgba(242,179,61,.6)}@media (max-aspect-ratio:3/4){#cbar.cbar-hubmode{background-position:center}}#cbar .cbar-hub{flex:1;overflow-y:auto;padding:1rem;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:.8rem;align-content:start;grid-auto-rows:max-content}' +
       '#cbar .cbar-card{text-align:left;border:1px solid rgba(255,255,255,.12);border-left:3px solid #f2b33d;background:rgba(9,25,40,.78);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-radius:0;padding:1.1rem;cursor:pointer;color:#f6f0e1;min-height:150px;display:flex;flex-direction:column;gap:.4rem}' +
       '#cbar .cbar-card b{font-family:' + SP + ';font-weight:700;font-size:23px;line-height:1.05;text-transform:uppercase;letter-spacing:-.01em}' +
       '#cbar .cbar-card span{font-size:13.5px;color:#c9d6e3;line-height:1.45}' +
@@ -2439,16 +2439,9 @@
       stage.addEventListener('pointermove', function (e) { if (p0 && L.angle !== 'libre' && Math.hypot(e.clientX - p0.x, e.clientY - p0.y) > 12) { p0 = null; setAngle('libre'); setHint('Vue libre : tournez et zoomez au doigt'); } });
       stage.addEventListener('pointerup', function () { p0 = null; }); })();
     var matchBtn = tool('▶', 'Match', function () { openMatch(); }, 'Regarder un match avec vos consignes'); S.matchBtn = matchBtn;
-    var bancBtn = tool('▦', 'Banc tactique', function () { openBanc(); }, 'Tableau blanc : expliquer un schéma, l’animer et l’exporter en vidéo');
-    function openBanc() {
-      if (!window.CasaBanc) { toast('Le banc tactique n’est pas encore chargé, réessayez dans un instant'); return; }
-      if (sim) stopSim(); var x = sp(); st.paused = true;
-      var F = (L.pos[x.id] && L.pos[x.id].length === x.forms[form()].length) ? L.pos[x.id] : x.forms[form()];
-      window.CasaBanc.open({ sport: x.id, team: L.team, names: names().slice(), form: form(), pos: F.map(function (q) { return q.slice(); }), gk: x.gk, cap: cap(), kit: KITS[L.kit], onClose: function () { if (st) st.paused = false; } });
-    }
     var jfqBtn = tool('❓', 'Je fais quoi ?', function () { askJfq(); }, 'Où me placer dans cette situation de match ?');
     var postesBtn = tool('📚', 'Postes', function () { openPostes(); }, 'Bibliothèque des postes : rôle, zone et déplacements de chaque poste');
-    S.stageButtons = [drawBtn, simBtn, spdBtn, jfqBtn, matchBtn, bancBtn, postesBtn, recBtn, recPause, angleTool, tvBtn];
+    S.stageButtons = [drawBtn, simBtn, spdBtn, jfqBtn, matchBtn, postesBtn, recBtn, recPause, angleTool, tvBtn];
     S.stop = function () { sim = null; hush(); if (rec) stopRec(); try { if (foule.ctx()) foule.ctx().close(); } catch (e) {} };
     function sel(label, opts, cur0, fn) { var s = el('select', { 'aria-label': label, title: label }); opts.forEach(function (o) { var op = el('option', { value: o[0] }, o[1]); if (String(o[0]) === String(cur0)) op.selected = true; s.appendChild(op); }); s.onchange = function () { fn(s.value); }; return s; }
     function compoText(sep) { var x = sp(), N = names(), C = cap(); return L.team + ' · ' + x.label + ' (' + form() + ')' + sep + N.map(function (n, i) { return (sep === '\n' ? (i + 1) + '. ' : '') + n + (i === C ? ' (C)' : ''); }).join(sep === '\n' ? '\n' : ', '); }
@@ -2609,9 +2602,6 @@
         }
       } else if (tab === 'seance') {
         var z = seance();
-        lbl('Banc tactique');
-        body.appendChild(el('p', { class: 'cbar-note' }, 'Le tableau blanc du coach, vu de dessus : placez vos joueurs et l’adversaire, tracez courses, passes et zones, enchaînez les étapes, puis animez et exportez en vidéo. Schémas types fournis pour chaque discipline.'));
-        var rb = el('div', { class: 'cbar-row' }); rb.appendChild(btn('▦ Ouvrir le banc tactique', openBanc, true)); body.appendChild(rb);
         lbl('Séance en 3D');
         body.appendChild(el('p', { class: 'cbar-note' }, 'Placez les joueurs et le ballon au doigt, écrivez la consigne, puis <b>« Ajouter l’étape »</b>. Recommencez pour chaque temps de jeu : la lecture enchaîne les déplacements.'));
         grid([
@@ -2870,7 +2860,7 @@
     if (mode === 'hub') {
       var hub = el('div', { class: 'cbar-hub' });
       [['lineup', 'Réalité augmentée', 'Ma compo en AR', 'Football, rugby, basket, hand, volley, water-polo, tennis, roller hockey ou athlétisme : votre équipe sur le vrai terrain, à son vrai emplacement, au milieu des photos aériennes et des bâtiments du quartier. Avec le ballon et le règlement.'],
-       ['banc', 'Tableau blanc', 'Banc tactique', 'Expliquez vos schémas, déplacements et mouvements pour chaque discipline, étape par étape, puis animez-les et exportez-les en vidéo.'],
+       ['banc', 'Tableau blanc', 'Banc Tactique', 'Expliquez vos schémas, déplacements et mouvements pour chaque discipline, étape par étape, puis animez-les et exportez-les en vidéo.'],
        ['regles', 'Règlements', 'Les règles de chaque sport', 'L’essentiel du règlement de nos neuf disciplines : effectifs, durée, dimensions, points, fautes.']].forEach(function (x) {
         hub.appendChild(el('button', { type: 'button', class: 'cbar-card', onclick: function () { if (x[0] === 'banc') openBanc(data); else open(x[0], data); } }, '<i>' + x[1] + '</i><b>' + x[2] + '</b><span>' + x[3] + '</span>'));
       });
