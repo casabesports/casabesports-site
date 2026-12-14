@@ -2574,6 +2574,39 @@ class Component extends DCLogic {
       niveaux: (tfPart.niveaux || []).map((n) => ({ nom: n.nom || n.id, mois: n.mois || '', an: n.an || '', unite: n.unite || '', star: !!n.recommande, cls: n.recommande ? 'tf-niv is-star' : 'tf-niv',
         perks: (n.perks || []).filter(Boolean).map((t) => ({ t })), go: () => this.go('contact', { subject: 'Partenariat — ' + (n.nom || n.id), profile: 'Entreprise', contactSent: false, formError: '' }) })),
       carte: (tfPart.carte || []).map(tfLigne), hasCarte: (tfPart.carte || []).length > 0,
+      // Tableau « côte à côte » : une ligne par avantage, une colonne par pack (contenus/tarifs.js › comparatif).
+      // Une version des tarifs modifiée en ligne avant le tableau n'a pas « comparatif » : on reprend alors celui du fichier.
+      cmp: (() => {
+        const orig = ((typeof window !== 'undefined' && window.CasaAuth && window.CasaAuth.originalContent && window.CasaAuth.originalContent('CASA_TARIFS')) || {}).partenaires || {};
+        const groupes = Array.isArray(tfPart.comparatif) && tfPart.comparatif.length ? tfPart.comparatif : (Array.isArray(orig.comparatif) ? orig.comparatif : []);
+        const valeur = tfPart.valeur || orig.valeur || null;
+        const nivs = tfPart.niveaux || [];
+        const remise = Number(tfPart.remiseFondateur != null ? tfPart.remiseFondateur : orig.remiseFondateur) || 0;
+        const star = nivs.findIndex((n) => n.recommande);
+        const enCase = (v, i) => {
+          const t = String(v == null ? '' : v).trim(), k = 'tfc-c' + (i === star ? ' is-star' : '');
+          if (t === '✓' || t === '✔') return { cls: k, ok: true, non: false, txt: false, t: '', d: '', hasD: false };
+          if (!t || t === '—' || t === '-') return { cls: k, ok: false, non: true, txt: false, t: '', d: '', hasD: false };
+          const [a, b] = t.split('|');
+          return { cls: k, ok: false, non: false, txt: true, t: a.trim(), d: (b || '').trim(), hasD: !!(b || '').trim() };
+        };
+        const cases = (v) => nivs.map((n, i) => enCase((v || [])[i], i));
+        const prixFond = (m) => { const x = parseFloat(String(m || '').replace(/\s/g, '').replace(',', '.')); return remise && x ? (x * (100 - remise) / 100).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €' : ''; };
+        return {
+          has: groupes.length > 0 && nivs.length > 0, non: !(groupes.length > 0 && nivs.length > 0),
+          etapes: (tfPart.etapes || orig.etapes || []).map((t, i) => ({ n: String(i + 1), t })), hasEtapes: (tfPart.etapes || orig.etapes || []).length > 0,
+          cols: 'grid-template-columns: minmax(0, 1.3fr) repeat(' + nivs.length + ', minmax(0, 1fr))',
+          niveaux: nivs.map((n, i) => {
+            const f = prixFond(n.mois), nom = String(n.nom || n.id || '').replace(/^Partenaire\s+/i, '');
+            return { nom, pourqui: n.pourqui || '', hasPourqui: !!n.pourqui, mois: n.mois || '', an: n.an || '', unite: n.unite || '', star: i === star, cls: 'tfc-niv' + (i === star ? ' is-star' : ''),
+              fond: f ? 'Fondateur : ' + f : '', hasFond: !!f, btn: 'tfc-btn' + (i === star ? ' is-or' : ''),
+              go: () => this.go('contact', { subject: 'Partenariat — ' + (n.nom || n.id), profile: 'Entreprise', contactSent: false, formError: '' }) };
+          }),
+          groupes: groupes.map((g) => ({ titre: g.groupe || '', note: g.note || '', hasNote: !!g.note,
+            lignes: (g.lignes || []).filter((l) => l && l.t).map((l) => ({ t: l.t, d: l.d || '', hasD: !!l.d, v: cases(l.v) })) })),
+          valeur: valeur ? { t: valeur.t || '', d: valeur.d || '', hasD: !!valeur.d, v: cases(valeur.v) } : { t: '', d: '', hasD: false, v: [] }, hasValeur: !!valeur
+        };
+      })(),
       carteGo: () => this.go('contact', { subject: 'Partenariat — à la carte', profile: 'Entreprise', contactSent: false, formError: '' })
     };
     const partnerTiers = tiersDef.map(([id, label, line, min, h]) => ({ label, line, min, h, items: partners.filter((p) => tierOf(p) === id) })).filter((t) => t.items.length);
@@ -2645,6 +2678,14 @@ class Component extends DCLogic {
       bande: cpParts.map((p) => { const u = CM && s.view === 'club' ? CM.blanc(p.murImage || p.logo, this._murPret, !!p.murImage) : null; const pr = !!(cpPrincipal && cpPrincipal.id === p.id);
         return { name: p.name, img: u || '', hasImg: !!u, noImg: !u, role: pr ? 'Partenaire principal' : '', hasRole: pr, aria: p.name + (pr ? ', partenaire principal' : ''), open: () => this.setState({ partnerId: p.id }) }; }),
     };
+    // Bilan mensuel des partenaires (js/bilan-partenaires.js) : vues comptées sans donnée personnelle, une fois par jour et par emplacement
+    if (typeof window !== 'undefined' && window.CasaBilan) {
+      const CB = window.CasaBilan;
+      if (s.view === 'partners') CB.vus(partners.map((p) => p.id), 'vue', 'partenaires');
+      if (s.view === 'partners' && boardSel) CB.compter(boardSel.id, 'fiche', 'tableau');
+      if (s.view === 'club' && curC && curC.id) CB.vus(cpParts.map((p) => p.id), 'vue', 'club:' + curC.id);
+      if (s.partnerId) CB.compter(s.partnerId, 'fiche', 'complete');
+    }
     // Espace partenaire (js/espace-partenaire.js) : fiches publiées (produits, offres, cartes cadeaux) et accès « Mon espace partenaire »
     const esPart = typeof CasaEspacePartenaire !== 'undefined' ? CasaEspacePartenaire.pourSite(this) : { on: false, nom: '', open: () => {}, offres: [], hasOffres: false, de: () => [] };
     const ptRaw = X.partners.find((p) => p.id === s.partnerId);
