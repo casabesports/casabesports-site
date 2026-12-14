@@ -3923,6 +3923,49 @@ html[data-decor="papier"] .art-txt { font-family: 'Source Serif 4', Georgia, ser
 .ess-c:only-child .ess-t { -webkit-line-clamp: 1; }
 @media (max-width: 520px) { .ess-c:only-child { flex-wrap: wrap; row-gap: .25rem; } .ess-c:only-child .ess-t { flex-basis: 100%; -webkit-line-clamp: 2; } }
 /* Clubs et disciplines : encart de la discipline choisie */
+/* Filtre des disciplines rangé par catégories (page Clubs) */
+.cf-outils { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; justify-content: flex-end; margin: -1rem 0 1rem; }
+.cf-filtre { background: var(--surface); border: 1px solid var(--line); margin-bottom: 1.5rem; }
+.cf-fams { display: flex; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--line); }
+.cf-fams::-webkit-scrollbar, .cf-sports::-webkit-scrollbar, .pz-tabs::-webkit-scrollbar { display: none; }
+.cf-fam { flex: none; display: inline-flex; align-items: center; gap: .45rem; min-height: 52px; padding: 0 1.1rem; border: 0; border-bottom: 3px solid transparent; background: transparent; color: var(--text-2); font: 700 13px/1 var(--bn-font, sans-serif); text-transform: uppercase; letter-spacing: .05em; cursor: pointer; border-radius: 0; }
+.cf-fam:hover { color: var(--text); }
+.cf-fam.on { color: var(--rade, #10283a); border-bottom-color: var(--gold, #c9a24a); background: var(--surface-2); }
+.cf-n { font: 600 11px/1 var(--bn-font, sans-serif); color: var(--muted); letter-spacing: 0; }
+.cf-fam.on .cf-n { color: var(--gold-text, #9a7414); }
+.cf-sports { display: flex; flex-wrap: wrap; gap: .4rem; padding: .75rem 1rem; }
+.cf-sp { display: inline-flex; align-items: center; gap: .4rem; min-height: 38px; padding: 0 .85rem; border: 1px solid var(--line-2); background: var(--surface); color: var(--text); font: 600 13px/1 var(--bn-font, sans-serif); letter-spacing: .03em; cursor: pointer; border-radius: 0; }
+.cf-sp.vide { color: var(--muted); border-style: dashed; }
+.cf-sp.on { background: var(--rade, #10283a); border-color: var(--rade, #10283a); color: #fff; }
+.cf-sp.on .cf-n { color: var(--gold, #c9a24a); }
+[data-theme="dark"] .cf-fam.on { color: #fff; }
+@media (max-width: 640px) { .cf-outils { justify-content: flex-start; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: -.5rem -16px 1rem; padding: 0 16px; } .cf-outils > * { flex: none; } .cf-outils .chip, .cf-outils .hs-lien { min-height: 38px; font-size: 12px; padding: 0 .7rem; } .cf-outils .lnk { font-size: 13px; } .cf-filtre { margin-left: -16px; margin-right: -16px; border-left: 0; border-right: 0; } .cf-fam { padding: 0 .9rem; min-height: 48px; } .cf-sports { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: .65rem 16px; } .cf-sp { flex: none; } }
+/* Personnaliser mon accueil, rangé en onglets */
+.pz-box { padding-bottom: 0 !important; }
+.pz-intro { margin: 0 0 .9rem; color: var(--muted); font-size: 14px; }
+.pz-tabs { display: flex; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--line); margin: 0 -1.5rem 1.1rem; padding: 0 1.5rem; position: sticky; top: -1.5rem; background: var(--surface); z-index: 2; }
+.pz-tab { flex: 1 0 auto; display: inline-flex; justify-content: center; align-items: center; gap: .4rem; min-height: 48px; padding: 0 .9rem; border: 0; border-bottom: 3px solid transparent; background: transparent; color: var(--text-2); font: 700 13px/1 var(--bn-font, sans-serif); text-transform: uppercase; letter-spacing: .05em; cursor: pointer; border-radius: 0; }
+.pz-tab.on { color: var(--rade, #10283a); border-bottom-color: var(--gold, #c9a24a); }
+[data-theme="dark"] .pz-tab.on { color: #fff; }
+.pz-n { min-width: 18px; height: 18px; padding: 0 4px; display: inline-flex; align-items: center; justify-content: center; background: var(--gold, #c9a24a); color: #10283a; font-size: 11px; letter-spacing: 0; }
+.pz-aide { margin: 0 0 1rem; font-size: 13.5px; color: var(--text-2); line-height: 1.45; }
+.pz-fam { margin-bottom: 1.15rem; }
+.pz-fam-h { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; border-bottom: 1px solid var(--line); padding-bottom: .35rem; margin-bottom: .55rem; }
+.pz-fam-t { font: 700 11.5px/1 var(--bn-font, sans-serif); text-transform: uppercase; letter-spacing: .12em; color: var(--gold-text, #9a7414); }
+.pz-fam-n { font-size: 12px; color: var(--muted); }
+.pz-chips { display: flex; flex-wrap: wrap; gap: .35rem; }
+.pz-chip { min-height: 36px; padding: 0 .8rem; border: 1px solid var(--line-2); background: var(--surface); color: var(--text); font: 600 13px/1 var(--bn-font, sans-serif); letter-spacing: .02em; cursor: pointer; border-radius: 0; }
+.pz-chip.on { background: var(--rade, #10283a); border-color: var(--rade, #10283a); color: #fff; }
+.pz-rows { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: .35rem; }
+.pz-row { display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto auto; align-items: center; column-gap: .6rem; text-align: left; min-height: 48px; padding: .45rem .5rem .45rem .75rem; border: 1px solid var(--line); background: var(--surface); color: var(--text); cursor: pointer; border-radius: 0; }
+.pz-row:hover { border-color: var(--rade, #10283a); }
+.pz-row-t { font-weight: 700; font-size: 14px; line-height: 1.2; }
+.pz-row-s { grid-row: 2; font-size: 12px; color: var(--muted); }
+.pz-plus { grid-row: 1 / 3; grid-column: 2; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--line-2); font-size: 18px; color: var(--rade, #10283a); }
+[data-theme="dark"] .pz-plus { color: #fff; }
+.pz-more { font-size: 13px; margin-top: .45rem; }
+.pz-foot { position: sticky; bottom: 0; display: flex; gap: .5rem; margin: 1.25rem -1.5rem 0; padding: .9rem 1.5rem calc(.9rem + env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--line); z-index: 2; }
+@media (max-width: 560px) { .pz-tab { padding: 0 .7rem; font-size: 12px; } .pz-foot .btn { font-size: 13.5px; padding-left: .5rem; padding-right: .5rem; white-space: nowrap; } }
 .cl-disc { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--sun, #f2b33d); padding: 1rem 1.2rem; margin-bottom: 1.5rem; }
 .cl-disc-t { display: flex; flex-direction: column; gap: .2rem; min-width: 0; }
 .cl-disc-a { display: flex; flex-wrap: wrap; gap: .5rem; }
@@ -6906,13 +6949,20 @@ img, video, canvas, svg { max-width: 100%; }
   <section class="wrap" style="padding-top: 2rem; padding-bottom: 5rem">
     <div class="cl-switch" role="tablist" aria-label="Rubrique Clubs"><sc-for list="{{clubsSwitch}}" as="cs" hint-placeholder-count="2"><button type="button" role="tab" class="cl-sw {{cs.cls}}" aria-selected="{{cs.sel}}" onClick="{{cs.go}}"><span class="cl-sw-t">{{cs.label}}</span><span class="cl-sw-s">{{cs.sub}}</span></button></sc-for></div>
     <h1 class="h1" style="font-size: clamp(2.4rem, 5vw, 4.2rem); margin-bottom: 1.5rem">Clubs et disciplines</h1>
-    <div class="cl-disc-chips" style="display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.5rem; align-items: center">
-      <sc-for list="{{clubChips}}" as="c" hint-placeholder-count="5">
-        <button type="button" class="chip" onClick="{{c.pick}}" aria-pressed="{{c.pressed}}" style="background: {{c.bg}}; color: {{c.fg}}; border: 1.5px solid {{c.border}}">{{c.label}}</button>
-      </sc-for>
-      <button type="button" class="chip lu-btn" onClick="{{lu.open}}" style="margin-left: auto">Casa Line Up<sc-if value="{{lu.has}}" hint-placeholder-val="{{ false }}"><span class="lu-n" aria-label="compositions reçues">{{lu.n}}</span></sc-if></button>
+    <div class="cf-outils">
+      <button type="button" class="chip lu-btn" onClick="{{lu.open}}">Casa Line Up<sc-if value="{{lu.has}}" hint-placeholder-val="{{ false }}"><span class="lu-n" aria-label="compositions reçues">{{lu.n}}</span></sc-if></button>
       <button type="button" class="hs-lien" onClick="{{goHandisport}}">Handisport et sport adapté</button>
       <button type="button" class="lnk" onClick="{{goMap}}">Vue carte</button>
+    </div>
+    <div class="cf-filtre">
+      <div class="cf-fams" role="tablist" aria-label="Catégories de disciplines">
+        <sc-for list="{{clubFams}}" as="cf" hint-placeholder-count="6"><button type="button" role="tab" aria-selected="{{cf.sel}}" class="cf-fam {{cf.cls}}" onClick="{{cf.pick}}">{{cf.label}}<span class="cf-n">{{cf.n}}</span></button></sc-for>
+      </div>
+      <sc-if value="{{hasFamSports}}" hint-placeholder-val="{{ false }}">
+        <div class="cf-sports" aria-label="Disciplines">
+          <sc-for list="{{clubFamSports}}" as="cs" hint-placeholder-count="5"><button type="button" aria-pressed="{{cs.sel}}" class="cf-sp {{cs.cls}}" onClick="{{cs.pick}}">{{cs.label}}<sc-if value="{{cs.n}}" hint-placeholder-val="{{ false }}"><span class="cf-n">{{cs.n}}</span></sc-if></button></sc-for>
+        </div>
+      </sc-if>
     </div>
     <sc-if value="{{clubDisc.has}}" hint-placeholder-val="{{ false }}">
       <div class="cl-disc">
@@ -11924,26 +11974,45 @@ img, video, canvas, svg { max-width: 100%; }
 <!-- Personnaliser mon accueil (abonnés connectés : choix gardés sur le compte) -->
 <sc-if value="{{customizeOpen}}" hint-placeholder-val="{{ false }}">
   <div style="position: fixed; inset: 0; z-index: 61; background: var(--overlay); display: flex; justify-content: center; align-items: center; padding: 1rem">
-    <div role="dialog" aria-label="Personnaliser mon accueil" class="float-in" style="width: 100%; max-width: 620px; max-height: 90vh; overflow-y: auto; background: var(--surface); color: var(--text); border-radius: 0; padding: 1.5rem; box-shadow: 0 30px 80px -20px var(--shadow)">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: .4rem"><span class="ttl" style="font-size: 28px">Personnaliser mon accueil</span><button type="button" onClick="{{closeCustomize}}" aria-label="Fermer" style="width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--surface-2); cursor: pointer; font-size: 20px; color: var(--text)">×</button></div>
+    <div role="dialog" aria-label="Personnaliser mon accueil" class="float-in pz-box" style="width: 100%; max-width: 620px; max-height: 90vh; overflow-y: auto; background: var(--surface); color: var(--text); border-radius: 0; padding: 1.5rem; box-shadow: 0 30px 80px -20px var(--shadow)">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: .4rem"><span class="ttl" style="font-size: 28px">Personnaliser mon accueil</span><button type="button" onClick="{{closeCustomize}}" aria-label="Fermer" style="width: 44px; height: 44px; border-radius: 0; border: 0; background: var(--surface-2); cursor: pointer; font-size: 20px; color: var(--text)">×</button></div>
       <sc-if value="{{hp.locked}}" hint-placeholder-val="{{ true }}">
         <p style="margin: 0 0 1rem; color: var(--text-2); font-size: 15px; line-height: 1.5">Avec votre compte Casa Besports, composez votre propre accueil : vos sports, vos clubs favoris, les rubriques que vous voulez voir, dans l’ordre que vous voulez, et les couleurs du fond. Vos choix vous suivent sur tous vos appareils.</p>
         <div style="display: flex; gap: .5rem; flex-wrap: wrap"><button type="button" class="btn btn-dark" onClick="{{hp.login}}" style="flex: 1 1 200px">Se connecter ou créer un compte</button><button type="button" class="btn btn-ghost" onClick="{{hp.offers}}" style="flex: 1 1 200px">Voir les abonnements</button></div>
       </sc-if>
       <sc-if value="{{hp.open}}" hint-placeholder-val="{{ false }}">
-        <p style="margin: 0 0 1rem; color: var(--muted); font-size: 14px">Vos choix sont enregistrés sur votre compte et vous suivent sur tous vos appareils.</p>
-        <div class="lbl" style="margin-bottom: .5rem">Mes sports</div>
-        <div style="display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: 1.25rem">
-          <sc-for list="{{hp.sportChips}}" as="sc" hint-placeholder-count="8"><button type="button" aria-pressed="{{sc.pressed}}" onClick="{{sc.toggle}}" class="chip" style="min-height: 40px; font-size: 14px; background: {{sc.bg}}; color: {{sc.fg}}; border: 1.5px solid var(--line-2)">{{sc.label}}</button></sc-for>
+        <p class="pz-intro">Vos choix sont enregistrés sur votre compte et vous suivent sur tous vos appareils.</p>
+        <div class="pz-tabs" role="tablist" aria-label="Catégories de personnalisation">
+          <sc-for list="{{hp.tabs}}" as="pt" hint-placeholder-count="4"><button type="button" role="tab" aria-selected="{{pt.sel}}" class="pz-tab {{pt.cls}}" onClick="{{pt.pick}}">{{pt.label}}<sc-if value="{{pt.hasN}}" hint-placeholder-val="{{ false }}"><span class="pz-n">{{pt.n}}</span></sc-if></button></sc-for>
         </div>
-        <div class="lbl" style="margin-bottom: .5rem">Mes clubs favoris</div>
-        <input class="field" type="search" value="{{hp.cfQ}}" onInput="{{hp.onCfQ}}" placeholder="Chercher un club ou une ville" aria-label="Chercher un club" style="margin-bottom: .5rem">
-        <div style="display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .4rem">
-          <sc-for list="{{hp.clubChips}}" as="cc" hint-placeholder-count="6"><button type="button" aria-pressed="{{cc.pressed}}" onClick="{{cc.toggle}}" class="chip" title="{{cc.sub}}" style="min-height: 40px; font-size: 14px; background: {{cc.bg}}; color: {{cc.fg}}; border: 1.5px solid var(--line-2)">{{cc.label}}</button></sc-for>
-        </div>
-        <sc-if value="{{hp.clubMore}}" hint-placeholder-val="{{ false }}"><p style="margin: 0 0 .4rem; font-size: 12.5px; color: var(--muted)">Tapez un nom pour trouver d’autres clubs.</p></sc-if>
-        <sc-if value="{{hp.hasFav}}" hint-placeholder-val="{{ false }}"><button type="button" class="lnk" onClick="{{hp.clearFav}}" style="font-size: 13px">Retirer tous mes favoris</button></sc-if>
-        <div class="lbl" style="margin: 1.25rem 0 .5rem">Mes rubriques, dans l’ordre</div>
+        <sc-if value="{{hp.tSports}}" hint-placeholder-val="{{ true }}">
+          <p class="pz-aide">Touchez les sports que vous suivez : l’accueil met en avant leurs résultats et leurs récits.</p>
+          <sc-for list="{{hp.sportFams}}" as="sf" hint-placeholder-count="5">
+            <div class="pz-fam">
+              <div class="pz-fam-h"><span class="pz-fam-t">{{sf.label}}</span><span class="pz-fam-n">{{sf.count}}</span></div>
+              <div class="pz-chips"><sc-for list="{{sf.chips}}" as="sc" hint-placeholder-count="4"><button type="button" aria-pressed="{{sc.pressed}}" onClick="{{sc.toggle}}" class="pz-chip {{sc.cls}}">{{sc.label}}</button></sc-for></div>
+            </div>
+          </sc-for>
+        </sc-if>
+        <sc-if value="{{hp.tClubs}}" hint-placeholder-val="{{ false }}">
+          <sc-if value="{{hp.hasFavClubs}}" hint-placeholder-val="{{ false }}">
+            <div class="pz-fam-h"><span class="pz-fam-t">Mes favoris</span></div>
+            <div class="pz-chips" style="margin-bottom: 1rem"><sc-for list="{{hp.favClubs}}" as="fc" hint-placeholder-count="2"><button type="button" aria-pressed="true" onClick="{{fc.toggle}}" class="pz-chip on" aria-label="Retirer {{fc.label}}">{{fc.label}} <span aria-hidden="true" style="margin-left: .35rem; opacity: .75">×</span></button></sc-for></div>
+          </sc-if>
+          <input class="field" type="search" value="{{hp.cfQ}}" onInput="{{hp.onCfQ}}" placeholder="Chercher un club ou une ville" aria-label="Chercher un club" style="margin-bottom: .6rem">
+          <sc-if value="{{hp.sportsFiltre}}" hint-placeholder-val="{{ false }}"><p class="pz-aide">{{hp.sportsFiltreTxt}}</p></sc-if>
+          <sc-for list="{{hp.clubGroups}}" as="cg" hint-placeholder-count="3">
+            <div class="pz-fam">
+              <div class="pz-fam-h"><span class="pz-fam-t">{{cg.sport}}</span><span class="pz-fam-n">{{cg.n}} clubs</span></div>
+              <div class="pz-rows"><sc-for list="{{cg.rows}}" as="cr" hint-placeholder-count="4"><button type="button" aria-pressed="false" onClick="{{cr.toggle}}" class="pz-row"><span class="pz-row-t">{{cr.label}}</span><span class="pz-row-s">{{cr.city}}</span><span class="pz-plus" aria-hidden="true">+</span></button></sc-for></div>
+              <sc-if value="{{cg.hasMore}}" hint-placeholder-val="{{ false }}"><button type="button" class="lnk pz-more" onClick="{{cg.showMore}}">{{cg.more}}</button></sc-if>
+            </div>
+          </sc-for>
+          <sc-if value="{{hp.noClubGroup}}" hint-placeholder-val="{{ false }}"><p class="pz-aide">Aucun club ne correspond.</p></sc-if>
+          <sc-if value="{{hp.hasFav}}" hint-placeholder-val="{{ false }}"><button type="button" class="lnk" onClick="{{hp.clearFav}}" style="font-size: 13px">Retirer tous mes favoris</button></sc-if>
+        </sc-if>
+        <sc-if value="{{hp.tRubriques}}" hint-placeholder-val="{{ false }}">
+        <p class="pz-aide">Cochez les rubriques à afficher et rangez-les avec les flèches.</p>
         <div style="display: flex; flex-direction: column; gap: .4rem">
           <sc-for list="{{modRows}}" as="mr" hint-placeholder-count="10">
             <div style="display: flex; align-items: center; gap: .5rem; border: 1px solid var(--line); border-radius: 0; padding: .35rem .35rem .35rem .75rem; background: var(--surface-3)">
@@ -11953,6 +12022,8 @@ img, video, canvas, svg { max-width: 100%; }
             </div>
           </sc-for>
         </div>
+        </sc-if>
+        <sc-if value="{{hp.tApparence}}" hint-placeholder-val="{{ false }}">
         <div class="lbl" style="margin: 1.25rem 0 .5rem">Disposition</div>
         <div role="radiogroup" aria-label="Disposition de l’accueil" style="display: grid; grid-template-columns: 1fr 1fr; gap: .5rem">
           <sc-for list="{{layouts}}" as="ly" hint-placeholder-count="2"><button type="button" role="radio" aria-checked="{{ly.checked}}" onClick="{{ly.pick}}" style="text-align: left; padding: .75rem; border-radius: 0; cursor: pointer; background: var(--surface); color: var(--text); border: 2px solid {{ly.border}}"><span style="display: block; font-weight: 800">{{ly.label}}</span><span style="font-size: 12.5px; color: var(--muted)">{{ly.desc}}</span></button></sc-for>
@@ -11971,7 +12042,8 @@ img, video, canvas, svg { max-width: 100%; }
         <label style="display: inline-flex; align-items: center; gap: .45rem; font-size: 14px; font-weight: 700; cursor: pointer; min-height: 44px">Autre couleur <input type="color" value="{{teinteLibre.value}}" onInput="{{teinteLibre.onInput}}" aria-label="Choisir une autre couleur" style="width: 44px; height: 36px; border: 1px solid var(--line-2); background: var(--surface); padding: 2px; cursor: pointer"></label>
       </div>
       <p style="margin: .5rem 0 0; font-size: 12.5px; color: var(--muted)">La teinte colore le fond uni et les photos de fond. <sc-if value="{{teinteLibre.isPerso}}" hint-placeholder-val="{{ false }}"><button type="button" class="lnk" onClick="{{teinteLibre.reset}}" style="font-size: 12.5px">Revenir au réglage du site</button></sc-if></p>
-        <div style="display: flex; gap: .5rem; margin-top: 1.25rem"><button type="button" class="btn btn-ghost" onClick="{{resetModules}}" style="flex: 1">Revenir à l’essentiel</button><button type="button" class="btn btn-dark" onClick="{{closeCustomize}}" style="flex: 1">Terminé</button></div>
+        </sc-if>
+        <div class="pz-foot"><button type="button" class="btn btn-ghost" onClick="{{resetModules}}" style="flex: 1">Revenir à l’essentiel</button><button type="button" class="btn btn-dark" onClick="{{closeCustomize}}" style="flex: 1">Terminé</button></div>
       </sc-if>
     </div>
   </div>

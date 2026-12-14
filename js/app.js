@@ -42,6 +42,31 @@ function cbSiteUrl() { return String(window.CASA_SITE_URL || (/^https?:/.test(lo
 
 // ---------- adresses partageables : #/page ou #/page/identifiant ----------
 const CB_ROUTE_ID = { vestiaire: 'vsClub', article: 'articleId', video: 'videoId', discipline: 'discId', club: 'clubId', player: 'playerId', product: 'productId' };
+// Familles de disciplines : range les sports par catégorie (Personnaliser mon accueil, filtre de la page Clubs).
+// Un sport absent de cette liste va dans « Autres ».
+const CB_FAMILLES = [
+  ['collectifs', 'Sports collectifs', ['Football', 'Basketball', 'Handball', 'Rugby', 'Volley-ball', 'Water-polo', 'Hockey', 'Roller hockey']],
+  ['raquettes', 'Raquettes', ['Tennis', 'Ping-pong', 'Badminton', 'Padel']],
+  ['eau', 'Eau et glisse', ['Natation', 'Kitesurf', 'Wing foil', 'Voile', 'Surf', 'Aviron', 'Kayak']],
+  ['nature', 'Nature et plein air', ['Trail', 'Athlétisme', 'Cyclisme', 'Équitation', 'Golf', 'Roller']],
+  ['combat', 'Combat', ['Judo', 'Boxe', 'Karaté', 'Lutte']],
+  ['loisirs', 'Précision et mécanique', ['Pétanque', 'Karting', 'Tir à l’arc']],
+  ['multi', 'Multisport', ['Multisport']]
+];
+function cbFamille(sp) { const f = CB_FAMILLES.find((x) => x[2].indexOf(sp) >= 0); return f ? f[0] : 'autres'; }
+function cbFamilles(list) {
+  const out = CB_FAMILLES.map(([id, label, sp]) => ({ id, label, sports: sp.filter((x) => list.indexOf(x) >= 0) }));
+  out.push({ id: 'autres', label: 'Autres', sports: list.filter((x) => cbFamille(x) === 'autres') });
+  return out.filter((f) => f.sports.length);
+}
+// Noms de clubs mal lus (import de feuilles de match par reconnaissance de texte) : écartés des listes de choix.
+function cbClubDouteux(n) {
+  const t = String(n || '').trim();
+  if (t.length < 3) return true;
+  if (/[©@=;|{}\[\]<>]|^[^A-Za-zÀ-ÿ]|\b(poule|journ[ée]e|r[ée]gional \d)\b/i.test(t)) return true;
+  if (t.length >= 5 && /^[A-Z0-9]+$/.test(t) && /\d/.test(t)) return true;
+  return t.split(/\s+/).length > 7;
+}
 // Nom d'équipe lisible : « AS ISIGNY LE BUAT 1 » ou « as isigny le buat 1 » → « AS Isigny le Buat 1 » (sigles gardés en capitales)
 const CB_SIGLES = /^(AS|US|CS|JS|FC|SC|HB|HBC|BC|RC|CL|AL|ES|SM|ASPTT|ENT|USM|AJ|AC|OC|UL|ASC|CA|SU|AAJ|CHB|UST|VB|EC|SA|OM|PL|AG|ASL|USO|ESM|UC|SCO|CMS|SMV|GCO|CC)$/;
 function cbNomEquipe(n) {
@@ -2134,7 +2159,15 @@ class Component extends DCLogic {
     const clubSports = ['Tous'].concat(D.sports, D.clubs.map((c) => c.sport)).filter((x, i, a) => x && a.indexOf(x) === i);
     const clubSport = clubSports.indexOf(s.clubSport) >= 0 ? s.clubSport : 'Tous';
     const clubChips = clubSports.map((c) => Object.assign(pill(c === clubSport), { label: c === 'Tous' ? 'Toutes les disciplines' : c, pick: () => this.setState({ clubSport: c }) }));
-    const clubList = D.clubs.filter((c) => clubSport === 'Tous' || c.sport === clubSport).map((c) => clubV(c));
+    // Filtre rangé par catégories : une ligne de familles (Sports collectifs, Raquettes…), puis les disciplines de la famille choisie
+    const clubFamsAll = cbFamilles(clubSports.filter((x) => x !== 'Tous'));
+    const clubFam = clubSport !== 'Tous' ? cbFamille(clubSport) : (clubFamsAll.some((f) => f.id === s.clubFam) ? s.clubFam : 'toutes');
+    const clubFamObj = clubFamsAll.find((f) => f.id === clubFam);
+    const nClubsOf = (list) => D.clubs.filter((c) => list.indexOf(c.sport) >= 0).length;
+    const clubFams = [{ id: 'toutes', label: 'Toutes', n: D.clubs.length }].concat(clubFamsAll.map((f) => ({ id: f.id, label: f.label, n: nClubsOf(f.sports) })).filter((f) => f.n > 0 || f.id === clubFam))
+      .map((f) => ({ label: f.label, n: String(f.n), sel: f.id === clubFam ? 'true' : 'false', cls: f.id === clubFam ? 'on' : '', pick: () => this.setState({ clubFam: f.id, clubSport: 'Tous' }) }));
+    const clubFamSports = clubFamObj ? [{ id: 'Tous', label: 'Toutes' }].concat(clubFamObj.sports.map((x) => ({ id: x, label: x }))).map((x) => ({ label: x.label, n: x.id === 'Tous' ? '' : String(nClubsOf([x.id])), sel: x.id === clubSport ? 'true' : 'false', cls: (x.id === clubSport ? 'on' : '') + (x.id !== 'Tous' && !nClubsOf([x.id]) ? ' vide' : ''), pick: () => this.setState({ clubFam: clubFam, clubSport: x.id }) })) : [];
+    const clubList = D.clubs.filter((c) => clubSport !== 'Tous' ? c.sport === clubSport : (!clubFamObj || clubFamObj.sports.indexOf(c.sport) >= 0)).map((c) => clubV(c));
     const clubDiscRaw = disciplines.find((d) => d.name === clubSport);
     const clubDisc = { has: !!clubDiscRaw, name: clubSport, stats: clubDiscRaw ? clubDiscRaw.stats : '', noClub: clubSport !== 'Tous' && clubList.length === 0,
       openBoard: () => this.go('live', { dSport: clubSport, dComp: ((X.comps[clubSport] || [])[0] || { id: null }).id, dTab: 'results' }),
@@ -3328,13 +3361,27 @@ class Component extends DCLogic {
       : { passionTxt: 'Scores, récits, Gazette et Club House. Abonnez-vous et composez votre propre accueil.', passionCta: 'Je m’abonne', passionGo: () => this.go('offers') };
     // Choix des favoris (fenêtre « Personnaliser mon accueil »)
     const sportList = D.sports.concat(D.clubs.map((c) => c.sport)).filter((x, i, a) => x && a.indexOf(x) === i && x !== 'Multisport');
-    const sportChips = sportList.map((sp) => { const on = favS.indexOf(sp) >= 0; return { label: sp, pressed: on ? 'true' : 'false', bg: on ? 'var(--ink)' : 'var(--surface)', fg: on ? 'var(--bg)' : 'var(--text)', toggle: () => this.setFav('sports', on ? favS.filter((x) => x !== sp) : favS.concat([sp])) }; });
+    // Rangé par catégories : 4 onglets (Sports, Clubs, Rubriques, Apparence), sports par famille, clubs par discipline
+    const sportChipV = (sp) => { const on = favS.indexOf(sp) >= 0; return { label: sp, pressed: on ? 'true' : 'false', cls: on ? 'on' : '', toggle: () => this.setFav('sports', on ? favS.filter((x) => x !== sp) : favS.concat([sp])) }; };
+    const sportChips = sportList.map(sportChipV);
+    const sportFams = cbFamilles(sportList).map((f) => { const n = f.sports.filter((x) => favS.indexOf(x) >= 0).length; return { label: f.label, chips: f.sports.map(sportChipV), count: n ? n + ' choisi' + (n > 1 ? 's' : '') : '' }; });
     const cfq = nrm(s.cfQ);
-    const clubPool = D.clubs.filter((c) => favC.indexOf(c.id) < 0 && (!favS.length || favS.indexOf(c.sport) >= 0) && (!cfq || nrm(c.name + " " + c.city).indexOf(cfq) >= 0))
+    const clubPool = D.clubs.filter((c) => favC.indexOf(c.id) < 0 && !cbClubDouteux(c.name) && (!favS.length || favS.indexOf(c.sport) >= 0) && (!cfq || nrm(c.name + " " + c.city).indexOf(cfq) >= 0))
       .sort((a, b) => ((ZONE_RANG[a.zone || ''] != null ? ZONE_RANG[a.zone || ''] : 7) - (ZONE_RANG[b.zone || ''] != null ? ZONE_RANG[b.zone || ''] : 7)) || (a.name > b.name ? 1 : -1));
-    const favClubChip = (c, on) => ({ label: c.name, sub: [c.sport, c.city].filter(Boolean).join(' · '), pressed: on ? 'true' : 'false', bg: on ? 'var(--ink)' : 'var(--surface)', fg: on ? 'var(--bg)' : 'var(--text)', toggle: () => this.setFav('clubs', on ? favC.filter((x) => x !== c.id) : favC.concat([c.id])) });
+    const favClubChip = (c, on) => ({ label: c.name, sub: [c.sport, c.city].filter(Boolean).join(' · '), city: c.city || '', pressed: on ? 'true' : 'false', cls: on ? 'on' : '', bg: on ? 'var(--ink)' : 'var(--surface)', fg: on ? 'var(--bg)' : 'var(--text)', toggle: () => this.setFav('clubs', on ? favC.filter((x) => x !== c.id) : favC.concat([c.id])) });
     const favClubChips = favClubObjs.map((c) => favClubChip(c, true)).concat(clubPool.slice(0, 24).map((c) => favClubChip(c, false)));
-    const homePerso = { locked: !s.loggedIn, open: !!s.loggedIn, sportChips, clubChips: favClubChips, clubMore: clubPool.length > 24, cfQ: s.cfQ || '', onCfQ: (e) => this.setState({ cfQ: e.target.value }), hasFav, favLabel: favS.concat(favClubObjs.map((c) => c.name)).join(' · '),
+    const pzMore = s.pzMore || {};
+    const clubSportsOrd = sportList.concat(['Multisport']).filter((sp) => clubPool.some((c) => c.sport === sp));
+    const clubGroups = clubSportsOrd.map((sp) => { const all = clubPool.filter((c) => c.sport === sp); const open = !!cfq || !!pzMore[sp]; const lim = open ? all : all.slice(0, 6);
+      return { sport: sp, n: String(all.length), rows: lim.map((c) => favClubChip(c, false)), hasMore: all.length > lim.length, more: 'Voir les ' + (all.length - lim.length) + ' autres', showMore: () => this.setState({ pzMore: Object.assign({}, pzMore, { [sp]: true }) }) }; });
+    const pzTabsDef = [['sports', 'Sports'], ['clubs', 'Clubs'], ['rubriques', 'Rubriques'], ['apparence', 'Apparence']];
+    const pzTab = pzTabsDef.some((t) => t[0] === s.pzTab) ? s.pzTab : 'sports';
+    const pzCount = { sports: favS.length, clubs: favClubObjs.length };
+    const homePerso = { locked: !s.loggedIn, open: !!s.loggedIn, sportChips, sportFams, clubChips: favClubChips, clubGroups, noClubGroup: clubGroups.length === 0, favClubs: favClubObjs.map((c) => favClubChip(c, true)), hasFavClubs: favClubObjs.length > 0,
+      sportsFiltre: favS.length > 0, sportsFiltreTxt: 'Clubs de vos sports : ' + favS.join(', '),
+      tabs: pzTabsDef.map(([id, label]) => ({ label, sel: id === pzTab ? 'true' : 'false', cls: id === pzTab ? 'on' : '', n: pzCount[id] ? String(pzCount[id]) : '', hasN: !!pzCount[id], pick: () => this.setState({ pzTab: id }) })),
+      tSports: pzTab === 'sports', tClubs: pzTab === 'clubs', tRubriques: pzTab === 'rubriques', tApparence: pzTab === 'apparence',
+      clubMore: clubPool.length > 24, cfQ: s.cfQ || '', onCfQ: (e) => this.setState({ cfQ: e.target.value }), hasFav, favLabel: favS.concat(favClubObjs.map((c) => c.name)).join(' · '),
       clearFav: () => { this.setFav('sports', []); this.setFav('clubs', []); }, login: () => this.setState({ customizeOpen: false, loginOpen: true, linkSent: false }), offers: () => this.go('offers') };
     const ldj = X.places[now0.getDate() % X.places.length];
     const lieuDuJour = Object.assign({}, ldj, { open: () => this.setState({ placeOpen: true, placeIdx: X.places.indexOf(ldj) }) });
@@ -4017,7 +4064,7 @@ class Component extends DCLogic {
       vidEmbed: curVS.embed || '', vidIsEmbed: !!curVS.embed, vidIsFile: curVS.kind === 'fichier', vidIsLink: curVS.kind === 'lien', vidIsNone: curVS.kind === 'vide', vidOpenLabel: curVS.label, vidHasOpen: !!curVS.label,
       playLabel: s.playing ? 'Pause' : 'Lire la vidéo', playState: s.playing ? 'Lecture en cours' : 'Prêt à lire', vidDim: s.playing ? 0.9 : 0.75,
       isHandisport: V === 'handisport', hs, goHandisport: () => this.go('handisport'),
-      disciplines, disc, clubChips, clubList, clubDisc, goClubsAll: () => this.go('clubs', { clubSport: 'Tous' }), club, clubTabs, tabArticles: s.clubTab === 'articles', tabPlayers: s.clubTab === 'players', tabInfos: s.clubTab === 'infos', tabMatches: s.clubTab === 'matchs', tabAlbum: s.clubTab === 'album',
+      disciplines, disc, clubChips, clubFams, clubFamSports, hasFamSports: clubFamSports.length > 0, clubList, clubDisc, goClubsAll: () => this.go('clubs', { clubSport: 'Tous' }), club, clubTabs, tabArticles: s.clubTab === 'articles', tabPlayers: s.clubTab === 'players', tabInfos: s.clubTab === 'infos', tabMatches: s.clubTab === 'matchs', tabAlbum: s.clubTab === 'album',
       roleChips, sportChips: plSportChips, hasSportChips: plSportChips.length > 0, zoneChips, playerList, playerCount: playerList.length + (playerList.length > 1 ? ' profils' : ' profil'), noPlayerList: playerList.length === 0, hasLibres, pl, cityName: s.city, cityClubs,
       // terrain
       dSports, dComps, hasComps: dComps.length > 0, dZones, hasZones: dZones.length > 0, dNivs, hasNivs: dNivs.length > 0, dSportName: s.dSport, dTabs, sportEmpty: !sportHasData, sportHasData,
