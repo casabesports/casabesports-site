@@ -9,6 +9,7 @@
    Ouverture : window.CasaAnalyse.open({ pro, sport, offre }) depuis js/app.js (openAnalyse). */
 (function () {
   'use strict';
+  var TROPHEE = '<svg viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" style="flex:none;vertical-align:-.2em"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/><path d="M12 14v4M8 20h8"/></svg>'; // pictogramme trophée (badge « Pro actif »)
   var ESSAI = 300; // secondes analysables sans abonnement
   var GOLD = '#f2b33d', RED = '#e8505b', CYAN = '#5fd4ff';
   var COLORS = [['Or', GOLD], ['Rouge', RED], ['Cyan', CYAN], ['Blanc', '#ffffff']];
@@ -260,7 +261,7 @@
     var S = { file: null, key: '', sport: sk, events: [], drawings: [], seqs: [], team: 'nous', num: null, tool: 'main', color: GOLD, tab: 'actions', play: null, url: '', A: null, B: null, loop: false };
     var D = function () { return DISC[S.sport]; };
     var NAME = function (t) { if (t === 'mi') return D().mi || 'Pause'; var a = D().actions.filter(function (x) { return x[0] === t; })[0]; return a ? a[1] : t; };
-    var badge = function () { return '<span class="av-pro' + (pro ? '' : ' off') + '">' + (pro ? '★ Pro actif' : 'Essai gratuit · 5 min') + '</span>'; };
+    var badge = function () { return '<span class="av-pro' + (pro ? '' : ' off') + '">' + (pro ? TROPHEE + 'Pro actif' : 'Essai gratuit · 5 min') + '</span>'; };
     function sub() { if (data.setSub) data.setSub(D().label + (S.file ? ' · ' + S.file.name : ' · choisir une vidéo')); }
 
     var input = el('input', { type: 'file', accept: 'video/*', style: 'display:none' });

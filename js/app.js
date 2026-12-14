@@ -3026,7 +3026,7 @@ class Component extends DCLogic {
     };
     // Analyse vidéo Pro : uniquement dans la rubrique Vidéos (bloc #analyse-video) ; Casa PRO, la fiche de match et l'après-paiement y mènent
     const vidPro = (() => { const A = workVals.ar; const pro = !!(s.arPro || s.role === 'admin');
-      return { pro, essai: !pro, statut: pro ? '★ Pro actif · vidéo entière' : 'Essai gratuit · 5 premières minutes', prix: A.mois && A.mois !== '0 €' ? A.mois + ' par mois' : '',
+      return { pro, essai: !pro, statut: pro ? 'Pro actif · vidéo entière' : 'Essai gratuit · 5 premières minutes', prix: A.mois && A.mois !== '0 €' ? A.mois + ' par mois' : '',
         ouvrir: () => this.openAnalyse(),
         offre: () => { this.go('work'); setTimeout(() => { try { const el = document.getElementById('pro-ar'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} }, 300); } }; })();
     workVals.hasTarifs = workVals.tarifs.length > 0; workVals.hasClubPro = workVals.clubPro.length > 0; workVals.clubProActif = !!s.clubPro;
