@@ -789,7 +789,7 @@ class Component extends DCLogic {
 
     if (has(/realite augmentee|\bar\b|compo|line ?up|composition|3d|selfie|photo supporter|application|appli/)) {
       if (has(/application|appli/) && !has(/compo|realite|3d/)) return { text: 'L’application Casa Besports réunit scores, Club House, Mon quotidien, la Gazette et les expériences en réalité augmentée. Elle s’installe sur l’écran d’accueil depuis le navigateur.', actions: [act('Découvrir l’application', () => this.go('app'))] };
-      return { text: 'Proposez votre compo en réalité augmentée : système de jeu, noms des joueurs, capitaine, terrain posé sur votre table, puis publication au Club House.', actions: [act('Banc Tactique', () => this.openAR('lineup')), act('Toutes les expériences', () => this.openAR('hub'))] };
+      return { text: 'Proposez votre compo en réalité augmentée : système de jeu, noms des joueurs, capitaine, terrain posé sur votre table, puis publication au Club House.', actions: [act('Ma compo en AR', () => this.openAR('lineup')), act('Toutes les expériences', () => this.openAR('hub'))] };
     }
     // partenaire OlistO
     if (has(/olisto|credit|pret immo|emprunt|regroup|rachat de|assurance emprunteur|projet immobilier|immobilier|courtier|mensualite/)) return { text: 'Notre partenaire OlistO, réseau de courtage, accompagne les projets immobiliers, le regroupement de crédits et l’assurance emprunteur. Vous pouvez simuler une mensualité et votre taux d’endettement, puis demander à être rappelé.\nUn crédit vous engage et doit être remboursé. Vérifiez vos capacités de remboursement avant de vous engager.', actions: [act('Simuler avec OlistO', () => this.go('olisto'))] };
@@ -2039,12 +2039,12 @@ class Component extends DCLogic {
     // Mon quotidien (Mon espace), Météo (Le Terrain), Espace administrateur et rédaction (boutons Admin / Rédaction, Mon espace),
     // Mon badge BE+ (Espace rédaction), Trombinoscope (Espace rédaction et pied de page)
     const menuGroups = [
-      { titre: 'À voir, à lire, à jouer', cls: 'mn-main', items: mapGo([['Le podcast', 'podcast', 'Émissions et réactions d’après-match'], ['Banc Tactique', 'ar:lineup', 'Votre équipe posée sur le vrai terrain, en réalité augmentée'], ['Culture', 'culture', 'Parcours, patrimoine et lieux de culture'], ['Bibliothèque', 'bibliotheque', 'Livres numériques gratuits ou à acheter'], ['Jeux', 'jeux', 'Le quiz du bus, La Grille BE+']]) },
+      { titre: 'À voir, à lire, à jouer', cls: 'mn-main', items: mapGo([['Le podcast', 'podcast', 'Émissions et réactions d’après-match'], ['Ma compo AR', 'ar:lineup', 'Votre équipe posée sur le vrai terrain, en réalité augmentée'], ['Culture', 'culture', 'Parcours, patrimoine et lieux de culture'], ['Bibliothèque', 'bibliotheque', 'Livres numériques gratuits ou à acheter'], ['Jeux', 'jeux', 'Le quiz du bus, La Grille BE+']]) },
       { titre: 'Casa Besports', cls: 'mn-mini', items: mapGo([['Offres', 'offers', 'Les abonnements BE+'], ['Partenaires', 'partners', 'Commerces et marques partenaires'], ['À propos', 'about', 'Notre histoire'], ['Contact', 'contact', 'Écrire à la rédaction']]) }
     ];
     // « Toutes les rubriques » (bloc facultatif de l'accueil) reste le plan complet du site
     const planGroups = [
-      { titre: 'À voir, à écouter', items: mapGo([['Le podcast', 'podcast', 'Émissions et réactions d’après-match'], ['Banc Tactique', 'ar:lineup', 'Votre équipe posée sur le vrai terrain, en réalité augmentée'], ['Culture', 'culture', 'Parcours, patrimoine et lieux de culture'], ['Bibliothèque', 'bibliotheque', 'Livres numériques gratuits ou à acheter']]) },
+      { titre: 'À voir, à écouter', items: mapGo([['Le podcast', 'podcast', 'Émissions et réactions d’après-match'], ['Ma compo AR', 'ar:lineup', 'Votre équipe posée sur le vrai terrain, en réalité augmentée'], ['Culture', 'culture', 'Parcours, patrimoine et lieux de culture'], ['Bibliothèque', 'bibliotheque', 'Livres numériques gratuits ou à acheter']]) },
       { titre: 'Au quotidien', items: mapGo([['Le Vestiaire', 'vestiaire', 'Planning, présences et fil de mon club'], ['Discussions', 'clubhouse:discussions', 'Le chat entre amis : groupes ouverts ou à huis clos'], ['Mon quotidien', 'private', 'Victoire du jour, agenda, listes, activité, budget sport'], ['Météo', 'meteo', 'Prévisions et conditions de jeu'], ['Jeux', 'jeux', 'Le quiz du bus, La Grille BE+']]) },
       { titre: 'Casa Besports', items: mapGo([['Offres', 'offers', 'Les abonnements BE+'], ['Partenaires', 'partners', 'Commerces et marques partenaires'], ['À propos', 'about', 'Notre histoire'], ['Trombinoscope', 'badge:trombi', 'Les correspondants agréés BE+'], ['Contact', 'contact', 'Écrire à la rédaction']]) }
     ];
@@ -2894,7 +2894,7 @@ class Component extends DCLogic {
       ['Clubs', 'clubs', 'club équipe'], ['Joueurs', 'players', 'joueurs joueuses effectif'], ['Le Vestiaire', 'vestiaire', 'vestiaire planning entraînement convocation présence covoiturage club'],
       ['Causeries d’avant-match', 'vestiaire', 'causerie coach compo tactique vestiaire'], ['Club House', 'clubhouse', 'club house fil entraide communauté'],
       ['Discussions', 'clubhouse:discussions', 'discussions chat messages groupe privé huis clos amis'], ['Ma carte membre', 'clubhouse:carte', 'carte membre numéro qr'],
-      ['Le récap du lundi', 'recap', 'récap recap lundi newsletter lettre scores résultats week-end'], ['Le podcast', 'podcast', 'podcast émission audio casa studio'], ['Jeux', 'jeux', 'jeux quiz grille du jour cartes'], ['La Bibliothèque', 'bibliotheque', 'bibliothèque livres livre numérique ebook epub pdf lecture lire'], ['Banc Tactique', 'ar:lineup', 'banc tactique ma compo réalité augmentée ar caméra terrain tableau'],
+      ['Le récap du lundi', 'recap', 'récap recap lundi newsletter lettre scores résultats week-end'], ['Le podcast', 'podcast', 'podcast émission audio casa studio'], ['Jeux', 'jeux', 'jeux quiz grille du jour cartes'], ['La Bibliothèque', 'bibliotheque', 'bibliothèque livres livre numérique ebook epub pdf lecture lire'], ['Ma compo AR', 'ar:lineup', 'compo réalité augmentée ar caméra terrain'],
       ['Casa Line Up', 'lineup', 'line up compo composition équipe terrain tactique'], ['Culture', 'culture', 'culture parcours patrimoine lieux musées billetterie'],
       ['Les Escales du Cotentin', 'culture:parcours', 'escales parcours randonnée gps balade patrimoine'], ['Handisport et sport adapté', 'handisport', 'handisport handicap adapté'],
       ['Autour de moi', 'map', 'carte autour de moi territoire proche'], ['Météo', 'meteo', 'météo temps prévisions'], ['Boutique', 'shop', 'boutique maillots achats cherwood atelier'],
@@ -3279,7 +3279,7 @@ class Component extends DCLogic {
     // « Mon essentiel » : ce dont l'abonné connecté a besoin, en un coup d'œil
     // Mes clubs, le podcast, la Gazette, Mon quotidien et l'abonnement sont déjà dans la barre du bas et le menu : on ne garde ici que ce qui n'y est pas
     const essentiel = [
-      { k: 'Banc Tactique', t: 'Composez votre équipe et posez-la sur le vrai terrain, en réalité augmentée', go: () => this.openAR('lineup'), ico: 'M4 7l8-4 8 4v10l-8 4-8-4z M4 7l8 4 8-4 M12 11v10' }
+      { k: 'Ma compo AR', t: 'Composez votre équipe et posez-la sur le vrai terrain, en réalité augmentée', go: () => this.openAR('lineup'), ico: 'M4 7l8-4 8 4v10l-8 4-8-4z M4 7l8 4 8-4 M12 11v10' }
     ];
     // Les deux portes d'entrée : passionné (abonnement) et pro (Casa PRO)
     const portes = s.loggedIn
@@ -3815,7 +3815,7 @@ class Component extends DCLogic {
     // ---------- application & immersion ----------
     const appUrl = (typeof window !== 'undefined' && window.CASA_APP_URL) || 'https://claude.ai/artifact/3Z1QbNeNwNDmCizUsTPHJ6';
     const inApp = typeof window !== 'undefined' && !!window.CASA_APP;
-    const arModes = [['lineup', 'Réalité augmentée', 'Banc Tactique', 'Neuf disciplines, votre équipe sur le vrai terrain, à son vrai emplacement (photos aériennes, bâtiments, soleil réel), avec le ballon et le règlement. Posez-le sur votre table et proposez la compo au Club House.'], ['banc', 'Banc Tactique', 'Le tableau blanc', 'Expliquez vos schémas, déplacements et mouvements pour chaque discipline, puis animez-les et exportez-les en vidéo.']].map(([id, tag, title, text]) => ({ tag, title, text, open: () => this.openAR(id) }))
+    const arModes = [['lineup', 'Réalité augmentée', 'Ma compo en AR', 'Neuf disciplines, votre équipe sur le vrai terrain, à son vrai emplacement (photos aériennes, bâtiments, soleil réel), avec le ballon et le règlement. Posez-le sur votre table et proposez la compo au Club House.'], ['banc', 'Tableau blanc', 'Banc tactique', 'Expliquez vos schémas, déplacements et mouvements pour chaque discipline, puis animez-les et exportez-les en vidéo.']].map(([id, tag, title, text]) => ({ tag, title, text, open: () => this.openAR(id) }))
       .concat([{ tag: 'Jeux', title: 'Le quiz du bus', text: 'Foot, basket, hand, volley et hockey : un quiz entre coéquipiers sur la route du match, sur un seul téléphone qu’on se passe ou chacun sur le sien en même temps, avec chrono et classement. Et chaque jour, La Grille BE+ : un joueur à trouver par case.', open: () => this.go('jeux') }]);
     const PWA = typeof window !== 'undefined' && window.CasaPWA;
     const pwaIn = !!(PWA && PWA.installee());

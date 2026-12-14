@@ -26,7 +26,7 @@
     { key: 'CASA_TARIFS', label: 'Tarifs pros (sur devis)', desc: 'Les prix affichés pour les partenaires (Club, Or, Platinum, à la carte), la couverture des clubs, les collectivités, les Marées d’or et les sportifs. Réglés par devis et facture : le prix est écrit tel quel (« 120 € ») avec HT ou TTC.' },
     { key: 'CASA_CLUBHOUSE', label: 'Club House', desc: 'Le message de bienvenue et le sondage de la semaine (question vide = pas de sondage).' },
     { key: 'CASA_REGLEMENTS', label: 'Règlements des sports', desc: 'Les règles expliquées de chaque discipline (réalité augmentée et pages sport).' },
-    { key: 'CASA_STADES', label: 'Stades (réalité augmentée)', desc: 'Les communes et stades utilisés par le « Banc Tactique » (réalité augmentée).' },
+    { key: 'CASA_STADES', label: 'Stades (réalité augmentée)', desc: 'Les communes et stades utilisés par « Ma compo en AR ».' },
     { key: 'CASA_GAZETTE_NUMERO', hide: true, label: 'La Gazette · page 1, la Une', desc: 'La première page de La Gazette : numéro, date, surtitre, grand titre, accroche, photo et légende. Le sommaire (page 2) se remplit tout seul.' },
     { key: 'CASA_GAZETTE', label: 'La Gazette du Cotentin', desc: 'Les 31 pages du numéro au même endroit : la Une, le sommaire automatique et les pages intérieures, avec les cartons, formats d’image et positions du texte.', item: 'title' },
     { key: 'CASA_LIEUX', label: 'Lieux', desc: 'Les lieux du territoire : textes et vraies photos (champ « Photo »).', item: 'name' },

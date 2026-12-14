@@ -219,7 +219,7 @@
       h += '<div class="cbp-cols"><div class="cbp-box"><p class="cbp-k">Avec le ballon</p>' + ul(P.avec) + '</div><div class="cbp-box cbp-cyan"><p class="cbp-k" style="color:' + CYAN + '">Sans le ballon</p>' + ul(P.sans) + '</div></div>';
       h += '<div class="cbp-cols" style="margin-top:12px"><div class="cbp-box"><p class="cbp-k">Qualités clés</p><div class="cbp-tags">' + (P.qualites || []).map(function (q) { return '<i>' + esc(q) + '</i>'; }).join('') + '</div></div><div class="cbp-box cbp-red"><p class="cbp-k" style="color:' + RED + '">Erreurs à éviter</p>' + ul(P.erreurs) + '</div></div>';
       if (P.conseil) h += '<div class="cbp-tip"><b>Conseil du coach</b>' + esc(P.conseil) + '</div>';
-      if (P.ap && P.ap.length > 1) h += '<p class="cbp-also">Dans le Banc Tactique : ' + P.ap.map(esc).join(' · ') + '</p>';
+      if (P.ap && P.ap.length > 1) h += '<p class="cbp-also">Dans Ma compo : ' + P.ap.map(esc).join(' · ') + '</p>';
       if (D.postes.length > 1) h += '<div class="cbp-nav"><button type="button" data-p="' + esc(prev.id) + '">← ' + esc(short(prev)) + '</button><button type="button" data-p="' + esc(next.id) + '">' + esc(short(next)) + ' →</button></div>';
       h += '</div></div>';
     }
