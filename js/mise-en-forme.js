@@ -342,3 +342,27 @@
   }
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })(typeof window !== 'undefined' ? window : this);
+
+// Notes élégantes (2026-12-14) : typographie française dans les notes d'information.
+// Espace insécable avant : ; ! ? » et après « , pour qu'aucun signe ne tombe seul en début de ligne.
+(function (g) {
+  if (!g.document || !g.MutationObserver) return;
+  var SEL = '.tf-fond, .esp-hint, .mn-tips, .vs-info, .dc-info, .dc-alerte, .tr-note, .cl-locked, .pod-alerte, .bib-alerte, .cba-note, .cbp-note, .cz-info';
+  function fixe(t) { return t.replace(/ ([?!:;»])/g, ' $1').replace(/« /g, '« '); }
+  function traite(el) {
+    var w = g.document.createTreeWalker(el, 4), n;
+    while ((n = w.nextNode())) { var v = n.nodeValue; if (v && /[ «]/.test(v)) { var f = fixe(v); if (f !== v) n.nodeValue = f; } }
+  }
+  function balaye(root) {
+    if (!root || root.nodeType !== 1) { if (root && root.nodeType === 3 && root.parentElement && root.parentElement.closest(SEL)) traite(root.parentElement.closest(SEL)); return; }
+    if (root.matches(SEL)) traite(root); else if (root.closest && root.closest(SEL)) traite(root.closest(SEL));
+    var l = root.querySelectorAll(SEL); for (var i = 0; i < l.length; i++) traite(l[i]);
+  }
+  var obs = new g.MutationObserver(function (ms) {
+    obs.disconnect();
+    for (var i = 0; i < ms.length; i++) { var m = ms[i]; if (m.type === 'characterData') balaye(m.target); else for (var j = 0; j < m.addedNodes.length; j++) balaye(m.addedNodes[j]); }
+    obs.observe(g.document.body, { childList: true, subtree: true, characterData: true });
+  });
+  function lance() { balaye(g.document.body); obs.observe(g.document.body, { childList: true, subtree: true, characterData: true }); }
+  if (g.document.body) lance(); else g.document.addEventListener('DOMContentLoaded', lance);
+})(typeof window !== 'undefined' ? window : this);
