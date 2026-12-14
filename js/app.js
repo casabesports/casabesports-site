@@ -96,6 +96,20 @@ function cbPartnerLink(url, id, kind) {
     return u.toString();
   } catch (e) { return ''; }
 }
+// Publicités vendues (encarts sponsors, pages pub de la Gazette, « Présenté par ») : le partenaire choisi remplit les champs laissés vides
+function cbNormSport(x) { return String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z]/g, ''); }
+function cbMemeSport(a, b) { const x = cbNormSport(a), y = cbNormSport(b); return !!x && !!y && (x === y || x.indexOf(y) === 0 || y.indexOf(x) === 0); }
+function cbPartenaire(id) { return id ? (((typeof window !== 'undefined' && window.CASA_PARTENAIRES) || []).find((p) => p && p.id === id) || null) : null; }
+// Encarts sponsors (contenus/encarts.js) d'un emplacement ('articles' ou 'resultats') pour un sport : ceux réservés à ce sport d'abord, puis ceux « tous sports »
+function cbEncarts(ou, sport) {
+  const L = ((typeof window !== 'undefined' && window.CASA_ENCARTS) || []).filter((e) => e && e.actif !== false && ((e.ou || 'articles') === ou || e.ou === 'partout')).map((e) => {
+    const p = cbPartenaire(e.partenaire) || {};
+    const nom = String(e.nom || p.name || '').trim(), site = e.site || e.lien || p.site || '';
+    const lien = site ? (cbPartnerLink(site, e.partenaire || cbNormSport(nom), ou === 'resultats' ? 'presente-par' : 'encart') || site) : '';
+    return { id: e.id || e.partenaire || nom, sport: e.sport || '', nom, img: e.img || p.logo || '', fond: p.logoFond || '#ffffff', texte: e.texte || p.perk || '', lien, partenaire: e.partenaire || '' };
+  }).filter((e) => e.nom);
+  return L.filter((e) => e.sport && cbMemeSport(e.sport, sport)).concat(L.filter((e) => !e.sport));
+}
 // Vidéos (section Vidéos de l'admin) : reconnaît un lien YouTube, Vimeo, Dailymotion ou un fichier vidéo envoyé
 // et donne l'adresse du lecteur intégré et une vignette. Utilisé par la page Vidéo et par l'espace admin.
 function cbVideoSource(url) {
@@ -2121,11 +2135,22 @@ class Component extends DCLogic {
       txt: cbTexte(a.dek ? a.dek + ' ' + (a.body || '') : a.body).slice(0, 420) + '…',
       open: () => this.go('article', { articleId: a.id }) })) : [];
     // Encarts sponsors (contenus/encarts.js, section « Encarts sponsors » de l'admin), affichés nets ; sans sponsor : un emplacement à vendre
-    const pubs = (window.CASA_ENCARTS || []).filter((e) => e && e.actif !== false && e.nom).map((e) => ({ isPub: true, isArt: false, kicker: 'Partenaire', nom: e.nom, texte: e.texte || '', img: e.img || '', hasImg: !!e.img, lien: e.site || e.lien || '#', target: (e.site || e.lien) ? '_blank' : '_self' }));
+    const encA = cbEncarts('articles', curA.sport);
+    const pubs = encA.map((e) => ({ isPub: true, isArt: false, kicker: 'Partenaire', nom: e.nom, texte: e.texte, img: e.img, hasImg: !!e.img, lien: e.lien || '/partenaires', target: e.lien ? '_blank' : '_self' }));
     if (!pubs.length) pubs.push({ isPub: true, isArt: false, kicker: 'Espace partenaire', nom: 'Votre marque ici', texte: 'Associez votre entreprise aux histoires du sport local.', img: '', hasImg: false, lien: '/pro', target: '_self' });
     const gzG = gzAutres.filter((x, i) => i % 2 === 0), gzD = gzAutres.filter((x, i) => i % 2 === 1);
     if (gzAutres.length) { gzG.splice(1, 0, pubs[0]); if (pubs[1] || gzD.length) gzD.splice(1, 0, pubs[1] || pubs[0]); }
     const gzSide = { on: gzAutres.length > 0, gauche: gzG, droite: gzD };
+    // Encart dans le texte de l'article (téléphone et ordinateur) : après le 3e paragraphe, ou à la fin ; un encart du sport de l'article passe avant les autres
+    if (encA.length && Array.isArray(artObj.blocks) && artObj.blocks.length) {
+      const pool = encA.some((e) => e.sport) ? encA.filter((e) => e.sport) : encA;
+      const h = String(curA.id || '').split('').reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7);
+      const e = pool[h % pool.length];
+      const bk = { isPub: true, nom: e.nom, texte: e.texte, hasTexte: !!e.texte, img: e.img, hasImg: !!e.img, fond: e.fond, lien: e.lien || '/partenaires', target: e.lien ? '_blank' : '_self' };
+      let nP = 0, at = artObj.blocks.length;
+      for (let i = 0; i < artObj.blocks.length; i++) { if (artObj.blocks[i].isP && ++nP === 3) { at = i + 1; break; } }
+      artObj.blocks = artObj.blocks.slice(0, at).concat([bk], artObj.blocks.slice(at));
+    }
     artObj.points = cbResume(curA).map((t) => ({ t }));
     artObj.hasPoints = artObj.points.length > 0;
     artObj.clubs = curA.clubs.map((id) => clubById(id)).filter(Boolean).map((c) => clubV(c));
@@ -2782,11 +2807,26 @@ class Component extends DCLogic {
     const chocI = G.idx('choc'), chocP = G.pages[chocI];
     const gzCh = pgRaw.kind !== 'choc' ? pgRaw.choc : null;
     const K = pgRaw.kind;
+    // Page de publicité (carton « La publicité ») : pleine page = une affiche ; demi-page = une ou deux (la place libre devient « Votre marque ici »)
+    const gzPubDemi = pgRaw.format === 'demi';
+    const gzPub = K !== 'pub' ? [] : (pgRaw.annonces || []).filter((a) => a && (a.partenaire || a.nom || a.affiche)).slice(0, gzPubDemi ? 2 : 1).map((a) => {
+      const p = cbPartenaire(a.partenaire) || {};
+      const nom = String(a.nom || p.name || 'Annonceur'), url = a.lien || p.site || '';
+      const lien = url ? (cbPartnerLink(url, a.partenaire || cbNormSport(nom), 'gazette') || url) : '';
+      const texte = a.texte || p.perk || '';
+      return { isVide: false, isAn: true, nom, affiche: a.affiche || '', hasAffiche: !!a.affiche, noAffiche: !a.affiche, logo: p.logo || '', hasLogo: !!p.logo, noLogo: !p.logo,
+        mono: (nom[0] || '?').toUpperCase(), fond: p.logoFond || '#ffffff', couleur: p.color || '#163a5f', texte, hasTexte: !!texte, secteur: [p.sector, p.city].filter(Boolean).join(' · '),
+        legal: /cr[ée]dit/i.test((p.sector || '') + ' ' + (p.desc || '') + ' ' + texte) ? 'Un crédit vous engage et doit être remboursé. Vérifiez vos capacités de remboursement avant de vous engager.' : '',
+        cta: lien ? 'Découvrir l’offre →' : p.id ? 'Voir la fiche →' : '', hasCta: !!(lien || p.id),
+        open: () => { if (lien) { try { window.open(lien, '_blank', 'noopener'); } catch (e) { /* bloqué */ } } else if (p.id) { this.setState({ readerOpen: false }); this.go('partners', { partnerId: p.id }); } } };
+    });
+    if (K === 'pub' && (gzPubDemi ? gzPub.length < 2 : !gzPub.length)) gzPub.push({ isVide: true, isAn: false, open: () => { this.setState({ readerOpen: false }); this.go('work'); } });
     const pg = Object.assign({}, pgRaw, {
-      isCover: K === 'cover', isToc: K === 'toc', isArticle: K === 'article', isBrief: K === 'brief', isQa: K === 'qa', isNumber: K === 'number', isStory: K === 'story', isPortrait: K === 'portrait', isChalk: K === 'chalk', isAgenda: K === 'agenda', isQuiz: K === 'quiz', isAds: K === 'ads', isBack: K === 'back',
+      isCover: K === 'cover', isToc: K === 'toc', isArticle: K === 'article', isBrief: K === 'brief', isQa: K === 'qa', isNumber: K === 'number', isStory: K === 'story', isPortrait: K === 'portrait', isChalk: K === 'chalk', isAgenda: K === 'agenda', isQuiz: K === 'quiz', isAds: K === 'ads', isPub: K === 'pub', isBack: K === 'back',
+      pubCls: gzPubDemi ? 'is-demi' : 'is-pleine', pubAnnonces: gzPub,
       isChoc: K === 'choc', isDebat: K === 'debat', isRetro: K === 'retro', isLexique: K === 'lexique', isHumeur: K === 'humeur',
       pageCls: K === 'choc' ? 'is-noir' : K === 'cover' ? 'is-une' : '',
-      hasRunning: ['cover', 'back'].indexOf(K) < 0, showH: K !== 'choc', tA: tt.a, tB: tt.b, hasTB: !!tt.b, hasScript: !!pgRaw.script,
+      hasRunning: ['cover', 'back'].indexOf(K) < 0, showH: K !== 'choc' && K !== 'pub', tA: tt.a, tB: tt.b, hasTB: !!tt.b, hasScript: !!pgRaw.script,
       // article : chapô court (ou absent) et pas de score → photo en pleine largeur sous le chapô ; sinon chapô et photo côte à côte
       artCls: (() => {
         const M = pgRaw.mise || 'auto';
@@ -4080,6 +4120,11 @@ class Component extends DCLogic {
       disciplines, disc, clubChips, clubFams, clubFamSports, hasFamSports: clubFamSports.length > 0, clubList, clubDisc, goClubsAll: () => this.go('clubs', { clubSport: 'Tous' }), club, clubTabs, tabArticles: s.clubTab === 'articles', tabPlayers: s.clubTab === 'players', tabInfos: s.clubTab === 'infos', tabMatches: s.clubTab === 'matchs', tabAlbum: s.clubTab === 'album',
       roleChips, sportChips: plSportChips, hasSportChips: plSportChips.length > 0, zoneChips, playerList, playerCount: playerList.length + (playerList.length > 1 ? ' profils' : ' profil'), noPlayerList: playerList.length === 0, hasLibres, pl, cityName: s.city, cityClubs,
       // terrain
+      lvSponsor: (() => {
+        // « Présenté par » (Admin › Encarts sponsors, emplacement Résultats) : le partenaire du sport affiché
+        const e = cbEncarts('resultats', s.dSport)[0];
+        return e ? { on: true, nom: e.nom, img: e.img, hasImg: !!e.img, noImg: !e.img, fond: e.fond, texte: e.texte, hasTexte: !!e.texte, sport: s.dSport, lien: e.lien || '/partenaires', target: e.lien ? '_blank' : '_self' } : { on: false };
+      })(),
       dSports, dComps, hasComps: dComps.length > 0, dZones, hasZones: dZones.length > 0, dNivs, hasNivs: dNivs.length > 0, dSportName: s.dSport, dTabs, sportEmpty: !sportHasData, sportHasData,
       isDemo: sportHasData, srcLabel: (spMaj ? 'Données officielles' + (spAuto.source ? ' (' + spAuto.source.replace(/\s*\(.*\)$/, '') + ')' : '') + ' · mise à jour ' + new Date(spMaj).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }) : 'Résultats vérifiés par la rédaction'), srcColor: 'var(--gold-text)', updatedAgo: spMaj ? new Date(spMaj).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '—',
       ptsRule: ({ Handball: 'Victoire 3 pts · nul 2 pts · défaite 1 pt (barème de la FFHandball, pénalités déduites).', Basketball: 'Victoire 2 pts · défaite 1 pt.', Rugby: 'Victoire 4 pts · nul 2 pts · défaite 0 pt, plus les points de bonus.', 'Volley-ball': 'Points selon le score en sets (barème FFVolley).' })[s.dSport] || 'Victoire 3 pts · nul 1 pt · défaite 0 pt.',
@@ -4163,7 +4208,17 @@ class Component extends DCLogic {
       },
       // liseuse
       readerOpen: s.readerOpen, openReader: () => this.setState({ readerOpen: true, page: 0, menuOpen: false }), closeReader: () => this.setState({ readerOpen: false }),
-      pageNo: String(pIdx + 1), pageTotal: String(NP), pg, tocSecs, gzStrip, thumbs, quiz, gzOlisto: () => this.go('olisto'), adPartners: partners.filter((p) => !p.real), quizScore, quizTotal: String(G.quiz.length),
+      pageNo: String(pIdx + 1), pageTotal: String(NP), pg, tocSecs, gzStrip, thumbs, quiz, gzOlisto: () => this.go('olisto'), ...(() => {
+        // Page « Les partenaires » de la Gazette : les vrais partenaires (section Partenaires), le premier Platinum en grand
+        const vrais = partners.filter((p) => p.real !== false);
+        const main = vrais.find((p) => /platinum/i.test(p.tier || '')) || null;
+        const ouvrir = (p) => () => { this.setState({ readerOpen: false }); if (p.id === 'olisto') this.go('olisto'); else this.go('partners', { partnerId: p.id }); };
+        return {
+          adMain: main ? { name: main.name, kick: 'Partenaire ' + main.tier, tag: main.perk || main.sector || '', txt: main.desc || main.sector || '', legal: /cr[ée]dit/i.test((main.sector || '') + ' ' + (main.desc || '')) ? 'Un crédit vous engage et doit être remboursé. Vérifiez vos capacités de remboursement avant de vous engager.' : '', open: ouvrir(main) } : null,
+          hasAdMain: !!main,
+          adPartners: vrais.filter((p) => p !== main).map((p) => Object.assign({}, p, { perk: p.perk || '', hasLogo: !!p.logo, noLogo: !p.logo, open: ouvrir(p) }))
+        };
+      })(), quizScore, quizTotal: String(G.quiz.length),
       pagePrev: () => this.gzGo(pIdx - 1), pageNext: () => this.gzGo(pIdx + 1), noPrev: pIdx === 0, noNext: pIdx >= NP - 1,
       prevLabel: pIdx > 0 ? 'Page précédente : ' + G.pages[pIdx - 1].title : 'Première page', nextLabel: pIdx < NP - 1 ? 'Page suivante : ' + G.pages[pIdx + 1].title : 'Dernière page',
       gotoToc: () => this.gzGo(G.idx('toc')), gotoChoc: () => this.gzGo(chocI), chocPage: chocP ? chocP.n : 0, hasChoc: G.pages.some((p) => p.kind === 'choc'),
