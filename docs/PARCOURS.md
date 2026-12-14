@@ -43,3 +43,11 @@ Vérifié le 17 novembre 2026 ([Strava](https://developers.strava.com/docs/getti
 
 D'où le choix des fichiers GPX : ils marchent avec toutes les applis, sans frais ni limite. Une connexion directe
 (validation automatique des tampons à chaque sortie Strava) pourra être ajoutée plus tard si l'usage le justifie.
+
+## Les Échappées et « Mon carnet de bord » (décembre 2026)
+
+- La rubrique Culture s'appelle désormais **Les Échappées** (adresse inchangée : /culture). Onglets : Parcours, Lieux à visiter, Mon carnet de bord.
+- Le titre et le texte du haut se changent dans contenus/visites.js › culture (ou Espace admin › Visites À propos et Les Échappées).
+- Le carnet de bord est dessiné par js/carnet.js : carte du Cotentin qui se remplit, tampons des escales, badges (parcours bouclés, thèmes trouvés dans les noms des escales, distances, sorties, hiver), grade (Mousse, Matelot, Second, Capitaine) et journal des sorties.
+- Sans BE+, un carnet d'exemple (Camille, données fictives signalées) est affiché avec les boutons Découvrir BE+ et Me connecter.
+- Une escale hors du Cotentin (nouveau parcours ailleurs) n'apparaît pas sur la carte mais garde son tampon et ses badges.

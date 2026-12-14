@@ -34,7 +34,7 @@ const SECTIONS = {
   'le-terrain': { t: 'Le Terrain', d: 'Scores, agenda et classements du sport dans la Manche.' },
   'handisport': { t: 'Handisport et sport adapté', d: 'Basket fauteuil, cécifoot, volley assis, football adapté… les pratiques handisport et sport adapté du Cotentin, discipline par discipline, avec les clubs qui les proposent.' },
   'club-house': { t: 'Club House', d: 'La tribune des supporters du Cotentin : discussions, sondages et rendez-vous.' },
-  'culture': { t: 'Culture', d: 'Le sport, l’art et la mémoire du Cotentin.' },
+  'culture': { t: 'Les Échappées', d: 'Sport, nature et patrimoine du Cotentin : parcours de course, marche, trail et vélo, carnet de bord et lieux à visiter.' },
   'bibliotheque': { t: 'La Bibliothèque', d: 'La Bibliothèque BE+ : des livres numériques sur le sport, gratuits ou à acheter, à lire sur le téléphone, la tablette ou l’ordinateur.' },
   'territoire': { t: 'Territoire', d: 'La carte des clubs et des communes de Normandie.' },
   'meteo': { t: 'Météo', d: 'Prévisions météo et conditions de jeu dans le Cotentin.' },
