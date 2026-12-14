@@ -13,7 +13,7 @@
  */
 var CasaBilan = (function () {
   'use strict';
-  var QUOI = ['vue', 'fiche', 'site', 'appli', 'tel', 'itineraire', 'email', 'offre', 'offre-clic', 'presente', 'encart'];
+  var QUOI = ['vue', 'fiche', 'site', 'appli', 'tel', 'itineraire', 'email', 'offre', 'offre-clic', 'presente', 'encart', 'action', 'demande'];
   var MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 
   function C() { return window.CasaAuth && window.CasaAuth.on ? window.CasaAuth : null; }
@@ -55,6 +55,7 @@ var CasaBilan = (function () {
   // Clics : liens suivis (utm_campaign=partenaire-xxx) partout sur le site ; téléphone, itinéraire et e-mail depuis la fiche d'un partenaire
   document.addEventListener('click', function (e) {
     var a = e.target && e.target.closest ? e.target.closest('a[href]') : null; if (!a) return;
+    if (a.hasAttribute('data-cbp-action')) return; // boutons d'action des fiches : comptés par js/espace-partenaire.js
     var href = a.getAttribute('href') || '';
     var m = href.match(/[?&]utm_campaign=partenaire-([a-z0-9-]+)/i);
     if (m) {
@@ -75,13 +76,15 @@ var CasaBilan = (function () {
     var a = C(); if (!a) return Promise.reject(new Error('Comptes non configurés'));
     var avant = moisDecale(mois, -1);
     return a.db(function (c) { return c.rpc('partenaire_chiffres', { p_pid: pid, p_debut: avant, p_fin: finMois(mois) }); }).then(function (rows) {
-      var R = { mois: mois, t: {}, p: {}, sources: {}, clubs: {}, semaines: [0, 0, 0, 0, 0], jours: [] };
+      var R = { mois: mois, t: {}, p: {}, sources: {}, clubs: {}, semaines: [0, 0, 0, 0, 0], jours: [], boutons: {} };
       var nbj = +finMois(mois).slice(8, 10); for (var dj = 0; dj < nbj; dj++) R.jours.push({ vues: 0, clics: 0, tel: 0 });
       QUOI.forEach(function (q) { R.t[q] = 0; R.p[q] = 0; });
       (rows || []).forEach(function (r) {
         var dansMois = String(r.jour) >= mois, n = Number(r.n) || 0;
         if (!dansMois) { R.p[r.quoi] = (R.p[r.quoi] || 0) + n; return; }
         R.t[r.quoi] = (R.t[r.quoi] || 0) + n;
+        // boutons d'action des fiches (Commander, Réserver…) : clics et demandes reçues par formulaire, par bouton
+        if ((r.quoi === 'action' || r.quoi === 'demande') && r.source) { var bt = R.boutons[r.source] || (R.boutons[r.source] = { clics: 0, demandes: 0 }); if (r.quoi === 'action') bt.clics += n; else bt.demandes += n; }
         var jd = R.jours[+String(r.jour).slice(8, 10) - 1];
         if (jd) { if (r.quoi === 'vue' || r.quoi === 'fiche') jd.vues += n; else if (r.quoi === 'site' || r.quoi === 'appli') jd.clics += n; else if (r.quoi === 'tel') jd.tel += n; }
         if (r.quoi === 'vue' || r.quoi === 'fiche' || r.quoi === 'offre' || r.quoi === 'presente' || r.quoi === 'encart') {
@@ -156,6 +159,16 @@ var CasaBilan = (function () {
     return [E('b', { class: e >= 0 ? 'cbb-up' : 'cbb-down' }, (e > 0 ? '+' : '') + e + ' %'), ' vs ' + libMois(mPrec).split(' ')[0] + ' (' + nb(b) + ')'];
   }
 
+  var BOUTONS = { commander: 'Commander', reserver: 'Réserver', appeler: 'Appeler', devis: 'Demander un devis', rdv: 'Prendre rendez-vous', postuler: 'Postuler', ecrire: 'Écrire', whatsapp: 'WhatsApp', itineraire: 'Y aller', inscrire: 'S’inscrire', acheter: 'Acheter en ligne' };
+  function blocBoutons(R) {
+    var ks = Object.keys(R.boutons || {}).sort(function (a, b) { return (R.boutons[b].clics + R.boutons[b].demandes) - (R.boutons[a].clics + R.boutons[a].demandes); });
+    if (!ks.length) return null;
+    var mx = Math.max.apply(null, ks.map(function (k) { return R.boutons[k].clics; }).concat([1]));
+    return E('div', { class: 'cbb-c' }, E('h3', {}, 'Vos boutons d’action', E('small', {}, nb(R.t.action || 0) + ' clic' + ((R.t.action || 0) > 1 ? 's' : '') + ' · ' + nb(R.t.demande || 0) + ' demande' + ((R.t.demande || 0) > 1 ? 's' : '') + ' reçue' + ((R.t.demande || 0) > 1 ? 's' : ''))),
+      E('div', { class: 'cbb-ou' }, ks.map(function (k) { var x = R.boutons[k]; return [E('span', {}, BOUTONS[k] || k), E('div', { class: 'cbb-bar' }, E('i', { style: 'width:' + Math.max(2, Math.round(x.clics / mx * 100)) + '%' })), E('span', { class: 'cbb-v' }, nb(x.clics))]; })),
+      R.t.demande ? E('p', { class: 'cbb-note' }, ks.filter(function (k) { return R.boutons[k].demandes; }).map(function (k) { return (BOUTONS[k] || k) + ' : ' + nb(R.boutons[k].demandes) + ' demande' + (R.boutons[k].demandes > 1 ? 's' : ''); }).join(' · ') + ' (formulaire BE+).') : null);
+  }
+
   // R = chiffres(), b = ligne partenaires_bilans (ou null), o = { enCours }
   function vue(p, R, b, o) {
     css(); o = o || {};
@@ -206,6 +219,7 @@ var CasaBilan = (function () {
       E('div', { class: 'cbb-qui' }, p ? p.name : pid, E('span', { class: 'cbb-pack' }, 'Pack ' + niveauDe(p)), o.enCours ? E('span', { class: 'cbb-encours' }, 'Mois en cours') : null),
       resume, kpis,
       blocs.length ? E('div', { class: 'cbb-g' }, blocs) : null,
+      blocBoutons(R) ? E('div', { class: 'cbb-g', style: 'grid-template-columns:1fr' }, blocBoutons(R)) : null,
       E('div', { class: 'cbb-g' }, bPub, bClubs),
       proch.length ? E('div', { class: 'cbb-next' }, E('h3', {}, 'Le mois prochain'), E('ul', {}, proch.map(function (l) { return E('li', {}, l); }))) : null,
       b && b.mot ? E('div', { class: 'cbb-mot' }, b.mot) : null,
@@ -231,6 +245,7 @@ var CasaBilan = (function () {
     L.push('• Clics vers votre site ou votre application : ' + nb(R.t.site + R.t.appli));
     L.push('• Appels depuis votre fiche : ' + nb(R.t.tel));
     L.push('• Itinéraires demandés : ' + nb(R.t.itineraire));
+    if (R.t.action || R.t.demande) L.push('• Clics sur vos boutons d’action (Commander, Réserver…) : ' + nb(R.t.action || 0) + (R.t.demande ? ', dont ' + nb(R.t.demande) + ' demande(s) reçue(s) par formulaire' : ''));
     var ids = Array.isArray(p && p.clubs) ? p.clubs : [];
     if (ids.length) { L.push('', 'LES CLUBS QUE VOUS SOUTENEZ'); ids.forEach(function (id) { L.push('• ' + clubNom(id) + ' : ' + nb(R.clubs[id] || 0) + ' vue(s) du bandeau'); }); }
     var pub = lignes(b && b.publie); if (b && b.instagram) pub.push('Instagram : ' + b.instagram);
