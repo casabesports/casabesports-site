@@ -127,7 +127,7 @@
     function form(o, kind) { var f = o.form, A = D.att, Dd = D.defs, P = D.postes; if (id === 'roller') { var k = A[f] ? f : 'Carré'; return { att: A[k], def: Dd[k], postes: P[k] }; } return { att: A, def: Dd, postes: P }; }
     function mkTeam(tid, o) {
       var T = { id: tid, dir: tid === 0 ? 1 : -1, name: o.name, code: o.code, cons: Object.assign(consDefault(id), o.cons || {}), players: [], fx: form(o),
-        st: { possT: 0, shots: 0, onT: 0, goals: 0, pts: 0, passA: 0, passC: 0, lost: 0, rec: 0, fast: 0, fastG: 0, near: [0, 0], mid: [0, 0], far: [0, 0], three: [0, 0], two: [0, 0], ft: [0, 0], saves: 0, oppNear: 0, poss: 0, posLen: [], steals: 0, tries: 0, pens: [0, 0], conv: [0, 0], kicks: 0, rucks: 0, ruckLost: 0, tackles: [0, 0], metres: 0, pnr: [0, 0], post: [0, 0], wings: [0, 0], seven: [0, 0], behind: 0 } };
+        st: { possT: 0, shots: 0, onT: 0, goals: 0, pts: 0, passA: 0, passC: 0, lost: 0, rec: 0, fast: 0, fastG: 0, near: [0, 0], mid: [0, 0], far: [0, 0], three: [0, 0], two: [0, 0], ft: [0, 0], saves: 0, oppNear: 0, poss: 0, posLen: [], steals: 0, tries: 0, pens: [0, 0], conv: [0, 0], kicks: 0, rucks: 0, ruckLost: 0, tackles: [0, 0], metres: 0, pnr: [0, 0], post: [0, 0], wings: [0, 0], seven: [0, 0], behind: 0, fouls: 0, tf: {} } };
       for (var i = 0; i < D.n; i++) {
         var gk = i === D.gk, P = mkP(T, i, { name: (o.names && o.names[i]) || (gk ? 'Gardien' : 'Joueur ' + (i + 1)), poste: T.fx.postes[i] || '', gk: gk, cap: o.cap === i,
           pace: gk ? D.pace[0] * 0.85 : rnd(D.pace[0], D.pace[1]), acc: D.acc * (gk ? 1.2 : rnd(0.92, 1.08)), style: D.swim ? 'swim' : D.skate ? 'skate' : null, stick: !!D.skate, turn: D.swim ? 3 : D.skate ? 5 : 8 });
@@ -532,16 +532,29 @@
         var p = D.steal * (id === 'basket' && d.T.cons.def === 'press' ? 1.5 : 1) * (id === 'hand' && d.T.cons.def === '3-2-1' ? 1.4 : 1) * (id === 'roller' && d.T.cons.press === 'haut' ? 1.3 : 1) * dt;
         if (Math.random() < p) { d.s.rec++; d.T.st.steals++; gain(d, 'steal'); }
         // fautes : jet de 7 m (handball), lancers francs (basket), penalty à 5 m (water-polo)
-        else if ((id === 'hand' || id === 'basket' || id === 'waterpolo') && Math.random() < dt * (id === 'basket' ? 0.06 : 0.03) && goalDist(o.T, o.x, o.z) < (id === 'basket' ? 3.5 : 8.5)) foulShot(o);
+        else if ((id === 'hand' || id === 'basket' || id === 'waterpolo') && Math.random() < dt * (id === 'basket' ? 0.06 : 0.03) && goalDist(o.T, o.x, o.z) < (id === 'basket' ? 3.5 : 8.5)) { d.T.st.fouls++; foulShot(o); }
+        // fautes ordinaires : l'arbitre siffle, l'équipe qui a subi la faute garde le ballon (jet franc, coup franc, remise en jeu)
+        else if (FOUL_R[id] && Math.random() < dt * FOUL_R[id] * (d.T.cons.def === 'press' || d.T.cons.def === '3-2-1' || d.T.cons.press === 'haut' ? 1.5 : 1)) ordFoul(o, d);
       });
     }
-    function foulShot(P) {
+    var FOUL_R = { hand: 0.3, basket: 0.22, waterpolo: 0.08, roller: 0.3 };
+    function ordFoul(o, d) {
+      var T = o.T, O = d.T; O.st.fouls++; d.s.fouls = (d.s.fouls || 0) + 1;
+      if (id === 'basket') { O.st.tf[E.per] = (O.st.tf[E.per] || 0) + 1; if (O.st.tf[E.per] >= 5) { foulShot(o, { on: d, bonus: true }); return; } }
+      if (id === 'basket' && E.t - E.posStart > 10) E.posStart = E.t - 10; // horloge des tirs remise à 14 s
+      d.act = null; E.state = 'stop'; E.stT = E.t; E.stopBy = o; o.tx = o.x; o.tz = o.z; o.vx = o.vz = 0;
+      // les défenseurs reculent à la distance réglementaire (3 m au hand, 2 m au water-polo)
+      var back = id === 'hand' ? 3 : id === 'waterpolo' ? 2 : id === 'roller' ? 3 : 1.5;
+      O.players.forEach(function (p) { if (p.gk) return; var dd = hyp(p.x - o.x, p.z - o.z); if (dd < back) { p.tx = o.x + T.dir * back; p.tz = p.z + (p.z >= o.z ? 0.8 : -0.8); p.urg = 3; } else { p.tx = p.x; p.tz = p.z; } });
+      emit('foulx', { team: T.id, by: o, on: d, tf: id === 'basket' ? O.st.tf[E.per] : 0 });
+    }
+    function foulShot(P, xtra) {
       var T = P.T; E.state = 'ft'; E.stT = E.t; E.ft = { T: T, by: P, n: id === 'basket' ? 2 : 1, i: 0 };
       var gx = GX * T.dir, dist = id === 'basket' ? 5.8 : id === 'hand' ? 7 : 5;
       P.x = gx - T.dir * (id === 'basket' ? D.hoop.g + 4.6 : dist); P.z = 0; P.vx = P.vz = 0; P.tx = P.x; P.tz = 0; ball.owner = P; ball.fl = null;
       E.teams.forEach(function (U) { U.players.forEach(function (p) { if (p === P || p.gk) return; var a = rnd(-1, 1), r = id === 'basket' ? 0 : 9.5; p.tx = gx - T.dir * (id === 'basket' ? rnd(1.5, 5) : r + rnd(0, 2)); p.tz = id === 'basket' ? sgn(a) * 2.2 : a * 7; p.urg = 3; }); });
       if (id === 'basket') { T.st.ft[0] += 0; } else T.st.seven[0]++;
-      emit('foul', { team: T.id, by: P, kind: id === 'basket' ? 'lf' : id === 'hand' ? '7m' : '5m' });
+      emit('foul', { team: T.id, by: P, kind: id === 'basket' ? 'lf' : id === 'hand' ? '7m' : '5m', bonus: !!(xtra && xtra.bonus), on: xtra && xtra.on });
     }
     function ftStep() {
       var F = E.ft, P = F.by; if (E.t - E.stT < 2.2) return;
@@ -604,6 +617,11 @@
             emit('kickoff', { team: tk.T.id }); }
           break;
         case 'play': play(dt); break;
+        case 'stop': // coup de sifflet : tout le monde s'arrête, puis le jeu reprend à l'endroit de la faute
+          E.all.forEach(function (P) { if (P !== E.stopBy && hyp(P.tx - P.x, P.tz - P.z) < 0.3) { P.tx = P.x; P.tz = P.z; } });
+          if (E.stopBy) { E.stopBy.tx = E.stopBy.x; E.stopBy.tz = E.stopBy.z; }
+          moveAll(dt); if (E.t - E.stT > 1.4) { var sb = E.stopBy; E.state = 'play'; E.stopBy = null; if (sb && ball.owner !== sb) { ball.fl = null; ball.owner = sb; } if (sb) sb.dec = 0.25; }
+          break;
         case 'ruck': computeTargets(dt);
           var R = E.ruck; [R.T, opp(R.T)].forEach(function (T) { T.players.filter(function (p) { return p.fwd && !p.down; }).sort(function (a, b) { return hyp(a.x - R.x, a.z - R.z) - hyp(b.x - R.x, b.z - R.z); }).slice(0, 2).forEach(function (p, k) { p.tx = R.x - T.dir * (0.7 + k * 0.4); p.tz = R.z + (k ? 0.5 : -0.5); p.urg = p.pace; p.act = hyp(p.x - R.x, p.z - R.z) < 1.4 ? 'tackle' : p.act; if (p.act === 'tackle') { p.actT = 0.3; p.actDur = 0.6; } }); });
           moveAll(dt); ball.x = R.x; ball.z = R.z; ball.y = 0.12; if (E.t - E.stT > rnd(1.4, 2.0)) ruckEnd(); break;
@@ -1154,7 +1172,8 @@
       case 'miss': if (Math.random() < 0.35) say('Ça ne rentre pas, rebond !'); break;
       case 'reb': if (ev.off && Math.random() < 0.6) say('Rebond offensif de ' + nm(ev.by) + ' !'); break;
       case 'steal': case 'icpt': if (Math.random() < 0.55) say((ev.type === 'icpt' ? 'Interception de ' : 'Ballon volé par ') + nm(ev.by) + (T && T.trans ? ', contre-attaque !' : '.')); break;
-      case 'foul': say(ev.kind === 'lf' ? 'Faute sur ' + nm(ev.by) + ' : deux lancers francs.' : ev.kind === '7m' ? 'Faute ! Jet de 7 mètres pour ' + T.name + '.' : 'Penalty à 5 mètres pour ' + T.name + ' !', true); break;
+      case 'foulx': say(pick(['Coup de sifflet. ', 'L’arbitre siffle. ', 'Faute ! ']) + (ev.on ? nm(ev.on) + ' accroche ' + nm(ev.by) : 'Faute sur ' + nm(ev.by)) + (id === 'hand' ? ' : jet franc pour ' : id === 'basket' ? ' : remise en jeu pour ' : ' : coup franc pour ') + T.name + (id === 'basket' && ev.tf ? ' (' + ev.tf + 'e faute d’équipe).' : '.'), true); break;
+      case 'foul': say(ev.bonus ? 'Cinquième faute d’équipe du quart-temps : deux lancers francs pour ' + nm(ev.by) + '.' : ev.kind === 'lf' ? 'Faute sur ' + nm(ev.by) + ' : deux lancers francs.' : ev.kind === '7m' ? 'Faute ! Jet de 7 mètres pour ' + T.name + '.' : 'Penalty à 5 mètres pour ' + T.name + ' !', true); break;
       case 'ftres': if (ev.kind === 'lf') say(ev.ok ? 'Lancer réussi.' : 'Lancer manqué.', true); else { say(ev.ok ? 'Transformé ! ' + nm(ev.by) + ' ne tremble pas. ' + sc + '.' : 'Arrêté par le gardien !', true); if (ev.ok) lowerThird('BUT !', nm(ev.by) + ' · ' + sc); } break;
       case 'clock24': say('Violation des 24 secondes : ballon perdu.', true); break;
       case 'tackle': if (Math.random() < 0.3) say(pick(['Plaquage de ', 'Bien stoppé par ', 'Gros impact de ']) + nm(ev.by) + '.'); break;
@@ -1384,6 +1403,7 @@
       else if (id === 'rugby') rows += row('Essais', a.tries, b.tries) + row('Transformations', a.conv[1] + '/' + a.conv[0], b.conv[1] + '/' + b.conv[0]) + row('Pénalités réussies', a.pens[1] + '/' + a.pens[0], b.pens[1] + '/' + b.pens[0]) + row('Plaquages réussis', a.tackles[1] + '/' + a.tackles[0], b.tackles[1] + '/' + b.tackles[0]) + row('Rucks gagnés', (a.rucks - a.ruckLost) + '/' + a.rucks, (b.rucks - b.ruckLost) + '/' + b.rucks);
       else rows += row('Tirs (cadrés)', a.shots + ' (' + a.onT + ')', b.shots + ' (' + b.onT + ')') + row('Réussite au tir', pct(a.goals, a.shots) + ' %', pct(b.goals, b.shots) + ' %') + row('Arrêts du gardien', a.saves, b.saves);
       rows += row('Passes réussies', a.passC + '/' + a.passA, b.passC + '/' + b.passA) + row('Ballons récupérés', a.rec, b.rec);
+      if (id !== 'rugby') rows += row('Fautes commises', a.fouls, b.fouls);
     } else if (id === 'volley') rows = row('Aces', a.aces, b.aces) + row('Fautes de service', a.servErr, b.servErr) + row('Attaques gagnantes', a.kills + '/' + a.att, b.kills + '/' + b.att) + row('Points au contre', a.blocks, b.blocks) + row('Réceptions parfaites', pct(a.recPerf, a.recs) + ' %', pct(b.recPerf, b.recs) + ' %');
     else rows = row('Aces', a.aces, b.aces) + row('Doubles fautes', a.df, b.df) + row('1res balles', pct(a.first[1], a.first[0]) + ' %', pct(b.first[1], b.first[0]) + ' %') + row('Coups gagnants', a.winners, b.winners) + row('Fautes directes', a.ue, b.ue) + row('Coups au filet', a.net[0], b.net[0]);
     return '<table class="m-tab">' + rows + '</table>';

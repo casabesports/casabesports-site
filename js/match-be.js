@@ -85,7 +85,7 @@
     var ball = E.ball = { x: 0, y: BR, z: 0, vx: 0, vy: 0, vz: 0, owner: null, last: null, flight: null, shot: null, spin: 0 };
     function mkTeam(id, o) {
       var T = { id: id, dir: id === 0 ? 1 : -1, name: o.name, code: o.code, form: FORMATIONS[o.form] ? o.form : '4-3-3', cons: Object.assign(defaultCons(), o.cons || {}), players: [], counterUntil: -1, lostAt: -9,
-        st: { possT: 0, passA: 0, passC: 0, passFwd: 0, longA: 0, longC: 0, shots: 0, onT: 0, goals: 0, xg: 0, rec: [], ent: [0, 0, 0], cross: 0, crossShots: 0, lineSum: 0, lineN: 0, heat: new Float32Array(96), shotList: [], counterShots: 0, behind: 0, behindShots: 0, highRecShots: 0, seqLen: [], tack: 0, tackW: 0 } };
+        st: { possT: 0, passA: 0, passC: 0, passFwd: 0, longA: 0, longC: 0, shots: 0, onT: 0, goals: 0, xg: 0, rec: [], ent: [0, 0, 0], cross: 0, crossShots: 0, lineSum: 0, lineN: 0, heat: new Float32Array(96), shotList: [], fouls: 0, offs: 0, yel: 0, pens: 0, counterShots: 0, behind: 0, behindShots: 0, highRecShots: 0, seqLen: [], tack: 0, tackW: 0 } };
       var F = FORMATIONS[T.form], R = ROLES[T.form], ys = F.slice(1).map(function (p) { return p[1]; }), ymin = Math.min.apply(null, ys), ymax = Math.max.apply(null, ys);
       F.forEach(function (p, i) {
         var role = R[i], P = { T: T, i: i, num: i + 1, name: (o.names && o.names[i]) || (i === 0 ? 'Gardien' : 'Joueur ' + (i + 1)), role: role, cap: o.cap === i,
@@ -95,7 +95,7 @@
           pace: role === 'G' ? 6.6 : role === 'D' ? rnd(7.3, 8.0) : role === 'M' ? rnd(7.4, 8.1) : rnd(7.9, 8.7), h: rnd(1.74, 1.92), skin: Math.floor(Math.random() * 5), hair: Math.floor(Math.random() * 4), hcol: Math.floor(Math.random() * 4) };
         if (role === 'G') P.h = rnd(1.86, 1.95);
         P.poste = (POSTES[T.form] || [])[i] || role; P.insSel = o.ins && INS_BY[o.ins[i]] ? o.ins[i] : 'auto'; P.ins = P.insSel === 'auto' ? autoIns(T.form, i, T.cons) : P.insSel;
-        P.s = { tou: 0, hi: 0, pa: 0, pc: 0, rec: 0, tk: 0, sh: 0, shB: 0, g: 0, run: 0 };
+        P.s = { tou: 0, hi: 0, pa: 0, pc: 0, rec: 0, tk: 0, sh: 0, shB: 0, g: 0, run: 0, fl: 0, off: 0 };
         T.players.push(P); E.all.push(P);
       });
       return T;
@@ -123,6 +123,10 @@
     E.xG = xG;
     function nearestOpp(P, T) { var b = null, bd = 1e9; opp(T || P.T).players.forEach(function (o) { var d = hyp(o.x - P.x, o.z - P.z); if (d < bd) { bd = d; b = o; } }); return { p: b, d: bd }; }
     // ligne du hors-jeu vue par l'équipe T : avant-dernier adversaire (le plus reculé des joueurs de champ)
+    // hors-jeu (loi 11) : plus près de la ligne de but adverse que le ballon ET que l'avant-dernier adversaire, dans la moitié adverse
+    function secondLast(T) { var a = opp(T).players.map(function (o) { return fr(T, o.x); }).sort(function (x, y) { return y - x; }); return a.length > 1 ? a[1] : 0; }
+    function isOff(T, R) { var f = fr(T, R.x); return f > 0 && f > fr(T, ball.x) + 0.2 && f > secondLast(T) + 0.35; }
+    E.isOff = isOff;
     function offLine(T) { var m = 0; opp(T).players.forEach(function (o) { if (o.role !== 'G') m = Math.max(m, fr(T, o.x)); }); return Math.max(m, fr(T, ball.x), 0); }
 
     /* ----- placements ----- */
@@ -172,7 +176,7 @@
             f = back + dd * len; l = P.w * width / 2 + bl * shift;
             if (att && (P.role !== 'D' || ins === 'monte' || ins === 'appels')) {
               if (P.runT > 0) { f = ol + 9; l = l * 0.7; P.urg = P.pace; }
-              else f = Math.min(f, ol - (ins === 'decroche' ? 7 : 0.8));
+              else { if (Math.random() < dt * 0.25) P.lineErr = Math.random() < 0.35 ? rnd(0.9, 2.2) : 0; f = Math.min(f, ol - (ins === 'decroche' ? 7 : 0.8) + (P.lineErr || 0)); } // parfois l'attaquant oublie de se replacer : il reste hors-jeu
             }
             if (!att) f = Math.max(f, -47);
             if (!att && ins === 'marque') {
@@ -265,6 +269,7 @@
         if (Pf > -15) { if (c.larg === 'couloirs' && Math.abs(Pl) > 16) v *= 1.4; if (c.larg === 'axe' && Math.abs(Pl) < 14 && Pf > 0) v *= 1.22; }
         if (R.role === 'G') v *= pres < 3 && bf < -25 ? 0.9 : 0.35;
         if (through) v *= 1.3;
+        if (!/throw|goalkick|corner/.test(P.fromRestart || '') && isOff(T, R) && Math.random() < 0.6) v = Math.min(v, 0) - 0.02; // le porteur voit le hors-jeu… pas toujours
         opts.push({ k: 'pass', v: v, R: R, P: { x: Px, z: Pz }, lofted: lofted, through: through, len: len, p: p });
       });
       // centrer
@@ -292,7 +297,7 @@
       var temp = 0.012, mx = -1e9; opts.forEach(function (o) { mx = Math.max(mx, o.v); });
       var sum = 0; opts.forEach(function (o) { o.w = Math.exp((o.v - mx) / temp); sum += o.w; });
       var r = Math.random() * sum, ch = opts[0]; for (var i = 0; i < opts.length; i++) { r -= opts[i].w; if (r <= 0) { ch = opts[i]; break; } }
-      if (ch.k === 'drib') { P.drib = ch.a; P.dec = rnd(0.3, 0.6); return; }
+      if (ch.k === 'drib') { P.fromRestart = null; P.drib = ch.a; P.dec = rnd(0.3, 0.6); return; }
       if (ch.k === 'shot') { startKick(P, { type: 'shot', xg: ch.xg }); return; }
       if (ch.k === 'clear') { startKick(P, { type: 'pass', R: null, P: { x: P.x + T.dir * rnd(35, 50), z: P.z * 0.5 + rnd(-12, 12) }, lofted: true, clear: true }); return; }
       startKick(P, { type: 'pass', R: ch.R, P: ch.P, lofted: ch.lofted, through: ch.through, cross: ch.cross });
@@ -305,6 +310,7 @@
     }
     function release(P) {
       var k = P.pend, T = P.T; P.pend = null; if (ball.owner !== P) return;
+      if (k.type === 'shot') P.fromRestart = null;
       ball.owner = null; ball.last = P; P.noTouch = 0.35; P.hold = 0;
       var bf = fr(T, P.x), bl = P.z * T.dir, pres = nearestOpp(P).d;
       if (k.type === 'shot') {
@@ -335,7 +341,9 @@
       } else {
         var vEnd = 11 + lenE * 0.15, v0 = Math.min(27, Math.sqrt(vEnd * vEnd + 2 * 2.2 * lenE)); ball.vx = Math.cos(a) * v0; ball.vz = Math.sin(a) * v0; ball.vy = 0;
       }
-      ball.flight = { T: T, from: P, to: k.R, clear: !!k.clear, P: { x: Px, z: Pz }, t0: E.t, through: k.through, cross: k.cross, lofted: k.lofted, fwd: fr(T, Px) - fr(T, P.x) > 8 };
+      var exempt = P.fromRestart === 'throw' || P.fromRestart === 'goalkick' || P.fromRestart === 'corner'; P.fromRestart = null; // pas de hors-jeu sur touche, six mètres ou corner
+      var offAt = !exempt && k.R && !k.clear && isOff(T, k.R) ? { x: k.R.x, z: k.R.z } : null;
+      ball.flight = { off: offAt, T: T, from: P, to: k.R, clear: !!k.clear, P: { x: Px, z: Pz }, t0: E.t, through: k.through, cross: k.cross, lofted: k.lofted, fwd: fr(T, Px) - fr(T, P.x) > 8 };
       E.teams.forEach(function (TT) { TT.players.forEach(function (p) { p.tried = null; }); });
       var s = T.st; s.passA++; if (!k.clear) P.s.pa++; if (k.lofted && !k.cross) s.longA++; if (k.cross) s.cross++;
       T.seq = (T.seq || 0) + 1;
@@ -364,21 +372,35 @@
     }
 
     /* ----- coups de pied arrêtés ----- */
-    function setRestart(type, T, x, z) {
+    function setRestart(type, T, x, z, o) {
       E.state = 'restart'; E.stT = 0; ball.owner = null; ball.flight = null; ball.shot = null; ball.vx = ball.vy = ball.vz = 0;
       var p = { x: clamp(x, -HL, HL), z: clamp(z, -HW, HW) };
       if (type === 'goalkick') { p.x = -(HL - 5.5) * T.dir; p.z = z > 0 ? 4 : -4; }
       if (type === 'corner') { p.x = Math.sign(x) * (HL - 0.3); p.z = Math.sign(z || 1) * (HW - 0.3); }
       if (type === 'throw') { p.z = Math.sign(z) * (HW - 0.2); }
+      if (type === 'penalty') { p.x = (HL - 11) * T.dir; p.z = 0; }
+      if (type === 'freekick') { p.x = clamp(x, -HL + 1, HL - 1); p.z = clamp(z, -HW + 1, HW - 1); }
       ball.x = p.x; ball.z = p.z; ball.y = BR; E.poss = T;
-      var taker = type === 'goalkick' ? T.players[0] : T.players.filter(function (q) { return q.role !== 'G'; }).sort(function (a, b) { return hyp(a.x - p.x, a.z - p.z) - hyp(b.x - p.x, b.z - p.z); })[0];
-      E.restart = { type: type, T: T, taker: taker, x: p.x, z: p.z };
+      E.teams.forEach(function (TT) { TT.players.forEach(function (q) { q.runT = 0; q.pend = null; q.fromRestart = null; }); });
+      var taker = type === 'goalkick' ? T.players[0] : type === 'penalty' ? (T.players.filter(function (q) { return q.role === 'A'; })[0] || T.players[10]) : T.players.filter(function (q) { return q.role !== 'G'; }).sort(function (a, b) { return hyp(a.x - p.x, a.z - p.z) - hyp(b.x - p.x, b.z - p.z); })[0];
+      E.restart = { type: type, T: T, taker: taker, x: p.x, z: p.z, ind: !!(o && o.ind) };
       if (type === 'corner') T.st.corners = (T.st.corners || 0) + 1;
       emit(type, { team: T.id });
     }
     function restartTargets() {
       var R = E.restart; if (!R) return;
       R.taker.tx = R.x - (R.type === 'throw' ? 0 : R.T.dir * 0.6); R.taker.tz = R.z + (R.type === 'throw' ? Math.sign(R.z) * 0.4 : 0); R.taker.urg = 6;
+      if (R.type === 'freekick' || R.type === 'corner') { // adversaires à 9,15 m ; mur sur un coup franc proche du but
+        var O9 = opp(R.T), gx = HL * R.T.dir, ux = gx - R.x, uz = -R.z, ul = hyp(ux, uz) || 1, wall = R.type === 'freekick' && fr(R.T, R.x) > HL - 34 && Math.abs(R.z) < 24 ? 4 : 0, wi = 0;
+        O9.players.forEach(function (p) {
+          if (p.role === 'G') return;
+          if (wi < wall) { var off = (wi - (wall - 1) / 2) * 0.62; p.tx = R.x + ux / ul * 9.4 - uz / ul * off; p.tz = R.z + uz / ul * 9.4 + ux / ul * off; p.urg = 5; wi++; return; }
+          var dd = hyp(p.tx - R.x, p.tz - R.z); if (dd < 9.4) { var vx = (p.tx - R.x) || ux, vz = (p.tz - R.z) || uz, vl = hyp(vx, vz) || 1; p.tx = R.x + vx / vl * 9.6; p.tz = R.z + vz / vl * 9.6; var cl = inPitch(p.tx, p.tz); p.tx = cl.x; p.tz = cl.z; }
+        });
+      }
+      if (R.type === 'penalty') { // tous hors de la surface, derrière le point ; le gardien sur sa ligne
+        var sg = R.T.dir; E.all.forEach(function (p, i) { if (p === R.taker) return; if (p.role === 'G' && p.T !== R.T) { p.tx = sg * (HL - 0.2); p.tz = 0; p.urg = 3; return; } if (p.role === 'G') return; p.tx = sg * (HL - rnd(18.5, 24)); p.tz = ((i % 11) - 5) * 3.2; p.urg = 5; });
+      }
       if (R.type === 'corner') {
         var sgn = Math.sign(R.x), atk = R.T.players.filter(function (p) { return p !== R.taker && p.role !== 'G'; }).sort(function (a, b) { return b.dd - a.dd; });
         var spots = [[6, -2], [8, 2.5], [11, 0], [5.5, 4], [13, -5], [10, -6]];
@@ -446,6 +468,7 @@
         if (d < bd) { bd = d; best = P; }
       }
       if (!best) return;
+      if (fl && fl.off && fl.to === best && fl.T === best.T) { offside(fl, best); return; }
       var mine = fl && fl.T === best.T, intended = fl && fl.to === best;
       var pc = !fl ? 0.95 : intended ? 0.97 : mine ? 0.85 : clamp(1.15 - bs / 20, 0.3, 0.9) * (ball.y > 1.2 ? 0.7 : 1);
       if (best.role === 'G' && fr(best.T, ball.x) < -36) pc = Math.max(pc, 0.92);
@@ -479,16 +502,37 @@
       var o = ball.owner; if (!o || E.state !== 'play' || o.hold > 0) return;
       var D = opp(o.T);
       D.players.forEach(function (P) {
+        if (E.state !== 'play' || ball.owner !== o) return;
         if (P.cool > 0 || P.role === 'G' && fr(D, o.x) > -38) return;
         var d = hyp(P.x - o.x, P.z - o.z); if (d > 1.35) return;
         var c = D.cons, rate = 1.6 * (c.press === 'haut' ? 1.2 : c.press === 'bas' ? 0.85 : 1) * (P.pressing ? 1 : 0.7) * (E.t - o.recvAt < 0.35 ? 1.5 : 1);
         if (Math.random() < 1 - Math.exp(-rate * dt)) {
           P.act = 'tackle'; P.actT = 0; P.actDur = 0.55; D.st.tack++;
+          // faute ? plus probable par derrière, sur un pressing haut, moins quand on est déjà averti
+          var behind = (Math.sin(o.yaw) * (P.x - o.x) + Math.cos(o.yaw) * (P.z - o.z)) / Math.max(0.1, d) < -0.35;
+          var pf = (behind ? 0.45 : 0.2) * (c.press === 'haut' ? 1.25 : 1) * (P.yellow ? 0.45 : 1);
+          if (Math.random() < pf) { foul(P, o, behind); return; }
           if (Math.random() < 0.6) { D.st.tackW++; gainBall(P, 'tackle'); o.noTouch = 0.6; }
           else { ball.owner = null; ball.last = P; var a = Math.atan2(P.vx || (o.x - P.x), P.vz || (o.z - P.z)) + rnd(-1, 1); ball.vx = Math.sin(a) * 6; ball.vz = Math.cos(a) * 6; o.noTouch = 0.5; P.noTouch = 0.2; E.poss = null; }
         }
         if (P.act !== 'tackle' && d < 1.0 && Math.random() < dt * 2) { P.cool = 1.0; }
       });
+    }
+    function whistle(type, T, x, z, o) { setRestart(type, T, x, z, o); }
+    function offside(fl, R) {
+      var T = R.T; T.st.offs++; R.s.off++; ball.flight = null; ball.vx = ball.vy = ball.vz = 0;
+      E.log.push({ min: E.minuteOf(), type: 'off', team: T.id, by: R.name });
+      emit('offside', { team: T.id, by: R, from: fl.from });
+      whistle('freekick', opp(T), fl.off.x, fl.off.z, { ind: true }); // coup franc indirect à l'endroit du hors-jeu
+    }
+    function foul(P, o, behind) {
+      var D = P.T, T = o.T; D.st.fouls++; P.s.fl++; o.noTouch = 0; P.cool = 1.2;
+      var f = fr(T, o.x), inBox = f > HL - 16.5 && Math.abs(o.z) < 20.16, chance = f > 20 && Math.abs(o.z) < 22 && E.t < T.counterUntil;
+      var card = !P.yellow && Math.random() < (behind ? 0.35 : chance ? 0.4 : 0.07);
+      emit('foul', { team: T.id, by: P, on: o, box: inBox });
+      if (card) { P.yellow = true; D.st.yel++; E.log.push({ min: E.minuteOf(), type: 'card', team: D.id, by: P.name }); emit('card', { team: D.id, by: P }); }
+      if (inBox) { T.st.pens++; E.log.push({ min: E.minuteOf(), type: 'pen', team: T.id, by: o.name }); whistle('penalty', T, o.x, o.z); }
+      else whistle('freekick', T, o.x, o.z, { ind: false });
     }
     function checkOut() {
       if (ball.owner) return;
@@ -550,9 +594,11 @@
         var R = E.restart, tk2 = R.taker;
         if (E.stT > 1.0 && !E.hold && hyp(tk2.x - R.x, tk2.z - R.z) < 1.3) {
           E.state = 'play'; E.stT = 0; tk2.x = R.x - (R.type === 'throw' ? 0 : R.T.dir * 0.5); tk2.z = R.z; gainBall(tk2, 'restart'); E.restart = null;
-          if (R.type === 'corner') { var box = R.T.players.filter(function (p) { return p !== tk2 && fr(R.T, p.x) > 38; }); var tg = box.length ? pick(box) : R.T.players[10]; startKick(tk2, { type: 'pass', R: tg, P: { x: tg.tx, z: tg.tz }, lofted: true, cross: true }); }
-          else if (R.type === 'goalkick') { tk2.hold = 0; tk2.dec = 0; decide(tk2); }
-          else { tk2.dec = 0.15; }
+          if (R.type === 'corner') { tk2.fromRestart = 'corner'; var box = R.T.players.filter(function (p) { return p !== tk2 && fr(R.T, p.x) > 38; }); var tg = box.length ? pick(box) : R.T.players[10]; startKick(tk2, { type: 'pass', R: tg, P: { x: tg.tx, z: tg.tz }, lofted: true, cross: true }); }
+          else if (R.type === 'goalkick') { tk2.fromRestart = 'goalkick'; tk2.hold = 0; tk2.dec = 0; decide(tk2); }
+          else if (R.type === 'penalty') { startKick(tk2, { type: 'shot', xg: 0.76, pen: true }); }
+          else if (R.type === 'freekick' && !R.ind && fr(R.T, R.x) > HL - 32 && Math.abs(R.z) < 20 && Math.random() < 0.7) { var dg = hyp(HL - fr(R.T, R.x), R.z); startKick(tk2, { type: 'shot', xg: clamp(0.13 - dg / 300, 0.04, 0.11), fk: true }); }
+          else { tk2.fromRestart = R.type; tk2.dec = 0.15; }
         }
       } else if (E.state === 'goal') {
         var sc = E.scorer, sgn = sc.T.dir;
@@ -653,7 +699,7 @@
       segTxt.push({ min: E.minuteOf(s1.from), ch: ch.join(', '), before: { poss: Math.round(s0.possT[0] / p0 * 100), xg: s0.xg[0], xga: s0.xg[1], rec: s0.highRec, g: s0.goals }, after: { poss: Math.round(s1.possT[0] / p1 * 100), xg: s1.xg[0], xga: s1.xg[1], rec: s1.highRec, g: s1.goals } });
     }
     return { poss: poss, line: lm, lineA: Math.round(lineA), high: high, mid: mid, low: low, cards: cards, res: res, note: note, verdict: verdict, segs: segTxt,
-      rows: [['Possession', poss + ' %', (100 - poss) + ' %'], ['Frappes', h.shots, a.shots], ['Cadrées', h.onT, a.onT], ['Buts attendus (xG)', h.xg.toFixed(2).replace('.', ','), a.xg.toFixed(2).replace('.', ',')], ['Passes réussies', pct(h.passC, h.passA) + ' %', pct(a.passC, a.passA) + ' %'], ['Récupérations', h.rec.length, a.rec.length], ['… dans le camp adverse', high, a.rec.filter(function (r) { return r.f > 0; }).length], ['Ligne défensive moyenne', lm + ' m', Math.round(lineA) + ' m'], ['Corners', h.corners || 0, a.corners || 0], ['Arrêts du gardien', h.saves || 0, a.saves || 0]] };
+      rows: [['Possession', poss + ' %', (100 - poss) + ' %'], ['Frappes', h.shots, a.shots], ['Cadrées', h.onT, a.onT], ['Buts attendus (xG)', h.xg.toFixed(2).replace('.', ','), a.xg.toFixed(2).replace('.', ',')], ['Passes réussies', pct(h.passC, h.passA) + ' %', pct(a.passC, a.passA) + ' %'], ['Récupérations', h.rec.length, a.rec.length], ['… dans le camp adverse', high, a.rec.filter(function (r) { return r.f > 0; }).length], ['Ligne défensive moyenne', lm + ' m', Math.round(lineA) + ' m'], ['Corners', h.corners || 0, a.corners || 0], ['Fautes', h.fouls, a.fouls], ['Hors-jeu', h.offs, a.offs], ['Cartons jaunes', h.yel, a.yel], ['Arrêts du gardien', h.saves || 0, a.saves || 0]] };
   }
 
   /* =====================================================================
@@ -1255,6 +1301,11 @@
       case 'goalkick': say(pick(['Six mètres.', 'Sortie de but.', 'Le ballon file à côté. Six mètres.'])); break;
       case 'corner': say('Corner pour ' + T.name + '.'); break;
       case 'throw': break;
+      case 'offside': say(pick(['Hors-jeu ! ', 'Le drapeau se lève : hors-jeu. ', 'Coup de sifflet, hors-jeu ! ']) + nm(ev.by) + ' était parti trop tôt. Coup franc indirect pour ' + E.teams[1 - ev.team].name + '.', true); lowerThird('HORS-JEU', ev.min + '\' · ' + nm(ev.by) + ' · ' + T.code); break;
+      case 'foul': say('Faute de ' + nm(ev.by) + ' sur ' + nm(ev.on) + (ev.box ? ' dans la surface… PENALTY pour ' + T.name + ' !' : '. Coup franc pour ' + T.name + '.'), true); if (ev.box) lowerThird('PENALTY', ev.min + '\' · faute sur ' + nm(ev.on) + ' · ' + T.code); break;
+      case 'card': lowerThird('CARTON JAUNE', ev.min + '\' · ' + nm(ev.by) + ' · ' + T.code); setTimeout(function () { if (cur === S) say('Carton jaune pour ' + nm(ev.by) + '.', true); }, 2300); break;
+      case 'freekick': break;
+      case 'penalty': break;
       case 'rec': if (ev.f > 0 && ev.team === 0) say('Récupération haute de ' + nm(ev.by) + ' ! Le pressing paie.'); else if (ev.f > 10) say('Ballon récupéré très haut par ' + nm(ev.by) + '.'); break;
       case 'through': say('Ballon en profondeur de ' + nm(ev.by) + '…'); break;
       case 'cross': say('Centre de ' + nm(ev.by) + '…'); break;
@@ -1296,7 +1347,7 @@
     var E = S.E, d = S.director;
     if (d && d.mode === 'celeb') { if (now - d.t0 < 2600) return 'proche'; S.director = null; }
     if (E.state === 'kickoff' || E.state === 'reset') return 'large';
-    if (E.state === 'restart' && E.restart && E.restart.type === 'corner') return 'but';
+    if (E.state === 'restart' && E.restart && (E.restart.type === 'corner' || E.restart.type === 'penalty' || E.restart.type === 'freekick' && !E.restart.ind && E.ball.x * E.restart.T.dir > HL - 32)) return 'but';
     var o = E.ball.owner, poss = E.poss, att = poss ? E.ball.x * poss.dir : 0;
     if (S.shotCam && now - S.shotCam.t < 1800) return S.shot === 'proche' ? 'proche' : 'tv';
     if (now - S.shotT < 4000) return S.shot;
@@ -1473,7 +1524,7 @@
     sc.appendChild(maps);
     sc.appendChild(el('div', { class: 'm-lbl' }, 'Moments clés'));
     var ul = el('ul', { class: 'm-key' }), items = [];
-    E.log.forEach(function (l) { if (l.type === 'goal') items.push([l.min, '⚽ But de ' + esc(l.by) + ' (' + esc(E.teams[l.team].code) + ')' + (l.xg ? ' · occasion à ' + Math.round(l.xg * 100) + ' %' : '')]); if (l.type === 'ins') items.push([l.min, '⚙ ' + esc(E.teams[0].players[l.i].name) + ' (' + esc(posteNom(E.teams[0].players[l.i].poste)) + ') : ' + esc(INS_BY[l.key][1].toLowerCase())]); if (l.type === 'cons') items.push([l.min, '⚙ Changement de consignes : ' + esc(Object.keys(l.cons).map(function (k) { return CONS_BY[k][1].toLowerCase() + ' ' + consLabel(k, l.cons[k]).toLowerCase(); }).join(', '))]); });
+    E.log.forEach(function (l) { if (l.type === 'goal') items.push([l.min, '⚽ But de ' + esc(l.by) + ' (' + esc(E.teams[l.team].code) + ')' + (l.xg ? ' · occasion à ' + Math.round(l.xg * 100) + ' %' : '')]); if (l.type === 'off') items.push([l.min, '🚩 Hors-jeu de ' + esc(l.by) + ' (' + esc(E.teams[l.team].code) + ')']); if (l.type === 'card') items.push([l.min, '🟨 Carton jaune pour ' + esc(l.by) + ' (' + esc(E.teams[l.team].code) + ')']); if (l.type === 'pen') items.push([l.min, '⚑ Penalty pour ' + esc(E.teams[l.team].code) + ' (faute sur ' + esc(l.by) + ')']); if (l.type === 'ins') items.push([l.min, '⚙ ' + esc(E.teams[0].players[l.i].name) + ' (' + esc(posteNom(E.teams[0].players[l.i].poste)) + ') : ' + esc(INS_BY[l.key][1].toLowerCase())]); if (l.type === 'cons') items.push([l.min, '⚙ Changement de consignes : ' + esc(Object.keys(l.cons).map(function (k) { return CONS_BY[k][1].toLowerCase() + ' ' + consLabel(k, l.cons[k]).toLowerCase(); }).join(', '))]); });
     E.teams.forEach(function (T) { T.st.shotList.forEach(function (s) { if (s.out !== 'goal' && s.xg > 0.2) items.push([s.min, (s.out === 'save' ? '🧤 Arrêt sur la frappe de ' : '✕ Occasion manquée par ') + esc(s.by) + ' (' + esc(T.code) + ', ' + Math.round(s.xg * 100) + ' %)']); }); });
     items.push([45, 'Mi-temps']); items.sort(function (a, b) { return a[0] - b[0]; });
     items.forEach(function (it) { ul.appendChild(el('li', null, '<b>' + it[0] + '\'</b><span>' + it[1] + '</span>')); });
