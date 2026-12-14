@@ -706,7 +706,7 @@
     }
     // kit : { shirt, shorts, socks, trim } ; o : { num, name, skin, hair, hcol, h, keeper, cap, boot }
     V.player = function (kit, o) {
-      var root = new THREE.Group(); root.rotation.order = 'YXZ';
+      var root = new THREE.Group(); root.rotation.order = 'YXZ'; var R0 = {};
       var shirtM = kit._shirt || (kit._shirt = M(kit.shirt, 0.72)), shortM = kit._shorts || (kit._shorts = M(kit.shorts, 0.7)), sockM = kit._socks || (kit._socks = M(kit.socks, 0.85)), trimM = kit._trim || (kit._trim = M(kit.trim, 0.6));
       var skin = skinM[o.skin % 5], hair = hairM[o.hcol % 4], boot = bootM[o.boot % 3];
       function mesh(geo, mat, parent) { var m = new THREE.Mesh(geo, mat); parent.add(m); return m; }
@@ -738,10 +738,24 @@
         var wr = new THREE.Group(); wr.position.y = -0.26; el.add(wr); mesh(o.keeper ? GEO.glove : GEO.hand, o.keeper ? trimM : skin, wr);
         return { sh: sh, el: el, wr: wr };
       });
+      // équipement selon la discipline : crosse (roller hockey), raquette (tennis), patins à roulettes, bonnet de bain (water-polo), témoin (relais)
+      var gear = o.gear, wr = arms[1].wr, wl = arms[0].wr, gearM = function (h, r, x) { return M(h, r == null ? 0.5 : r, x); };
+      if (gear === 'stick') { var st = new THREE.Group(); wr.add(st); st.position.y = -0.06; st.rotation.x = 0.5;
+        var shaft = mesh(new THREE.CylinderGeometry(0.013, 0.015, 1.3, 6), gearM('#1c1c1c', 0.4), st); shaft.position.y = -0.55;
+        var blade = mesh(new THREE.BoxGeometry(0.025, 0.07, 0.3), gearM(GOLD, 0.5), st); blade.position.set(0, -1.2, 0.12); }
+      if (gear === 'racket') { var rk = new THREE.Group(); wr.add(rk); rk.position.y = -0.07; rk.rotation.x = -0.2;
+        mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.28, 8), gearM('#1c1c1c', 0.6), rk).position.y = -0.1;
+        var hd = mesh(new THREE.TorusGeometry(0.13, 0.012, 6, 20), gearM(NAVY, 0.4), rk); hd.scale.set(1, 1.25, 1); hd.rotation.y = Math.PI / 2; hd.position.y = -0.4;
+        var str = mesh(new THREE.CircleGeometry(0.125, 18), new THREE.MeshBasicMaterial({ color: col('#f3efe3'), transparent: true, opacity: 0.35, side: THREE.DoubleSide }), rk); str.scale.set(1, 1.25, 1); str.rotation.y = Math.PI / 2; str.position.y = -0.4; }
+      if (gear === 'baton') { var bt = mesh(new THREE.CylinderGeometry(0.019, 0.019, 0.3, 8), gearM(GOLD, 0.35, { metalness: 0.6 }), wr); bt.position.set(0, -0.08, 0.05); bt.rotation.x = 1.2; R0.baton = bt; }
+      if (gear === 'skates') legs.forEach(function (L2) { var w = mesh(new THREE.BoxGeometry(0.05, 0.05, 0.3), gearM('#20262c', 0.4, { metalness: 0.5 }), L2.ank); w.position.set(0, -0.07, 0.05);
+        for (var q = 0; q < 4; q++) { var wh = mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.022, 10), gearM(GOLD, 0.6), L2.ank); wh.rotation.z = Math.PI / 2; wh.position.set(0, -0.1, -0.06 + q * 0.075); } });
+      if (o.swimCap) { var cp = mesh(GEO.hair[0], M(o.swimCap, 0.55), head); cp.scale.setScalar(1.06); [-1, 1].forEach(function (s2) { var eg = mesh(new THREE.SphereGeometry(0.035, 8, 6), M(o.swimCap, 0.6), head); eg.position.set(s2 * 0.1, 0.1, 0); }); }
       var shadow = new THREE.Mesh(GEO.shadow, shadowM); shadow.position.y = 0.02;
       var ring = new THREE.Mesh(GEO.ring, kit._ring || (kit._ring = new THREE.MeshBasicMaterial({ color: col(kit.ring || kit.shirt), transparent: true, opacity: 0.9, depthWrite: false }))); ring.visible = false; shadow.add(ring);
       root.scale.setScalar(o.h / 1.8);
-      return { root: root, hips: hips, spine: spine, neck: neck, head: head, legs: legs, arms: arms, shadow: shadow, ring: ring };
+      if (o.swimCap) { [].forEach.call(head.children, function (c) { if (c.geometry && GEO.hair.indexOf(c.geometry) >= 0 && c.material !== hair) return; if (c.material === hair) c.visible = false; }); }
+      return { root: root, hips: hips, spine: spine, neck: neck, head: head, legs: legs, arms: arms, shadow: shadow, ring: ring, baton: R0.baton || null };
     };
     // la pose : course (foulée), gestes (passe, frappe, tacle, tête, plongeon, arrêt, célébration)
     V.pose = function (R, s, look) {
@@ -778,18 +792,61 @@
       } else if (act === 'celebrate') {
         abL = abR = 2.5; elL = elR = 0.25; shL = shR = -0.2; lean = -0.12 + 0.15 * A;
       }
+      // déplacements propres à chaque discipline : patinage (roller hockey), nage (water-polo)
+      var legAbL = 0.03, legAbR = -0.03, swim = s.style === 'swim';
+      if (s.style === 'skate') {
+        var pushL = Math.max(0, Math.sin(ph)) * 0.42 * A, pushR = Math.max(0, -Math.sin(ph)) * 0.42 * A;
+        swL = 0.18 * Math.sin(ph) * A; swR = -swL; knL = 0.5 + 0.25 * A - pushL * 0.6; knR = 0.5 + 0.25 * A - pushR * 0.6; legAbL = 0.03 + pushL; legAbR = -0.03 - pushR;
+        lean = 0.3 + 0.2 * A; hipsY = -0.07 - 0.05 * A; bob = 0; twist = 0.08 * Math.sin(ph) * A;
+        if (s.stick) { shL = -0.75; shR = -0.6; elL = 0.35; elR = 0.5; abL = 0.08; abR = 0.25; }
+      }
+      if (s.stick && !s.style && !act) { shL = -0.55; shR = -0.45; elL = 0.4; elR = 0.55; abL = 0.08; abR = 0.22; }
+      if (swim) {
+        var sw2 = act ? 0 : clamp(s.spd / 1.6, 0, 1);
+        if (sw2 > 0.15) { pitch = 0.2 + 1.15 * sw2; shL = -ph; shR = -ph - Math.PI; elL = elR = 0.35; abL = abR = 0.12; swL = 0.22 * Math.sin(ph * 3); swR = -swL; knL = knR = 0.2; lean = 0; twist = 0.25 * Math.sin(ph); }
+        else { var sc2 = Math.sin(performance.now() / 260 + s.seed); knL = 1.1 + 0.25 * sc2; knR = 1.1 - 0.25 * sc2; swL = 0.55; swR = 0.55; legAbL = 0.5; legAbR = -0.5; if (!act) { abL = abR = 0.95; shL = shR = -0.35 + 0.15 * sc2; elL = elR = 0.5; } lean = 0.05; }
+        rootY += -1.36 * (1 - sw2) - 0.46 * sw2 + (act === 'throw' || act === 'catch' || act === 'dive' ? 0.3 : 0);
+      }
+      if (act === 'shoot') { // tir en suspension (basket)
+        var j1 = Math.sin(u * Math.PI); rootY = 0.42 * j1; knL = knR = 0.55 * (1 - j1) + 0.12; swL = swR = 0.12; shR = -2.75; elR = u < 0.55 ? 1.5 : 1.5 - 1.4 * (u - 0.55) / 0.45; shL = -2.45; elL = u < 0.55 ? 1.3 : 0.9; abL = 0.15; abR = 0.1; lean = -0.05; twist = 0;
+      } else if (act === 'jumpthrow') { // tir en suspension (handball)
+        var j2 = Math.sin(u * Math.PI), k5 = clamp((u - 0.5) / 0.5, 0, 1); rootY = 0.55 * j2; knL = 0.9 * j2 + 0.1; knR = 0.3; swL = 0.6 * j2; swR = -0.2;
+        shR = -2.7 + 2.0 * k5; elR = 1.4 - 1.2 * k5; shL = -0.7; elL = 0.6; abR = 0.35; twist = -0.45 + 0.9 * k5; lean = 0.05 + 0.2 * k5;
+      } else if (act === 'spike') { // attaque smashée (volley)
+        var j3 = Math.sin(u * Math.PI), k6 = clamp((u - 0.55) / 0.45, 0, 1); rootY = 0.78 * j3; knL = knR = 0.5 * j3 + 0.1; swL = swR = 0.35 * j3;
+        shL = -2.4 * Math.min(1, u * 2.5) + 1.6 * k6; elL = 0.3; shR = -3.0 + 2.6 * k6; elR = u < 0.55 ? 1.2 : 0.2; abR = 0.2; twist = u < 0.55 ? -0.4 : 0.3; lean = u < 0.55 ? -0.2 : 0.25;
+      } else if (act === 'block') { // contre (volley)
+        var j4 = Math.sin(u * Math.PI); rootY = 0.62 * j4; knL = knR = 0.6 * (1 - j4) + 0.1; swL = swR = 0.1; shL = shR = -3.0 * Math.min(1, u * 3); elL = elR = 0.08; abL = abR = 0.12; lean = -0.05; twist = 0;
+      } else if (act === 'set') { // passe haute à dix doigts (volley)
+        var e6 = Math.sin(u * Math.PI); shL = shR = -2.65; elL = elR = 1.5 - 0.9 * e6; abL = abR = 0.35; knL = knR = 0.35 - 0.2 * e6; lean = -0.08; rootY = 0.05 * e6; twist = 0;
+      } else if (act === 'dig') { // manchette (volley)
+        knL = knR = 0.95; hipsY = -0.22; shL = shR = -0.95 + 0.25 * Math.sin(u * Math.PI); elL = elR = 0.05; abL = abR = -0.18; lean = 0.38; swL = swR = 0.45; twist = 0;
+      } else if (act === 'serve') { // service : lancer de balle puis frappe au-dessus de la tête (tennis, volley)
+        shL = u < 0.45 ? -2.9 * (u / 0.45) : -2.9 + 2.2 * (u - 0.45) / 0.55; elL = 0.1; abL = 0.15;
+        shR = u < 0.45 ? -1.2 - 1.6 * (u / 0.45) : u < 0.7 ? -2.8 - 0.3 * ((u - 0.45) / 0.25) : -3.1 + 2.6 * (u - 0.7) / 0.3; elR = u < 0.45 ? 1.6 : u < 0.7 ? 1.6 - 1.5 * (u - 0.45) / 0.25 : 0.1; abR = 0.2;
+        rootY = (s.jumpServe ? 0.5 : 0.08) * Math.max(0, Math.sin(clamp((u - 0.35) / 0.65, 0, 1) * Math.PI)); knL = knR = u < 0.45 ? 0.5 * u / 0.45 : 0.15; swL = swR = 0.05; lean = u < 0.5 ? -0.15 : 0.2; twist = u < 0.5 ? -0.35 : 0.3;
+      } else if (act === 'swing') { // coup droit (actSide 1) ou revers (-1) au tennis
+        var sd = s.actSide || 1, e7 = u < 0.4 ? u / 0.4 : 1 - (u - 0.4) / 0.6;
+        twist = sd * (u < 0.4 ? -0.9 * e7 : -0.9 + 1.7 * (1 - e7)); abR = 1.15; shR = -0.4; elR = 0.35; shL = -0.6; abL = sd < 0 ? 0.9 : 0.3; elL = 0.6; knL = knR = 0.4; hipsY = -0.06; lean = 0.18;
+      } else if (act === 'slap') { // tir à la crosse (roller hockey)
+        var e8 = u < 0.45 ? u / 0.45 : 1 - (u - 0.45) / 0.55; twist = u < 0.45 ? -0.7 * e8 : -0.7 + 1.2 * (1 - e8); shL = shR = -0.6 - 0.45 * e8; elL = elR = 0.3; lean = 0.35; knL = knR = 0.5;
+      } else if (act === 'fall' || act === 'try') { // plaqué au sol ou plongeon dans l'en-but (rugby)
+        var e9 = Math.min(1, u * 3), sm = e9 * e9 * (3 - 2 * e9); pitch = 1.42 * sm; knL = knR = 0.3; swL = swR = 0.1; shL = shR = act === 'try' ? -2.6 * sm : -1.4 * sm; elL = elR = 0.3; lean = 0; twist = 0; rootY = 0;
+      }
+      if (s.dribble && !act) { var db = Math.sin(ph * 2 + 0.6); shR = -0.45 + 0.12 * db; elR = 0.95 - 0.2 * db; abR = 0.22; }
       if (s.hold) { shL = shR = -1.0; elL = elR = 1.1; abL = abR = 0.25; }
-      R.root.position.set(s.x, rootY, s.z); R.root.rotation.set(pitch, s.yaw, -roll);
+      var by = s.by || 0;
+      R.root.position.set(s.x, by + rootY, s.z); R.root.rotation.set(pitch, s.yaw, -roll);
       R.hips.position.y = 0.97 + bob + hipsY; R.hips.rotation.y = -twist * 0.5;
       R.spine.rotation.set(lean, twist, 0);
-      R.legs[0].hip.rotation.set(-swL, 0, 0.03); R.legs[1].hip.rotation.set(-swR, legYawR, -0.03);
+      R.legs[0].hip.rotation.set(-swL, 0, legAbL); R.legs[1].hip.rotation.set(-swR, legYawR, legAbR);
       R.legs[0].knee.rotation.x = knL; R.legs[1].knee.rotation.x = knR;
       R.legs[0].ank.rotation.x = -0.25 * knL + 0.15 * A; R.legs[1].ank.rotation.x = -0.25 * knR + 0.15 * A;
       R.arms[0].sh.rotation.set(shL, 0, -abL); R.arms[1].sh.rotation.set(shR, 0, abR);
       R.arms[0].el.rotation.x = -elL; R.arms[1].el.rotation.x = -elR;
       // la tête suit le ballon
       if (look != null) { var d = Math.atan2(Math.sin(look - s.yaw), Math.cos(look - s.yaw)); R.head.rotation.y = clamp(d, -1.1, 1.1) * 0.8; R.neck.rotation.y = clamp(d, -1.1, 1.1) * 0.15; }
-      R.shadow.position.set(s.x, 0.02, s.z); var sc = 1 - clamp(rootY / 2, 0, 0.4); R.shadow.scale.set(sc * (act === 'dive' ? 1.6 : 1), 1, sc);
+      R.shadow.visible = !swim; R.shadow.position.set(s.x, by + 0.02, s.z); var sc = 1 - clamp(Math.max(0, rootY) / 2, 0, 0.4); R.shadow.scale.set(sc * (act === 'dive' || pitch > 0.6 ? 1.6 : 1), 1, sc);
     };
 
     /* ----- le ballon ----- */
@@ -975,6 +1032,13 @@
     '#cbm .m-maps{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:.6rem}#cbm .m-maps figure{margin:0}#cbm .m-maps canvas{width:100%;height:auto;display:block;border:1px solid rgba(255,255,255,.15)}#cbm .m-maps figcaption{font-size:12px;color:#9fb3c8;margin-top:.3rem}' +
     '#cbm .m-rot{display:none}@media (orientation:portrait) and (max-width:700px){#cbm .m-cam{top:50px;left:12px;right:auto;font-size:9.5px}#cbm .m-replay{top:50px}#cbm .m-rot{display:block;position:absolute;left:50%;bottom:120px;transform:translateX(-50%);font:700 11px ' + SP + ';letter-spacing:.1em;text-transform:uppercase;background:rgba(11,24,36,.8);padding:.35rem .6rem;pointer-events:none;white-space:nowrap}#cbm .m-radar{width:110px;height:71px;top:84px;bottom:auto}#cbm .m-score{font-size:12.5px}#cbm .m-sub{font-size:13px;bottom:10px}#cbm .m-third{bottom:76px}#cbm .m-third b{font-size:17px}}' +
     '#cbm.m-full .m-top{display:none}#cbm .m-chip.m-fs{border-color:rgba(242,179,61,.55)}' +
+    // toutes les commandes visibles d'un coup, sans défilement sur le côté (grille sur téléphone)
+    '#cbm .m-bar{flex-wrap:wrap;overflow:visible}#cbm .m-bar .m-grp{display:contents}#cbm .m-bar .m-chip{flex:1 1 auto}' +
+    '@media (max-width:700px){#cbm .m-bar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:5px}#cbm .m-bar .m-sep{display:none}#cbm .m-bar .m-chip{min-height:36px;padding:2px 3px;font-size:10px;letter-spacing:.02em;line-height:1.1;white-space:normal;word-break:break-word}}' +
+    '@media (max-height:500px) and (orientation:landscape){#cbm .m-bar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;padding:3px}#cbm .m-bar .m-sep{display:none}#cbm .m-bar .m-chip{min-height:30px;padding:1px 3px;font-size:9.5px;line-height:1.05;white-space:normal}}' +
+    '#cbm .m-board{position:absolute;right:12px;top:44px;min-width:210px;background:rgba(11,24,36,.9);border-top:3px solid ' + GOLD + ';padding:.4rem .5rem;font:600 12.5px Mulish,sans-serif;pointer-events:none;display:none}#cbm .m-board>b{display:block;font:800 10.5px ' + SP + ';letter-spacing:.16em;text-transform:uppercase;color:' + GOLD + ';margin-bottom:.25rem}#cbm .m-board div{display:flex;gap:.5rem;padding:.12rem 0}#cbm .m-board i{font-style:normal;color:' + GOLD + ';font-weight:800;width:1.2rem}#cbm .m-board span{flex:1}#cbm .m-board em{font-style:normal;font-weight:800}#cbm .m-board .me span{color:' + GOLD + '}' +
+    '#cbm tr.me td{color:' + GOLD + '!important}#cbm table.m-res td:first-child{width:14%}#cbm table.m-res td:nth-child(2){text-align:left;text-transform:none;letter-spacing:0;font:600 14px Mulish,sans-serif;color:' + IVORY + '}' +
+    '@media (orientation:portrait) and (max-width:700px){#cbm .m-board{top:84px;right:auto;left:12px;min-width:170px;font-size:11.5px}}' +
     '@media (max-height:500px){#cbm .m-top{padding:.3rem .6rem}#cbm .m-top h2 small{display:none}#cbm .m-chip{min-height:36px}#cbm .m-foot{padding:.5rem 0 .2rem}#cbm .m-foot.m-stick{background:linear-gradient(transparent,#0c2131 18%)}#cbm .m-foot .m-btn{min-height:38px}#cbm .m-foot .m-row{flex-wrap:nowrap}}';
 
   var ANG = [['auto', 'Réal. auto'], ['tv', 'Caméra TV'], ['large', 'Plan large'], ['proche', 'Plan serré'], ['but', 'Derrière le but'], ['spider', 'Spidercam'], ['tactique', 'Vue tactique'], ['joueur', 'Caméra joueur']];
@@ -1480,5 +1544,6 @@
     next();
   }
 
-  window.CasaMatch = { open: open, close: close, Visuals: Visuals, _cur: function () { return cur; }, _ff: function (sec, stop) { var S = cur; for (var i = 0; i < sec * 60; i++) { S.E.hold = false; S.pendingReplay = null; S.E.step(1 / 60); while (S.E.out.length) onEvent(S.E.out.shift()); S.recAcc = 1; S.buf.push(snapFrame(S)); if (S.buf.length > S.bufN) S.buf.shift(); if (S.card || (stop && stop(S.E))) break; } }, _Engine: Engine, _analyse: analyse, CONS: CONS, PROFILES: PROFILES };
+  function css() { if (!document.getElementById('cbm-css')) { var s = document.createElement('style'); s.id = 'cbm-css'; s.textContent = CSS; document.head.appendChild(s); } }
+  window.CasaMatch = { open: open, close: close, Visuals: Visuals, css: css, _cur: function () { return cur; }, _ff: function (sec, stop) { var S = cur; for (var i = 0; i < sec * 60; i++) { S.E.hold = false; S.pendingReplay = null; S.E.step(1 / 60); while (S.E.out.length) onEvent(S.E.out.shift()); S.recAcc = 1; S.buf.push(snapFrame(S)); if (S.buf.length > S.bufN) S.buf.shift(); if (S.card || (stop && stop(S.E))) break; } }, _Engine: Engine, _analyse: analyse, CONS: CONS, PROFILES: PROFILES };
 })();
