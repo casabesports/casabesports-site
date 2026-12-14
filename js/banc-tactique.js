@@ -387,10 +387,10 @@
   function toast(t) { if (!st) return; var x = st.root.querySelector('.cb-toast'); if (x) x.remove(); x = el('div', { class: 'cb-toast', role: 'status' }, t); st.root.appendChild(x); setTimeout(function () { x.remove(); }, 2600); }
 
   function build() {
-    var root = el('div', { id: 'cbanc', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Banc tactique' });
+    var root = el('div', { id: 'cbanc', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Banc Tactique, le tableau blanc' });
     var sel = el('select', { 'aria-label': 'Discipline', onchange: function () { switchSport(sel.value); } });
     ORDER.forEach(function (k) { sel.appendChild(el('option', { value: k, selected: k === st.sport ? true : null }, LABEL[k])); });
-    var top = el('div', { class: 'cb-top' }, el('div', { class: 'cb-brand' }, el('span', { class: 'cb-k' }, 'BE+ · Ma compo'), el('b', {}, 'Banc tactique')), sel, el('button', { type: 'button', class: 'cb-x', onclick: function () { close(); } }, 'Fermer'));
+    var top = el('div', { class: 'cb-top' }, el('div', { class: 'cb-brand' }, el('span', { class: 'cb-k' }, 'BE+ · Banc Tactique'), el('b', {}, 'Le tableau blanc')), sel, el('button', { type: 'button', class: 'cb-x', onclick: function () { close(); } }, 'Fermer'));
     var cv = el('canvas', { class: 'cb-cv', 'aria-label': 'Tableau tactique : touchez pour placer, glissez pour tracer' });
     var cap = el('div', { class: 'cb-cap', 'aria-live': 'polite' });
     var stage = el('div', { class: 'cb-stage' }, cv, cap);
@@ -461,7 +461,7 @@
     ag.appendChild(tbtn('img', 'Image', exportPng, null, '', 'Enregistrer l’étape en image'));
     ag.appendChild(tbtn('fmt', FMTS[st.fmt][0].split(' ')[0], function () { var k = Object.keys(FMTS); st.fmt = k[(k.indexOf(st.fmt) + 1) % k.length]; saveCur(); panel(); toast('Format de la vidéo et de l’image : ' + FMTS[st.fmt][0]); }, null, '', 'Format de la vidéo et de l’image'));
     ag.appendChild(tbtn('models', 'Schémas types', sheetModels));
-    ag.appendChild(tbtn('compo', 'Notre compo', function () { stopPlay(); snap(); st.sch = compoSchema(st.sport); st.etape = 0; st.sel = null; saveCur(); panel(); draw(); toast(st.o.sport === st.sport && st.o.pos ? 'Votre compo de Ma compo est posée à l’étape 1' : 'Système de base posé à l’étape 1'); }, null, '', 'Reprendre la compo de Ma compo'));
+    ag.appendChild(tbtn('compo', 'Notre compo', function () { stopPlay(); snap(); st.sch = compoSchema(st.sport); st.etape = 0; st.sel = null; saveCur(); panel(); draw(); toast(st.o.sport === st.sport && st.o.pos ? 'Votre compo est posée à l’étape 1' : 'Système de base posé à l’étape 1'); }, null, '', 'Reprendre la compo de Ma compo'));
     ag.appendChild(tbtn('save', 'Enregistrer', saveMine));
     ag.appendChild(tbtn('mine', 'Mes schémas', sheetMine));
     ag.appendChild(tbtn('neu', 'Nouveau', function () { stopPlay(); snap(); st.sch = blank(st.sport); st.etape = 0; st.sel = null; saveCur(); panel(); draw(); }));
@@ -569,7 +569,7 @@
     g.fillStyle = GOLD; g.fillRect(0, 0, W, Math.max(4, Math.round(H * 0.006)));
     g.textBaseline = 'alphabetic'; g.textAlign = 'left';
     g.fillStyle = GOLD; g.font = '900 ' + Math.round(head * 0.46) + 'px ' + SP; g.fillText('BE+', pad, pad + head * 0.5);
-    var bw = g.measureText('BE+ ').width; g.fillStyle = IVORY; g.font = '800 ' + Math.round(head * 0.24) + 'px ' + SP; g.fillText(('Banc tactique · ' + LABEL[st.sport]).toUpperCase(), pad + bw, pad + head * 0.5);
+    var bw = g.measureText('BE+ ').width; g.fillStyle = IVORY; g.font = '800 ' + Math.round(head * 0.24) + 'px ' + SP; g.fillText(('Banc Tactique · ' + LABEL[st.sport]).toUpperCase(), pad + bw, pad + head * 0.5);
     var title = st.sch.titre || 'Schéma tactique'; g.font = '900 ' + Math.round(head * 0.36) + 'px ' + SP; g.fillStyle = IVORY; g.fillText(fitText(g, title.toUpperCase(), W - 2 * pad), pad, pad + head * 0.95);
     var top = pad + head * 1.15, Lo = layout(st.sch, pad, top, W - 2 * pad, H - top - foot - pad, true);
     g.fillStyle = st.fond === 'blanc' ? '#ffffff' : '#07141f';

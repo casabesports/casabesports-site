@@ -55,7 +55,7 @@ window.CASA_OFFRES_PRO = [
       "Actions marquées, rapport par période et export tableur",
       "Montage automatique des buts, occasions et pertes de balle",
       "Questions sur le match : bilan, temps forts, comparaisons",
-      "Ma compo en réalité augmentée et simulation pour vos causeries",
+      "Banc Tactique en réalité augmentée et simulation pour vos causeries",
       "La vidéo reste sur votre appareil : rien n’est envoyé"
     ],
     "casab": false,

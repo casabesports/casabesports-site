@@ -1039,7 +1039,7 @@
     sc.appendChild(optGroup('Ralentis', [['1', 'Avec', D.fam === 'race' ? 'L’arrivée au ralenti' : 'Les plus belles actions'], ['0', 'Sans']], S.replays ? '1' : '0', function (v) { S.replays = v === '1'; }));
     var f = el('div', { class: 'm-foot m-stick' }), r = el('div', { class: 'm-row', style: 'margin:0' });
     r.appendChild(el('button', { type: 'button', class: 'm-btn m-go', onclick: function () { saveSettings(); startMatch(); } }, D.fam === 'race' ? '▶ À vos marques' : D.fam === 'net' ? '▶ Premier service' : '▶ Coup d’envoi'));
-    r.appendChild(el('button', { type: 'button', class: 'm-btn', onclick: close }, 'Retour à Ma compo'));
+    r.appendChild(el('button', { type: 'button', class: 'm-btn', onclick: close }, 'Retour au Banc Tactique'));
     f.appendChild(r); sc.appendChild(f);
   }
 
@@ -1470,7 +1470,7 @@
       html += playerTable(S);
     }
     html += '<p class="m-note">Simulation : les chiffres viennent de ce match joué dans votre navigateur, ils montrent des tendances, pas une vérité absolue.</p>';
-    card(html, [[D.fam === 'race' ? '↻ Nouvelle course' : '↻ Rejouer', function () { closeCard(); disposeScene(S); S.paused = false; showSetup(); }, true], ['Retour à Ma compo', close]]);
+    card(html, [[D.fam === 'race' ? '↻ Nouvelle course' : '↻ Rejouer', function () { closeCard(); disposeScene(S); S.paused = false; showSetup(); }, true], ['Retour au Banc Tactique', close]]);
   }
   function card2(v) { return '<div class="m-c ' + v.cls + '"><h4>' + esc(v.t) + '<em>' + esc(v.ch) + '</em></h4><p>' + esc(v.txt) + '</p><p class="tip">' + esc(v.tip) + '</p></div>'; }
   function playerTable(S) {

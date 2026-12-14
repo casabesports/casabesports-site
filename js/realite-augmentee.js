@@ -2439,16 +2439,9 @@
       stage.addEventListener('pointermove', function (e) { if (p0 && L.angle !== 'libre' && Math.hypot(e.clientX - p0.x, e.clientY - p0.y) > 12) { p0 = null; setAngle('libre'); setHint('Vue libre : tournez et zoomez au doigt'); } });
       stage.addEventListener('pointerup', function () { p0 = null; }); })();
     var matchBtn = tool('▶', 'Match', function () { openMatch(); }, 'Regarder un match avec vos consignes'); S.matchBtn = matchBtn;
-    var bancBtn = tool('▦', 'Banc tactique', function () { openBanc(); }, 'Tableau blanc : expliquer un schéma, l’animer et l’exporter en vidéo');
-    function openBanc() {
-      if (!window.CasaBanc) { toast('Le banc tactique n’est pas encore chargé, réessayez dans un instant'); return; }
-      if (sim) stopSim(); var x = sp(); st.paused = true;
-      var F = (L.pos[x.id] && L.pos[x.id].length === x.forms[form()].length) ? L.pos[x.id] : x.forms[form()];
-      window.CasaBanc.open({ sport: x.id, team: L.team, names: names().slice(), form: form(), pos: F.map(function (q) { return q.slice(); }), gk: x.gk, cap: cap(), kit: KITS[L.kit], onClose: function () { if (st) st.paused = false; } });
-    }
     var jfqBtn = tool('❓', 'Je fais quoi ?', function () { askJfq(); }, 'Où me placer dans cette situation de match ?');
     var postesBtn = tool('📚', 'Postes', function () { openPostes(); }, 'Bibliothèque des postes : rôle, zone et déplacements de chaque poste');
-    S.stageButtons = [drawBtn, simBtn, spdBtn, jfqBtn, matchBtn, bancBtn, postesBtn, recBtn, recPause, angleTool, tvBtn];
+    S.stageButtons = [drawBtn, simBtn, spdBtn, jfqBtn, matchBtn, postesBtn, recBtn, recPause, angleTool, tvBtn];
     S.stop = function () { sim = null; hush(); if (rec) stopRec(); try { if (foule.ctx()) foule.ctx().close(); } catch (e) {} };
     function sel(label, opts, cur0, fn) { var s = el('select', { 'aria-label': label, title: label }); opts.forEach(function (o) { var op = el('option', { value: o[0] }, o[1]); if (String(o[0]) === String(cur0)) op.selected = true; s.appendChild(op); }); s.onchange = function () { fn(s.value); }; return s; }
     function compoText(sep) { var x = sp(), N = names(), C = cap(); return L.team + ' · ' + x.label + ' (' + form() + ')' + sep + N.map(function (n, i) { return (sep === '\n' ? (i + 1) + '. ' : '') + n + (i === C ? ' (C)' : ''); }).join(sep === '\n' ? '\n' : ', '); }
@@ -2509,7 +2502,7 @@
       return c;
     }
     function shotInfo() { return L.team + ' · ' + sp().label + ' · ' + form(); }
-    function capture() { var z = seance(), on = sim && sim.seance ? sim.steps[(sim.i + 1) % sim.steps.length].label : ''; showShot(frameShot(on || 'Ma compo', on ? shotInfo() : shotInfo() + ' · Capitaine : ' + (names()[cap()] || '')).toDataURL('image/jpeg', 0.92)); }
+    function capture() { var z = seance(), on = sim && sim.seance ? sim.steps[(sim.i + 1) % sim.steps.length].label : ''; showShot(frameShot(on || 'Banc Tactique', on ? shotInfo() : shotInfo() + ' · Capitaine : ' + (names()[cap()] || '')).toDataURL('image/jpeg', 0.92)); }
     function jpgBytes(c) { var b = atob(c.toDataURL('image/jpeg', 0.9).split(',')[1]), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return { jpg: a, w: c.width, h: c.height }; }
     function pdfSeance() {
       var z = seance(); if (!z.steps.length) { toast('Ajoutez au moins une étape'); return; }
@@ -2568,7 +2561,7 @@
         lbl('Diffuser au groupe');
         var r2 = el('div', { class: 'cbar-row' });
         r2.appendChild(btn('Enregistrer', function () { var all = LS.get('cb-lineups', []); all.unshift({ at: new Date().toISOString(), sport: x.id, team: L.team, formation: form(), names: names().slice(), captain: cap() }); LS.set('cb-lineups', all.slice(0, 20)); toast('Compo enregistrée'); }, true));
-        r2.appendChild(btn('Partager', function () { var txt = compoText('\n') + '\n#CasaBesports'; if (navigator.share) navigator.share({ title: 'Ma compo Casa Besports', text: txt }).catch(function () {}); else { try { navigator.clipboard.writeText(txt); toast('Compo copiée'); } catch (e) {} } }));
+        r2.appendChild(btn('Partager', function () { var txt = compoText('\n') + '\n#CasaBesports'; if (navigator.share) navigator.share({ title: 'Banc Tactique · Casa Besports', text: txt }).catch(function () {}); else { try { navigator.clipboard.writeText(txt); toast('Compo copiée'); } catch (e) {} } }));
         r2.appendChild(btn('Photo', function () { snapshot(S); }));
         r2.appendChild(btn('Proposer au Club House', function () {
           var ch = LS.get('cb-clubhouse', null); var txt = 'Ma compo : ' + compoText(' : ') + '. Vous validez ?';
@@ -2609,9 +2602,6 @@
         }
       } else if (tab === 'seance') {
         var z = seance();
-        lbl('Banc tactique');
-        body.appendChild(el('p', { class: 'cbar-note' }, 'Le tableau blanc du coach, vu de dessus : placez vos joueurs et l’adversaire, tracez courses, passes et zones, enchaînez les étapes, puis animez et exportez en vidéo. Schémas types fournis pour chaque discipline.'));
-        var rb = el('div', { class: 'cbar-row' }); rb.appendChild(btn('▦ Ouvrir le banc tactique', openBanc, true)); body.appendChild(rb);
         lbl('Séance en 3D');
         body.appendChild(el('p', { class: 'cbar-note' }, 'Placez les joueurs et le ballon au doigt, écrivez la consigne, puis <b>« Ajouter l’étape »</b>. Recommencez pour chaque temps de jeu : la lecture enchaîne les déplacements.'));
         grid([
@@ -2787,7 +2777,7 @@
       obj(p + 1, ['<< /Type /XObject /Subtype /Image /Width ' + im.w + ' /Height ' + im.h + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + im.jpg.length + ' >>\nstream\n', im.jpg, '\nendstream']);
       obj(p + 2, ['<< /Length ' + cs.length + ' >>\nstream\n' + cs + '\nendstream']);
     });
-    var info = 3 + n * 3; obj(info, ['<< /Title (' + String(titre || 'Seance').replace(/[()\\]/g, '').replace(/[^\x20-\x7e]/g, '?') + ') /Producer (Ma compo AR - Casa Besports) >>']);
+    var info = 3 + n * 3; obj(info, ['<< /Title (' + String(titre || 'Seance').replace(/[()\\]/g, '').replace(/[^\x20-\x7e]/g, '?') + ') /Producer (Banc Tactique - Casa Besports) >>']);
     var xo = off; put('xref\n0 ' + (info + 1) + '\n0000000000 65535 f \n'); for (var k = 1; k <= info; k++) put(('0000000000' + xref[k]).slice(-10) + ' 00000 n \n');
     put('trailer\n<< /Size ' + (info + 1) + ' /Root 1 0 R /Info ' + info + ' 0 R >>\nstartxref\n' + xo + '\n%%EOF');
     return new Blob(parts, { type: 'application/pdf' });
@@ -2840,8 +2830,8 @@
   function loop(S) { (function f(t) { if (!st || st.S !== S || st.xr) return; if (!st.paused) { if (S.tick) S.tick(t || 0); S.renderer.render(S.scene, S.camera); if (S.afterRender) S.afterRender(); } st.raf = requestAnimationFrame(f); })(); } // en pause pendant « Le match BE+ » : un seul rendu 3D à la fois
 
   /* ---------- Ouverture / fermeture ---------- */
-  var TITLES = { hub: 'Expériences immersives', lineup: 'Ma compo en réalité augmentée', regles: 'Règlements des disciplines', score: 'Tableau d’affichage AR', phare: 'Le phare de Gatteville en 3D', photo: 'Photo supporter' };
-  var SHORT = { lineup: 'Ma compo AR' }; // titre court à l'écran (le titre complet reste lu par les lecteurs d'écran)
+  var TITLES = { hub: 'Expériences immersives', lineup: 'Banc Tactique en réalité augmentée', regles: 'Règlements des disciplines', score: 'Tableau d’affichage AR', phare: 'Le phare de Gatteville en 3D', photo: 'Photo supporter' };
+  var SHORT = { lineup: 'Banc Tactique' }; // titre court à l'écran (le titre complet reste lu par les lecteurs d'écran)
   function close() {
     if (!st) return; try { if (st.xr) st.xr.end(); } catch (e) {} cancelAnimationFrame(st.raf);
     if (st.stream) st.stream.getTracks().forEach(function (t) { t.stop(); });
@@ -2869,8 +2859,8 @@
     root.appendChild(top); document.body.appendChild(root);
     if (mode === 'hub') {
       var hub = el('div', { class: 'cbar-hub' });
-      [['lineup', 'Réalité augmentée', 'Ma compo en AR', 'Football, rugby, basket, hand, volley, water-polo, tennis, roller hockey ou athlétisme : votre équipe sur le vrai terrain, à son vrai emplacement, au milieu des photos aériennes et des bâtiments du quartier. Avec le ballon et le règlement.'],
-       ['banc', 'Tableau blanc', 'Banc tactique', 'Expliquez vos schémas, déplacements et mouvements pour chaque discipline, étape par étape, puis animez-les et exportez-les en vidéo.'],
+      [['lineup', 'Réalité augmentée', 'Banc Tactique', 'Football, rugby, basket, hand, volley, water-polo, tennis, roller hockey ou athlétisme : votre équipe sur le vrai terrain, à son vrai emplacement, au milieu des photos aériennes et des bâtiments du quartier. Avec le ballon et le règlement.'],
+       ['banc', 'Banc Tactique', 'Le tableau blanc', 'Expliquez vos schémas, déplacements et mouvements pour chaque discipline, étape par étape, puis animez-les et exportez-les en vidéo.'],
        ['regles', 'Règlements', 'Les règles de chaque sport', 'L’essentiel du règlement de nos neuf disciplines : effectifs, durée, dimensions, points, fautes.']].forEach(function (x) {
         hub.appendChild(el('button', { type: 'button', class: 'cbar-card', onclick: function () { if (x[0] === 'banc') openBanc(data); else open(x[0], data); } }, '<i>' + x[1] + '</i><b>' + x[2] + '</b><span>' + x[3] + '</span>'));
       });

@@ -948,7 +948,7 @@
       });
       // panneaux publicitaires lumineux BE+
       var ac = document.createElement('canvas'); ac.width = 1024; ac.height = 64; var ag = ac.getContext('2d'); ag.fillStyle = NAVY; ag.fillRect(0, 0, 1024, 64);
-      ['BE+', 'CASA BESPORTS', 'LE MATCH BE+', 'BE+', 'MA COMPO AR'].forEach(function (t, k) { ag.fillStyle = k % 2 ? IVORY : GOLD; ag.font = '900 40px ' + SP; ag.textBaseline = 'middle'; ag.fillText(t, 20 + k * 205, 34, 190); });
+      ['BE+', 'CASA BESPORTS', 'LE MATCH BE+', 'BE+', 'BANC TACTIQUE'].forEach(function (t, k) { ag.fillStyle = k % 2 ? IVORY : GOLD; ag.font = '900 40px ' + SP; ag.textBaseline = 'middle'; ag.fillText(t, 20 + k * 205, 34, 190); });
       var adM = new THREE.MeshBasicMaterial({ map: tex(ac, [6, 1]) }), adMz = new THREE.MeshBasicMaterial({ map: tex(ac, [4, 1]) });
       [[0, HW + 4, 2 * HL + 10, 0], [0, -HW - 4, 2 * HL + 10, Math.PI], [HL + 5, 0, 2 * HW + 6, -Math.PI / 2], [-HL - 5, 0, 2 * HW + 6, Math.PI / 2]].forEach(function (b, k) {
         var m = new THREE.Mesh(new THREE.PlaneGeometry(b[2], 0.9), k < 2 ? adM : adMz); m.position.set(b[0], 0.45, b[1]); m.rotation.y = b[3] + Math.PI; g.add(m);
@@ -1196,7 +1196,7 @@
     sc.appendChild(optGroup('Ralentis', [['1', 'Avec', 'Buts et grosses occasions'], ['0', 'Sans']], S.replays ? '1' : '0', function (v) { S.replays = v === '1'; }));
     var f = el('div', { class: 'm-foot m-stick' }), r = el('div', { class: 'm-row', style: 'margin:0' });
     r.appendChild(el('button', { type: 'button', class: 'm-btn m-go', onclick: function () { saveSettings(); startMatch(); } }, '▶ Coup d’envoi'));
-    r.appendChild(el('button', { type: 'button', class: 'm-btn', onclick: close }, 'Retour à Ma compo'));
+    r.appendChild(el('button', { type: 'button', class: 'm-btn', onclick: close }, 'Retour au Banc Tactique'));
     f.appendChild(r); sc.appendChild(f);
     drawIns();
   }
@@ -1534,7 +1534,7 @@
     if (S.clips.length) r.appendChild(el('button', { type: 'button', class: 'm-btn m-go', onclick: function () { watchClips(keep); } }, '▶ Revoir les buts (' + S.clips.length + ')'));
     r.appendChild(el('button', { type: 'button', class: 'm-btn' + (S.clips.length ? '' : ' m-go'), onclick: function () { S.cons = Object.assign({}, E.segs[0].cons); disposeScene(S); startMatch(); } }, '↻ Rejouer'));
     r.appendChild(el('button', { type: 'button', class: 'm-btn', onclick: function () { disposeScene(S); showSetup(); } }, '⚙ Changer les consignes'));
-    r.appendChild(el('button', { type: 'button', class: 'm-btn', onclick: close }, 'Retour à Ma compo'));
+    r.appendChild(el('button', { type: 'button', class: 'm-btn', onclick: close }, 'Retour au Banc Tactique'));
     f.appendChild(r); sc.appendChild(f);
   }
   // Bilan de chaque joueur selon sa consigne (calculé sur ce qu'il a vraiment fait pendant le match).
