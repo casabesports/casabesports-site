@@ -66,7 +66,7 @@
     CASA_CLUBS: { id: '', name: '', sport: 'Football', city: '', niveau: '', fondation: '', stade: '', logo: '', img: '', handi: '', handiInfos: '' },
     CASA_JOUEURS: { id: '', num: '', name: '', role: 'Attaquant', club: '', clubLabel: '', sport: '', img: '', masquer: false, statsSaisonNom: '', statsSaison: [{ k: '', v: '' }], statsPassees: [{ saison: '', k: '', v: '' }], statsSource: '', statsMaj: '' },
     CASA_ENCARTS: { id: '', nom: '', img: '', site: '', texte: '', actif: true },
-    CASA_PARTENAIRES: { id: '', name: '', mono: '', logo: '', logoFond: '#ffffff', murImage: '', sector: '', city: '', tier: 'Club', color: '#163a5f', since: 2026, perk: '', adresse: '', telephone: '', email: '', horaires: '', desc: '', site: '', app: '', real: true },
+    CASA_PARTENAIRES: { id: '', name: '', mono: '', logo: '', logoFond: '#ffffff', murImage: '', sector: '', city: '', tier: 'Club', color: '#163a5f', since: 2026, perk: '', adresse: '', telephone: '', email: '', horaires: '', desc: '', site: '', app: '', clubs: [], principal: [], real: true },
     CASA_ABONNEMENTS: { id: '', name: '', mois: 0, an: 0, perks: [''], casab: false, gazette: '', paper: false, famille: 0, jeunes: false, masque: false },
     CASA_OFFRES_PRO: { id: '', name: '', mois: 0, an: 0, perks: [''], clubPro: false, arPro: false, casab: false, gazette: null, paper: false },
     CASA_CULTURE: { salle: '3', title: '', author: '', year: '', technique: '', img: '', alt: '', text: '' }
@@ -292,6 +292,15 @@
     '#cba .cba-h{font-family:var(--cf);font-weight:800;font-size:clamp(1.7rem,4.2vw,2.4rem);line-height:1;letter-spacing:-.02em;margin:.2rem 0 .7rem;color:var(--ink)}' +
     '#cba .cba-h::after{content:"";display:block;width:56px;height:4px;background:var(--co);margin-top:.6rem}' +
     '#cba .cba-sub{color:var(--text-2);line-height:1.5}' +
+    // Clubs accompagnés par un partenaire (cases à cocher, angles droits, liseré or quand coché)
+    '#cba .cba-pc-list{max-height:340px;overflow:auto;border:1px solid var(--line-2);background:var(--surface)}' +
+    '#cba .cba-pc-row{display:flex;align-items:center;justify-content:space-between;gap:.8rem;padding:.55rem .7rem;border-bottom:1px solid var(--line);border-left:3px solid transparent;flex-wrap:wrap}' +
+    '#cba .cba-pc-row.is-on{border-left-color:var(--co);background:color-mix(in srgb,var(--co) 7%,var(--surface))}' +
+    '#cba .cba-pc-club{display:flex;align-items:center;gap:.6rem;cursor:pointer;min-width:0;flex:1 1 220px}' +
+    '#cba .cba-pc-club span{display:flex;flex-direction:column;min-width:0}' +
+    '#cba .cba-pc-club small{color:var(--muted);font-size:12.5px}' +
+    '#cba .cba-pc-pr{display:flex;align-items:center;gap:.4rem;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-2);cursor:pointer}' +
+    '#cba .cba-pc-pr:has(input[disabled]){opacity:.4;cursor:default}' +
     '#cba .cba-btn{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;font-family:var(--cf);font-weight:700;font-size:12.5px;letter-spacing:.07em;text-transform:uppercase;line-height:1.1;border:1.5px solid var(--line-2,#b4c6c4);background:var(--surface);color:var(--ink);padding:.55rem .95rem;min-height:42px;text-decoration:none;transition:background .15s,border-color .15s,color .15s,transform .1s}' +
     '#cba .cba-btn:hover:not([disabled]){border-color:var(--ink)}' +
     '#cba .cba-btn:active:not([disabled]){transform:translateY(1px)}' +
@@ -1319,6 +1328,9 @@
   // Champ générique : parent[k]
   function field(parent, k, label, path, top) {
     var v = parent[k];
+    // Partenaires : les clubs accompagnés se cochent dans la liste des clubs (« principal » est réglé dans la même liste)
+    if (S.key === 'CASA_PARTENAIRES' && k === 'clubs' && !top) return clubsAccompagnesField(parent);
+    if (S.key === 'CASA_PARTENAIRES' && k === 'principal' && !top) return null;
     if (Array.isArray(v)) return listField(parent, k, label, path, top);
     if (v && typeof v === 'object') {
       var keys = Object.keys(v).filter(function (x) { return x.slice(0, 2) !== '__'; });
@@ -1327,6 +1339,57 @@
       return top ? E('div', {}, inner) : E('fieldset', {}, E('legend', {}, label), inner);
     }
     return prim(parent, k, label);
+  }
+  // Clubs accompagnés par un partenaire : une case par club (« Accompagne ») et « Partenaire principal » du club.
+  // Enregistré dans la fiche du partenaire : clubs = [identifiants], principal = [identifiants des clubs dont il est le partenaire principal].
+  // Affiché sur la page Partenaires (filtre par club, fiche) et sur la page du club (bandeau « Ils soutiennent le club »).
+  function clubsAccompagnesField(parent) {
+    if (!Array.isArray(parent.clubs)) parent.clubs = parent.clubs ? String(parent.clubs).split(/[\s,;]+/).filter(Boolean) : [];
+    if (!Array.isArray(parent.principal)) parent.principal = parent.principal ? String(parent.principal).split(/[\s,;]+/).filter(Boolean) : [];
+    var box = E('div', { class: 'cba-pc' });
+    var recherche = E('input', { class: 'cba-in', type: 'search', placeholder: 'Chercher un club (nom, discipline, ville)…', 'aria-label': 'Chercher un club' });
+    var compte = E('p', { class: 'cba-sub', style: 'margin:.35rem 0 .2rem' });
+    var liste = E('div', { class: 'cba-pc-list' });
+    function sansAccent(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+    function maj() {
+      var n = parent.clubs.length;
+      compte.textContent = n ? n + ' club' + (n > 1 ? 's' : '') + ' accompagné' + (n > 1 ? 's' : '') + (parent.principal.length ? ' · partenaire principal de ' + parent.principal.map(clubName).join(', ') : '') : 'Aucun club coché pour l’instant.';
+    }
+    function dessine() {
+      var q = sansAccent(recherche.value).trim();
+      liste.innerHTML = ''; liste.scrollTop = 0;
+      var clubs = clubsList().slice().sort(function (a, b) {
+        var ca = parent.clubs.indexOf(a.id) >= 0 ? 0 : 1, cb = parent.clubs.indexOf(b.id) >= 0 ? 0 : 1;
+        return ca - cb || String(a.name).localeCompare(String(b.name), 'fr');
+      });
+      var vus = 0;
+      clubs.forEach(function (c) {
+        if (q && sansAccent([c.name, c.sport, c.city].join(' ')).indexOf(q) < 0) return;
+        vus++;
+        var on = parent.clubs.indexOf(c.id) >= 0, pr = parent.principal.indexOf(c.id) >= 0;
+        var cA = E('input', { type: 'checkbox', checked: on || null, onchange: function (e) {
+          var i = parent.clubs.indexOf(c.id);
+          if (e.target.checked) { if (i < 0) parent.clubs.push(c.id); }
+          else { if (i >= 0) parent.clubs.splice(i, 1); var j = parent.principal.indexOf(c.id); if (j >= 0) parent.principal.splice(j, 1); }
+          mark(); maj(); dessine();
+        } });
+        var cP = E('input', { type: 'checkbox', checked: pr || null, disabled: on ? null : true, onchange: function (e) {
+          var j = parent.principal.indexOf(c.id);
+          if (e.target.checked) { if (j < 0) parent.principal.push(c.id); } else if (j >= 0) parent.principal.splice(j, 1);
+          mark(); maj();
+        } });
+        liste.appendChild(E('div', { class: 'cba-pc-row' + (on ? ' is-on' : '') },
+          E('label', { class: 'cba-pc-club' }, cA, E('span', {}, E('strong', {}, c.name), E('small', {}, [c.sport, c.city].filter(Boolean).join(' · ')))),
+          E('label', { class: 'cba-pc-pr', title: 'Son logo est mis en avant sur la page du club' }, cP, 'Partenaire principal')));
+      });
+      if (!vus) liste.appendChild(E('p', { class: 'cba-sub' }, 'Aucun club ne correspond. Ajoutez d’abord le club dans la section Clubs.'));
+    }
+    recherche.addEventListener('input', dessine);
+    maj(); dessine();
+    box.appendChild(E('label', { class: 'cba-lbl' }, 'Clubs accompagnés'));
+    box.appendChild(E('p', { class: 'cba-sub', style: 'margin:.1rem 0 .5rem' }, 'Cochez les clubs que ce partenaire soutient. Il apparaît alors sur la page de chaque club (bandeau « Ils soutiennent le club ») et dans le filtre « Voir par club » de la page Partenaires. « Partenaire principal » le place en premier dans ce bandeau.'));
+    box.appendChild(recherche); box.appendChild(compte); box.appendChild(liste);
+    return box;
   }
   function prim(parent, k, label) {
     var v = parent[k];
