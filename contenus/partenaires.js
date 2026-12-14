@@ -6,6 +6,8 @@
  * perk : avantage offert (vide = pas d’encadré) · real : true pour un vrai partenaire
  * logoFond : couleur derrière le logo, pour qu’il remplisse son cadre (#ffffff blanc par défaut, #000000 noir…)
  * adresse · telephone : un numéro par ligne, avec le nom après un tiret (« 07 00 00 00 00 - Prénom Nom ») · horaires : une ligne par jour (« Lundi : fermé »)
+ * clubs : identifiants des clubs que le partenaire accompagne (section Clubs), ex. ["as-cherbourg"] · principal : ceux dont il est le partenaire principal
+ *   (cochés dans l’admin › Partenaires › Clubs accompagnés ; affichés dans le filtre « Voir par club » et sur la page de chaque club)
  * email : adresse de contact du partenaire (affichée sur sa fiche ; pour OlistO, les demandes du formulaire lui sont aussi transmises)
  * Modifiable depuis l’espace administrateur (Contenus du site). Une version modifiée en ligne passe avant ce fichier.
  */

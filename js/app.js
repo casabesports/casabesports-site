@@ -149,7 +149,7 @@ class Component extends DCLogic {
       shopLine: 'Tout', proTab: 'clubs', shopSort: 'pop', color: 0, size: null, qty: 1, persoName: '', persoNum: '', prodError: '', sizeGuide: false,
       cart: [], cartOpen: false, ship: 'home', giftWrap: false, orderDone: false, orderNo: '', orders: [], payBusy: false, subPending: false, paidSubs: false, orderPaid: false,
       offerTab: 'Tout', readerOpen: false, page: 0, nlEmail: '', nlDone: false, tick: 0,
-      hdrY: '0', scrolled: false, placeOverride: null, placeOpen: false, placeIdx: 0, partnerId: null, boardSel: null, sponsorFmt: 'a3', claimed: [],
+      hdrY: '0', scrolled: false, placeOverride: null, placeOpen: false, placeIdx: 0, partnerId: null, boardSel: null, pbClub: null, sponsorFmt: 'a3', claimed: [],
       aiOpen: false, aiInput: '', aiTyping: false, aiMsgs: [{ role: 'bot', text: (typeof window !== 'undefined' && window.CASA_IA && window.CASA_IA.accueil) || 'Bonjour, je suis Casa IA. Posez-moi vos questions de sport et sur Casa Besports.', actions: [] }],
       readerFont: 1, quizAns: {}, gzVote: this.readLS('cb-gz-vote', null), theme: this.loadTheme(), homeLayout: this.readLS('cb-home-layout', 'dashboard'), mods: this.readLS('cb-accueil-v2', null), favSports: this.readLS('cb-fav-sports', []), favClubs: this.readLS('cb-fav-clubs', []), cfQ: '', bgCouleur: this.readLS('cb-bg-couleur', null), bgTeinte: this.readLS('cb-bg-teinte', null), customizeOpen: false, wxExtra: this.readLS('cb-wx-extra', []), wxCity: this.readLS('cb-wx-city', 'Cherbourg'), wxLive: {}, wxLoading: false, priv: null, privFor: null, pvTab: 'jour', pvList: 'courses', pf: {}, pvMember: 'all', chTab: 'fil', bgMode: this.readLS('cb-bg-mode', null), crmTab: 'home', crmSel: null, crmType: 'Tous', crmOwner: 'Tous', crmRev: 0, prodImg: 0, cardColor: this.readLS('cb-card-color', 'noir'), chRoom: 'Tous', chAdCat: 'Tout', chOpen: {}, chf: {}, chRev: 0, cuTab: 'parcours', cuKind: 'Tous', cgLieu: null, cgf: {}, cgSent: false, cgErr: '', cgBusy: false, workIdx: null, votes: this.readLS('cb-votes', {}), cuf: {}, cuSent: false, tmWork: 40, tmRest: 20, tmRounds: 8, tmRunning: false, tmPhase: 'ready', tmLeft: 40, tmRound: 1, sysDark: this.sysDark(), themeMenuOpen: false, themeAnim: false, legalDoc: 'mentions', role: null, accReq: null, accMotif: '', accBusy: false, studioTab: 'dash', posts: null, editId: 'p1', edMode: 'write', reviewNote: '', commentDraft: '', aiOutKind: null, stQ: '', stFilter: 'all', inviteEmail: '',
       rx: null, rxu: {}, rxServer: null, staffRole: 'redacteur', outils: [],
@@ -1564,16 +1564,16 @@ class Component extends DCLogic {
   }
   // Ma trajectoire (js/trajectoire.js) : le suivi de l'athlète (stats par discipline, forme, objectifs, projection), chargé à la demande
   // Tableau des partenaires en affiche (js/sponsors.js, chargé à la demande) : PNG, JPEG, PDF, SVG ou impression
-  exportSponsors(type) {
+  exportSponsors(type, liste) {
     if (typeof window === 'undefined') return;
     if (!window.CasaSponsors && window.CasaCharge && !this._spLoad) {
       this._spLoad = true; this.say('Préparation de l’affiche…');
-      window.CasaCharge(window.CASA_LIBS.sponsors).then(() => { this._spLoad = false; this.exportSponsors(type); }).catch(() => { this._spLoad = false; this.say('L’export n’a pas pu se charger. Vérifiez votre connexion.'); });
+      window.CasaCharge(window.CASA_LIBS.sponsors).then(() => { this._spLoad = false; this.exportSponsors(type, liste); }).catch(() => { this._spLoad = false; this.say('L’export n’a pas pu se charger. Vérifiez votre connexion.'); });
       return;
     }
     if (!window.CasaSponsors) return;
     this.say('Préparation de l’affiche…');
-    window.CasaSponsors.exporter(this.more().partners, { format: this.state.sponsorFmt || 'a3', type, say: (t) => this.say(t) });
+    window.CasaSponsors.exporter(liste || this.more().partners, { format: this.state.sponsorFmt || 'a3', type, say: (t) => this.say(t) });
   }
   // ---------- Diapos BE+ (js/diapos.js, contenus/diapos.js) : présentation de l'application et FAQ, format 4:5 ----------
   // Chiffres réels pour les diapos « Chiffres » : calculés à partir des données publiées, comme sur Casa PRO.
@@ -2554,6 +2554,13 @@ class Component extends DCLogic {
 
     // ---------- partenaires ----------
     const partners = X.partners.map((p) => Object.assign({}, p, { logo: p.logo || '', logoFond: p.logoFond || '#ffffff', hasLogo: !!p.logo, noLogo: !p.logo, open: () => this.setState({ partnerId: p.id }) }));
+    // Clubs accompagnés par chaque partenaire (cochés dans l'admin › Partenaires) : clubs = [identifiants], principal = [clubs dont il est le partenaire principal]
+    const pcIds = (v) => (Array.isArray(v) ? v : String(v || '').split(/[\s,;]+/)).map((x) => String(x || '').trim()).filter((id) => id && clubById(id));
+    const pClubs = (p) => pcIds(p.clubs);
+    const pPrincipal = (p) => pcIds(p.principal).filter((id) => pClubs(p).indexOf(id) >= 0);
+    const pClubsVue = (p) => pClubs(p).map((id) => { const c = clubV(clubById(id)); const pr = pPrincipal(p).indexOf(id) >= 0;
+      return { name: c.name, ini: c.initials, mono: c.mono, logo: c.logo, hasLogo: c.hasLogo, noLogo: c.noLogo, principal: pr, cls: 'pb-club' + (pr ? ' is-principal' : ''), open: () => this.go('club', { clubId: id, clubTab: 'articles' }) }; })
+      .sort((a, b) => (b.principal ? 1 : 0) - (a.principal ? 1 : 0));
     const tiersDef = [['Platinum', 'Partenaire Platinum', '#e8a830', '360px', '130px'], ['Or', 'Partenaires Or', '#9a6410', '300px', '110px'], ['Club', 'Partenaires Club', '#8f9aa8', '260px', '100px']];
     // un niveau inconnu (ou vide) range le partenaire avec les partenaires Club, pour qu'il ne disparaisse jamais de la page
     const tierOf = (p) => (tiersDef.some((t) => t[0] === p.tier) ? p.tier : 'Club');
@@ -2573,6 +2580,11 @@ class Component extends DCLogic {
     // Tableau des partenaires : le mur bleu nuit ; survol, toucher ou clavier = fiche du partenaire à côté
     const boardOrdre = (p) => tiersDef.findIndex((t) => t[0] === tierOf(p));
     const boardSel = partners.find((p) => p.id === s.boardSel) || null;
+    // Filtre « Voir par club » : seuls les partenaires du club choisi restent allumés sur le mur
+    const pbClubsIds = [];
+    partners.forEach((p) => pClubs(p).forEach((id) => { if (pbClubsIds.indexOf(id) < 0) pbClubsIds.push(id); }));
+    const pbClub = pbClubsIds.indexOf(s.pbClub) >= 0 ? s.pbClub : null;
+    const pbEteint = (p) => !!(pbClub && pClubs(p).indexOf(pbClub) < 0);
     // Le mur des partenaires (js/mur-partenaires.js) : fond bleu nuit, logos passés en blanc, répétés en quinconce avec BE+.
     // Un partenaire ajouté dans l'admin entre tout seul dans le motif ; « murImage » = logo déjà blanc fourni par le partenaire.
     const CM = typeof window !== 'undefined' && window.CasaMur;
@@ -2583,13 +2595,13 @@ class Component extends DCLogic {
       const vus = {};
       return CM.motif(murListe, colonnes, rangs).map((c) => {
         const p = c.item, style = 'left:' + c.x.toFixed(3) + '%;top:' + c.y.toFixed(3) + '%;width:' + c.w.toFixed(3) + '%;height:' + c.h.toFixed(3) + '%';
-        if (p.be) { const be = CM.blanc('assets/logo-be-transparent.svg', this._murPret, true); return { isBe: true, isP: false, style, img: be || '', hasBe: !!be, cls: 'pw-c pw-be' + (boardSel ? ' is-autre' : '') }; }
+        if (p.be) { const be = CM.blanc('assets/logo-be-transparent.svg', this._murPret, true); return { isBe: true, isP: false, style, img: be || '', hasBe: !!be, cls: 'pw-c pw-be' + (boardSel && !pbClub ? ' is-autre' : '') }; }
         const src = p.murImage || p.logo, url = src ? CM.blanc(src, this._murPret, !!p.murImage) : false, premier = !vus[p.id];
         vus[p.id] = true;
         const on = !!(boardSel && boardSel.id === p.id);
         return {
           isBe: false, isP: true, style, name: p.name, img: url || '', hasImg: !!url, noImg: url === false,
-          cls: 'pw-c' + (on ? ' is-on' : '') + (boardSel && !on ? ' is-autre' : ''), tab: premier ? '0' : '-1', hidden: premier ? 'false' : 'true', on: on ? 'true' : 'false',
+          cls: 'pw-c' + (on ? ' is-on' : '') + (boardSel && !on && !pbClub ? ' is-autre' : '') + (pbEteint(p) ? ' is-eteint' : ''), tab: premier ? '0' : '-1', hidden: premier ? 'false' : 'true', on: on ? 'true' : 'false',
           voir: () => { if (this.state.boardSel !== p.id) this.setState({ boardSel: p.id }); },
           choisir: () => this.setState({ boardSel: p.id })
         };
@@ -2607,11 +2619,48 @@ class Component extends DCLogic {
           adresse: boardSel.adresse || '', hasAdresse: !!boardSel.adresse,
           tel: tels.join(' · '), hasTel: tels.length > 0, email: ct.email || '', hasEmail: !!ct.email,
           logo: boardSel.logo, hasLogo: boardSel.hasLogo, noLogo: boardSel.noLogo, mono: boardSel.mono, color: boardSel.color, logoFond: boardSel.logoFond,
-          fiche: () => this.setState({ partnerId: boardSel.id })
+          fiche: () => this.setState({ partnerId: boardSel.id }),
+          clubs: pClubsVue(boardSel), hasClubs: pClubs(boardSel).length > 0
         };
       })() : {},
+      filtre: {
+        has: pbClubsIds.length > 0,
+        tousCls: 'pb-fc' + (pbClub ? '' : ' is-on'), tousOn: pbClub ? 'false' : 'true', tous: () => this.setState({ pbClub: null }),
+        clubs: pbClubsIds.map((id) => clubV(clubById(id))).sort((a, b) => String(a.name).localeCompare(String(b.name), 'fr')).map((c) => ({
+          name: c.name, ini: c.initials, mono: c.mono, logo: c.logo, hasLogo: c.hasLogo, noLogo: c.noLogo,
+          cls: 'pb-fc' + (pbClub === c.id ? ' is-on' : ''), on: pbClub === c.id ? 'true' : 'false',
+          pick: () => { const pc = partners.filter((p) => pClubs(p).indexOf(c.id) >= 0); this.setState({ pbClub: c.id, boardSel: pc.length && !(boardSel && pc.indexOf(boardSel) >= 0) ? pc[0].id : this.state.boardSel }); }
+        })),
+        txt: pbClub ? (() => { const n = partners.filter((p) => pClubs(p).indexOf(pbClub) >= 0).length; return n + ' partenaire' + (n > 1 ? 's' : '') + ' accompagne' + (n > 1 ? 'nt' : '') + ' ' + ((clubById(pbClub) || {}).name || 'ce club') + '.'; })() : 'Choisissez un club : seuls ses partenaires restent allumés sur le tableau.'
+      },
       formats: [['a3', 'Affiche A3 portrait'], ['a3p', 'Affiche A3 paysage'], ['ecran', 'Écran 16:9'], ['carre', 'Carré réseaux'], ['mur', 'Mur de presse 3 × 2 m']].map(([id, label]) => ({ id, label, cls: 'pb-fmt' + (s.sponsorFmt === id ? ' is-on' : ''), on: s.sponsorFmt === id ? 'true' : 'false', pick: () => this.setState({ sponsorFmt: id }) })),
       png: () => this.exportSponsors('png'), jpg: () => this.exportSponsors('jpg'), pdf: () => this.exportSponsors('pdf'), svg: () => this.exportSponsors('svg'), print: () => this.exportSponsors('print')
+    };
+    // Page d'un club : ses partenaires (cochés dans l'admin › Partenaires) — ruban « Partenaire principal » dans l'en-tête
+    // et mur de presse du club (même motif que la page Partenaires), exportable en affiche
+    const cpParts = partners.filter((p) => pClubs(p).indexOf(curC.id) >= 0).sort((a, b) => (pPrincipal(b).indexOf(curC.id) >= 0 ? 1 : 0) - (pPrincipal(a).indexOf(curC.id) >= 0 ? 1 : 0) || boardOrdre(a) - boardOrdre(b));
+    const cpPrincipal = cpParts.find((p) => pPrincipal(p).indexOf(curC.id) >= 0) || null;
+    const cpMur = (colonnes, rangs) => {
+      if (!CM || s.view !== 'club' || !cpParts.length) return [];
+      const vus = {};
+      return CM.motif([{ be: true, id: '_be' }].concat(cpParts), colonnes, rangs).map((c) => {
+        const p = c.item, style = 'left:' + c.x.toFixed(3) + '%;top:' + c.y.toFixed(3) + '%;width:' + c.w.toFixed(3) + '%;height:' + c.h.toFixed(3) + '%';
+        if (p.be) { const be = CM.blanc('assets/logo-be-transparent.svg', this._murPret, true); return { isBe: true, isP: false, style, img: be || '', hasBe: !!be, cls: 'pw-c pw-be' }; }
+        const src = p.murImage || p.logo, url = src ? CM.blanc(src, this._murPret, !!p.murImage) : false, premier = !vus[p.id];
+        vus[p.id] = true;
+        return { isBe: false, isP: true, style, name: p.name, img: url || '', hasImg: !!url, noImg: url === false, cls: 'pw-c', tab: premier ? '0' : '-1', hidden: premier ? 'false' : 'true', on: 'false',
+          voir: () => {}, choisir: () => this.setState({ partnerId: p.id }) };
+      });
+    };
+    const cpLogoBlanc = cpPrincipal && CM && s.view === 'club' ? CM.blanc(cpPrincipal.murImage || cpPrincipal.logo, this._murPret, !!cpPrincipal.murImage) : null;
+    club.ptn = {
+      has: cpParts.length > 0, titre: 'Ils soutiennent ' + (/^(les|la|le|l’|l')\s?/i.test(curC.name) ? curC.name : (/^[aeiouyéèh]/i.test(curC.name) ? 'l’' : 'le ') + curC.name),
+      n: cpParts.length + ' partenaire' + (cpParts.length > 1 ? 's' : ''),
+      murOrdi: cpMur(7, 3), murTel: cpMur(3, 6),
+      hasPrincipal: !!cpPrincipal, principalNom: cpPrincipal ? cpPrincipal.name : '', principalImg: cpLogoBlanc || '', principalHasImg: !!cpLogoBlanc, principalNoImg: !cpLogoBlanc,
+      principalOpen: () => { if (cpPrincipal) this.setState({ partnerId: cpPrincipal.id }); },
+      pdf: () => this.exportSponsors('pdf', cpParts), png: () => this.exportSponsors('png', cpParts),
+      tous: () => this.go('partners', { pbClub: curC.id, boardSel: (cpPrincipal || cpParts[0] || {}).id || null })
     };
     // Espace partenaire (js/espace-partenaire.js) : fiches publiées (produits, offres, cartes cadeaux) et accès « Mon espace partenaire »
     const esPart = typeof CasaEspacePartenaire !== 'undefined' ? CasaEspacePartenaire.pourSite(this) : { on: false, nom: '', open: () => {}, offres: [], hasOffres: false, de: () => [] };
@@ -2637,6 +2686,7 @@ class Component extends DCLogic {
       email: this.partnerContact(ptBase).email, emailA: this.partnerContact(ptBase).email.split('@')[0], emailB: this.partnerContact(ptBase).email ? '@' + this.partnerContact(ptBase).email.split('@').slice(1).join('@') : '', hasEmail: !!this.partnerContact(ptBase).email, mailHref: this.partnerContact(ptBase).mailHref,
       horaires: ptHoraires, hasHoraires: ptHoraires.length > 0, hasInfos: !!(ptBase.adresse || ptBase.telephone || ptBase.email || ptHoraires.length),
       note: 'Partenaire Casa Besports.',
+      clubs: ptRaw ? pClubsVue(ptRaw) : [], hasClubs: !!(ptRaw && pClubs(ptRaw).length),
       // OlistO : page dédiée ; autres vrais partenaires : bouton seulement s'ils offrent un avantage
       hasClaim: ptOlisto || !(ptRaw && ptRaw.real) || !!ptBase.perk,
       claimLabel: ptOlisto ? 'Découvrir l’offre OlistO' : claimed ? 'Avantage enregistré ✓' : (subscribed ? 'Profiter de l’avantage' : 'Réservé aux abonnés BE+'),
