@@ -112,7 +112,7 @@
       '#cbar .cbar-hint.off{opacity:0}' +
       '#cbar .cbar-toast{position:absolute;left:50%;bottom:22%;transform:translateX(-50%);background:#f2b33d;color:#10283a;font:700 14px ' + SP + ';padding:.65rem 1.1rem;border-radius:0;z-index:7;max-width:90%;text-align:center}' +
       '#cbar .cbar-attr{position:absolute;right:6px;bottom:4px;font-size:9.5px;color:rgba(255,255,255,.85);text-shadow:0 1px 2px #000;z-index:2;pointer-events:none;max-width:96%;text-align:right;line-height:1.3;opacity:.8}' +
-      '#cbar.cbar-hubmode{background:#0b1d2b url(assets/discussions/mer-paysage.jpg) center 62%/cover no-repeat}#cbar.cbar-hubmode .cbar-top{background:rgba(8,22,35,.6)}#cbar.cbar-hubmode .cbar-close{border-radius:0}#cbar .cbar-card:hover{border-color:rgba(242,179,61,.6)}@media (max-aspect-ratio:3/4){#cbar.cbar-hubmode{background-image:url(assets/discussions/mer-portrait.jpg);background-position:center}}#cbar .cbar-hub{flex:1;overflow-y:auto;padding:1rem;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:.8rem;align-content:start}' +
+      '#cbar.cbar-hubmode{background:#0b1d2b url(assets/ar/fond-char-a-voile.jpg) center 52%/cover no-repeat}#cbar.cbar-hubmode .cbar-top{background:rgba(8,22,35,.6)}#cbar.cbar-hubmode .cbar-close{border-radius:0}#cbar .cbar-card:hover{border-color:rgba(242,179,61,.6)}@media (max-aspect-ratio:3/4){#cbar.cbar-hubmode{background-position:center}}#cbar .cbar-hub{flex:1;overflow-y:auto;padding:1rem;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:.8rem;align-content:start}' +
       '#cbar .cbar-card{text-align:left;border:1px solid rgba(255,255,255,.12);border-left:3px solid #f2b33d;background:rgba(9,25,40,.78);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-radius:0;padding:1.1rem;cursor:pointer;color:#f6f0e1;min-height:150px;display:flex;flex-direction:column;gap:.4rem}' +
       '#cbar .cbar-card b{font-family:' + SP + ';font-weight:700;font-size:23px;line-height:1.05;text-transform:uppercase;letter-spacing:-.01em}' +
       '#cbar .cbar-card span{font-size:13.5px;color:#c9d6e3;line-height:1.45}' +
@@ -2875,7 +2875,7 @@
         hub.appendChild(el('button', { type: 'button', class: 'cbar-card', onclick: function () { if (x[0] === 'banc') openBanc(data); else open(x[0], data); } }, '<i>' + x[1] + '</i><b>' + x[2] + '</b><span>' + x[3] + '</span>'));
       });
       root.classList.add('cbar-hubmode'); root.appendChild(hub);
-      root.appendChild(el('div', { style: 'padding:0 1rem 1rem;font-size:12.5px;color:#9aa6b4' }, 'Réalité augmentée complète (pose sur une surface) : Chrome sur Android compatible ARCore. Sur iPhone et ailleurs : caméra + 3D, ou 3D seule. Cartes : photos aériennes et plan IGN (Géoplateforme), bâtiments et terrains OpenStreetMap.'));
+      root.appendChild(el('div', { style: 'padding:.7rem 1rem calc(.9rem + env(safe-area-inset-bottom));font-size:12.5px;color:#c9d6e3;background:rgba(8,22,35,.82)' }, 'Réalité augmentée complète (pose sur une surface) : Chrome sur Android compatible ARCore. Sur iPhone et ailleurs : caméra + 3D, ou 3D seule. Cartes : photos aériennes et plan IGN (Géoplateforme), bâtiments et terrains OpenStreetMap.'));
       return;
     }
     if (mode === 'regles') { var pageR = el('div', { class: 'cbar-hub', style: 'display:block' }); root.appendChild(pageR); var sid = (data && SPORT_OF[data.sport]) || 'football'; showRules(sid, null, function () { open('hub', data); }); return; }
