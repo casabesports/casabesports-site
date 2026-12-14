@@ -117,13 +117,13 @@
   }
   var PCOL = { but: GOLD, tir: '#ffffff', occasion: CYAN, recup: '#4fbf86', perte: RED, faute: '#c98bff', cpa: '#9aa6b4', fort: GOLD, arret: '#4fbf86', ace: GOLD, contre: CYAN, plaquage: '#4fbf86' };
 
-  /* ---------- Styles : fond de mer, thème BE+ (bleu nuit, or, League Spartan), angles droits ---------- */
+  /* ---------- Styles : fond photo du Mont-Saint-Michel à marée haute (assets/analyse/), thème BE+ (bleu nuit, or, League Spartan), angles droits ---------- */
   function css() {
     if (document.getElementById('cbav-css')) return;
     var SP = '"League Spartan","Arial Black",system-ui,sans-serif';
     var c = '#cbav{position:fixed;inset:0;z-index:9999;color:#f4efe2;font-family:"League Spartan",Mulish,system-ui,sans-serif;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);' +
-        'background:linear-gradient(180deg,rgba(8,20,32,.35),rgba(8,20,32,.55)),#0b1d2b url(assets/discussions/mer-paysage.jpg) center 62%/cover no-repeat;overflow:hidden}' +
-      '@media (max-aspect-ratio:3/4){#cbav{background-image:linear-gradient(180deg,rgba(8,20,32,.35),rgba(8,20,32,.55)),url(assets/discussions/mer-portrait.jpg);background-position:center}}' +
+        'background:linear-gradient(180deg,rgba(8,20,32,.55),rgba(8,20,32,.76)),#0b1d2b url(assets/analyse/fond-paysage.jpg) right 55%/cover no-repeat;overflow:hidden}' +
+      '@media (max-aspect-ratio:3/4){#cbav{background-image:linear-gradient(180deg,rgba(8,20,32,.55),rgba(8,20,32,.76)),url(assets/analyse/fond-portrait.jpg);background-position:70% center}}' +
       '#cbav .av-sea,#cbav .av-horizon{display:none}' +
       '#cbav *{box-sizing:border-box}' +
       '#cbav .av-sea{position:absolute;left:0;right:0;bottom:0;height:46%;pointer-events:none;z-index:0;opacity:.9}' +
