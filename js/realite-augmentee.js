@@ -250,6 +250,16 @@
       if (out.onAspect) out.onAspect(w, h);
     }
     window.addEventListener('resize', resize);
+    // précision de profondeur : le plan proche suit la distance de la caméra (sinon les surfaces très proches, parquet/bordure,
+    // lignes/pelouse, « se battent » et dessinent des dents de scie qui scintillent)
+    var rootW = new THREE.Vector3(), near0 = camera.near, render0 = renderer.render.bind(renderer);
+    renderer.render = function (sc, cam) {
+      if (cam === camera && !(renderer.xr && renderer.xr.isPresenting)) {
+        root.getWorldPosition(rootW); var d = cam.position.distanceTo(target), h = Math.abs(cam.position.y - rootW.y), m = Math.min(d, Math.max(h, d * 0.2));
+        var n = Math.max(near0, Math.min(2, m * 0.05)); if (Math.abs(n - cam.near) > cam.near * 0.05) { cam.near = n; cam.updateProjectionMatrix(); }
+      }
+      return render0(sc, cam);
+    };
     var out = { THREE: THREE, renderer: renderer, scene: scene, camera: camera, root: root, view: view, limits: limits, target: target, placeCam: placeCam, resize: resize, real: !!opts.real, frame: null };
     return out;
   }
@@ -451,8 +461,9 @@
       P();
     } else if (id === 'basket') {
       g.fillStyle = '#17324f'; g.fillRect(0, 0, w, h);
-      M(); var R2 = rng(9);
-      for (var px = 0; px < W; px += 0.22) for (var py = -R2() * 2; py < L; py += 2.4) { g.fillStyle = lerpCol('#c08a52', '#d8a874', R2()); g.fillRect(px, py, 0.215, 2.38); }
+      M(); var R2 = rng(9); g.save(); g.beginPath(); g.rect(0, 0, W, L); g.clip(); // lames du parquet coupées net au bord du terrain
+      for (var px = 0; px < W; px += 0.22) for (var py = -R2() * 2; py < L; py += 2.4) { g.fillStyle = lerpCol('#c08a52', '#d8a874', R2()); g.fillRect(px, py, Math.min(0.215, W - px), 2.38); }
+      g.restore();
       g.fillStyle = 'rgba(17,40,70,.9)'; g.fillRect(W / 2 - 2.45, 0, 4.9, 5.8); g.fillRect(W / 2 - 2.45, L - 5.8, 4.9, 5.8);
       line(0.05); g.strokeRect(0, 0, W, L); hl(L / 2); circ(W / 2, L / 2, 1.8);
       [0, 1].forEach(function (e) {
@@ -512,7 +523,9 @@
     return { canvas: c, Wm: Wm, Hm: Hm };
   }
   // petite texture de relief (grain de l'herbe, du parquet…) répétée sur la surface
-  function bumpCanvas(seed) { var c = document.createElement('canvas'); c.width = c.height = 256; var g = c.getContext('2d'); g.fillStyle = '#808080'; g.fillRect(0, 0, 256, 256); noise(g, 256, 256, 120, seed); return c; }
+  // relief doux (bruit flouté) : un bruit pixel par pixel scintille et dessine des moirés quand le terrain est vu de loin ou de biais
+  function bumpCanvas(seed) { var s = document.createElement('canvas'); s.width = s.height = 64; var gs = s.getContext('2d'); gs.fillStyle = '#808080'; gs.fillRect(0, 0, 64, 64); noise(gs, 64, 64, 90, seed);
+    var c = document.createElement('canvas'); c.width = c.height = 256; var g = c.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; for (var i = -1; i <= 1; i++) for (var j = -1; j <= 1; j++) g.drawImage(s, i * 256, j * 256, 256, 256); return c; }
   function groundCanvas(col, amp, seed) { var c = document.createElement('canvas'); c.width = c.height = 256; var g = c.getContext('2d'); g.fillStyle = col; g.fillRect(0, 0, 256, 256); blotches(g, 256, 256, 30, ['rgba(0,0,0,.06)', 'rgba(255,255,255,.05)'], seed, 30); noise(g, 256, 256, amp, seed); return c; }
 
   /* ---------- Carte réelle : photos aériennes, plans, bâtiments, terrain retrouvé ---------- */
@@ -982,7 +995,7 @@
   function buildStadium(K, sp, o) {
     var THREE = K.THREE, V = new THREE.Group(), W = sp.wid, L = sp.len, mg = sp.mg, res = { group: V, lamps: [], masts: [], y0: 0, ticks: [] };
     var sc = surfaceCanvas(sp, { surface: o.surface });
-    var bump = new THREE.CanvasTexture(bumpCanvas(3)); bump.wrapS = bump.wrapT = THREE.RepeatWrapping; bump.repeat.set(sc.Wm / 1.5, sc.Hm / 1.5);
+    var bump = new THREE.CanvasTexture(bumpCanvas(3)); bump.anisotropy = 8; bump.wrapS = bump.wrapT = THREE.RepeatWrapping; bump.repeat.set(sc.Wm / 1.5, sc.Hm / 1.5);
     var grassy = sp.kind === 'stade' || (sp.id === 'tennis' && o.surface === 'gazon'), clay = sp.id === 'tennis' && o.surface === 'terre';
     var surfMat = new THREE.MeshStandardMaterial({ map: K.tex(sc.canvas), bumpMap: bump, bumpScale: grassy || clay ? 0.008 : 0.002, roughness: grassy || clay ? 0.96 : sp.id === 'basket' ? 0.38 : 0.6, metalness: 0 });
     var path = 3, kitA = o.kit[1], kitB = o.kit[2];
@@ -1713,8 +1726,10 @@
       tokens.forEach(function (tk, i) { if (!tk.rig) return; var pa = tk.opp != null ? A.opp && A.opp[tk.opp] : A.pos[i]; if (!pa) return; var d = Math.hypot(pa[0] - A.ball[0], pa[1] - A.ball[1]); if (d < md) { md = d; best = tk; } });
       if (!best) return;
       var big = !!B.goal || bd > 30 || (B.lob || 0) > 0.5, act = HAND_SPORTS[id] && !(id === 'rugby' && big && (B.lob || 0) > 0.5) ? 'throw' : big ? 'kick' : 'pass';
-      if (id === 'waterpolo') act = 'throw'; else if (id === 'tennis') { act = 'swing'; best.st.actSide = Math.random() < 0.6 ? 1 : -1; } else if (id === 'roller') act = 'slap';
-      best.st.act = act; best.st.actT = 0; best.st.actDur = act === 'throw' ? 0.55 : act === 'swing' ? 0.6 : act === 'slap' ? (big ? 0.5 : 0.38) : big ? 0.5 : 0.36;
+      if (id === 'waterpolo') act = 'throw'; else if (id === 'tennis') { act = sm.i === 0 ? 'serve' : 'swing'; best.st.actSide = Math.random() < 0.6 ? 1 : -1; } else if (id === 'roller') act = 'slap';
+      else if (id === 'basket') act = B.goal ? 'shoot' : 'throw'; else if (id === 'hand' && B.goal) act = 'jumpthrow';
+      else if (id === 'volley') { var nx2 = sm.steps[(sm.i + 2) % n]; act = nx2 && nx2.goal ? 'set' : B.goal ? 'spike' : (sm.i === 0 ? 'dig' : 'set'); if (B.goal) act = 'spike'; }
+      best.st.act = act; best.st.actT = 0; best.st.actDur = act === 'shoot' || act === 'jumpthrow' || act === 'spike' ? 0.8 : act === 'serve' ? 0.9 : act === 'set' || act === 'dig' ? 0.5 : act === 'throw' ? 0.55 : act === 'swing' ? 0.6 : act === 'slap' ? (big ? 0.5 : 0.38) : big ? 0.5 : 0.36;
     }
     function build() {
       if (sim) { sim = null; hush(); setSimBtn(); }
@@ -2269,7 +2284,38 @@
         g.position.y = y0u + (run && !tk.rig ? Math.abs(Math.sin(now / 85)) * hs * 0.12 : 0);
         g.rotation.y = angTo(g.rotation.y, run ? (op ? Math.atan2(dx, dz) : Math.atan2(-dx, -dz)) : 0, run ? 0.14 : 0.04);
       });
-      if (ball) { var ba = toPos(A.ball), bb = toPos(B.ball), d = ba.distanceTo(bb); ball.position.lerpVectors(ba, bb, e); ball.position.y = y0u + Math.sin(Math.PI * Math.min(1, e)) * Math.min(0.08, d * 0.12) * (B.lob == null ? 0.15 : B.lob) * (moving ? 1 : 0); }
+      if (ball && !placeBall(s, A, B, m, e, moving, now, hs)) { var ba = toPos(A.ball), bb = toPos(B.ball), d = ba.distanceTo(bb); ball.position.lerpVectors(ba, bb, e); ball.position.y = y0u + Math.sin(Math.PI * Math.min(1, e)) * Math.min(0.08, d * 0.12) * (B.lob == null ? 0.15 : B.lob) * (moving ? 1 : 0); }
+    }
+    /* ----- Le ballon selon les règles de chaque discipline : au pied (football), dans les mains (handball, rugby, water-polo),
+       en dribble (basket), au bout de la crosse (roller). Il reste collé au porteur, part au début de l'action et arrive
+       dans les mains (ou les pieds) du receveur. Au rugby, la passe part vers l'arrière, avant que le receveur ne s'élance. ----- */
+    var BALL_MODE = { football: 'pied', hand: 'main', rugby: 'main', waterpolo: 'nage', basket: 'dribble', roller: 'crosse' };
+    function holderOf(st, bp) { var best = null, md = 8; if (!st || !bp) return null; tokens.forEach(function (tk, i) { if (!tk.g || tk.g === ball) return; var q = tk.opp != null ? st.opp && st.opp[tk.opp] : st.pos[i]; if (!q) return; var d = Math.hypot(q[0] - bp[0], q[1] - bp[1]); if (d < md) { md = d; best = tk; } }); return best; }
+    function handPos(tk, mode, hs, now) {
+      var g = tk.g, r = g.rotation.y, op = tk.opp != null, fx = op ? Math.sin(r) : -Math.sin(r), fz = op ? Math.cos(r) : -Math.cos(r), sx = -fz, sz = fx, v = new THREE.Vector3(g.position.x, y0u, g.position.z);
+      if (mode === 'pied') { v.x += fx * hs * 0.2; v.z += fz * hs * 0.2; }
+      else if (mode === 'crosse') { v.x += fx * hs * 0.42 + sx * hs * 0.12; v.z += fz * hs * 0.42 + sz * hs * 0.12; }
+      else if (mode === 'dribble') { v.x += fx * hs * 0.12 + sx * hs * 0.2; v.z += fz * hs * 0.12 + sz * hs * 0.2; v.y += hs * 0.42 * Math.abs(Math.sin(now / 190 + (tk.st ? tk.st.seed : 0))); }
+      else if (mode === 'nage') { v.x += fx * hs * 0.1 + sx * hs * 0.1; v.z += fz * hs * 0.1 + sz * hs * 0.1; v.y += hs * 0.38; }
+      else { v.x += fx * hs * 0.14 + sx * hs * 0.1; v.z += fz * hs * 0.14 + sz * hs * 0.1; v.y += hs * 0.55; }
+      return v;
+    }
+    function placeBall(s, A, B, m, e, moving, now, hs) {
+      var mode = BALL_MODE[sp().id]; if (!mode || !A.ball || !B.ball) return false;
+      var c = s.bc && s.bc.i === s.i ? s.bc : (s.bc = { i: s.i, a: holderOf(A, A.ball), b: holderOf(B, B.ball), rel: null });
+      if (!c.a) return false;
+      tokens.forEach(function (tk) { if (tk.st) { tk.st.dribble = mode === 'dribble' && (tk === c.a || tk === c.b); tk.st.hold = mode === 'main' && sp().id === 'rugby' && (tk === c.a || tk === c.b); } });
+      var target = c.b ? null : toPos(B.ball); if (!c.b && !B.goal && !moving) return false;
+      if (c.b === c.a || (!c.b && !B.goal && Math.hypot(B.ball[0] - A.ball[0], B.ball[1] - A.ball[1]) < 4)) { ball.position.copy(handPos(c.a, mode, hs, now)); return true; } // il garde le ballon
+      var pA = function (tk) { var i = tokens.indexOf(tk); return tk.opp != null ? A.opp && A.opp[tk.opp] : A.pos[i]; }, qa = pA(c.a), qb = c.b && pA(c.b);
+      var dist = c.b && qa && qb ? Math.hypot(qb[0] - qa[0], qb[1] - qa[1]) : 30, r0 = 0.05, fd = Math.max(0.18, Math.min(0.6, dist / (mode === 'pied' ? 75 : 60))), f = Math.max(0, Math.min(1, (m - r0) / fd));
+      if (m < r0) { ball.position.copy(handPos(c.a, mode, hs, now)); return true; }
+      if (!c.rel) c.rel = handPos(c.a, mode === 'dribble' ? 'main' : mode, hs, now);
+      var end = c.b ? handPos(c.b, mode === 'dribble' ? 'main' : mode, hs, now) : new THREE.Vector3(target.x, y0u + (sp().id === 'basket' ? hs * 1.7 : hs * 0.3), target.z);
+      if (f >= 1) { ball.position.copy(c.b ? handPos(c.b, mode, hs, now) : end); if (!c.b && sp().id === 'basket') ball.position.y = Math.max(y0u, end.y - (m - r0 - fd) * hs * 6); return true; }
+      var lob = B.lob == null ? (mode === 'pied' || mode === 'crosse' ? 0.15 : 0.35) : B.lob, d = c.rel.distanceTo(end);
+      ball.position.lerpVectors(c.rel, end, f); ball.position.y += Math.sin(Math.PI * f) * Math.min(0.08, d * 0.12) * (mode === 'crosse' ? 0 : lob);
+      if (mode === 'pied' && lob < 0.35) ball.position.y = Math.max(y0u, ball.position.y); return true;
     }
     /* ----- Outils du coach : vidéo (montage avec pause), affichage sur la TV ----- */
     var rec = null, recBtn = tool('⏺', 'Vidéo', function () { if (rec) stopRec(); else startRec(); }, 'Enregistrer une vidéo');
