@@ -291,8 +291,11 @@
     if (css) return; css = true;
     document.head.appendChild(E('style', { text: '' +
       '.rt-ui{font-family:var(--font-body,system-ui,sans-serif);font-size:14px;color:#111;box-sizing:border-box}.rt-ui *{box-sizing:border-box}' +
-      '.rt-fab{position:fixed;left:16px;bottom:calc(150px + env(safe-area-inset-bottom,0px));z-index:2147482990;background:#0b0b0b;color:#fff;border:2px solid #fff;font-weight:800;padding:.6rem .9rem;min-height:44px;cursor:pointer;box-shadow:0 10px 30px -10px rgba(0,0,0,.6)}' +
-      '.rt-fab[aria-pressed="true"]{background:#fff;color:#0b0b0b;border-color:#0b0b0b}' +
+      // crayon seul dans un petit rond, plus petit que la bulle Casa IA (56 px ordinateur, 44 px téléphone)
+      '.rt-fab{position:fixed;left:16px;bottom:calc(150px + env(safe-area-inset-bottom,0px));z-index:2147482990;width:36px;height:36px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#10283a;color:#f2b33d;border:1.5px solid #fff;cursor:pointer;box-shadow:0 6px 18px -6px rgba(0,0,0,.55)}' +
+      '.rt-fab svg{width:16px;height:16px;display:block}' +
+      '.rt-fab[aria-pressed="true"]{background:#f2b33d;color:#10283a;border-color:#10283a}' +
+      '@media (max-width:760px){.rt-fab{width:32px;height:32px}.rt-fab svg{width:14px;height:14px}}' +
       'body.rt-on main *:not(.rt-ui):hover{cursor:crosshair}' +
       '.rt-hl{outline:2px dashed #e0a100 !important;outline-offset:2px}.rt-mv{outline:2px dashed #1a73e8 !important;outline-offset:3px}body.rt-drag,body.rt-drag *{cursor:move !important;touch-action:none !important;user-select:none !important}.rt-panel.rt-ghost{opacity:.35}.rt-panel.rt-ghost:hover{opacity:1}.rt-pos{font-size:13px;color:#555;flex:1}' +
       '.rt-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:2147482991;display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;justify-content:center;background:#0b0b0b;color:#fff;border:2px solid #fff;padding:.55rem .75rem;max-width:calc(100vw - 24px);width:max-content}' +
@@ -351,12 +354,13 @@
     var show = isAdmin() && !adminOpen();
     if (show && !fab) {
       addCss();
-      fab = E('button', { type: 'button', class: 'rt-ui rt-fab', translate: 'no', 'aria-pressed': 'false', title: 'Modifier les textes et les images de cette page', onclick: function () { if (EN) { say('Passez le site en français (bouton FR) pour retoucher ; vous pourrez ajouter la version anglaise.'); return; } if (on) stop(); else begin(); } }, ['✎ Retoucher']);
+      fab = E('button', { type: 'button', class: 'rt-ui rt-fab', translate: 'no', 'aria-pressed': 'false', title: 'Modifier les textes et les images de cette page', onclick: function () { if (EN) { say('Passez le site en français (bouton FR) pour retoucher ; vous pourrez ajouter la version anglaise.'); return; } if (on) stop(); else begin(); } });
+      fab.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>';
       document.body.appendChild(fab);
     }
     if (!show && fab) { if (on) stop(); fab.remove(); fab = null; if (bar) { bar.remove(); bar = null; } }
     if (show && !bar && W && !saved()) renderBar();
-    if (fab) { fab.setAttribute('aria-pressed', on ? 'true' : 'false'); fab.textContent = on ? '✓ Retouche activée' : '✎ Retoucher'; }
+    if (fab) { fab.setAttribute('aria-pressed', on ? 'true' : 'false'); var lib = on ? 'Retouche activée : toucher pour arrêter' : 'Retoucher cette page'; fab.setAttribute('aria-label', lib); fab.title = lib; }
   }
   function unhl() { if (hoverEl) { hoverEl.classList.remove('rt-hl'); hoverEl = null; } }
   function ownText(el) { for (var c = el.firstChild; c; c = c.nextSibling) if (c.nodeType === 3 && norm(c.nodeValue)) return true; return false; }

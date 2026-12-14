@@ -235,7 +235,10 @@ html[data-cb-theme], body { background: var(--bg, #ffffff); }
 .tfc-prix { font: 900 2.4rem/1 'League Spartan', 'Arial Black', sans-serif; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .tfc-prix small { font: 700 13px 'League Spartan', sans-serif; color: var(--muted); }
 .tfc-an { font-size: 12.5px; color: var(--muted); margin-top: .25rem; }
-.tfc-fond { display: inline-block; margin-top: .55rem; font-size: 12px; font-weight: 700; background: #fff6e2; color: #6b4700; padding: .2rem .5rem; border: 1px solid #f2d18a; white-space: nowrap; }
+.tfc-fond { display: block; margin-top: .4rem; font-size: 12px; font-weight: 600; color: var(--muted, #5b6b7a); white-space: nowrap; }
+.tfc-fond b { color: #8a5d00; font-weight: 800; }
+[data-cb-theme="dark"] .tfc-fond b { color: var(--sun, #f2b33d); }
+.tf-fond-haut { margin: 0 0 .9rem; }
 .tfc-g { background: #10283a; color: #fff; font: 800 12.5px/1.2 'League Spartan', 'Arial Black', sans-serif; letter-spacing: .13em; text-transform: uppercase; padding: .6rem .9rem .5rem; }
 .tfc-g i { font-style: normal; color: var(--sun, #f2b33d); }
 .tfc-row { border-bottom: 1px solid var(--line); }
@@ -267,7 +270,7 @@ html[data-cb-theme], body { background: var(--bg, #ffffff); }
   .tfc-prix { font-size: 1.5rem; }
   .tfc-prix small { display: block; font-size: 10.5px; }
   .tfc-an { font-size: 10.5px; }
-  .tfc-fond { font-size: 9px; padding: .15rem .25rem; letter-spacing: -.01em; }
+  .tfc-fond { font-size: 10px; letter-spacing: -.01em; white-space: normal; }
   .tfc-tag { font-size: 8.5px; padding: .22rem .35rem .18rem; }
   .tfc-lib { grid-column: 1 / -1; padding: .7rem .7rem .1rem; font-size: 13px; }
   .tfc-lib em { font-size: 11px; }
@@ -3652,7 +3655,11 @@ html[data-decor="papier"] .art-txt { font-family: 'Source Serif 4', Georgia, ser
 .abi * { border-radius: 0 !important; }
 .abi-grain { position: absolute; inset: 0; pointer-events: none; z-index: 5; opacity: .07; mix-blend-mode: overlay;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
-.abi-sc { position: relative; --p: 0; }
+.abi-sc { position: relative; z-index: 1; --p: 0; }
+/* Fond fixe : la photo d'ouverture (Fort de l'île Pelée, la mer) reste visible derrière tous les chapitres */
+.abi-fond { position: sticky; top: 0; height: 100vh; height: 100svh; margin-bottom: -100vh; margin-bottom: -100svh; z-index: 0; overflow: hidden; background: var(--n2); pointer-events: none; }
+.abi-fond img { width: 100%; height: 100%; object-fit: cover; display: block; filter: grayscale(1) contrast(1.1) brightness(1.15); mix-blend-mode: luminosity; }
+.abi-fond::before { content: ''; position: absolute; inset: 0; z-index: 1; background: var(--n2); mix-blend-mode: color; }
 .abi-pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; display: flex; flex-direction: column; justify-content: center; padding: 96px clamp(22px, 7vw, 120px) 56px; box-sizing: border-box; }
 .abi-eb { display: inline-flex; align-items: center; gap: 14px; font: 600 12.5px/1 'League Spartan', sans-serif; letter-spacing: .28em; text-transform: uppercase; color: var(--or); margin-bottom: 26px; }
 .abi-eb::before { content: ''; width: 38px; height: 2px; background: var(--or); }
@@ -3681,7 +3688,7 @@ html[data-decor="papier"] .art-txt { font-family: 'Source Serif 4', Georgia, ser
   transform: scale(calc(1.08 + var(--p) * .22)) translateY(calc(var(--p) * -3%)); transform-origin: 50% 40%; will-change: transform; }
 .abi-ouv-img::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(16,40,58,.05), rgba(1,33,63,.25) 45%, rgba(1,33,63,.88) 82%, var(--n1)); mix-blend-mode: normal; }
 .abi-ouv-img::before { content: ''; position: absolute; inset: 0; z-index: 1; background: var(--n2); mix-blend-mode: color; }
-.abi-ouv-voile { position: absolute; inset: 0; background: var(--n1); opacity: calc(var(--p) * 1.1); }
+.abi-ouv-voile { position: absolute; inset: 0; background: var(--n1); opacity: calc(var(--p) * .74); }
 .abi-horizon { position: absolute; left: 0; right: 0; top: 62%; height: 1px; background: linear-gradient(90deg, transparent, var(--or) 30%, var(--or) 70%, transparent); transform: scaleX(calc(.15 + var(--p) * 1.4)); opacity: calc(.75 - var(--p)); }
 .abi-ouv-txt { position: relative; z-index: 2; max-width: 1100px; transform: translateY(calc(var(--p) * -22vh)); opacity: calc(1.25 - var(--p) * 1.6); }
 .abi-h1 { margin: 0 0 26px; font: 800 clamp(42px, 7.4vw, 118px)/.94 'League Spartan', 'Arial Black', sans-serif; letter-spacing: -.035em; text-transform: uppercase; color: #fff;
@@ -3698,13 +3705,13 @@ html[data-decor="papier"] .art-txt { font-family: 'Source Serif 4', Georgia, ser
 .abi-defiler:focus-visible { outline: 2px solid var(--or); outline-offset: 6px; }
 
 /* 2. Manifeste : le texte s'allume de haut en bas (--q de chaque paragraphe) */
-.abi-man { height: 260vh; background: var(--n1); }
+.abi-man { height: 260vh; background: rgba(1,33,63,.74); }
 .abi-man-in { max-width: 1060px; }
 .abi-lecture { --q: 0; margin: 0 0 .8em; font: 600 clamp(21px, 2.75vw, 44px)/1.24 'League Spartan', sans-serif; letter-spacing: -.012em;
   color: transparent; -webkit-background-clip: text; background-clip: text;
   background-image: linear-gradient(180deg, #fff calc(var(--q) * 100% - 6%), rgba(255,255,255,.16) calc(var(--q) * 100% + 6%)); }
 .abi-lecture:first-of-type { font-size: clamp(25px, 3.6vw, 58px); line-height: 1.12; }
-.abi-cit { height: 180vh; background: var(--n0); }
+.abi-cit { height: 180vh; background: rgba(0,15,31,.78); }
 .abi-cit .abi-pin { align-items: flex-start; }
 .abi-cit-txt { margin: 0; max-width: 1150px; font: 800 clamp(30px, 5.4vw, 88px)/1.02 'League Spartan', 'Arial Black', sans-serif; letter-spacing: -.03em; text-transform: uppercase; color: #fff;
   clip-path: inset(0 calc(100% - var(--p) * 180%) 0 0); position: relative; padding-left: clamp(18px, 2.4vw, 34px); border-left: 6px solid var(--or); }
@@ -3712,7 +3719,7 @@ html[data-decor="papier"] .art-txt { font-family: 'Source Serif 4', Georgia, ser
 .abi-cit-fin span { display: inline; background: var(--or); color: var(--n2); font: 700 clamp(17px, 1.6vw, 24px)/1.5 'League Spartan', sans-serif; padding: .2em .45em .1em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 
 /* 3. Le parcours : frise horizontale */
-.abi-par { background: var(--n2); }
+.abi-par { background: rgba(16,40,58,.8); }
 .abi-par .abi-pin { padding: 0; justify-content: flex-start; }
 .abi-par-tete { position: absolute; top: 92px; left: clamp(22px, 7vw, 120px); z-index: 3; }
 .abi-piste { display: flex; height: 100%; will-change: transform; transform: translate3d(var(--tx, 0px), 0, 0); }
@@ -3732,7 +3739,7 @@ html[data-decor="papier"] .art-txt { font-family: 'Source Serif 4', Georgia, ser
 .abi-ligne i { position: absolute; inset: 0; background: var(--or); transform-origin: 0 50%; transform: scaleX(var(--p)); }
 
 /* 4. La raison d'être */
-.abi-rai { height: 300vh; background: var(--n1); }
+.abi-rai { height: 300vh; background: rgba(1,33,63,.76); }
 .abi-rai-titre { margin: 0 0 clamp(34px, 6vh, 64px); font: 800 clamp(34px, 5.6vw, 92px)/.98 'League Spartan', 'Arial Black', sans-serif; letter-spacing: -.03em; text-transform: uppercase; color: #fff; max-width: 14ch; }
 .abi-piliers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border-top: 1px solid rgba(255,255,255,.18); }
 .abi-pil { padding: 26px clamp(14px, 2vw, 30px) 0 0; opacity: .28; transition: opacity .5s ease, transform .5s ease; position: relative; }
@@ -3744,7 +3751,7 @@ html[data-decor="papier"] .art-txt { font-family: 'Source Serif 4', Georgia, ser
 .abi-pil p { margin: 0; color: var(--t2); font-size: clamp(14.5px, 1.05vw, 16.5px); line-height: 1.6; max-width: 34ch; }
 
 /* 5. La conviction : projecteur */
-.abi-con { height: 220vh; background: var(--n0); }
+.abi-con { height: 220vh; background: rgba(0,15,31,.78); }
 .abi-projo { position: absolute; inset: 0; pointer-events: none;
   background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(242,179,61,calc(.10 + var(--p) * .22)) 0, rgba(242,179,61,.05) 18%, transparent calc(30% + var(--p) * 40%)); }
 .abi-con-in { position: relative; max-width: 1100px; }
@@ -3754,7 +3761,7 @@ html[data-decor="papier"] .art-txt { font-family: 'Source Serif 4', Georgia, ser
 .abi-con-suite { margin: 0; font: 500 clamp(18px, 1.8vw, 27px)/1.45 'League Spartan', sans-serif; color: var(--or); opacity: calc(var(--p) * 2.4 - .6); }
 
 /* 6. Ensemble */
-.abi-ens { background: var(--n2); border-top: 4px solid var(--or); }
+.abi-ens { background: rgba(16,40,58,.84); border-top: 4px solid var(--or); }
 .abi-ens-in { position: relative; padding: clamp(80px, 14vh, 150px) clamp(22px, 7vw, 120px) clamp(70px, 12vh, 130px); max-width: 1200px; }
 .abi-h2 { margin: 0 0 26px; line-height: 1.25; }
 .abi-h2 span { display: inline; background: #fff; color: var(--n2); font: 800 clamp(30px, 4.2vw, 60px)/1.18 'League Spartan', sans-serif; text-transform: uppercase; letter-spacing: -.02em; padding: .1em .22em .02em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
@@ -8274,6 +8281,7 @@ img, video, canvas, svg { max-width: 100%; }
       <p class="tf-intro">{{partTarifs.intro}}</p>
       <sc-if value="{{partTarifs.cmp.hasEtapes}}" hint-placeholder-val="{{ true }}"><ol class="tfc-etapes"><sc-for list="{{partTarifs.cmp.etapes}}" as="et" hint-placeholder-count="3"><li><b>{{et.n}}</b>{{et.t}}</li></sc-for></ol></sc-if>
       <sc-if value="{{partTarifs.cmp.has}}" hint-placeholder-val="{{ true }}">
+        <sc-if value="{{partTarifs.hasFondateur}}" hint-placeholder-val="{{ true }}"><p class="tf-fond tf-fond-haut">{{partTarifs.fondateur}}</p></sc-if>
         <div class="tfc" role="table" aria-label="Comparer les packs partenaires">
           <div class="tfc-head" role="row" style="{{partTarifs.cmp.cols}}">
             <div class="tfc-vide" role="columnheader"><span class="sr-only">Ce que vous recevez</span></div>
@@ -8284,7 +8292,7 @@ img, video, canvas, svg { max-width: 100%; }
                 <sc-if value="{{n.hasPourqui}}" hint-placeholder-val="{{ true }}"><span class="tfc-pq">{{n.pourqui}}</span></sc-if>
                 <span class="tfc-prix">{{n.mois}}<small> {{n.unite}} / mois</small></span>
                 <span class="tfc-an">ou {{n.an}} {{n.unite}} / an</span>
-                <sc-if value="{{n.hasFond}}" hint-placeholder-val="{{ true }}"><span class="tfc-fond">{{n.fond}}</span></sc-if>
+                <sc-if value="{{n.hasFond}}" hint-placeholder-val="{{ true }}"><span class="tfc-fond">{{n.fondLib}} <b>{{n.fond}}</b></span></sc-if>
               </div>
             </sc-for>
           </div>
@@ -8309,8 +8317,8 @@ img, video, canvas, svg { max-width: 100%; }
           </div>
         </div>
       </sc-if>
-      <sc-if value="{{partTarifs.hasFondateur}}" hint-placeholder-val="{{ true }}"><p class="tf-fond">{{partTarifs.fondateur}}</p></sc-if>
       <sc-if value="{{partTarifs.cmp.non}}" hint-placeholder-val="{{ false }}">
+      <sc-if value="{{partTarifs.hasFondateur}}" hint-placeholder-val="{{ true }}"><p class="tf-fond">{{partTarifs.fondateur}}</p></sc-if>
       <div class="tf-nivs">
         <sc-for list="{{partTarifs.niveaux}}" as="n" hint-placeholder-count="3">
           <div class="{{n.cls}}">
@@ -8360,7 +8368,7 @@ img, video, canvas, svg { max-width: 100%; }
     <div style="max-width: 1440px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-start">
       <!-- barre latérale -->
       <aside class="glass rx-aside" style="flex: 1 1 220px; max-width: 260px; border: 1px solid var(--line); border-radius: 0; padding: 1rem; position: sticky; top: 96px">
-        <div class="cond" style="font-size: 12px; color: var(--gold-text)">Espace rédaction</div>
+        <div class="cond" style="font-size: 12px; color: var(--gold-text)">Rédaction</div>
         <div class="ttl" style="font-size: 22px; margin-bottom: .2rem">{{me.name}}</div>
         <div style="font-size: 13px; color: var(--muted); margin-bottom: 1rem">{{me.roleLabel}}</div>
         <div class="rx-nav" style="display: flex; flex-direction: column; gap: .2rem">
@@ -8379,14 +8387,14 @@ img, video, canvas, svg { max-width: 100%; }
       </aside>
 
       <div style="flex: 999 1 640px; min-width: 0">
-        <div class="rx-topbar"><span class="cond rx-crumb">Espace rédaction · {{rx.crumb}}</span><span class="mn-top"><sc-if value="{{man.ici.show}}" hint-placeholder-val="{{ true }}"><button type="button" class="mn-topbtn" onClick="{{man.ici.open}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"></path><path d="M4 21V5M9 8h6M9 12h6"></path></svg>Manuel</button></sc-if><button type="button" class="rx-help" onClick="{{rx.aide.open}}" aria-label="Aide en ligne" title="Aide en ligne"><span aria-hidden="true">?</span></button></span></div>
+        <div class="rx-topbar"><span class="cond rx-crumb">Rédaction · {{rx.crumb}}</span><span class="mn-top"><sc-if value="{{man.ici.show}}" hint-placeholder-val="{{ true }}"><button type="button" class="mn-topbtn" onClick="{{man.ici.open}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"></path><path d="M4 21V5M9 8h6M9 12h6"></path></svg>Manuel</button></sc-if><button type="button" class="rx-help" onClick="{{rx.aide.open}}" aria-label="Aide en ligne" title="Aide en ligne"><span aria-hidden="true">?</span></button></span></div>
         <sc-if value="{{rxSrvSql}}" hint-placeholder-val="{{ false }}"><div class="rx-alert rx-srv" role="status"><strong>Étape à faire :</strong> lancer le fichier <code>supabase/redaction.sql</code> dans Supabase (guide : docs/ESPACE-ADMIN.md, partie « Rédaction »). D’ici là, les articles écrits ici ne sont pas enregistrés et disparaissent en fermant la page.</div></sc-if>
         <sc-if value="{{rxSrvErr}}" hint-placeholder-val="{{ false }}"><div class="rx-alert rx-srv" role="status"><strong>Articles non chargés :</strong> {{rxSrvMsg}}. Vérifiez votre connexion puis rechargez la page.</div></sc-if>
         <sc-if value="{{rxSrvOk}}" hint-placeholder-val="{{ false }}"><div class="rx-srv-ok" role="status">{{rxSrvLabel}}</div></sc-if>
         <!-- ESPACE CLUB : accueil (correspondant de club) -->
         <sc-if value="{{rs.club.tabHome}}" hint-placeholder-val="{{ false }}">
           <div class="glass rx-card cl-card">
-            <div class="cl-head"><span class="cl-mono" aria-hidden="true">{{rs.club.init}}</span><div><div class="eb">Espace club · {{rs.club.sport}} · {{rs.club.city}}</div><h1 class="h2 cl-title">{{rs.club.club}}</h1></div></div>
+            <div class="cl-head"><span class="cl-mono" aria-hidden="true">{{rs.club.init}}</span><div><div class="eb">Club · {{rs.club.sport}} · {{rs.club.city}}</div><h1 class="h2 cl-title">{{rs.club.club}}</h1></div></div>
             <p class="tr-p">Racontez la vie du club : la rédaction de Casa Besports relit chaque contenu avant de le publier. Choisissez un modèle, remplissez les champs, ajoutez une photo dont vous avez les droits.</p>
             <div class="cl-kpis"><sc-for list="{{rs.club.kpis}}" as="k" hint-placeholder-count="4"><button type="button" class="cl-kpi" onClick="{{k.go}}"><span class="num">{{k.v}}</span><span class="cond">{{k.l}}</span></button></sc-for></div>
             <div class="eb" style="margin: 1.4rem 0 .6rem">Nouveau contenu</div>
@@ -8448,7 +8456,7 @@ img, video, canvas, svg { max-width: 100%; }
         <!-- ESPACE CLUB : bonnes pratiques -->
         <sc-if value="{{rs.club.tabCharte}}" hint-placeholder-val="{{ false }}">
           <div class="glass rx-card cl-card cl-charte">
-            <div class="rx-head"><div><div class="eb">Espace club</div><h1 class="h2">Bonnes pratiques</h1></div></div>
+            <div class="rx-head"><div><div class="eb">Club</div><h1 class="h2">Bonnes pratiques</h1></div></div>
             <ol class="cl-ol">
               <li><strong>Relecture.</strong> Rien n’est publié sans la rédaction. Elle peut corriger, demander des précisions ou ne pas retenir un contenu ; vous voyez sa réponse dans « Mes contenus ».</li>
               <li><strong>Photos.</strong> Utilisez des photos dont vous connaissez l’auteur, créditez-le, et ayez l’accord des personnes reconnaissables. Pour un mineur, l’accord écrit de ses parents est indispensable.</li>
@@ -8698,7 +8706,7 @@ img, video, canvas, svg { max-width: 100%; }
             <div style="display: flex; flex-direction: column; gap: .6rem">
               <sc-for list="{{queue}}" as="qu" hint-placeholder-count="2">
                 <div style="display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; justify-content: space-between; background: var(--surface); border: 1px solid var(--line); border-radius: 0; padding: 1rem">
-                  <div style="flex: 1 1 300px"><sc-if value="{{qu.isClub}}" hint-placeholder-val="{{ false }}"><span class="bn-etiq" style="margin-bottom: .35rem">Espace club · {{qu.club}}</span></sc-if><div style="font-weight: 800">{{qu.title}}</div><div style="font-size: 13px; color: var(--muted)">{{qu.author}} · soumis {{qu.updated}} · {{qu.words}} mots · score qualité {{qu.score}}/100</div></div>
+                  <div style="flex: 1 1 300px"><sc-if value="{{qu.isClub}}" hint-placeholder-val="{{ false }}"><span class="bn-etiq" style="margin-bottom: .35rem">Club · {{qu.club}}</span></sc-if><div style="font-weight: 800">{{qu.title}}</div><div style="font-size: 13px; color: var(--muted)">{{qu.author}} · soumis {{qu.updated}} · {{qu.words}} mots · score qualité {{qu.score}}/100</div></div>
                   <sc-if value="{{isAdmin}}" hint-placeholder-val="{{ true }}"><button type="button" class="btn btn-gold" onClick="{{qu.review}}">Relire</button></sc-if>
                   <sc-if value="{{notAdmin}}" hint-placeholder-val="{{ false }}"><span class="cond" style="font-size: 12px; color: var(--gold-text)">En attente de l’administrateur</span></sc-if>
                 </div>
@@ -9458,6 +9466,8 @@ img, video, canvas, svg { max-width: 100%; }
      Mouvements (lecture au défilement, frise horizontale, projecteur) : js/apropos-immersion.js. Choix de la présentation : Espace admin › Visites À propos et Culture. -->
 <sc-if value="{{about.immersion}}" hint-placeholder-val="{{ true }}">
   <article class="abi" aria-labelledby="abi-titre">
+    <!-- La première photo (ouverture) reste en fond fixe tout le long de la page -->
+    <div class="abi-fond" aria-hidden="true"><img src="{{about.imOuv.src}}" alt=""></div>
     <div class="abi-grain" aria-hidden="true"></div>
     <nav class="abi-rail" aria-label="Chapitres de la page">
       <a href="#abi-ouverture" data-cible="abi-ouverture"><i></i><span>{{about.im.ouverture}}</span></a>
@@ -9867,9 +9877,9 @@ img, video, canvas, svg { max-width: 100%; }
       <button type="button" class="esp-feat" onClick="{{goTrajectoire}}"><span class="esp-ico" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8 M14 7h7v7"></path></svg></span><span class="esp-feat-b"><span class="esp-feat-eb">Suivi de l’athlète</span><span class="esp-feat-t">Ma trajectoire</span><span class="esp-feat-s">Mes matchs ou chronos, ma forme, mes objectifs et la projection de ma fin de saison.</span></span><span class="esp-feat-go" aria-hidden="true">Ouvrir →</span></button>
     </div>
     <div class="esp-tiles">
-        <sc-if value="{{isAdmin}}" hint-placeholder-val="{{ false }}"><button type="button" class="esp-tile is-dark" onClick="{{openAdmin}}"><span class="esp-ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z M9 12l2 2 4-4"></path></svg></span><span class="esp-tile-t">Espace administrateur</span><span class="esp-tile-s">Contenus, abonnés, messagerie</span></button></sc-if>
-        <sc-if value="{{esPart.on}}" hint-placeholder-val="{{ false }}"><button type="button" class="esp-tile is-dark" onClick="{{esPart.open}}"><span class="esp-ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.5-5h15L21 9 M3 9h18v11H3z M3 9a3 3 0 0 0 6 0a3 3 0 0 0 6 0a3 3 0 0 0 6 0 M10 20v-5h4v5"></path></svg></span><span class="esp-tile-t">Mon espace partenaire</span><span class="esp-tile-s">{{esPart.nom}} · produits et offres</span></button></sc-if>
-        <sc-if value="{{isStaff}}" hint-placeholder-val="{{ false }}"><button type="button" class="esp-tile is-dark" onClick="{{goStudio}}"><span class="esp-ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9 M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"></path></svg></span><span class="esp-tile-t">Espace rédaction</span><span class="esp-tile-s">{{pendingCount}} article(s) à relire</span></button></sc-if>
+        <sc-if value="{{isAdmin}}" hint-placeholder-val="{{ false }}"><button type="button" class="esp-tile is-dark" onClick="{{openAdmin}}"><span class="esp-ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z M9 12l2 2 4-4"></path></svg></span><span class="esp-tile-t">Administration</span><span class="esp-tile-s">Contenus, abonnés, messagerie</span></button></sc-if>
+        <sc-if value="{{esPart.on}}" hint-placeholder-val="{{ false }}"><button type="button" class="esp-tile is-dark" onClick="{{esPart.open}}"><span class="esp-ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.5-5h15L21 9 M3 9h18v11H3z M3 9a3 3 0 0 0 6 0a3 3 0 0 0 6 0a3 3 0 0 0 6 0 M10 20v-5h4v5"></path></svg></span><span class="esp-tile-t">Partenaire</span><span class="esp-tile-s">{{esPart.nom}} · produits et offres</span></button></sc-if>
+        <sc-if value="{{isStaff}}" hint-placeholder-val="{{ false }}"><button type="button" class="esp-tile is-dark" onClick="{{goStudio}}"><span class="esp-ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9 M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"></path></svg></span><span class="esp-tile-t">Rédaction</span><span class="esp-tile-s">{{pendingCount}} article(s) à relire</span></button></sc-if>
         <button type="button" class="esp-tile" onClick="{{cvv.prof.goCv}}"><span class="esp-ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z M14 3v5h5 M9 13h7 M9 17h5"></path></svg></span><span class="esp-tile-t">Mon CV Casa</span><span class="esp-tile-s">{{cvv.prof.cvStatut}}</span></button>
     </div>
     <sc-if value="{{an.on}}" hint-placeholder-val="{{ false }}"><sc-if value="{{an.hasInvit}}" hint-placeholder-val="{{ false }}">
@@ -10256,7 +10266,7 @@ img, video, canvas, svg { max-width: 100%; }
     </sc-if>
     <sc-if value="{{loggedIn}}" hint-placeholder-val="{{ true }}">
       <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1rem; margin-bottom: 1rem">
-        <div><div class="eb" style="margin-bottom: .3rem">Espace privé · {{displayName}}</div><h1 class="h1" style="font-size: clamp(2.2rem, 4.6vw, 3.6rem)">Mon quotidien</h1></div>
+        <div><div class="eb" style="margin-bottom: .3rem">{{displayName}}</div><h1 class="h1" style="font-size: clamp(2.2rem, 4.6vw, 3.6rem)">Mon quotidien</h1></div>
         <span style="font-size: 13px; color: var(--muted); display: inline-flex; align-items: center; gap: .4rem"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>Visible par vous seul · enregistré sur cet appareil</span>
       </div>
       <div style="display: flex; flex-wrap: wrap; gap: 1.25rem; align-items: flex-start">
