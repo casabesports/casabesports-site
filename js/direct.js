@@ -486,6 +486,15 @@
 '.cd-side{border-left:0;flex:1 1 auto;min-height:0}.cd-tab{padding:.75rem .45rem .6rem;font-size:11.5px;letter-spacing:.03em}' +
 '.cd-cb{width:34px;height:34px}.cd-cb svg{width:19px;height:19px}.cd-cb.is-txt{padding:0 .5rem;font-size:11px}.cd-ctrl{padding:1.6rem .35rem .3rem;gap:0}.cd-brand span{display:none}.cd-top .cd-hide-m{display:none}.cd-top{gap:.45rem;padding-left:.7rem;padding-right:.7rem}.cd-bug{top:8px;left:8px;font-size:11.5px}.cd-bug .sc{font-size:12.5px}.cd-bug>span{padding:.32rem .42rem}.cd-live{top:8px;right:8px}.cd-live .cd-pill:not(.is-rouge){display:none}.cd-info{left:8px;right:8px;bottom:52px}.cd-info .x{font-size:13px}.cd-info .k{font-size:11.5px}.cd-logo-bug{display:none}}' +
 '@media (max-width:1000px){.cd-root.is-fs .cd-stage{position:relative}}' +
+// Vidéo qui remplit tout l’espace (plus de bandes noires) + fond Cap de Carteret
+'.cd-slot{container-type:size;overflow:hidden}.cd-slot>video{object-fit:cover}' +
+'.cd-slot>iframe{inset:auto;left:50%;top:50%;width:max(100%,calc(100cqh * 16 / 9));height:max(100%,calc(100cqw * 9 / 16));transform:translate(-50%,-50%)}' +
+'.cd-stage.is-lshape .cd-slot>video{object-fit:contain}.cd-stage.is-lshape .cd-slot>iframe{inset:0;left:0;top:0;width:100%;height:100%;transform:none}' +
+'.cd-root{background:linear-gradient(180deg,rgba(11,29,43,.35),rgba(11,29,43,.7)),url(assets/direct/fond-cap-carteret.jpg) center 62%/cover no-repeat,var(--cd-nuit)}' +
+'.cd-top{background:rgba(16,40,58,.78);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}.cd-side{background:rgba(16,40,58,.74);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}' +
+'.cd-board{background:rgba(16,40,58,.88);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}.cd-react{background:rgba(11,29,43,.8);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}' +
+'.cd-input{background:rgba(16,40,58,.92)}.cd-root.is-mini{background:#000}' +
+'@media (max-width:1000px) and (orientation:portrait){.cd-root:not(.is-mini):not(.is-fs) .cd-stage{aspect-ratio:4/5;max-height:58vh;max-height:58svh}}' +
 '@media (max-width:1000px) and (orientation:landscape) and (max-height:520px){.cd-main{flex-direction:row}.cd-left{flex:1 1 auto;overflow:auto}.cd-side{flex:0 0 min(330px,42vw);border-left:1px solid var(--cd-trait)}.cd-root:not(.is-fs) .cd-top{padding-top:.4rem;padding-bottom:.4rem}}' +
 '@media (prefers-reduced-motion:reduce){.cd-fly,.cd-goal,.cd-goal b{animation-duration:.01s}}' +
 // --- Tribune et barre de réactions, version « pro » : League Spartan partout, normale pour les messages ---

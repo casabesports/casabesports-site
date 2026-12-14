@@ -45,7 +45,7 @@
     { key: 'CASA_ENCARTS', label: 'Encarts sponsors', desc: 'Les publicités de vos sponsors, affichées nettes dans les marges des articles en décor « Gazette d’époque » (sur ordinateur). Nom, visuel, adresse du site et une phrase.', item: 'nom' },
     { key: 'CASA_RESEAUX', label: 'Réseaux sociaux', desc: 'Les liens Instagram, YouTube, TikTok, Facebook, X et LinkedIn en bas de chaque page. Collez l’adresse complète de votre page (https://…). Laissez vide pour masquer un réseau.' },
     { key: 'CASA_LEGAL', label: 'Pages légales', desc: 'Mentions légales, confidentialité, CGV, CGU.' },
-    { key: 'CASA_RETOUCHES', label: 'Retouches des pages', desc: 'Textes et images changés directement sur le site (bouton « ✎ Retoucher » en bas à gauche du site). Ici : les revoir, les corriger ou les supprimer.' },
+    { key: 'CASA_RETOUCHES', label: 'Retouches des pages', desc: 'Textes et images changés directement sur le site (petit rond crayon ✎ en bas à gauche du site). Ici : les revoir, les corriger ou les supprimer.' },
     { key: 'CASA_LEGAL_MAJ', hide: true, label: 'Pages légales · date de mise à jour', desc: 'Date de dernière mise à jour affichée.' }
   ];
   // Modèle d'un nouvel élément quand la liste est vide
@@ -452,12 +452,12 @@
     if (S.open) return;
     S.open = true;
     if (!document.getElementById('cba-css')) document.head.appendChild(E('style', { id: 'cba-css', text: CSS }));
-    root = E('div', { id: 'cba', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Espace administrateur', translate: 'no', class: 'notranslate' });
+    root = E('div', { id: 'cba', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Administration', translate: 'no', class: 'notranslate' });
     toastEl = E('div', { class: 'cba-toast', role: 'status', 'aria-live': 'polite' });
     document.body.appendChild(root); document.body.appendChild(toastEl);
     document.documentElement.style.overflow = 'hidden';
     if (location.hash !== '#/admin') { try { history.pushState(null, '', '#/admin'); pushed = true; } catch (e) {} }
-    try { document.title = 'Espace administrateur · Casa Besports'; } catch (e) {}
+    try { document.title = 'Administration · Casa Besports'; } catch (e) {}
     if (A.myRole) A.myRole().then(function (r) { S.setup = r === 'admin' ? 'ok' : 'norole'; render(); }, function () { S.setup = 'sql'; render(); });
     loadTab(S.tab); if (S.tab !== 'valid') { loadValid(); loadCadeaux(); }
     if (S.tab !== 'parts' && window.CasaEspacePartenaire) window.CasaEspacePartenaire.adminCharger(partsAide()).catch(function () {});
@@ -524,7 +524,7 @@
     // Fenêtres ouvertes par-dessus (assistant IA, rognage) : gardées quand l'espace se redessine
     var garder = Array.prototype.slice.call(root.children).filter(function (c) { return c.classList && c.classList.contains('cba-keep'); });
     root.textContent = '';
-    var tabs = [['msg', 'Messagerie', unread()], ['content', 'Contenus du site', 0], ['sport', 'Résultats', 0], ['direct', 'Direct BE+', 0], ['img', 'Images', 0], ['subs', 'Abonnés', 0], ['carnet', 'Carnet de contacts', 0], ['parts', 'Espace partenaires', window.CasaEspacePartenaire ? window.CasaEspacePartenaire.adminEnAttente() : 0], ['clics', 'Clics boutiques', 0], ['notif', 'Notifications', 0], ['diapos', 'Diapos', 0], ['valid', 'Demandes à valider', pendingVal()], ['team', 'Équipe et accès', pendingReqs()], ['help', 'Aide', 0]];
+    var tabs = [['msg', 'Messagerie', unread()], ['content', 'Contenus du site', 0], ['sport', 'Résultats', 0], ['direct', 'Direct BE+', 0], ['img', 'Images', 0], ['subs', 'Abonnés', 0], ['carnet', 'Carnet de contacts', 0], ['parts', 'Fiches partenaires', window.CasaEspacePartenaire ? window.CasaEspacePartenaire.adminEnAttente() : 0], ['clics', 'Clics boutiques', 0], ['notif', 'Notifications', 0], ['diapos', 'Diapos', 0], ['valid', 'Demandes à valider', pendingVal()], ['team', 'Équipe et accès', pendingReqs()], ['help', 'Aide', 0]];
     // Onglets en panneau latéral gauche (même style que le menu « Plus » du site) : toujours visible sur grand écran, tiroir sur téléphone
     var cur = tabs.filter(function (t) { return t[0] === S.tab; })[0] || tabs[0];
     var alerts = tabs.reduce(function (n, t) { return n + (t[2] || 0); }, 0);
@@ -537,7 +537,7 @@
       E('button', { type: 'button', class: 'cba-x', onclick: function () { close(); } }, 'Voir le site ✕')));
     var side = E('aside', { class: 'cba-side' + (S.side ? ' is-open' : ''), 'aria-label': 'Rubriques de l’administration' },
       E('div', { class: 'cba-side-h' },
-        E('span', { class: 'cba-side-tag' }, 'Espace administrateur'),
+        E('span', { class: 'cba-side-tag' }, 'Administration'),
         E('button', { type: 'button', class: 'cba-side-x', 'aria-label': 'Fermer le menu', onclick: fermerSide }, '✕')),
       E('div', { class: 'cba-gt' }, 'Rubriques'),
       E('div', { class: 'cba-tabs', role: 'tablist', 'aria-orientation': 'vertical' }, tabs.map(function (t) {
@@ -1001,7 +1001,7 @@
     return E('div', { class: 'cba-act' },
       E('div', { class: 'cba-act-h' },
         o.back ? E('button', { type: 'button', class: 'cba-btn cba-back', onclick: o.back, 'aria-label': 'Retour aux sections' }, E('span', { 'aria-hidden': 'true' }, '←'), E('span', { class: 'cba-l' }, 'Sections')) : null,
-        E('div', { class: 'cba-act-t' }, E('span', { class: 'cba-act-k' }, o.back ? 'Contenus du site' : 'Espace admin'), E('strong', {}, o.title)),
+        E('div', { class: 'cba-act-t' }, E('span', { class: 'cba-act-k' }, o.back ? 'Contenus du site' : 'Administration'), E('strong', {}, o.title)),
         E('span', { class: 'cba-state' + (S.busy ? ' is-busy' : S.dirty ? ' is-dirty' : ''), role: 'status' }, S.busy ? 'Publication…' : S.dirty ? 'Non publié' : 'À jour')),
       E('div', { class: 'cba-act-b' },
         E('button', { type: 'button', class: 'cba-btn', onclick: o.preview }, E('span', { 'aria-hidden': 'true', class: 'cba-ico' }, '◉'), lbl('Aperçu sur le site', 'Aperçu')),
@@ -2723,7 +2723,7 @@
   // ================= ESPACE PARTENAIRES (js/espace-partenaire.js, supabase/espace-partenaires.sql) =================
   function partsAide() { return { E: E, add: add, db: db, toast: toast, render: render, setTab: setTab, abonnes: function () { return S.loaded.subs ? (S.subs || []) : null; }, chargerAbonnes: function () { if (!S.partsSubs) { S.partsSubs = 1; loadSubs(); } } }; }
   function viewParts() {
-    if (!window.CasaEspacePartenaire) return [E('h1', { class: 'cba-h' }, 'Espace partenaires'), E('p', {}, 'Module non chargé : rechargez la page.')];
+    if (!window.CasaEspacePartenaire) return [E('h1', { class: 'cba-h' }, 'Fiches partenaires'), E('p', {}, 'Module non chargé : rechargez la page.')];
     return window.CasaEspacePartenaire.adminView(partsAide());
   }
 
@@ -3597,7 +3597,7 @@
       'Gratuit : « Envoyer le livre » (PDF ou EPUB, 50 Mo maximum) ou collez l’adresse du livre chez la source (Wikisource, Gallica, Project Gutenberg…). Payant : le prix, puis « Envoyer le fichier protégé » ; seul l’acheteur pourra l’ouvrir, après paiement par carte. Un livre vendu ailleurs : collez simplement le lien d’achat.',
       'Chaque vente arrive dans la Messagerie (« Livre vendu »). Mise en place une seule fois : supabase/bibliotheque.sql, puis redéployer les fonctions « paiement » et « stripe-webhook » (docs/BIBLIOTHEQUE.md).'] },
     { t: 'Retoucher n’importe quel texte ou image', p: [
-      'Sur le site (espace admin fermé), bouton « ✎ Retoucher » en bas à gauche : cliquez sur un titre, un paragraphe, un bouton ou une image, modifiez, « Appliquer » pour voir le résultat, puis « Publier » dans la barre noire. « Naviguer » permet de changer de page sans perdre vos retouches.',
+      'Sur le site (espace admin fermé), petit rond crayon ✎ en bas à gauche : cliquez sur un titre, un paragraphe, un bouton ou une image, modifiez, « Appliquer » pour voir le résultat, puis « Publier » dans la barre noire. « Naviguer » permet de changer de page sans perdre vos retouches.',
       'Dans le panneau de retouche : déplacer un élément, changer la police, les couleurs, masquer, ajouter un lien. Tout se retrouve dans Contenus du site › Retouches des pages, où vous pouvez annuler une retouche.'] },
     { t: 'Mise à jour chez les visiteurs et dans l’appli', p: [
       'Tout ce que vous publiez (retouches, articles, vidéos, n’importe quelle section) arrive tout seul chez les visiteurs et dans l’application installée des abonnés : dès qu’ils reviennent sur le site ou l’appli, sinon en moins d’une minute. Personne n’a rien à faire.',
@@ -3624,7 +3624,7 @@
       'Pour y mettre un abonné : onglet Abonnés, fiche de la personne, « ＋ Ajouter aux contacts », choisissez la catégorie, complétez la structure, la fonction et vos notes, puis « Ajouter au carnet ». Pour quelqu’un qui n’est pas inscrit : « ＋ Nouveau contact ».',
       'Filtrez par catégorie, cherchez par nom, structure, ville ou note, marquez vos contacts prioritaires (★), écrivez ou appelez en un clic, et exportez la liste en tableur.',
       'À lancer une fois : supabase/carnet.sql.'] },
-    { t: 'Espace partenaires', tab: 'parts', p: [
+    { t: 'Fiches partenaires', tab: 'parts', p: [
       'Vos partenaires (Le Narval, Driver50, OlistO…) proposent eux-mêmes leurs produits, offres, cartes cadeaux et événements depuis leur espace (adresse du site suivie de #/espace-partenaire, ou Mon espace › Mon espace partenaire).',
       'Pour ouvrir un accès : la personne crée son compte sur le site, puis « Accès des partenaires » : choisissez le partenaire, tapez son nom, touchez son compte, « Donner l’accès ». Plusieurs personnes peuvent gérer le même partenaire.',
       'Rien n’est publié sans vous : « ✓ Publier » met la fiche en ligne (page Partenaires et fiche du partenaire) ; « À corriger » la renvoie avec votre note. Une fiche publiée que le partenaire modifie revient « À valider ». Chaque partenaire ne voit que ses fiches.',
@@ -3676,7 +3676,7 @@
       E('input', { class: 'cba-in', type: 'search', placeholder: 'Chercher dans l’aide (vidéo, notification, abonné, photo…)', 'aria-label': 'Chercher dans l’aide', value: S.helpQ || '', style: 'margin:.2rem 0 1rem;max-width:520px', oninput: function (e) { S.helpQ = e.target.value; draw(); } }),
       list];
   }
-  var AIDE_TABS = { msg: 'Messagerie', content: 'Contenus du site', sport: 'Résultats', direct: 'Direct BE+', img: 'Images', subs: 'Abonnés', carnet: 'Carnet de contacts', parts: 'Espace partenaires', clics: 'Clics boutiques', notif: 'Notifications', diapos: 'Diapos', valid: 'Demandes à valider', team: 'Équipe et accès' };
+  var AIDE_TABS = { msg: 'Messagerie', content: 'Contenus du site', sport: 'Résultats', direct: 'Direct BE+', img: 'Images', subs: 'Abonnés', carnet: 'Carnet de contacts', parts: 'Fiches partenaires', clics: 'Clics boutiques', notif: 'Notifications', diapos: 'Diapos', valid: 'Demandes à valider', team: 'Équipe et accès' };
 
   window.CasaAdmin = { css: function () { return CSS; }, open: open, close: close, uploadFile: uploadFile, uploadVideo: uploadVideo, ensureCss: function () { if (!document.getElementById('cba-css')) document.head.appendChild(E('style', { id: 'cba-css', text: CSS })); }, editGazette: editGazette, editSection: function (k, i) { if (!S.open) open(); editSection(k, i == null ? null : i); }, wantOpen: wantOpen, cropImage: cropImage, isOpen: function () { return S.open; },
     // Outils prêtés à l'assistant IA de rédaction (js/redaction-ia.js)
