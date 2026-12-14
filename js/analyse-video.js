@@ -378,7 +378,7 @@
         lock.appendChild(btn('Choisir une autre vidéo', function () { input.value = ''; input.click(); }, true));
         lock.style.display = 'flex';
       });
-      video.addEventListener('loadedmetadata', function () { fit(); renderMarks(); renderPanel(); });
+      video.addEventListener('loadedmetadata', function () { fit(); renderMarks(); renderPanel(); onTime(); });
       video.addEventListener('timeupdate', onTime);
       video.addEventListener('seeked', function () { redraw(); onTime(); });
       video.addEventListener('play', function () { playBtn.textContent = '⏸ Pause'; tick(); });
@@ -405,7 +405,13 @@
     }
     function toggle() { if (!video) return; if (video.paused) { if (video.currentTime >= limit() - 0.1) { lock.style.display = 'flex'; return; } video.play().catch(function () {}); } else video.pause(); }
     function tick() { if (!video || video.paused) return; redraw(); checkLoop(); requestAnimationFrame(tick); }
-    function checkLoop() { if (S.loop && S.A != null && S.B != null && !S.play && video.currentTime >= S.B) video.currentTime = S.A; }
+    // boucle : on revient à A seulement quand la lecture franchit B ; si le coach va ailleurs sur la vidéo, la boucle s'arrête
+    function checkLoop() {
+      if (!S.loop || S.A == null || S.B == null || S.play) return;
+      var t = video.currentTime;
+      if (t >= S.B && t < S.B + 1.5) video.currentTime = S.A;
+      else if (t >= S.B + 1.5 || t < S.A - 0.5) { S.loop = false; if (S.abInfo) S.abInfo(); }
+    }
     function onTime() {
       var t = video.currentTime, d = dur();
       if (t >= limit()) { video.pause(); video.currentTime = limit() - 0.05; lock.style.display = 'flex'; S.play = null; }
@@ -589,7 +595,7 @@
       if (S.A == null || S.B == null) { toastIn('Placez A puis B sur la vidéo'); return; }
       var nm = prompt('Nom de la séquence :', 'Séquence ' + (S.seqs.length + 1)); if (nm == null) return;
       S.seqs.push({ a: S.A, b: S.B, nom: (nm.trim() || ('Séquence ' + (S.seqs.length + 1))).slice(0, 60) });
-      S.seqs.sort(function (x, y) { return x.a - y.a; }); save(); renderMarks(); renderPanel(); toastIn('Séquence gardée');
+      S.seqs.sort(function (x, y) { return x.a - y.a; }); S.A = S.B = null; S.loop = false; save(); renderMarks(); if (S.abInfo) S.abInfo(); renderPanel(); toastIn('Séquence gardée');
     }
     function renderSeq() {
       panel.appendChild(el('p', { class: 'av-small' }, 'Isolez un passage : touchez <b style="color:#fff">[ A</b> au début, <b style="color:#fff">B ]</b> à la fin (sous la vidéo), puis gardez-le. Vos séquences se rejouent une à une ou à la suite, pour la causerie.'));
