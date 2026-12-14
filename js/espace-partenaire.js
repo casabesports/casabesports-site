@@ -306,7 +306,7 @@ var CasaEspacePartenaire = (function () {
     '#cbp .cbp-st.publie,#cba .cbp-st.publie{background:#1f7a4d;color:#fff}' +
     '#cbp .cbp-st.a_valider,#cba .cbp-st.a_valider{background:#f2b33d;color:#10283a}' +
     '#cbp .cbp-st.refuse,#cba .cbp-st.refuse{background:var(--danger,#b3261e);color:#fff}' +
-    '#cbp .cbp-note,#cba .cbp-note{border-left:4px solid var(--danger,#b3261e);background:var(--surface-2,#f6f6f6);padding:.5rem .7rem;margin:.5rem 0;font-size:14px}' +
+    '#cbp .cbp-note,#cba .cbp-note{border:0;padding:.7rem 0 0;margin:.5rem 0;background:linear-gradient(var(--danger,#b3261e),var(--danger,#b3261e)) 0 0/52px 2px no-repeat;font:italic 500 17px/1.42 "Cormorant Garamond",Georgia,serif;color:var(--ink,var(--text))}' +
     '#cbp .cbp-chiffres{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem;margin:1rem 0}' +
     '#cbp .cbp-ch{border:1px solid var(--line);background:var(--surface);padding:.7rem .8rem}' +
     '#cbp .cbp-ch b{display:block;font-family:var(--cf);font-weight:800;font-size:1.6rem;line-height:1;color:var(--ink)}' +
