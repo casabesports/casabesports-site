@@ -206,7 +206,12 @@ var CasaEspacePartenaire = (function () {
     if (!P.mien) return demandeAcces();
     if (edit) return formulaire(p);
     var l = P.fiches;
-    var head = [E('h1', { class: 'cba-h' }, 'Bonjour, ' + (p ? p.name : P.mien)),
+    // Deux onglets : « Mes fiches » et « Mon bilan » (js/bilan-partenaires.js, réservé à ce partenaire et à l'administrateur)
+    var onglets = window.CasaBilan ? E('div', { class: 'cba-row', role: 'tablist', 'aria-label': 'Espace partenaire', style: 'gap:.4rem;flex-wrap:wrap;margin:0 0 1rem' },
+      [['fiches', 'Mes fiches'], ['bilan', 'Mon bilan']].map(function (o) { return E('button', { type: 'button', class: 'cba-chip', role: 'tab', 'aria-selected': String((P.onglet || 'fiches') === o[0]), 'aria-pressed': String((P.onglet || 'fiches') === o[0]), onclick: function () { P.onglet = o[0]; render(); } }, o[1]); })) : null;
+    if (P.onglet === 'bilan' && window.CasaBilan) return [E('h1', { class: 'cba-h' }, 'Bonjour, ' + (p ? p.name : P.mien)), onglets,
+      E('p', { class: 'cba-sub' }, 'Vos chiffres sur BE+ mois par mois : vues de votre logo et de votre fiche, clics vers votre site, appels, itinéraires, clubs soutenus. Ils ne sont visibles que par vous et par l’équipe Casa Besports.')].concat(window.CasaBilan.partenaireVue(P.mien, render));
+    var head = [E('h1', { class: 'cba-h' }, 'Bonjour, ' + (p ? p.name : P.mien)), onglets,
       E('p', { class: 'cba-sub' }, 'Présentez vos produits, vos offres et vos cartes cadeaux aux abonnés BE+. Chaque fiche est relue par l’équipe Casa Besports avant d’être publiée sur la page Partenaires et sur votre fiche.')];
     if (l === null) return head.concat(E('p', {}, 'Chargement…'));
     if (P.err) return head.concat(E('div', { class: 'cba-note' }, 'Vos fiches n’ont pas pu être chargées : ' + P.err), E('button', { type: 'button', class: 'cba-btn', onclick: chargerFiches }, 'Réessayer'));
@@ -378,10 +383,12 @@ var CasaEspacePartenaire = (function () {
     var l = A_.list;
     var groupes = [['a_valider', 'À valider'], ['publie', 'En ligne'], ['refuse', 'Renvoyées pour correction'], ['brouillon', 'Brouillons des partenaires'], ['retire', 'Retirées']];
     var chips = groupes.map(function (g) { var k = l.filter(function (f) { return f.statut === g[0]; }).length; return E('button', { type: 'button', class: 'cba-chip', 'aria-pressed': String(A_.voir === g[0]), onclick: function () { A_.voir = g[0]; h.render(); } }, g[1] + ' (' + k + ')'); });
+    if (window.CasaBilan) chips.push(E('button', { type: 'button', class: 'cba-chip', 'aria-pressed': String(A_.voir === 'bilans'), onclick: function () { A_.voir = 'bilans'; h.render(); } }, 'Bilans du mois'));
     chips.push(E('button', { type: 'button', class: 'cba-chip', 'aria-pressed': String(A_.voir === 'acces'), onclick: function () { A_.voir = 'acces'; h.render(); } }, 'Accès des partenaires (' + A_.comptes.length + ')'));
     var out = head.concat(
-      E('div', { class: 'cba-row', style: 'margin-bottom:.7rem;flex-wrap:wrap;gap:.4rem' }, chips, E('button', { type: 'button', class: 'cba-btn sm', style: 'margin-left:auto', onclick: function () { adminCharger(h); } }, 'Actualiser')));
+      E('div', { class: 'cba-row', style: 'margin-bottom:.7rem;flex-wrap:wrap;gap:.4rem' }, chips, E('button', { type: 'button', class: 'cba-btn sm', style: 'margin-left:auto', onclick: function () { adminCharger(h); if (window.CasaBilan && A_.voir === 'bilans') window.CasaBilan.adminRecharger(); } }, 'Actualiser')));
     if (A_.voir === 'acces') return out.concat(adminAcces(h));
+    if (A_.voir === 'bilans' && window.CasaBilan) return out.concat(window.CasaBilan.adminView(h));
     var liste = l.filter(function (f) { return f.statut === A_.voir; });
     if (!liste.length) return out.concat(E('div', { class: 'cba-card', style: 'padding:1rem' }, A_.voir === 'a_valider' ? 'Rien à valider pour le moment.' : 'Aucune fiche ici.',
       !A_.comptes.length ? E('p', { style: 'margin:.6rem 0 0' }, 'Aucun partenaire n’a encore d’accès. ', E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { A_.voir = 'acces'; h.render(); } }, 'Donner un accès')) : null));
@@ -481,7 +488,7 @@ var CasaEspacePartenaire = (function () {
       on: !!P.mien, nom: P.mien ? nomPart(P.mien) : '',
       open: ouvrir,
       offres: tout.map(map), hasOffres: tout.length > 0,
-      de: function (pid) { var l = tout.filter(function (f) { return f.partenaire_id === pid; }); l.forEach(function (f) { stat(f.id, 'vue'); }); return l.map(map); }
+      de: function (pid) { var l = tout.filter(function (f) { return f.partenaire_id === pid; }); l.forEach(function (f) { stat(f.id, 'vue'); }); if (l.length && window.CasaBilan) window.CasaBilan.compter(pid, 'offre', 'fiche'); return l.map(map); }
     };
   }
 

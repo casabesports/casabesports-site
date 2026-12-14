@@ -218,6 +218,66 @@ html[data-cb-theme], body { background: var(--bg, #ffffff); }
 .tf-perks li { position: relative; padding-left: 1.4rem; font-size: 13.5px; line-height: 1.45; color: var(--text); }
 .tf-perks li::before { content: ''; position: absolute; left: 0; top: .35em; width: .75rem; height: .4rem; border-left: 2.5px solid var(--herbe, #2f6b4f); border-bottom: 2.5px solid var(--herbe, #2f6b4f); transform: rotate(-45deg); }
 .tf-niv .btn, .tf-niv .pro-cta { margin-top: auto; }
+.sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+/* Packs partenaires côte à côte (contenus/tarifs.js › comparatif, validé le 2026-12-14) */
+.tfc-etapes { list-style: none; display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 1.4rem; padding: 0; }
+.tfc-etapes li { background: var(--surface); border: 1px solid var(--line); padding: .45rem .8rem; font-size: 13.5px; font-weight: 600; color: var(--text); }
+.tfc-etapes b { font-family: 'League Spartan', 'Arial Black', sans-serif; color: var(--ink); margin-right: .4rem; }
+.tfc { background: var(--surface); border: 1px solid var(--line); margin: 0 0 1rem; }
+.tfc-head, .tfc-row { display: grid; align-items: stretch; }
+.tfc-head { border-bottom: 2px solid #10283a; }
+.tfc-niv { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 1.3rem .8rem 1.1rem; min-width: 0; }
+.tfc-niv.is-star, .tfc-c.is-star { background: rgba(242, 179, 61, .09); }
+.tfc-head .tfc-niv.is-star { box-shadow: inset 0 3px 0 var(--sun, #f2b33d); }
+.tfc-tag { position: absolute; top: 0; left: 50%; transform: translate(-50%, -50%); background: var(--sun, #f2b33d); color: #10283a; font: 800 10.5px/1 'League Spartan', 'Arial Black', sans-serif; letter-spacing: .12em; text-transform: uppercase; padding: .32rem .6rem .26rem; white-space: nowrap; }
+.tfc-nom { font: 800 1.2rem/1 'League Spartan', 'Arial Black', sans-serif; text-transform: uppercase; color: var(--ink); }
+.tfc-pq { font-size: 13px; color: var(--muted); margin: .35rem 0 .7rem; min-height: 2.6em; font-weight: 500; }
+.tfc-prix { font: 900 2.4rem/1 'League Spartan', 'Arial Black', sans-serif; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tfc-prix small { font: 700 13px 'League Spartan', sans-serif; color: var(--muted); }
+.tfc-an { font-size: 12.5px; color: var(--muted); margin-top: .25rem; }
+.tfc-fond { display: inline-block; margin-top: .55rem; font-size: 12px; font-weight: 700; background: #fff6e2; color: #6b4700; padding: .2rem .5rem; border: 1px solid #f2d18a; white-space: nowrap; }
+.tfc-g { background: #10283a; color: #fff; font: 800 12.5px/1.2 'League Spartan', 'Arial Black', sans-serif; letter-spacing: .13em; text-transform: uppercase; padding: .6rem .9rem .5rem; }
+.tfc-g i { font-style: normal; color: var(--sun, #f2b33d); }
+.tfc-row { border-bottom: 1px solid var(--line); }
+.tfc-lib { padding: .75rem .9rem; font-weight: 600; color: var(--text); font-size: 14.5px; align-self: center; }
+.tfc-lib em, .tfc-c em { display: block; font-style: normal; font-weight: 400; font-size: 12.5px; color: var(--muted); }
+.tfc-c { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: .7rem .5rem; min-width: 0; }
+.tfc-c b { font-weight: 600; font-size: 13.5px; color: var(--ink); }
+.tfc-ok { display: inline-block; width: 22px; height: 22px; border-radius: 50%; background: #10283a; position: relative; }
+.tfc-ok::after { content: ''; position: absolute; left: 7px; top: 4px; width: 6px; height: 11px; border: solid var(--sun, #f2b33d); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
+.tfc-non { color: var(--line-2); font-weight: 700; }
+.tfc-valeur .tfc-lib, .tfc-valeur .tfc-c:not(.is-star) { background: var(--surface-2); }
+.tfc-pied { border-bottom: 0; }
+.tfc-pied .tfc-c, .tfc-pied .tfc-niv { padding: 1rem .6rem 1.2rem; }
+.tfc-btn { width: 100%; min-height: 46px; border: 0; cursor: pointer; background: #10283a; color: #fff; font: 800 13.5px/1 'League Spartan', 'Arial Black', sans-serif; letter-spacing: .06em; text-transform: uppercase; padding: .8rem .5rem; }
+.tfc-btn.is-or { background: var(--sun, #f2b33d); color: #10283a; }
+.tfc-btn:focus-visible { outline: 3px solid var(--sun, #f2b33d); outline-offset: 2px; }
+[data-cb-theme="dark"] .tfc-ok, [data-cb-theme="noir"] .tfc-ok, [data-cb-theme="oled"] .tfc-ok, [data-cb-theme="maree-sombre"] .tfc-ok { background: #f2b33d; }
+[data-cb-theme="dark"] .tfc-ok::after, [data-cb-theme="noir"] .tfc-ok::after, [data-cb-theme="oled"] .tfc-ok::after, [data-cb-theme="maree-sombre"] .tfc-ok::after { border-color: #10283a; }
+[data-cb-theme="dark"] .tfc-btn:not(.is-or), [data-cb-theme="noir"] .tfc-btn:not(.is-or), [data-cb-theme="oled"] .tfc-btn:not(.is-or), [data-cb-theme="maree-sombre"] .tfc-btn:not(.is-or) { background: #fff; color: #10283a; }
+[data-cb-theme="dark"] .tfc-g, [data-cb-theme="noir"] .tfc-g, [data-cb-theme="oled"] .tfc-g, [data-cb-theme="maree-sombre"] .tfc-g { background: rgba(242, 179, 61, .16); color: #f2b33d; }
+[data-cb-theme="dark"] .tfc-head, [data-cb-theme="noir"] .tfc-head, [data-cb-theme="oled"] .tfc-head, [data-cb-theme="maree-sombre"] .tfc-head { border-bottom-color: #f2b33d; }
+/* Téléphone : l'intitulé passe au-dessus, les trois packs en dessous */
+@media (max-width: 640px) {
+  .tfc-head, .tfc-row { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+  .tfc-head .tfc-vide, .tfc-pied .tfc-vide { display: none; }
+  .tfc-niv { padding: 1rem .25rem .7rem; }
+  .tfc-nom { font-size: .85rem; }
+  .tfc-pq { display: none; }
+  .tfc-prix { font-size: 1.5rem; }
+  .tfc-prix small { display: block; font-size: 10.5px; }
+  .tfc-an { font-size: 10.5px; }
+  .tfc-fond { font-size: 9px; padding: .15rem .25rem; letter-spacing: -.01em; }
+  .tfc-tag { font-size: 8.5px; padding: .22rem .35rem .18rem; }
+  .tfc-lib { grid-column: 1 / -1; padding: .7rem .7rem .1rem; font-size: 13px; }
+  .tfc-lib em { font-size: 11px; }
+  .tfc-c { padding: .3rem .3rem .65rem; }
+  .tfc-c b { font-size: 12px; } .tfc-c em { font-size: 10.5px; }
+  .tfc-ok { width: 18px; height: 18px; } .tfc-ok::after { left: 6px; top: 3px; width: 5px; height: 9px; }
+  .tfc-valeur .tfc-lib { background: transparent; }
+  .tfc-btn { font-size: 11px; padding: .7rem .2rem; }
+  .tfc-g { font-size: 11px; padding: .5rem .7rem .42rem; }
+}
 .tf-h3 { font: 800 1.25rem/1.1 'League Spartan', 'Arial Black', sans-serif; text-transform: uppercase; color: var(--ink); margin: 2rem 0 .6rem; }
 .tf-bloc { margin-top: .4rem; }
 .tf-lignes { border: 1px solid var(--line); background: var(--surface); }
@@ -8074,7 +8134,45 @@ img, video, canvas, svg { max-width: 100%; }
       <div class="eb" style="margin-bottom: .5rem">Tarifs</div>
       <h2 class="h2" style="margin-bottom: .6rem">{{partTarifs.titre}}</h2>
       <p class="tf-intro">{{partTarifs.intro}}</p>
+      <sc-if value="{{partTarifs.cmp.hasEtapes}}" hint-placeholder-val="{{ true }}"><ol class="tfc-etapes"><sc-for list="{{partTarifs.cmp.etapes}}" as="et" hint-placeholder-count="3"><li><b>{{et.n}}</b>{{et.t}}</li></sc-for></ol></sc-if>
+      <sc-if value="{{partTarifs.cmp.has}}" hint-placeholder-val="{{ true }}">
+        <div class="tfc" role="table" aria-label="Comparer les packs partenaires">
+          <div class="tfc-head" role="row" style="{{partTarifs.cmp.cols}}">
+            <div class="tfc-vide" role="columnheader"><span class="sr-only">Ce que vous recevez</span></div>
+            <sc-for list="{{partTarifs.cmp.niveaux}}" as="n" hint-placeholder-count="3">
+              <div class="{{n.cls}}" role="columnheader">
+                <sc-if value="{{n.star}}" hint-placeholder-val="{{ false }}"><span class="tfc-tag">Recommandé</span></sc-if>
+                <span class="tfc-nom">{{n.nom}}</span>
+                <sc-if value="{{n.hasPourqui}}" hint-placeholder-val="{{ true }}"><span class="tfc-pq">{{n.pourqui}}</span></sc-if>
+                <span class="tfc-prix">{{n.mois}}<small> {{n.unite}} / mois</small></span>
+                <span class="tfc-an">ou {{n.an}} {{n.unite}} / an</span>
+                <sc-if value="{{n.hasFond}}" hint-placeholder-val="{{ true }}"><span class="tfc-fond">{{n.fond}}</span></sc-if>
+              </div>
+            </sc-for>
+          </div>
+          <sc-for list="{{partTarifs.cmp.groupes}}" as="g" hint-placeholder-count="3">
+            <div class="tfc-g" role="row"><span role="rowheader">{{g.titre}}</span><sc-if value="{{g.hasNote}}" hint-placeholder-val="{{ false }}"><i> · {{g.note}}</i></sc-if></div>
+            <sc-for list="{{g.lignes}}" as="l" hint-placeholder-count="3">
+              <div class="tfc-row" role="row" style="{{partTarifs.cmp.cols}}">
+                <div class="tfc-lib" role="rowheader">{{l.t}}<sc-if value="{{l.hasD}}" hint-placeholder-val="{{ false }}"><em>{{l.d}}</em></sc-if></div>
+                <sc-for list="{{l.v}}" as="c" hint-placeholder-count="3"><div class="{{c.cls}}" role="cell"><sc-if value="{{c.ok}}" hint-placeholder-val="{{ true }}"><span class="tfc-ok" role="img" aria-label="Inclus"></span></sc-if><sc-if value="{{c.non}}" hint-placeholder-val="{{ false }}"><span class="tfc-non" aria-label="Non inclus">—</span></sc-if><sc-if value="{{c.txt}}" hint-placeholder-val="{{ false }}"><b>{{c.t}}</b><sc-if value="{{c.hasD}}" hint-placeholder-val="{{ false }}"><em>{{c.d}}</em></sc-if></sc-if></div></sc-for>
+              </div>
+            </sc-for>
+          </sc-for>
+          <sc-if value="{{partTarifs.cmp.hasValeur}}" hint-placeholder-val="{{ true }}">
+            <div class="tfc-row tfc-valeur" role="row" style="{{partTarifs.cmp.cols}}">
+              <div class="tfc-lib" role="rowheader">{{partTarifs.cmp.valeur.t}}<sc-if value="{{partTarifs.cmp.valeur.hasD}}" hint-placeholder-val="{{ true }}"><em>{{partTarifs.cmp.valeur.d}}</em></sc-if></div>
+              <sc-for list="{{partTarifs.cmp.valeur.v}}" as="c" hint-placeholder-count="3"><div class="{{c.cls}}" role="cell"><sc-if value="{{c.non}}" hint-placeholder-val="{{ false }}"><span class="tfc-non">—</span></sc-if><sc-if value="{{c.txt}}" hint-placeholder-val="{{ true }}"><b>{{c.t}}</b><sc-if value="{{c.hasD}}" hint-placeholder-val="{{ false }}"><em>{{c.d}}</em></sc-if></sc-if><sc-if value="{{c.ok}}" hint-placeholder-val="{{ false }}"><span class="tfc-ok"></span></sc-if></div></sc-for>
+            </div>
+          </sc-if>
+          <div class="tfc-row tfc-pied" style="{{partTarifs.cmp.cols}}">
+            <div class="tfc-vide"></div>
+            <sc-for list="{{partTarifs.cmp.niveaux}}" as="n" hint-placeholder-count="3"><div class="{{n.cls}}"><button type="button" class="{{n.btn}}" onClick="{{n.go}}">Choisir {{n.nom}}</button></div></sc-for>
+          </div>
+        </div>
+      </sc-if>
       <sc-if value="{{partTarifs.hasFondateur}}" hint-placeholder-val="{{ true }}"><p class="tf-fond">{{partTarifs.fondateur}}</p></sc-if>
+      <sc-if value="{{partTarifs.cmp.non}}" hint-placeholder-val="{{ false }}">
       <div class="tf-nivs">
         <sc-for list="{{partTarifs.niveaux}}" as="n" hint-placeholder-count="3">
           <div class="{{n.cls}}">
@@ -8087,6 +8185,7 @@ img, video, canvas, svg { max-width: 100%; }
           </div>
         </sc-for>
       </div>
+      </sc-if>
       <sc-if value="{{partTarifs.hasCarte}}" hint-placeholder-val="{{ true }}">
         <h3 class="tf-h3">À la carte</h3>
         <div class="tf-lignes">
@@ -8098,7 +8197,7 @@ img, video, canvas, svg { max-width: 100%; }
   </sc-if>
   <section class="wrap" style="padding-bottom: 5rem; display: flex; flex-wrap: wrap; gap: 3rem">
     <div style="flex: 1 1 420px">
-      <h2 class="h2" style="margin-bottom: 1rem">Devenir partenaire</h2>
+      <h2 class="h2" style="margin-bottom: 1rem">Parlons de votre projet</h2>
       <p style="color: var(--text-2); font-size: 1.05rem; line-height: 1.65; margin: 0 0 1.5rem">Visibilité sur le site, dans l’application, dans La Gazette et sur nos réseaux. Trois niveaux, Club, Or et Platinum, avec leurs prix ci-dessus, et des options à la carte.</p>
       <div style="display: flex; gap: 2.5rem; flex-wrap: wrap">
         <div><div class="num" style="font-size: 40px; color: var(--ink)">25+</div><div class="eb" style="font-size: 13px; color: var(--muted)">Clubs suivis</div></div>
@@ -12630,6 +12729,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 <script src="js/import-resultats.js?v=__VERSION__"></script>
 <script src="js/admin.js?v=__VERSION__"></script>
 <script src="js/espace-partenaire.js?v=__VERSION__"></script>
+<script src="js/bilan-graphiques.js?v=__VERSION__"></script>
+<script src="js/bilan-partenaires.js?v=__VERSION__"></script>
 <script src="js/redaction-ia.js?v=__VERSION__"></script>
 <script src="js/retouches.js?v=__VERSION__"></script>
 <script>

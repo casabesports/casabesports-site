@@ -1354,6 +1354,13 @@
     function maj() {
       var n = parent.clubs.length;
       compte.textContent = n ? n + ' club' + (n > 1 ? 's' : '') + ' accompagné' + (n > 1 ? 's' : '') + (parent.principal.length ? ' · partenaire principal de ' + parent.principal.map(clubName).join(', ') : '') : 'Aucun club coché pour l’instant.';
+      // Nombre de clubs compris dans le pack (contenus/tarifs.js › clubsMax : Club 1, Or 3, Platinum sans limite)
+      var niv = ((window.CASA_TARIFS && window.CASA_TARIFS.partenaires && window.CASA_TARIFS.partenaires.niveaux) || []).filter(function (x) { return x && x.id === (parent.tier || 'Club'); })[0];
+      var max = niv && niv.clubsMax != null ? Number(niv.clubsMax) : ({ Club: 1, Or: 3 })[parent.tier || 'Club'] || 0;
+      var pr = (parent.principal || []).length && (parent.tier || 'Club') !== 'Platinum';
+      compte.style.color = (max && n > max) || pr ? 'var(--danger, #b3261e)' : '';
+      if (max && n > max) compte.textContent += ' · Attention : le pack ' + (parent.tier || 'Club') + ' comprend ' + max + ' club' + (max > 1 ? 's' : '') + '. Passez-le au pack supérieur ou décochez un club.';
+      else if (pr) compte.textContent += ' · « Partenaire principal » est compris dans le pack Platinum.';
     }
     function dessine() {
       var q = sansAccent(recherche.value).trim();
@@ -3621,7 +3628,8 @@
       'Vos partenaires (Le Narval, Driver50, OlistO…) proposent eux-mêmes leurs produits, offres, cartes cadeaux et événements depuis leur espace (adresse du site suivie de #/espace-partenaire, ou Mon espace › Mon espace partenaire).',
       'Pour ouvrir un accès : la personne crée son compte sur le site, puis « Accès des partenaires » : choisissez le partenaire, tapez son nom, touchez son compte, « Donner l’accès ». Plusieurs personnes peuvent gérer le même partenaire.',
       'Rien n’est publié sans vous : « ✓ Publier » met la fiche en ligne (page Partenaires et fiche du partenaire) ; « À corriger » la renvoie avec votre note. Une fiche publiée que le partenaire modifie revient « À valider ». Chaque partenaire ne voit que ses fiches.',
-      'À lancer une fois : supabase/espace-partenaires.sql. Guide : docs/ESPACE-PARTENAIRES.md.'] },
+      'À lancer une fois : supabase/espace-partenaires.sql. Guide : docs/ESPACE-PARTENAIRES.md.',
+      'Bilans du mois : chaque début de mois, ouvrez le bilan de chaque partenaire, complétez ce que vous avez publié pour lui, « ✓ Valider le bilan » (il le voit dans son espace), puis « Préparer l’e-mail… » et « Confirmer l’envoi ». Aucun e-mail ne part sans votre clic. À lancer une fois : supabase/bilans-partenaires.sql. Guide : docs/BILANS-PARTENAIRES.md.'] },
     { t: 'Clics boutiques', tab: 'clics', p: [
       'Combien de visiteurs Casa Besports a envoyés vers la boutique de chaque club (« Vos maillots de cœur »), mois par mois. C’est votre preuve chiffrée pour proposer un partenariat à un club ou à son équipementier. Aucun nom, e-mail ni adresse IP n’est enregistré.'] },
     { t: 'Notifications', tab: 'notif', p: [
