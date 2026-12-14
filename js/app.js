@@ -2659,6 +2659,9 @@ class Component extends DCLogic {
       murOrdi: cpMur(7, 3), murTel: cpMur(3, 6),
       hasPrincipal: !!cpPrincipal, principalNom: cpPrincipal ? cpPrincipal.name : '', principalImg: cpLogoBlanc || '', principalHasImg: !!cpLogoBlanc, principalNoImg: !cpLogoBlanc,
       principalOpen: () => { if (cpPrincipal) this.setState({ partnerId: cpPrincipal.id }); },
+      // Bandeau « Ils soutiennent le club » sous l'en-tête : chaque partenaire en blanc, le principal en premier
+      bande: cpParts.map((p) => { const u = CM && s.view === 'club' ? CM.blanc(p.murImage || p.logo, this._murPret, !!p.murImage) : null; const pr = !!(cpPrincipal && cpPrincipal.id === p.id);
+        return { name: p.name, img: u || '', hasImg: !!u, noImg: !u, role: pr ? 'Partenaire principal' : 'Partenaire', aria: p.name + (pr ? ', partenaire principal' : ''), open: () => this.setState({ partnerId: p.id }) }; }),
       pdf: () => this.exportSponsors('pdf', cpParts), png: () => this.exportSponsors('png', cpParts),
       tous: () => this.go('partners', { pbClub: curC.id, boardSel: (cpPrincipal || cpParts[0] || {}).id || null })
     };

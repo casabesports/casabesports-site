@@ -810,10 +810,15 @@ button.b-card:hover{transform:translateY(-3px);box-shadow:0 20px 40px -26px var(
 .pb-club span:last-child { display: flex; flex-direction: column; min-width: 0 }
 .pb-club em { font-style: normal; font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: #9a6410 }
 .pt-clubs .pb-club { width: auto; display: inline-flex; margin-right: .4rem }
-.cp-ruban { display: flex; width: fit-content; align-items: center; gap: .75rem; margin-top: .6rem; padding: .45rem .95rem .45rem .6rem; background: #10283a; color: #fff; border: 0; border-left: 3px solid #f2b33d; border-radius: 0; cursor: pointer; min-height: 44px }
-.cp-ruban img { height: 26px; max-width: 120px; width: auto; object-fit: contain; display: block }
-.cp-ruban b { font-family: 'League Spartan', 'Arial Black', sans-serif; font-weight: 800; font-size: 15px; text-transform: uppercase }
-.cp-ruban span { font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700; font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: #f2b33d }
+.cp-bande { background: linear-gradient(180deg, #132f45 0%, #10283a 55%, #0b1d2b 100%); border-top: 3px solid #f2b33d; padding: 1.6rem 0 1.8rem; color: #fff }
+.cp-bande .pb-eb { color: #f2b33d }
+.cp-bande-t { font-family: 'League Spartan', 'Arial Black', sans-serif; font-weight: 900; font-size: 1.6rem; line-height: 1; text-transform: uppercase; color: #fff; margin: .45rem 0 1.1rem }
+.cp-bande-l { display: flex; flex-wrap: wrap; gap: 1.2rem 2.8rem; align-items: flex-end }
+.cp-bande-p { display: flex; flex-direction: column; align-items: flex-start; gap: .5rem; background: none; border: 0; padding: 0; margin: 0; color: #fff; cursor: pointer; min-height: 44px; transition: transform .2s ease, filter .2s ease }
+.cp-bande-p:hover, .cp-bande-p:focus-visible { transform: translateY(-2px); filter: drop-shadow(0 0 10px rgba(242,179,61,.55)); outline: none }
+.cp-bande-p img { height: 54px; max-width: 190px; width: auto; object-fit: contain; display: block }
+.cp-bande-p b { font-family: 'League Spartan', 'Arial Black', sans-serif; font-weight: 800; font-size: 1.3rem; text-transform: uppercase; line-height: 54px }
+.cp-bande-p span { font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: #c7d3dc }
 .cp-mur { margin-top: -2rem; padding-bottom: 4.5rem }
 .cp-mur-t { font-family: 'League Spartan', 'Arial Black', sans-serif; font-weight: 900; font-size: clamp(1.6rem, 3.4vw, 2.4rem); line-height: 1; text-transform: uppercase; letter-spacing: -.01em; color: var(--ink); margin: .5rem 0 1rem }
 .pw.pw-club { aspect-ratio: 16 / 5.4 }
@@ -842,6 +847,9 @@ button.b-card:hover{transform:translateY(-3px);box-shadow:0 20px 40px -26px var(
   .pb-info { position: static }
   .pw { aspect-ratio: 3 / 4.4 }
   .pw.pw-club { aspect-ratio: 3 / 4 }
+  .cp-bande-t { font-size: 1.3rem }
+  .cp-bande-l { gap: 1rem 1.6rem }
+  .cp-bande-p img { height: 38px; max-width: 130px }
   .pb-fcs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; margin: 0 -1.25rem; padding: 0 1.25rem .25rem }
   .pb-fcs::-webkit-scrollbar { display: none }
   .pb-fc { flex: none }
@@ -6939,7 +6947,6 @@ img, video, canvas, svg { max-width: 100%; }
         <h1 class="h1" style="font-size: clamp(2.4rem, 5vw, 4.2rem); margin-bottom: .5rem">{{club.name}}</h1>
         <p class="club-infos club-infos-l"><sc-if value="{{club.hasNiveau}}" hint-placeholder-val="{{ false }}"><span class="club-niv">{{club.niveau}}</span></sc-if><sc-if value="{{club.hasFondation}}" hint-placeholder-val="{{ false }}"><span>{{club.fondation}}</span></sc-if><sc-if value="{{club.hasStade}}" hint-placeholder-val="{{ false }}"><span>{{club.stade}}</span></sc-if></p>
         <button type="button" onClick="{{club.openCity}}" style="background: none; border: 0; padding: 0; cursor: pointer; color: var(--text-2); font-size: 1.05rem; display: inline-flex; align-items: center; gap: .35rem; min-height: 44px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="10" r="3"></circle><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"></path></svg>{{club.city}}</button>
-        <sc-if value="{{club.ptn.hasPrincipal}}" hint-placeholder-val="{{ false }}"><button type="button" class="cp-ruban" onClick="{{club.ptn.principalOpen}}" aria-label="Partenaire principal : {{club.ptn.principalNom}}"><sc-if value="{{club.ptn.principalHasImg}}" hint-placeholder-val="{{ true }}"><img src="{{club.ptn.principalImg}}" alt=""></sc-if><sc-if value="{{club.ptn.principalNoImg}}" hint-placeholder-val="{{ false }}"><b>{{club.ptn.principalNom}}</b></sc-if><span>Partenaire principal</span></button></sc-if>
       </div>
       <div style="display: flex; gap: .6rem; flex-wrap: wrap">
         <button type="button" class="btn" onClick="{{club.toggleFollow}}" style="background: {{club.fBg}}; color: {{club.fFg}}; border: 1.5px solid var(--ink)">{{club.fLabel}}</button>
@@ -6949,6 +6956,16 @@ img, video, canvas, svg { max-width: 100%; }
       </div>
     </div>
   </section>
+  <!-- Bandeau des partenaires du club (Admin › Partenaires › Clubs accompagnés) : logos en blanc, le partenaire principal en premier -->
+  <sc-if value="{{club.ptn.has}}" hint-placeholder-val="{{ false }}">
+    <section class="cp-bande" aria-labelledby="cp-bande-t">
+      <div class="wrap">
+        <div class="pb-eb">Partenaires du club</div>
+        <h2 id="cp-bande-t" class="cp-bande-t">Ils soutiennent le club</h2>
+        <div class="cp-bande-l"><sc-for list="{{club.ptn.bande}}" as="bp" hint-placeholder-count="3"><button type="button" class="cp-bande-p" onClick="{{bp.open}}" aria-label="{{bp.aria}}"><sc-if value="{{bp.hasImg}}" hint-placeholder-val="{{ true }}"><img src="{{bp.img}}" alt=""></sc-if><sc-if value="{{bp.noImg}}" hint-placeholder-val="{{ false }}"><b>{{bp.name}}</b></sc-if><span>{{bp.role}}</span></button></sc-for></div>
+      </div>
+    </section>
+  </sc-if>
   <sc-if value="{{club.hasSponsors}}" hint-placeholder-val="{{ false }}">
     <section class="wrap of-vitrine" aria-labelledby="of-vit">
       <h2 id="of-vit" class="of-vit-t">Les partenaires du club</h2>
