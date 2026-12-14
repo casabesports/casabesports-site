@@ -22,9 +22,9 @@
     var par = root.querySelector('.abi-par'), piste = root.querySelector('.abi-piste');
     if (!par || !piste) return;
     if (!ordi() || calme) { par.style.height = ''; piste.style.removeProperty('--tx'); return; }
-    var surplus = Math.max(0, piste.scrollWidth - window.innerWidth);
-    par.style.height = Math.round(surplus + vh() * 1.15) + 'px';
-    par.setAttribute('data-surplus', String(surplus));
+    // étapes empilées : un écran et demi de défilement par étape, pour lire tranquillement
+    var nb = par.querySelectorAll('.abi-et').length || 1;
+    par.style.height = Math.round(vh() * (1 + nb * 1.5)) + 'px';
   }
 
   function avancee(sc) {
@@ -46,17 +46,10 @@
         var t = borne((p - 0.04) / 0.82) * n;
         for (var i = 0; i < ps.length; i++) ps[i].style.setProperty('--q', borne(t - i).toFixed(4));
       } else if (sorte === 'parcours' && ordi() && !calme) {
-        var surplus = Number(sc.getAttribute('data-surplus') || 0), piste = sc.querySelector('.abi-piste');
-        // chaque étape marque un temps d'arrêt plein écran avant de glisser vers la suivante
-        var nb = sc.querySelectorAll('.abi-et').length, pos = p;
-        if (nb > 1) { var u = p * (nb - 1), f = Math.min(nb - 2, Math.floor(u)), fr = borne((u - f - 0.3) / 0.4); pos = (f + fr * fr * (3 - 2 * fr)) / (nb - 1); }
-        if (piste) piste.style.setProperty('--tx', (-surplus * pos).toFixed(1) + 'px');
-        var ims = sc.querySelectorAll('.abi-et-img img');
-        for (var j = 0; j < ims.length; j++) {
-          var b = ims[j].parentNode.getBoundingClientRect();
-          var d = (b.left + b.width / 2 - window.innerWidth / 2) / window.innerWidth;
-          ims[j].style.setProperty('--ix', (d * -40).toFixed(1) + 'px');
-        }
+        // une seule étape à l'écran à la fois (photo + texte ensemble), la suivante arrive en fondu
+        var ets = sc.querySelectorAll('.abi-et'), nb = ets.length;
+        var k = Math.min(nb - 1, Math.floor(p * nb * 0.999));
+        for (var j = 0; j < nb; j++) ets[j].classList.toggle('is-on', j === k);
       } else if (sorte === 'raison') {
         var pil = sc.querySelectorAll('.abi-pil'), k = Math.min(pil.length - 1, Math.floor(p * pil.length * 0.999));
         for (var m = 0; m < pil.length; m++) pil[m].classList.toggle('is-on', calme || m <= k);
