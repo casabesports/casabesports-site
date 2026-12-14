@@ -872,7 +872,7 @@ class Component extends DCLogic {
       }
     }
     // navigation
-    const pagesMap = [['jeu|quiz|grille', 'jeux', 'les Jeux'], ['boutique|shop|magasin', 'shop', 'Boutique'], ['tableau de bord|dashboard', 'home', 'l’accueil'], ['terrain', 'live', 'Le Terrain'], ['actu|article|news', 'news', 'Actualités'], ['video', 'videos', 'Vidéos'], ['handi|fauteuil|sport adapte|paralymp|cecifoot', 'handisport', 'la rubrique Handisport'], ['club', 'clubs', 'Clubs'], ['joueur', 'players', 'Joueurs'], ['discipline|sport', 'clubs', 'Clubs et disciplines'], ['carte|territoire', 'map', 'Territoire'], ['abonnement|offre', 'offers', 'Abonnements'], ['partenaire|sponsor', 'partners', 'Partenaires'], ['contact|ecrire', 'contact', 'Contact'], ['propos|histoire de casa', 'about', 'À propos'], ['panier', 'cart', 'Panier'], ['espace|compte', 'account', 'Mon espace'], ['redaction|studio|relecture', 'studio', 'Espace rédaction'], ['club ?house|communaute', 'clubhouse', 'le Club House'], ['culture|musee|exposition', 'culture', 'Culture'], ['biblioth|ebook|livres? numerique', 'bibliotheque', 'la Bibliothèque'], ['meteo|temps', 'meteo', 'Météo'], ['quotidien|agenda|liste|victoire', 'private', 'Mon quotidien'], ['curriculum|mon cv|\\bcv\\b', 'cv', 'votre CV'], ['certificat|verifier', 'verifier', 'la vérification des certificats'], ['accueil|home', 'home', 'Accueil']];
+    const pagesMap = [['jeu|quiz|grille', 'jeux', 'les Jeux'], ['boutique|shop|magasin', 'shop', 'Boutique'], ['tableau de bord|dashboard', 'home', 'l’accueil'], ['terrain', 'live', 'Le Terrain'], ['actu|article|news', 'news', 'Actualités'], ['video', 'videos', 'Vidéos'], ['handi|fauteuil|sport adapte|paralymp|cecifoot', 'handisport', 'la rubrique Handisport'], ['club', 'clubs', 'Clubs'], ['joueur', 'players', 'Joueurs'], ['discipline|sport', 'clubs', 'Clubs et disciplines'], ['carte|territoire', 'map', 'Territoire'], ['abonnement|offre', 'offers', 'Abonnements'], ['partenaire|sponsor', 'partners', 'Partenaires'], ['contact|ecrire', 'contact', 'Contact'], ['propos|histoire de casa', 'about', 'À propos'], ['panier', 'cart', 'Panier'], ['espace|compte', 'account', 'Mon espace'], ['redaction|studio|relecture', 'studio', 'Rédaction'], ['club ?house|communaute', 'clubhouse', 'le Club House'], ['culture|musee|exposition', 'culture', 'Culture'], ['biblioth|ebook|livres? numerique', 'bibliotheque', 'la Bibliothèque'], ['meteo|temps', 'meteo', 'Météo'], ['quotidien|agenda|liste|victoire', 'private', 'Mon quotidien'], ['curriculum|mon cv|\\bcv\\b', 'cv', 'votre CV'], ['certificat|verifier', 'verifier', 'la vérification des certificats'], ['accueil|home', 'home', 'Accueil']];
     if (has(/\b(ouvre|ouvrir|va |aller|emmene|montre|affiche|direction|navigue)/)) {
       if (has(/gazette|mag/)) { const pm = q.match(/page\s*(\d+)/); const pg = pm ? Math.min(this.gazette().pages.length, Math.max(1, +pm[1])) - 1 : 0; this.setState({ aiOpen: false }); this.gzGo(pg); return { text: 'J’ouvre La Gazette du Cotentin' + (pm ? ' à la page ' + (pg + 1) : '') + '.', actions: [] }; }
       const m = pagesMap.find(([re]) => new RegExp(re).test(q));
@@ -2632,7 +2632,7 @@ class Component extends DCLogic {
           niveaux: nivs.map((n, i) => {
             const f = prixFond(n.mois), nom = String(n.nom || n.id || '').replace(/^Partenaire\s+/i, '');
             return { nom, pourqui: n.pourqui || '', hasPourqui: !!n.pourqui, mois: n.mois || '', an: n.an || '', unite: n.unite || '', star: i === star, cls: 'tfc-niv' + (i === star ? ' is-star' : ''),
-              fond: f ? 'Fondateur : ' + f : '', hasFond: !!f, btn: 'tfc-btn' + (i === star ? ' is-or' : ''),
+              fond: f, fondLib: '−' + remise + ' % :', hasFond: !!f, btn: 'tfc-btn' + (i === star ? ' is-or' : ''),
               go: () => this.go('contact', { subject: 'Partenariat — ' + (n.nom || n.id), profile: 'Entreprise', contactSent: false, formError: '' }) };
           }),
           groupes: groupes.map((g) => ({ titre: g.groupe || '', note: g.note || '', hasNote: !!g.note,
@@ -2979,7 +2979,7 @@ class Component extends DCLogic {
       ['Mon CV', 'cv', 'cv curriculum certification'], ['Ma trajectoire', 'trajectoire', 'trajectoire stats statistiques progression athlète'],
       ['Mon badge BE+', 'badge:mon', 'badge correspondant'], ['Trombinoscope des correspondants', 'badge:trombi', 'trombinoscope correspondants badges'],
       ['Vérifier une carte membre', 'verifier', 'vérifier carte certificat'], ['L’application', 'app', 'application installer téléphone'], ['Informations légales', 'legal', 'mentions légales cgv confidentialité']
-    ].concat(s.role === 'admin' ? [['Espace administrateur', 'admin', 'admin administration abonnés gestion']] : []).concat(s.role ? [['Espace rédaction', 'studio', 'rédaction articles écrire']] : []);
+    ].concat(s.role === 'admin' ? [['Administration', 'admin', 'admin administration abonnés gestion']] : []).concat(s.role ? [['Rédaction', 'studio', 'rédaction articles écrire']] : []);
     const goRub = (v) => () => {
       this.setState({ searchOpen: false });
       if (v === 'clubhouse:discussions') this.go('clubhouse', { chTab: 'discussions' }); else if (v === 'clubhouse:carte') this.go('clubhouse', { chTab: 'carte' });
@@ -3023,7 +3023,7 @@ class Component extends DCLogic {
       .map(([label, kind, go]) => ({ label, kind, go }));
 
     // ---------- fil d'Ariane ----------
-    const labelOf = { handisport: 'Handisport', podcast: 'Le podcast', jeux: 'Jeux', vestiaire: 'Le Vestiaire', news: 'Actualités', videos: 'Vidéos', disciplines: 'Disciplines', clubs: 'Clubs', players: 'Joueurs', map: 'Territoire', offers: 'Abonnements', partners: 'Partenaires', about: 'À propos', work: 'Casa PRO', contact: 'Contact', account: 'Mon espace', live: 'Le Terrain', shop: 'Boutique', studio: 'Espace rédaction', legal: 'Informations juridiques', meteo: 'Météo', private: 'Mon quotidien', culture: 'Culture', clubhouse: 'Club House', olisto: 'Partenaires', app: 'L’application', verifier: 'Vérification' };
+    const labelOf = { handisport: 'Handisport', podcast: 'Le podcast', jeux: 'Jeux', vestiaire: 'Le Vestiaire', news: 'Actualités', videos: 'Vidéos', disciplines: 'Disciplines', clubs: 'Clubs', players: 'Joueurs', map: 'Territoire', offers: 'Abonnements', partners: 'Partenaires', about: 'À propos', work: 'Casa PRO', contact: 'Contact', account: 'Mon espace', live: 'Le Terrain', shop: 'Boutique', studio: 'Rédaction', legal: 'Informations juridiques', meteo: 'Météo', private: 'Mon quotidien', culture: 'Culture', clubhouse: 'Club House', olisto: 'Partenaires', app: 'L’application', verifier: 'Vérification' };
     const crumbsRaw = [['Accueil', () => this.go('home')]];
     if (labelOf[activeSec] && activeSec !== 'home') crumbsRaw.push([labelOf[activeSec], () => this.go(activeSec)]);
     const leaf = { article: curA.tag, video: curV.title, discipline: dName, club: curC.name, player: curP.name, checkout: sp.name, product: curPr.name, order: 'Commande', live: s.dSport, cv: 'Mon CV' }[s.view];

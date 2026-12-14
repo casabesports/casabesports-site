@@ -157,12 +157,12 @@ var CasaEspacePartenaire = (function () {
     if (root) return;
     if (window.CasaAdmin && window.CasaAdmin.isOpen && window.CasaAdmin.isOpen()) window.CasaAdmin.close();
     css();
-    root = E('div', { id: 'cbp', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Espace partenaire', translate: 'no', class: 'notranslate' });
+    root = E('div', { id: 'cbp', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Partenaire', translate: 'no', class: 'notranslate' });
     toastEl = E('div', { class: 'cba-toast', role: 'status', 'aria-live': 'polite' });
     document.body.appendChild(root); document.body.appendChild(toastEl);
     document.documentElement.style.overflow = 'hidden';
     if (location.hash !== '#/espace-partenaire') { try { history.pushState(null, '', '#/espace-partenaire'); pushed = true; } catch (e) {} }
-    try { document.title = 'Espace partenaire · Casa Besports'; } catch (e) {}
+    try { document.title = 'Partenaire · Casa Besports'; } catch (e) {}
     render();
     chargerMoi().then(function () { chargerFiches(); });
   }
@@ -191,7 +191,7 @@ var CasaEspacePartenaire = (function () {
     root.textContent = '';
     var p = P.mien ? partenaire(P.mien) : null;
     add(root, E('div', { class: 'cba-top' },
-      E('span', { class: 'cba-brand' }, E('img', { src: 'assets/logo-be.svg', alt: 'BE+', width: '54', height: '32' }), E('span', { class: 'cba-brand-t' }, 'Espace partenaire')),
+      E('span', { class: 'cba-brand' }, E('img', { src: 'assets/logo-be.svg', alt: 'BE+', width: '54', height: '32' }), E('span', { class: 'cba-brand-t' }, 'Partenaire')),
       E('span', { class: 'cba-cur' }, p ? p.name : ''),
       E('button', { type: 'button', class: 'cba-x', onclick: function () { if (edit) { if (edit.modifie && !confirm('La fiche n’est pas enregistrée. Revenir à la liste quand même ?')) return; edit = null; render(); return; } fermer(); } }, edit ? '← Mes fiches' : 'Voir le site ✕')));
     var body = E('div', { class: 'cba-body', style: 'flex:1;overflow:auto' });
@@ -202,12 +202,12 @@ var CasaEspacePartenaire = (function () {
   }
   function contenu(p) {
     if (P.mien === undefined) return E('p', {}, 'Chargement…');
-    if (P.sql) return [E('h1', { class: 'cba-h' }, 'Espace partenaire'), E('div', { class: 'cba-note' }, 'L’espace partenaire ouvre bientôt. L’équipe Casa Besports termine son installation : revenez dans quelques jours, ou écrivez-nous depuis la page Contact.')];
+    if (P.sql) return [E('h1', { class: 'cba-h' }, 'Partenaire'), E('div', { class: 'cba-note' }, 'L’espace partenaire ouvre bientôt. L’équipe Casa Besports termine son installation : revenez dans quelques jours, ou écrivez-nous depuis la page Contact.')];
     if (!P.mien) return demandeAcces();
     if (edit) return formulaire(p);
     var l = P.fiches;
     // Deux onglets : « Mes fiches » et « Mon bilan » (js/bilan-partenaires.js, réservé à ce partenaire et à l'administrateur)
-    var onglets = window.CasaBilan ? E('div', { class: 'cba-row', role: 'tablist', 'aria-label': 'Espace partenaire', style: 'gap:.4rem;flex-wrap:wrap;margin:0 0 1rem' },
+    var onglets = window.CasaBilan ? E('div', { class: 'cba-row', role: 'tablist', 'aria-label': 'Partenaire', style: 'gap:.4rem;flex-wrap:wrap;margin:0 0 1rem' },
       [['fiches', 'Mes fiches']].concat(window.CasaAvantages ? [['caisse', 'Mode caisse']] : [], [['bilan', 'Mon bilan']]).map(function (o) { return E('button', { type: 'button', class: 'cba-chip', role: 'tab', 'aria-selected': String((P.onglet || 'fiches') === o[0]), 'aria-pressed': String((P.onglet || 'fiches') === o[0]), onclick: function () { P.onglet = o[0]; render(); } }, o[1]); })) : null;
     // « Mode caisse » : scanner la carte BE+ des abonnés et régler son avantage (js/avantages.js)
     if (P.onglet === 'caisse' && window.CasaAvantages) return [E('h1', { class: 'cba-h' }, 'Bonjour, ' + (p ? p.name : P.mien)), onglets].concat(window.CasaAvantages.partenaireVue(P.mien, render));
@@ -345,10 +345,10 @@ var CasaEspacePartenaire = (function () {
     var envoyer = function () {
       var nom = ent.value.trim(); if (!nom) { toast('Indiquez le nom de votre entreprise', true); return; }
       db(function (c) { return c.from('messages').insert({ source: 'espace-partenaire', nom: (u.name || '').slice(0, 120) || nom, email: u.email || null, telephone: tel.value.trim() || u.phone || null, profil: 'Partenaire',
-        sujet: 'Demande d’accès à l’espace partenaire : ' + nom, message: 'Entreprise : ' + nom + '\nCompte : ' + (u.email || u.phone || '') + '\nÀ relier dans Espace admin › Espace partenaires › Donner l’accès.', page: '#/espace-partenaire' }); })
+        sujet: 'Demande d’accès à l’espace partenaire : ' + nom, message: 'Entreprise : ' + nom + '\nCompte : ' + (u.email || u.phone || '') + '\nÀ relier dans Administration › Fiches partenaires › Donner l’accès.', page: '#/espace-partenaire' }); })
         .then(function () { toast('Demande envoyée : l’équipe Casa Besports vous répond rapidement'); ent.value = ''; }, function (e) { toast((e && e.message) || 'Envoi impossible', true); });
     };
-    return [E('h1', { class: 'cba-h' }, 'Espace partenaire'),
+    return [E('h1', { class: 'cba-h' }, 'Partenaire'),
       E('p', { class: 'cba-sub' }, 'Cet espace permet aux partenaires de Casa Besports de présenter leurs produits, offres et cartes cadeaux aux abonnés BE+.'),
       E('div', { class: 'cba-note' }, 'Ce compte (' + (u.email || u.phone || 'connecté') + ') n’est pas encore relié à un partenaire.'),
       E('div', { class: 'cba-card', style: 'padding:1rem' },
@@ -369,7 +369,7 @@ var CasaEspacePartenaire = (function () {
   }
   function adminEnAttente() { return (A_.list || []).filter(function (f) { return f.statut === 'a_valider'; }).length; }
   function adminView(h) {
-    var head = [E('h1', { class: 'cba-h' }, 'Espace partenaires'),
+    var head = [E('h1', { class: 'cba-h' }, 'Fiches partenaires'),
       E('p', { class: 'cba-sub' }, 'Vos partenaires proposent eux-mêmes leurs produits, offres, cartes cadeaux et événements depuis leur espace (adresse #/espace-partenaire). Rien n’est publié sans votre clic sur « Publier ». Chaque partenaire ne voit que ses propres fiches (vérifié par Supabase).')];
     if (A_.list === null) { adminCharger(h); return head.concat(E('p', {}, 'Chargement…')); }
     if (A_.sql) return head.concat(E('div', { class: 'cba-card', style: 'padding:1rem' },
