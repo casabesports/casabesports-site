@@ -506,7 +506,7 @@
     ]), fontCard, lookCard];
   }
   // ---------- destination d'un bouton ou d'un lien ----------
-  var PAGES_LIEN = [['home', 'Accueil'], ['live', 'Le Terrain'], ['news', 'Actualités'], ['clubhouse', 'Club House'], ['culture', 'Culture'], ['clubs', 'Clubs'], ['shop', 'Boutique'], ['offers', 'Abonnements'], ['private', 'Mon quotidien'], ['videos', 'Vidéos'], ['meteo', 'Météo'], ['partners', 'Partenaires'], ['work', 'Casa PRO'], ['about', 'À propos'], ['contact', 'Contact'], ['app', 'Application'], ['account', 'Mon espace']];
+  var PAGES_LIEN = [['home', 'Accueil'], ['live', 'Le Terrain'], ['news', 'Actualités'], ['clubhouse', 'Club House'], ['culture', 'Les Échappées'], ['clubs', 'Clubs'], ['shop', 'Boutique'], ['offers', 'Abonnements'], ['private', 'Mon quotidien'], ['videos', 'Vidéos'], ['meteo', 'Météo'], ['partners', 'Partenaires'], ['work', 'Casa PRO'], ['about', 'À propos'], ['contact', 'Contact'], ['app', 'Application'], ['account', 'Mon espace']];
   function linkCard(el) {
     var v = view(), k = { chemin: chemin(el), cls: clsOf(el) };
     var idx = function () { for (var i = 0; i < W.liens.length; i++) { var r = W.liens[i]; if (r.chemin === k.chemin && (pg(r.page) === v || pg(r.page) === '*')) return i; } return -1; };
