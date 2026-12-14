@@ -8,7 +8,7 @@ Espace partenaire (`#/espace-partenaire`) › onglet **Mon bilan** :
 - packs Or et Platinum : vues semaine par semaine et « Où on vous a vu » ;
 - ses clubs et les vues du bandeau « Ils soutiennent le club » ;
 - une fois le bilan validé par vous : ce que vous avez publié pour lui, Instagram, le mois prochain, votre mot ;
-- bouton **Télécharger en PDF**.
+- boutons **Télécharger en PDF** et **Graphiques interactifs** (le même fichier que celui joint à l'e-mail).
 
 Seuls le partenaire concerné et l'administrateur voient ces chiffres (Supabase le vérifie).
 
@@ -17,6 +17,8 @@ Seuls le partenaire concerné et l'administrateur voient ces chiffres (Supabase 
 2. **Ouvrir** un partenaire, remplir « Ce que nous avons publié », Instagram, « Le mois prochain ».
 3. **✓ Valider le bilan** : le partenaire le voit dans son espace. Aucun e-mail ne part.
 4. **Préparer l'e-mail…** : le texte exact s'affiche, modifiable. **Confirmer l'envoi** l'envoie (Brevo, fonction `envoyer-email` déjà en place).
+   Le bilan **en graphiques interactifs** (fichier `.html`) est joint : courbe des vues jour par jour, anneau « Où on vous a vu », barres comparées au mois précédent, clubs soutenus. Il s'ouvre dans n'importe quel navigateur, sans connexion ; survol ou toucher = détail, et un tableau des chiffres sous chaque graphique.
+   Si la pièce jointe ne peut pas être déposée (espace des pièces jointes pas encore créé par `supabase/discussions-plus.sql`), le site vous demande si vous voulez envoyer sans le fichier.
 
 Rien n'est jamais envoyé automatiquement.
 
@@ -34,4 +36,4 @@ Sans donnée personnelle : seulement des totaux par jour. Un même navigateur aj
 | presente, encart | réservés : « Présenté par » et encarts d'articles, quand ces emplacements seront en place |
 
 ## Installation (une fois)
-Lancer `supabase/bilans-partenaires.sql` dans Supabase › SQL Editor, **après** `supabase/espace-partenaires.sql`. Aucune fonction à redéployer.
+Lancer `supabase/bilans-partenaires.sql` dans Supabase › SQL Editor, **après** `supabase/espace-partenaires.sql` (et `supabase/discussions-plus.sql` pour la pièce jointe : le script autorise les fichiers `.html` dans l'espace des pièces jointes). Aucune fonction à redéployer.

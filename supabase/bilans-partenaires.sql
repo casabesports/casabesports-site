@@ -97,3 +97,10 @@ create policy "bilans partenaires : le partenaire lit les siens" on public.parte
   for select to authenticated using (partenaire_id = public.mon_partenaire() and statut in ('valide', 'envoye'));
 revoke all on public.partenaires_bilans from anon;
 grant select, insert, update, delete on public.partenaires_bilans to authenticated;
+
+-- ---------- 3. Pièce jointe « graphiques interactifs » (fichier .html) de l'e-mail du bilan ----------
+-- Autorise les fichiers HTML dans l'espace privé des pièces jointes (créé par supabase/discussions-plus.sql).
+-- Sans effet si cet espace n'existe pas encore : l'e-mail part alors sans le fichier, après votre accord.
+update storage.buckets
+   set allowed_mime_types = array_append(allowed_mime_types, 'text/html')
+ where id = 'pieces-jointes' and allowed_mime_types is not null and not ('text/html' = any (allowed_mime_types));

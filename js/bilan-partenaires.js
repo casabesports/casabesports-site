@@ -75,12 +75,15 @@ var CasaBilan = (function () {
     var a = C(); if (!a) return Promise.reject(new Error('Comptes non configurés'));
     var avant = moisDecale(mois, -1);
     return a.db(function (c) { return c.rpc('partenaire_chiffres', { p_pid: pid, p_debut: avant, p_fin: finMois(mois) }); }).then(function (rows) {
-      var R = { mois: mois, t: {}, p: {}, sources: {}, clubs: {}, semaines: [0, 0, 0, 0, 0] };
+      var R = { mois: mois, t: {}, p: {}, sources: {}, clubs: {}, semaines: [0, 0, 0, 0, 0], jours: [] };
+      var nbj = +finMois(mois).slice(8, 10); for (var dj = 0; dj < nbj; dj++) R.jours.push({ vues: 0, clics: 0, tel: 0 });
       QUOI.forEach(function (q) { R.t[q] = 0; R.p[q] = 0; });
       (rows || []).forEach(function (r) {
         var dansMois = String(r.jour) >= mois, n = Number(r.n) || 0;
         if (!dansMois) { R.p[r.quoi] = (R.p[r.quoi] || 0) + n; return; }
         R.t[r.quoi] = (R.t[r.quoi] || 0) + n;
+        var jd = R.jours[+String(r.jour).slice(8, 10) - 1];
+        if (jd) { if (r.quoi === 'vue' || r.quoi === 'fiche') jd.vues += n; else if (r.quoi === 'site' || r.quoi === 'appli') jd.clics += n; else if (r.quoi === 'tel') jd.tel += n; }
         if (r.quoi === 'vue' || r.quoi === 'fiche' || r.quoi === 'offre' || r.quoi === 'presente' || r.quoi === 'encart') {
           var j = +String(r.jour).slice(8, 10); R.semaines[Math.min(4, Math.floor((j - 1) / 7))] += n;
           var s = String(r.source || '');
@@ -235,10 +238,34 @@ var CasaBilan = (function () {
     var pr = lignes(b && b.prochain); if (niveauDe(p) === 'Platinum' && /-(03|06|09|12)-/.test(R.mois)) pr.push('Notre point trimestriel ensemble');
     if (pr.length) { L.push('', 'LE MOIS PROCHAIN'); pr.forEach(function (l) { L.push('• ' + l); }); }
     if (b && b.mot) L.push('', b.mot);
+    if (window.CasaBilanGraphiques) L.push('', 'En pièce jointe : votre bilan en graphiques interactifs (courbe des vues jour par jour, répartition, comparaison avec le mois précédent). Ouvrez le fichier avec votre navigateur, puis survolez ou touchez les graphiques pour voir le détail.');
     L.push('', 'Votre bilan complet, avec les vues semaine par semaine, vous attend dans votre espace partenaire (vous pouvez le télécharger en PDF) :', location.origin + location.pathname.replace(/index\.html$/, '') + '#/espace-partenaire');
     L.push('', 'Ces chiffres sont comptés sans aucune donnée personnelle et ne sont visibles que par vous et par l’équipe Casa Besports.', '', 'Sportivement,', 'L’équipe Casa Besports');
     return L.join('\n');
   }
+
+  // Fichier « graphiques interactifs » (js/bilan-graphiques.js) : données du bilan
+  var COUL = { 'Tableau des partenaires': 1, 'Pages des clubs': 2, 'Votre fiche ouverte': 3, 'Vos offres (espace partenaire)': 4, '« Présenté par » sur les résultats': 5, 'Encarts dans les articles': 6 };
+  function donnees(p, R, b) {
+    var mPrec = moisDecale(R.mois, -1), nbAvant = +finMois(mPrec).slice(8, 10), e = evol(R.vues, R.vuesAvant);
+    var pub = lignes(b && b.publie); if (b && b.instagram) pub.push('Instagram : ' + b.instagram);
+    var pr = lignes(b && b.prochain); if (b && niveauDe(p) === 'Platinum' && /-(03|06|09|12)-/.test(R.mois)) pr.push('Notre point trimestriel ensemble');
+    var ids = Array.isArray(p && p.clubs) ? p.clubs : [];
+    return {
+      partenaire: p ? p.name : '', pack: niveauDe(p), moisTitre: Maj(libMois(R.mois)), mois: libMois(R.mois), moisCourt: Maj(libMois(R.mois).split(' ')[0]), moisAvant: libMois(mPrec).split(' ')[0], moisAvantMaj: Maj(libMois(mPrec).split(' ')[0]), moisAvantDe: (/^[aeiou]/.test(libMois(mPrec)) ? 'd’' : 'de ') + libMois(mPrec).split(' ')[0],
+      resume: 'Votre commerce a été vu ' + nb(R.vues) + ' fois sur BE+' + (R.vuesAvant ? ', soit ' + (e > 0 ? '+' : '') + e + ' % par rapport à ' + libMois(mPrec).split(' ')[0] : '') + '. ' + nb(R.t.site + R.t.appli) + ' clics vers votre site ou votre appli, ' + nb(R.t.tel) + ' appels depuis votre fiche.',
+      kpis: [{ l: 'Vues du logo et de la fiche', n: R.vues, avant: R.vuesAvant }, { l: 'Clics vers votre site', n: R.t.site + R.t.appli, avant: R.p.site + R.p.appli }, { l: 'Appels depuis la fiche', n: R.t.tel, avant: R.p.tel }, { l: 'Itinéraires demandés', n: R.t.itineraire, avant: R.p.itineraire }],
+      jours: R.jours.map(function (j, i) { return { j: String(i + 1), date: (i + 1) + ' ' + MOIS[+R.mois.slice(5, 7) - 1], vues: j.vues, clics: j.clics, tel: j.tel }; }),
+      moyAvant: R.vuesAvant ? R.vuesAvant / nbAvant : 0,
+      // l'anneau ne reprend que les vues du logo et de la fiche (même total que la première carte) ; les offres sont dans « Ce que les gens ont fait »
+      sources: Object.keys(R.sources).filter(function (k) { return k !== 'Vos offres (espace partenaire)'; }).map(function (k) { return { nom: k, n: R.sources[k], c: COUL[k] || 6 }; }).sort(function (a, b) { return a.c - b.c; }).filter(function (x) { return x.n > 0; }),
+      actions: [['Clics vers le site', 'site'], ['Clics vers l’application', 'appli'], ['Appels', 'tel'], ['Itinéraires', 'itineraire'], ['E-mails', 'email'], ['Vues de vos offres', 'offre'], ['Clics sur vos offres', 'offre-clic']]
+        .map(function (a) { return { nom: a[0], n: R.t[a[1]] || 0, avant: R.p[a[1]] || 0 }; }).filter(function (a) { return a.n || a.avant || a.nom === 'Appels' || a.nom === 'Clics vers le site'; }),
+      clubs: ids.map(function (id) { return { nom: clubNom(id), n: R.clubs[id] || 0 }; }),
+      publie: pub, prochain: pr, mot: (b && b.mot) || '', cree: new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
+    };
+  }
+  function graphiques(p, R, b) { if (window.CasaBilanGraphiques && R) window.CasaBilanGraphiques.telecharger(donnees(p, R, b)); }
 
   // ================= 4. Espace partenaire : « Mon bilan » =================
   var PV = { pid: null, mois: null, R: null, b: null, err: '', sql: false, liste: null };
@@ -260,6 +287,7 @@ var CasaBilan = (function () {
     var zone = E('div', {});
     var barre = E('div', { class: 'cba-row', style: 'gap:.5rem;flex-wrap:wrap;margin:0 0 1rem' }, sel,
       E('button', { type: 'button', class: 'cba-btn', onclick: function () { var n = zone.querySelector('.cbb'); if (n) pdf(n, 'Bilan ' + libMois(PV.mois) + ' · ' + (p ? p.name : pid)); } }, 'Télécharger en PDF'),
+      window.CasaBilanGraphiques ? E('button', { type: 'button', class: 'cba-btn', onclick: function () { if (PV.R) graphiques(p, PV.R, PV.b); } }, 'Graphiques interactifs') : null,
       E('button', { type: 'button', class: 'cba-btn sm', style: 'margin-left:auto', onclick: function () { PV.R = null; rerender(); } }, 'Actualiser'));
     if (PV.sql) add(zone, E('div', { class: 'cba-note' }, 'Votre bilan mensuel arrive bientôt : l’équipe Casa Besports termine son installation.'));
     else if (PV.err) add(zone, E('div', { class: 'cba-note' }, 'Le bilan n’a pas pu être chargé : ' + PV.err));
@@ -356,7 +384,8 @@ var CasaBilan = (function () {
         E('button', { type: 'button', class: 'cba-btn', onclick: function () { enregistrer(b && b.statut !== 'brouillon' ? b.statut : 'brouillon').then(function () { h.toast('Bilan enregistré'); h.render(); }, function (e) { h.toast((e && e.message) || 'Erreur', true); }); } }, 'Enregistrer'),
         E('button', { type: 'button', class: 'cba-btn pri', onclick: function () { enregistrer(b && b.statut === 'envoye' ? 'envoye' : 'valide').then(function () { h.toast('Bilan validé : le partenaire le voit dans son espace'); h.render(); }, function (e) { h.toast((e && e.message) || 'Erreur', true); }); } }, '✓ Valider le bilan'),
         E('button', { type: 'button', class: 'cba-btn', disabled: !(b && (b.statut === 'valide' || b.statut === 'envoye')) || !AV.R ? true : null, title: 'Validez d’abord le bilan', onclick: function () { AV.envoi = { to: String(F.destinataire || '').trim(), sujet: 'Votre bilan BE+ de ' + libMois(AV.mois) + ' · ' + (p ? p.name : ''), texte: texteEmail(p, AV.R, F) }; h.render(); } }, b && b.statut === 'envoye' ? 'Renvoyer l’e-mail…' : 'Préparer l’e-mail…'),
-        E('button', { type: 'button', class: 'cba-btn sm', style: 'margin-left:auto', onclick: function () { var n = zone.querySelector('.cbb'); if (n) pdf(n, 'Bilan ' + libMois(AV.mois) + ' · ' + (p ? p.name : '')); } }, 'PDF')));
+        E('button', { type: 'button', class: 'cba-btn sm', style: 'margin-left:auto', onclick: function () { var n = zone.querySelector('.cbb'); if (n) pdf(n, 'Bilan ' + libMois(AV.mois) + ' · ' + (p ? p.name : '')); } }, 'PDF'),
+        window.CasaBilanGraphiques ? E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { graphiques(p, AV.R, F); } }, 'Graphiques') : null));
     var envoi = null;
     if (AV.envoi) {
       var to = E('input', { class: 'cba-in', type: 'email', style: 'width:100%', value: AV.envoi.to, oninput: function (e) { AV.envoi.to = e.target.value; } });
@@ -364,6 +393,8 @@ var CasaBilan = (function () {
       var txt = E('textarea', { class: 'cba-in', rows: '16', style: 'width:100%;font-size:13.5px', oninput: function (e) { AV.envoi.texte = e.target.value; } }); txt.value = AV.envoi.texte;
       envoi = E('div', { class: 'cba-card', style: 'padding:1rem;margin-top:1rem;border:2px solid #f2b33d' },
         E('strong', {}, 'Relisez l’e-mail avant l’envoi'),
+        window.CasaBilanGraphiques ? E('p', { class: 'cba-sub', style: 'margin:.3rem 0 0' }, '📎 Pièce jointe : ', E('b', {}, window.CasaBilanGraphiques.nomFichier(donnees(p, AV.R, F))), ' (bilan en graphiques interactifs). ',
+          E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { graphiques(p, AV.R, F); } }, 'Voir le fichier')) : null,
         E('p', { class: 'cba-sub', style: 'margin:.3rem 0 .6rem' }, 'Rien n’est parti. L’e-mail est envoyé seulement quand vous cliquez « Confirmer l’envoi ». Vous pouvez modifier le texte.'),
         E('div', { class: 'cba-lbl' }, 'À'), to, E('div', { class: 'cba-lbl' }, 'Objet'), sujet, E('div', { class: 'cba-lbl' }, 'Message'), txt,
         E('div', { class: 'cba-row', style: 'gap:.5rem;flex-wrap:wrap;margin-top:.8rem' },
@@ -372,14 +403,30 @@ var CasaBilan = (function () {
             if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(adr)) { h.toast('Adresse e-mail invalide', true); return; }
             if (!confirm('Envoyer maintenant le bilan de ' + libMois(AV.mois) + ' à ' + adr + ' ?')) return;
             var bt = ev.target; bt.disabled = true; bt.textContent = 'Envoi…';
-            window.CasaAuth.sendMail(adr, AV.envoi.sujet, AV.envoi.texte).then(function () {
+            joindre(p, AV.R, F).then(function (pj) {
+              if (pj === false) { bt.disabled = false; bt.textContent = 'Confirmer l’envoi'; return Promise.reject(Object.assign(new Error('Envoi annulé'), { annule: true })); }
+              return window.CasaAuth.sendMail(adr, AV.envoi.sujet, AV.envoi.texte, null, pj ? [pj] : undefined);
+            }).then(function () {
               F.destinataire = adr; return enregistrer('envoye');
             }).then(function () { AV.envoi = null; h.toast('E-mail envoyé à ' + adr); h.render(); },
-              function (e) { bt.disabled = false; bt.textContent = 'Confirmer l’envoi'; h.toast((e && e.pasActive ? 'Envoi d’e-mails non activé : ' : '') + ((e && e.message) || 'Envoi impossible'), true); });
+              function (e) { bt.disabled = false; bt.textContent = 'Confirmer l’envoi'; if (e && e.annule) return; h.toast((e && e.pasActive ? 'Envoi d’e-mails non activé : ' : '') + ((e && e.message) || 'Envoi impossible'), true); });
           } }, 'Confirmer l’envoi'),
           E('button', { type: 'button', class: 'cba-btn', onclick: function () { AV.envoi = null; h.render(); } }, 'Annuler')));
     }
     return out.concat(head, form, envoi, E('div', { class: 'cba-lbl', style: 'margin-top:1.2rem' }, 'Aperçu (ce que voit le partenaire)'), zone);
+  }
+  // Dépose le fichier de graphiques dans l'espace privé des pièces jointes (dossier admin/), pour l'e-mail.
+  // Renvoie la pièce { chemin, nom }, null (envoyer sans fichier) ou false (l'administrateur annule).
+  function joindre(p, R, b) {
+    if (!window.CasaBilanGraphiques || !R) return Promise.resolve(null);
+    var f = window.CasaBilanGraphiques.fichier(donnees(p, R, b));
+    var d = new Date(), chemin = 'admin/' + d.getFullYear() + '-' + pad(d.getMonth() + 1) + '/' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36) + '-' + f.name;
+    return C().db(function (c) { return c.storage.from('pieces-jointes').upload(chemin, f, { upsert: false, contentType: 'text/html' }); })
+      .then(function () { return { chemin: chemin, nom: f.name, type: 'text/html', taille: f.size }; }, function (e) {
+        var m = String((e && e.message) || e || '');
+        var raison = /bucket not found|not found/i.test(m) ? 'les pièces jointes ne sont pas encore activées (supabase/discussions-plus.sql)' : /mime|type/i.test(m) ? 'lancez d’abord supabase/bilans-partenaires.sql (il autorise ce type de fichier)' : m;
+        return confirm('Le fichier de graphiques n’a pas pu être joint : ' + raison + '.\n\nEnvoyer l’e-mail sans le fichier ? (Le partenaire retrouve les graphiques dans son espace.)') ? null : false;
+      });
   }
   function destinataireDe(h, pid) {
     var subs = h.abonnes ? h.abonnes() : null;
@@ -391,5 +438,5 @@ var CasaBilan = (function () {
     return m ? m[0] : '';
   }
 
-  return { adminRecharger: function () { AV.bilans = null; AV.R = null; }, compter: compter, vus: vus, chiffres: chiffres, vue: vue, partenaireVue: partenaireVue, adminView: adminView, texteEmail: texteEmail, _mois: { libMois: libMois, moisDecale: moisDecale } };
+  return { donnees: donnees, adminRecharger: function () { AV.bilans = null; AV.R = null; }, compter: compter, vus: vus, chiffres: chiffres, vue: vue, partenaireVue: partenaireVue, adminView: adminView, texteEmail: texteEmail, _mois: { libMois: libMois, moisDecale: moisDecale } };
 })();
