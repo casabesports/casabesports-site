@@ -417,6 +417,26 @@ html{scroll-behavior:smooth}
 /* Le Terrain : compétitions et résultats, même écriture que l'accueil */
 .lv-serif{font-family:'Cormorant Garamond',Georgia,serif!important;font-variant-numeric:lining-nums tabular-nums;font-weight:600}
 .lv-comps{margin:0 0 1.6rem}
+/* « Présenté par » sur les résultats d'un sport (Admin › Encarts sponsors) */
+.lv-pp{display:flex;align-items:center;flex-wrap:wrap;gap:.45rem .8rem;margin:-.6rem 0 1.6rem;padding:.6rem .9rem;border:1px solid var(--line);border-left:3px solid var(--gold,#f2b33d);background:var(--surface);color:var(--text);text-decoration:none}
+.lv-pp:hover{border-color:var(--ink)}
+.lv-pp-k{font-family:'League Spartan','Arial Black',sans-serif;font-weight:700;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.lv-pp-l{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;padding:3px;border:1px solid var(--line);flex:none}
+.lv-pp-l img{max-width:100%;max-height:100%;object-fit:contain}
+.lv-pp-n{font-family:'League Spartan','Arial Black',sans-serif;font-weight:800;font-size:17px;letter-spacing:-.01em;color:var(--ink)}
+.lv-pp-t{font-size:13.5px;color:var(--text-2);font-style:italic}
+.lv-pp-m{margin-left:auto;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+/* Encart sponsor dans le texte des articles (téléphone et ordinateur) */
+.art-pub{display:block;margin:2rem 0;text-decoration:none;color:inherit;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:.7rem 0 1rem}
+.art-pub-k{display:block;font-family:'League Spartan','Arial Black',sans-serif;font-weight:700;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:.7rem}
+.art-pub-c{display:flex;align-items:center;gap:1rem;background:#10283a;color:#f5efe2;padding:1rem 1.1rem;box-shadow:inset 0 0 0 1px rgba(242,179,61,.55)}
+.art-pub-l{display:inline-flex;align-items:center;justify-content:center;width:64px;height:64px;padding:6px;flex:none}
+.art-pub-l img{max-width:100%;max-height:100%;object-fit:contain}
+.art-pub-x{display:flex;flex-direction:column;gap:.2rem;flex:1;min-width:0}
+.art-pub-n{font-family:'League Spartan','Arial Black',sans-serif;font-weight:800;font-size:1.15em;letter-spacing:-.01em;line-height:1.15}
+.art-pub-t{font-size:.86em;line-height:1.45;color:#d9d3c6}
+.art-pub-go{flex:none;font-family:'League Spartan','Arial Black',sans-serif;font-weight:700;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#f2b33d;border:1px solid #f2b33d;padding:.55rem .8rem}
+@media (max-width: 560px){.art-pub-c{flex-wrap:wrap}.art-pub-l{width:52px;height:52px}.art-pub-go{width:100%;text-align:center}.lv-pp-m{margin-left:0}}
 .lv-comps-t{margin:0 0 .5rem;font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:500;font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:var(--muted)}
 .lv-comps-l{display:flex;flex-wrap:wrap;gap:.15rem 1.4rem;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:.55rem 0}
 .lv-comp{background:none;border:0;padding:.3rem 0;min-height:36px;cursor:pointer;font-family:'Cormorant Garamond',Georgia,serif;font-variant-numeric:lining-nums;font-style:italic;font-size:18px;font-weight:500;color:var(--muted);border-bottom:1px solid transparent;text-align:left}
@@ -770,6 +790,32 @@ button.b-card:hover{transform:translateY(-3px);box-shadow:0 20px 40px -26px var(
 .gz-ad:hover{background:var(--gz-tint)}
 .gz-mono{display:inline-flex;align-items:center;justify-content:center;width:2.4em;height:2.4em;color:#fff;font-family:var(--bn-font);font-weight:800;font-size:.95em;margin-bottom:.2em}
 .gz-ad .gz-kick{margin:0}
+.gz-ad-logo{display:inline-flex;align-items:center;justify-content:center;width:3.2em;height:3.2em;margin-bottom:.2em;padding:.3em;border:1px solid var(--gz-ink)}
+.gz-ad-logo img{max-width:100%;max-height:100%;object-fit:contain}
+/* pages de publicité vendues (carton « La publicité ») */
+.gz-pubp{display:flex;flex-direction:column;gap:1em;margin-top:.4em}
+.gz-pubp-a{position:relative;display:block;width:100%;padding:0;border:2px solid var(--gz-ink);background:var(--gz-paper);color:var(--gz-ink);cursor:pointer;font:inherit;text-align:center;overflow:hidden}
+.gz-pubp-img{display:block;width:100%;height:auto}
+.gz-pubp.is-demi .gz-pubp-img{max-height:26em;object-fit:cover}
+.gz-pubp.is-pleine .gz-pubp-c{min-height:32em}
+.gz-pubp.is-demi .gz-pubp-c{min-height:16em}
+.gz-pubp-m{position:absolute;top:0;right:0;z-index:2;background:var(--gz-ink);color:var(--gz-paper);font-family:var(--bn-font);font-weight:700;font-size:.62em;letter-spacing:.16em;text-transform:uppercase;padding:.35em .7em}
+.gz-pubp-c{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.55em;height:100%;padding:2em 1.6em;background:#10283a;color:#f5efe2;box-shadow:inset 0 0 0 .5em #10283a,inset 0 0 0 calc(.5em + 1px) #f2b33d}
+.gz-pubp-logo{display:inline-flex;align-items:center;justify-content:center;width:6.5em;height:6.5em;padding:.6em}
+.gz-pubp.is-demi .gz-pubp-logo{width:4.6em;height:4.6em}
+.gz-pubp-logo img{max-width:100%;max-height:100%;object-fit:contain}
+.gz-pubp-mono{display:inline-flex;align-items:center;justify-content:center;width:3em;height:3em;color:#fff;font-family:var(--bn-font);font-weight:800;font-size:1.6em}
+.gz-pubp-n{font-family:var(--bn-font);font-weight:800;font-size:2.6em;letter-spacing:-.03em;line-height:1}
+.gz-pubp-lg{max-width:30em;font-size:.72em;line-height:1.45;color:#bdb6a8;margin-top:.2em}
+.gz-pubp.is-demi .gz-pubp-n{font-size:1.9em}
+.gz-pubp-s{font-family:var(--bn-font);font-weight:700;font-size:.72em;letter-spacing:.16em;text-transform:uppercase;color:#f2b33d}
+.gz-pubp-t{max-width:26em;font-style:italic;font-size:1.1em;line-height:1.45;color:#e9e3d6}
+.gz-pubp-go{margin-top:.3em;font-family:var(--bn-font);font-weight:700;font-size:.8em;letter-spacing:.12em;text-transform:uppercase;border:1px solid #f2b33d;color:#f2b33d;padding:.6em 1em}
+.gz-pubp-vide{border-style:dashed}
+.gz-pubp-vide .gz-pubp-c{background:transparent;color:var(--gz-ink);box-shadow:none}
+.gz-pubp-vide .gz-pubp-t{color:inherit;opacity:.75}
+.gz-pubp-vide .gz-pubp-s{color:var(--gz-ink);opacity:.6}
+.gz-pubp-vide .gz-pubp-go{border-color:var(--gz-ink);color:var(--gz-ink)}
 .gz-ad-perk{margin-top:auto;padding-top:.4em;font-family:var(--bn-font);font-weight:700;line-height:1.25}
 .gz-back{padding-top:.3em;margin-bottom:1em}
 .gz-back-t{font-family:var(--bn-font);font-weight:800;text-transform:uppercase;letter-spacing:-.05em;line-height:1.12;font-size:clamp(3em,11vw,5.6em)}
@@ -5828,6 +5874,7 @@ img, video, canvas, svg { max-width: 100%; }
               <sc-if value="{{bk.isH}}" hint-placeholder-val="{{ false }}"><h2 class="ttl" style="font-size: 1.5em; margin: 1.3em 0 .5em">{{bk.t}}</h2></sc-if>
               <sc-if value="{{bk.isQ}}" hint-placeholder-val="{{ false }}"><blockquote style="margin: 1.5rem 0; padding-left: 1.5rem; border-left: 3px solid {{accent}}; font-family: 'League Spartan', 'Arial Black', sans-serif; font-weight: 700; letter-spacing: -.02em; font-size: 1.5em; line-height: 1.3; color: var(--ink)">{{bk.t}}</blockquote></sc-if>
               <sc-if value="{{bk.isL}}" hint-placeholder-val="{{ false }}"><div style="display: flex; gap: .7rem; margin: 0 0 .5em"><span style="width: 7px; height: 7px; border-radius: 50%; background: {{accent}}; margin-top: .7em; flex: none"></span><span>{{bk.t}}</span></div></sc-if>
+              <sc-if value="{{bk.isPub}}" hint-placeholder-val="{{ false }}"><a class="art-pub" href="{{bk.lien}}" target="{{bk.target}}" rel="sponsored noopener"><span class="art-pub-k">Publicité · Partenaire</span><span class="art-pub-c"><sc-if value="{{bk.hasImg}}" hint-placeholder-val="{{ true }}"><span class="art-pub-l" style="background: {{bk.fond}}"><img src="{{bk.img}}" alt="{{bk.nom}}" loading="lazy"></span></sc-if><span class="art-pub-x"><span class="art-pub-n">{{bk.nom}}</span><sc-if value="{{bk.hasTexte}}" hint-placeholder-val="{{ true }}"><span class="art-pub-t">{{bk.texte}}</span></sc-if></span><span class="art-pub-go">Découvrir →</span></span></a></sc-if>
               <sc-if value="{{bk.isImg}}" hint-placeholder-val="{{ false }}"><figure style="margin: 1.6rem 0"><img src="{{bk.src}}" alt="{{bk.t}}" loading="lazy" style="display: block; width: 100%; height: auto"><sc-if value="{{bk.t}}" hint-placeholder-val="{{ false }}"><figcaption style="font-size: 13.5px; color: var(--muted); padding-top: .5rem">{{bk.t}}</figcaption></sc-if></figure></sc-if>
             </sc-for>
             <div class="bn-signe"><svg class="bn-sym" viewBox="0 0 1000 1000" width="28" height="28" aria-hidden="true" focusable="false"><rect width="1000" height="1000" fill="#10283a"></rect><path transform="translate(150.0 339.1) scale(0.24382)" fill="#FFFFFF" d="M0 0H453Q566 0 662.5 31Q759 62 818.5 132.5Q878 203 878 323Q878 402 848.5 464Q819 526 770.5 565.5Q722 605 665 618Q715 624 762.5 646.5Q810 669 848.5 708.5Q887 748 909.5 806.5Q932 865 932 945Q932 1056 882.5 1140.5Q833 1225 738.5 1272.5Q644 1320 507 1320H0ZM299 1081H435Q499 1081 539.5 1061.5Q580 1042 599 1005.5Q618 969 618 918Q618 838 568.5 800.5Q519 763 430 763H299ZM299 529H420Q473 529 508.5 510Q544 491 562.5 456.5Q581 422 581 377Q581 296 535 267.5Q489 239 409 239H299Z M1034 0H1877V262H1332V531H1872V785H1332V1058H1877V1320H1034Z"></path><path transform="translate(150.0 339.1) scale(0.24382)" fill="#f2b33d" d="M2585 779V1067H2338V779H2050V534H2338V246H2585V534H2871V779Z"></path></svg><span>Par {{art.author}} · relu et validé par la rédaction</span></div>
@@ -7693,6 +7740,9 @@ img, video, canvas, svg { max-width: 100%; }
       </sc-for>
     </div>
 
+    <sc-if value="{{lvSponsor.on}}" hint-placeholder-val="{{ false }}">
+      <a class="lv-pp" href="{{lvSponsor.lien}}" target="{{lvSponsor.target}}" rel="sponsored noopener"><span class="lv-pp-k">Les résultats {{lvSponsor.sport}} sont présentés par</span><sc-if value="{{lvSponsor.hasImg}}" hint-placeholder-val="{{ true }}"><span class="lv-pp-l" style="background: {{lvSponsor.fond}}"><img src="{{lvSponsor.img}}" alt="{{lvSponsor.nom}}" loading="lazy"></span></sc-if><span class="lv-pp-n">{{lvSponsor.nom}}</span><sc-if value="{{lvSponsor.hasTexte}}" hint-placeholder-val="{{ true }}"><span class="lv-pp-t">{{lvSponsor.texte}}</span></sc-if><span class="lv-pp-m">Partenaire</span></a>
+    </sc-if>
     <sc-if value="{{sportEmpty}}" hint-placeholder-val="{{ false }}">
       <div style="border: 1.5px dashed var(--line-2); border-radius: 0; padding: 3rem 1.5rem; text-align: center">
         <div class="ttl" style="font-size: 30px; margin-bottom: .5rem">Pas encore de données pour {{dSportName}}</div>
@@ -12594,13 +12644,45 @@ img, video, canvas, svg { max-width: 100%; }
         <!-- PARTENAIRES -->
         <sc-if value="{{pg.isAds}}" hint-placeholder-val="{{ false }}">
           <p class="gz-lead">{{pg.kicker}}</p>
-          <button type="button" onClick="{{gzOlisto}}" class="gz-ad-main">
-            <span><span class="gz-kick">Partenaire Platinum</span><span class="gz-ad-name">OlistO</span><span class="gz-ad-tag">votre projet immobilier, bien accompagné</span></span>
-            <span class="gz-ad-txt">Crédit immobilier · regroupement de crédits · assurance emprunteur. Simulez votre mensualité sur casabesports.fr.<span class="gz-ad-legal">Un crédit vous engage et doit être remboursé. Vérifiez vos capacités de remboursement avant de vous engager.</span></span>
-          </button>
+          <sc-if value="{{hasAdMain}}" hint-placeholder-val="{{ true }}">
+            <button type="button" onClick="{{adMain.open}}" class="gz-ad-main">
+              <span><span class="gz-kick">{{adMain.kick}}</span><span class="gz-ad-name">{{adMain.name}}</span><span class="gz-ad-tag">{{adMain.tag}}</span></span>
+              <span class="gz-ad-txt">{{adMain.txt}}<sc-if value="{{adMain.legal}}" hint-placeholder-val="{{ false }}"><span class="gz-ad-legal">{{adMain.legal}}</span></sc-if></span>
+            </button>
+          </sc-if>
           <div class="gz-ads">
             <sc-for list="{{adPartners}}" as="ad" hint-placeholder-count="5">
-              <button type="button" onClick="{{ad.open}}" class="gz-ad"><span class="gz-mono" style="background: {{ad.color}}">{{ad.mono}}</span><span class="gz-k">{{ad.name}}</span><span class="gz-kick">{{ad.sector}} · {{ad.city}}</span><span class="gz-ad-perk">{{ad.perk}}</span></button>
+              <button type="button" onClick="{{ad.open}}" class="gz-ad"><sc-if value="{{ad.hasLogo}}" hint-placeholder-val="{{ false }}"><span class="gz-ad-logo" style="background: {{ad.logoFond}}"><img src="{{ad.logo}}" alt="{{ad.name}}" loading="lazy"></span></sc-if><sc-if value="{{ad.noLogo}}" hint-placeholder-val="{{ true }}"><span class="gz-mono" style="background: {{ad.color}}">{{ad.mono}}</span></sc-if><span class="gz-k">{{ad.name}}</span><span class="gz-kick">{{ad.sector}} · {{ad.city}}</span><span class="gz-ad-perk">{{ad.perk}}</span></button>
+            </sc-for>
+          </div>
+        </sc-if>
+
+        <!-- PUBLICITÉ (pleine page ou demi-page) -->
+        <sc-if value="{{pg.isPub}}" hint-placeholder-val="{{ false }}">
+          <div class="gz-pubp {{pg.pubCls}}">
+            <sc-for list="{{pg.pubAnnonces}}" as="an" hint-placeholder-count="1">
+              <sc-if value="{{an.isAn}}" hint-placeholder-val="{{ true }}">
+                <button type="button" class="gz-pubp-a" onClick="{{an.open}}">
+                  <span class="gz-pubp-m">Publicité</span>
+                  <sc-if value="{{an.hasAffiche}}" hint-placeholder-val="{{ false }}"><img class="gz-pubp-img" src="{{an.affiche}}" alt="Publicité {{an.nom}}" loading="lazy"></sc-if>
+                  <sc-if value="{{an.noAffiche}}" hint-placeholder-val="{{ true }}">
+                    <span class="gz-pubp-c">
+                      <sc-if value="{{an.hasLogo}}" hint-placeholder-val="{{ false }}"><span class="gz-pubp-logo" style="background: {{an.fond}}"><img src="{{an.logo}}" alt="{{an.nom}}" loading="lazy"></span></sc-if>
+                      <sc-if value="{{an.noLogo}}" hint-placeholder-val="{{ true }}"><span class="gz-pubp-mono" style="background: {{an.couleur}}">{{an.mono}}</span></sc-if>
+                      <span class="gz-pubp-n">{{an.nom}}</span>
+                      <sc-if value="{{an.secteur}}" hint-placeholder-val="{{ true }}"><span class="gz-pubp-s">{{an.secteur}}</span></sc-if>
+                      <sc-if value="{{an.hasTexte}}" hint-placeholder-val="{{ true }}"><span class="gz-pubp-t">{{an.texte}}</span></sc-if>
+                      <sc-if value="{{an.hasCta}}" hint-placeholder-val="{{ true }}"><span class="gz-pubp-go">{{an.cta}}</span></sc-if>
+                      <sc-if value="{{an.legal}}" hint-placeholder-val="{{ false }}"><span class="gz-pubp-lg">{{an.legal}}</span></sc-if>
+                    </span>
+                  </sc-if>
+                </button>
+              </sc-if>
+              <sc-if value="{{an.isVide}}" hint-placeholder-val="{{ false }}">
+                <button type="button" class="gz-pubp-a gz-pubp-vide" onClick="{{an.open}}">
+                  <span class="gz-pubp-c"><span class="gz-pubp-s">Espace disponible</span><span class="gz-pubp-n">Votre marque ici</span><span class="gz-pubp-t">Associez votre entreprise aux histoires du sport local, dans La Gazette du Cotentin.</span><span class="gz-pubp-go">Réserver cet espace →</span></span>
+                </button>
+              </sc-if>
             </sc-for>
           </div>
         </sc-if>

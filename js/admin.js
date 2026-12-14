@@ -42,7 +42,7 @@
     { key: 'CASA_FONDS', label: 'Fonds de page', desc: 'L’image derrière chaque page du site.' },
     { key: 'CASA_APROPOS', label: 'À propos', desc: 'L’histoire de Casa Besports : ouverture, manifeste, étapes, piliers, conviction et appel final.' },
     { key: 'CASA_VISITES', label: 'Visites À propos et Les Échappées', desc: 'À propos : choisissez la présentation (« Immersion BE+ » en plein écran ou « Le phare », la visite sur le plan). Pour le phare, cochez « Photos sur le plan » pour accrocher une photo à chaque étape (décochée = le plan seul). Pour chaque lieu : son nom, le point du plan où la caméra se pose (x de 0 à 941 en partant de la gauche, y de 0 à 1672 en partant du haut) et le zoom (1 = tout le plan, 3 = de près). Les textes de l’À propos se modifient dans la section « À propos ». Culture : le titre de la page, le cadeau de réservation BE+ et les lieux de culture (billetterie officielle, gestionnaire du lieu, t-shirt Casa × gestionnaire seulement si un accord est signé). Les demandes de cadeau arrivent dans la Messagerie.' },
-    { key: 'CASA_ENCARTS', label: 'Encarts sponsors', desc: 'Les publicités de vos sponsors, affichées nettes dans les marges des articles en décor « Gazette d’époque » (sur ordinateur). Nom, visuel, adresse du site et une phrase.', item: 'nom' },
+    { key: 'CASA_ENCARTS', label: 'Encarts sponsors', desc: 'Les publicités vendues à vos sponsors : un encart dans les articles (téléphone et ordinateur, plus les marges des articles en décor « Gazette d’époque ») et/ou un « Présenté par » sur les résultats d’un sport dans Le Terrain. Choisissez le partenaire, le sport (ou tous), le visuel et une phrase.', item: 'nom' },
     { key: 'CASA_RESEAUX', label: 'Réseaux sociaux', desc: 'Les liens Instagram, YouTube, TikTok, Facebook, X et LinkedIn en bas de chaque page. Collez l’adresse complète de votre page (https://…). Laissez vide pour masquer un réseau.' },
     { key: 'CASA_LEGAL', label: 'Pages légales', desc: 'Mentions légales, confidentialité, CGV, CGU.' },
     { key: 'CASA_RETOUCHES', label: 'Retouches des pages', desc: 'Textes et images changés directement sur le site (petit rond crayon ✎ en bas à gauche du site). Ici : les revoir, les corriger ou les supprimer.' },
@@ -65,14 +65,14 @@
     CASA_VIDEOS: { url: '', title: '', dek: '', tag: '', date: '', dur: '', img: '', alt: '', id: '' },
     CASA_CLUBS: { id: '', name: '', sport: 'Football', city: '', niveau: '', fondation: '', stade: '', logo: '', img: '', handi: '', handiInfos: '' },
     CASA_JOUEURS: { id: '', num: '', name: '', role: 'Attaquant', club: '', clubLabel: '', sport: '', img: '', masquer: false, statsSaisonNom: '', statsSaison: [{ k: '', v: '' }], statsPassees: [{ saison: '', k: '', v: '' }], statsSource: '', statsMaj: '' },
-    CASA_ENCARTS: { id: '', nom: '', img: '', site: '', texte: '', actif: true },
+    CASA_ENCARTS: { id: '', partenaire: '', nom: '', img: '', site: '', texte: '', ou: 'articles', sport: '', actif: true },
     CASA_PARTENAIRES: { id: '', name: '', mono: '', logo: '', logoFond: '#ffffff', murImage: '', sector: '', city: '', tier: 'Club', color: '#163a5f', since: 2026, perk: '', adresse: '', telephone: '', email: '', horaires: '', desc: '', site: '', app: '', clubs: [], principal: [], real: true },
     CASA_ABONNEMENTS: { id: '', name: '', mois: 0, an: 0, perks: [''], casab: false, gazette: '', paper: false, famille: 0, jeunes: false, masque: false },
     CASA_OFFRES_PRO: { id: '', name: '', mois: 0, an: 0, perks: [''], clubPro: false, arPro: false, casab: false, gazette: null, paper: false },
     CASA_CULTURE: { salle: '3', title: '', author: '', year: '', technique: '', img: '', alt: '', text: '' }
   };
   // Modèle d'un élément ajouté dans une sous-liste vide
-  var NESTED = { statsSaison: { k: '', v: '' }, statsPassees: { saison: '', k: '', v: '' }, chapitres: { debut: '0:00', titre: '' }, extraits: { debut: '0:00', fin: '0:30', titre: '' }, cols3: { h: '', t: '' }, stats: { k: '', l: '' }, enbref: { h: '', t: '' }, card: { k: '', v: '' }, qs: { n: '', q: '', a: '' }, pts: { t: '' }, entries: { w: '', s: '', d: '' }, baro: { dir: 'up', h: '', t: '' }, classement: { t: '' }, blocks: { img: '', sport: '', title: '', text: '' }, retenir: { n: '', h: '', t: '' }, textes: { avant: '', apres: '', apresEn: '', page: '' }, images: { avant: '', apres: '', page: '' }, dates: { annee: '', titre: '', texte: '', titreEn: '', texteEn: '' }, etapes: { annee: '', titre: '', photo: '', alt: '', paragraphes: [] }, etapesEn: { annee: '', titre: '', alt: '', paragraphes: [] }, piliers: { titre: '', texte: '' }, piliersEn: { titre: '', texte: '' }, paras: { t: '' }, sections: ['', ''], collections: { ligne: '', nom: '', accroche: '', titre: '', texte: '', image: '' }, maillots: { nom: '', club: '', sport: 'Football', city: '', logo: '', boutiqueUrl: '', plateforme: '', partenaire: false, codePromo: '', avantage: '', verification: '', actif: true } };
+  var NESTED = { annonces: { partenaire: '', nom: '', affiche: '', lien: '', texte: '' }, statsSaison: { k: '', v: '' }, statsPassees: { saison: '', k: '', v: '' }, chapitres: { debut: '0:00', titre: '' }, extraits: { debut: '0:00', fin: '0:30', titre: '' }, cols3: { h: '', t: '' }, stats: { k: '', l: '' }, enbref: { h: '', t: '' }, card: { k: '', v: '' }, qs: { n: '', q: '', a: '' }, pts: { t: '' }, entries: { w: '', s: '', d: '' }, baro: { dir: 'up', h: '', t: '' }, classement: { t: '' }, blocks: { img: '', sport: '', title: '', text: '' }, retenir: { n: '', h: '', t: '' }, textes: { avant: '', apres: '', apresEn: '', page: '' }, images: { avant: '', apres: '', page: '' }, dates: { annee: '', titre: '', texte: '', titreEn: '', texteEn: '' }, etapes: { annee: '', titre: '', photo: '', alt: '', paragraphes: [] }, etapesEn: { annee: '', titre: '', alt: '', paragraphes: [] }, piliers: { titre: '', texte: '' }, piliersEn: { titre: '', texte: '' }, paras: { t: '' }, sections: ['', ''], collections: { ligne: '', nom: '', accroche: '', titre: '', texte: '', image: '' }, maillots: { nom: '', club: '', sport: 'Football', city: '', logo: '', boutiqueUrl: '', plateforme: '', partenaire: false, codePromo: '', avantage: '', verification: '', actif: true } };
   // ---------- La Gazette : 31 pages (la Une, le sommaire, puis 29 pages intérieures) et ses cartons ----------
   var GZ_PAGES = 31, GZ_INNER = 29;
   var GZ_MODELS = [
@@ -86,6 +86,7 @@
     ['debat', 'La question qui divise', 'Pour ou contre, avec le vote des lecteurs.', { sec: 'La pause', kind: 'debat', rubric: 'La question qui divise', title: '', script: '', lead: '', pour: { h: '', pts: [{ t: '' }] }, contre: { h: '', pts: [{ t: '' }] }, note: '' }],
     ['lexique', 'Le lexique', 'Des mots du sport ou du Cotentin, expliqués.', { sec: 'La pause', kind: 'lexique', rubric: 'Le lexique', title: '', script: '', lead: '', entries: [{ w: '', s: '', d: '' }] }],
     ['humeur', 'L’humeur', 'Le baromètre (en hausse, stable, en baisse) et un classement pour sourire.', { sec: 'La pause', kind: 'humeur', rubric: 'L’humeur', title: '', script: '', baro: [{ dir: 'up', h: '', t: '' }], clT: '', clSub: '', classement: [{ t: '' }] }],
+    ['pub', 'La publicité', 'Une page vendue à un annonceur : pleine page (une affiche) ou demi-page (une ou deux affiches). Choisissez le partenaire et ajoutez son affiche ; sans affiche, BE+ compose une annonce avec son logo.', { sec: 'La pause', kind: 'pub', rubric: 'Publicité', title: 'Publicité', format: 'pleine', annonces: [{ partenaire: '', nom: '', affiche: '', lien: '', texte: '' }] }],
     ['ads', 'Les partenaires', 'Les avantages des partenaires (repris de la section Partenaires).', { sec: 'La pause', kind: 'ads', rubric: 'Partenaires', title: 'Ils soutiennent le sport d’ici', script: '', kicker: '' }],
     ['back', 'La dernière page', 'Grande photo, l’ours (qui fait la Gazette) et l’appel à s’abonner.', { sec: 'La pause', kind: 'back', rubric: 'Dernière page', title: 'Make it happen', script: 'ici, le sport a une histoire', img: '', imgFormat: 'paysage', solutions: '', ours: '' }]
   ];
@@ -96,8 +97,18 @@
     mise: [['auto', 'Automatique'], ['haut', 'Image en haut, texte dessous'], ['milieu', 'Chapeau, puis image, puis texte'], ['droite', 'Texte à gauche, image à droite'], ['gauche', 'Image à gauche, texte à droite'], ['bas', 'Texte d’abord, image en bas']],
     colonnes: [['auto', 'Automatique'], ['1', '1 colonne'], ['2', '2 colonnes'], ['3', '3 colonnes']],
     dir: [['up', '↑ En hausse'], ['flat', '→ Stable'], ['down', '↓ En baisse']],
-    sec: [['À la une', 'À la une'], ['Le terrain', 'Le terrain'], ['Les gens', 'Les gens'], ['Le territoire', 'Le territoire'], ['La pause', 'La pause']]
+    sec: [['À la une', 'À la une'], ['Le terrain', 'Le terrain'], ['Les gens', 'Les gens'], ['Le territoire', 'Le territoire'], ['La pause', 'La pause']],
+    format: [['pleine', 'Pleine page (une affiche)'], ['demi', 'Demi-page (une ou deux affiches)']]
   };
+  // Liste des partenaires (section Partenaires) pour les menus « Partenaire » : toujours à jour
+  function partenairesOpts() { return [['', 'Aucun (annonceur saisi à la main)']].concat((window.CASA_PARTENAIRES || []).filter(function (p) { return p && p.id && p.name; }).map(function (p) { return [p.id, p.name + (p.tier ? ' · ' + p.tier : '')]; })); }
+  Object.defineProperty(SELECTS, 'partenaire', { enumerable: true, get: partenairesOpts });
+  // Encarts sponsors : où l'encart s'affiche, pour quel sport, et le partenaire
+  var ENCART_SELECTS = {
+    ou: [['articles', 'Dans les articles'], ['resultats', '« Présenté par » sur les résultats du Terrain'], ['partout', 'Les deux']],
+    sport: [['', 'Tous les sports']].concat(['Football', 'Basketball', 'Handball', 'Volley-ball', 'Rugby', 'Water-polo', 'Natation', 'Athlétisme', 'Tennis', 'Tennis de table', 'Badminton', 'Judo', 'Cyclisme', 'Trail', 'Handisport'].map(function (x) { return [x, x]; }))
+  };
+  Object.defineProperty(ENCART_SELECTS, 'partenaire', { enumerable: true, get: partenairesOpts });
   var LABELS = {
     logo: 'Logo (image carrée de préférence)', logoFond: 'Couleur derrière le logo (#ffffff blanc, #000000 noir…)', adresse: 'Adresse', telephone: 'Téléphone (un numéro par ligne, ex. « 07 00 00 00 00 - Prénom Nom »)', email: 'E-mail de contact', horaires: 'Horaires d’ouverture (collez-les tels quels, par exemple depuis Google : ils sont remis en ordre, ex. « Du lundi au samedi : 9h30 – 19h »)', niveau: 'Niveau / championnat (ex. Régional 2, Nationale 3)', handi: 'Handisport : pratiques proposées (une par ligne, ex. Basket fauteuil, Football adapté). Vide = aucune section', handiInfos: 'Handisport : créneaux, lieu, public accueilli, contact du référent (avec son accord)', famille: 'Famille (Handisport ou Sport adapté)', mots: 'Mots qui rangent un club sous cette discipline', appel: 'Appel aux clubs (bas de page)', liens: 'Liens utiles', disciplines: 'Disciplines', fondation: 'Année de création', stade: 'Stade ou salle',
     instagram: 'Instagram : adresse de la page (https://www.instagram.com/…)', youtube: 'YouTube : adresse de la chaîne (https://www.youtube.com/@…)', tiktok: 'TikTok : adresse du compte (https://www.tiktok.com/@…)', facebook: 'Facebook : adresse de la page (https://www.facebook.com/…)', x: 'X (Twitter) : adresse du compte (https://x.com/…)', linkedin: 'LinkedIn : adresse de la page (https://www.linkedin.com/company/…)',
@@ -122,6 +133,12 @@
     citation: 'Citation', citationEn: 'Citation (anglais)', dates: 'Frise des dates', imgFormat: 'Format de l’image', mise: 'Position de l’image et du texte', colonnes: 'Colonnes du texte', tagline: 'Phrase forte', lead: 'Chapeau', label: 'Ce que mesure le chiffre', cols3: 'Trois repères', h: 'Titre', bigA: 'Grand titre (début)', bigB: 'Grand titre (fin, sur bandeau)', who: 'Qui', whoSub: 'Sa fonction', stats: 'Chiffres', k: 'Chiffre ou clé', why: 'Pourquoi on vous le raconte', aside: 'Encadré', enbref: 'En bref', card: 'Carte d’identité', v: 'Valeur', qs: 'Questions', q: 'Question', a: 'Réponse', pour: 'Pour', contre: 'Contre', pts: 'Arguments', note: 'Note', entries: 'Mots', w: 'Mot', s: 'Prononciation ou catégorie', d: 'Définition', baro: 'Baromètre', dir: 'Tendance', clT: 'Titre du classement', clSub: 'Sous-titre du classement', classement: 'Classement', blocks: 'Résultats', retenir: 'À retenir', solutions: 'Solutions du quiz', ours: 'L’ours (qui fait la Gazette)', n: 'Numéro', textes: 'Textes retouchés', images: 'Images remplacées', avant: 'D’origine (texte ou image)', apres: 'Remplacé par', apresEn: 'Remplacé par (anglais)', page: 'Page (vide = toutes les pages)', annee: 'Année', etapes: 'Étapes de l’histoire', etapesEn: 'Étapes (anglais)', piliers: 'Piliers', piliersEn: 'Piliers (anglais)', manifeste: 'Manifeste (paragraphes)', manifesteEn: 'Manifeste (anglais)', manifesteFin: 'Phrase après la citation', soustitre: 'Sous-titre', intro: 'Phrase d’introduction', photoAlt: 'Description de la photo', alt: 'Description de la photo', raisonSurtitre: 'Surtitre des piliers', raisonTitre: 'Titre des piliers', signature: 'Phrase de conviction', signatureSurtitre: 'Surtitre de la conviction', signatureSuite: 'Suite de la conviction', appel: 'Appel final (paragraphes)', appelTitre: 'Titre de l’appel final', appelFin: 'Dernière phrase', sections: 'Sections', src: 'Source', why: 'Pourquoi ça compte', big: 'Chiffre', l: 'Unité'
   };
   // Mur des partenaires (page Partenaires) : le logo y est passé en blanc tout seul ; ce champ sert seulement si le partenaire fournit déjà sa version blanche
+  LABELS.affiche = 'Affiche de l’annonceur (image fournie par lui ; vide = annonce composée par BE+ avec son logo)';
+  LABELS.annonces = 'Annonces de la page (pleine page : la première ; demi-page : une ou deux)';
+  LABELS.format = 'Format de la publicité';
+  LABELS.partenaire = 'Partenaire (rempli depuis la section Partenaires : nom, logo, site)';
+  var PUB_LABELS = { lien: 'Lien de l’annonce (vide = site du partenaire)', site: 'Site du sponsor (vide = site du partenaire)', img: 'Visuel (logo ou affiche ; vide = logo du partenaire)', nom: 'Nom affiché (vide = nom du partenaire)', texte: 'Une phrase (vide = avantage du partenaire)' };
+  LABELS.ou = 'Où afficher cet encart';
   LABELS.murImage = 'Logo blanc pour le mur des partenaires (facultatif : sinon le logo est passé en blanc automatiquement)';
 
   var LONG = /^(resume|pourquoi|description|transcription|handi|handiInfos|horaires|telephone|body|bodyEn|desc|texte|text|dek|dekEn|hook|moment|t|kicker|accroche|motif|message|why|citation|citationEn|note|lead|a|d|ours|solutions)$/;
@@ -152,7 +169,7 @@
   function err(e) { toast((e && e.message) || 'Erreur', true); }
   function slug(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'image'; }
   function isImg(k, v) {
-    if (/^(img|image|photo|poster|logo|cover)$/i.test(String(k)) || /Img$|Image$/.test(String(k))) return true;
+    if (/^(img|image|photo|poster|logo|cover|affiche)$/i.test(String(k)) || /Img$|Image$/.test(String(k))) return true;
     return typeof v === 'string' && /\.(jpe?g|png|webp|gif|svg)(\?.*)?$/i.test(v) && !/\s/.test(v);
   }
   function blank(v) {
@@ -1334,7 +1351,7 @@
     if (Array.isArray(v)) return listField(parent, k, label, path, top);
     if (v && typeof v === 'object') {
       var keys = Object.keys(v).filter(function (x) { return x.slice(0, 2) !== '__'; });
-      var LB = S.key === 'CASA_BIBLIOTHEQUE' ? Object.assign({}, LABELS, BIB_LABELS) : S.key === 'CASA_RECOMPENSES' ? Object.assign({}, LABELS, REC_LABELS) : S.key === 'CASA_VIDEOS' ? Object.assign({}, LABELS, VIDEO_LABELS) : S.key === 'CASA_VISITES' ? Object.assign({}, LABELS, VISITE_LABELS) : LABELS;
+      var LB = (S.key === 'CASA_ENCARTS' || S.key === 'CASA_GAZETTE') ? Object.assign({}, LABELS, PUB_LABELS, S.key === 'CASA_GAZETTE' ? { img: LABELS.img } : {}) : S.key === 'CASA_BIBLIOTHEQUE' ? Object.assign({}, LABELS, BIB_LABELS) : S.key === 'CASA_RECOMPENSES' ? Object.assign({}, LABELS, REC_LABELS) : S.key === 'CASA_VIDEOS' ? Object.assign({}, LABELS, VIDEO_LABELS) : S.key === 'CASA_VISITES' ? Object.assign({}, LABELS, VISITE_LABELS) : LABELS;
       var inner = keys.map(function (x) { return field(v, x, LB[x] || x, path + '.' + x); });
       return top ? E('div', {}, inner) : E('fieldset', {}, E('legend', {}, label), inner);
     }
@@ -1417,6 +1434,10 @@
       return [lab, sel];
     }
     if ((S.key === 'CASA_LIVRES_AUDIO' && k === 'semaine') || (S.key === 'CASA_PODCAST' && k === 'date')) return [lab, dateField(parent, k)];
+    if (S.key === 'CASA_ENCARTS' && ENCART_SELECTS[k]) {
+      var eo = ENCART_SELECTS[k].slice(); if (str && !eo.some(function (o) { return o[0] === str; })) eo.unshift([str, str]);
+      return [lab, E('select', { class: 'cba-in', onchange: function (e) { parent[k] = e.target.value; mark(); } }, eo.map(function (o) { return E('option', { value: o[0], selected: o[0] === str || null }, o[1]); }))];
+    }
     if (S.key === 'CASA_RECOMPENSES' && REC_SELECTS[k]) {
       var ro = REC_SELECTS[k].slice(); if (str && !ro.some(function (o) { return o[0] === str; })) ro.unshift([str, str]);
       return [lab, E('select', { class: 'cba-in', onchange: function (e) { parent[k] = e.target.value; mark(); } }, ro.map(function (o) { return E('option', { value: o[0], selected: o[0] === str || null }, o[1]); }))];
