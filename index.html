@@ -813,7 +813,7 @@ button.b-card:hover{transform:translateY(-3px);box-shadow:0 20px 40px -26px var(
 .cp-bande { background: linear-gradient(180deg, #132f45 0%, #10283a 55%, #0b1d2b 100%); border-top: 3px solid #f2b33d; padding: 1.6rem 0 1.8rem; color: #fff }
 .cp-bande .pb-eb { color: #f2b33d }
 .cp-bande-t { font-family: 'League Spartan', 'Arial Black', sans-serif; font-weight: 900; font-size: 1.6rem; line-height: 1; text-transform: uppercase; color: #fff; margin: .45rem 0 1.1rem }
-.cp-bande-l { display: flex; flex-wrap: wrap; gap: 1.2rem 2.8rem; align-items: flex-end }
+.cp-bande-l { display: flex; flex-wrap: wrap; gap: 1.4rem 2.8rem; align-items: flex-start }
 .cp-bande-p { display: flex; flex-direction: column; align-items: flex-start; gap: .5rem; background: none; border: 0; padding: 0; margin: 0; color: #fff; cursor: pointer; min-height: 44px; transition: transform .2s ease, filter .2s ease }
 .cp-bande-p:hover, .cp-bande-p:focus-visible { transform: translateY(-2px); filter: drop-shadow(0 0 10px rgba(242,179,61,.55)); outline: none }
 .cp-bande-p img { height: 54px; max-width: 190px; width: auto; object-fit: contain; display: block }
@@ -6957,7 +6957,7 @@ img, video, canvas, svg { max-width: 100%; }
       <div class="wrap">
         <div class="pb-eb">Partenaires du club</div>
         <h2 id="cp-bande-t" class="cp-bande-t">Ils soutiennent le club</h2>
-        <div class="cp-bande-l"><sc-for list="{{club.ptn.bande}}" as="bp" hint-placeholder-count="3"><button type="button" class="cp-bande-p" onClick="{{bp.open}}" aria-label="{{bp.aria}}"><sc-if value="{{bp.hasImg}}" hint-placeholder-val="{{ true }}"><img src="{{bp.img}}" alt=""></sc-if><sc-if value="{{bp.noImg}}" hint-placeholder-val="{{ false }}"><b>{{bp.name}}</b></sc-if><span>{{bp.role}}</span></button></sc-for></div>
+        <div class="cp-bande-l"><sc-for list="{{club.ptn.bande}}" as="bp" hint-placeholder-count="3"><button type="button" class="cp-bande-p" onClick="{{bp.open}}" aria-label="{{bp.aria}}"><sc-if value="{{bp.hasImg}}" hint-placeholder-val="{{ true }}"><img src="{{bp.img}}" alt=""></sc-if><sc-if value="{{bp.noImg}}" hint-placeholder-val="{{ false }}"><b>{{bp.name}}</b></sc-if><sc-if value="{{bp.hasRole}}" hint-placeholder-val="{{ false }}"><span>{{bp.role}}</span></sc-if></button></sc-for></div>
       </div>
     </section>
   </sc-if>
