@@ -494,7 +494,7 @@
 '.cd-top{background:rgba(16,40,58,.78);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}.cd-side{background:rgba(16,40,58,.74);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}' +
 '.cd-board{background:rgba(16,40,58,.88);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}.cd-react{background:rgba(11,29,43,.8);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}' +
 '.cd-input{background:rgba(16,40,58,.92)}.cd-root.is-mini{background:#000}' +
-'@media (max-width:1000px) and (orientation:portrait){.cd-root:not(.is-mini):not(.is-fs) .cd-stage{aspect-ratio:4/5;max-height:58vh;max-height:58svh}}' +
+'@media (max-width:1000px) and (orientation:portrait){.cd-root:not(.is-mini):not(.is-fs) .cd-stage{aspect-ratio:16/10;max-height:none}}' +
 '@media (max-width:1000px) and (orientation:landscape) and (max-height:520px){.cd-main{flex-direction:row}.cd-left{flex:1 1 auto;overflow:auto}.cd-side{flex:0 0 min(330px,42vw);border-left:1px solid var(--cd-trait)}.cd-root:not(.is-fs) .cd-top{padding-top:.4rem;padding-bottom:.4rem}}' +
 '@media (prefers-reduced-motion:reduce){.cd-fly,.cd-goal,.cd-goal b{animation-duration:.01s}}' +
 // --- Tribune et barre de réactions, version « pro » : League Spartan partout, normale pour les messages ---
