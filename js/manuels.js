@@ -107,7 +107,7 @@ var CasaManuels = (function () {
 
     { id: 'reseau', nom: 'Réseau', onglet: 'reseau', roles: ['admin', 'chef', 'redacteur'], outil: ['reseau', 'certifications'],
       pitch: 'Les mises en relation avec les commerces, l’annuaire, les certifications de CV et les fiches des clubs à valider.',
-      pour: 'Administrateur, et les personnes qu’il autorise (Espace admin › Abonnés › Outils réservés).',
+      pour: 'Administrateur, et les personnes qu’il autorise (Administration › Abonnés › Outils réservés).',
       etapes: ['« Mises en relation » : une demande arrive (club ou membre vers un commerce). « Valider et transmettre » l’envoie au commerce, « Ne pas transmettre » la classe.', 'Suivez la réponse : « en discussion », « Partenariat conclu » ou « Sans suite » ; la traçabilité garde chaque étape.', '« Annuaire des commerces » se met à jour depuis SIRENE et OpenStreetMap.', '« Certifications » : vérifiez un CV, puis « Certifier », « Demander un complément » ou « Refuser ».', '« Fiches clubs » : les fiches envoyées par les correspondants, à « Valider et mettre en ligne ».'],
       exemple: { type: 'tableau', titre: 'Exemple : le parcours d’une mise en relation', colonnes: ['Étape', 'Ce qui se passe'],
         lignes: [['Demande', 'L’US Exemple veut remercier une boulangerie qui offre le goûter des U9.'], ['Validée et transmise', 'Le commerce reçoit le message de Casa Besports.'], ['En discussion', 'Le commerce a répondu.'], ['Partenariat conclu', 'Le montant et la commission sont enregistrés.']] },
