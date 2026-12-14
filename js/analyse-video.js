@@ -9,6 +9,7 @@
    Ouverture : window.CasaAnalyse.open({ pro, sport, offre }) depuis js/app.js (openAnalyse). */
 (function () {
   'use strict';
+  var TROPHEE = '<svg viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" style="flex:none;vertical-align:-.2em"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/><path d="M12 14v4M8 20h8"/></svg>'; // pictogramme trophée (badge « Pro actif »)
   var ESSAI = 300; // secondes analysables sans abonnement
   var GOLD = '#f2b33d', RED = '#e8505b', CYAN = '#5fd4ff';
   var COLORS = [['Or', GOLD], ['Rouge', RED], ['Cyan', CYAN], ['Blanc', '#ffffff']];
@@ -117,13 +118,13 @@
   }
   var PCOL = { but: GOLD, tir: '#ffffff', occasion: CYAN, recup: '#4fbf86', perte: RED, faute: '#c98bff', cpa: '#9aa6b4', fort: GOLD, arret: '#4fbf86', ace: GOLD, contre: CYAN, plaquage: '#4fbf86' };
 
-  /* ---------- Styles : fond de mer, thème BE+ (bleu nuit, or, League Spartan), angles droits ---------- */
+  /* ---------- Styles : fond photo du Mont-Saint-Michel à marée haute (assets/analyse/), thème BE+ (bleu nuit, or, League Spartan), angles droits ---------- */
   function css() {
     if (document.getElementById('cbav-css')) return;
     var SP = '"League Spartan","Arial Black",system-ui,sans-serif';
     var c = '#cbav{position:fixed;inset:0;z-index:9999;color:#f4efe2;font-family:"League Spartan",Mulish,system-ui,sans-serif;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);' +
-        'background:linear-gradient(180deg,rgba(8,20,32,.35),rgba(8,20,32,.55)),#0b1d2b url(assets/discussions/mer-paysage.jpg) center 62%/cover no-repeat;overflow:hidden}' +
-      '@media (max-aspect-ratio:3/4){#cbav{background-image:linear-gradient(180deg,rgba(8,20,32,.35),rgba(8,20,32,.55)),url(assets/discussions/mer-portrait.jpg);background-position:center}}' +
+        'background:linear-gradient(180deg,rgba(8,20,32,.55),rgba(8,20,32,.76)),#0b1d2b url(assets/analyse/fond-paysage.jpg) right 55%/cover no-repeat;overflow:hidden}' +
+      '@media (max-aspect-ratio:3/4){#cbav{background-image:linear-gradient(180deg,rgba(8,20,32,.55),rgba(8,20,32,.76)),url(assets/analyse/fond-portrait.jpg);background-position:70% center}}' +
       '#cbav .av-sea,#cbav .av-horizon{display:none}' +
       '#cbav *{box-sizing:border-box}' +
       '#cbav .av-sea{position:absolute;left:0;right:0;bottom:0;height:46%;pointer-events:none;z-index:0;opacity:.9}' +
@@ -260,7 +261,7 @@
     var S = { file: null, key: '', sport: sk, events: [], drawings: [], seqs: [], team: 'nous', num: null, tool: 'main', color: GOLD, tab: 'actions', play: null, url: '', A: null, B: null, loop: false };
     var D = function () { return DISC[S.sport]; };
     var NAME = function (t) { if (t === 'mi') return D().mi || 'Pause'; var a = D().actions.filter(function (x) { return x[0] === t; })[0]; return a ? a[1] : t; };
-    var badge = function () { return '<span class="av-pro' + (pro ? '' : ' off') + '">' + (pro ? '★ Pro actif' : 'Essai gratuit · 5 min') + '</span>'; };
+    var badge = function () { return '<span class="av-pro' + (pro ? '' : ' off') + '">' + (pro ? TROPHEE + 'Pro actif' : 'Essai gratuit · 5 min') + '</span>'; };
     function sub() { if (data.setSub) data.setSub(D().label + (S.file ? ' · ' + S.file.name : ' · choisir une vidéo')); }
 
     var input = el('input', { type: 'file', accept: 'video/*', style: 'display:none' });
@@ -378,7 +379,7 @@
         lock.appendChild(btn('Choisir une autre vidéo', function () { input.value = ''; input.click(); }, true));
         lock.style.display = 'flex';
       });
-      video.addEventListener('loadedmetadata', function () { fit(); renderMarks(); renderPanel(); });
+      video.addEventListener('loadedmetadata', function () { fit(); renderMarks(); renderPanel(); onTime(); });
       video.addEventListener('timeupdate', onTime);
       video.addEventListener('seeked', function () { redraw(); onTime(); });
       video.addEventListener('play', function () { playBtn.textContent = '⏸ Pause'; tick(); });
@@ -405,7 +406,13 @@
     }
     function toggle() { if (!video) return; if (video.paused) { if (video.currentTime >= limit() - 0.1) { lock.style.display = 'flex'; return; } video.play().catch(function () {}); } else video.pause(); }
     function tick() { if (!video || video.paused) return; redraw(); checkLoop(); requestAnimationFrame(tick); }
-    function checkLoop() { if (S.loop && S.A != null && S.B != null && !S.play && video.currentTime >= S.B) video.currentTime = S.A; }
+    // boucle : on revient à A seulement quand la lecture franchit B ; si le coach va ailleurs sur la vidéo, la boucle s'arrête
+    function checkLoop() {
+      if (!S.loop || S.A == null || S.B == null || S.play) return;
+      var t = video.currentTime;
+      if (t >= S.B && t < S.B + 1.5) video.currentTime = S.A;
+      else if (t >= S.B + 1.5 || t < S.A - 0.5) { S.loop = false; if (S.abInfo) S.abInfo(); }
+    }
     function onTime() {
       var t = video.currentTime, d = dur();
       if (t >= limit()) { video.pause(); video.currentTime = limit() - 0.05; lock.style.display = 'flex'; S.play = null; }
@@ -589,7 +596,7 @@
       if (S.A == null || S.B == null) { toastIn('Placez A puis B sur la vidéo'); return; }
       var nm = prompt('Nom de la séquence :', 'Séquence ' + (S.seqs.length + 1)); if (nm == null) return;
       S.seqs.push({ a: S.A, b: S.B, nom: (nm.trim() || ('Séquence ' + (S.seqs.length + 1))).slice(0, 60) });
-      S.seqs.sort(function (x, y) { return x.a - y.a; }); save(); renderMarks(); renderPanel(); toastIn('Séquence gardée');
+      S.seqs.sort(function (x, y) { return x.a - y.a; }); S.A = S.B = null; S.loop = false; save(); renderMarks(); if (S.abInfo) S.abInfo(); renderPanel(); toastIn('Séquence gardée');
     }
     function renderSeq() {
       panel.appendChild(el('p', { class: 'av-small' }, 'Isolez un passage : touchez <b style="color:#fff">[ A</b> au début, <b style="color:#fff">B ]</b> à la fin (sous la vidéo), puis gardez-le. Vos séquences se rejouent une à une ou à la suite, pour la causerie.'));
