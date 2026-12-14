@@ -1564,16 +1564,16 @@ class Component extends DCLogic {
   }
   // Ma trajectoire (js/trajectoire.js) : le suivi de l'athlète (stats par discipline, forme, objectifs, projection), chargé à la demande
   // Tableau des partenaires en affiche (js/sponsors.js, chargé à la demande) : PNG, JPEG, PDF, SVG ou impression
-  exportSponsors(type, liste) {
+  exportSponsors(type) {
     if (typeof window === 'undefined') return;
     if (!window.CasaSponsors && window.CasaCharge && !this._spLoad) {
       this._spLoad = true; this.say('Préparation de l’affiche…');
-      window.CasaCharge(window.CASA_LIBS.sponsors).then(() => { this._spLoad = false; this.exportSponsors(type, liste); }).catch(() => { this._spLoad = false; this.say('L’export n’a pas pu se charger. Vérifiez votre connexion.'); });
+      window.CasaCharge(window.CASA_LIBS.sponsors).then(() => { this._spLoad = false; this.exportSponsors(type); }).catch(() => { this._spLoad = false; this.say('L’export n’a pas pu se charger. Vérifiez votre connexion.'); });
       return;
     }
     if (!window.CasaSponsors) return;
     this.say('Préparation de l’affiche…');
-    window.CasaSponsors.exporter(liste || this.more().partners, { format: this.state.sponsorFmt || 'a3', type, say: (t) => this.say(t) });
+    window.CasaSponsors.exporter(this.more().partners, { format: this.state.sponsorFmt || 'a3', type, say: (t) => this.say(t) });
   }
   // ---------- Diapos BE+ (js/diapos.js, contenus/diapos.js) : présentation de l'application et FAQ, format 4:5 ----------
   // Chiffres réels pour les diapos « Chiffres » : calculés à partir des données publiées, comme sur Casa PRO.
@@ -2636,34 +2636,14 @@ class Component extends DCLogic {
       formats: [['a3', 'Affiche A3 portrait'], ['a3p', 'Affiche A3 paysage'], ['ecran', 'Écran 16:9'], ['carre', 'Carré réseaux'], ['mur', 'Mur de presse 3 × 2 m']].map(([id, label]) => ({ id, label, cls: 'pb-fmt' + (s.sponsorFmt === id ? ' is-on' : ''), on: s.sponsorFmt === id ? 'true' : 'false', pick: () => this.setState({ sponsorFmt: id }) })),
       png: () => this.exportSponsors('png'), jpg: () => this.exportSponsors('jpg'), pdf: () => this.exportSponsors('pdf'), svg: () => this.exportSponsors('svg'), print: () => this.exportSponsors('print')
     };
-    // Page d'un club : ses partenaires (cochés dans l'admin › Partenaires) — ruban « Partenaire principal » dans l'en-tête
-    // et mur de presse du club (même motif que la page Partenaires), exportable en affiche
+    // Page d'un club : ses partenaires (cochés dans l'admin › Partenaires), en bandeau « Ils soutiennent le club » sous l'en-tête
     const cpParts = partners.filter((p) => pClubs(p).indexOf(curC.id) >= 0).sort((a, b) => (pPrincipal(b).indexOf(curC.id) >= 0 ? 1 : 0) - (pPrincipal(a).indexOf(curC.id) >= 0 ? 1 : 0) || boardOrdre(a) - boardOrdre(b));
     const cpPrincipal = cpParts.find((p) => pPrincipal(p).indexOf(curC.id) >= 0) || null;
-    const cpMur = (colonnes, rangs) => {
-      if (!CM || s.view !== 'club' || !cpParts.length) return [];
-      const vus = {};
-      return CM.motif([{ be: true, id: '_be' }].concat(cpParts), colonnes, rangs).map((c) => {
-        const p = c.item, style = 'left:' + c.x.toFixed(3) + '%;top:' + c.y.toFixed(3) + '%;width:' + c.w.toFixed(3) + '%;height:' + c.h.toFixed(3) + '%';
-        if (p.be) { const be = CM.blanc('assets/logo-be-transparent.svg', this._murPret, true); return { isBe: true, isP: false, style, img: be || '', hasBe: !!be, cls: 'pw-c pw-be' }; }
-        const src = p.murImage || p.logo, url = src ? CM.blanc(src, this._murPret, !!p.murImage) : false, premier = !vus[p.id];
-        vus[p.id] = true;
-        return { isBe: false, isP: true, style, name: p.name, img: url || '', hasImg: !!url, noImg: url === false, cls: 'pw-c', tab: premier ? '0' : '-1', hidden: premier ? 'false' : 'true', on: 'false',
-          voir: () => {}, choisir: () => this.setState({ partnerId: p.id }) };
-      });
-    };
-    const cpLogoBlanc = cpPrincipal && CM && s.view === 'club' ? CM.blanc(cpPrincipal.murImage || cpPrincipal.logo, this._murPret, !!cpPrincipal.murImage) : null;
     club.ptn = {
-      has: cpParts.length > 0, titre: 'Ils soutiennent ' + (/^(les|la|le|l’|l')\s?/i.test(curC.name) ? curC.name : (/^[aeiouyéèh]/i.test(curC.name) ? 'l’' : 'le ') + curC.name),
-      n: cpParts.length + ' partenaire' + (cpParts.length > 1 ? 's' : ''),
-      murOrdi: cpMur(7, 3), murTel: cpMur(3, 6),
-      hasPrincipal: !!cpPrincipal, principalNom: cpPrincipal ? cpPrincipal.name : '', principalImg: cpLogoBlanc || '', principalHasImg: !!cpLogoBlanc, principalNoImg: !cpLogoBlanc,
-      principalOpen: () => { if (cpPrincipal) this.setState({ partnerId: cpPrincipal.id }); },
+      has: cpParts.length > 0,
       // Bandeau « Ils soutiennent le club » sous l'en-tête : chaque partenaire en blanc, le principal en premier
       bande: cpParts.map((p) => { const u = CM && s.view === 'club' ? CM.blanc(p.murImage || p.logo, this._murPret, !!p.murImage) : null; const pr = !!(cpPrincipal && cpPrincipal.id === p.id);
         return { name: p.name, img: u || '', hasImg: !!u, noImg: !u, role: pr ? 'Partenaire principal' : 'Partenaire', aria: p.name + (pr ? ', partenaire principal' : ''), open: () => this.setState({ partnerId: p.id }) }; }),
-      pdf: () => this.exportSponsors('pdf', cpParts), png: () => this.exportSponsors('png', cpParts),
-      tous: () => this.go('partners', { pbClub: curC.id, boardSel: (cpPrincipal || cpParts[0] || {}).id || null })
     };
     // Espace partenaire (js/espace-partenaire.js) : fiches publiées (produits, offres, cartes cadeaux) et accès « Mon espace partenaire »
     const esPart = typeof CasaEspacePartenaire !== 'undefined' ? CasaEspacePartenaire.pourSite(this) : { on: false, nom: '', open: () => {}, offres: [], hasOffres: false, de: () => [] };

@@ -1342,7 +1342,7 @@
   }
   // Clubs accompagnés par un partenaire : une case par club (« Accompagne ») et « Partenaire principal » du club.
   // Enregistré dans la fiche du partenaire : clubs = [identifiants], principal = [identifiants des clubs dont il est le partenaire principal].
-  // Affiché sur la page Partenaires (filtre par club, fiche) et sur la page du club (ruban + mur de presse du club).
+  // Affiché sur la page Partenaires (filtre par club, fiche) et sur la page du club (bandeau « Ils soutiennent le club »).
   function clubsAccompagnesField(parent) {
     if (!Array.isArray(parent.clubs)) parent.clubs = parent.clubs ? String(parent.clubs).split(/[\s,;]+/).filter(Boolean) : [];
     if (!Array.isArray(parent.principal)) parent.principal = parent.principal ? String(parent.principal).split(/[\s,;]+/).filter(Boolean) : [];
@@ -1387,7 +1387,7 @@
     recherche.addEventListener('input', dessine);
     maj(); dessine();
     box.appendChild(E('label', { class: 'cba-lbl' }, 'Clubs accompagnés'));
-    box.appendChild(E('p', { class: 'cba-sub', style: 'margin:.1rem 0 .5rem' }, 'Cochez les clubs que ce partenaire soutient. Il apparaît alors sur la page de chaque club (mur de presse du club) et dans le filtre « Voir par club » de la page Partenaires. « Partenaire principal » met son logo en avant en haut de la page du club.'));
+    box.appendChild(E('p', { class: 'cba-sub', style: 'margin:.1rem 0 .5rem' }, 'Cochez les clubs que ce partenaire soutient. Il apparaît alors sur la page de chaque club (bandeau « Ils soutiennent le club ») et dans le filtre « Voir par club » de la page Partenaires. « Partenaire principal » le place en premier dans ce bandeau.'));
     box.appendChild(recherche); box.appendChild(compte); box.appendChild(liste);
     return box;
   }
