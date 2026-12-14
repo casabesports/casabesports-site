@@ -45,9 +45,9 @@ window.CASA_VISITES = {
     ]
   },
   culture: {
-    surtitre: 'Culture — la salle BE+',
-    titre: 'Le sport a aussi sa scène',
-    chapo: 'Les parcours sport et patrimoine du Cotentin et les lieux de culture de la Manche : réservez votre visite, BE+ vous offre un cadeau sur demande.',
+    surtitre: 'Sport, nature et patrimoine du Cotentin',
+    titre: 'Les Échappées',
+    chapo: 'Courir, marcher, pédaler à travers le Cotentin : des parcours qui relient sport, nature et histoire, un carnet de bord à remplir, et les lieux à visiter de la Manche avec leur billetterie. BE+ vous offre un cadeau sur demande.',
     texte: '',
     cadeauTitre: 'Votre cadeau de réservation BE+',
     cadeauTexte: 'Vous avez réservé votre visite ou votre spectacle ? Envoyez-nous votre réservation : BE+ vous offre un t-shirt, sur demande et dans la limite des stocks. Une seule demande par réservation.',

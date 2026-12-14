@@ -433,8 +433,10 @@ var CasaEspacePartenaire = (function () {
     if (P.demandes === undefined) chargerDemandes();
     var nouv = (P.demandes || []).filter(function (d) { return d.statut === 'nouvelle'; }).length;
     var onglets = E('div', { class: 'cba-row', role: 'tablist', 'aria-label': 'Partenaire', style: 'gap:.4rem;flex-wrap:wrap;margin:0 0 1rem' },
-      [['fiches', 'Mes fiches'], ['demandes', 'Mes demandes' + (nouv ? ' (' + nouv + ' nouvelle' + (nouv > 1 ? 's' : '') + ')' : '')]].concat(window.CasaBilan ? [['bilan', 'Mon bilan']] : []).map(function (o) { return E('button', { type: 'button', class: 'cba-chip', role: 'tab', 'aria-selected': String((P.onglet || 'fiches') === o[0]), 'aria-pressed': String((P.onglet || 'fiches') === o[0]), onclick: function () { P.onglet = o[0]; if (o[0] === 'demandes') chargerDemandes(); render(); } }, o[1]); }));
+      [['fiches', 'Mes fiches'], ['demandes', 'Mes demandes' + (nouv ? ' (' + nouv + ' nouvelle' + (nouv > 1 ? 's' : '') + ')' : '')]].concat(window.CasaAvantages ? [['caisse', 'Mode caisse']] : [], window.CasaBilan ? [['bilan', 'Mon bilan']] : []).map(function (o) { return E('button', { type: 'button', class: 'cba-chip', role: 'tab', 'aria-selected': String((P.onglet || 'fiches') === o[0]), 'aria-pressed': String((P.onglet || 'fiches') === o[0]), onclick: function () { P.onglet = o[0]; if (o[0] === 'demandes') chargerDemandes(); render(); } }, o[1]); }));
     if (P.onglet === 'demandes') return [E('h1', { class: 'cba-h' }, 'Bonjour, ' + (p ? p.name : P.mien)), onglets].concat(vueDemandes());
+    // « Mode caisse » : scanner la carte BE+ des abonnés et régler son avantage (js/avantages.js)
+    if (P.onglet === 'caisse' && window.CasaAvantages) return [E('h1', { class: 'cba-h' }, 'Bonjour, ' + (p ? p.name : P.mien)), onglets].concat(window.CasaAvantages.partenaireVue(P.mien, render));
     if (P.onglet === 'bilan' && window.CasaBilan) return [E('h1', { class: 'cba-h' }, 'Bonjour, ' + (p ? p.name : P.mien)), onglets,
       E('p', { class: 'cba-sub' }, 'Vos chiffres sur BE+ mois par mois : vues de votre logo et de votre fiche, clics vers votre site, appels, itinéraires, clubs soutenus. Ils ne sont visibles que par vous et par l’équipe Casa Besports.')].concat(window.CasaBilan.partenaireVue(P.mien, render));
     var head = [E('h1', { class: 'cba-h' }, 'Bonjour, ' + (p ? p.name : P.mien)), onglets,
@@ -668,6 +670,7 @@ var CasaEspacePartenaire = (function () {
     var chips = groupes.map(function (g) { var k = l.filter(function (f) { return f.statut === g[0]; }).length; return E('button', { type: 'button', class: 'cba-chip', 'aria-pressed': String(A_.voir === g[0]), onclick: function () { A_.voir = g[0]; h.render(); } }, g[1] + ' (' + k + ')'); });
     if (window.CasaBilan) chips.push(E('button', { type: 'button', class: 'cba-chip', 'aria-pressed': String(A_.voir === 'bilans'), onclick: function () { A_.voir = 'bilans'; h.render(); } }, 'Bilans du mois'));
     if (A_.demandes) chips.push(E('button', { type: 'button', class: 'cba-chip', 'aria-pressed': String(A_.voir === 'demandes'), onclick: function () { A_.voir = 'demandes'; h.render(); } }, 'Demandes des clients (' + A_.demandes.filter(function (d) { return d.statut === 'nouvelle'; }).length + ' nouvelle' + (A_.demandes.filter(function (d) { return d.statut === 'nouvelle'; }).length > 1 ? 's' : '') + ')'));
+    if (window.CasaAvantages) chips.push(E('button', { type: 'button', class: 'cba-chip', 'aria-pressed': String(A_.voir === 'avantages'), onclick: function () { A_.voir = 'avantages'; h.render(); } }, 'Avantages abonnés' + (window.CasaAvantages.adminEnAttente() ? ' (' + window.CasaAvantages.adminEnAttente() + ' à valider)' : '')));
     chips.push(E('button', { type: 'button', class: 'cba-chip', 'aria-pressed': String(A_.voir === 'acces'), onclick: function () { A_.voir = 'acces'; h.render(); } }, 'Accès des partenaires (' + A_.comptes.length + ')'));
     var out = head.concat(
       E('div', { class: 'cba-row', style: 'margin-bottom:.7rem;flex-wrap:wrap;gap:.4rem' }, chips, E('button', { type: 'button', class: 'cba-btn sm', style: 'margin-left:auto', onclick: function () { adminCharger(h); if (window.CasaBilan && A_.voir === 'bilans') window.CasaBilan.adminRecharger(); } }, 'Actualiser')));
@@ -675,6 +678,7 @@ var CasaEspacePartenaire = (function () {
     if (A_.voir === 'demandes' && A_.demandes) return out.concat(E('p', { class: 'cba-sub' }, 'Les demandes envoyées par les boutons « Formulaire BE+ » des fiches. Chaque partenaire voit les siennes dans son espace (onglet « Mes demandes ») et y répond lui-même. Vous les voyez toutes pour vérifier qu’elles sont bien traitées.'),
       A_.demandes.length ? A_.demandes.map(function (d) { return carteDemande(d, true, h); }) : E('div', { class: 'cba-card', style: 'padding:1rem' }, 'Aucune demande pour le moment.'));
     if (A_.voir === 'bilans' && window.CasaBilan) return out.concat(window.CasaBilan.adminView(h));
+    if (A_.voir === 'avantages' && window.CasaAvantages) return out.concat(window.CasaAvantages.adminView(h));
     var liste = l.filter(function (f) { return f.statut === A_.voir; });
     if (!liste.length) return out.concat(E('div', { class: 'cba-card', style: 'padding:1rem' }, A_.voir === 'a_valider' ? 'Rien à valider pour le moment.' : 'Aucune fiche ici.',
       !A_.comptes.length ? E('p', { style: 'margin:.6rem 0 0' }, 'Aucun partenaire n’a encore d’accès. ', E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { A_.voir = 'acces'; h.render(); } }, 'Donner un accès')) : null));
