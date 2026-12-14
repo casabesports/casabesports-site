@@ -51,3 +51,18 @@ Ces fiches publiées sont lisibles par le reste du site (`CasaEspacePartenaire.e
 - `supabase/espace-partenaires.sql` : tables, droits, photos (dossier `partenaires-espace/<partenaire>/` du stockage « site »).
 - `js/espace-partenaire.js` : l'espace du partenaire et l'onglet de l'administrateur.
 - `js/admin.js` : onglet « Espace partenaires ». `js/app.js` et `index.html` : affichage sur la page Partenaires, la fiche partenaire et Mon espace.
+
+## Boutons d'action (Commander, Réserver, Appeler, Demander un devis, Postuler, Prendre rendez-vous…)
+
+Chaque fiche peut porter **jusqu'à 3 boutons**. Le premier est mis en avant (bleu nuit et or).
+
+- Le partenaire choisit son **activité** (commerce, bar-restaurant, artisan, industrie, services, santé-bien-être, transport, micro-entreprise, association) : 3 boutons conseillés lui sont proposés, il peut en choisir d'autres.
+- Chaque bouton mène au choix vers : un **lien internet** (https), un **téléphone**, un **e-mail**, **WhatsApp**, une **adresse** (itinéraire) ou un **Formulaire BE+**.
+- Formulaire BE+ : la personne remplit une courte demande (date, heure, nombre de personnes, commande, projet, poste visé… selon le bouton) avec son nom et un téléphone ou un e-mail, et accepte la transmission de ses coordonnées. La demande arrive dans l'espace du partenaire, onglet **« Mes demandes »**, et une copie arrive dans la **Messagerie** de l'administrateur. L'administrateur les voit aussi toutes dans Espace partenaires › « Demandes des clients ».
+- Les boutons font partie de la fiche : **relus par l'administrateur** avant publication ; modifier un bouton d'une fiche en ligne la renvoie « à valider ».
+- **Bilan du mois** : les clics sur chaque bouton et les demandes reçues sont comptés (sans donnée personnelle) et affichés dans « Vos boutons d'action ».
+
+### Une étape à faire une seule fois
+
+Supabase › SQL Editor › New query › coller le contenu de `supabase/partenaires-actions.sql` › Run (après `espace-partenaires.sql` ; `bilans-partenaires.sql` conseillé avant). Aucune fonction à redéployer.
+Tant que ce fichier n'est pas lancé : les fiches s'enregistrent sans leurs boutons (le partenaire est prévenu) et rien ne casse.
