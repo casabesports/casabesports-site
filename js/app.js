@@ -3729,7 +3729,7 @@ class Component extends DCLogic {
     const memberQr = memberNo ? cbQr(cbSiteUrl() + '?membre=' + memberNo) : null;
     const chMe = { name: s.loggedIn ? meName : 'Visiteur', points: String(pts), level: LV[lvIdx][0], number: memberNo || 'Connectez-vous',
       hasQr: !!memberQr, noQr: !memberQr, qrD: memberQr ? memberQr.d : '', qrVb: memberQr ? memberQr.vb : '0 0 1 1',
-      qrBig: !!s.qrBig && !!memberQr, openQr: () => this.setState({ qrBig: true }), closeQr: () => this.setState({ qrBig: false }),
+      qrBig: !!s.qrBig && !!memberQr, openQr: () => { if (window.CasaAvantages) window.CasaAvantages.ouvrirCarte(() => this.setState({ qrBig: true })); else this.setState({ qrBig: true }); }, closeQr: () => this.setState({ qrBig: false }),
       pct: nextLv ? Math.round((pts - LV[lvIdx][1]) / (nextLv[1] - LV[lvIdx][1]) * 100) + '%' : '100%',
       toNext: !s.loggedIn ? 'Connectez-vous pour cumuler des points' : nextLv ? 'Encore ' + (nextLv[1] - pts) + ' pts pour le niveau ' + nextLv[0] : 'Niveau maximal atteint', qr,
       badges: BADGES.map(([name, how, ok]) => ({ name, how, status: ok ? 'Obtenu' : 'À débloquer', stColor: ok ? 'var(--success)' : 'var(--muted)', border: ok ? 'var(--acc)' : 'var(--line)', op: ok ? '1' : '.7' })),

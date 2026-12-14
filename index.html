@@ -11221,7 +11221,7 @@ img, video, canvas, svg { max-width: 100%; }
             <div style="position: absolute; left: 45%; bottom: 1.1rem"><div class="cond" style="font-size: 11px; color: {{card.sub}}">N° de membre</div><div class="num" style="font-size: 16px">{{chMe.number}}</div></div>
             <sc-if value="{{chMe.hasQr}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{chMe.openQr}}" aria-label="Afficher le QR code de ma carte en grand" style="position: absolute; right: 1.1rem; top: 3.2rem; width: 84px; height: 84px; background: #fff; padding: 0; border: 0; cursor: zoom-in"><svg viewBox="{{chMe.qrVb}}" width="84" height="84" role="img" aria-label="QR code de ma carte membre" shape-rendering="crispEdges"><rect x="-2" y="-2" width="400" height="400" fill="#fff"></rect><path d="{{chMe.qrD}}" fill="#000"></path></svg></button></sc-if>
           </div>
-          <sc-if value="{{chMe.hasQr}}" hint-placeholder-val="{{ false }}"><p style="font-size: 13.5px; color: var(--text-2); margin: .8rem 0 0">Présentez ce QR code chez nos partenaires : il prouve que vous êtes membre Casa Besports. Il est permanent et propre à votre compte. <button type="button" class="lnk" onClick="{{chMe.openQr}}" style="font-size: 13.5px">Afficher en grand</button></p></sc-if>
+          <sc-if value="{{chMe.hasQr}}" hint-placeholder-val="{{ false }}"><p style="font-size: 13.5px; color: var(--text-2); margin: .8rem 0 0">Présentez votre carte BE+ chez nos partenaires : le QR change toutes les 30 secondes, une capture d’écran ne fonctionne donc pas. Le commerçant le scanne et applique votre avantage abonné. <button type="button" class="lnk" onClick="{{chMe.openQr}}" style="font-size: 13.5px">Ouvrir ma carte vivante</button></p></sc-if>
           <sc-if value="{{chMe.qrBig}}" hint-placeholder-val="{{ false }}"><div role="dialog" aria-label="Ma carte membre" style="position: fixed; inset: 0; z-index: 70; background: #fff; color: #000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; padding: 1.5rem; text-align: center">
             <div class="ttl" style="font-size: 28px; color: #000">{{chMe.name}}</div>
             <svg viewBox="{{chMe.qrVb}}" style="width: min(80vw, 60vh, 420px); height: auto" role="img" aria-label="QR code membre" shape-rendering="crispEdges"><path d="{{chMe.qrD}}" fill="#000"></path></svg>
@@ -12803,6 +12803,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 <script src="js/espace-partenaire.js?v=__VERSION__"></script>
 <script src="js/bilan-graphiques.js?v=__VERSION__"></script>
 <script src="js/bilan-partenaires.js?v=__VERSION__"></script>
+<script src="js/avantages.js?v=__VERSION__"></script>
 <script src="js/redaction-ia.js?v=__VERSION__"></script>
 <script src="js/retouches.js?v=__VERSION__"></script>
 <script>
