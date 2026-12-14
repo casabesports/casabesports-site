@@ -4082,6 +4082,7 @@ img, video, canvas, svg { max-width: 100%; }
 .po-act.pri:hover { background: #18394f; color: #f2b33d; }
 .po-act:focus-visible { outline: 3px solid #f2b33d; outline-offset: 2px; }
 .po-fiche .po-act { min-height: 38px; font-size: 13px; padding: .38rem .7rem .3rem; }
+.po-voir { border: 0; background: none; padding: .3rem 0; min-height: 40px; font: inherit; font-size: 14px; font-weight: 700; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: #f2b33d; cursor: pointer; }
 .po-btns { display: flex; gap: .4rem; flex-wrap: wrap; margin-top: auto; padding-top: .5rem; }
 .po-btns .btn { min-height: 40px; padding: .45rem .8rem; font-size: 13px; }
 .po-moi { margin: 2.5rem 0 0; padding: 1.2rem 1.3rem; background: #10283a; color: #f1f5f6; display: flex; gap: 1rem; align-items: center; justify-content: space-between; flex-wrap: wrap; }
@@ -8125,7 +8126,7 @@ img, video, canvas, svg { max-width: 100%; }
                 <sc-if value="{{o.hasAvantage}}" hint-placeholder-val="{{ false }}"><div class="po-av"><b>BE+</b>{{o.avantage}}</div></sc-if>
                 <sc-if value="{{o.hasPeriode}}" hint-placeholder-val="{{ false }}"><div class="po-d">{{o.periode}}</div></sc-if>
                 <sc-if value="{{o.hasActions}}" hint-placeholder-val="{{ false }}"><div class="po-acts"><sc-for list="{{o.actions}}" as="ba" hint-placeholder-count="2"><sc-if value="{{ba.isLien}}" hint-placeholder-val="{{ true }}"><a class="po-act {{ba.cls}}" href="{{ba.href}}" target="{{ba.target}}" rel="noopener" data-cbp-action="1" onClick="{{ba.go}}">{{ba.label}}</a></sc-if><sc-if value="{{ba.isForm}}" hint-placeholder-val="{{ false }}"><button type="button" class="po-act {{ba.cls}}" onClick="{{ba.go}}">{{ba.label}}</button></sc-if></sc-for></div></sc-if>
-                <div class="po-btns"><button type="button" class="btn btn-dark" onClick="{{o.voir}}">Le partenaire</button><sc-if value="{{o.hasLien}}" hint-placeholder-val="{{ false }}"><a class="btn btn-ghost" href="{{o.lien}}" target="_blank" rel="noopener" onClick="{{o.clic}}">En savoir plus ↗</a></sc-if></div>
+                <div class="po-btns"><button type="button" class="po-voir" onClick="{{o.voir}}">Voir la fiche →</button><sc-if value="{{o.hasLien}}" hint-placeholder-val="{{ false }}"><a class="btn btn-ghost" href="{{o.lien}}" target="_blank" rel="noopener" onClick="{{o.clic}}">En savoir plus ↗</a></sc-if></div>
               </div>
             </article>
           </sc-for>
