@@ -1,7 +1,7 @@
 /*
  * Casa Besports — joueurs des clubs normands lus dans des sources libres (généré, ne pas modifier à la main).
  * Outil : outils/import_joueurs_libres.py · Sources : Wikipédia (effectifs), Wikidata, Wikimedia Commons (photos sous licence libre).
- * Mis à jour le 2026-11-14. Pour masquer un joueur : admin › Contenus › Joueurs, ajoutez-le avec le même identifiant et cochez « masquer ».
+ * Mis à jour le 2026-12-14. Pour masquer un joueur : admin › Contenus › Joueurs, ajoutez-le avec le même identifiant et cochez « masquer ».
  */
 window.CASA_JOUEURS_LIBRES = [
  {
@@ -19,7 +19,7 @@ window.CASA_JOUEURS_LIBRES = [
   "source": {
    "wikipedia": "https://fr.wikipedia.org/wiki/Union_sportive_Avranches_Mont-Saint-Michel#Effectif_actuel",
    "wikidata": "https://www.wikidata.org/wiki/Q975987",
-   "verifie": "2026-11-13"
+   "verifie": "2026-12-14"
   }
  },
  {
@@ -37,7 +37,7 @@ window.CASA_JOUEURS_LIBRES = [
   "source": {
    "wikipedia": "https://fr.wikipedia.org/wiki/Union_sportive_Avranches_Mont-Saint-Michel#Effectif_actuel",
    "wikidata": "https://www.wikidata.org/wiki/Q15081360",
-   "verifie": "2026-11-13"
+   "verifie": "2026-12-14"
   },
   "credit": {
    "auteur": "Supporterhéninois",
@@ -61,7 +61,7 @@ window.CASA_JOUEURS_LIBRES = [
   "source": {
    "wikipedia": "https://fr.wikipedia.org/wiki/Union_sportive_Avranches_Mont-Saint-Michel#Effectif_actuel",
    "wikidata": "https://www.wikidata.org/wiki/Q16010041",
-   "verifie": "2026-11-13"
+   "verifie": "2026-12-14"
   },
   "credit": {
    "auteur": "S. Plaine",
@@ -85,7 +85,7 @@ window.CASA_JOUEURS_LIBRES = [
   "source": {
    "wikipedia": "https://fr.wikipedia.org/wiki/Union_sportive_Avranches_Mont-Saint-Michel#Effectif_actuel",
    "wikidata": "https://www.wikidata.org/wiki/Q17422347",
-   "verifie": "2026-11-13"
+   "verifie": "2026-12-14"
   }
  },
  {
@@ -103,13 +103,31 @@ window.CASA_JOUEURS_LIBRES = [
   "source": {
    "wikipedia": "https://fr.wikipedia.org/wiki/Union_sportive_Avranches_Mont-Saint-Michel#Effectif_actuel",
    "wikidata": "https://www.wikidata.org/wiki/Q21043295",
-   "verifie": "2026-11-13"
+   "verifie": "2026-12-14"
   },
   "credit": {
    "auteur": "Pierre-Yves Beaudouin",
    "licence": "CC BY-SA 4.0",
    "lien": "https://commons.wikimedia.org/wiki/File:20140808_-_Ligue_2_-_Cr%C3%A9teil-Ch%C3%A2teauroux_051.jpg",
    "lienLicence": "https://creativecommons.org/licenses/by-sa/4.0"
+  }
+ },
+ {
+  "id": "wd-q131626399",
+  "num": "",
+  "name": "Rayane Abrous",
+  "role": "Joueur",
+  "club": "",
+  "clubLabel": "Jeunesse sportive de Cherbourg",
+  "sport": "Handball",
+  "ville": "Cherbourg",
+  "departement": "Manche",
+  "normand": false,
+  "img": "",
+  "source": {
+   "wikipedia": "https://fr.wikipedia.org/wiki/Jeunesse_sportive_de_Cherbourg#Effectif_2026-2027",
+   "wikidata": "https://www.wikidata.org/wiki/Q131626399",
+   "verifie": "2026-12-14"
   }
  },
  {
@@ -127,7 +145,7 @@ window.CASA_JOUEURS_LIBRES = [
   "source": {
    "wikipedia": "https://fr.wikipedia.org/wiki/Football_Club_de_Rouen_1899#Effectif_actuel",
    "wikidata": "https://www.wikidata.org/wiki/Q19963685",
-   "verifie": "2026-11-13"
+   "verifie": "2026-12-14"
   },
   "credit": {
    "auteur": "Fexedyte",
@@ -151,7 +169,7 @@ window.CASA_JOUEURS_LIBRES = [
   "source": {
    "wikipedia": "https://fr.wikipedia.org/wiki/Football_Club_de_Rouen_1899#Effectif_actuel",
    "wikidata": "https://www.wikidata.org/wiki/Q16235633",
-   "verifie": "2026-11-13"
+   "verifie": "2026-12-14"
   },
   "credit": {
    "auteur": "Supporterhéninois",
@@ -175,7 +193,7 @@ window.CASA_JOUEURS_LIBRES = [
   "source": {
    "wikipedia": "https://fr.wikipedia.org/wiki/Football_Club_de_Rouen_1899#Effectif_actuel",
    "wikidata": "https://www.wikidata.org/wiki/Q27038269",
-   "verifie": "2026-11-13"
+   "verifie": "2026-12-14"
   }
  },
  {
@@ -193,7 +211,7 @@ window.CASA_JOUEURS_LIBRES = [
   "source": {
    "wikipedia": "https://fr.wikipedia.org/wiki/Football_Club_de_Rouen_1899#Effectif_actuel",
    "wikidata": "https://www.wikidata.org/wiki/Q79416159",
-   "verifie": "2026-11-13"
+   "verifie": "2026-12-14"
   }
  },
  {
@@ -211,7 +229,7 @@ window.CASA_JOUEURS_LIBRES = [
   "source": {
    "wikipedia": "https://fr.wikipedia.org/wiki/Football_Club_de_Rouen_1899#Effectif_actuel",
    "wikidata": "https://www.wikidata.org/wiki/Q41508129",
-   "verifie": "2026-11-13"
+   "verifie": "2026-12-14"
   },
   "credit": {
    "auteur": "Supporterhéninois",
@@ -235,7 +253,7 @@ window.CASA_JOUEURS_LIBRES = [
   "source": {
    "wikipedia": "https://fr.wikipedia.org/wiki/Football_Club_de_Rouen_1899#Effectif_actuel",
    "wikidata": "https://www.wikidata.org/wiki/Q22004442",
-   "verifie": "2026-11-13"
+   "verifie": "2026-12-14"
   },
   "credit": {
    "auteur": "Supporterhéninois",
@@ -259,7 +277,7 @@ window.CASA_JOUEURS_LIBRES = [
   "source": {
    "wikipedia": "https://fr.wikipedia.org/wiki/Football_Club_de_Rouen_1899#Effectif_actuel",
    "wikidata": "https://www.wikidata.org/wiki/Q17518885",
-   "verifie": "2026-11-13"
+   "verifie": "2026-12-14"
   },
   "credit": {
    "auteur": "Supporterhéninois",
@@ -283,7 +301,7 @@ window.CASA_JOUEURS_LIBRES = [
   "source": {
    "wikipedia": "https://fr.wikipedia.org/wiki/Le_Havre_Athletic_Club_%28football%29#Effectif_professionnel_actuel",
    "wikidata": "https://www.wikidata.org/wiki/Q29643005",
-   "verifie": "2026-11-13"
+   "verifie": "2026-12-14"
   }
  },
  {
@@ -301,7 +319,7 @@ window.CASA_JOUEURS_LIBRES = [
   "source": {
    "wikipedia": "https://fr.wikipedia.org/wiki/Le_Havre_Athletic_Club_%28football%29#Effectif_professionnel_actuel",
    "wikidata": "https://www.wikidata.org/wiki/Q44755",
-   "verifie": "2026-11-13"
+   "verifie": "2026-12-14"
   },
   "credit": {
    "auteur": "Yannick Bouvard",
@@ -325,7 +343,7 @@ window.CASA_JOUEURS_LIBRES = [
   "source": {
    "wikipedia": "https://fr.wikipedia.org/wiki/Le_Havre_Athletic_Club_%28football%29#Effectif_professionnel_actuel",
    "wikidata": "https://www.wikidata.org/wiki/Q106860340",
-   "verifie": "2026-11-13"
+   "verifie": "2026-12-14"
   },
   "credit": {
    "auteur": "Nawfel Ajari",
@@ -349,7 +367,7 @@ window.CASA_JOUEURS_LIBRES = [
   "source": {
    "wikipedia": "https://fr.wikipedia.org/wiki/Le_Havre_Athletic_Club_%28football%29#Effectif_professionnel_actuel",
    "wikidata": "https://www.wikidata.org/wiki/Q118696035",
-   "verifie": "2026-11-13"
+   "verifie": "2026-12-14"
   }
  },
  {
@@ -367,7 +385,7 @@ window.CASA_JOUEURS_LIBRES = [
   "source": {
    "wikipedia": "https://fr.wikipedia.org/wiki/Le_Havre_Athletic_Club_%28football%29#Effectif_professionnel_actuel",
    "wikidata": "https://www.wikidata.org/wiki/Q27990922",
-   "verifie": "2026-11-13"
+   "verifie": "2026-12-14"
   },
   "credit": {
    "auteur": "Keiteay",
@@ -391,7 +409,7 @@ window.CASA_JOUEURS_LIBRES = [
   "source": {
    "wikipedia": "https://fr.wikipedia.org/wiki/Le_Havre_Athletic_Club_%28football%29#Effectif_professionnel_actuel",
    "wikidata": "https://www.wikidata.org/wiki/Q109742684",
-   "verifie": "2026-11-13"
+   "verifie": "2026-12-14"
   },
   "credit": {
    "auteur": "Thomas Dahlstrøm Nielsen",
@@ -415,7 +433,7 @@ window.CASA_JOUEURS_LIBRES = [
   "source": {
    "wikipedia": "https://fr.wikipedia.org/wiki/Le_Havre_Athletic_Club_%28football%29#Effectif_professionnel_actuel",
    "wikidata": "https://www.wikidata.org/wiki/Q64009787",
-   "verifie": "2026-11-13"
+   "verifie": "2026-12-14"
   }
  },
  {
@@ -433,7 +451,7 @@ window.CASA_JOUEURS_LIBRES = [
   "source": {
    "wikipedia": "https://fr.wikipedia.org/wiki/Le_Havre_Athletic_Club_%28football%29#Effectif_professionnel_actuel",
    "wikidata": "https://www.wikidata.org/wiki/Q100879577",
-   "verifie": "2026-11-13"
+   "verifie": "2026-12-14"
   },
   "credit": {
    "auteur": "Paul Vaurie",
@@ -457,7 +475,7 @@ window.CASA_JOUEURS_LIBRES = [
   "source": {
    "wikipedia": "https://fr.wikipedia.org/wiki/Le_Havre_Athletic_Club_%28football%29#Effectif_professionnel_actuel",
    "wikidata": "https://www.wikidata.org/wiki/Q27671487",
-   "verifie": "2026-11-13"
+   "verifie": "2026-12-14"
   },
   "credit": {
    "auteur": "Supporterhéninois",
@@ -481,7 +499,7 @@ window.CASA_JOUEURS_LIBRES = [
   "source": {
    "wikipedia": "https://fr.wikipedia.org/wiki/Le_Havre_Athletic_Club_%28football%29#Effectif_professionnel_actuel",
    "wikidata": "https://www.wikidata.org/wiki/Q66432612",
-   "verifie": "2026-11-13"
+   "verifie": "2026-12-14"
   },
   "credit": {
    "auteur": "Benoit-caen",
@@ -505,7 +523,7 @@ window.CASA_JOUEURS_LIBRES = [
   "source": {
    "wikipedia": "https://fr.wikipedia.org/wiki/Le_Havre_Athletic_Club_%28football%29#Effectif_professionnel_actuel",
    "wikidata": "https://www.wikidata.org/wiki/Q27063921",
-   "verifie": "2026-11-13"
+   "verifie": "2026-12-14"
   },
   "credit": {
    "auteur": "Supporterhéninois",
@@ -529,7 +547,7 @@ window.CASA_JOUEURS_LIBRES = [
   "source": {
    "wikipedia": "https://fr.wikipedia.org/wiki/Le_Havre_Athletic_Club_%28football%29#Effectif_professionnel_actuel",
    "wikidata": "https://www.wikidata.org/wiki/Q3303586",
-   "verifie": "2026-11-13"
+   "verifie": "2026-12-14"
   },
   "credit": {
    "auteur": "Werner100359",
@@ -553,7 +571,7 @@ window.CASA_JOUEURS_LIBRES = [
   "source": {
    "wikipedia": "https://fr.wikipedia.org/wiki/Le_Havre_Athletic_Club_%28football%29#Effectif_professionnel_actuel",
    "wikidata": "https://www.wikidata.org/wiki/Q84582073",
-   "verifie": "2026-11-13"
+   "verifie": "2026-12-14"
   }
  },
  {
@@ -571,7 +589,7 @@ window.CASA_JOUEURS_LIBRES = [
   "source": {
    "wikipedia": "https://fr.wikipedia.org/wiki/Le_Havre_Athletic_Club_%28football%29#Effectif_professionnel_actuel",
    "wikidata": "https://www.wikidata.org/wiki/Q130491681",
-   "verifie": "2026-11-13"
+   "verifie": "2026-12-14"
   }
  },
  {
@@ -589,7 +607,7 @@ window.CASA_JOUEURS_LIBRES = [
   "source": {
    "wikipedia": "https://fr.wikipedia.org/wiki/Le_Havre_Athletic_Club_%28football%29#Effectif_professionnel_actuel",
    "wikidata": "https://www.wikidata.org/wiki/Q74047936",
-   "verifie": "2026-11-13"
+   "verifie": "2026-12-14"
   },
   "credit": {
    "auteur": "Supporterhéninois",
@@ -613,7 +631,7 @@ window.CASA_JOUEURS_LIBRES = [
   "source": {
    "wikipedia": "https://fr.wikipedia.org/wiki/Le_Havre_Athletic_Club_%28football%29#Effectif_professionnel_actuel",
    "wikidata": "https://www.wikidata.org/wiki/Q3559838",
-   "verifie": "2026-11-13"
+   "verifie": "2026-12-14"
   }
  },
  {
@@ -631,7 +649,7 @@ window.CASA_JOUEURS_LIBRES = [
   "source": {
    "wikipedia": "https://fr.wikipedia.org/wiki/Le_Havre_Athletic_Club_%28f%C3%A9minines%29#Effectif_professionnel_actuel",
    "wikidata": "https://www.wikidata.org/wiki/Q109852713",
-   "verifie": "2026-11-13"
+   "verifie": "2026-12-14"
   }
  },
  {
@@ -649,7 +667,7 @@ window.CASA_JOUEURS_LIBRES = [
   "source": {
    "wikipedia": "https://fr.wikipedia.org/wiki/Le_Havre_Athletic_Club_%28f%C3%A9minines%29#Effectif_professionnel_actuel",
    "wikidata": "https://www.wikidata.org/wiki/Q514889",
-   "verifie": "2026-11-13"
+   "verifie": "2026-12-14"
   },
   "credit": {
    "auteur": "NatiSythen",
@@ -673,7 +691,7 @@ window.CASA_JOUEURS_LIBRES = [
   "source": {
    "wikipedia": "https://fr.wikipedia.org/wiki/Le_Havre_Athletic_Club_%28f%C3%A9minines%29#Effectif_professionnel_actuel",
    "wikidata": "https://www.wikidata.org/wiki/Q98089759",
-   "verifie": "2026-11-13"
+   "verifie": "2026-12-14"
   },
   "credit": {
    "auteur": "Mohammed Ayman Nechchad",
@@ -697,7 +715,7 @@ window.CASA_JOUEURS_LIBRES = [
   "source": {
    "wikipedia": "https://fr.wikipedia.org/wiki/Stade_Malherbe_Caen#Effectif_professionnel_actuel",
    "wikidata": "https://www.wikidata.org/wiki/Q15133433",
-   "verifie": "2026-11-13"
+   "verifie": "2026-12-14"
   },
   "credit": {
    "auteur": "Benoit-caen",
@@ -721,7 +739,7 @@ window.CASA_JOUEURS_LIBRES = [
   "source": {
    "wikipedia": "https://fr.wikipedia.org/wiki/Stade_Malherbe_Caen#Effectif_professionnel_actuel",
    "wikidata": "https://www.wikidata.org/wiki/Q58009040",
-   "verifie": "2026-11-13"
+   "verifie": "2026-12-14"
   },
   "credit": {
    "auteur": "Supporterhéninois",
@@ -745,7 +763,7 @@ window.CASA_JOUEURS_LIBRES = [
   "source": {
    "wikipedia": "https://fr.wikipedia.org/wiki/Stade_Malherbe_Caen#Effectif_professionnel_actuel",
    "wikidata": "https://www.wikidata.org/wiki/Q32091",
-   "verifie": "2026-11-13"
+   "verifie": "2026-12-14"
   },
   "credit": {
    "auteur": "Fcgb260",
@@ -769,7 +787,7 @@ window.CASA_JOUEURS_LIBRES = [
   "source": {
    "wikipedia": "https://fr.wikipedia.org/wiki/Stade_Malherbe_Caen#Effectif_professionnel_actuel",
    "wikidata": "https://www.wikidata.org/wiki/Q1625463",
-   "verifie": "2026-11-13"
+   "verifie": "2026-12-14"
   }
  },
  {
@@ -787,7 +805,7 @@ window.CASA_JOUEURS_LIBRES = [
   "source": {
    "wikipedia": "https://fr.wikipedia.org/wiki/Stade_Malherbe_Caen#Effectif_professionnel_actuel",
    "wikidata": "https://www.wikidata.org/wiki/Q60050141",
-   "verifie": "2026-11-13"
+   "verifie": "2026-12-14"
   }
  },
  {
@@ -805,37 +823,13 @@ window.CASA_JOUEURS_LIBRES = [
   "source": {
    "wikipedia": "https://fr.wikipedia.org/wiki/Union_sportive_Quevilly_Rouen_M%C3%A9tropole#Effectif_professionnel_actuel",
    "wikidata": "https://www.wikidata.org/wiki/Q58010381",
-   "verifie": "2026-11-13"
+   "verifie": "2026-12-14"
   },
   "credit": {
    "auteur": "Supporterhéninois",
    "licence": "CC0",
    "lien": "https://commons.wikimedia.org/wiki/File:Lens_-_Troyes_(04-02-2020)_80.jpg",
    "lienLicence": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
-  }
- },
- {
-  "id": "wd-q16673807",
-  "num": "",
-  "name": "Rudy Nivore",
-  "role": "Joueur",
-  "club": "",
-  "clubLabel": "Caen Handball",
-  "sport": "Handball",
-  "ville": "Caen",
-  "departement": "Calvados",
-  "normand": false,
-  "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d4/Nivore.JPG/500px-Nivore.JPG",
-  "source": {
-   "wikipedia": "https://fr.wikipedia.org/wiki/Caen_Handball#Effectif",
-   "wikidata": "https://www.wikidata.org/wiki/Q16673807",
-   "verifie": "2026-11-13"
-  },
-  "credit": {
-   "auteur": "Geo28000",
-   "licence": "CC BY-SA 3.0",
-   "lien": "https://commons.wikimedia.org/wiki/File:Nivore.JPG",
-   "lienLicence": "https://creativecommons.org/licenses/by-sa/3.0"
   }
  },
  {
@@ -853,7 +847,7 @@ window.CASA_JOUEURS_LIBRES = [
   "source": {
    "wikipedia": "https://fr.wikipedia.org/wiki/Rouen_hockey_%C3%A9lite_76#Effectif",
    "wikidata": "https://www.wikidata.org/wiki/Q2852926",
-   "verifie": "2026-11-13"
+   "verifie": "2026-12-14"
   },
   "credit": {
    "auteur": "Sandro Halank, Wikimedia Commons",
@@ -877,7 +871,7 @@ window.CASA_JOUEURS_LIBRES = [
   "source": {
    "wikipedia": "https://fr.wikipedia.org/wiki/Rouen_hockey_%C3%A9lite_76#Effectif",
    "wikidata": "https://www.wikidata.org/wiki/Q16636448",
-   "verifie": "2026-11-13"
+   "verifie": "2026-12-14"
   },
   "credit": {
    "auteur": "Sandro Halank, Wikimedia Commons",
@@ -901,7 +895,7 @@ window.CASA_JOUEURS_LIBRES = [
   "source": {
    "wikipedia": "https://fr.wikipedia.org/wiki/Rouen_hockey_%C3%A9lite_76#Effectif",
    "wikidata": "https://www.wikidata.org/wiki/Q1872719",
-   "verifie": "2026-11-13"
+   "verifie": "2026-12-14"
   },
   "credit": {
    "auteur": "Pierre-Yves Beaudouin",
@@ -925,7 +919,7 @@ window.CASA_JOUEURS_LIBRES = [
   "source": {
    "wikipedia": "https://fr.wikipedia.org/wiki/Rouen_hockey_%C3%A9lite_76#Effectif",
    "wikidata": "https://www.wikidata.org/wiki/Q15094369",
-   "verifie": "2026-11-13"
+   "verifie": "2026-12-14"
   },
   "credit": {
    "auteur": "leafschik1967",
@@ -949,7 +943,7 @@ window.CASA_JOUEURS_LIBRES = [
   "source": {
    "wikipedia": "https://fr.wikipedia.org/wiki/Rouen_hockey_%C3%A9lite_76#Effectif",
    "wikidata": "https://www.wikidata.org/wiki/Q18637142",
-   "verifie": "2026-11-13"
+   "verifie": "2026-12-14"
   },
   "credit": {
    "auteur": "Michael Miller",
@@ -973,12 +967,36 @@ window.CASA_JOUEURS_LIBRES = [
   "source": {
    "wikipedia": "https://fr.wikipedia.org/wiki/Rouen_hockey_%C3%A9lite_76#Effectif",
    "wikidata": "https://www.wikidata.org/wiki/Q15709761",
-   "verifie": "2026-11-13"
+   "verifie": "2026-12-14"
   },
   "credit": {
    "auteur": "Sandro Halank, Wikimedia Commons",
    "licence": "CC BY-SA 4.0",
    "lien": "https://commons.wikimedia.org/wiki/File:2024-05-06_Deutschland_gegen_Frankreich_(Eishockey-L%C3%A4nderspiel)_by_Sandro_Halank%E2%80%93091.jpg",
+   "lienLicence": "https://creativecommons.org/licenses/by-sa/4.0"
+  }
+ },
+ {
+  "id": "wd-q20631179",
+  "num": "",
+  "name": "Petter Hansson",
+  "role": "Défenseur",
+  "club": "",
+  "clubLabel": "Rouen Hockey Élite 76",
+  "sport": "Hockey",
+  "ville": "Rouen",
+  "departement": "Seine-Maritime",
+  "normand": false,
+  "img": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/13/Petter_Hansson.jpg/500px-Petter_Hansson.jpg",
+  "source": {
+   "wikipedia": "https://fr.wikipedia.org/wiki/Rouen_hockey_%C3%A9lite_76#Effectif",
+   "wikidata": "https://www.wikidata.org/wiki/Q20631179",
+   "verifie": "2026-12-14"
+  },
+  "credit": {
+   "auteur": "LHC1976",
+   "licence": "CC BY-SA 4.0",
+   "lien": "https://commons.wikimedia.org/wiki/File:Petter_Hansson.jpg",
    "lienLicence": "https://creativecommons.org/licenses/by-sa/4.0"
   }
  },
@@ -997,7 +1015,7 @@ window.CASA_JOUEURS_LIBRES = [
   "source": {
    "wikipedia": "https://fr.wikipedia.org/wiki/Rouen_hockey_%C3%A9lite_76#Effectif",
    "wikidata": "https://www.wikidata.org/wiki/Q3076642",
-   "verifie": "2026-11-13"
+   "verifie": "2026-12-14"
   },
   "credit": {
    "auteur": "Sandro Halank, Wikimedia Commons",
@@ -1021,7 +1039,7 @@ window.CASA_JOUEURS_LIBRES = [
   "source": {
    "wikipedia": "https://fr.wikipedia.org/wiki/Rouen_hockey_%C3%A9lite_76#Effectif",
    "wikidata": "https://www.wikidata.org/wiki/Q23926307",
-   "verifie": "2026-11-13"
+   "verifie": "2026-12-14"
   }
  },
  {
@@ -1039,7 +1057,7 @@ window.CASA_JOUEURS_LIBRES = [
   "source": {
    "wikipedia": "https://fr.wikipedia.org/wiki/Rouen_Normandie_Rugby#Effectif_actuel",
    "wikidata": "https://www.wikidata.org/wiki/Q62851357",
-   "verifie": "2026-11-13"
+   "verifie": "2026-12-14"
   }
  },
  {
@@ -1057,7 +1075,7 @@ window.CASA_JOUEURS_LIBRES = [
   "source": {
    "wikipedia": "https://fr.wikipedia.org/wiki/Rouen_Normandie_Rugby#Effectif_actuel",
    "wikidata": "https://www.wikidata.org/wiki/Q90286420",
-   "verifie": "2026-11-13"
+   "verifie": "2026-12-14"
   }
  },
  {
@@ -1075,7 +1093,7 @@ window.CASA_JOUEURS_LIBRES = [
   "source": {
    "wikipedia": "https://fr.wikipedia.org/wiki/Rouen_Normandie_Rugby#Effectif_actuel",
    "wikidata": "https://www.wikidata.org/wiki/Q29220817",
-   "verifie": "2026-11-13"
+   "verifie": "2026-12-14"
   }
  },
  {
@@ -1093,7 +1111,7 @@ window.CASA_JOUEURS_LIBRES = [
   "source": {
    "wikipedia": "https://fr.wikipedia.org/wiki/Rouen_Normandie_Rugby#Effectif_actuel",
    "wikidata": "https://www.wikidata.org/wiki/Q24572412",
-   "verifie": "2026-11-13"
+   "verifie": "2026-12-14"
   }
  },
  {
@@ -1111,7 +1129,7 @@ window.CASA_JOUEURS_LIBRES = [
   "source": {
    "wikipedia": "https://fr.wikipedia.org/wiki/Rouen_Normandie_Rugby#Effectif_actuel",
    "wikidata": "https://www.wikidata.org/wiki/Q101579895",
-   "verifie": "2026-11-13"
+   "verifie": "2026-12-14"
   }
  }
 ];
