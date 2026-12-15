@@ -1,6 +1,8 @@
 /* ================================================================
    « À PROPOS » (visite du phare au défilement) ET PAGE « CULTURE » (titre et lieux de culture)
    Modifiable ici ou dans Espace admin › Contenus du site › Visites À propos et Culture.
+   - affichage (À propos) : 'immersion' = plein écran bleu nuit et or (photos en duotone, chapitres au défilement) ;
+     'phare' = la visite sur le plan du phare (réglages ci-dessous).
    - photos (À propos) : true = la photo de chaque étape est accrochée sur le plan (tableau, cadre suspendu, affiche) ;
      false = le plan seul, sans photo.
    - x, y : le point du plan où la caméra se pose, en pixels de l'image (941 de large, 1672 de haut ;
@@ -17,6 +19,17 @@
    ================================================================ */
 window.CASA_VISITES = {
   apropos: {
+    affichage: 'immersion',
+    // Présentation « Immersion BE+ » : une photo par chapitre (paysages du Cotentin conseillés). Vide = la photo de l'À propos.
+    // credit : auteur et licence de la photo, affichés en petit sur l'image (obligatoire pour une photo Wikimedia Commons).
+    photosImmersion: [
+      { chapitre: 'Ouverture', photo: 'assets/apropos/immersion/fort-rade.jpg', credit: '' },
+      { chapitre: 'Avant 2024', photo: 'assets/apropos/immersion/cotis-capel.jpg', credit: '' },
+      { chapitre: '2024', photo: 'assets/apropos/immersion/jetee-chantereyne.jpg', credit: '' },
+      { chapitre: '2025', photo: 'assets/apropos/immersion/drheam-cup.jpg', credit: '' },
+      { chapitre: '2026', photo: 'assets/apropos/immersion/tampon-media.jpg', credit: '' },
+      { chapitre: 'Demain', photo: 'assets/apropos/immersion/seaorbiter.jpg', credit: '' }
+    ],
     photos: false,
     lieux: [
       { cle: 'intro', nom: 'Le phare', nomEn: 'The lighthouse', x: 470, y: 836, zoom: 1, cadre: '' },
@@ -32,9 +45,9 @@ window.CASA_VISITES = {
     ]
   },
   culture: {
-    surtitre: 'Culture — la salle BE+',
-    titre: 'Le sport a aussi sa scène',
-    chapo: 'Les parcours sport et patrimoine du Cotentin et les lieux de culture de la Manche : réservez votre visite, BE+ vous offre un cadeau sur demande.',
+    surtitre: 'Sport, nature et patrimoine du Cotentin',
+    titre: 'Les Échappées',
+    chapo: 'Courir, marcher, pédaler à travers le Cotentin : des parcours qui relient sport, nature et histoire, un carnet de bord à remplir, et les lieux à visiter de la Manche avec leur billetterie. BE+ vous offre un cadeau sur demande.',
     texte: '',
     cadeauTitre: 'Votre cadeau de réservation BE+',
     cadeauTexte: 'Vous avez réservé votre visite ou votre spectacle ? Envoyez-nous votre réservation : BE+ vous offre un t-shirt, sur demande et dans la limite des stocks. Une seule demande par réservation.',

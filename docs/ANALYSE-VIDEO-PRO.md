@@ -3,7 +3,7 @@
 **Où ?** Uniquement dans la rubrique **Vidéos** (bloc « Analyse vidéo Pro », lien `#/videos/analyse`). Elle ne fait plus partie de Ma compo AR.
 La page Casa PRO (`/pro`, bloc « Analyse vidéo Pro · Club »), la fiche de match et l'après-paiement renvoient vers ce bloc.
 
-**Ce que fait l'outil** (fichier `js/analyse-video.js`, plein écran sur fond de mer, thème BE+) : on choisit la discipline
+**Ce que fait l'outil** (fichier `js/analyse-video.js`, plein écran sur fond photo du Mont-Saint-Michel à marée haute (assets/analyse/fond-paysage.jpg et fond-portrait.jpg), thème BE+) : on choisit la discipline
 (football, rugby, basket, handball, volley, water-polo, tennis, roller hockey, athlétisme : terrain aux vraies dimensions et
 boutons d'actions adaptés), on dépose une vidéo de match ou d'entraînement, puis ralenti (×0,25 à ×2), image par image,
 boucle A-B et séquences gardées (rejouées une à une ou à la suite), dessins sur l'image (flèche, course en pointillés,

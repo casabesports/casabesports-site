@@ -5,16 +5,28 @@
  * prix : texte affiché tel quel (« 120 € ») · unite : « HT », « TTC » ou vide · d : précision sous le titre.
  * Grille du 2026-11-22, calculée sur le temps de travail et le matériel (docs/OFFRES.md).
  * Modifiable depuis l’espace administrateur (Contenus du site › Tarifs pros). Une version modifiée en ligne passe avant ce fichier.
+ *
+ * Partenaires : tableau « côte à côte » de la page Partenaires (proposition validée le 2026-12-14).
+ *  - niveaux[] : pourqui (phrase sous le nom), clubsMax (clubs affichés : 0 = sans limite), bilan (niveau du bilan mensuel), perks (résumé ailleurs).
+ *  - remiseFondateur : pourcentage retiré au prix mensuel pour afficher « Fondateur : 27,30 € ».
+ *  - comparatif[] : un groupe = { groupe, note, lignes }. Une ligne = { t, d, v: [Club, Or, Platinum] }.
+ *    Dans v : "✓" = coche · "—" ou "" = rien · tout autre texte est écrit tel quel ; « | » ajoute une précision en petit dessous.
+ *  - valeur : ligne « Si vous l’achetiez à la carte » (une valeur par niveau, "—" si rien).
  */
 window.CASA_TARIFS = {
   "partenaires": {
     "titre": "Devenir partenaire",
-    "intro": "Votre commerce au cœur du sport local : sur le site, dans l’application, dans La Gazette et sur nos réseaux. Engagement d’un an, paiement au mois ou à l’année (2 mois offerts).",
+    "intro": "Votre commerce au cœur du sport local : sur le site, dans l’application, dans La Gazette et sur nos réseaux. Engagement d’un an, paiement au mois ou à l’année (2 mois offerts). Chaque mois, vous recevez votre bilan.",
     "fondateur": "Tarif fondateur : −30 % la première année pour les 10 premiers partenaires.",
+    "remiseFondateur": 30,
+    "etapes": ["Choisissez un pack", "Cochez les clubs que vous soutenez", "Recevez votre bilan chaque mois"],
     "niveaux": [
       {
         "id": "Club",
         "nom": "Partenaire Club",
+        "pourqui": "Être vu des sportifs du coin",
+        "clubsMax": 1,
+        "bilan": "L’essentiel",
         "mois": "39 €",
         "an": "390 €",
         "unite": "HT",
@@ -29,6 +41,9 @@ window.CASA_TARIFS = {
       {
         "id": "Or",
         "nom": "Partenaire Or",
+        "pourqui": "Devenir la marque d’un sport",
+        "clubsMax": 3,
+        "bilan": "Complet",
         "mois": "99 €",
         "an": "990 €",
         "unite": "HT",
@@ -44,6 +59,9 @@ window.CASA_TARIFS = {
       {
         "id": "Platinum",
         "nom": "Partenaire Platinum",
+        "pourqui": "Être LA marque du sport local",
+        "clubsMax": 0,
+        "bilan": "Complet + point trimestriel",
         "mois": "249 €",
         "an": "2 490 €",
         "unite": "HT",
@@ -56,6 +74,36 @@ window.CASA_TARIFS = {
         ]
       }
     ],
+    "comparatif": [
+      { "groupe": "Sur le site et l’application", "note": "", "lignes": [
+        { "t": "Fiche complète", "d": "adresse, horaires, téléphone, liens", "v": ["✓", "✓", "✓"] },
+        { "t": "Logo sur le tableau des partenaires", "d": "", "v": ["Standard", "Plus grand", "Le plus grand|en tête du tableau"] },
+        { "t": "Liens suivis vers votre site et votre appli", "d": "", "v": ["✓", "✓", "✓"] },
+        { "t": "Votre avantage affiché aux abonnés BE+", "d": "", "v": ["✓", "✓", "✓"] },
+        { "t": "« Présenté par » sur les résultats", "d": "", "v": ["—", "1 sport", "Tous les sports"] },
+        { "t": "Encart dans les articles", "d": "", "v": ["—", "Articles de ce sport", "Tous les articles"] }
+      ] },
+      { "groupe": "Dans La Gazette", "note": "par an", "lignes": [
+        { "t": "Mention du partenaire", "d": "", "v": ["12", "12", "12"] },
+        { "t": "Demi-page", "d": "", "v": ["—", "4|1 par trimestre", "—"] },
+        { "t": "Page pleine", "d": "", "v": ["—", "—", "12|1 par mois"] }
+      ] },
+      { "groupe": "Réseaux et vidéo", "note": "par an", "lignes": [
+        { "t": "Publication Instagram", "d": "", "v": ["—", "12", "12"] },
+        { "t": "Vidéo de marque d’une minute", "d": "", "v": ["—", "—", "1"] }
+      ] },
+      { "groupe": "Les clubs que vous soutenez", "note": "", "lignes": [
+        { "t": "Votre logo sur la page du club", "d": "bandeau « Ils soutiennent le club »", "v": ["1 club", "3 clubs", "Sans limite|+ partenaire principal"] }
+      ] },
+      { "groupe": "Exclusivité et événements", "note": "", "lignes": [
+        { "t": "Seul partenaire de votre secteur", "d": "", "v": ["—", "—", "✓"] },
+        { "t": "Un trophée des Marées d’or à votre nom", "d": "", "v": ["—", "—", "✓"] }
+      ] },
+      { "groupe": "Votre bilan chaque mois", "note": "", "lignes": [
+        { "t": "Vues, clics, appels, clubs soutenus", "d": "dans votre espace partenaire et par e-mail", "v": ["L’essentiel", "Complet", "Complet|+ point avec nous chaque trimestre"] }
+      ] }
+    ],
+    "valeur": { "t": "Si vous l’achetiez à la carte", "d": "Gazette, « Présenté par », Instagram, vidéo", "v": ["—", "2 520 € / an", "plus de 4 400 € / an"] },
     "carte": [
       { "t": "Page pleine dans La Gazette", "d": "Un numéro, 31 pages, liseuse et papier", "prix": "150 €", "unite": "HT" },
       { "t": "Demi-page dans La Gazette", "d": "", "prix": "90 €", "unite": "HT" },

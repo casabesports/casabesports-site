@@ -52,7 +52,7 @@ var CASA_AIDE = [
   { id: 'collage', titre: 'Copier-coller et types d’article', espaces: ['redaction'], ecrans: ['articles'], motscles: 'coller copier mise en forme gras italique intertitre brève type',
     resume: 'Les mises en forme compatibles sont conservées au collage.',
     sections: [
-      { h: 'Au collage', p: ['Collez depuis un autre article, un traitement de texte ou une page web : intertitres, citations, listes, gras et italique sont convertis au format de l’éditeur.'] },
+      { h: 'Au collage', p: ['Collez depuis un autre article, Word, Google Docs ou une page web : intertitres, citations, listes, gras et italique sont convertis au format de l’éditeur. Les photos d’une page web sont reprises et enregistrées sur le site ; celles de Word ne passent pas par le copier-coller : ajoutez-les avec « + Photo ».', 'Notes du téléphone ou messagerie : chaque retour à la ligne devient un paragraphe, les puces deviennent une liste.', 'Capture d’écran ou photo copiée : collez-la directement dans le texte, elle est envoyée et placée à l’endroit du curseur.'] },
       { h: 'Selon le type de l’article', l: ['Article et portrait : toutes les mises en forme.', 'Tribune : intertitres, citations, gras, italique.', 'Compte rendu de match : intertitres, listes, gras.', 'Brève : gras et italique seulement.'] },
       { h: 'Mise en forme non compatible', p: ['Le paragraphe passe en texte simple, et un message indique combien de mises en forme ont été converties.'] }
     ] },

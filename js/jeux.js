@@ -9,8 +9,11 @@
  *     Questions : contenus/quiz-sports.js, plus celles ajoutées dans Admin › Contenus › « Jeux : questions du quiz ».
  *  2. La Grille BE+ : une grille 3 × 3 par jour (clubs, pays, palmarès), trouver un joueur par case en 9 essais.
  *     Joueurs et critères : contenus/grille-joueurs.js.
+ *     À deux : une grille neuve, chacun son tour, trois cases alignées pour gagner (un téléphone, ou chacun le sien avec un code).
  *  3. Mes cartes : les points gagnés aux jeux débloquent les cartes des joueurs des clubs (albums des clubs).
  *     100 points = 1 carte, 500 points au plus par jour. Chaque question affiche sa discipline en grand.
+ *  4. Cadeaux BE+ : pour un compte connecté, les points sont aussi comptés en ligne (supabase/recompenses.sql) ;
+ *     tous les 10 000 points, un cadeau au choix (carte cadeau partenaire, offre, commerçant : contenus/recompenses.js).
  *
  * Réglages, prénoms et parties gardés sur l'appareil (localStorage « cb-jeux-v1 »). En réseau, seuls le prénom,
  * les questions et les réponses de la partie passent par le canal, rien n'est enregistré en ligne.
@@ -62,7 +65,9 @@ var CasaJeux = (function () {
     var r = mem.quizReg || {};
     return { mode: r.mode === 'reseau' ? 'reseau' : 'tour', sport: SPORTS.indexOf(r.sport) >= 0 ? r.sport : '', themes: Array.isArray(r.themes) ? r.themes : [],
       joueurs: Array.isArray(r.joueurs) ? r.joueurs.slice(0, MAX_JOUEURS) : [], parJoueur: [3, 5, 10].indexOf(r.parJoueur) >= 0 ? r.parJoueur : 5,
-      nbReseau: NB_RESEAU.indexOf(r.nbReseau) >= 0 ? r.nbReseau : 10, chrono: r.chrono !== false, prenom: String(r.prenom || '').slice(0, 20) };
+      nbReseau: NB_RESEAU.indexOf(r.nbReseau) >= 0 ? r.nbReseau : 10, chrono: r.chrono !== false, prenom: String(r.prenom || '').slice(0, 20),
+      grilleMode: ['solo', 'deux', 'reseau'].indexOf(r.grilleMode) >= 0 ? r.grilleMode : 'solo', duelChrono: r.duelChrono !== false,
+      duelNoms: Array.isArray(r.duelNoms) ? [String(r.duelNoms[0] || '').slice(0, 20), String(r.duelNoms[1] || '').slice(0, 20)] : ['', ''] };
   })();
   function garderReglages() { mem.quizReg = reglages; save(); }
   if (!Array.isArray(mem.vus)) mem.vus = [];
@@ -245,8 +250,8 @@ var CasaJeux = (function () {
   })(), CODE_CAR = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
   var net = null;
   function nouveauCode() { var c = ''; for (var i = 0; i < 4; i++) c += CODE_CAR.charAt(Math.floor(Math.random() * CODE_CAR.length)); return c; }
-  function ouvrirCanal(code, recevoir, statut) {
-    var nom = 'casa-quiz-' + code.toLowerCase(), A = window.CasaAuth;
+  function ouvrirCanal(code, recevoir, statut, prefixe) {
+    var nom = (prefixe || 'casa-quiz-') + code.toLowerCase(), A = window.CasaAuth;
     var local = !(A && A.on && A.client) || /jeux=local/.test(String(location.search) + String(location.hash));
     if (local) {
       if (typeof BroadcastChannel === 'undefined') { setTimeout(function () { statut('err'); }, 0); return { envoyer: function () {}, fermer: function () {} }; }
@@ -453,9 +458,11 @@ var CasaJeux = (function () {
     return out;
   }
   var grilleCache = {};
-  function tirerGrille(d) {
+  function tirerGrille(d) { return tirerGrilleCle('grille:' + d); }
+  // Même tirage pour une même clé (la grille du jour : « grille:2026-12-10 » ; une partie à deux : clé au hasard)
+  function tirerGrilleCle(d) {
     if (grilleCache[d] !== undefined) return grilleCache[d];
-    var J = grilleJoueurs(), C = grilleCriteres(), r = rng(hash('grille:' + d)), res = null;
+    var J = grilleJoueurs(), C = grilleCriteres(), r = rng(hash(d)), res = null;
     if (J.length && C.clubs.length >= 4) {
       for (var t = 0; t < 600 && !res; t++) {
         var lignes = melange(C.clubs, r).slice(0, 3);
@@ -534,6 +541,289 @@ var CasaJeux = (function () {
       partager: function () { partager('La Grille BE+ · ' + d.split('-').reverse().slice(0, 2).join('/') + ' · ' + nbOk + '/9\n' + emoji + '\n' + adresse()); }
     };
   }
+  /* ================= 2 bis. La Grille BE+ à deux ================= */
+  // Une grille neuve à chaque partie (la grille du jour reste intacte). Chacun son tour : on touche une case libre
+  // et on donne un joueur qui coche sa ligne et sa colonne. Bonne réponse : la case prend votre couleur.
+  // Raté, « Passer » ou temps écoulé (30 s, facultatif) : la main passe. Un joueur ne sert qu'une fois dans la partie.
+  // Trois cases alignées (ligne, colonne, diagonale) : gagné. Grille pleine : celui qui a le plus de cases gagne.
+  // Points pour les cartes : 15 par case prise, 30 de bonus pour le gagnant.
+  // Deux façons : un téléphone qu'on se passe, ou chacun le sien (code à 4 caractères, même canal que le quiz).
+  var DUEL_TOUR = 30, DUEL_BONUS = 30, ALIGNES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
+  function duelNouveau(joueurs, commence) {
+    var cle = 'duel:' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    var G = tirerGrilleCle(cle); if (!G) return null;
+    return { cle: cle, G: G, c: [null, null, null, null, null, null, null, null, null], commence: commence || 0, tour: commence || 0,
+      joueurs: joueurs.map(function (j) { return { id: j.id || '', nom: j.nom, cases: 0, pts: 0 }; }),
+      utilises: [], dernier: '', dernierOk: false, fini: false, gagnant: -1, ligne: null, debutTour: Date.now(), chrono: !!reglages.duelChrono };
+  }
+  function duelCoup(D, k, i, saisie) {
+    if (!D || D.fini) return { err: 'La partie est terminée.' };
+    if (k !== D.tour) return { err: 'Ce n’est pas votre tour.' };
+    if (!(i >= 0 && i < 9) || D.c[i]) return { err: 'Touchez d’abord une case libre.' };
+    var g = String(saisie == null ? '' : saisie).trim(); if (!g) return { err: 'Écrivez le nom d’un joueur.' };
+    var j = grilleJoueurs().find(function (x) { return norm(x.nom) === norm(g); });
+    if (!j) return { err: 'Ce joueur n’est pas dans la liste : choisissez un nom parmi les suggestions.' };
+    if (D.utilises.some(function (n) { return norm(n) === norm(j.nom); })) return { err: j.nom + ' a déjà servi dans cette partie : un joueur ne sert qu’une fois.' };
+    var li = Math.floor(i / 3), co = i % 3, qui = D.joueurs[k], ok = D.G.lignes[li].test(j) && D.G.cols[co].test(j);
+    if (ok) { D.c[i] = { nom: j.nom, j: k }; qui.cases++; D.utilises.push(j.nom); D.dernier = qui.nom + ' prend la case avec ' + j.nom + '.'; }
+    else D.dernier = qui.nom + ' rate : ' + j.nom + ' ne coche pas « ' + D.G.lignes[li].label + ' » et « ' + D.G.cols[co].label + ' ».';
+    D.dernierOk = ok;
+    var a = ALIGNES.find(function (l) { return D.c[l[0]] && D.c[l[1]] && D.c[l[2]] && D.c[l[0]].j === D.c[l[1]].j && D.c[l[1]].j === D.c[l[2]].j; });
+    if (a) duelFinir(D, D.c[a[0]].j, a);
+    else if (D.c.every(Boolean)) duelArreter(D);
+    else { D.tour = 1 - D.tour; D.debutTour = Date.now(); }
+    return { ok: ok };
+  }
+  function duelPasser(D, k, temps) {
+    if (!D || D.fini || k !== D.tour) return;
+    D.dernier = D.joueurs[k].nom + (temps ? ' : temps écoulé, la main passe.' : ' passe son tour.'); D.dernierOk = false;
+    D.tour = 1 - D.tour; D.debutTour = Date.now();
+  }
+  function duelFinir(D, g, ligne) {
+    D.fini = true; D.gagnant = g; D.ligne = ligne || null;
+    D.joueurs.forEach(function (j, k) { j.pts = j.cases * POINTS_CASE + (k === g ? DUEL_BONUS : 0); });
+  }
+  // Fin sans alignement (grille pleine, ou « Terminer la partie ») : le plus de cases gagne
+  function duelArreter(D) {
+    if (!D || D.fini) return;
+    var a = D.joueurs[0].cases, b = D.joueurs[1].cases;
+    duelFinir(D, a > b ? 0 : b > a ? 1 : -1, null);
+  }
+  // Ce que voient les joueurs (envoyé tel quel au téléphone de l'adversaire en réseau)
+  function duelPublic(D) {
+    return { cle: D.cle, lignes: D.G.lignes.map(function (c) { return { label: c.label, type: c.type }; }), cols: D.G.cols.map(function (c) { return { label: c.label, type: c.type }; }),
+      c: D.c, joueurs: D.joueurs, tour: D.tour, utilises: D.utilises, dernier: D.dernier, dernierOk: D.dernierOk, fini: D.fini, gagnant: D.gagnant, ligne: D.ligne,
+      chrono: D.chrono, restant: D.chrono && !D.fini ? Math.max(0, DUEL_TOUR * 1000 - (Date.now() - D.debutTour)) : 0, rep: D.fini ? D.G.rep : null };
+  }
+  function nomDuel(i) { var n = String(reglages.duelNoms[i] || '').trim(); return n || 'Joueur ' + (i + 1); }
+  function textePartageDuel(P) {
+    var t = P.gagnant >= 0 ? P.joueurs[P.gagnant].nom + ' gagne' : 'Égalité';
+    var g = [0, 1, 2].map(function (li) { return [0, 1, 2].map(function (co) { var x = P.c[li * 3 + co]; return x ? (x.j === 0 ? '🟦' : '🟨') : '⬜'; }).join(''); }).join('\n');
+    return 'La Grille BE+ à deux · ' + t + '\n' + P.joueurs.map(function (j) { return j.nom + ' : ' + j.cases + ' case' + (j.cases > 1 ? 's' : ''); }).join(' · ') + '\n' + g + '\n' + adresse();
+  }
+
+  // ----- un téléphone qu'on se passe -----
+  var duel = null, duelTic = null;
+  function duelLancer() {
+    var D = duelNouveau([{ nom: nomDuel(0) }, { nom: nomDuel(1) }], duel && duel.D ? 1 - duel.D.commence : 0);
+    if (!D) { dire('La grille se prépare : réessayez dans un instant.'); return; }
+    duel = { D: D, credit: null };
+    if (duelTic) clearInterval(duelTic);
+    duelTic = setInterval(function () {
+      if (!duel || duel.D.fini) { clearInterval(duelTic); duelTic = null; return; }
+      if (duel.D.chrono && Date.now() - duel.D.debutTour >= DUEL_TOUR * 1000) { duelPasser(duel.D, duel.D.tour, true); if (app) app.setState({ jxDCase: -1, jxDGr: '' }); }
+      if (duel.D.chrono && app && app.state.view === 'jeux') rafraichir();
+    }, 1000);
+    if (app) app.setState({ jxDCase: -1, jxDGr: '' }); rafraichir(); versLeJeu();
+  }
+  function duelQuitter() { duel = null; if (duelTic) { clearInterval(duelTic); duelTic = null; } rafraichir(); }
+  function duelMoi(k) {
+    if (!duel || !duel.D.fini || duel.credit) return;
+    var j = duel.D.joueurs[k], g = crediter(j.pts, 'gduel:' + duel.D.cle);
+    duel.credit = { nom: j.nom, pts: g.pts, plafond: g.plafond }; rafraichir();
+  }
+
+  // ----- chacun son téléphone : l'organisateur fait l'arbitre -----
+  var dnet = null;
+  function dStatut(st) { if (!dnet) return; dnet.statut = st; rafraichir(); }
+  function dEtat() { return { t: 'etat', code: dnet.code, salle: dnet.salle, P: dnet.D ? duelPublic(dnet.D) : null }; }
+  function dDiffuser() { if (!dnet || dnet.role !== 'hote') return; var m = dEtat(); dnet.canal.envoyer(m); dnet.P = m.P; dnet.recuLe = Date.now(); dCredit(); rafraichir(); }
+  function dIdx(P, id) { return P ? P.joueurs.findIndex(function (j) { return j.id === id; }) : -1; }
+  function dCredit() {
+    var P = dnet && dnet.P; if (!P || !P.fini || dnet.creditCle === P.cle) return;
+    var k = dIdx(P, MOI); dnet.creditCle = P.cle;
+    if (k >= 0) { var g = crediter(P.joueurs[k].pts, 'gduel:' + P.cle + ':' + MOI); dnet.credit = { nom: P.joueurs[k].nom, pts: g.pts, plafond: g.plafond }; } else dnet.credit = null;
+  }
+  function dCreer() {
+    var nom = prenomReseau(); if (!nom) { dire('Écrivez d’abord votre prénom.'); return; }
+    dnet = { role: 'hote', code: nouveauCode(), statut: 'connexion', salle: [{ id: MOI, nom: nom }], D: null, P: null, credit: null };
+    dnet.canal = ouvrirCanal(dnet.code, dRecuHote, dStatut, 'casa-grille-');
+    dnet.battement = setInterval(dDiffuser, 2500);
+    dnet.tic = setInterval(function () {
+      var D = dnet && dnet.D; if (!D || D.fini || !D.chrono) return;
+      if (Date.now() - D.debutTour >= DUEL_TOUR * 1000) { duelPasser(D, D.tour, true); if (app) app.setState({ jxDCase: -1, jxDGr: '' }); dDiffuser(); }
+      else if (app && app.state.view === 'jeux') rafraichir();
+    }, 1000);
+    rafraichir(); versLeJeu();
+  }
+  function dRecuHote(m) {
+    if (!dnet || !m || !m.t) return;
+    var D = dnet.D;
+    if (m.t === 'rejoint' && m.id && m.nom) {
+      var x = dnet.salle.find(function (j) { return j.id === m.id; });
+      if (x) x.nom = String(m.nom).slice(0, 20);
+      else if (dnet.salle.length < 2 && !D) dnet.salle.push({ id: m.id, nom: String(m.nom).slice(0, 20) });
+      dDiffuser();
+    } else if (m.t === 'part' && m.id && m.id !== MOI) {
+      if (D && !D.fini && dIdx(D, m.id) >= 0) { duelArreter(D); D.dernier = (D.joueurs[dIdx(D, m.id)].nom) + ' a quitté la partie.'; }
+      dnet.salle = dnet.salle.filter(function (j) { return j.id !== m.id; }); dDiffuser();
+    } else if (m.t === 'coup' && D) {
+      var r = duelCoup(D, dIdx(D, m.id), +m.i, m.nom);
+      if (r.err) dnet.canal.envoyer({ t: 'refus', id: m.id, msg: r.err }); else dDiffuser();
+    } else if (m.t === 'passe' && D) { duelPasser(D, dIdx(D, m.id), false); dDiffuser(); }
+  }
+  function dLancer() {
+    if (!dnet || dnet.role !== 'hote') return;
+    if (dnet.salle.length < 2) { dire('Attendez que votre adversaire rejoigne la partie avec le code ' + dnet.code + '.'); return; }
+    var D = duelNouveau(dnet.salle, dnet.D ? 1 - dnet.D.commence : Math.floor(Math.random() * 2));
+    if (!D) { dire('La grille se prépare : réessayez dans un instant.'); return; }
+    dnet.D = D; dnet.credit = null; if (app) app.setState({ jxDCase: -1, jxDGr: '' }); dDiffuser(); versLeJeu();
+  }
+  function dRejoindre(code) {
+    var nom = prenomReseau(); if (!nom) { dire('Écrivez d’abord votre prénom.'); return; }
+    code = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
+    if (code.length !== 4) { dire('Le code de la partie a 4 caractères.'); return; }
+    dnet = { role: 'invite', code: code, statut: 'connexion', salle: null, P: null, credit: null, introuvable: false };
+    dnet.canal = ouvrirCanal(code, dRecuInvite, dStatut, 'casa-grille-');
+    var bonjour = function () { if (dnet && dnet.role === 'invite' && (!dnet.salle || !dnet.salle.some(function (j) { return j.id === MOI; })) && !dnet.P) dnet.canal.envoyer({ t: 'rejoint', id: MOI, nom: nom }); };
+    bonjour(); dnet.battement = setInterval(bonjour, 2500);
+    dnet.attente = setTimeout(function () { if (dnet && dnet.role === 'invite' && !dnet.salle) { dnet.introuvable = true; rafraichir(); } }, 9000);
+    dnet.tic = setInterval(function () { if (dnet && dnet.P && dnet.P.chrono && !dnet.P.fini && app && app.state.view === 'jeux') rafraichir(); }, 1000);
+    rafraichir(); versLeJeu();
+  }
+  function dRecuInvite(m) {
+    if (!dnet || !m) return;
+    if (m.t === 'fin-hote') { dnet.ferme = true; rafraichir(); return; }
+    if (m.t === 'refus' && m.id === MOI) { dire(m.msg || 'Coup refusé.'); return; }
+    if (m.t !== 'etat') return;
+    var avant = dnet.P;
+    if (m.P && (!avant || avant.cle !== m.P.cle || avant.tour !== m.P.tour)) { if (app) app.setState({ jxDCase: -1, jxDGr: '' }); }
+    dnet.salle = m.salle || []; dnet.P = m.P || null; dnet.recuLe = Date.now(); dnet.introuvable = false;
+    dCredit(); rafraichir();
+  }
+  function dJouer(i, nom) {
+    var P = dnet && dnet.P; if (!P) return;
+    if (dnet.role === 'hote') {
+      var r = duelCoup(dnet.D, dIdx(P, MOI), i, nom);
+      if (r.err) { dire(r.err); return; }
+      if (app) app.setState({ jxDCase: -1, jxDGr: '' }); dDiffuser(); return;
+    }
+    // Côté invité : on vérifie ce qu'on peut avant d'envoyer, l'organisateur revérifie tout
+    var g = String(nom == null ? '' : nom).trim(); if (!g) { dire('Écrivez le nom d’un joueur.'); return; }
+    var j = grilleJoueurs().find(function (x) { return norm(x.nom) === norm(g); });
+    if (!j) { dire('Ce joueur n’est pas dans la liste : choisissez un nom parmi les suggestions.'); return; }
+    if ((P.utilises || []).some(function (n) { return norm(n) === norm(j.nom); })) { dire(j.nom + ' a déjà servi dans cette partie : un joueur ne sert qu’une fois.'); return; }
+    dnet.canal.envoyer({ t: 'coup', id: MOI, i: i, nom: j.nom });
+    if (app) app.setState({ jxDCase: -1, jxDGr: '' });
+  }
+  function dPasser() {
+    if (!dnet || !dnet.P) return;
+    if (dnet.role === 'hote') { duelPasser(dnet.D, dIdx(dnet.P, MOI), false); dDiffuser(); }
+    else dnet.canal.envoyer({ t: 'passe', id: MOI });
+  }
+  function dQuitter() {
+    if (!dnet) return;
+    clearInterval(dnet.battement); clearInterval(dnet.tic); clearTimeout(dnet.attente);
+    dnet.canal.envoyer(dnet.role === 'hote' ? { t: 'fin-hote' } : { t: 'part', id: MOI });
+    setTimeout(function (c) { c.fermer(); }.bind(null, dnet.canal), 300);
+    dnet = null; rafraichir();
+  }
+
+  // ----- l'écran de la partie à deux (le même pour les deux façons de jouer) -----
+  function valsPlateau(P, o, s) {
+    var peut = !P.fini && o.peut;
+    var sel = peut && typeof s.jxDCase === 'number' && s.jxDCase >= 0 && s.jxDCase < 9 && !P.c[s.jxDCase] ? s.jxDCase : -1;
+    var restant = P.chrono && !P.fini ? Math.max(0, P.restant - (o.recuLe ? Date.now() - o.recuLe : 0)) : 0, reste = Math.ceil(restant / 1000);
+    var jouer = function (v) { if (sel < 0) { dire('Touchez d’abord une case libre.'); return; } o.jouer(sel, v); };
+    var lignes = P.lignes.map(function (L, li) {
+      return { label: L.label, type: L.type, cases: [0, 1, 2].map(function (co) {
+        var i = li * 3 + co, x = P.c[i], gagne = !!(P.ligne && P.ligne.indexOf(i) >= 0), rep = P.rep && P.rep[i] ? P.rep[i] : [];
+        return { nom: x ? x.nom : '', qui: x ? P.joueurs[x.j].nom : '', ok: !!x, libre: !x && peut, manque: !x && P.fini,
+          cls: (x ? 'is-j' + (x.j + 1) : '') + (i === sel ? ' is-sel' : '') + (gagne ? ' is-gagne' : '') + (!x && P.fini ? ' is-manque' : '') + (!x && !peut && !P.fini ? ' is-attente' : ''),
+          aria: L.label + ' et ' + P.cols[co].label + (x ? ' : ' + x.nom + ', case de ' + P.joueurs[x.j].nom : ' : case libre'),
+          exemples: P.fini ? rep.filter(function (n) { return !x || n !== x.nom; }).slice(0, 3).join(', ') : '', nbRep: String(rep.length),
+          choisir: function () { if (!x && peut) app.setState({ jxDCase: i, jxDGr: '' }); } };
+      }) };
+    });
+    var tourDe = P.joueurs[P.tour] ? P.joueurs[P.tour].nom : '';
+    var fin = null;
+    if (P.fini) {
+      var g = P.gagnant;
+      fin = { titre: g >= 0 ? P.joueurs[g].nom + ' gagne !' : 'Égalité !',
+        sous: P.ligne ? 'Trois cases alignées' : g >= 0 ? 'Avec le plus de cases' : 'Autant de cases chacun',
+        podium: P.joueurs.map(function (j, k) { return { k: k, j: j }; }).sort(function (a, b) { return (b.k === g) - (a.k === g) || b.j.cases - a.j.cases; }).map(function (x, n) {
+          var moiOk = o.local && !o.credit;
+          return { rang: x.k === g ? '🥇' : g < 0 ? '🤝' : '🥈', nom: x.j.nom + (o.moi === x.k ? ' (vous)' : ''), detail: x.j.cases + ' case' + (x.j.cases > 1 ? 's' : ''), pts: String(x.j.pts), cls: (x.k === g ? 'is-top ' : '') + 'is-j' + (x.k + 1) + (moiOk ? ' has-moi' : ''),
+            cMoi: moiOk, moi: function () { o.moiFn(x.k); }, moiAria: 'C’est moi, ' + x.j.nom + ' : récupérer mes points' };
+        }) };
+    }
+    return {
+      peut: peut, attend: !P.fini && !o.peut, enCours: !P.fini, fini: P.fini, fin: fin || {},
+      tourLabel: o.peut ? (o.local ? 'Au tour de' : 'À vous') : 'Au tour de', tourDe: o.peut && !o.local ? tourDe : tourDe, tourCls: 'is-j' + (P.tour + 1),
+      score: P.joueurs.map(function (j, k) { return { nom: j.nom + (o.moi === k ? ' (vous)' : ''), cases: String(j.cases), cls: 'is-j' + (k + 1) + ((k === P.tour && !P.fini) || (P.fini && (P.gagnant === k || P.gagnant < 0)) ? ' is-on' : '') }; }),
+      dernier: P.dernier || '', hasDernier: !!P.dernier && !P.fini, dernierCls: P.dernierOk ? 'is-ok' : 'is-rate',
+      chrono: !!P.chrono && !P.fini, reste: String(reste), chronoPct: Math.round(restant / (DUEL_TOUR * 10)) + '%', urgent: reste <= 5 ? 'is-urgent' : '',
+      cols: P.cols, lignes: lignes,
+      choix: sel >= 0, choixTxt: sel >= 0 ? P.lignes[Math.floor(sel / 3)].label + ' × ' + P.cols[sel % 3].label : '',
+      aide: peut && sel < 0, attente: 'Au tour de ' + tourDe + ' : attendez son coup.',
+      saisie: s.jxDGr || '', onSaisie: function (e) { app.setState({ jxDGr: e.target.value }); },
+      onTouche: function (e) { if (e && e.key === 'Enter') { e.preventDefault(); jouer(e.target.value); } },
+      valider: function () { jouer(s.jxDGr); }, annuler: function () { app.setState({ jxDCase: -1, jxDGr: '' }); },
+      passer: o.passer, peutArreter: !P.fini && !!o.arreter, arreter: o.arreter || function () {},
+      utilises: (P.utilises || []).length ? 'Déjà utilisés : ' + P.utilises.join(', ') : '',
+      hasGain: !!(P.fini && o.credit), gain: o.credit ? texteGain(o.credit.pts, o.credit.plafond, o.local ? o.credit.nom : '') : '', voirCartes: voirCartes,
+      demandeMoi: !!(P.fini && o.local && !o.credit),
+      rejouer: o.rejouer || null, peutRejouer: !!(P.fini && o.rejouer), reglages: o.reglages || function () {}, peutReglages: !!(P.fini && o.reglages),
+      partager: function () { partager(textePartageDuel(P)); }
+    };
+  }
+  function valsDuel(s) {
+    var mode = reglages.grilleMode;
+    var modes = [['solo', 'Seul', 'La grille du jour, 9 essais'], ['deux', 'À deux · un téléphone', 'Chacun son tour, on se le passe'], ['reseau', 'À deux · chacun le sien', 'Avec un code, en réseau']].map(function (m) {
+      var on = mode === m[0];
+      return { label: m[1], sub: m[2], cls: on ? 'is-on' : '', sel: on ? 'true' : 'false', pick: function () { reglages.grilleMode = m[0]; garderReglages(); rafraichir(); } };
+    });
+    var out = { modes: modes, choixMode: !duel && !dnet, isSolo: mode === 'solo' && !duel && !dnet, actif: !!(duel || dnet), noms: [],
+      reglageDeux: mode === 'deux' && !duel && !dnet, reglageReseau: mode === 'reseau' && !duel && !dnet,
+      chronoPressed: reglages.duelChrono ? 'true' : 'false', basculerChrono: function () { reglages.duelChrono = !reglages.duelChrono; garderReglages(); rafraichir(); },
+      nom1: reglages.duelNoms[0], nom2: reglages.duelNoms[1],
+      onNom1: function (e) { reglages.duelNoms[0] = String(e.target.value || '').slice(0, 20); garderReglages(); },
+      onNom2: function (e) { reglages.duelNoms[1] = String(e.target.value || '').slice(0, 20); garderReglages(); },
+      lancer: duelLancer,
+      prenom: reglages.prenom, onPrenom: function (e) { reglages.prenom = String(e.target.value || '').slice(0, 20); garderReglages(); rafraichir(); },
+      creer: dCreer, code: s.jxDCode || '', onCode: function (e) { app.setState({ jxDCode: String(e.target.value || '').toUpperCase().slice(0, 4) }); },
+      onToucheCode: function (e) { if (e && e.key === 'Enter') { e.preventDefault(); dRejoindre(e.target.value); } }, rejoindre: function () { dRejoindre(s.jxDCode); },
+      enJeu: false, p: {}, salle: false, connexion: false, introuvable: false, erreur: false, ferme: false, quitter: function () {}, quitterLabel: '' };
+    if (duel || dnet) out.noms = grilleJoueurs().map(function (j) { return { n: j.nom }; }).sort(function (a, b) { return a.n.localeCompare(b.n, 'fr'); });
+    if (duel) {
+      var D = duel.D;
+      out.enJeu = true; out.quitter = duelQuitter; out.quitterLabel = 'Arrêter la partie à deux';
+      out.p = valsPlateau(duelPublic(D), { peut: true, local: true, moi: -1, credit: duel.credit, moiFn: duelMoi,
+        jouer: function (i, v) { var r = duelCoup(D, D.tour, i, v); if (r.err) { dire(r.err); return; } dire(r.ok ? 'Bien joué !' : 'Raté : la main passe.'); app.setState({ jxDCase: -1, jxDGr: '' }); },
+        passer: function () { duelPasser(D, D.tour, false); app.setState({ jxDCase: -1, jxDGr: '' }); },
+        arreter: function () { if (confirm('Terminer la partie maintenant ? Celui qui a le plus de cases gagne.')) { duelArreter(D); rafraichir(); } },
+        rejouer: duelLancer, reglages: duelQuitter }, s);
+      return out;
+    }
+    if (dnet) {
+      var hote = dnet.role === 'hote', P = hote && dnet.D ? duelPublic(dnet.D) : dnet.P;
+      out.code = dnet.code; out.hote = hote; out.invite = !hote; out.quitter = dQuitter; out.quitterLabel = 'Quitter la partie';
+      out.erreur = dnet.statut === 'err'; out.ferme = !!dnet.ferme;
+      out.introuvable = !hote && dnet.introuvable && !dnet.salle;
+      out.connexion = !out.erreur && !out.ferme && !out.introuvable && (dnet.statut === 'connexion' || (!hote && !dnet.salle));
+      if (out.erreur || out.ferme || out.introuvable || out.connexion) return out;
+      var salle = dnet.salle || [], la = salle.some(function (j) { return j.id === MOI; });
+      if (!P) {
+        out.salle = true;
+        out.lobby = salle.map(function (j) { return { nom: j.nom + (j.id === MOI ? ' (vous)' : ''), cls: j.id === MOI ? 'is-moi' : '' }; });
+        out.nbJoueurs = salle.length + ' joueur' + (salle.length > 1 ? 's' : '') + ' sur 2';
+        out.lancerLabel = salle.length > 1 ? 'Lancer la partie' : 'En attente de votre adversaire…'; out.lancerDis = salle.length > 1 ? 'false' : 'true';
+        out.lancer = dLancer;
+        out.attente = !la ? (salle.length >= 2 ? 'La partie est complète : 2 joueurs au maximum.' : 'Connexion à la partie…') : 'En attente du lancement par l’organisateur…';
+        return out;
+      }
+      var k = dIdx(P, MOI);
+      out.enJeu = true;
+      out.spectateur = k < 0;
+      out.p = valsPlateau(P, { peut: k >= 0 && P.tour === k, local: false, moi: k, credit: dnet.credit, recuLe: hote ? 0 : dnet.recuLe,
+        jouer: dJouer, passer: dPasser,
+        arreter: hote ? function () { if (confirm('Terminer la partie maintenant ? Celui qui a le plus de cases gagne.')) { duelArreter(dnet.D); dDiffuser(); } } : null,
+        rejouer: hote ? dLancer : null, reglages: null }, s);
+      if (P.fini && !hote) out.p.attenteRevanche = true;
+      return out;
+    }
+    return out;
+  }
   /* ================= 3. Mes cartes : les points des jeux débloquent les cartes des joueurs des clubs ================= */
   // Les points gagnés au quiz et à La Grille BE+ s'additionnent dans une cagnotte (sur l'appareil, par compte).
   // 100 points = 1 carte, au choix du club ; la carte rejoint l'album du club (même album que la pochette du jour).
@@ -557,6 +847,7 @@ var CasaJeux = (function () {
     c.solde += gain; c.total += gain; c.duJour += gain;
     if (idPartie) c.parties = c.parties.concat([idPartie]).slice(-80);
     ecrireLS(clePts(), c);
+    if (idPartie && pts > 0) EnLigne.envoyer(idPartie, pts);
     if (gain > 0) dire('+' + gain + ' points pour vos cartes joueurs');
     return { pts: gain, plafond: gain < pts };
   }
@@ -621,25 +912,116 @@ var CasaJeux = (function () {
     };
   }
 
+  /* ================= 4. Cadeaux BE+ : les points comptés en ligne, un cadeau au choix tous les 10 000 points ================= */
+  // Chaque partie gagnée par un compte connecté est aussi envoyée en ligne (supabase/recompenses.sql, fonction jeux_crediter) :
+  // une seule fois par partie, 500 points au plus par jour, vérifié par la base (impossible de tricher en modifiant le téléphone).
+  // Sans réseau (dans le bus), l'envoi attend sur l'appareil et part tout seul plus tard.
+  // Les cartes joueurs ne font pas baisser ces points : ils servent seulement aux cadeaux (catalogue : contenus/recompenses.js).
+  var PALIER = 10000;
+  var EnLigne = (function () {
+    var e = { qui: '', pts: null, cadeaux: null, err: '', lu: 0, envoi: false, demande: false };
+    function A() { return window.CasaAuth; }
+    function connecte() { var s = app && app.state; return !!(A() && A().on && A().db && s && s.loggedIn); }
+    function qui() { var s = app.state; return String(s.email || s.phone || 'compte').toLowerCase(); }
+    function cleFile() { return 'cb-jeux-envoi:' + qui(); }
+    function sqlManquant(x) { return /jeux_points|jeux_crediter|recompense|does not exist|schema cache|PGRST20[25]|42P01|42883/i.test(String((x && (x.message || x.code)) || '')); }
+    function compte() { if (!connecte()) return false; var q = qui(); if (e.qui !== q) { e.qui = q; e.pts = null; e.cadeaux = null; e.err = ''; e.lu = 0; } return true; }
+    function envoyer(partie, pts) {
+      if (!compte() || !(pts > 0) || !partie) return;
+      var f = lireLS(cleFile(), []) || []; if (!Array.isArray(f)) f = [];
+      if (!f.some(function (x) { return x.p === partie; })) f.push({ p: String(partie).slice(0, 120), n: Math.round(pts) });
+      ecrireLS(cleFile(), f.slice(-40)); vider();
+    }
+    function vider() {
+      if (!compte() || e.envoi) return;
+      var f = lireLS(cleFile(), []) || []; if (!Array.isArray(f) || !f.length) return;
+      var x = f[0]; e.envoi = true;
+      A().db(function (c) { return c.rpc('jeux_crediter', { partie: x.p, points: x.n }); }).then(function (r) {
+        e.envoi = false; var g = lireLS(cleFile(), []) || []; ecrireLS(cleFile(), (Array.isArray(g) ? g : []).filter(function (y) { return y.p !== x.p; }));
+        if (r && typeof r === 'object') { e.pts = { total: +r.total || 0, depenses: +r.depenses || 0, du_jour: +r.du_jour || 0 }; e.err = ''; }
+        rafraichir(); vider();
+      }, function (err) { e.envoi = false; if (sqlManquant(err)) { e.err = 'sql'; rafraichir(); } });
+    }
+    function charger(force) {
+      if (!compte()) return;
+      if (!force && e.lu && Date.now() - e.lu < 60000) return;
+      e.lu = Date.now(); vider();
+      A().db(function (c) { return c.from('jeux_points').select('total, depenses, du_jour, jour').maybeSingle(); }).then(function (r) {
+        var auj = jour(); e.pts = { total: r ? +r.total || 0 : 0, depenses: r ? +r.depenses || 0 : 0, du_jour: r && r.jour === auj ? +r.du_jour || 0 : 0 }; e.err = ''; rafraichir();
+      }, function (err) { e.err = sqlManquant(err) ? 'sql' : 'reseau'; rafraichir(); });
+      A().db(function (c) { return c.from('recompenses_demandes').select('*').order('cree_le', { ascending: false }).limit(50); }).then(function (r) { e.cadeaux = r || []; rafraichir(); }, function () { e.cadeaux = []; });
+    }
+    function demander(id, details) {
+      if (!compte() || e.demande) return;
+      e.demande = true; rafraichir();
+      A().db(function (c) { return c.rpc('recompense_demander', { recompense: id, details: String(details || '').trim().slice(0, 500) || null }); }).then(function () {
+        e.demande = false; dire('C’est demandé ! Votre cadeau est en préparation : le code ou les infos arrivent dans « Mes cadeaux ».');
+        if (app) app.setState({ jxCad: '', jxCadTxt: '' }); charger(true);
+      }, function (err) { e.demande = false; dire(sqlManquant(err) ? 'Les cadeaux ne sont pas encore ouverts : revenez bientôt.' : String((err && err.message) || 'Demande impossible pour le moment.').replace(/^ERROR:\s*/, '')); rafraichir(); });
+    }
+    return { etat: e, envoyer: envoyer, vider: vider, charger: charger, demander: demander, connecte: connecte };
+  })();
+  function fmtPts(n) { return String(Math.max(0, Math.round(+n || 0))).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
+  function catalogueCadeaux(admin) {
+    return (Array.isArray(window.CASA_RECOMPENSES) ? window.CASA_RECOMPENSES : []).filter(function (r) { return r && r.titre && r.id && (r.actif === true || admin); });
+  }
+  var TYPES_CADEAU = { 'carte-cadeau': 'Carte cadeau', offre: 'Offre partenaire', commercant: 'Commerçant', 'be-plus': 'Avantage BE+' };
+  function valsCadeaux(s) {
+    var admin = s.role === 'admin', co = !!s.loggedIn && EnLigne.connecte();
+    if (co && s.jxTab === 'cadeaux') EnLigne.charger(false);
+    var E = EnLigne.etat, pts = E.pts || { total: 0, depenses: 0, du_jour: 0 }, solde = Math.max(0, pts.total - pts.depenses), pret = co && !!E.pts && !E.err;
+    var cat = catalogueCadeaux(admin);
+    var prochain = cat.filter(function (r) { return r.actif === true; }).map(function (r) { return +r.cout > 0 ? Math.round(+r.cout) : PALIER; }).sort(function (a, b) { return a - b; })[0] || PALIER;
+    var items = cat.map(function (r) {
+      var cout = +r.cout > 0 ? Math.round(+r.cout) : PALIER, ok = pret && r.actif === true && solde >= cout, ouvert = s.jxCad === r.id && ok;
+      return { titre: r.titre, type: TYPES_CADEAU[r.type] || 'Cadeau', partenaire: r.partenaire || '', hasPartenaire: !!r.partenaire, valeur: r.valeur || '', hasValeur: !!r.valeur,
+        description: r.description || '', hasDescription: !!r.description, conditions: r.conditions || '', hasConditions: !!r.conditions,
+        img: r.img || '', hasImg: !!r.img, noImg: !r.img, ini: initiales(r.partenaire || r.titre), cout: fmtPts(cout), cache: r.actif !== true,
+        btn: ok ? 'Choisir ce cadeau' : !co ? 'Connectez-vous pour le choisir' : 'Encore ' + fmtPts(cout - solde) + ' points', dis: ok ? 'false' : 'true', cls: ok ? 'is-dispo' : '',
+        ouvert: ouvert, choisir: function () { if (ok) app.setState({ jxCad: r.id, jxCadTxt: '' }); },
+        txt: s.jxCadTxt || '', onTxt: function (e) { app.setState({ jxCadTxt: e.target.value }); },
+        confirmer: function () { EnLigne.demander(r.id, s.jxCadTxt); }, annuler: function () { app.setState({ jxCad: '', jxCadTxt: '' }); },
+        attente: E.demande ? 'true' : 'false', confirmerLabel: E.demande ? 'Envoi…' : 'Oui, échanger ' + fmtPts(cout) + ' points' };
+    });
+    var ST = { en_attente: ['En préparation', 'is-att'], validee: ['Prêt', 'is-ok'], remise: ['Remis', 'is-fini'], refusee: ['Refusé, points rendus', 'is-non'] };
+    var mes = (E.cadeaux || []).map(function (d) {
+      var st = ST[d.statut] || [d.statut, ''];
+      return { titre: d.titre || d.recompense_id, partenaire: [d.partenaire, d.valeur].filter(Boolean).join(' · '), statut: st[0], cls: st[1], date: d.cree_le ? new Date(d.cree_le).toLocaleDateString('fr-FR') : '',
+        cout: fmtPts(d.cout), code: d.code || '', hasCode: !!d.code && d.statut !== 'refusee', note: d.note || '', hasNote: !!d.note && d.statut === 'refusee' };
+    });
+    var pct = Math.min(100, Math.round(solde / prochain * 100));
+    return {
+      connecte: co, deconnecte: !s.loggedIn, sql: co && E.err === 'sql', sqlAdmin: admin && E.err === 'sql', reseau: co && E.err === 'reseau', charge: co && !E.pts && !E.err, pret: pret,
+      solde: fmtPts(solde), total: fmtPts(pts.total), depenses: fmtPts(pts.depenses), duJour: fmtPts(pts.du_jour) + ' / ' + MAX_JOUR + ' points gagnés aujourd’hui', palier: fmtPts(prochain),
+      pct: pct + '%', msg: solde >= prochain ? 'Vous pouvez choisir un cadeau !' : 'Encore ' + fmtPts(prochain - solde) + ' points avant votre prochain cadeau.',
+      items: items, hasItems: items.length > 0, rien: !items.length, mes: mes, hasMes: mes.length > 0, admin: admin,
+      connexion: function () { app.setState({ loginOpen: true, linkSent: false }); dire('Connectez-vous : vos points des jeux comptent alors pour les cadeaux, sur tous vos appareils.'); },
+      jouer: function () { app.setState({ jxTab: 'grille' }); },
+      gerer: function () { if (window.CasaAdmin && window.CasaAdmin.editSection) window.CasaAdmin.editSection('CASA_RECOMPENSES'); }
+    };
+  }
+
   /* ================= la page ================= */
   function vals(a, ctx) {
     app = a;
-    var s = a.state, tab = s.jxTab === 'grille' || s.jxTab === 'cartes' ? s.jxTab : 'quiz';
+    var s = a.state, tab = ['grille', 'cartes', 'cadeaux'].indexOf(s.jxTab) >= 0 ? s.jxTab : 'quiz';
     var cg = cagnotte();
-    var ongl = [['quiz', 'Le quiz du bus', 'Foot, basket, hand, volley, hockey'], ['grille', 'La Grille BE+', '1 grille par jour, 9 essais'], ['cartes', 'Mes cartes', cg.solde + ' points']];
+    if (s.loggedIn) EnLigne.vider();
+    var ongl = [['quiz', 'Le quiz du bus', 'Foot, basket, hand, volley, hockey'], ['grille', 'La Grille BE+', 'Seul ou à deux'], ['cartes', 'Mes cartes', cg.solde + ' points'], ['cadeaux', 'Cadeaux BE+', fmtPts(PALIER) + ' points']];
     var dv = mem.grille[jour()];
     var Q = tab === 'quiz' ? valsQuiz(s) : {}, N = tab === 'quiz' ? valsReseau(s) : {};
     if (N.actif) { Q.reglage = false; Q.enJeu = false; Q.fini = false; }
     Q.reglageTour = !!(Q.reglage && Q.modeTour); Q.reglageReseau = !!(Q.reglage && Q.modeReseau);
     return {
       tabs: ongl.map(function (o) {
-        var badge = o[0] === 'grille' && dv && dv.fini ? '✓' : o[0] === 'cartes' && cg.solde >= PRIX_CARTE ? String(Math.floor(cg.solde / PRIX_CARTE)) : '';
+        var ep = EnLigne.etat.pts, badge = o[0] === 'grille' && dv && dv.fini ? '✓' : o[0] === 'cartes' && cg.solde >= PRIX_CARTE ? String(Math.floor(cg.solde / PRIX_CARTE)) : o[0] === 'cadeaux' && ep && ep.total - ep.depenses >= PALIER ? '🎁' : '';
         return { label: o[1], sub: o[2], badge: badge, hasBadge: !!badge, cls: tab === o[0] ? 'is-on' : '', sel: tab === o[0] ? 'true' : 'false', go: function () { a.setState({ jxTab: o[0] }); } };
       }),
-      isQuiz: tab === 'quiz', isGrille: tab === 'grille', isCartes: tab === 'cartes',
-      pts: { solde: String(cg.solde), dispo: Math.floor(cg.solde / PRIX_CARTE), msg: cg.solde >= PRIX_CARTE ? Math.floor(cg.solde / PRIX_CARTE) + ' carte' + (cg.solde >= 2 * PRIX_CARTE ? 's' : '') + ' joueur à débloquer' : 'Encore ' + (PRIX_CARTE - cg.solde) + ' points pour une carte joueur', voir: voirCartes, show: tab !== 'cartes' },
-      quiz: Q, net: N, grille: tab === 'grille' ? valsGrille(s) : {}, cartes: tab === 'cartes' ? valsCartes(s, ctx) : {}
+      isQuiz: tab === 'quiz', isGrille: tab === 'grille', isCartes: tab === 'cartes', isCadeaux: tab === 'cadeaux',
+      pts: { solde: String(cg.solde), dispo: Math.floor(cg.solde / PRIX_CARTE), msg: cg.solde >= PRIX_CARTE ? Math.floor(cg.solde / PRIX_CARTE) + ' carte' + (cg.solde >= 2 * PRIX_CARTE ? 's' : '') + ' joueur à débloquer' : 'Encore ' + (PRIX_CARTE - cg.solde) + ' points pour une carte joueur', voir: voirCartes, show: tab !== 'cartes' && tab !== 'cadeaux' },
+      quiz: Q, net: N, duel: tab === 'grille' ? valsDuel(s) : {}, grille: tab === 'grille' && reglages.grilleMode === 'solo' && !duel && !dnet ? valsGrille(s) : {},
+      cartes: tab === 'cartes' ? valsCartes(s, ctx) : {}, cadeaux: tab === 'cadeaux' ? valsCadeaux(s) : {}
     };
   }
-  return { vals: vals, _banque: banque, _grille: tirerGrille, _selection: selection, _crediter: crediter, _cagnotte: cagnotte, PRIX_CARTE: PRIX_CARTE };
+  return { vals: vals, _banque: banque, _grille: tirerGrille, _selection: selection, _crediter: crediter, _cagnotte: cagnotte, _duelNouveau: duelNouveau, _duelCoup: duelCoup, _enLigne: EnLigne, PRIX_CARTE: PRIX_CARTE, PALIER: PALIER };
 })();

@@ -37,7 +37,10 @@ Personne d'autre ne voit ce bouton. Et même si quelqu'un trouvait l'adresse, Su
 **Contenus du site › Articles › Modifier › + Rédiger un article**, puis choisissez un format : Article, Brève, Compte rendu de match, Portrait, Interview, Tribune / édito, Annonce / agenda ou Page blanche. Chaque format pré-remplit un plan à compléter. Vous pouvez aussi **reprendre un article de l'espace Rédaction**.
 
 - **Publication** : *Brouillon* (invisible), *En ligne* dès l'enregistrement, ou *Programmer* une date et une heure de mise en ligne.
-- **Texte** : boutons Intertitre, Citation, Liste, Paragraphe, **Photo dans le texte** (envoyée et rognée). Sélectionnez des mots puis cliquez un bouton pour les transformer. Le collage depuis Word ou une page web garde intertitres, citations et listes. Le temps de lecture se calcule tout seul.
+- **Texte** : boutons Intertitre, Citation, Liste, Paragraphe, **+ Photo dans le texte** (une ou plusieurs photos d'un coup), **Photo de la bibliothèque** et **↶ Annuler**. Sélectionnez des mots puis cliquez un bouton pour les transformer. La barre reste visible en haut pendant que vous écrivez, et la zone de texte s'agrandit toute seule.
+- **Coller** : depuis Word, Google Docs ou une page web, les intertitres, citations, listes (même les puces de Word) et les photos de la page sont repris ; les photos d'une page web sont copiées sur le site quand c'est possible. Les photos de Word ne passent pas par le copier-coller : ajoutez-les avec « + Photo ». Depuis les notes du téléphone, chaque retour à la ligne devient un paragraphe. Une capture d'écran ou une photo copiée se colle directement dans le texte. Sur ordinateur, vous pouvez aussi glisser des photos dans le texte.
+- **Photos dans le texte** : sous le texte, chaque photo a sa vignette, sa légende, « Plus haut / Plus bas » pour la déplacer, « Rogner », « Remplacer » et « Retirer ». Plus besoin de toucher aux adresses `![](…)`.
+- **Reprendre un article de l'espace Rédaction** (« + Rédiger un article », en bas) : texte et photos sont repris. Les photos envoyées par les rédacteurs sont en ligne une fois `supabase/redaction-photos.sql` lancé.
 - **Assistant** : proposer un chapeau, des titres, les points clés depuis le texte, relire.
 - **Aperçu** : l'article tel qu'il apparaîtra. Version anglaise facultative en bas.
 - Rien n'est en ligne avant **Enregistrer et publier**.
@@ -285,3 +288,15 @@ Votre carnet personnel des personnes avec qui vous traitez directement : clubs, 
 - Onglet **Carnet de contacts** : filtre par catégorie, recherche (nom, structure, ville, note), contacts prioritaires (★ en tête), **Lui écrire**, **Appeler**, **Modifier**, **Retirer du carnet**, **Exporter (tableur)**.
 - **＋ Nouveau contact** pour quelqu'un qui n'est pas inscrit sur le site.
 - Retirer un contact du carnet ne touche pas à son compte abonné. Si un compte abonné est supprimé, sa fiche reste dans le carnet.
+
+## Mise en forme automatique des textes
+
+Quand vous tapez ou collez une information dans une fiche, puis passez au champ suivant, le site la remet en ordre tout seul (gratuit, rien n'est envoyé à l'extérieur, fichier `js/mise-en-forme.js`) :
+
+- **Horaires** : collez-les tels quels (par exemple depuis Google). « Lun / 09:30 - 19:00 / … / Dim / Fermé » devient « Du lundi au samedi : 9h30 – 19h » et « Dimanche : fermé ».
+- **Adresse** : « 189 RUE DES MARAIS 50460 QUERQUEVILLE » devient « 189 rue des Marais, 50460 Querqueville ».
+- **Téléphone** : « 0258370030 » devient « 02 58 37 00 30 » (un numéro par ligne, le nom après un tiret).
+- **E-mail** : espaces, majuscules et « mailto: » retirés. **Ville** : « Querqueville - Carentan-Les-Marais » devient « Querqueville, Carentan-les-Marais ». **Site** : « https:// » ajouté si besoin.
+- **Textes** (description, avantage…) : espaces en trop, apostrophes, « ... » → « … », espace avant « : ; ! ? ».
+
+Un encadré doré s'affiche sous le champ : « Garder mon texte d'origine » annule la mise en forme. Pour une fiche déjà enregistrée, une « Proposition de mise en forme » apparaît avec « Appliquer » ou « Ignorer ». Les fiches partenaires déjà en ligne s'affichent déjà remises en ordre sur le site, même sans les réenregistrer.

@@ -37,7 +37,11 @@
       '🔄': '<path d="M20 12a8 8 0 01-14.3 4.9M4 12a8 8 0 0114.3-4.9"/><path d="M18.5 3v4.5H14M5.5 21v-4.5H10"/>',
       '🧊': '<path d="M12 2.5l8.5 4.8v9.4L12 21.5l-8.5-4.8V7.3z"/><path d="M3.5 7.3L12 12l8.5-4.7M12 12v9.5"/>',
       '✏': '<path d="M4 20l1.2-4.6L16.5 4.1a1.6 1.6 0 012.3 0l1.1 1.1a1.6 1.6 0 010 2.3L8.6 18.8z"/><path d="M14 6.5l3.5 3.5"/>',
-      '✕': '<path d="M5 5l14 14M19 5L5 19"/>'
+      '⚽': '<circle cx="12" cy="12" r="8.5"/><path d="M12 8.2l3.2 2.3-1.2 3.8h-4l-1.2-3.8z"/><path d="M12 8.2V3.6M15.2 10.5l4.2-1.4M14 14.3l2.6 3.6M10 14.3l-2.6 3.6M8.8 10.5L4.6 9.1"/>',
+      '📚': '<path d="M4 4h6v16H4zM10 4h5v16h-5z"/><path d="M15.5 5.2l4.3-1.1 3.2 15.6-4.3 1.1z"/><path d="M4 8h6M10 8h5M4 16h6M10 16h5"/>',
+      '❓': '<circle cx="12" cy="12" r="9"/><path d="M9.3 9.4a2.8 2.8 0 015.4 1c0 1.9-2.7 2.3-2.7 4.1"/><path d="M12 17.6v.4"/>',
+      '✕': '<path d="M5 5l14 14M19 5L5 19"/>',
+      '▦': '<rect x="2.5" y="3.5" width="19" height="13"/><path d="M12 16.5v4M8 20.5h8"/><circle cx="7" cy="8" r="1.4"/><path d="M9 12.5c2.5-3 5-3.5 8-4"/><path d="M15 7.5l2 1-1 2"/>'
     };
     var o = {}; Object.keys(P).forEach(function (k) { o[k] = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" stroke-linejoin="miter">' + P[k] + '</svg>'; });
     return o;
@@ -69,7 +73,7 @@
       // barre d'outils sous le terrain : tout est regroupé ici, le terrain reste dégagé
       '#cbar .cbar-dock{position:relative;z-index:4;display:flex;gap:.15rem;padding:.4rem .4rem;background:#10283a;border-top:1px solid rgba(242,179,61,.35);overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}' +
       '#cbar .cbar-dock::-webkit-scrollbar{display:none}' +
-      '#cbar .cbar-tool{position:relative;flex:1 1 0;min-width:44px;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.2rem;padding:.3rem .2rem;border-radius:12px;border:1px solid transparent;background:none;color:#f6f0e1;cursor:pointer;font:600 11px/1.05 ' + SP + ';text-align:center}' +
+      '#cbar .cbar-tool{position:relative;flex:1 1 0;min-width:44px;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.2rem;padding:.3rem .2rem;border-radius:0;border:1px solid transparent;background:none;color:#f6f0e1;cursor:pointer;font:600 11px/1.05 ' + SP + ';text-align:center}' +
       '#cbar .cbar-tool i{font-style:normal;font-size:19px;line-height:1}' +
       '#cbar .cbar-tool:hover,#cbar .cbar-tool:focus-within{background:rgba(255,255,255,.07)}' +
       '#cbar .cbar-tool[aria-pressed=true]{background:#f2b33d;color:#10283a}' +
@@ -83,12 +87,12 @@
       '#cbar .cbar-field{display:flex;flex-direction:column;gap:.25rem;min-width:0}' +
       '#cbar .cbar-field>span{font:600 10.5px ' + SP + ';letter-spacing:.16em;text-transform:uppercase;color:#9fb3c8}' +
       '#cbar .cbar-field select{width:100%}' +
-      '#cbar .cbar-btn{min-height:44px;padding:0 1rem;border-radius:999px;border:1.5px solid rgba(255,255,255,.25);background:rgba(255,255,255,.04);color:#f6f0e1;font:600 14.5px/1 ' + SP + ';cursor:pointer}' +
+      '#cbar .cbar-btn{min-height:44px;padding:0 1rem;border-radius:0;border:1.5px solid rgba(255,255,255,.25);background:rgba(255,255,255,.04);color:#f6f0e1;font:600 14.5px/1 ' + SP + ';cursor:pointer}' +
       '#cbar .cbar-btn:hover,#cbar .cbar-btn:focus-visible{border-color:#f2b33d}' +
       '#cbar .cbar-btn[aria-pressed=true],#cbar .cbar-primary{background:#f2b33d;border-color:#f2b33d;color:#10283a}' +
       '#cbar .cbar-close{flex:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:none;color:#f6f0e1;font-size:22px;cursor:pointer}' +
       '#cbar .cbar-close:hover,#cbar .cbar-close:focus-visible{background:#f2b33d;color:#10283a;border-color:#f2b33d}' +
-      '#cbar select,#cbar input{min-height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:#10283a;color:#f6f0e1;padding:0 .7rem;font:600 14.5px Mulish,sans-serif;max-width:100%;box-sizing:border-box}' +
+      '#cbar select,#cbar input{min-height:44px;border-radius:0;border:1px solid rgba(255,255,255,.2);background:#10283a;color:#f6f0e1;padding:0 .7rem;font:600 14.5px Mulish,sans-serif;max-width:100%;box-sizing:border-box}' +
       '#cbar select{-webkit-appearance:none;appearance:none;padding-right:2rem;background-image:linear-gradient(45deg,transparent 50%,#f2b33d 50%),linear-gradient(135deg,#f2b33d 50%,transparent 50%);background-position:calc(100% - 17px) 50%,calc(100% - 12px) 50%;background-size:5px 5px;background-repeat:no-repeat;text-overflow:ellipsis}' +
       '#cbar select:focus-visible,#cbar input:focus-visible{outline:2px solid #f2b33d;outline-offset:1px}' +
       '#cbar select option{color:#10283a;background:#fff}' +
@@ -99,17 +103,22 @@
       '#cbar .cbar-lbl{display:flex;align-items:center;gap:.7rem;font:600 11px ' + SP + ';letter-spacing:.22em;text-transform:uppercase;color:#f2b33d;width:100%;margin:.1rem 0 .55rem}' +
       '#cbar .cbar-lbl::after{content:"";flex:1;height:1px;background:rgba(242,179,61,.35)}' +
       '#cbar .cbar-note{font-size:12.5px;line-height:1.45;color:#9fb3c8;margin:-.3rem 0 .9rem}' +
-      '#cbar .cbar-hint{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:rgba(16,40,58,.82);border:1px solid rgba(242,179,61,.3);padding:.4rem .8rem;border-radius:999px;font-size:12.5px;z-index:2;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis;pointer-events:none;transition:opacity .5s}' +
+      '#cbar .cbar-jfq{border:1px solid rgba(242,179,61,.55);border-top:3px solid #f2b33d;background:rgba(242,179,61,.08);padding:.8rem .9rem;margin:0 0 .9rem}' +
+      '#cbar .cbar-jfq>b{display:block;font:800 16px/1.25 "League Spartan","Arial Black",sans-serif;color:#f2b33d;margin-bottom:.45rem}' +
+      '#cbar .cbar-jfq ul{margin:0 0 .6rem;padding-left:1.1rem}#cbar .cbar-jfq li{font-size:13px;line-height:1.45;margin:.2rem 0}' +
+      '#cbar .cbar-exs{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px;margin-bottom:1rem}' +
+      '#cbar .cbar-ex{text-align:left;padding:.55rem .7rem !important;height:auto !important;white-space:normal !important}#cbar .cbar-ex b{display:block;font-size:13px}#cbar .cbar-ex span{display:block;font-size:11.5px;opacity:.75;font-weight:500;text-transform:none;letter-spacing:0;margin-top:.15rem}' +
+      '#cbar .cbar-hint{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:rgba(16,40,58,.82);border:1px solid rgba(242,179,61,.3);padding:.4rem .8rem;border-radius:0;font-size:12.5px;z-index:2;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis;pointer-events:none;transition:opacity .5s}' +
       '#cbar .cbar-hint.off{opacity:0}' +
-      '#cbar .cbar-toast{position:absolute;left:50%;bottom:22%;transform:translateX(-50%);background:#f2b33d;color:#10283a;font:700 14px ' + SP + ';padding:.65rem 1.1rem;border-radius:999px;z-index:7;max-width:90%;text-align:center}' +
+      '#cbar .cbar-toast{position:absolute;left:50%;bottom:22%;transform:translateX(-50%);background:#f2b33d;color:#10283a;font:700 14px ' + SP + ';padding:.65rem 1.1rem;border-radius:0;z-index:7;max-width:90%;text-align:center}' +
       '#cbar .cbar-attr{position:absolute;right:6px;bottom:4px;font-size:9.5px;color:rgba(255,255,255,.85);text-shadow:0 1px 2px #000;z-index:2;pointer-events:none;max-width:96%;text-align:right;line-height:1.3;opacity:.8}' +
-      '#cbar .cbar-hub{flex:1;overflow-y:auto;padding:1rem;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:.8rem;align-content:start}' +
-      '#cbar .cbar-card{text-align:left;border:1px solid rgba(255,255,255,.12);border-left:3px solid #f2b33d;background:#10283a;border-radius:16px;padding:1.1rem;cursor:pointer;color:#f6f0e1;min-height:150px;display:flex;flex-direction:column;gap:.4rem}' +
+      '#cbar.cbar-hubmode{background:#0b1d2b url(assets/ar/fond-char-a-voile.jpg) center 52%/cover no-repeat}#cbar.cbar-hubmode .cbar-top{background:rgba(8,22,35,.6)}#cbar.cbar-hubmode .cbar-close{border-radius:0}#cbar .cbar-card:hover{border-color:rgba(242,179,61,.6)}@media (max-aspect-ratio:3/4){#cbar.cbar-hubmode{background-position:center}}#cbar .cbar-hub{flex:1;overflow-y:auto;padding:1rem;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:.8rem;align-content:start;grid-auto-rows:max-content}' +
+      '#cbar .cbar-card{text-align:left;border:1px solid rgba(255,255,255,.12);border-left:3px solid #f2b33d;background:rgba(9,25,40,.78);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-radius:0;padding:1.1rem;cursor:pointer;color:#f6f0e1;min-height:150px;display:flex;flex-direction:column;gap:.4rem}' +
       '#cbar .cbar-card b{font-family:' + SP + ';font-weight:700;font-size:23px;line-height:1.05;text-transform:uppercase;letter-spacing:-.01em}' +
       '#cbar .cbar-card span{font-size:13.5px;color:#c9d6e3;line-height:1.45}' +
       '#cbar .cbar-card i{font-style:normal;font:600 11px ' + SP + ';letter-spacing:.2em;text-transform:uppercase;color:#f2b33d}' +
       '#cbar .cbar-shot{position:absolute;inset:0;background:rgba(12,33,49,.94);z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.8rem;padding:1rem}' +
-      '#cbar .cbar-shot img{max-width:100%;max-height:70vh;border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,.6)}' +
+      '#cbar .cbar-shot img{max-width:100%;max-height:70vh;border-radius:0;box-shadow:0 20px 60px rgba(0,0,0,.6)}' +
       '#cbar .cbar-sheet{position:absolute;inset:0;z-index:8;background:rgba(12,33,49,.97);overflow-y:auto;padding:calc(env(safe-area-inset-top,0px) + 1rem) 1rem 2rem}' +
       '#cbar .cbar-sheet>div{max-width:720px;margin:0 auto}' +
       '#cbar .cbar-sheet h3{font-family:' + SP + ';font-weight:700;font-size:28px;text-transform:uppercase;letter-spacing:-.01em;margin:.2rem 0 .6rem;line-height:1.02}' +
@@ -117,15 +126,18 @@
       '#cbar .cbar-sheet ul{margin:0;padding-left:1.1rem;line-height:1.55;font-size:14.5px;color:#dfe7ee}' +
       '#cbar .cbar-sheet li{margin-bottom:.3rem}' +
       '#cbar .cbar-keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.4rem}' +
-      '#cbar .cbar-keys div{background:#10283a;border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:.5rem .6rem;font-size:13.5px;line-height:1.35}' +
+      // Règlement : encadrés en carrés BE+ (angles droits, liseré or), comme le sélecteur et le bouton Fermer
+      '#cbar .cbar-keys div{background:#10283a;border:1px solid rgba(242,179,61,.28);border-top:2px solid #f2b33d;border-radius:0;padding:.55rem .65rem;font-size:13.5px;line-height:1.35}' +
+      '#cbar .cbar-sheet select,#cbar .cbar-sheet .cbar-btn{border-radius:0}' +
       '#cbar .cbar-keys b{display:block;font:600 11px ' + SP + ';letter-spacing:.14em;text-transform:uppercase;color:#f2b33d;margin-bottom:.15rem}' +
       '#cbar .cbar-sheet a{color:#f2b33d}' +
       // plein écran / mode TV : le terrain prend tout l'écran, la barre d'outils flotte en bas
       '#cbar.cbar-full .cbar-top,#cbar.cbar-full .cbar-panel{display:none}' +
       '#cbar.cbar-full .cbar-stage{padding:env(safe-area-inset-top,0px) 0 0}' +
-      '#cbar.cbar-full .cbar-dock{position:absolute;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));margin:0 auto;max-width:760px;border:1px solid rgba(242,179,61,.35);border-radius:18px;background:rgba(16,40,58,.88);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}' +
+      '#cbar.cbar-full .cbar-dock{position:absolute;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));margin:0 auto;max-width:760px;border:1px solid rgba(242,179,61,.35);border-radius:0;background:rgba(16,40,58,.88);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}' +
       '#cbar.cbar-full .cbar-attr{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 4px)}' +
-      '#cbar.cbar-full .cbar-hint{font-size:clamp(14px,2.6vw,30px);top:auto;bottom:calc(84px + env(safe-area-inset-bottom,0px));white-space:normal;text-align:center;max-width:88%}' +
+      '#cbar.cbar-full .cbar-hint{font-size:clamp(13px,2vw,22px);line-height:1.3;top:auto;bottom:calc(var(--cbar-dockh,84px) + 18px + env(safe-area-inset-bottom,0px));white-space:normal;text-align:center;max-width:min(88%,640px);max-height:5.4em;overflow:hidden}' +
+      '@media (max-width:600px){#cbar.cbar-full .cbar-dock{justify-content:flex-start}#cbar.cbar-full .cbar-tool{flex:0 0 auto;min-width:66px;padding:.3rem .45rem;white-space:nowrap}}' +
       '#cbar details.cbar-more{margin-bottom:.5rem}#cbar details.cbar-more>summary{cursor:pointer;font:600 11px ' + SP + ';letter-spacing:.2em;text-transform:uppercase;color:#f2b33d;padding:.3rem 0;list-style:none}#cbar details.cbar-more>summary::before{content:"▸ "}#cbar details.cbar-more[open]>summary::before{content:"▾ "}' +
       // Ma compo AR : écran futuriste façon HUD (bleu nuit profond, traits fins cyan lumineux, coins en équerre, petites capitales espacées)
       '#cbar.cbar-lineup *{border-radius:0!important}' +
@@ -146,7 +158,7 @@
       '#cbar.cbar-lineup .cbar-tabs{border-bottom:1px solid rgba(63,208,255,.3)}' +
       '#cbar.cbar-lineup .cbar-tab{display:flex;align-items:center;justify-content:center;gap:.4rem;font-size:11.5px;letter-spacing:.18em;color:#6f9cbc;padding:.2rem .1rem 0}' +
       '#cbar.cbar-lineup .cbar-tab[aria-selected=true]{color:#eaf8ff;border-bottom:2px solid #3fd0ff;text-shadow:0 0 8px rgba(63,208,255,.7)}' +
-      '#cbar .cbar-tab b{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border:1px solid currentColor;font-size:11.5px}' +
+      '#cbar .cbar-tab span{white-space:nowrap}@media (max-width:560px){#cbar.cbar-lineup .cbar-tabs{overflow-x:auto;scrollbar-width:none}#cbar.cbar-lineup .cbar-tab{letter-spacing:.06em;flex:none;padding:.2rem .55rem 0}}#cbar .cbar-tab b{flex:none;display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border:1px solid currentColor;font-size:11.5px}' +
       '#cbar .cbar-tab[aria-selected=true] b{background:#f2b33d;border-color:#f2b33d;color:#000}' +
       '#cbar.cbar-lineup .cbar-tab[aria-selected=true] b{background:rgba(63,208,255,.2);border-color:#3fd0ff;color:#fff;box-shadow:0 0 10px rgba(63,208,255,.6)}' +
       '#cbar.cbar-lineup .cbar-lbl{color:#7fd8ff;letter-spacing:.26em;font-size:10.5px}#cbar.cbar-lineup .cbar-lbl::before{content:"◢";font-size:8px;color:#3fd0ff}#cbar.cbar-lineup .cbar-lbl::after{background:linear-gradient(90deg,rgba(63,208,255,.6),rgba(63,208,255,0))}' +
@@ -165,7 +177,7 @@
       '#cbar.cbar-lineup .cbar-sheet,#cbar.cbar-lineup .cbar-shot{background:rgba(2,10,20,.96)}' +
       '#cbar.cbar-lineup .cbar-sheet .cbar-btn,#cbar.cbar-lineup .cbar-shot .cbar-btn{background:rgba(6,24,44,.9);color:#eaf8ff;border-color:rgba(63,208,255,.6)}' +
       '#cbar.cbar-lineup .cbar-sheet .cbar-primary,#cbar.cbar-lineup .cbar-shot .cbar-primary{background:rgba(63,208,255,.25);border-color:#3fd0ff;color:#fff}' +
-      '#cbar.cbar-lineup .cbar-sheet a{color:#3fd0ff}#cbar.cbar-lineup .cbar-keys div{background:rgba(6,24,44,.9);border-color:rgba(63,208,255,.3)}#cbar.cbar-lineup .cbar-keys b{color:#3fd0ff}' +
+      '#cbar.cbar-lineup .cbar-sheet a{color:#3fd0ff}#cbar.cbar-lineup .cbar-keys div{background:rgba(6,24,44,.9);border-color:rgba(63,208,255,.3);border-top-color:#3fd0ff}#cbar.cbar-lineup .cbar-keys b{color:#3fd0ff}' +
       '#cbar.cbar-full.cbar-lineup .cbar-dock{background:rgba(2,10,20,.82);border:1px solid rgba(63,208,255,.45);box-shadow:0 0 18px rgba(63,208,255,.3)}' +
       '#cbar.cbar-lineup details.cbar-more>summary{color:#3fd0ff}' +
       '#cbar.cbar-lineup .cbar-note b[style]{color:#3fd0ff!important}' +
@@ -190,7 +202,14 @@
       '#cbar .cbar-link{background:none;border:0;padding:0;font:inherit;color:#3fd0ff;text-decoration:underline;font-weight:700;cursor:pointer}' +
       '#cbar.cbar-lineup .cbar-framed{background:#020a14}' +
       // téléphone à l'horizontale (mode TV) : barre d'outils plus basse, icône et mot côte à côte
-      '@media (max-height:500px){#cbar.cbar-full .cbar-tool{flex-direction:row;min-height:42px;gap:.35rem}#cbar.cbar-full .cbar-tool i{font-size:16px}#cbar.cbar-full .cbar-dock{padding:.25rem .4rem}#cbar.cbar-full .cbar-hint{bottom:calc(64px + env(safe-area-inset-bottom,0px))}}' +
+      '@media (max-height:500px){#cbar.cbar-full .cbar-tool{flex-direction:row;min-height:42px;gap:.35rem}#cbar.cbar-full .cbar-tool i{font-size:16px}#cbar.cbar-full .cbar-dock{padding:.25rem .4rem}#cbar.cbar-full .cbar-hint{font-size:13px;max-width:60%}#cbar.cbar-full .cbar-tool{flex:0 0 auto;padding:.2rem .5rem;white-space:nowrap}}' +
+      // toutes les options visibles sans défilement latéral (outils en grille sur téléphone)
+      '#cbar .cbar-dock,#cbar.cbar-full .cbar-dock{flex-wrap:wrap;overflow:visible}' +
+      '#cbar .cbar-dock>.cbar-tool[hidden],#cbar .cbar-dock>.cbar-tool[style*="display: none"]{display:none!important}' +
+      '@media (max-width:700px){#cbar .cbar-dock,#cbar.cbar-full .cbar-dock{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:.2rem;justify-content:stretch}#cbar .cbar-tool,#cbar.cbar-full .cbar-tool{min-width:0;min-height:46px;padding:.2rem .1rem;white-space:normal;font-size:10px}#cbar .cbar-tool i{font-size:16px}}' +
+      '@media (max-height:500px){#cbar.cbar-full .cbar-dock{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:.15rem;max-width:none}#cbar.cbar-full .cbar-tool{min-width:0;min-height:34px;white-space:nowrap;font-size:10px}}' +
+      '@media (max-width:560px){#cbar.cbar-lineup .cbar-tabs{display:grid!important;grid-template-columns:repeat(3,1fr);overflow:visible}#cbar.cbar-lineup .cbar-tab{flex:auto;justify-content:center;padding:.35rem .2rem;letter-spacing:.04em;font-size:11px}#cbar.cbar-lineup .cbar-tab span{white-space:normal}}' +
+      '#cbar .cbar-drawbar{flex-wrap:wrap;overflow:visible;justify-content:center}' +
       '@media (prefers-reduced-motion:reduce){#cbar *{animation:none!important;transition:none!important}}';
     document.head.appendChild(el('style', { id: 'cbar-css' }, css));
     // polices de la DA BE+ chargées avant de dessiner maillots, scores et sous-titres sur les toiles 3D
@@ -228,8 +247,19 @@
       if (f) { var fw = Math.min(w, h * f), fh = fw / f; fw = Math.floor(fw); fh = Math.floor(fh); renderer.setSize(fw, fh); cv.style.left = Math.round((w - fw) / 2) + 'px'; cv.style.top = Math.round((h - fh) / 2) + 'px'; stage.classList.add('cbar-framed'); w = fw; h = fh; }
       else { renderer.setSize(w, h); cv.style.left = cv.style.top = ''; stage.classList.remove('cbar-framed'); }
       camera.aspect = w / h; camera.updateProjectionMatrix();
+      if (out.onAspect) out.onAspect(w, h);
     }
     window.addEventListener('resize', resize);
+    // précision de profondeur : le plan proche suit la distance de la caméra (sinon les surfaces très proches, parquet/bordure,
+    // lignes/pelouse, « se battent » et dessinent des dents de scie qui scintillent)
+    var rootW = new THREE.Vector3(), near0 = camera.near, render0 = renderer.render.bind(renderer);
+    renderer.render = function (sc, cam) {
+      if (cam === camera && !(renderer.xr && renderer.xr.isPresenting)) {
+        root.getWorldPosition(rootW); var d = cam.position.distanceTo(target), h = Math.abs(cam.position.y - rootW.y), m = Math.min(d, Math.max(h, d * 0.2));
+        var n = Math.max(near0, Math.min(2, m * 0.05)); if (Math.abs(n - cam.near) > cam.near * 0.05) { cam.near = n; cam.updateProjectionMatrix(); }
+      }
+      return render0(sc, cam);
+    };
     var out = { THREE: THREE, renderer: renderer, scene: scene, camera: camera, root: root, view: view, limits: limits, target: target, placeCam: placeCam, resize: resize, real: !!opts.real, frame: null };
     return out;
   }
@@ -279,7 +309,7 @@
     return 'La caméra n’a pas pu démarrer. Réessayez, ou ouvrez le site dans Safari ou Chrome.';
   }
   function notice(stage, msg) {
-    var o = el('div', { role: 'alert', style: 'position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;max-width:min(92%,420px);background:#10283a;border:1px solid rgba(242,179,61,.45);border-radius:14px;padding:1rem;font-size:14.5px;line-height:1.5;text-align:center' }, esc(msg));
+    var o = el('div', { role: 'alert', style: 'position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;max-width:min(92%,420px);background:#10283a;border:1px solid rgba(242,179,61,.45);border-radius:0;padding:1rem;font-size:14.5px;line-height:1.5;text-align:center' }, esc(msg));
     var r = el('div', { style: 'margin-top:.7rem' }); r.appendChild(btn('Compris', function () { o.remove(); }, true)); o.appendChild(r); stage.appendChild(o);
   }
   function texFromCanvas(THREE, c, srgb) { var t = new THREE.CanvasTexture(c); t.anisotropy = 8; if (srgb) t.encoding = THREE.sRGBEncoding; return t; }
@@ -431,8 +461,9 @@
       P();
     } else if (id === 'basket') {
       g.fillStyle = '#17324f'; g.fillRect(0, 0, w, h);
-      M(); var R2 = rng(9);
-      for (var px = 0; px < W; px += 0.22) for (var py = -R2() * 2; py < L; py += 2.4) { g.fillStyle = lerpCol('#c08a52', '#d8a874', R2()); g.fillRect(px, py, 0.215, 2.38); }
+      M(); var R2 = rng(9); g.save(); g.beginPath(); g.rect(0, 0, W, L); g.clip(); // lames du parquet coupées net au bord du terrain
+      for (var px = 0; px < W; px += 0.22) for (var py = -R2() * 2; py < L; py += 2.4) { g.fillStyle = lerpCol('#c08a52', '#d8a874', R2()); g.fillRect(px, py, Math.min(0.215, W - px), 2.38); }
+      g.restore();
       g.fillStyle = 'rgba(17,40,70,.9)'; g.fillRect(W / 2 - 2.45, 0, 4.9, 5.8); g.fillRect(W / 2 - 2.45, L - 5.8, 4.9, 5.8);
       line(0.05); g.strokeRect(0, 0, W, L); hl(L / 2); circ(W / 2, L / 2, 1.8);
       [0, 1].forEach(function (e) {
@@ -492,7 +523,9 @@
     return { canvas: c, Wm: Wm, Hm: Hm };
   }
   // petite texture de relief (grain de l'herbe, du parquet…) répétée sur la surface
-  function bumpCanvas(seed) { var c = document.createElement('canvas'); c.width = c.height = 256; var g = c.getContext('2d'); g.fillStyle = '#808080'; g.fillRect(0, 0, 256, 256); noise(g, 256, 256, 120, seed); return c; }
+  // relief doux (bruit flouté) : un bruit pixel par pixel scintille et dessine des moirés quand le terrain est vu de loin ou de biais
+  function bumpCanvas(seed) { var s = document.createElement('canvas'); s.width = s.height = 64; var gs = s.getContext('2d'); gs.fillStyle = '#808080'; gs.fillRect(0, 0, 64, 64); noise(gs, 64, 64, 90, seed);
+    var c = document.createElement('canvas'); c.width = c.height = 256; var g = c.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; for (var i = -1; i <= 1; i++) for (var j = -1; j <= 1; j++) g.drawImage(s, i * 256, j * 256, 256, 256); return c; }
   function groundCanvas(col, amp, seed) { var c = document.createElement('canvas'); c.width = c.height = 256; var g = c.getContext('2d'); g.fillStyle = col; g.fillRect(0, 0, 256, 256); blotches(g, 256, 256, 30, ['rgba(0,0,0,.06)', 'rgba(255,255,255,.05)'], seed, 30); noise(g, 256, 256, amp, seed); return c; }
 
   /* ---------- Carte réelle : photos aériennes, plans, bâtiments, terrain retrouvé ---------- */
@@ -962,7 +995,7 @@
   function buildStadium(K, sp, o) {
     var THREE = K.THREE, V = new THREE.Group(), W = sp.wid, L = sp.len, mg = sp.mg, res = { group: V, lamps: [], masts: [], y0: 0, ticks: [] };
     var sc = surfaceCanvas(sp, { surface: o.surface });
-    var bump = new THREE.CanvasTexture(bumpCanvas(3)); bump.wrapS = bump.wrapT = THREE.RepeatWrapping; bump.repeat.set(sc.Wm / 1.5, sc.Hm / 1.5);
+    var bump = new THREE.CanvasTexture(bumpCanvas(3)); bump.anisotropy = 8; bump.wrapS = bump.wrapT = THREE.RepeatWrapping; bump.repeat.set(sc.Wm / 1.5, sc.Hm / 1.5);
     var grassy = sp.kind === 'stade' || (sp.id === 'tennis' && o.surface === 'gazon'), clay = sp.id === 'tennis' && o.surface === 'terre';
     var surfMat = new THREE.MeshStandardMaterial({ map: K.tex(sc.canvas), bumpMap: bump, bumpScale: grassy || clay ? 0.008 : 0.002, roughness: grassy || clay ? 0.96 : sp.id === 'basket' ? 0.38 : 0.6, metalness: 0 });
     var path = 3, kitA = o.kit[1], kitB = o.kit[2];
@@ -1510,6 +1543,14 @@
   /* ---------- Compo en AR : vrais joueurs, vrai stade, vrai lieu ---------- */
   function lineup(stage, panel, setHint, data) {
     var S = setupScene(stage, { real: true, pitch: 0.95, dist: 1.6, limits: { dmin: 0.12, dmax: 9, pmin: 0.06, pmax: 1.53 } }); var THREE = S.THREE, K = Kit(THREE);
+    // écran en largeur (téléphone couché, plein écran) : le terrain passe en largeur et remplit l'écran
+    var wide = false, WIDE_D = 0.62;
+    S.onAspect = function (w, h) {
+      var full = stage.closest && stage.closest('.cbar-full'), wd = w / h > 1.25 && (!!full || h < 560);
+      if (wd === wide) return; wide = wd;
+      S.wideK = wd ? WIDE_D : 1; S.wideYaw = wd ? -Math.PI / 2 : 0; // même côté que la caméra TV
+      S.view.yaw += wd ? -Math.PI / 2 : Math.PI / 2; S.view.dist *= wd ? WIDE_D : 1 / WIDE_D; S.placeCam();
+    };
     var saved = LS.get('cb-lineup-draft', null);
     var L = saved && saved.v === 2 ? saved : { v: 2, sport: 'football', gender: 'h', team: (saved && saved.team) || TEAMS[0], kit: saved && saved.kit != null ? saved.kit : 1, forms: {}, names: {}, pos: {}, captain: {} };
     ['map', 'amb', 'style', 'surface', 'scale', 'decor'].forEach(function (k, i) { if (!L[k]) L[k] = ['photo', 'reel', 'reel', 'terre', 'agrandie', 'ile'][i]; }); if (!L.ball) L.ball = {}; if (!(L.sport in SPORTS)) L.sport = 'football';
@@ -1618,7 +1659,7 @@
       env.setExtent(stad.extent / u);
       var dk = { ile: 1, ponton: 0.92, parc: 0.95, quartier: 0.95, arene: 0.85, maquette: 0.75 }[decor()] || 1;
       var BS2 = onBoard() && boardStyle(); if (BS2 && !BS2.map) dk = 0.68;
-      S.view.dist = isle() ? dk * (cur.kind === 'stade' ? 2.3 : cur.kind === 'tennis' ? 2.6 : 2.5) : cur.kind === 'stade' ? 1.55 : cur.kind === 'tennis' ? 1.6 : 1.85; S.placeCam();
+      S.view.dist = (isle() ? dk * (cur.kind === 'stade' ? 2.3 : cur.kind === 'tennis' ? 2.6 : 2.5) : cur.kind === 'stade' ? 1.55 : cur.kind === 'tennis' ? 1.6 : 1.85) * (wide ? WIDE_D : 1); S.placeCam();
       ambience();
     }
     function loadMap() { if (!place || isle()) return; geo.load(place, sp(), L.map, stad.foot, function (a) { attr.textContent = a; }); geo.group.visible = !dioOn && !onBoard(); }
@@ -1639,34 +1680,83 @@
         return [Math.max(3, Math.min(97, px)), Math.max(2, Math.min(net ? 46 : 97, py))];
       });
     }
+    /* ----- Joueurs articulés et animés (course, passe, frappe, passe à la main) : mêmes joueurs que « Le match BE+ » ----- */
+    var RIG_SPORTS = { football: 1, rugby: 1, basket: 1, hand: 1, volley: 1, athle: 1, waterpolo: 1, tennis: 1, roller: 1 }, HAND_SPORTS = { rugby: 1, basket: 1, hand: 1, volley: 1 };
+    var SKIN_IDX = {}; SKINS.forEach(function (c, k) { SKIN_IDX[c] = k; });
+    function rigV() { if (!window.CasaMatch || !window.CasaMatch.Visuals) return null; try { return S.rigV || (S.rigV = window.CasaMatch.Visuals(THREE)); } catch (e) { return null; } }
+    function rigKit(a, b, c, d) { var key = [a, b, c, d].join('|'); S.rigKits = S.rigKits || {}; return S.rigKits[key] || (S.rigKits[key] = { shirt: a, shorts: b, socks: c, trim: d }); }
+    function makeFig(o, i, own, gk, hs) {
+      var V = RIG_SPORTS[sp().id] ? rigV() : null, sid = sp().id;
+      if (!V) { var f = buildPlayer(K, o); f.scale.setScalar(hs); if (own) f.rotation.y = Math.PI; return { fig: f }; }
+      var fem = o.gender === 'f', R = V.player(rigKit(o.shirt, o.shorts, o.sock || o.shirt, o.trim || '#ffffff'), { num: o.num, name: '', skin: (SKIN_IDX[o.skin] != null ? SKIN_IDX[o.skin] : i) % 5, hair: fem ? 3 : (i * 5 + 2) % 4, hcol: (i * 3 + 1) % 4, h: fem ? 1.72 : 1.8 + ((i * 7) % 5) * 0.02, keeper: !!gk && !o.swim, cap: !!o.captain, boot: i % 3, pony: fem,
+        gear: sid === 'roller' ? 'skates' : sid === 'tennis' ? 'racket' : null, swimCap: o.swim ? (o.cap || o.shirt) : null });
+      if (sid === 'roller') { var st0 = new THREE.Group(); R.arms[1].wr.add(st0); st0.position.y = -0.06; st0.rotation.x = 0.5; // crosse en plus des patins
+        var sh0 = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.015, 1.3, 6), new THREE.MeshStandardMaterial({ color: 0x1c1c1c, roughness: 0.4 })); sh0.position.y = -0.55; st0.add(sh0);
+        var bl0 = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.07, 0.3), new THREE.MeshStandardMaterial({ color: gk ? 0xf3f3f3 : 0xf2b33d, roughness: 0.5 })); bl0.position.set(0, -1.2, 0.12); st0.add(bl0); if (gk) st0.scale.set(1, 0.75, 1); }
+      R.root.traverse(function (m) { if (m.isMesh) { m.castShadow = true; m.receiveShadow = false; } });
+      var w = new THREE.Group(); w.add(R.root); w.scale.setScalar(hs / 1.8);
+      var s0 = { x: 0, z: 0, yaw: own ? Math.PI : 0, spd: 0, phase: i * 1.3, act: null, actT: 0, actDur: 0, actSide: 1, seed: i, style: o.swim ? 'swim' : sid === 'roller' ? 'skate' : null, stick: sid === 'roller' };
+      V.pose(R, s0, null);
+      return { fig: w, rig: R, st: s0 };
+    }
+    function disposeRig(t) {
+      t.rig.root.traverse(function (n) { if (n.isMesh && n.material && n.material.map) { n.material.map.dispose(); n.material.dispose(); } });
+      t.g.children.forEach(function (c) { if (c !== t.wrap) dispose(c); });
+    }
+    var animLast = 0;
+    function animRigs(now) {
+      var dt = animLast ? Math.min(0.1, (now - animLast) / 1000) : 0; animLast = now; if (!dt) return;
+      var V = S.rigV; if (!V) return; var k = hScale() / 1.8;
+      tokens.forEach(function (tk) {
+        if (!tk.rig) return; var p = tk.g.position, s = tk.st;
+        if (!tk.lp) tk.lp = p.clone();
+        var v = Math.hypot(p.x - tk.lp.x, p.z - tk.lp.z) / k / dt; tk.lp.copy(p);
+        s.spd += (Math.min(9, v) - s.spd) * Math.min(1, dt * 7);
+        s.phase = (s.phase + dt * (s.spd > 0.3 ? 0.9 + s.spd * 0.125 : 0.25) * Math.PI * 2) % (Math.PI * 2);
+        if (s.act) { s.actT += dt; if (s.actT >= s.actDur) s.act = null; }
+        V.pose(tk.rig, s, null);
+      });
+    }
+    // au début de chaque phase de la simulation : le joueur qui a le ballon fait la passe (au pied ou à la main) ou frappe ; on fête les buts
+    function rigActs(sm) {
+      var n = sm.steps.length, A = sm.steps[sm.i], B = sm.steps[(sm.i + 1) % n], id = sp().id; if (!A || !B || !A.ball || !B.ball || id === 'athle') return;
+      if (A.goal) tokens.forEach(function (tk, i) { if (tk.rig && tk.opp == null && A.pos[i] && Math.hypot(A.pos[i][0] - A.ball[0], A.pos[i][1] - A.ball[1]) < 30) { tk.st.act = 'celebrate'; tk.st.actT = 0; tk.st.actDur = 1.4; } });
+      var bd = Math.hypot(B.ball[0] - A.ball[0], B.ball[1] - A.ball[1]); if (bd < 4) return;
+      var best = null, md = 7;
+      tokens.forEach(function (tk, i) { if (!tk.rig) return; var pa = tk.opp != null ? A.opp && A.opp[tk.opp] : A.pos[i]; if (!pa) return; var d = Math.hypot(pa[0] - A.ball[0], pa[1] - A.ball[1]); if (d < md) { md = d; best = tk; } });
+      if (!best) return;
+      var big = !!B.goal || bd > 30 || (B.lob || 0) > 0.5, act = HAND_SPORTS[id] && !(id === 'rugby' && big && (B.lob || 0) > 0.5) ? 'throw' : big ? 'kick' : 'pass';
+      if (id === 'waterpolo') act = 'throw'; else if (id === 'tennis') { act = sm.i === 0 ? 'serve' : 'swing'; best.st.actSide = Math.random() < 0.6 ? 1 : -1; } else if (id === 'roller') act = 'slap';
+      else if (id === 'basket') act = B.goal ? 'shoot' : 'throw'; else if (id === 'hand' && B.goal) act = 'jumpthrow';
+      else if (id === 'volley') { var nx2 = sm.steps[(sm.i + 2) % n]; act = nx2 && nx2.goal ? 'set' : B.goal ? 'spike' : (sm.i === 0 ? 'dig' : 'set'); if (B.goal) act = 'spike'; }
+      best.st.act = act; best.st.actT = 0; best.st.actDur = act === 'shoot' || act === 'jumpthrow' || act === 'spike' ? 0.8 : act === 'serve' ? 0.9 : act === 'set' || act === 'dig' ? 0.5 : act === 'throw' ? 0.55 : act === 'swing' ? 0.6 : act === 'slap' ? (big ? 0.5 : 0.38) : big ? 0.5 : 0.36;
+    }
     function build() {
       if (sim) { sim = null; hush(); setSimBtn(); }
-      tokens.forEach(function (t) { S.root.remove(t.g); dispose(t.g); }); tokens = [];
+      tokens.forEach(function (t) { S.root.remove(t.g); if (t.rig) disposeRig(t); else dispose(t.g); }); tokens = []; clearJfqG(); jfqRes = null;
       var x = sp(), kit = KITS[L.kit], F = (L.pos[x.id] && L.pos[x.id].length === x.forms[form()].length) ? L.pos[x.id] : x.forms[form()], N = names(), C = cap(), hs = hScale();
       F.forEach(function (pct, i) {
         var gk = i === x.gk, lib = i === x.libero;
         var gender = L.gender === 'mixte' ? (i % 2 ? 'f' : 'h') : L.gender;
-        var fig = buildPlayer(K, { gender: gender, skin: SKINS[(i * 3 + 1) % SKINS.length], hair: HAIRS[(i * 5 + 2) % HAIRS.length], style: i,
+        var mk = makeFig({ gender: gender, skin: SKINS[(i * 3 + 1) % SKINS.length], hair: HAIRS[(i * 5 + 2) % HAIRS.length], style: i,
           shirt: gk ? (x.pool ? kit[1] : '#c6e03a') : lib ? kit[2] : kit[1], shorts: x.id === 'basket' ? kit[1] : (gk ? '#222222' : lerpCol(kit[1], '#000000', 0.35)), sock: gk ? '#222222' : kit[1], trim: kit[2],
-          captain: i === C, num: i + 1, swim: !!x.pool, cap: x.pool ? (gk ? '#d0473e' : kit[1]) : null, gear: x.id === 'roller' ? 'roller' : x.id === 'tennis' ? 'tennis' : x.id === 'athle' ? 'athle' : null });
-        fig.scale.setScalar(hs); fig.rotation.y = Math.PI;
+          captain: i === C, num: i + 1, swim: !!x.pool, cap: x.pool ? (gk ? '#d0473e' : kit[1]) : null, gear: x.id === 'roller' ? 'roller' : x.id === 'tennis' ? 'tennis' : x.id === 'athle' ? 'athle' : null }, i, true, gk, hs), fig = mk.fig;
         var grp = new THREE.Group(); grp.add(fig); grp.position.copy(toPos(pct));
         var ring = new THREE.Mesh(new THREE.RingGeometry(hs * 0.22, hs * 0.3, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: new THREE.Color(kit[2]).convertSRGBToLinear(), transparent: true, opacity: 0.85, depthWrite: false })); ring.position.y = 0.0015; grp.add(ring);
         if (L.lab !== 'aucune') { var numOnly = L.lab === 'num', spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: texFromCanvas(THREE, labelCanvas(i + 1, numOnly ? (i === C ? 'C' : '') : N[i] + (i === C ? ' (C)' : ''), kit), true), depthTest: false }));
         if (numOnly) spr.scale.set(0.07, 0.035, 1); else spr.scale.set(0.11, 0.055, 1); spr.position.y = hs * (x.pool ? 0.85 : 1.1) + 0.03; grp.add(spr); }
-        grp.userData.index = i; S.root.add(grp); tokens.push({ g: grp });
+        grp.userData.index = i; S.root.add(grp); tokens.push({ g: grp, rig: mk.rig, st: mk.st, wrap: mk.rig ? fig : null });
       });
       ball = buildBall(K, x.ball); var bs = Math.max(1, hs * u / 1.75) * 1.25 / u; ball.scale.setScalar(bs);
       // équipe adverse en face (à la demande) : système miroir, maillot d'une autre couleur, déplaçable au doigt
       if (oppOn()) oppBase().forEach(function (pct, j) {
         var ok = KITS[oppKit()], ogk = j === x.gk;
-        var fig = buildPlayer(K, { gender: L.gender === 'mixte' ? (j % 2 ? 'h' : 'f') : L.gender, skin: SKINS[(j * 5 + 3) % SKINS.length], hair: HAIRS[(j * 3 + 1) % HAIRS.length], style: j + 3,
-          shirt: ogk ? (x.pool ? ok[1] : '#e05a2a') : ok[1], shorts: ogk ? '#222222' : lerpCol(ok[1], '#000000', 0.35), sock: ogk ? '#222222' : ok[1], trim: ok[2], num: j + 1, swim: !!x.pool, cap: x.pool ? (ogk ? '#d0473e' : ok[1]) : null, gear: x.id === 'roller' ? 'roller' : x.id === 'tennis' ? 'tennis' : null });
-        fig.scale.setScalar(hs);
+        var mk = makeFig({ gender: L.gender === 'mixte' ? (j % 2 ? 'h' : 'f') : L.gender, skin: SKINS[(j * 5 + 3) % SKINS.length], hair: HAIRS[(j * 3 + 1) % HAIRS.length], style: j + 3,
+          shirt: ogk ? (x.pool ? ok[1] : '#e05a2a') : ok[1], shorts: ogk ? '#222222' : lerpCol(ok[1], '#000000', 0.35), sock: ogk ? '#222222' : ok[1], trim: ok[2], num: j + 1, swim: !!x.pool, cap: x.pool ? (ogk ? '#d0473e' : ok[1]) : null, gear: x.id === 'roller' ? 'roller' : x.id === 'tennis' ? 'tennis' : null }, j + 3, false, ogk, hs), fig = mk.fig;
         var grp = new THREE.Group(); grp.add(fig); grp.position.copy(toPos(pct));
         var ring = new THREE.Mesh(new THREE.RingGeometry(hs * 0.22, hs * 0.3, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: new THREE.Color(ok[2]).convertSRGBToLinear(), transparent: true, opacity: 0.85, depthWrite: false })); ring.position.y = 0.0015; grp.add(ring);
         if (L.lab !== 'aucune') { var spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: texFromCanvas(THREE, labelCanvas(j + 1, '', ok), true), depthTest: false })); spr.scale.set(0.07, 0.035, 1); spr.position.y = hs * (x.pool ? 0.85 : 1.1) + 0.025; grp.add(spr); }
-        grp.userData.index = 'o' + j; S.root.add(grp); tokens.push({ g: grp, opp: j });
+        grp.userData.index = 'o' + j; S.root.add(grp); tokens.push({ g: grp, opp: j, rig: mk.rig, st: mk.st, wrap: mk.rig ? fig : null });
       });
       var bp = L.ball[x.id] || x.ballAt || [50, 50]; ball.position.copy(toPos(bp)); ball.userData.index = 'ball'; S.root.add(ball); tokens.push({ g: ball });
       if (typeof renderDraw === 'function' && drawBar) renderDraw();
@@ -1746,6 +1836,7 @@
       else if (String(drag.userData.index).charAt(0) === 'o') { var O = oppBase().slice(); O[+String(drag.userData.index).slice(1)] = fromPos(drag.position); L.oppPos = L.oppPos || {}; L.oppPos[x.id] = O; }
       else { var F = ((L.pos[x.id] && L.pos[x.id].length === x.forms[form()].length) ? L.pos[x.id] : x.forms[form()]).slice(); F[drag.userData.index] = fromPos(drag.position); L.pos[x.id] = F; }
       bounce(drag); save(); drag = null; lift = 0;
+      if (jfqRes) askJfq(true);
     }
     stage.addEventListener('pointerdown', function (e) { if (hand.mode === 'drag') return; var o = pick(e); if (o) { drag = o; stage.setPointerCapture(e.pointerId); setHint(dragLabel(o)); } });
     stage.addEventListener('pointermove', function (e) { if (drag && hand.mode !== 'drag') moveDrag(e); });
@@ -1821,7 +1912,7 @@
     orbitControls(S, stage, function (e) { return drawOn || !!pick(e); });
     S.tick = function (t) {
       env.tick(); if (stad) stad.ticks.forEach(function (f) { f(t); }); roomTick();
-      if (sim) simTick(performance.now()); camTick(); if (sim) return;
+      if (sim) simTick(performance.now()); animRigs(performance.now()); camTick(); if (sim) return;
       if (bounceT) { var k = (performance.now() - bounceT.t0) / 700; if (k > 1) { bounceT.g.position.y = y0u; bounceT = null; } else bounceT.g.position.y = y0u + Math.abs(Math.sin(k * Math.PI * 2.5)) * (1 - k) * 0.03; }
     };
     S.onCamera = function (on) { dioOn = on; applySupport(); setHint(on ? 'Joueurs, ballon et lignes du terrain posés sur l’image de votre caméra' : 'Faites glisser un joueur ou le ballon · deux doigts pour zoomer'); };
@@ -2080,7 +2171,17 @@
     crowdSel.value = PUBLICS[L.crowd] ? L.crowd : 'off'; crowdSel.onchange = function () { L.crowd = crowdSel.value; save();
       if (L.crowd === 'off') foule.calm(); else if (sim) { foule.start(); foule.heat(sim.steps[sim.i].heat || 0); }
       if (L.crowd !== 'off' && !(window.AudioContext || window.webkitAudioContext)) toast('Ce navigateur ne sait pas jouer l’ambiance du public'); };
-    function setSimBtn() { simBtn.innerHTML = sim ? tl('■', 'Arrêter') : tl('▶', 'Simuler'); simBtn.setAttribute('aria-pressed', String(!!sim)); }
+    // vitesse de la simulation (×0,5 à ×2), gardée dans les réglages
+    var SPDS = [0.5, 1, 1.5, 2];
+    function simSpd() { return SPDS.indexOf(L.simSpd) >= 0 ? L.simSpd : 1; }
+    function spdTxt(v) { return '×' + String(v).replace('.', ','); }
+    var spdBtn = tool('⏩', 'Vitesse ' + spdTxt(simSpd()), function () {
+      var old = simSpd(), nv = SPDS[(SPDS.indexOf(old) + 1) % SPDS.length], now = performance.now();
+      if (sim && !sim.pending) sim.t0 = now - (now - sim.t0) * old / nv; // le mouvement en cours garde sa place
+      L.simSpd = nv; save(); spdBtn.innerHTML = tl('⏩', 'Vitesse ' + spdTxt(nv)); toast('Vitesse de la simulation : ' + spdTxt(nv));
+    }, 'Vitesse de la simulation : touchez pour changer (×0,5, ×1, ×1,5, ×2)');
+    spdBtn.style.display = 'none';
+    function setSimBtn() { simBtn.innerHTML = sim ? tl('■', 'Arrêter') : tl('▶', 'Simuler'); simBtn.setAttribute('aria-pressed', String(!!sim)); spdBtn.style.display = sim ? '' : 'none'; }
     function stepText(s) { var lg = L.voice && L.voice !== 'off' ? L.voice : 'fr'; return (s.say && s.say[lg]) || s.label || ''; }
     function sayStep(s) {
       var txt = stepText(s); if (txt) setHint(txt);
@@ -2096,27 +2197,125 @@
       // intensité de chaque phase : calme à la relance, monte jusqu'au but (3), retombe ensuite
       var gi = -1; steps.forEach(function (s, i) { if (s.goal && gi < 0) gi = i; });
       steps.forEach(function (s, i) { s.heat = s.goal ? 3 : gi > 0 && i < gi ? Math.min(2, Math.floor(i / gi * 3)) : 0; });
-      drag = null; bounceT = null; sim = { steps: steps, i: 0, t0: performance.now() }; setSimBtn();
+      drag = null; bounceT = null; sim = { steps: steps, i: 0, t0: performance.now() }; setSimBtn(); rigActs(sim);
       sayStep(steps[1]); // lancé dans le geste du doigt : indispensable pour que l'iPhone accepte de parler
+    }
+    // « Le match BE+ » (js/match-be.js) : match complet simulé avec la compo, le maillot et les noms saisis ici
+    function openPostes(label) {
+      if (!window.CasaPostes) { toast('Bibliothèque des postes indisponible'); return; }
+      window.CasaPostes.open({ sport: sp().id, poste: label, direct: !!label });
+    }
+    /* ----- « Je fais quoi ? » : conseil de placement pour un joueur dans la situation posée sur le terrain (js/je-fais-quoi.js) ----- */
+    var jfqG = null, jfqRes = null;
+    function clearJfqG() { if (jfqG) { S.root.remove(jfqG); dispose(jfqG); jfqG = null; } }
+    function jfqWho() { var x = sp(), n = x.forms[form()].length, w = L.jfqWho && L.jfqWho[x.id]; return w != null && w < n ? w : Math.min(1, n - 1); }
+    function drawJfq(r, from) {
+      clearJfqG(); if (!r || !r.target || !from) return;
+      jfqG = new THREE.Group(); jfqG.position.y = y0u + 0.003;
+      var a = toPos(from), z = toPos(r.target); a.y = 0; z.y = 0;
+      var mat = function () { return new THREE.MeshBasicMaterial({ color: new THREE.Color(r.kind === 'course' ? '#3fd0ff' : '#f2b33d'), transparent: true, opacity: 0.95, depthWrite: false, depthTest: false, side: THREE.DoubleSide, toneMapped: false }); };
+      var d = a.distanceTo(z), hs = hScale();
+      if (d > 0.01) {
+        var dir = new THREE.Vector3().subVectors(z, a).normalize(), h = Math.min(0.045, d * 0.4), e = z.clone().addScaledVector(dir, -h * 0.8);
+        var line = new THREE.Mesh(ribbon([a, e], 0.013, r.kind === 'course', false), mat()); line.renderOrder = 6; jfqG.add(line);
+        var n = new THREE.Vector3(-dir.z, 0, dir.x), tg = new THREE.BufferGeometry();
+        tg.setAttribute('position', new THREE.Float32BufferAttribute([z.x, 0, z.z, z.x - dir.x * h + n.x * h * 0.6, 0, z.z - dir.z * h + n.z * h * 0.6, z.x - dir.x * h - n.x * h * 0.6, 0, z.z - dir.z * h - n.z * h * 0.6], 3));
+        var head = new THREE.Mesh(tg, mat()); head.renderOrder = 6; jfqG.add(head);
+      }
+      if (r.kind === 'course') { var ring = new THREE.Mesh(new THREE.RingGeometry(hs * 0.3, hs * 0.4, 32).rotateX(-Math.PI / 2), mat()); ring.position.set(z.x, 0, z.z); ring.renderOrder = 6; jfqG.add(ring); }
+      var me = new THREE.Mesh(new THREE.RingGeometry(hs * 0.34, hs * 0.44, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: new THREE.Color('#f2b33d'), transparent: true, opacity: 0.9, depthWrite: false, depthTest: false, side: THREE.DoubleSide, toneMapped: false }));
+      me.position.set(a.x, 0, a.z); me.renderOrder = 6; jfqG.add(me);
+      S.root.add(jfqG);
+    }
+    function askJfq(quiet) {
+      var x = sp(); if (!window.CasaJFQ) { toast('« Je fais quoi ? » n’est pas encore chargé'); return; }
+      if (x.id === 'athle') { toast('Pas de situation de jeu collectif en athlétisme'); return; }
+      if (sim) stopSim();
+      var F = curPos(), who = jfqWho();
+      var r = window.CasaJFQ.advise({ sport: x.id, len: x.len, wid: x.wid, P: F, O: oppOn() ? cpy(oppBase()) : [], ball: (L.ball[x.id] || x.ballAt || [50, 50]).slice(), who: who, base: x.forms[form()], postes: (x.postes && x.postes[form()]) || [], names: names(), gk: x.gk, oppGk: oppOn() && x.gk >= 0 ? x.gk : null });
+      jfqRes = r; drawJfq(r, F[who]);
+      if (r) setHint(names()[who] + ' : ' + r.title);
+      if (L.tab === 'jfq' || !quiet) { if (L.tab !== 'jfq') { L.tab = 'jfq'; save(); } renderPanel(); }
+    }
+    function jfqExample(ex) {
+      var x = sp(); if (sim) stopSim();
+      if (ex.form && x.forms[ex.form]) L.forms[x.id] = ex.form;
+      L.opp = L.opp || {}; L.opp[x.id] = true; L.oppForm = L.oppForm || {}; if (ex.oppForm && x.forms[ex.oppForm]) L.oppForm[x.id] = ex.oppForm;
+      if (L.oppPos) L.oppPos[x.id] = null;
+      var s2 = window.CasaJFQ.build(ex, x.forms[form()], oppBase());
+      L.pos[x.id] = s2.pos; L.oppPos = L.oppPos || {}; L.oppPos[x.id] = s2.opp; L.ball[x.id] = s2.ball; L.jfqWho = L.jfqWho || {}; L.jfqWho[x.id] = s2.who;
+      save(); build(); askJfq(true); renderPanel();
+      setView(1.3, x.kind === 'stade' ? 1.9 : 1.7, 0); // vue du dessus, terrain entier, pour lire la situation
+    }
+    function openMatch() {
+      if (!window.CasaMatch) { toast('Le match n’est pas encore chargé, réessayez dans un instant'); return; }
+      if (sim) stopSim(); var x = sp();
+      if (x.id !== 'football') { // les autres disciplines : même écran, moteur propre à chaque sport
+        if (!window.CasaMatchSports || !window.CasaMatchSports.supports(x.id)) { toast('Le match n’est pas encore chargé, réessayez dans un instant'); return; }
+        st.paused = true;
+        window.CasaMatchSports.open({ sport: x.id, team: L.team, kit: KITS[L.kit], oppKit: KITS[oppKit()], form: form(), oppForm: oppOn() ? oppForm() : form(), names: names().slice(), cap: cap(), gender: L.gender, decor: decor(), surface: L.surface,
+          onClose: function () { if (st) st.paused = false; } });
+        return;
+      }
+      st.paused = true;
+      window.CasaMatch.open({ team: L.team, kit: KITS[L.kit], oppKit: KITS[oppKit()], form: form(), oppForm: oppOn() ? oppForm() : '4-4-2', names: names().slice(), cap: cap(),
+        onClose: function () { if (st) st.paused = false; } });
     }
     function stopSim() { if (!sim) return; sim = null; hush(); setSimBtn(); build(); setHint(dioOn ? 'Joueurs, ballon et lignes du terrain posés sur l’image de votre caméra' : 'Faites glisser un joueur ou le ballon · deux doigts pour zoomer'); }
     function angTo(a, b, k) { var d = Math.atan2(Math.sin(b - a), Math.cos(b - a)); return a + d * k; }
     function simTick(now) {
-      var s = sim, n = s.steps.length, k = (now - s.t0) / (s.steps[(s.i + 1) % n].dur || 1600);
+      var s = sim, n = s.steps.length, k = (now - s.t0) * simSpd() / (s.steps[(s.i + 1) % n].dur || 1600);
       // on passe à l'action suivante quand le mouvement est fini ET que le commentateur a fini sa phrase
       if (s.pending && now >= s.t0) { s.pending = false; sayStep(s.steps[1]); }
-      if (s.seance && s.i === n - 1) { if (!s.endAt) s.endAt = now + 1500; if (now >= s.endAt) { var film = s.film; stopSim(); if (film && rec) stopRec(); return; } k = 0; }
-      else if (k >= 1 && !s.talking) { s.i = (s.i + 1) % n; s.t0 = now; k = 0; if (!(s.seance && s.i === n - 1)) sayStep(s.steps[(s.i + 1) % n]); }
+      if (s.seance && s.i === n - 1) { if (!s.endAt) s.endAt = now + 1500 / simSpd(); if (now >= s.endAt) { var film = s.film; stopSim(); if (film && rec) stopRec(); return; } k = 0; }
+      else if (k >= 1 && !s.talking) { s.i = (s.i + 1) % n; s.t0 = now; k = 0; rigActs(s); if (!(s.seance && s.i === n - 1)) sayStep(s.steps[(s.i + 1) % n]); }
       k = Math.max(0, Math.min(1, k));
       var A = s.steps[s.i], B = s.steps[(s.i + 1) % n], still = B.still == null ? 0.3 : B.still, m = Math.min(1, k / (1 - still || 1));
-      var e = B.lin ? m : m * m * (3 - 2 * m), moving = m < 1, hs = hScale();
+      // trajectoires fluides : courbe passant par les positions précédente et suivante (pas d'arrêt sec entre deux phases), vitesse douce au départ et à l'arrivée
+      var e = B.lin ? m : 0.45 * m + 0.55 * m * m * (3 - 2 * m), moving = m < 1, hs = hScale();
+      var P0 = s.steps[(s.i + n - 1) % n], P3 = s.steps[(s.i + 2) % n], curve = !s.seance || (s.i > 0 && s.i < n - 2);
       tokens.forEach(function (tk, i) {
-        var g = tk.g, op = tk.opp != null, pa = op ? A.opp && A.opp[tk.opp] : A.pos[i], pb = op ? B.opp && B.opp[tk.opp] : B.pos[i]; if (g === ball || !pa || !pb) return;
-        var a = toPos(pa), b = toPos(pb), dx = b.x - a.x, dz = b.z - a.z, run = moving && Math.hypot(dx, dz) > 0.004;
-        g.position.lerpVectors(a, b, e); g.position.y = y0u + (run ? Math.abs(Math.sin(now / 85)) * hs * 0.12 : 0);
-        g.rotation.y = angTo(g.rotation.y, run ? (op ? Math.atan2(dx, dz) : Math.atan2(-dx, -dz)) : 0, 0.18);
+        var g = tk.g, op = tk.opp != null, pick = function (st) { return st ? (op ? st.opp && st.opp[tk.opp] : st.pos[i]) : null; }, pa = pick(A), pb = pick(B); if (g === ball || !pa || !pb) return;
+        var a = toPos(pa), b = toPos(pb), q0 = curve && pick(P0) ? toPos(pick(P0)) : a, q3 = curve && pick(P3) ? toPos(pick(P3)) : b;
+        var ox = g.position.x, oz = g.position.z, t = e, t2 = t * t, t3 = t2 * t;
+        var cr = function (p0, p1, p2, p3) { return 0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 + (-p0 + 3 * p1 - 3 * p2 + p3) * t3); };
+        if (a.distanceTo(b) < 1e-5) g.position.copy(a); else { g.position.x = cr(q0.x, a.x, b.x, q3.x); g.position.z = cr(q0.z, a.z, b.z, q3.z); }
+        var dx = g.position.x - ox, dz = g.position.z - oz, run = moving && Math.hypot(dx, dz) > 1e-4;
+        g.position.y = y0u + (run && !tk.rig ? Math.abs(Math.sin(now / 85)) * hs * 0.12 : 0);
+        g.rotation.y = angTo(g.rotation.y, run ? (op ? Math.atan2(dx, dz) : Math.atan2(-dx, -dz)) : 0, run ? 0.14 : 0.04);
       });
-      if (ball) { var ba = toPos(A.ball), bb = toPos(B.ball), d = ba.distanceTo(bb); ball.position.lerpVectors(ba, bb, e); ball.position.y = y0u + Math.sin(Math.PI * Math.min(1, e)) * Math.min(0.08, d * 0.12) * (B.lob == null ? 0.15 : B.lob) * (moving ? 1 : 0); }
+      if (ball && !placeBall(s, A, B, m, e, moving, now, hs)) { var ba = toPos(A.ball), bb = toPos(B.ball), d = ba.distanceTo(bb); ball.position.lerpVectors(ba, bb, e); ball.position.y = y0u + Math.sin(Math.PI * Math.min(1, e)) * Math.min(0.08, d * 0.12) * (B.lob == null ? 0.15 : B.lob) * (moving ? 1 : 0); }
+    }
+    /* ----- Le ballon selon les règles de chaque discipline : au pied (football), dans les mains (handball, rugby, water-polo),
+       en dribble (basket), au bout de la crosse (roller). Il reste collé au porteur, part au début de l'action et arrive
+       dans les mains (ou les pieds) du receveur. Au rugby, la passe part vers l'arrière, avant que le receveur ne s'élance. ----- */
+    var BALL_MODE = { football: 'pied', hand: 'main', rugby: 'main', waterpolo: 'nage', basket: 'dribble', roller: 'crosse' };
+    function holderOf(st, bp) { var best = null, md = 8; if (!st || !bp) return null; tokens.forEach(function (tk, i) { if (!tk.g || tk.g === ball) return; var q = tk.opp != null ? st.opp && st.opp[tk.opp] : st.pos[i]; if (!q) return; var d = Math.hypot(q[0] - bp[0], q[1] - bp[1]); if (d < md) { md = d; best = tk; } }); return best; }
+    function handPos(tk, mode, hs, now) {
+      var g = tk.g, r = g.rotation.y, op = tk.opp != null, fx = op ? Math.sin(r) : -Math.sin(r), fz = op ? Math.cos(r) : -Math.cos(r), sx = -fz, sz = fx, v = new THREE.Vector3(g.position.x, y0u, g.position.z);
+      if (mode === 'pied') { v.x += fx * hs * 0.2; v.z += fz * hs * 0.2; }
+      else if (mode === 'crosse') { v.x += fx * hs * 0.42 + sx * hs * 0.12; v.z += fz * hs * 0.42 + sz * hs * 0.12; }
+      else if (mode === 'dribble') { v.x += fx * hs * 0.12 + sx * hs * 0.2; v.z += fz * hs * 0.12 + sz * hs * 0.2; v.y += hs * 0.42 * Math.abs(Math.sin(now / 190 + (tk.st ? tk.st.seed : 0))); }
+      else if (mode === 'nage') { v.x += fx * hs * 0.1 + sx * hs * 0.1; v.z += fz * hs * 0.1 + sz * hs * 0.1; v.y += hs * 0.38; }
+      else { v.x += fx * hs * 0.14 + sx * hs * 0.1; v.z += fz * hs * 0.14 + sz * hs * 0.1; v.y += hs * 0.55; }
+      return v;
+    }
+    function placeBall(s, A, B, m, e, moving, now, hs) {
+      var mode = BALL_MODE[sp().id]; if (!mode || !A.ball || !B.ball) return false;
+      var c = s.bc && s.bc.i === s.i ? s.bc : (s.bc = { i: s.i, a: holderOf(A, A.ball), b: holderOf(B, B.ball), rel: null });
+      if (!c.a) return false;
+      tokens.forEach(function (tk) { if (tk.st) { tk.st.dribble = mode === 'dribble' && (tk === c.a || tk === c.b); tk.st.hold = mode === 'main' && sp().id === 'rugby' && (tk === c.a || tk === c.b); } });
+      var target = c.b ? null : toPos(B.ball); if (!c.b && !B.goal && !moving) return false;
+      if (c.b === c.a || (!c.b && !B.goal && Math.hypot(B.ball[0] - A.ball[0], B.ball[1] - A.ball[1]) < 4)) { ball.position.copy(handPos(c.a, mode, hs, now)); return true; } // il garde le ballon
+      var pA = function (tk) { var i = tokens.indexOf(tk); return tk.opp != null ? A.opp && A.opp[tk.opp] : A.pos[i]; }, qa = pA(c.a), qb = c.b && pA(c.b);
+      var dist = c.b && qa && qb ? Math.hypot(qb[0] - qa[0], qb[1] - qa[1]) : 30, r0 = 0.05, fd = Math.max(0.18, Math.min(0.6, dist / (mode === 'pied' ? 75 : 60))), f = Math.max(0, Math.min(1, (m - r0) / fd));
+      if (m < r0) { ball.position.copy(handPos(c.a, mode, hs, now)); return true; }
+      if (!c.rel) c.rel = handPos(c.a, mode === 'dribble' ? 'main' : mode, hs, now);
+      var end = c.b ? handPos(c.b, mode === 'dribble' ? 'main' : mode, hs, now) : new THREE.Vector3(target.x, y0u + (sp().id === 'basket' ? hs * 1.7 : hs * 0.3), target.z);
+      if (f >= 1) { ball.position.copy(c.b ? handPos(c.b, mode, hs, now) : end); if (!c.b && sp().id === 'basket') ball.position.y = Math.max(y0u, end.y - (m - r0 - fd) * hs * 6); return true; }
+      var lob = B.lob == null ? (mode === 'pied' || mode === 'crosse' ? 0.15 : 0.35) : B.lob, d = c.rel.distanceTo(end);
+      ball.position.lerpVectors(c.rel, end, f); ball.position.y += Math.sin(Math.PI * f) * Math.min(0.08, d * 0.12) * (mode === 'crosse' ? 0 : lob);
+      if (mode === 'pied' && lob < 0.35) ball.position.y = Math.max(y0u, ball.position.y); return true;
     }
     /* ----- Outils du coach : vidéo (montage avec pause), affichage sur la TV ----- */
     var rec = null, recBtn = tool('⏺', 'Vidéo', function () { if (rec) stopRec(); else startRec(); }, 'Enregistrer une vidéo');
@@ -2173,7 +2372,7 @@
       var type = r.type || 'video/webm', blob = new Blob(r.chunks, { type: type }), url = URL.createObjectURL(blob), ext = /mp4/.test(type) ? 'mp4' : 'webm';
       var name = 'casabesports-' + sp().id + '-' + new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '') + '.' + ext;
       var o = el('div', { class: 'cbar-shot', role: 'dialog', 'aria-label': 'Votre vidéo', style: 'justify-content:flex-start;overflow-y:auto;padding-top:calc(env(safe-area-inset-top,0px) + 1rem)' });
-      var vid = el('video', { src: url, controls: '', playsinline: '', style: 'position:relative;inset:auto;flex:none;width:100%;max-width:720px;height:44vh;object-fit:contain;border-radius:8px;background:#000' }); o.appendChild(vid);
+      var vid = el('video', { src: url, controls: '', playsinline: '', style: 'position:relative;inset:auto;flex:none;width:100%;max-width:720px;height:44vh;object-fit:contain;border-radius:0;background:#000' }); o.appendChild(vid);
       o.appendChild(el('div', { style: 'font-size:13px;color:#c9d6e3;text-align:center;max-width:520px' }, 'Votre montage est prêt. « Enregistrer » le garde sur l’appareil (sur iPhone : Partager › Enregistrer la vidéo). Le commentaire de la voix du téléphone apparaît en sous-titres ; votre voix est enregistrée si le micro était autorisé.'));
       var row = el('div', { class: 'cbar-row', style: 'justify-content:center' });
       row.appendChild(btn('Enregistrer / Partager', function () {
@@ -2239,11 +2438,14 @@
     (function () { var p0 = null; stage.addEventListener('pointerdown', function (e) { p0 = drawOn || pick(e) ? null : { x: e.clientX, y: e.clientY }; });
       stage.addEventListener('pointermove', function (e) { if (p0 && L.angle !== 'libre' && Math.hypot(e.clientX - p0.x, e.clientY - p0.y) > 12) { p0 = null; setAngle('libre'); setHint('Vue libre : tournez et zoomez au doigt'); } });
       stage.addEventListener('pointerup', function () { p0 = null; }); })();
-    S.stageButtons = [drawBtn, simBtn, recBtn, recPause, angleTool, tvBtn];
+    var matchBtn = tool('▶', 'Match', function () { openMatch(); }, 'Regarder un match avec vos consignes'); S.matchBtn = matchBtn;
+    var jfqBtn = tool('❓', 'Je fais quoi ?', function () { askJfq(); }, 'Où me placer dans cette situation de match ?');
+    var postesBtn = tool('📚', 'Postes', function () { openPostes(); }, 'Bibliothèque des postes : rôle, zone et déplacements de chaque poste');
+    S.stageButtons = [drawBtn, simBtn, spdBtn, jfqBtn, matchBtn, postesBtn, recBtn, recPause, angleTool, tvBtn];
     S.stop = function () { sim = null; hush(); if (rec) stopRec(); try { if (foule.ctx()) foule.ctx().close(); } catch (e) {} };
     function sel(label, opts, cur0, fn) { var s = el('select', { 'aria-label': label, title: label }); opts.forEach(function (o) { var op = el('option', { value: o[0] }, o[1]); if (String(o[0]) === String(cur0)) op.selected = true; s.appendChild(op); }); s.onchange = function () { fn(s.value); }; return s; }
     function compoText(sep) { var x = sp(), N = names(), C = cap(); return L.team + ' · ' + x.label + ' (' + form() + ')' + sep + N.map(function (n, i) { return (sep === '\n' ? (i + 1) + '. ' : '') + n + (i === C ? ' (C)' : ''); }).join(sep === '\n' ? '\n' : ', '); }
-    function setView(p, d, y) { setAngle('libre'); S.target.set(0, S.target.y, 0); S.view.pitch = p; S.view.dist = d; if (y != null) S.view.yaw = y; S.placeCam(); }
+    function setView(p, d, y) { setAngle('libre'); S.target.set(0, S.target.y, 0); S.view.pitch = p; S.view.dist = d * (S.wideK || 1); if (y != null) S.view.yaw = y + (S.wideYaw || 0); S.placeCam(); }
     function addPlace() {
       var q = window.prompt('Nom de la commune (en France) :'); if (!q) return;
       fetch('https://geo.api.gouv.fr/communes?nom=' + encodeURIComponent(q) + '&fields=nom,centre,codeDepartement&boost=population&limit=1').then(function (r) { return r.json(); }).then(function (a) {
@@ -2320,10 +2522,11 @@
     }
     renderPanelRef = renderPanel;
     // panneau sous le terrain en trois onglets : on ne voit que ce dont on a besoin
-    var TABS = [['equipe', 'Compo'], ['seance', 'Séance'], ['match', 'Match'], ['decor', 'Terrain']];
+    var TABS = [['equipe', 'Compo'], ['jfq', 'Je fais quoi ?'], ['seance', 'Séance'], ['match', 'Match'], ['decor', 'Terrain']];
     function renderPanel() {
       var keep = panel.scrollTop; panel.innerHTML = '';
       var x = sp(), tab = TABS.some(function (t) { return t[0] === L.tab; }) ? L.tab : 'equipe';
+      if (S.matchBtn) { var mOk = x.id === 'football' ? !!window.CasaMatch : !!(window.CasaMatchSports && window.CasaMatchSports.supports(x.id)); S.matchBtn.style.display = mOk ? '' : 'none'; S.matchBtn.innerHTML = tl('▶', x.id === 'athle' ? 'Course' : 'Match'); }
       var tabs = el('div', { class: 'cbar-tabs', role: 'tablist' });
       // fiche d'avant-match : l'essentiel lisible d'un coup d'œil (à projeter ou à montrer au groupe)
       var NB = names(), CB = cap(), brief = el('div', { class: 'cbar-brief' });
@@ -2348,7 +2551,8 @@
         lbl('Feuille de match · C = capitaine');
         var g = el('div', { class: 'cbar-grid' }), P = x.postes[form()], N = names(), C = cap();
         N.forEach(function (n, i) {
-          var lab = el('label', null, '<span class="cbar-num">' + (i + 1) + '</span><span class="cbar-pos">' + esc(P[i]) + '</span>');
+          var lab = el('label', null, '<span class="cbar-num">' + (i + 1) + '</span><span class="cbar-pos" role="button" tabindex="0" title="Voir la fiche du poste" style="cursor:pointer;text-decoration:underline dotted">' + esc(P[i]) + '</span>');
+          lab.querySelector('.cbar-pos').addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); openPostes(P[i]); });
           var inp = el('input', { value: n, 'aria-label': 'Joueur ' + (i + 1) }); inp.onchange = function () { names()[i] = inp.value.slice(0, 18) || ('Joueur ' + (i + 1)); save(); build(); if (i === cap()) renderPanel(); };
           var cb = el('button', { type: 'button', title: 'Capitaine', 'aria-label': 'Nommer ' + n + ' capitaine', class: 'cbar-btn', 'aria-pressed': String(i === C), onclick: function () { L.captain[x.id] = i; save(); build(); renderPanel(); } }, 'C');
           lab.appendChild(inp); lab.appendChild(cb); g.appendChild(lab);
@@ -2365,10 +2569,40 @@
           else { LS.set('cb-lineup-pending', txt); toast('Compo prête : ouvrez le Club House pour la publier'); }
         }));
         r2.appendChild(btn('📖 Règlement', function () { showRules(x.id); }));
+        r2.appendChild(btn('📚 Postes', function () { openPostes(); }));
         r2.appendChild(btn('Réinitialiser', function () { L.pos[x.id] = null; L.ball[x.id] = null; save(); build(); }));
         body.appendChild(r2);
+      } else if (tab === 'jfq') {
+        lbl('Je fais quoi ? · où me placer');
+        if (x.id === 'athle') body.appendChild(el('p', { class: 'cbar-note' }, 'En athlétisme, il n’y a pas de situation de jeu collectif : consultez plutôt les fiches des postes (📚 Postes).'));
+        else {
+          body.appendChild(el('p', { class: 'cbar-note' }, 'Placez vos joueurs, l’adversaire et le ballon comme dans une situation de match (faites-les glisser sur le terrain), choisissez le joueur, puis touchez <b style="color:#f2b33d">❓ Je fais quoi ?</b>. La flèche montre quoi faire : <b style="color:#3fd0ff">bleue</b> = se déplacer, <b style="color:#f2b33d">or</b> = passer ou frapper. Le conseil se met à jour quand vous déplacez quelqu’un.'));
+          var PJ = (x.postes && x.postes[form()]) || [], NJ = names(), wj = jfqWho();
+          grid([['Le joueur', sel('Le joueur', NJ.map(function (n, i) { return [i, (i + 1) + '. ' + n + (PJ[i] ? ' · ' + PJ[i] : '')]; }), wj, function (v) { L.jfqWho = L.jfqWho || {}; L.jfqWho[x.id] = +v; save(); askJfq(true); renderPanel(); })],
+            ['Adversaire', sel('Adversaire', [['0', 'Sans adversaire'], ['1', 'Avec une équipe adverse']], oppOn() ? '1' : '0', function (v) { L.opp = L.opp || {}; L.opp[x.id] = v === '1'; save(); build(); renderPanel(); })]]);
+          var rj = el('div', { class: 'cbar-row' }); rj.appendChild(btn('❓ Je fais quoi ?', function () { askJfq(); }, true));
+          if (jfqRes) rj.appendChild(btn('Effacer le conseil', function () { jfqRes = null; clearJfqG(); renderPanel(); }));
+          body.appendChild(rj);
+          if (!oppOn()) body.appendChild(el('p', { class: 'cbar-note' }, 'Conseil plus précis avec l’équipe adverse sur le terrain (marquage, espaces libres, hors-jeu).'));
+          if (jfqRes) {
+            var bx = el('div', { class: 'cbar-jfq', role: 'status' }, '<b>' + esc(NJ[wj] + ' : ' + jfqRes.title) + '</b><ul>' + jfqRes.lines.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>');
+            var ra = el('div', { class: 'cbar-row', style: 'margin:0' });
+            if (jfqRes.kind === 'course' && jfqRes.target) ra.appendChild(btn('Placer le joueur ici', function () { var F2 = curPos(); F2[wj] = jfqRes.target.slice(); L.pos[x.id] = F2; save(); build(); askJfq(true); renderPanel(); }, true));
+            if (jfqRes.kind === 'passe' && jfqRes.target) ra.appendChild(btn('Jouer la passe', function () { L.ball[x.id] = jfqRes.target.slice(); save(); build(); askJfq(true); renderPanel(); }, true));
+            if (jfqRes.fiche) ra.appendChild(btn('📚 Fiche du poste', function () { openPostes(PJ[wj]); }));
+            bx.appendChild(ra); body.appendChild(bx);
+          }
+          var EXS = window.CasaJFQ ? window.CasaJFQ.examples(x.id) : [];
+          if (EXS.length) {
+            lbl('Exemples de situations');
+            var ge = el('div', { class: 'cbar-exs' });
+            EXS.forEach(function (ex) { ge.appendChild(el('button', { type: 'button', class: 'cbar-btn cbar-ex', onclick: function () { jfqExample(ex); } }, '<b>' + esc(ex.t) + '</b><span>' + esc(ex.q) + '</span>')); });
+            body.appendChild(ge);
+          } else body.appendChild(el('p', { class: 'cbar-note' }, 'Pas encore d’exemple tout prêt pour cette discipline : placez la situation vous-même, le conseil fonctionne aussi.'));
+        }
       } else if (tab === 'seance') {
         var z = seance();
+        lbl('Séance en 3D');
         body.appendChild(el('p', { class: 'cbar-note' }, 'Placez les joueurs et le ballon au doigt, écrivez la consigne, puis <b>« Ajouter l’étape »</b>. Recommencez pour chaque temps de jeu : la lecture enchaîne les déplacements.'));
         grid([
           ['Arrière-plan', sel('Arrière-plan', SUPPORTS, BOARD[L.support] ? L.support : 'pelouse', function (v) { L.support = v; save(); buildField(); })],
@@ -2403,6 +2637,21 @@
         body.appendChild(el('p', { class: 'cbar-note' }, 'La vidéo, la capture et le PDF sortent au format choisi (' + esc(FORMATS[L.fmt || 'ecran'][0]) + '), avec les consignes en sous-titres. Sur iPhone : Partager › Enregistrer la vidéo ou Instagram.'));
         if (z.steps.length) { var rz = el('div', { class: 'cbar-row' }); rz.appendChild(btn('Tout effacer', function () { if (window.confirm('Effacer toutes les étapes de la séance ?')) { z.steps = []; save(); renderPanel(); } })); body.appendChild(rz); }
       } else if (tab === 'match') {
+        var MTXT = { football: ['Le match BE+ · 3 min', 'Regardez votre équipe jouer un match complet (90 minutes en 3 minutes au plus) avec vos consignes : pressing, bloc, couloirs, style de jeu. Réalisation TV sous plusieurs angles, ralentis, puis analyse de vos choix.', '⚽ Regarder un match'],
+          rugby: ['Le match BE+', 'Rucks, plaquages, passes vers l’arrière, jeu au pied, essais et transformations, selon votre animation offensive, votre défense et votre façon de jouer les rucks. Réalisation TV, ralentis, analyse.', '🏉 Regarder un match'],
+          basket: ['Le match BE+', 'Quatre quart-temps condensés : défense individuelle, zone ou press, pick and roll, jeu intérieur ou tirs à 3 points. 24 secondes, rebonds, lancers francs. Réalisation TV, ralentis, analyse.', '🏀 Regarder un match'],
+          hand: ['Le match BE+', 'Défense 6-0, 5-1 ou 3-2-1, attaque placée ou jeu rapide, tirs de près ou de loin. Jets de 7 m, parades, contre-attaques. Réalisation TV, ralentis, analyse.', '🤾 Regarder un match'],
+          volley: ['Le match BE+', 'Un set joué point par point : service, réception, passe, attaque, contre, rotations. Réalisation TV, ralentis, analyse.', '🏐 Regarder un match'],
+          waterpolo: ['Le match BE+', 'Quatre périodes condensées dans le bassin : pressing ou zone, jeu sur la pointe ou tirs extérieurs, contre-attaques à la nage. Réalisation TV, ralentis, analyse.', '🤽 Regarder un match'],
+          tennis: ['Le match BE+', 'Un jeu décisif ou un set court, point par point : service, échanges, montées au filet, comptage officiel. Réalisation TV, ralentis, analyse.', '🎾 Regarder un match'],
+          roller: ['Le match BE+', 'Deux mi-temps condensées sur la piste : patinage, passes à la crosse, tirs, arrêts du gardien, pressing haut ou repli. Réalisation TV, ralentis, analyse.', '🏒 Regarder un match'],
+          athle: ['La course BE+', '100 m, 200 m, 400 m ou relais 4 × 100 m, chrono en main : départ, gestion de course, passages de témoin. Caméra travelling, ligne d’arrivée, résultats et analyse.', '🏃 Regarder une course'] }[x.id];
+        if (MTXT && (x.id === 'football' ? window.CasaMatch : window.CasaMatchSports)) {
+          lbl(MTXT[0]);
+          body.appendChild(el('p', { class: 'cbar-note' }, MTXT[1]));
+          var rm = el('div', { class: 'cbar-row' }); rm.appendChild(btn(MTXT[2], openMatch, true)); body.appendChild(rm);
+          lbl('Simulation d’une action');
+        }
         body.appendChild(el('p', { class: 'cbar-note' }, 'Préparez l’opposition, puis touchez <b style="color:#f2b33d">▶ Simuler</b> sous le terrain. <b style="color:#f2b33d">⏺ Vidéo</b> enregistre la scène, <b style="color:#f2b33d">✏ Dessiner</b> trace courses, passes et zones.'));
         var list = [];
         if (x.id !== 'athle') {
@@ -2492,7 +2741,7 @@
   /* ---------- Photo supporter (cadre) ---------- */
   function photo(stage, panel) {
     var frame = el('div', { style: 'position:absolute;inset:0;pointer-events:none;z-index:1' });
-    frame.innerHTML = '<div style="position:absolute;left:0;right:0;bottom:0;height:22%;background:repeating-linear-gradient(90deg,#10283a 0 60px,#f2b33d 60px 120px);opacity:.92;display:flex;align-items:center;justify-content:center"><span style="background:#10283a;color:#f6f0e1;padding:.4rem 1rem;font:700 20px Barlow Condensed,sans-serif;letter-spacing:.2em">CASA BESPORTS · COTENTIN</span></div><div style="position:absolute;top:12px;right:12px;background:#f2b33d;color:#10283a;border-radius:999px;padding:.4rem .8rem;font:900 16px Mulish,sans-serif">SUPPORTER</div>';
+    frame.innerHTML = '<div style="position:absolute;left:0;right:0;bottom:0;height:22%;background:repeating-linear-gradient(90deg,#10283a 0 60px,#f2b33d 60px 120px);opacity:.92;display:flex;align-items:center;justify-content:center"><span style="background:#10283a;color:#f6f0e1;padding:.4rem 1rem;font:700 20px Barlow Condensed,sans-serif;letter-spacing:.2em">CASA BESPORTS · COTENTIN</span></div><div style="position:absolute;top:12px;right:12px;background:#f2b33d;color:#10283a;border-radius:0;padding:.4rem .8rem;font:900 16px Mulish,sans-serif">SUPPORTER</div>';
     stage.appendChild(frame);
     var facing = 'user';
     function go() { if (st.stream) { st.stream.getTracks().forEach(function (t) { t.stop(); }); if (st.video) st.video.remove(); } startCamera(stage, facing).catch(function (err) { stage.insertBefore(el('div', { style: 'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:2rem;color:#c9d6e3' }, esc(cameraMessage(err))), stage.firstChild); }); }
@@ -2578,7 +2827,7 @@
     }).catch(function () { return false; });
   }
 
-  function loop(S) { (function f(t) { if (!st || st.S !== S || st.xr) return; if (S.tick) S.tick(t || 0); S.renderer.render(S.scene, S.camera); if (S.afterRender) S.afterRender(); st.raf = requestAnimationFrame(f); })(); }
+  function loop(S) { (function f(t) { if (!st || st.S !== S || st.xr) return; if (!st.paused) { if (S.tick) S.tick(t || 0); S.renderer.render(S.scene, S.camera); if (S.afterRender) S.afterRender(); } st.raf = requestAnimationFrame(f); })(); } // en pause pendant « Le match BE+ » : un seul rendu 3D à la fois
 
   /* ---------- Ouverture / fermeture ---------- */
   var TITLES = { hub: 'Expériences immersives', lineup: 'Ma compo en réalité augmentée', regles: 'Règlements des disciplines', score: 'Tableau d’affichage AR', phare: 'Le phare de Gatteville en 3D', photo: 'Photo supporter' };
@@ -2586,10 +2835,16 @@
   function close() {
     if (!st) return; try { if (st.xr) st.xr.end(); } catch (e) {} cancelAnimationFrame(st.raf);
     if (st.stream) st.stream.getTracks().forEach(function (t) { t.stop(); });
-    if (st.stopGyro) st.stopGyro(); if (window.CasaMain) window.CasaMain.stop(); if (st.S && st.S.stop) st.S.stop(); if (st.S) { window.removeEventListener('resize', st.S.resize); st.S.renderer.dispose(); }
+    if (st.stopGyro) st.stopGyro(); if (window.CasaMain) window.CasaMain.stop(); if (st.S && st.S.stop) st.S.stop(); if (st.dockH) window.removeEventListener('resize', st.dockH); if (st.S) { window.removeEventListener('resize', st.S.resize); st.S.renderer.dispose(); }
     st.root.remove(); document.documentElement.style.overflow = ''; st = null;
   }
+  // Banc tactique ouvert depuis « Expériences immersives » (au-dessus de la page des expériences)
+  function openBanc(data) {
+    if (!window.CasaBanc) { toast('Le banc tactique n’est pas encore chargé, réessayez dans un instant'); return; }
+    window.CasaBanc.open({ sport: (data && SPORT_OF[data.sport]) || 'football', onClose: function () {} });
+  }
   function open(mode, data) {
+    if (mode === 'banc') { open('hub', data); openBanc(data); return; }
     injectCss(); if (st) close();
     mode = TITLES[mode] ? mode : 'hub';
     var root = el('div', { id: 'cbar', role: 'dialog', 'aria-label': TITLES[mode] });
@@ -2605,11 +2860,12 @@
     if (mode === 'hub') {
       var hub = el('div', { class: 'cbar-hub' });
       [['lineup', 'Réalité augmentée', 'Ma compo en AR', 'Football, rugby, basket, hand, volley, water-polo, tennis, roller hockey ou athlétisme : votre équipe sur le vrai terrain, à son vrai emplacement, au milieu des photos aériennes et des bâtiments du quartier. Avec le ballon et le règlement.'],
+       ['banc', 'Tableau blanc', 'Banc Tactique', 'Expliquez vos schémas, déplacements et mouvements pour chaque discipline, étape par étape, puis animez-les et exportez-les en vidéo.'],
        ['regles', 'Règlements', 'Les règles de chaque sport', 'L’essentiel du règlement de nos neuf disciplines : effectifs, durée, dimensions, points, fautes.']].forEach(function (x) {
-        hub.appendChild(el('button', { type: 'button', class: 'cbar-card', onclick: function () { open(x[0], data); } }, '<i>' + x[1] + '</i><b>' + x[2] + '</b><span>' + x[3] + '</span>'));
+        hub.appendChild(el('button', { type: 'button', class: 'cbar-card', onclick: function () { if (x[0] === 'banc') openBanc(data); else open(x[0], data); } }, '<i>' + x[1] + '</i><b>' + x[2] + '</b><span>' + x[3] + '</span>'));
       });
-      root.appendChild(hub);
-      root.appendChild(el('div', { style: 'padding:0 1rem 1rem;font-size:12.5px;color:#9aa6b4' }, 'Réalité augmentée complète (pose sur une surface) : Chrome sur Android compatible ARCore. Sur iPhone et ailleurs : caméra + 3D, ou 3D seule. Cartes : photos aériennes et plan IGN (Géoplateforme), bâtiments et terrains OpenStreetMap.'));
+      root.classList.add('cbar-hubmode'); root.appendChild(hub);
+      root.appendChild(el('div', { style: 'padding:.7rem 1rem calc(.9rem + env(safe-area-inset-bottom));font-size:12.5px;color:#c9d6e3;background:rgba(8,22,35,.82)' }, 'Réalité augmentée complète (pose sur une surface) : Chrome sur Android compatible ARCore. Sur iPhone et ailleurs : caméra + 3D, ou 3D seule. Cartes : photos aériennes et plan IGN (Géoplateforme), bâtiments et terrains OpenStreetMap.'));
       return;
     }
     if (mode === 'regles') { var pageR = el('div', { class: 'cbar-hub', style: 'display:block' }); root.appendChild(pageR); var sid = (data && SPORT_OF[data.sport]) || 'football'; showRules(sid, null, function () { open('hub', data); }); return; }
@@ -2681,12 +2937,21 @@
         if (on && !document.fullscreenElement && !document.webkitFullscreenElement) { var rq = root.requestFullscreen || root.webkitRequestFullscreen; if (rq) { var pr = rq.call(root); if (pr && pr.catch) pr.catch(function () {}); } }
         if (!on && (document.fullscreenElement || document.webkitFullscreenElement)) { var ex = document.exitFullscreen || document.webkitExitFullscreen; if (ex) { var pe = ex.call(document); if (pe && pe.catch) pe.catch(function () {}); } }
       } catch (e) {}
-      requestAnimationFrame(function () { S.resize(); setTimeout(S.resize, 300); });
+      requestAnimationFrame(function () { S.resize(); dockH(); setTimeout(function () { S.resize(); dockH(); }, 300); });
     }
+    function dockH() { if (modes.offsetHeight) root.style.setProperty('--cbar-dockh', modes.offsetHeight + 'px'); }
+    window.addEventListener('resize', dockH); st.dockH = dockH;
     function fsSync() { if (!document.fullscreenElement && !document.webkitFullscreenElement && root.classList.contains('cbar-full') && st && st.root === root) setFull(false); }
     document.addEventListener('fullscreenchange', fsSync); document.addEventListener('webkitfullscreenchange', fsSync);
     modes.appendChild(bFull); root.insertBefore(modes, panel);
     tryWebXR(S, modes, setHint);
   }
-  window.CasaAR = { open: open, close: close, available: function () { return !!window.THREE; }, _kit: function () { return { Kit: Kit, buildPlayer: buildPlayer, buildBall: buildBall }; }, diorama: function (on) { if (st && st.S && st.S.onCamera) st.S.onCamera(!!on); } };
+  // Pour « Le match BE+ » de chaque discipline : le même terrain, le même décor et les mêmes ballons que Ma compo, en mètres
+  function venue(THREE, id, o) {
+    o = o || {}; var K = Kit(THREE), sp = Object.assign({}, SPORTS[id] || SPORTS.football); sp.id = SPORTS[id] ? id : 'football';
+    var d = DECORS[o.decor] && o.decor !== 'lieu' ? o.decor : (DECOR_DEF[sp.id] || 'arene');
+    var res = buildDecor(K, sp, { decor: d, style: o.style || 'reel', surface: o.surface || 'terre', kit: o.kit || KITS[0], sky: null, title: o.title || 'CASA BESPORTS' });
+    res.decor = d; res.sp = sp; res.K = K; return res;
+  }
+  window.CasaAR = { open: open, close: close, venue: venue, trackXZ: trackXZ, TRACK: TR, SPORTS: SPORTS, DECORS: DECORS, DECOR_DEF: DECOR_DEF, KITS: KITS, ball: function (THREE, type) { return buildBall(Kit(THREE), type); }, dispose: dispose, available: function () { return !!window.THREE; }, _kit: function () { return { Kit: Kit, buildPlayer: buildPlayer, buildBall: buildBall }; }, diorama: function (on) { if (st && st.S && st.S.onCamera) st.S.onCamera(!!on); } };
 })();
