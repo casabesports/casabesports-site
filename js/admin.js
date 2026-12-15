@@ -217,6 +217,7 @@
     '.cba-btn{border:1.5px solid var(--ink,#111);background:var(--surface,#fff);color:var(--ink,#111);font-weight:800;padding:.5rem .9rem;cursor:pointer;min-height:40px;font-size:14px}' +
     '.cba-btn.pri{background:var(--ink,#111);color:var(--bg,#fff)}' +
     '.cba-align{border:1.5px solid var(--line,#ddd);padding:1rem;margin:0 0 1.2rem;background:var(--surface,#fff)}.cba-align h3{margin:0 0 .3rem;font-size:18px}' +
+    '.cba-align-opt{display:flex;gap:.6rem;align-items:flex-start;margin:.9rem 0 .2rem;font-size:14.5px;line-height:1.4}.cba-align-opt input{margin-top:.2rem;width:18px;height:18px;flex:none}' +
     '.cba-align-s{margin:.8rem 0 0}.cba-align-s>summary{cursor:pointer;font-weight:800;padding:.4rem 0}' +
     '.cba-align-l{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.6rem;align-items:start;padding:.55rem 0;border-top:1px solid var(--line,#eee)}' +
     '.cba-align-n small,.cba-align-a small{display:block;font-size:12.5px;color:var(--muted,#666);margin-top:.2rem}.cba-align-a{display:grid;gap:.35rem}' +
@@ -1262,7 +1263,7 @@
   // ---------- Clubs : comparer l'admin avec la rubrique Clubs (js/clubs-alignement.js) ----------
   // Ajoute à l'admin les clubs visibles dans la rubrique (import des résultats, fédérations) et supprime les doublons
   // en gardant la fiche d'origine. Aperçu ligne par ligne, rien ne change avant « Appliquer et publier ».
-  var ALIGN_ACT = { ajouter: 'Ajouter à l’admin', doublon: 'Doublon : supprimer (garder la fiche…)', supprimer: 'Supprimer (nom illisible ou inutile)' };
+  var ALIGN_ACT = { ajouter: 'Ajouter à l’admin', doublon: 'Doublon : supprimer (garder la fiche…)', supprimer: 'Supprimer de la rubrique' };
   function viewClubsAlign() {
     var CA = window.CasaClubsAlign; if (!CA) return null;
     var st = S.align;
@@ -1270,10 +1271,11 @@
       var a = CA.analyser(S.work, window.CASA_SPORT, window.CASA_SPORT_AUTO), n = a.lignes.length;
       var nAdm = (S.work || []).filter(function (c) { return c && c.id && c.name && !c.masquer; }).length;
       return E('div', { class: 'cba-note', style: 'font-style:normal;font-family:inherit;font-size:15px' },
-        E('strong', {}, n ? n + ' club(s) de la rubrique Clubs ne sont pas dans cette liste. ' : 'Tous les clubs de la rubrique sont dans cette liste. '),
+        E('strong', {}, !n ? 'Tous les clubs de la rubrique sont dans cette liste. ' : CA.seulementAdmin(S.work) ? n + ' club(s) ajouté(s) automatiquement sont cachés de la rubrique (pas dans cette liste). ' : n + ' club(s) de la rubrique Clubs ne sont pas dans cette liste. '),
         'L’admin en contient ' + nAdm + '. ' + (n ? 'Les autres viennent de l’import des résultats ou des sites des fédérations.' : ''),
-        n ? E('div', { class: 'cba-row', style: 'margin-top:.6rem' },
-          E('button', { type: 'button', class: 'cba-btn pri', onclick: function () { S.align = { lignes: a.lignes, filtre: 'tout' }; render(); } }, 'Comparer avec la rubrique Clubs')) : null);
+        E('div', { class: 'cba-row', style: 'margin-top:.6rem' },
+          E('button', { type: 'button', class: 'cba-btn pri', onclick: function () { S.align = { lignes: a.lignes, filtre: 'tout', seul: CA.seulementAdmin(S.work) }; render(); } }, n ? 'Comparer avec la rubrique Clubs' : 'Réglages de la rubrique Clubs')),
+        CA.seulementAdmin(S.work) ? E('small', { style: 'display:block;margin-top:.4rem' }, 'Réglage actif : la rubrique n’affiche que les clubs de cette liste.') : null);
     }
     var L = st.lignes, compte = { ajouter: 0, doublon: 0, supprimer: 0 };
     L.forEach(function (l) { compte[l.action]++; });
@@ -1301,8 +1303,14 @@
     var parSport = {}; vis.forEach(function (l) { (parSport[l.sport] = parSport[l.sport] || []).push(l); });
     return E('section', { class: 'cba-align' },
       E('h3', {}, 'Comparer avec la rubrique Clubs'),
-      E('p', { class: 'cba-sub' }, 'Vérifiez chaque ligne : « Ajouter » crée la fiche dans l’admin (vous la compléterez ensuite) ; « Doublon » supprime ce club de la rubrique et garde la fiche choisie (ses matchs y sont reliés) ; « Supprimer » retire un nom mal lu. Rien ne change avant « Appliquer et publier ».'),
+      E('p', { class: 'cba-sub' }, 'Vérifiez chaque ligne : « Ajouter » crée la fiche dans l’admin (vous la compléterez ensuite) ; « Doublon » supprime ce club de la rubrique et garde la fiche choisie (ses matchs y sont reliés) ; « Supprimer de la rubrique » retire le club (nom mal lu, club hors de votre zone…). Rien ne change avant « Appliquer et publier ».'),
       E('div', { class: 'cba-row', role: 'tablist' }, onglets.map(function (o) { return E('button', { type: 'button', class: 'cba-btn sm' + (F === o[0] ? ' pri' : ''), 'aria-pressed': String(F === o[0]), onclick: function () { st.filtre = o[0]; render(); } }, o[1]); })),
+      vis.length ? E('div', { class: 'cba-row', style: 'margin-top:.7rem' },
+        E('button', { type: 'button', class: 'cba-btn sm dan', onclick: function () { vis.forEach(function (l) { l.action = l.action === 'doublon' ? 'doublon' : 'supprimer'; }); if (F === 'ajouter') st.filtre = 'supprimer'; render(); } }, 'Tout supprimer (' + vis.filter(function (l) { return l.action !== 'doublon'; }).length + ')'),
+        E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { vis.forEach(function (l) { if (l.action === 'supprimer') l.action = 'ajouter'; }); if (F === 'supprimer') st.filtre = 'ajouter'; render(); } }, 'Tout ajouter')) : null,
+      E('label', { class: 'cba-align-opt' },
+        E('input', { type: 'checkbox', checked: st.seul || null, onchange: function (e) { st.seul = e.target.checked; } }),
+        E('span', {}, E('strong', {}, 'La rubrique Clubs n’affiche que les clubs de l’admin. '), 'Les clubs ajoutés plus tard par l’import des résultats ou par les fédérations restent cachés : ils apparaîtront ici, à ajouter si vous le souhaitez.')),
       Object.keys(parSport).sort(function (a, b) { return a.localeCompare(b, 'fr'); }).map(function (sp) {
         return E('details', { class: 'cba-align-s', open: (Object.keys(parSport).length < 3 || parSport[sp].length < 15) || null }, E('summary', {}, sp + ' · ' + parSport[sp].length), parSport[sp].map(ligne));
       }),
@@ -1316,8 +1324,8 @@
     var c = { ajouter: 0, doublon: 0, supprimer: 0 }; st.lignes.forEach(function (l) { c[l.action]++; });
     var vide = st.lignes.find(function (l) { return l.action === 'ajouter' && !String(l.nom || '').trim(); });
     if (vide) { toast('Un club à ajouter n’a pas de nom', true); return; }
-    if (!confirm('Ajouter ' + c.ajouter + ' club(s) à l’admin, supprimer ' + c.doublon + ' doublon(s) et ' + c.supprimer + ' nom(s) illisible(s), puis publier ?')) return;
-    var r = CA.appliquer(S.work, window.CASA_SPORT, st.lignes, TEMPLATES.CASA_CLUBS);
+    if (!confirm('Ajouter ' + c.ajouter + ' club(s) à l’admin, supprimer ' + c.doublon + ' doublon(s) et ' + c.supprimer + ' autre(s) club(s)' + (st.seul ? ', et n’afficher que les clubs de l’admin dans la rubrique' : '') + ', puis publier ?')) return;
+    var r = CA.appliquer(S.work, window.CASA_SPORT, st.lignes, TEMPLATES.CASA_CLUBS, { seulementAdmin: !!st.seul });
     S.work = withFields('CASA_CLUBS', r.admin); S.align = null; S.dirty = true;
     var fin = function () { save(); };
     if (r.sportChange && r.sport) {

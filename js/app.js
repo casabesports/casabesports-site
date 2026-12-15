@@ -302,6 +302,9 @@ class Component extends DCLogic {
       if (!c || !c.id) return;
       (Array.isArray(c.alias) ? c.alias : String(c.alias || '').split(/[\s,;]+/)).map((a) => String(a).trim()).filter((a) => a && a !== c.id).forEach((a) => { if (!clubAlias[a]) clubAlias[a] = c.masquer ? '' : c.id; });
     });
+    // « Rubrique = clubs de l'admin seulement » (case de l'outil de comparaison) : les clubs ajoutés automatiquement
+    // (import des résultats, fédérations) restent cachés tant qu'ils ne sont pas ajoutés à l'admin
+    const seulAdmin = ((typeof window !== 'undefined' && Array.isArray(window.CASA_CLUBS)) ? window.CASA_CLUBS : []).some((c) => c && c.id === 'clubs-masques' && c.seulementAdmin);
     const clubs = ((typeof window !== 'undefined' && Array.isArray(window.CASA_CLUBS)) ? window.CASA_CLUBS : []).filter((c) => c && c.id && c.name && !c.masquer).map((c) => Object.assign(C(c.id, c.name, c.sport || 'Football', c.city || '', c.img || null), { logo: c.logo || '', niveau: c.niveau || '', fondation: c.fondation || '', stade: c.stade || '',
       // Section handisport ou sport adapté déclarée par le club (une pratique par ligne) : rubrique Handisport, badge et fiche
       handi: String(c.handi || '').split(/\n|;/).map((x) => x.trim()).filter(Boolean), handiInfos: String(c.handiInfos || '').trim() }));
@@ -324,11 +327,11 @@ class Component extends DCLogic {
     const allArts = extra.concat(articles);
     // Clubs supplémentaires : contenus/sport.js
     const SP = (typeof window !== 'undefined' && window.CASA_SPORT) || {};
-    (SP.clubs || []).forEach((c) => { if (c && c.id && !(c.id in clubAlias) && !clubs.some((x) => x.id === c.id)) clubs.push(C(c.id, c.name, c.sport || 'Football', c.city || '', c.img || null)); });
+    (seulAdmin ? [] : (SP.clubs || [])).forEach((c) => { if (c && c.id && !(c.id in clubAlias) && !clubs.some((x) => x.id === c.id)) clubs.push(C(c.id, c.name, c.sport || 'Football', c.city || '', c.img || null)); });
     // Clubs lus sur les sites des fédérations : contenus/sport-federations.js (ajoutés s'ils ne sont pas déjà dans la liste)
     const AUTO = (typeof window !== 'undefined' && window.CASA_SPORT_AUTO) || {};
     const normN = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-    Object.keys(AUTO).forEach((sp) => ((AUTO[sp] || {}).clubs || []).forEach((c) => {
+    if (!seulAdmin) Object.keys(AUTO).forEach((sp) => ((AUTO[sp] || {}).clubs || []).forEach((c) => {
       if (!c || !c.id || (c.id in clubAlias) || clubs.some((x) => x.id === c.id || (x.sport === (c.sport || sp) && normN(x.name) === normN(c.name)))) return;
       clubs.push(Object.assign(C(c.id, c.name, c.sport || sp, c.city || '', c.img || null), { logo: c.logo || '', niveau: c.niveau || '', fondation: c.fondation || '', stade: c.stade || '', zone: c.zone || '' }));
     }));
@@ -415,6 +418,8 @@ class Component extends DCLogic {
     Object.keys(autoTeamClub).forEach((t) => { if (!dClubs.some((c) => c.id === autoTeamClub[t])) { const base = nrm(t).replace(/ (\d|[a-h])$/, ''); const hit = dClubs.find((c) => nrm(c.name) === base); if (hit) autoTeamClub[t] = hit.id; else delete autoTeamClub[t]; } });
     const teamClub = Object.assign({}, teamClubBase, autoTeamClub, clubNames, SP.teamClub || {});
     Object.keys(teamClub).forEach((t) => { if (teamClub[t] in clubAlias) { if (clubAlias[teamClub[t]]) teamClub[t] = clubAlias[teamClub[t]]; else delete teamClub[t]; } });
+    // une équipe reliée à un club qui n'est plus affiché (supprimé ou caché) n'ouvre plus une fiche au hasard
+    { const ids = {}; dClubs.forEach((c) => { ids[c.id] = 1; }); Object.keys(teamClub).forEach((t) => { if (!ids[teamClub[t]]) delete teamClub[t]; }); }
     // Formules d'abonnement : contenus/abonnements.js (modifiable dans l'espace administrateur)
     const subPlans = {};
     // Ancien nom « Casa B+ » (copie publiée en ligne avant le renommage) → BE+
