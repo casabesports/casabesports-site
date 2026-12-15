@@ -32,7 +32,14 @@ function cbQr(text) {
   } catch (e) { return null; }
 }
 // Date saisie à la main : 2026-11-30, 30-11-2026, 30/11/2026 ou 30.11.2026 → 2026-11-30 (vide si illisible)
+// (résultat gardé en mémoire : appelée des milliers de fois à chaque affichage, c'est l'un des points qui ralentissaient l'ouverture)
+const CB_ISO_MEMO = new Map();
 function cbIso(v) {
+  const k = v == null ? '' : String(v); let r = CB_ISO_MEMO.get(k);
+  if (r === undefined) { r = cbIso0(k); if (CB_ISO_MEMO.size > 20000) CB_ISO_MEMO.clear(); CB_ISO_MEMO.set(k, r); }
+  return r;
+}
+function cbIso0(v) {
   const t = String(v == null ? '' : v).trim(); let m;
   if ((m = /^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/.exec(t))) return m[1] + '-' + m[2].padStart(2, '0') + '-' + m[3].padStart(2, '0');
   if ((m = /^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})/.exec(t))) return m[3] + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0');
@@ -69,7 +76,13 @@ function cbClubDouteux(n) {
 }
 // Nom d'équipe lisible : « AS ISIGNY LE BUAT 1 » ou « as isigny le buat 1 » → « AS Isigny le Buat 1 » (sigles gardés en capitales)
 const CB_SIGLES = /^(AS|US|CS|JS|FC|SC|HB|HBC|BC|RC|CL|AL|ES|SM|ASPTT|ENT|USM|AJ|AC|OC|UL|ASC|CA|SU|AAJ|CHB|UST|VB|EC|SA|OM|PL|AG|ASL|USO|ESM|UC|SCO|CMS|SMV|GCO|CC)$/;
+const CB_NOM_MEMO = new Map();
 function cbNomEquipe(n) {
+  const k = String(n || ''); let r = CB_NOM_MEMO.get(k);
+  if (r === undefined) { r = cbNomEquipe0(k); if (CB_NOM_MEMO.size > 20000) CB_NOM_MEMO.clear(); CB_NOM_MEMO.set(k, r); }
+  return r;
+}
+function cbNomEquipe0(n) {
   const s = String(n || '').trim();
   if (!s || (s !== s.toUpperCase() && s !== s.toLowerCase())) return s; // casse mixte : gardée telle que saisie
   let debut = true; // début de nom (après un sigle, « La Haye » garde sa majuscule)
@@ -168,7 +181,9 @@ function cbParsePath(p) {
 function cbNorm(t) { return String(t == null ? '' : t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); }
 function cbMatch(q, parts) { const n = cbNorm(q); if (!n) return true; const t = ' ' + cbNorm([].concat(parts).filter(Boolean).join(' ')); return n.split(' ').every((m) => t.indexOf(m) >= 0); }
 // Ordre alphabétique des clubs, sans tenir compte des accents ni des majuscules (« Équeurdreville » avec les E)
-function cbAlpha(a, b) { return String((a && a.name) || '').localeCompare(String((b && b.name) || ''), 'fr', { sensitivity: 'base', numeric: true }); }
+// (comparateur créé une seule fois : localeCompare avec options le recréait à chaque comparaison)
+const CB_COLL = (typeof Intl !== 'undefined' && Intl.Collator) ? new Intl.Collator('fr', { sensitivity: 'base', numeric: true }) : null;
+function cbAlpha(a, b) { const x = String((a && a.name) || ''), y = String((b && b.name) || ''); return CB_COLL ? CB_COLL.compare(x, y) : x.localeCompare(y, 'fr', { sensitivity: 'base', numeric: true }); }
 function cbParseRoute(h) {
   if (!h || h === '#' || h === '#/') { try { if (location.pathname && location.pathname !== '/' && location.pathname !== '/index.html') return cbParsePath(location.pathname); } catch (e) {} }
   const m = String(h || '').match(/^#\/([a-z]+)(?:\/(.+))?$/); if (!m) return null;
@@ -248,7 +263,7 @@ class Component extends DCLogic {
     }
     this._crmIv = setInterval(() => { if (this.state.role === 'admin') { const A = this.crmData().agents; ['qualif', 'hygiene', 'relance', 'fidel', 'rapport'].forEach((k) => { if (A[k] && A[k].on) this.runAgent(k); }); } }, 20000);
     this._iv = setInterval(() => this.setState({ tick: this.state.tick + 1 }), 15000);
-    try { const rm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; if (window.CASA_APP && !rm && !window.sessionStorage.getItem('cb-intro')) { window.sessionStorage.setItem('cb-intro', '1'); this.setState({ introOn: true }); this._introT = setTimeout(() => this.setState({ introOn: false }), 4000); } } catch (e) {}
+    // L'écran d'ouverture BE+ est maintenant écrit directement dans index.html (#cb-boot) : il s'affiche dès la première image
     this._lastY = 0;
     this._onScroll = () => {
       const y = window.scrollY || 0; const dy = y - this._lastY; this._lastY = y;
@@ -2018,6 +2033,9 @@ class Component extends DCLogic {
     const libImgs = [['5cd343902a0b6d6a654108dee90d6fc3', 'ES Pointe-Hague'], ['38c25d93ed37833c9d08d0a1d75de3f1', 'Les Redoutables'], ['183faa9bf4b22beda6d2cb41e6b91225', 'Bénévoles TIC'], ['824fb1ca8687d16522c2ba8f05d66086', 'FCEH'], ['f2d41cc7df08eba8f5272bd4fddfac50', 'Féminines ASC'], ['4f81a4491eb301c8894c5d5d2ab04ff6', 'Blue Squad'], ['33cc6fbd406b8554971d61a0887d4a76', 'Duel des buteurs'], ['e6132a6993a0d040085ac66b6f46cf6e', 'AS Cherbourg'], ['2b8b1c873d91f86dbbe51fe32be05f69', 'Trail'], ['d75f806f46d28a0e206a30c27b8e58ad', 'Marine nationale'], ['0855c8136dcdda770cb476333ba7ad46', 'Le match du port'], ['66c390103494d9a28a5f34e10524881c', 'RCMN']].map(([id, label]) => ({ id, src: (window.ASSET_DATA[BLOB_FILES[id]] || ('assets/' + (BLOB_FILES[id] || id))), label }));
     const RXD = typeof CasaRedac !== 'undefined' ? CasaRedac.data(this, { libImgs, videos: D.videos }) : null;
     const X = this.more();
+    // Compétition d'un match retrouvée par index (au lieu de parcourir la liste à chaque match et à chaque tri)
+    const compIdx = {};
+    const compDe = (sp, id) => { let ix = compIdx[sp]; if (!ix) { ix = compIdx[sp] = new Map(); (X.comps[sp] || []).forEach((c) => { if (c && !ix.has(c.id)) ix.set(c.id, c); }); } return ix.get(id); };
     const ARTS = this.allArticles();
     // Valeurs de secours quand une rubrique est encore vide (aucune page de détail n'est alors accessible)
     const EMPTY_ART = { id: '', sport: '', tag: 'Bientôt', date: '', read: '', premium: false, img: 'assets/hero.jpg', alt: 'Casa Besports', title: 'Les premiers articles arrivent', dek: 'La rédaction Casa Besports prépare ses premiers récits du sport dans le Cotentin.', clubs: [], points: [], body: '' };
@@ -2079,7 +2097,7 @@ class Component extends DCLogic {
     const vidV = (v) => { const dm = RXD && RXD.media.find((m) => m.id === 'video:' + v.id); const duree = (dm && dm.duree) || v.duree || ''; return Object.assign({}, v, { open: () => this.go('video', { videoId: v.id }), duree, hasDuree: !!duree }); };
 
     // ---------- matchs ----------
-    const compLabel = (sp, id) => ((X.comps[sp] || []).find((c) => c.id === id) || { label: id }).label;
+    const compLabel = (sp, id) => (compDe(sp, id) || { label: id }).label;
     const openClubByTeam = (t) => () => { const id = X.teamClub[t]; if (id) this.go('club', { clubId: id, clubTab: 'matchs' }); else this.say('Club non référencé pour l’instant'); };
     const pronoOpts = (m) => {
       const mine = s.pronos[m.id];
@@ -3339,7 +3357,7 @@ class Component extends DCLogic {
     une.cta = uneA ? 'Lire l’article' : 'Voir les actualités';
     // Priorité géographique : Cotentin et Manche d'abord, puis la Normandie, puis le national
     const ZONE_RANG = { Manche: 0, '': 0, National: 1, Normandie: 2, Calvados: 3, Orne: 4, Eure: 5, 'Seine-Maritime': 6 };
-    const zoneRang = (m) => { const c = (X.comps[m.sport] || []).find((x) => x.id === m.compId); const z = (c && c.zone) || ''; return ZONE_RANG[z] != null ? ZONE_RANG[z] : 7; };
+    const zoneRang = (m) => { const c = compDe(m.sport, m.compId); const z = (c && c.zone) || ''; return ZONE_RANG[z] != null ? ZONE_RANG[z] : 7; };
     const recent = (m) => { const d = pd(m.date); return !d || (Date.now() - d.getTime()) < 8 * 864e5; };
     const allScores = allM.filter((m) => m.status === 'live').concat(allM.filter((m) => m.status === 'done' && m.hs !== '–' && recent(m)).sort((a, b) => (zoneRang(a) - zoneRang(b)) || (a.date > b.date ? -1 : 1)));
     const favScores = hasFav ? allScores.filter(favMatch) : [];
@@ -3359,7 +3377,7 @@ class Component extends DCLogic {
     const wkCourt = (iso) => { const d = pd(iso), k = wkEcart(iso); return k === 0 ? 'Aujourd’hui' : k === -1 ? 'Hier' : k === 1 ? 'Demain' : WK_J[d.getDay()].slice(0, 3) + '. ' + d.getDate(); };
     const wkVilles = Object.keys(D.cities || {});
     const wkVilleEq = (t) => { const id = (X.teamClub || {})[t]; const c = id && clubById(id); if (c && c.city) return c.city; const tn = ' ' + nrm(t) + ' '; return wkVilles.find((v) => tn.indexOf(' ' + nrm(v) + ' ') >= 0) || ''; };
-    const wkNiv = (m) => { const c = (X.comps[m.sport] || []).find((x) => x.id === m.compId) || {}; return !c.niveau || c.niveau === 'Seniors' ? 0 : 1; };
+    const wkNiv = (m) => { const c = compDe(m.sport, m.compId) || {}; return !c.niveau || c.niveau === 'Seniors' ? 0 : 1; };
     const wkMs = allM.filter((m) => { const k = wkEcart(m.date); return k != null && k >= -8 && k <= 7 && (m.status === 'live' || m.status === 'up' || (m.status === 'done' && m.hs !== '–')); });
     const wkPool = hasFav && wkMs.some(favMatch) ? wkMs.filter(favMatch) : wkMs;
     const wkArts = homeOrder.filter((a) => { const k = wkEcart(a.pubIso); return k != null && k >= -8 && k <= 0; });

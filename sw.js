@@ -15,10 +15,12 @@
  */
 const VERSION = '__VERSION__';
 const CACHE = 'casa-' + VERSION;
+const ATTENTE_PAGE = 1200;   // millisecondes d'attente du réseau avant d'ouvrir l'appli depuis sa copie
 const PRECACHE = ['/', '/hors-ligne.html', '/manifest.webmanifest', '/assets/app/icon-192.png', '/assets/app/icon-512.png'];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting()));
+  // cache: 'reload' : la page copiée est bien celle de la nouvelle version (jamais une copie intermédiaire)
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(PRECACHE.map((u) => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => {
@@ -53,12 +55,22 @@ self.addEventListener('fetch', (e) => {
   if (/\.(mp4|webm|mov|m4v|mp3)$/i.test(url.pathname)) return;     // vidéos et sons : trop lourds pour la copie
   if (/\.(m3u8|mpd|ts|m4s|aac|cmfv|cmfa)$/i.test(url.pathname)) return; // le direct (js/direct.js) : jamais de copie, toujours la dernière image
 
-  // Pages : d'abord le réseau (contenu frais), sinon la dernière copie, sinon la page « hors ligne »
+  // Pages : d'abord le réseau (contenu frais). Si le réseau traîne plus de 1,2 s (4G faible, stade, campagne),
+  // la dernière copie s'affiche tout de suite et la page fraîche est quand même gardée pour la prochaine ouverture.
+  // Sans réseau : la dernière copie, sinon la page « hors ligne ».
   if (req.mode === 'navigate') {
-    e.respondWith(fetch(req, { cache: 'no-cache' }).catch(() => fetch(req)).then((res) => { garder(req, res); return res; })
-      .catch(() => caches.match(req, { ignoreSearch: true })
-        .then((r) => r || caches.match('/'))
-        .then((r) => r || caches.match('/hors-ligne.html'))));
+    const reseau = fetch(req, { cache: 'no-cache' }).catch(() => fetch(req)).then((res) => { garder(req, res); return res; });
+    e.waitUntil(reseau.catch(() => {}));
+    const copie = () => caches.match(req, { ignoreSearch: true }).then((r) => r || caches.match('/'));
+    e.respondWith(new Promise((ok) => {
+      let fait = false;
+      const donner = (r) => { if (!fait && r) { fait = true; ok(r); } };
+      const t = setTimeout(() => { copie().then(donner).catch(() => {}); }, ATTENTE_PAGE);
+      reseau.then((res) => { clearTimeout(t); donner(res); }, () => {
+        clearTimeout(t);
+        copie().then((r) => r || caches.match('/hors-ligne.html')).then((r) => { if (!fait) { fait = true; ok(r || Response.error()); } });
+      });
+    }));
     return;
   }
 
