@@ -4415,8 +4415,9 @@ img, video, canvas, svg { max-width: 100%; }
 .po-h { font-family: var(--bn-font, "League Spartan", system-ui, sans-serif); font-weight: 800; font-size: clamp(1.6rem, 3.4vw, 2.4rem); line-height: 1.05; letter-spacing: -.02em; margin: .3rem 0 1.1rem; color: var(--ink); }
 .po-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 1rem; }
 .po-card { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); min-width: 0; }
-.po-img { aspect-ratio: 4 / 3; background: #10283a; overflow: hidden; display: flex; align-items: center; justify-content: center; }
-.po-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* Image déposée par le partenaire : affichée en entier (affiche, flyer, photo), jamais recadrée */
+.po-img { background: #10283a; overflow: hidden; display: flex; align-items: center; justify-content: center; min-height: 140px; }
+.po-img img { width: 100%; height: auto; max-height: 560px; object-fit: contain; display: block; }
 .po-img span { color: #f2b33d; font-family: var(--bn-font, "League Spartan", system-ui, sans-serif); font-weight: 800; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; }
 .po-c { padding: .85rem 1rem 1rem; display: flex; flex-direction: column; gap: .3rem; flex: 1; }
 .po-k { font-family: var(--bn-font, "League Spartan", system-ui, sans-serif); font-weight: 700; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--text-2); }
@@ -4467,7 +4468,8 @@ img, video, canvas, svg { max-width: 100%; }
 }
 .po-fiche .po-grid { grid-template-columns: 1fr; gap: .6rem; }
 .po-fiche .po-card { flex-direction: row; }
-.po-fiche .po-img { aspect-ratio: auto; width: 110px; flex: none; min-height: 96px; }
+.po-fiche .po-img { aspect-ratio: auto; width: 150px; flex: none; min-height: 96px; align-self: flex-start; }
+.po-fiche .po-img img { max-height: none; }
 .po-fiche .po-p { -webkit-line-clamp: 3; }
 
 /* ===== Bibliothèque BE+ (#/bibliotheque) : livres numériques — couleurs BE+ (bleu nuit, or), police League Spartan ===== */

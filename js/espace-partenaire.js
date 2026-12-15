@@ -291,8 +291,8 @@ var CasaEspacePartenaire = (function () {
   // ================= Styles (reprend ceux de l'espace administrateur) =================
   var CSS2 = '' +
     '#cbp .cbp-carte,#cba .cbp-carte{display:grid;grid-template-columns:150px 1fr;gap:0;border:1px solid var(--line);background:var(--surface);margin:0 0 .8rem}' +
-    '#cbp .cbp-img,#cba .cbp-img{background:#10283a;min-height:130px;display:flex;align-items:center;justify-content:center;overflow:hidden}' +
-    '#cbp .cbp-img img,#cba .cbp-img img{width:100%;height:100%;object-fit:cover;display:block}' +
+    '#cbp .cbp-img,#cba .cbp-img{background:#10283a;min-height:130px;display:flex;align-items:flex-start;justify-content:center;overflow:hidden}' +
+    '#cbp .cbp-img img,#cba .cbp-img img{width:100%;height:auto;object-fit:contain;display:block}' +
     '#cbp .cbp-img-vide span,#cba .cbp-img-vide span{color:#f2b33d;font-family:var(--cf);font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:12px}' +
     '#cbp .cbp-c,#cba .cbp-c{padding:.85rem 1rem;min-width:0}' +
     '#cbp .cbp-k,#cba .cbp-k{font-family:var(--cf);font-weight:700;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-2)}' +
@@ -362,7 +362,7 @@ var CasaEspacePartenaire = (function () {
     '.cbp-dem-go[disabled]{opacity:.6}' +
     '.cbp-dem-pied{font-size:12px;color:var(--muted,#6b7780);margin:.7rem 0 0}' +
     '@media (max-width:520px){.cbp-dem-2{grid-template-columns:1fr}.cbp-dem{padding:1.1rem 1rem .9rem}}' +
-    '@media (max-width:640px){#cbp .cbp-carte,#cba .cbp-carte{grid-template-columns:1fr}#cbp .cbp-img,#cba .cbp-img{min-height:170px;max-height:220px}#cbp .cbp-chiffres{grid-template-columns:1fr 1fr}#cbp .cbp-2{grid-template-columns:1fr}#cbp .cbp-types{grid-template-columns:1fr 1fr}}';
+    '@media (max-width:640px){#cbp .cbp-carte,#cba .cbp-carte{grid-template-columns:1fr}#cbp .cbp-img,#cba .cbp-img{min-height:170px}#cbp .cbp-img img,#cba .cbp-img img{max-height:70vh}#cbp .cbp-chiffres{grid-template-columns:1fr 1fr}#cbp .cbp-2{grid-template-columns:1fr}#cbp .cbp-types{grid-template-columns:1fr 1fr}}';
   function css() {
     if (document.getElementById('cbp-css')) return;
     var base = window.CasaAdmin && window.CasaAdmin.css ? window.CasaAdmin.css().replace(/#cba\b/g, '#cbp') : '';
@@ -866,8 +866,8 @@ var CasaEspacePartenaire = (function () {
     '@keyframes cboIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}' +
     '@media (prefers-reduced-motion:reduce){#cbo-pop{animation:none}}' +
     '#cbo-pop .cbo-x{position:absolute;top:8px;right:8px;width:34px;height:34px;border:0;background:rgba(16,40,58,.78);color:#fff;font-size:18px;line-height:1;cursor:pointer;z-index:1}' +
-    '#cbo-pop .cbo-img{aspect-ratio:16/9;background:#10283a;overflow:hidden;display:flex;align-items:center;justify-content:center}' +
-    '#cbo-pop .cbo-img img{width:100%;height:100%;object-fit:cover;display:block}' +
+    '#cbo-pop .cbo-img{min-height:90px;background:#10283a;overflow:hidden;display:flex;align-items:center;justify-content:center}' +
+    '#cbo-pop .cbo-img img{width:100%;height:auto;max-height:42vh;object-fit:contain;display:block}' +
     '#cbo-pop .cbo-img span{color:#f2b33d;font-weight:800;letter-spacing:.1em;text-transform:uppercase;font-size:13px}' +
     '#cbo-pop .cbo-c{padding:.85rem 1rem 1rem}' +
     '#cbo-pop .cbo-eb{font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#8a6a1f}' +
@@ -877,7 +877,7 @@ var CasaEspacePartenaire = (function () {
     '#cbo-pop .cbo-btns{display:flex;gap:.5rem;align-items:center}' +
     '#cbo-pop .cbo-go{flex:1;min-height:44px;border:0;background:#10283a;color:#f2b33d;font:800 14px "League Spartan",system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}' +
     '#cbo-pop .cbo-later{min-height:44px;border:1px solid #c9d1d8;background:#fff;color:#10283a;font:700 14px "League Spartan",system-ui,sans-serif;padding:0 .9rem;cursor:pointer}' +
-    '@media (max-width:640px){#cbo-pop{left:12px;right:12px;width:auto;bottom:calc(84px + env(safe-area-inset-bottom,0px))}#cbo-pop .cbo-img{aspect-ratio:21/9}}';
+    '@media (max-width:640px){#cbo-pop{left:12px;right:12px;width:auto;bottom:calc(84px + env(safe-area-inset-bottom,0px))}#cbo-pop .cbo-img img{max-height:30vh}}';
   function fermerPop() { if (POP.el) { POP.el.remove(); POP.el = null; } document.removeEventListener('keydown', escPop); }
   function escPop(e) { if (e.key === 'Escape') fermerPop(); }
   function montrerPop(f) {
