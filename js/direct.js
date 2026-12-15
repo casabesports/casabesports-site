@@ -8,7 +8,7 @@
  *  - Panneau latéral : la Tribune (discussion, émojis, sondage), le Fil du match, les Stats en temps réel,
  *    les Compos (avec les changements), les Infos de l'équipe Casa Besports.
  *  - La Régie (administrateur) : tout se pilote d'ici, pendant le match.
- * Données : Supabase (supabase/direct.sql). Aperçu sans base : ?direct=apercu (match fictif, images de synthèse).
+ * Données : Supabase (supabase/direct.sql). Aperçu sans base : ?direct=apercu (match fictif, vidéo assets/direct/apercu/reel.mp4).
  * Branché dans js/app.js (rubrique Vidéos, lien ?direct=…) et js/admin.js (onglet « Direct BE+ »).
  */
 (function () {
@@ -215,6 +215,23 @@
     monter: function (boite, u) { var id = (u.match(/(?:video\/|dai\.ly\/)([a-z0-9]+)/i) || [])[1]; return cadre(boite, 'https://geo.dailymotion.com/player.html?video=' + id + '&mute=true', 'Dailymotion'); } });
   ajouter({ id: 'kick', nom: 'Kick', priorite: 20, test: function (u) { return /kick\.com\//i.test(u); },
     monter: function (boite, u) { var chn = (u.match(/kick\.com\/([\w-]+)/) || [])[1]; return cadre(boite, 'https://player.kick.com/' + chn + '?muted=true', 'Kick'); } });
+  // Instagram (reel ou publication) : intégration officielle d'Instagram, carte verticale centrée et mise à l'échelle de l'image
+  ajouter({ id: 'instagram', nom: 'Instagram (reel)', priorite: 20, test: function (u) { return /instagram\.com\/(?:[\w.]+\/)?(reels?|p|tv)\/[\w-]+/i.test(u); },
+    monter: function (boite, u) {
+      var m = u.match(/instagram\.com\/(?:[\w.]+\/)?(reels?|p|tv)\/([\w-]+)/i), genre = /^reels?$/i.test(m[1]) ? 'reel' : m[1].toLowerCase();
+      // Rognage : seule une bande horizontale au centre de l'image du reel reste visible (en-tête, bordures et bas de carte Instagram cachés)
+      // LW × LH = taille réelle du lecteur ; (CX, CY) = point de l'image placé au centre du cadre ; VW/VH = zone visible maximale sans bordure
+      var LW = 400, LH = 900, CX = 200, CY = 360, VW = 360, VH = 240, w = document.createElement('div'); w.className = 'cd-insta';
+      var f = document.createElement('iframe');
+      f.src = 'https://www.instagram.com/' + genre + '/' + m[2] + '/embed/'; f.title = 'Vidéo Instagram'; f.width = LW; f.height = LH;
+      f.setAttribute('allow', 'autoplay; fullscreen; picture-in-picture; encrypted-media; clipboard-write; web-share');
+      f.setAttribute('allowfullscreen', ''); f.setAttribute('scrolling', 'no'); f.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+      w.appendChild(f); boite.appendChild(w);
+      function ajuster() { var r = boite.getBoundingClientRect(); if (!r.width || !r.height) return; var k = Math.max(r.width / VW, r.height / VH); f.style.transform = 'translate(' + (r.width / 2 - CX * k) + 'px,' + (r.height / 2 - CY * k) + 'px) scale(' + k + ')'; }
+      var ro = null; try { ro = new ResizeObserver(ajuster); ro.observe(boite); } catch (e) { window.addEventListener('resize', ajuster); }
+      ajuster(); setTimeout(ajuster, 300);
+      return { cadre: true, detruire: function () { try { if (ro) ro.disconnect(); else window.removeEventListener('resize', ajuster); } catch (e) {} f.src = 'about:blank'; w.remove(); } };
+    } });
   // Dernier recours : tout autre lecteur qui se laisse intégrer (lien « embed » fourni par la plateforme)
   ajouter({ id: 'iframe', nom: 'Lecteur intégré (autre plateforme)', priorite: 0, test: function (u) { return /^https:\/\//i.test(u); },
     monter: function (boite, u) { return cadre(boite, u, 'Lecteur du direct'); } });
@@ -238,6 +255,9 @@
   function errTxt(e) { return manque(e) ? 'Le Direct n’est pas encore installé dans Supabase : lancez supabase/direct.sql (voir docs/DIRECT.md).' : String(e && e.message || e || 'Erreur').replace(/^.*?ERROR:\s*/, ''); }
 
   // ---------------------------------------------------------------- l'aperçu (match fictif, sans base de données)
+  // Vidéo de l'aperçu : le reel Casa Besports (fichier fourni, remis à l'horizontale), lu en boucle et en plein cadre
+  // (l'ancienne animation de synthèse reste dans assets/direct/apercu/direct.m3u8)
+  var APERCU_VIDEO = 'assets/direct/apercu/reel.mp4';
   function apercuDonnees() {
     var t0 = Date.now() - (62 * 60 + 14) * 1000;
     var d = { id: 'apercu', titre: 'Match d’aperçu', sport: 'football', competition: 'Aperçu du Direct BE+ · match fictif', lieu: 'Stade imaginaire', debut_prevu: new Date(t0).toISOString(),
@@ -272,7 +292,7 @@
     var noms = [['Lena_50', 'dom'], ['Tom du port', 'dom'], ['Capitaine Hague', 'ext'], ['Marée bleue', 'dom'], ['Gardien du phare', 'ext'], ['Jules 14', 'dom'], ['Nina', 'ext']];
     var textes = ['Quel but de Large, il était seul au monde 🔥', 'La défense du Phare est à la rue', 'On y croit encore ! Allez le Phare 💪', 'Le 10 des Marées est intenable ce soir', 'Arbitre, il y avait faute avant 😤', 'Ambiance de folie au stade 🥁', 'Ça manque de rythme côté Phare'];
     var msgs = textes.map(function (t, i) { return { id: i + 1, direct_id: 'apercu', pseudo: noms[i][0], camp: noms[i][1], texte: t, cree_le: new Date(Date.now() - (7 - i) * 40000).toISOString() }; });
-    return { d: d, src: { principale: 'assets/direct/apercu/direct.m3u8', secours: '', type: '' }, evts: evts, msgs: msgs, votes: { 0: 41, 1: 33, 2: 18 } };
+    return { d: d, src: { principale: APERCU_VIDEO, secours: '', type: '' }, evts: evts, msgs: msgs, votes: { 0: 41, 1: 33, 2: 18 } };
   }
   function apercuAnimer() {
     clearInterval(demoT);
@@ -490,6 +510,7 @@
 '.cd-slot{container-type:size;overflow:hidden}.cd-slot>video{object-fit:cover}' +
 '.cd-slot>iframe{inset:auto;left:50%;top:50%;width:max(100%,calc(100cqh * 16 / 9));height:max(100%,calc(100cqw * 9 / 16));transform:translate(-50%,-50%)}' +
 '.cd-stage.is-lshape .cd-slot>video{object-fit:contain}.cd-stage.is-lshape .cd-slot>iframe{inset:0;left:0;top:0;width:100%;height:100%;transform:none}' +
+'.cd-insta{position:absolute;inset:0;overflow:hidden;background:#000}.cd-insta>iframe{position:absolute;left:0;top:0;width:400px;height:900px;border:0;background:#000;transform-origin:0 0}' +
 '.cd-root{background:linear-gradient(180deg,rgba(11,29,43,.35),rgba(11,29,43,.7)),url(assets/direct/fond-cap-carteret.jpg) center 62%/cover no-repeat,var(--cd-nuit)}' +
 '.cd-top{background:rgba(16,40,58,.78);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}.cd-side{background:rgba(16,40,58,.74);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}' +
 '.cd-board{background:rgba(16,40,58,.88);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}.cd-react{background:rgba(11,29,43,.8);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}' +
@@ -1319,7 +1340,7 @@
       S.evts.forEach(function (e) { S.vus['e' + e.id] = 1; });
       try { bc = new BroadcastChannel('cd-apercu'); bc.onmessage = function (m) { if (!m.data) return; var nv = m.data.evts || []; var neufs = nv.filter(function (e) { return !S.vus['e' + e.id]; }); S.evts = nv; neufs.forEach(function (e) { S.vus['e' + e.id] = 1; annoncer(e); }); var srcCh = JSON.stringify(m.data.src) !== JSON.stringify(S.src); S.d = m.data.d; S.src = m.data.src; rendreTout(); if (srcCh) lancerLecteur(); }; } catch (e) {}
       lancer(); apercuAnimer();
-      if (!o.regie) setTimeout(function () { if (S && S.apercu) bandeau('Aperçu', 'Match fictif et images de synthèse : voici à quoi ressemblera le Direct BE+.'); }, 1200);
+      if (!o.regie) setTimeout(function () { if (S && S.apercu) bandeau('Aperçu', 'Score et tribune fictifs : voici à quoi ressemblera le Direct BE+.'); }, 1200);
       return;
     }
     S.d = { dom_nom: '…', ext_nom: '…', score_dom: 0, score_ext: 0, statut: 'a_venir', stats: {}, compo: {} };
