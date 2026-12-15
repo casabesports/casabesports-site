@@ -101,7 +101,7 @@ var CasaTrophees = (function () {
     
     var quand = T.dateTexte || 'Date à fixer';
     if (T.date && /^\d{4}-\d{2}-\d{2}$/.test(T.date)) { var d = new Date(T.date + 'T12:00:00'); quand = d.getDate() + ' ' + MOIS[d.getMonth()] + ' ' + d.getFullYear(); }
-    var trophees = (T.trophees || []).map(function (t) { var sp = sponsorOf(t.id); return { nom: t.nom, pour: t.pour, forme: t.forme, socle: t.socle, hauteur: t.hauteur, poids: t.poids || '', fab: t.fabrication || '', hasFab: !!t.fabrication, sponsor: sp, hasSponsor: !!sp, sponsorVide: !t.partenaire, nombre: String(t.nombre || 1), img: imgOf(t.id), pluriel: (+t.nombre || 1) > 1 }; });
+    var trophees = (T.trophees || []).map(function (t) { var sp = sponsorOf(t.id); return { nom: t.nom, pour: t.pour, forme: t.forme, socle: t.socle, hauteur: t.hauteur, poids: t.poids || '', produit: t.produit || '', hasProduit: !!t.produit, fab: t.fabrication || '', hasFab: !!t.fabrication, sponsor: sp, hasSponsor: !!sp, sponsorVide: !t.partenaire, nombre: String(t.nombre || 1), img: imgOf(t.id), pluriel: (+t.nombre || 1) > 1 }; });
     var total = (T.trophees || []).reduce(function (a, t) { return a + (+t.nombre || 1); }, 0);
 
     // Coulisses (administrateur) : votes, notes du jury et des pairs, note finale

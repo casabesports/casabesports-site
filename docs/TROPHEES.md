@@ -16,18 +16,24 @@ il vaut mieux un nom à soi. « Les Marées d’or » reprend la signature Maré
 
 ## Le concept en bref
 
-- **Une soirée de 1 h 30** (19 h 00 à 20 h 30, accueil compris) et **4 trophées**, chacun porté par un partenaire :
-  - **La Rade** (équipe ou club de l’année) : partenaire = une industrie du territoire ;
-  - **La Boussole** (entraîneur ou entraîneuse) : partenaire = une maison d’horlogerie ;
-  - **Le Phare** (bénévole ou dirigeant·e) : partenaire = une concession automobile ;
-  - **La Marée d’or** (sportif ou sportive de l’année) : partenaire = la gare maritime.
+- **Une soirée de 1 h 30** (19 h 00 à 20 h 30, accueil compris) et **7 trophées**, chacun mettant en scène un produit du partenaire :
+  - **La Marée d’or** (sportif ou sportive de l’année) : gare maritime, image = yacht de luxe CMN ;
+  - **La Boussole** (entraîneur) : montre MHP Horlogerie ;
+  - **Le Phare** (bénévole ou dirigeant·e) : produit BMW (maquette de collection) ;
+  - **La Rade** (équipe ou club) : industrie du territoire, produit de luxe local à choisir ;
+  - **Le Parapluie** (fair-play) : un parapluie des Parapluies de Cherbourg ;
+  - **Le Trophée BE+** (révélation, moins de 21 ans) : griffon mi-lion mi-aigle en fils d’or ;
+  - **Le Redoutable** (exploit de l’année, 100 % public) : produit de prestige de la Cité de la Mer (maquette du sous-marin).
+- Les images sont des dessins provisoires (aucune photo officielle de ces produits n’est libre de droits) : les remplacer par la photo fournie par chaque partenaire, avec son accord.
 - Les noms des partenaires restent vides (« à confirmer ») jusqu’à leur accord écrit : champ `partenaire` de chaque trophée.
 - **Votes** : un jury de 7 personnes (rôles proposés, noms à remplir), le public (un vote par prix et par compte),
   et pour la Marée d’or le vote des pairs (un bulletin par club). Les partenaires ne votent pas et ne siègent pas au jury.
 - **Barèmes** (note finale sur 100) :
   - Boussole et Phare : 70 % jury, 30 % public ;
   - Rade : 60 % jury, 40 % public ;
-  - Marée d’or : 50 % jury, 30 % public, 20 % pairs.
+  - Marée d’or et Trophée BE+ : 50 % jury, 30 % public, 20 % pairs ;
+  - Parapluie : 60 % jury, 40 % public ;
+  - Redoutable : 100 % public.
 - **Trophées réalistes et réalisables** : chaque fiche indique forme, socle, taille, poids et fabrication
   (ex. Marée d’or en bronze doré sur granit de Flamanville, 38 cm). Dessins : `assets/trophees/maree-or.svg`,
   `boussole-horloge.svg`, `phare-lumiere.svg`, `rade-port.svg`.

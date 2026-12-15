@@ -7347,7 +7347,7 @@ img, video, canvas, svg { max-width: 100%; }
       </ol>
 
       <h2 class="mo-h2" id="mo-prix">Les {{tr.nbPrix}} prix</h2>
-      <p class="mo-p">Pour la 1re édition, quatre trophées, toutes disciplines confondues, chacun porté par un partenaire du territoire. Trois nommé(e)s par prix.</p>
+      <p class="mo-p">Pour la 1re édition, sept trophées, toutes disciplines confondues, chacun porté par un partenaire du territoire. Trois nommé(e)s par prix.</p>
       <sc-if value="{{tr.showSoiree}}" hint-placeholder-val="{{ true }}">
         <div class="mo-grid">
           <sc-for list="{{tr.soiree}}" as="p" hint-placeholder-count="6">
@@ -7405,12 +7405,12 @@ img, video, canvas, svg { max-width: 100%; }
       </div>
 
       <h2 class="mo-h2">Les trophées <span class="mo-h2-s">{{tr.totalTrophees}} pièces</span></h2>
-      <p class="mo-p">Quatre pièces réalistes et réalisables dans la région : bronze doré, laiton, inox, verre et granit de la Manche. Chaque image se remplace dans l’espace administrateur si vous trouvez mieux.</p>
+      <p class="mo-p">Chaque trophée met en scène un produit du partenaire : une montre, un yacht, une voiture, un parapluie de Cherbourg, une maquette du Redoutable, plus l’œuvre BE+ en fils d’or. Les dessins sont provisoires : chaque image se remplace dans l’espace administrateur par la photo officielle du partenaire.</p>
       <div class="mo-trophees">
         <sc-for list="{{tr.trophees}}" as="t" hint-placeholder-count="12">
           <figure class="mo-tro">
             <img src="{{t.img}}" alt="Trophée {{t.nom}}" loading="lazy">
-            <figcaption><b>{{t.nom}}</b><span class="mo-tro-p">{{t.pour}}</span><sc-if value="{{t.hasSponsor}}" hint-placeholder-val="{{ false }}"><span class="mo-spon">Partenaire · {{t.sponsor}}</span></sc-if><dl class="mo-fiche"><dt>Forme</dt><dd>{{t.forme}}</dd><dt>Socle</dt><dd>{{t.socle}}</dd><dt>Taille</dt><dd>{{t.hauteur}} · {{t.poids}}</dd><sc-if value="{{t.hasFab}}" hint-placeholder-val="{{ true }}"><dt>Fabrication</dt><dd>{{t.fab}}</dd></sc-if></dl></figcaption>
+            <figcaption><b>{{t.nom}}</b><span class="mo-tro-p">{{t.pour}}</span><sc-if value="{{t.hasSponsor}}" hint-placeholder-val="{{ false }}"><span class="mo-spon">Partenaire · {{t.sponsor}}</span></sc-if><dl class="mo-fiche"><sc-if value="{{t.hasProduit}}" hint-placeholder-val="{{ true }}"><dt>Produit</dt><dd>{{t.produit}}</dd></sc-if><dt>Forme</dt><dd>{{t.forme}}</dd><dt>Socle</dt><dd>{{t.socle}}</dd><dt>Taille</dt><dd>{{t.hauteur}} · {{t.poids}}</dd><sc-if value="{{t.hasFab}}" hint-placeholder-val="{{ true }}"><dt>Fabrication</dt><dd>{{t.fab}}</dd></sc-if></dl></figcaption>
           </figure>
         </sc-for>
       </div>
