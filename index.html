@@ -1279,6 +1279,12 @@ body:has(.mn-side) .rt-fab { display: none !important; } /* le bouton Retoucher 
 .mn-side .mn-mini .mn-sl-a { display: none; }
 .mn-side .mn-gt-btn { width: 100%; background: none; border: 0; margin: 0; font: inherit; font-size: 10px; font-weight: 800; letter-spacing: .24em; text-transform: uppercase; color: var(--gold-text); text-align: left; cursor: pointer; padding: 0 0 .7rem; }
 .mn-side .mn-gt-btn:hover, .mn-side .mn-gt-btn:focus-visible { color: #fff; }
+.mn-side .mn-annonce { margin-top: auto; padding-top: 2rem; }
+.mn-side .mn-annonce .mn-gt, .mn-side .mn-annonce .mn-sl-a, .mn-side .mn-annonce .mn-sl-s, .mn-side .mn-annonce .mn-sl::before { display: none; }
+.mn-side .mn-annonce .mn-sl-t { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-weight: 500; font-size: 24px; line-height: 1.3; letter-spacing: 0; text-transform: none; color: rgba(255, 255, 255, .78); max-width: 20ch; }
+.mn-side .mn-annonce .mn-sl:hover .mn-sl-t { color: var(--gold-text); transform: none; }
+.mn-side .mn-annonce + .mn-mini { margin-top: 0; padding-top: 2rem; }
+@media (max-height: 760px) { .mn-side .mn-annonce { display: none; } .mn-side .mn-annonce + .mn-mini { margin-top: auto; } }
 .mn-side-f { padding: .9rem 1.6rem calc(1rem + env(safe-area-inset-bottom, 0px)); border-top: 1px solid rgba(255, 255, 255, .08); background: #10283a; }
 .mn-acc { padding: 0; gap: .8rem; }
 .mn-acc-i { width: 38px; height: 38px; font-size: 16px; }

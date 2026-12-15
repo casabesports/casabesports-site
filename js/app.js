@@ -2146,7 +2146,7 @@ class Component extends DCLogic {
     const trPublic = !!(window.CASA_TROPHEES || {}).public;
     const trItem = (trPublic || s.role === 'admin') ? { label: 'Les Trophées BE+', sub: trPublic ? 'La soirée des trophées du sport local' : 'Rubrique privée · visible par l’administrateur seulement', cls: trPublic ? '' : 'mn-prive', go: goV('trophees') } : { label: 'Les Trophées BE+', sub: 'Bientôt : la soirée des trophées du sport local', cls: 'mn-prive', go: () => this.say('Les Trophées BE+ arrivent bientôt.') };
     if (trPublic) { const it = menuGroups[0].items, iJ = it.findIndex(x => x.label === 'Jeux'); it.splice(iJ < 0 ? it.length : iJ, 0, trItem); }
-    else Object.assign(menuGroups[1], { titre: 'Les Trophées BE+', go: trItem.go }); // pas encore publique : remplace le titre « Casa Besports » au-dessus d'Offres, Partenaires…
+    else { Object.assign(menuGroups[1], { titre: 'Les Trophées BE+', go: trItem.go }); menuGroups.splice(1, 0, { titre: '', cls: 'mn-annonce', items: [{ label: 'La soirée des trophées du sport local, bientôt au théâtre à l’italienne de Cherbourg.', sub: '', cls: '', go: trItem.go }] }); } // pas encore publique : remplace le titre « Casa Besports » au-dessus d'Offres, Partenaires…
     menuGroups.forEach((g) => { g.noGo = !g.go; });
     const moreNav = [].concat(...menuGroups.map((g) => g.items));
     // Accueil : toutes les rubriques du site, en accès direct
