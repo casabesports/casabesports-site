@@ -267,6 +267,13 @@
     '.cba-ed fieldset{border:1px dashed var(--line,#ccc);padding:.2rem .8rem .8rem;margin:.6rem 0}' +
     '.cba-ed legend{font-weight:800;font-size:13px;padding:0 .3rem}' +
     '.cba-tools{margin-left:auto;display:flex;gap:.25rem}' +
+    '.cba-lp{display:flex;align-items:center;gap:.4rem;margin:0 0 .6rem}' +
+    '.cba-lp .cba-lp-b{min-width:40px;min-height:40px;display:inline-flex;align-items:center;justify-content:center}' +
+    '.cba-lp .cba-lp-in,.cba-lp .cba-lp-x,.cba-lp .cba-lp-n{display:none}' +
+    '.cba-lp.is-open .cba-lp-in{display:block;flex:1 1 220px;max-width:380px;margin:0}' +
+    '.cba-lp.is-open .cba-lp-x{display:inline-flex}' +
+    '.cba-lp .cba-lp-in::-webkit-search-cancel-button{display:none}' +
+    '.cba-lp.is-open .cba-lp-n{display:inline;font-size:13px;color:var(--muted,#667);white-space:nowrap}' +
     '.cba-img{display:flex;gap:.6rem;align-items:flex-start;flex-wrap:wrap}' +
     '.cba-img img{width:96px;height:72px;object-fit:cover;background:var(--surface-2,#eee);border:1px solid var(--line,#ddd)}' +
     '.cba-img .grow{flex:1 1 220px;min-width:0}' +
@@ -1910,6 +1917,33 @@
     show();
     return E('div', {}, inp, E('div', { class: 'cba-row', style: 'margin-top:.35rem' }, btn, file), box);
   }
+  // Loupe compacte des listes de l'admin : un bouton 🔍 qui s'ouvre en champ ; filtre sans recharger (nom, titre, ville, discipline…)
+  var LQ = {};
+  var LOUPE_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>';
+  function sansAccent(t) { return String(t == null ? '' : t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+  function loupeListe(arr, items) {
+    var key = S.key;
+    var texte = arr.map(function (x, i) { return sansAccent([itemTitle(x, i)].concat(x && typeof x === 'object' ? ['name', 'nom', 'title', 'titre', 'city', 'ville', 'sport', 'discipline', 'club', 'cat', 'categorie', 'niveau', 'level'].map(function (f) { return typeof x[f] === 'string' ? x[f] : ''; }) : []).join(' ')); });
+    var info = E('span', { class: 'cba-lp-n', 'aria-live': 'polite' });
+    var inp = E('input', { class: 'cba-in cba-lp-in', type: 'search', placeholder: 'Taper un nom…', 'aria-label': 'Rechercher dans la liste', autocomplete: 'off', value: LQ[key] || '' });
+    var box = E('div', { class: 'cba-lp' + (LQ[key] ? ' is-open' : '') });
+    var applique = function () {
+      var q = sansAccent(inp.value).trim(); LQ[key] = inp.value; var n = 0;
+      items.forEach(function (el, i) { var ok = !q || q.split(/\s+/).every(function (m) { return texte[i].indexOf(m) >= 0; }); el.style.display = ok ? '' : 'none'; if (ok) n++; });
+      info.textContent = q ? (n ? n + ' sur ' + arr.length : 'Aucun résultat') : '';
+    };
+    var btn = E('button', { type: 'button', class: 'cba-btn sm cba-lp-b', title: 'Rechercher', 'aria-label': 'Rechercher dans la liste', onclick: function () {
+      if (box.classList.contains('is-open') && !inp.value) { box.classList.remove('is-open'); return; }
+      box.classList.add('is-open'); inp.focus();
+    } });
+    btn.innerHTML = LOUPE_SVG;
+    var fermer = E('button', { type: 'button', class: 'cba-btn sm cba-lp-x', title: 'Effacer', 'aria-label': 'Effacer la recherche', onclick: function () { inp.value = ''; applique(); box.classList.remove('is-open'); } }, '✕');
+    inp.addEventListener('input', applique);
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Escape') { inp.value = ''; applique(); box.classList.remove('is-open'); } });
+    box.appendChild(btn); box.appendChild(inp); box.appendChild(info); box.appendChild(fermer);
+    setTimeout(applique, 0);
+    return box;
+  }
   function listField(parent, k, label, path, top) {
     var arr = parent[k];
     var rerender = function () { mark(); render(); };
@@ -1937,8 +1971,11 @@
     };
     var canAdd = prims || arr.length || (root0 && TEMPLATES[S.key]) || NESTED[k];
     var head = top ? null : E('div', { class: 'cba-lbl' }, label + ' (' + arr.length + ')');
+    // Loupe : retrouver un élément en tapant son nom (clubs, joueurs, partenaires…), dès 6 éléments dans la liste
+    var loupe = root0 && !prims && arr.length >= 6 ? loupeListe(arr, items) : null;
     return E('div', { style: top ? '' : 'margin:.4rem 0' }, head,
       root0 && canAdd && S.key === 'CASA_ARTICLES' ? E('button', { type: 'button', class: 'cba-btn pri', style: 'margin-bottom:.5rem', onclick: function () { addNew(true); } }, '+ Nouvel article (en tête)') : null,
+      loupe,
       items,
       canAdd ? E('button', { type: 'button', class: 'cba-btn sm cba-add', style: 'margin-top:.3rem', onclick: function () { addNew(false); } }, '+ Ajouter') : E('p', { style: 'color:var(--muted);font-size:13px' }, 'Liste vide.'));
   }
