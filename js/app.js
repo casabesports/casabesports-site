@@ -2133,7 +2133,7 @@ class Component extends DCLogic {
     // Mon quotidien (Mon espace), Météo (Le Terrain), Espace administrateur et rédaction (boutons Admin / Rédaction, Mon espace),
     // Mon badge BE+ (Espace rédaction), Trombinoscope (Espace rédaction et pied de page)
     const menuGroups = [
-      { titre: 'À voir, à lire, à jouer', cls: 'mn-main', items: mapGo([['Le podcast', 'podcast', 'Émissions et réactions d’après-match'], ['Banc Tactique', 'ar:banc', 'Le tableau blanc du coach : schémas animés et exportés en vidéo'], ['Les Échappées', 'culture', 'Sport, nature et patrimoine du Cotentin'], ['Bibliothèque', 'bibliotheque', 'Livres numériques gratuits ou à acheter'], ['Jeux', 'jeux', 'Le quiz du bus, La Grille BE+'], ['Ma carte', 'carte', 'Carte membre, QR code et avantages partenaires']]) },
+      { titre: 'À voir, à lire, à jouer', cls: 'mn-main', items: mapGo([['Le podcast', 'podcast', 'Émissions et réactions d’après-match'], ['Banc Tactique', 'ar:banc', 'Le tableau blanc du coach : schémas animés et exportés en vidéo'], ['Les Échappées', 'culture', 'Sport, nature et patrimoine du Cotentin'], ['Bibliothèque', 'bibliotheque', 'Livres numériques gratuits ou à acheter'], ['Ma carte', 'carte', 'Carte membre, QR code et avantages partenaires'], ['Jeux', 'jeux', 'Le quiz du bus, La Grille BE+']]) },
       { titre: 'Casa Besports', cls: 'mn-mini', items: mapGo([['Offres', 'offers', 'Les abonnements BE+'], ['Partenaires', 'partners', 'Commerces et marques partenaires'], ['À propos', 'about', 'Notre histoire'], ['Contact', 'contact', 'Écrire à la rédaction']]) }
     ];
     // « Toutes les rubriques » (bloc facultatif de l'accueil) reste le plan complet du site
@@ -2144,8 +2144,8 @@ class Component extends DCLogic {
     ];
     // Les Trophées BE+ : rubrique spéciale, grisée et réservée à l'administrateur tant qu'elle n'est pas rendue publique (contenus/trophees.js › public)
     const trPublic = !!(window.CASA_TROPHEES || {}).public;
-    if (trPublic || s.role === 'admin') menuGroups[0].items.unshift({ label: 'Les Trophées BE+', sub: trPublic ? 'La soirée des trophées du sport local' : 'Rubrique privée · visible par l’administrateur seulement', cls: trPublic ? '' : 'mn-prive', go: goV('trophees') });
-    else menuGroups[0].items.push({ label: 'Les Trophées BE+', sub: 'Bientôt : la soirée des trophées du sport local', cls: 'mn-prive', go: () => this.say('Les Trophées BE+ arrivent bientôt.') });
+    const trItem = (trPublic || s.role === 'admin') ? { label: 'Les Trophées BE+', sub: trPublic ? 'La soirée des trophées du sport local' : 'Rubrique privée · visible par l’administrateur seulement', cls: trPublic ? '' : 'mn-prive', go: goV('trophees') } : { label: 'Les Trophées BE+', sub: 'Bientôt : la soirée des trophées du sport local', cls: 'mn-prive', go: () => this.say('Les Trophées BE+ arrivent bientôt.') };
+    { const it = menuGroups[0].items, iJ = it.findIndex(x => x.label === 'Jeux'); it.splice(iJ < 0 ? it.length : iJ, 0, trItem); }
     const moreNav = [].concat(...menuGroups.map((g) => g.items));
     // Accueil : toutes les rubriques du site, en accès direct
     const rubriques = [{ titre: 'L’essentiel', items: [['Le Terrain', 'live', 'Scores, agenda et classements'], ['Actualités', 'news', 'Récits et résultats'], ['Clubs', 'clubs', 'Les clubs et le Club House'], ['Boutique', 'shop', 'Maillots et collections'], ['Offres', 'offers', 'BE+, La Gazette et Casa PRO'], ['Partenaires', 'partners', 'Les entreprises qui nous soutiennent']].map(([label, v, sub]) => ({ label, sub, go: goV(v) })) }].concat(planGroups);
