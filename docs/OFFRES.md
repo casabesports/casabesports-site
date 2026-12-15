@@ -9,7 +9,7 @@ Les prix se changent dans **Admin › Contenus du site**, sans toucher au code.
 |---|---|---|
 | BE+, BE+ Famille, BE+ Jeunes, BE+ Papier, Gazette papier | `contenus/abonnements.js` | Abonnements |
 | Club PRO, Club PRO + Analyse vidéo, Analyse vidéo Pro | `contenus/offres-pro.js` | Offres pro (payables en ligne) |
-| Partenaires, à la carte, couverture des clubs, événements, Marées d'or, sportifs | `contenus/tarifs.js` | Tarifs pros (sur devis) |
+| Partenaires, à la carte, couverture des clubs, événements, Trophées BE+, sportifs | `contenus/tarifs.js` | Tarifs pros (sur devis) |
 
 Les deux premières lignes se paient en ligne (Stripe). La troisième se règle sur devis et facture : le bouton ouvre le formulaire de contact avec le sujet déjà rempli.
 
@@ -40,9 +40,9 @@ La Gazette numérique seule et la formule Papier + Numérique ne sont plus vendu
 - À la carte : page Gazette 150 €, demi-page 90 €, « Présenté par » 120 € le mois, post Instagram 60 €, visuel 60 €, vidéo d'une minute 450 €.
 - Les partenaires actuels (OlistO, Le Narval, Driver50) gardent les conditions convenues avec eux.
 
-### Collectivités, Marées d'or, sportifs
+### Collectivités, Trophées BE+, sportifs
 - Événement : demi-journée 350 € HT, journée 650 € HT, convention de saison dès 2 400 € HT par an.
-- Marées d'or : parrain d'un trophée 300 € HT, partenaire principal 1 500 € HT, entrée 8 € TTC (gratuite pour les abonnés BE+ à l'année).
+- Trophées BE+ : parrain d'un trophée 300 € HT, partenaire principal 1 500 € HT, entrée 8 € TTC (gratuite pour les abonnés BE+ à l'année).
 - Sportifs : profil gratuit, CV certifié 19 €, vidéo de recrutement 79 €.
 
 ## 3. Pourquoi ces prix (temps de travail et matériel)

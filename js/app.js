@@ -82,7 +82,7 @@ function cbNomEquipe(n) {
     return w.charAt(0).toUpperCase() + w.slice(1);
   });
 }
-const CB_TITLES = { home: '', recap: 'Le récap du lundi', vestiaire: 'Le Vestiaire', jeux: 'Jeux', bibliotheque: 'La Bibliothèque', podcast: 'Le podcast', news: 'Actualités', live: 'Le Terrain', videos: 'Vidéos', disciplines: 'Clubs et disciplines', handisport: 'Handisport et sport adapté', clubs: 'Clubs', players: 'Joueurs', map: 'Autour de moi', offers: 'Abonnements', shop: 'Boutique', culture: 'Les Échappées', clubhouse: 'Club House', carte: 'Ma carte membre', meteo: 'Météo', partners: 'Partenaires', olisto: 'OlistO', about: 'À propos', work: 'Travailler avec Casa Besports', contact: 'Contact', legal: 'Informations légales', account: 'Mon espace', private: 'Mon quotidien', verifier: 'Vérification', app: 'Application', cv: 'Mon CV' };
+const CB_TITLES = { home: '', recap: 'Le récap du lundi', vestiaire: 'Le Vestiaire', jeux: 'Jeux', bibliotheque: 'La Bibliothèque', podcast: 'Le podcast', trophees: 'Les Trophées BE+', news: 'Actualités', live: 'Le Terrain', videos: 'Vidéos', disciplines: 'Clubs et disciplines', handisport: 'Handisport et sport adapté', clubs: 'Clubs', players: 'Joueurs', map: 'Autour de moi', offers: 'Abonnements', shop: 'Boutique', culture: 'Les Échappées', clubhouse: 'Club House', carte: 'Ma carte membre', meteo: 'Météo', partners: 'Partenaires', olisto: 'OlistO', about: 'À propos', work: 'Travailler avec Casa Besports', contact: 'Contact', legal: 'Informations légales', account: 'Mon espace', private: 'Mon quotidien', verifier: 'Vérification', app: 'Application', cv: 'Mon CV' };
 // Logos des boutiques de clubs (images hébergées chez les clubs) : si l'un ne charge pas, l'initiale du club reste affichée
 if (typeof document !== 'undefined') document.addEventListener('error', (e) => { const t = e.target; if (t && t.classList && t.classList.contains('mc-img')) t.classList.add('mc-off'); }, true);
 // Lien vers le site d'un partenaire, marqué « vient de Casa Besports » (paramètres utm_ lus par Google Analytics, Matomo, HubSpot…)
@@ -133,7 +133,7 @@ function cbRouteOf(st) { const k = CB_ROUTE_ID[st.view]; return '#/' + st.view +
 // Le site reste piloté par les adresses « #/… » ; ces adresses-là ouvrent simplement la bonne page.
 const CB_PATHS = { news: 'actualites', article: 'actualites', videos: 'videos', video: 'videos', clubs: 'clubs', club: 'clubs', players: 'joueurs', player: 'joueurs', shop: 'boutique', product: 'boutique',
   disciplines: 'disciplines', discipline: 'disciplines', about: 'a-propos', contact: 'contact', partners: 'partenaires', offers: 'abonnements', live: 'le-terrain', clubhouse: 'club-house', culture: 'culture', bibliotheque: 'bibliotheque',
-  map: 'territoire', meteo: 'meteo', legal: 'mentions-legales', work: 'pro', handisport: 'handisport' };
+  map: 'territoire', meteo: 'meteo', legal: 'mentions-legales', work: 'pro', handisport: 'handisport', trophees: 'trophees' };
 const CB_PATH_DETAIL = { actualites: 'article', videos: 'video', clubs: 'club', joueurs: 'player', boutique: 'product', disciplines: 'discipline' };
 // Résumé express : les « points clés » saisis dans l'admin, sinon des phrases reprises telles quelles du texte
 // (chapô, puis la première phrase de chaque partie). Rien n'est inventé.
@@ -2127,7 +2127,7 @@ class Component extends DCLogic {
     const nav = navDefs.map(([label, v, groupe], i) => ({ label, groupe, cls: i > 0 && navDefs[i - 1][2] !== groupe ? 'nav-sep' : '', color: activeSec === v ? 'var(--ink)' : 'var(--muted)', line: activeSec === v ? accent : 'transparent', go: () => this.go(v) }));
     // Menu « Plus » regroupé en trois familles (les mêmes rubriques alimentent l'accès direct de l'accueil)
     const goV = (v, extra) => () => this.go(v, extra || {});
-    const mapGo = (items) => items.map(([label, v, sub]) => ({ label, sub, go: v === 'ar:lineup' || v === 'ar:banc' ? () => { this.setState({ moreOpen: false, menuOpen: false }); this.openAR(v.slice(3)); } : v.indexOf('badge:') === 0 ? () => { this.setState({ moreOpen: false, menuOpen: false }); if (window.CasaBadge) { if (v === 'badge:mon') window.CasaBadge.ouvrir(); else window.CasaBadge.trombinoscope(); } } : v === 'clubhouse:discussions' ? goV('clubhouse', { chTab: 'discussions' }) : goV(v) }));
+    const mapGo = (items) => items.map(([label, v, sub]) => ({ label, sub, cls: '', go: v === 'ar:lineup' || v === 'ar:banc' ? () => { this.setState({ moreOpen: false, menuOpen: false }); this.openAR(v.slice(3)); } : v.indexOf('badge:') === 0 ? () => { this.setState({ moreOpen: false, menuOpen: false }); if (window.CasaBadge) { if (v === 'badge:mon') window.CasaBadge.ouvrir(); else window.CasaBadge.trombinoscope(); } } : v === 'clubhouse:discussions' ? goV('clubhouse', { chTab: 'discussions' }) : goV(v) }));
     // Menu « Plus » épuré (sans doublons) : seulement ce qu'on ne trouve nulle part ailleurs.
     // Retirés car accessibles ailleurs : Le Vestiaire (barre du haut et du bas), Discussions (Clubs › Club House),
     // Mon quotidien (Mon espace), Météo (Le Terrain), Espace administrateur et rédaction (boutons Admin / Rédaction, Mon espace),
@@ -2142,6 +2142,10 @@ class Component extends DCLogic {
       { titre: 'Au quotidien', items: mapGo([['Le Vestiaire', 'vestiaire', 'Planning, présences et fil de mon club'], ['Discussions', 'clubhouse:discussions', 'Le chat entre amis : groupes ouverts ou à huis clos'], ['Mon quotidien', 'private', 'Victoire du jour, agenda, listes, activité, budget sport'], ['Météo', 'meteo', 'Prévisions et conditions de jeu'], ['Jeux', 'jeux', 'Le quiz du bus, La Grille BE+']]) },
       { titre: 'Casa Besports', items: mapGo([['Offres', 'offers', 'Les abonnements BE+'], ['Partenaires', 'partners', 'Commerces et marques partenaires'], ['À propos', 'about', 'Notre histoire'], ['Trombinoscope', 'badge:trombi', 'Les correspondants agréés BE+'], ['Contact', 'contact', 'Écrire à la rédaction']]) }
     ];
+    // Les Trophées BE+ : rubrique spéciale, grisée et réservée à l'administrateur tant qu'elle n'est pas rendue publique (contenus/trophees.js › public)
+    const trPublic = !!(window.CASA_TROPHEES || {}).public;
+    if (trPublic || s.role === 'admin') menuGroups[0].items.unshift({ label: 'Les Trophées BE+', sub: trPublic ? 'La soirée des trophées du sport local' : 'Rubrique privée · visible par l’administrateur seulement', cls: trPublic ? '' : 'mn-prive', go: goV('trophees') });
+    else menuGroups[0].items.push({ label: 'Les Trophées BE+', sub: 'Bientôt : la soirée des trophées du sport local', cls: 'mn-prive', go: () => this.say('Les Trophées BE+ arrivent bientôt.') });
     const moreNav = [].concat(...menuGroups.map((g) => g.items));
     // Accueil : toutes les rubriques du site, en accès direct
     const rubriques = [{ titre: 'L’essentiel', items: [['Le Terrain', 'live', 'Scores, agenda et classements'], ['Actualités', 'news', 'Récits et résultats'], ['Clubs', 'clubs', 'Les clubs et le Club House'], ['Boutique', 'shop', 'Maillots et collections'], ['Offres', 'offers', 'BE+, La Gazette et Casa PRO'], ['Partenaires', 'partners', 'Les entreprises qui nous soutiennent']].map(([label, v, sub]) => ({ label, sub, go: goV(v) })) }].concat(planGroups);
@@ -3124,7 +3128,7 @@ class Component extends DCLogic {
       .map(([label, kind, go]) => ({ label, kind, go }));
 
     // ---------- fil d'Ariane ----------
-    const labelOf = { handisport: 'Handisport', podcast: 'Le podcast', jeux: 'Jeux', vestiaire: 'Le Vestiaire', news: 'Actualités', videos: 'Vidéos', disciplines: 'Disciplines', clubs: 'Clubs', players: 'Joueurs', map: 'Territoire', offers: 'Abonnements', partners: 'Partenaires', about: 'À propos', work: 'Casa PRO', contact: 'Contact', account: 'Mon espace', live: 'Le Terrain', shop: 'Boutique', studio: 'Rédaction', legal: 'Informations juridiques', meteo: 'Météo', private: 'Mon quotidien', culture: 'Les Échappées', clubhouse: 'Club House', olisto: 'Partenaires', app: 'L’application', verifier: 'Vérification' };
+    const labelOf = { handisport: 'Handisport', podcast: 'Le podcast', trophees: 'Les Trophées BE+', jeux: 'Jeux', vestiaire: 'Le Vestiaire', news: 'Actualités', videos: 'Vidéos', disciplines: 'Disciplines', clubs: 'Clubs', players: 'Joueurs', map: 'Territoire', offers: 'Abonnements', partners: 'Partenaires', about: 'À propos', work: 'Casa PRO', contact: 'Contact', account: 'Mon espace', live: 'Le Terrain', shop: 'Boutique', studio: 'Rédaction', legal: 'Informations juridiques', meteo: 'Météo', private: 'Mon quotidien', culture: 'Les Échappées', clubhouse: 'Club House', olisto: 'Partenaires', app: 'L’application', verifier: 'Vérification' };
     const crumbsRaw = [['Accueil', () => this.go('home')]];
     if (labelOf[activeSec] && activeSec !== 'home') crumbsRaw.push([labelOf[activeSec], () => this.go(activeSec)]);
     const leaf = { article: curA.tag, video: curV.title, discipline: dName, club: curC.name, player: curP.name, checkout: sp.name, product: curPr.name, order: 'Commande', live: s.dSport, cv: 'Mon CV' }[s.view];
@@ -3172,7 +3176,7 @@ class Component extends DCLogic {
       tarifs: (() => {
         const tf = (k, sujet, profil) => { const b = TF[k]; return b && Array.isArray(b.lignes) && b.lignes.length ? { titre: b.titre || '', intro: b.intro || '', hasIntro: !!b.intro, lignes: b.lignes.map(tfLigne), astuce: b.astuce || '', hasAstuce: !!b.astuce, go: toContact(sujet, profil) } : null; };
         const niv = tfPart.niveaux && tfPart.niveaux.length ? { titre: tfPart.titre || 'Devenir partenaire', intro: tfPart.intro || '', hasIntro: !!tfPart.intro, lignes: tfPart.niveaux.map((n) => ({ t: n.nom || n.id, d: (n.perks || []).slice(0, 3).join(' · '), hasD: true, prix: (n.mois || '') + (n.unite ? ' ' + n.unite : '') + ' / mois' })).concat((tfPart.carte || []).map(tfLigne)), astuce: tfPart.fondateur || '', hasAstuce: !!tfPart.fondateur, go: toContact('Casa PRO · partenariat', 'Entreprise') } : null;
-        const parTab = { clubs: [tf('clubs', 'Casa PRO · couverture du club', 'Club')], marques: [niv], collectivites: [tf('collectivites', 'Casa PRO · événement', 'Autre'), tf('marees', 'Les Marées d’or · parrainage', 'Entreprise')], sportifs: [tf('sportifs', 'Casa PRO · sportif', 'Joueur')], medias: [] };
+        const parTab = { clubs: [tf('clubs', 'Casa PRO · couverture du club', 'Club')], marques: [niv], collectivites: [tf('collectivites', 'Casa PRO · événement', 'Autre'), tf('marees', 'Les Trophées BE+ · parrainage', 'Entreprise')], sportifs: [tf('sportifs', 'Casa PRO · sportif', 'Joueur')], medias: [] };
         return (parTab[proCur.id] || []).filter(Boolean);
       })(),
       clubPro: (() => {
@@ -4103,6 +4107,7 @@ class Component extends DCLogic {
     };
     return {
       podcast, essentiel, isPodcast: V === 'podcast', goPodcast: () => this.go('podcast'),
+      isTrophees: V === 'trophees' && (!!(window.CASA_TROPHEES || {}).public || s.role === 'admin'), isTropheesBientot: V === 'trophees' && !(window.CASA_TROPHEES || {}).public && s.role !== 'admin', tr: typeof CasaTrophees !== 'undefined' && V === 'trophees' ? CasaTrophees.vals(this) : { adm: {} }, goTrophees: () => this.go('trophees'),
       // Jeux : le quiz du bus (tous sports) et La Grille BE+ (js/jeux.js)
       shr: typeof CasaPartage !== 'undefined' && s.shr ? CasaPartage.vals(this, { libImgs }) : { open: false },
       // Bibliothèque : livres numériques gratuits ou payants (js/bibliotheque.js)
