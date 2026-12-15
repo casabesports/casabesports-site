@@ -54,7 +54,7 @@ var CasaEspacePartenaire = (function () {
   }
   var STATUTS = { brouillon: ['Brouillon', 'Visible par vous seul'], a_valider: ['À valider', 'En attente de l’équipe Casa Besports'], publie: ['En ligne', 'Visible par tous les visiteurs'], refuse: ['À corriger', 'Renvoyée par l’équipe : lisez la note'], retire: ['Retirée', 'N’est plus affichée'] };
   var P = { mien: undefined, compte: null, fiches: null, err: '', sql: false, user: null, enLigne: [], enLigneOk: false };
-  var A_ = { list: null, comptes: null, err: '', sql: false, note: {}, q: '', pid: '', voir: 'a_valider' };
+  var A_ = { list: null, comptes: null, err: '', sql: false, note: {}, q: '', pid: '', voir: 'a_valider', prevenir: {}, annonces: null };
   var root = null, toastEl = null, pushed = false, edit = null;
 
   function C() { return window.CasaAuth && window.CasaAuth.on ? window.CasaAuth : null; }
@@ -647,6 +647,8 @@ var CasaEspacePartenaire = (function () {
       h.db(function (c) { return c.from('partenaires_comptes').select('*').order('ajoute_le', { ascending: false }); })
     ]).then(function (r) { A_.list = r[0] || []; A_.comptes = r[1] || []; A_.err = ''; A_.sql = false; h.render();
       h.db(function (c) { return c.from('partenaires_demandes').select('*').order('recu_le', { ascending: false }).limit(300); }).then(function (d) { A_.demandes = d || []; h.render(); }, function () { A_.demandes = null; });
+      // Offres déjà annoncées aux abonnés (supabase/annonces-partenaires.sql ; absent = pas encore lancé)
+      h.db(function (c) { return c.from('partenaires_annonces').select('placement_id, public, envoyees, cree_le').limit(1000); }).then(function (d) { A_.annonces = {}; (d || []).forEach(function (x) { A_.annonces[x.placement_id] = x; }); h.render(); }, function () { A_.annonces = null; });
     },
       function (e) { A_.list = []; A_.comptes = []; A_.sql = sqlManque(e); A_.err = A_.sql ? '' : ((e && e.message) || 'Erreur'); h.render(); });
   }
@@ -691,13 +693,48 @@ var CasaEspacePartenaire = (function () {
     h.db(function (c) { return c.from('partenaires_placements').update(maj).eq('id', f.id); }).then(function () {
       h.toast(statut === 'publie' ? 'Publiée : visible sur la page Partenaires' : statut === 'refuse' ? 'Renvoyée au partenaire avec votre note' : 'Retirée du site');
       A_.note[f.id] = ''; adminCharger(h); chargerEnLigne();
+      if (statut === 'publie') annoncer(h, f);
     }, function (e) { h.toast((e && e.message) || 'Erreur', true); });
+  }
+  // ----- Prévenir les abonnés d'une fiche publiée : notification (téléphone, ordinateur) + fenêtre sur l'accueil -----
+  // 'clubs' = abonnés des clubs que le partenaire accompagne (Contenus › Partenaires › Clubs accompagnés), 'tous', 'aucun'
+  function clubsDe(pid) { var p = partenaire(pid); return p && Array.isArray(p.clubs) ? p.clubs.filter(Boolean) : []; }
+  function choixPrevenir(f) { var v = A_.prevenir[f.id]; return v === 'tous' || v === 'aucun' || v === 'clubs' ? v : (clubsDe(f.partenaire_id).length ? 'clubs' : 'tous'); }
+  function annoncer(h, f) {
+    var pub = choixPrevenir(f), a = C();
+    if (!a || !a.appel) return;
+    a.appel('notifications', { action: 'partenaire', placement: f.id, public: pub, clubs: clubsDe(f.partenaire_id), partenaire: nomPart(f.partenaire_id) }).then(function (r) {
+      if (pub === 'aucun') h.toast('Publiée sans prévenir les abonnés');
+      else if (r && r.deja) h.toast('Cette fiche avait déjà été annoncée : pas de nouvelle notification');
+      else h.toast('Publiée · notification envoyée à ' + ((r && r.envoyees) || 0) + ' appareil' + ((r && r.envoyees) > 1 ? 's' : '') + ' · visible en fenêtre sur leur accueil');
+      adminCharger(h);
+    }, function (e) {
+      var m = String((e && e.message) || e || '');
+      h.toast(/annonces-partenaires|Action inconnue/.test(m) || (e && e.pasActive) ? 'Publiée. Pour prévenir les abonnés, lancez d’abord supabase/annonces-partenaires.sql puis redéployez « notifications ».' : 'Publiée, mais notification non envoyée : ' + m, true);
+    });
+  }
+  function blocPrevenir(h, f) {
+    var clubs = clubsDe(f.partenaire_id), nom = nomPart(f.partenaire_id);
+    var dejaFait = A_.annonces && A_.annonces[f.id];
+    if (f.statut === 'publie' && A_.annonces === null) return null;
+    if (dejaFait) {
+      return E('p', { class: 'cbp-aide', style: 'margin:.4rem 0 0' }, dejaFait.public === 'aucun' ? 'Publiée sans prévenir les abonnés.' : '🔔 Abonnés prévenus le ' + jour(dejaFait.cree_le) + ' (' + (dejaFait.envoyees || 0) + ' appareil' + (dejaFait.envoyees > 1 ? 's' : '') + ')' + (dejaFait.public === 'tous' ? ', tous les abonnés.' : ', abonnés des clubs soutenus.'));
+    }
+    var opts = [['clubs', 'Les abonnés des clubs soutenus par ' + nom + (clubs.length ? ' (' + clubs.length + ' club' + (clubs.length > 1 ? 's' : '') + ')' : ' : aucun club coché')], ['tous', 'Tous les abonnés'], ['aucun', 'Personne']];
+    var sel = E('select', { class: 'cba-in', style: 'width:100%', onchange: function (e) { A_.prevenir[f.id] = e.target.value; } }, opts.map(function (o) { return E('option', { value: o[0] }, o[1]); }));
+    sel.value = choixPrevenir(f);
+    return E('div', { style: 'margin-top:.5rem' },
+      E('div', { class: 'cba-lbl' }, f.statut === 'publie' ? '🔔 Prévenir les abonnés de cette fiche' : '🔔 À la publication, prévenir'),
+      sel,
+      E('p', { class: 'cbp-aide', style: 'margin:.3rem 0 0' }, 'Notification sur leur téléphone et leur ordinateur (s’ils ont activé les notifications), et l’offre s’affiche une fois en petite fenêtre sur leur accueil. Une fiche n’est annoncée qu’une seule fois.' + (clubs.length ? '' : ' Pour cibler des clubs, cochez-les dans Contenus du site › Partenaires › Clubs accompagnés.')),
+      f.statut === 'publie' ? E('button', { type: 'button', class: 'cba-btn sm pri', style: 'margin-top:.4rem', onclick: function () { if (choixPrevenir(f) === 'aucun') { h.toast('Choisissez qui prévenir', true); return; } annoncer(h, f); } }, 'Prévenir maintenant') : null);
   }
   function adminFiche(h, f) {
     var note = E('textarea', { class: 'cba-in', rows: '2', maxlength: '1000', placeholder: 'Note pour le partenaire (obligatoire pour « À corriger »)', style: 'width:100%;margin-top:.5rem', oninput: function (e) { A_.note[f.id] = e.target.value; } });
     note.value = A_.note[f.id] || f.note_admin || '';
     var actions = E('div', {},
       f.statut !== 'publie' && f.statut !== 'retire' ? note : null,
+      blocPrevenir(h, f),
       E('div', { class: 'cba-row', style: 'margin-top:.5rem;gap:.4rem;flex-wrap:wrap' },
         f.statut !== 'publie' ? E('button', { type: 'button', class: 'cba-btn sm pri', onclick: function () { adminDecider(h, f, 'publie'); } }, '✓ Publier') : null,
         f.statut === 'a_valider' || f.statut === 'brouillon' ? E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { adminDecider(h, f, 'refuse'); } }, 'À corriger') : null,
@@ -787,10 +824,102 @@ var CasaEspacePartenaire = (function () {
     };
   }
 
+  // ================= Fenêtre « Nouveau chez nos partenaires » sur l'accueil =================
+  // Une offre annoncée par l'administrateur (supabase/annonces-partenaires.sql) s'affiche UNE fois, en petite fenêtre
+  // fermable, sur l'accueil des abonnés qui suivent un club soutenu par ce partenaire (ou de tous si « Tous les abonnés »).
+  // Le lien de la notification (/?offre=identifiant) l'ouvre directement.
+  var POP = { annonces: [], charge: 0, el: null, force: null, attente: 0 };
+  var CLE_VUES = 'cb-offres-vues';
+  function vues() { try { var v = JSON.parse(localStorage.getItem(CLE_VUES) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+  function marquerVue(id) { var v = vues().filter(function (x) { return x !== id; }); v.unshift(id); try { localStorage.setItem(CLE_VUES, JSON.stringify(v.slice(0, 200))); } catch (e) {} }
+  function chargerAnnonces() {
+    var a = C(); if (!a) return;
+    POP.charge = Date.now();
+    a.db(function (c) { return c.rpc('annonces_partenaires'); }).then(function (r) { POP.annonces = Array.isArray(r) ? r : []; }, function () { POP.annonces = []; });
+  }
+  function mesClubs() {
+    var st = window.CasaSite && window.CasaSite.state || {};
+    return [].concat(Array.isArray(st.follows) ? st.follows : [], Array.isArray(st.favClubs) ? st.favClubs : []);
+  }
+  function aMontrer() {
+    var enLigne = P.enLigne || [], parId = {};
+    enLigne.forEach(function (f) { parId[f.id] = f; });
+    if (POP.force) { var f0 = parId[POP.force]; if (f0 && partenaire(f0.partenaire_id)) return f0; if (P.enLigneOk && Date.now() - POP.attente > 15000) POP.force = null; return null; }
+    var deja = vues(), miens = mesClubs();
+    for (var i = 0; i < POP.annonces.length; i++) {
+      var an = POP.annonces[i], f = parId[an.placement_id];
+      if (!f || deja.indexOf(f.id) >= 0 || !partenaire(f.partenaire_id)) continue;
+      if (an.public === 'tous' || (an.clubs || []).some(function (c) { return miens.indexOf(c) >= 0; })) return f;
+    }
+    return null;
+  }
+  function popLibre() {
+    var S = window.CasaSite, st = S && S.state;
+    if (!st || st.view !== 'home' || document.hidden || root || POP.el) return false;
+    if (st.loginOpen || st.readerOpen || st.partnerId || st.menuOpen || st.moreOpen || st.searchOpen || st.cartOpen || st.customizeOpen || st.aiOpen) return false;
+    if (window.CasaAdmin && window.CasaAdmin.isOpen && window.CasaAdmin.isOpen()) return false;
+    if (document.querySelector('.cbp-dem-fond, #cbp')) return false;
+    return true;
+  }
+  var POP_CSS = '' +
+    '#cbo-pop{position:fixed;right:20px;bottom:20px;z-index:900;width:340px;max-width:calc(100vw - 24px);background:#fff;color:#10283a;box-shadow:0 18px 50px rgba(8,22,34,.32);border-top:3px solid #f2b33d;font-family:"League Spartan",system-ui,sans-serif;animation:cboIn .35s ease-out}' +
+    '@keyframes cboIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}' +
+    '@media (prefers-reduced-motion:reduce){#cbo-pop{animation:none}}' +
+    '#cbo-pop .cbo-x{position:absolute;top:8px;right:8px;width:34px;height:34px;border:0;background:rgba(16,40,58,.78);color:#fff;font-size:18px;line-height:1;cursor:pointer;z-index:1}' +
+    '#cbo-pop .cbo-img{aspect-ratio:16/9;background:#10283a;overflow:hidden;display:flex;align-items:center;justify-content:center}' +
+    '#cbo-pop .cbo-img img{width:100%;height:100%;object-fit:cover;display:block}' +
+    '#cbo-pop .cbo-img span{color:#f2b33d;font-weight:800;letter-spacing:.1em;text-transform:uppercase;font-size:13px}' +
+    '#cbo-pop .cbo-c{padding:.85rem 1rem 1rem}' +
+    '#cbo-pop .cbo-eb{font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#8a6a1f}' +
+    '#cbo-pop .cbo-k{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#5b6b78;margin-top:.35rem}' +
+    '#cbo-pop .cbo-t{font-weight:800;font-size:1.2rem;line-height:1.15;margin:.15rem 0 .35rem;text-transform:uppercase}' +
+    '#cbo-pop .cbo-av{font-size:14px;line-height:1.35;margin:0 0 .6rem}#cbo-pop .cbo-av b{background:#10283a;color:#f2b33d;padding:1px 6px;margin-right:6px;font-size:12px}' +
+    '#cbo-pop .cbo-btns{display:flex;gap:.5rem;align-items:center}' +
+    '#cbo-pop .cbo-go{flex:1;min-height:44px;border:0;background:#10283a;color:#f2b33d;font:800 14px "League Spartan",system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}' +
+    '#cbo-pop .cbo-later{min-height:44px;border:1px solid #c9d1d8;background:#fff;color:#10283a;font:700 14px "League Spartan",system-ui,sans-serif;padding:0 .9rem;cursor:pointer}' +
+    '@media (max-width:640px){#cbo-pop{left:12px;right:12px;width:auto;bottom:calc(84px + env(safe-area-inset-bottom,0px))}#cbo-pop .cbo-img{aspect-ratio:21/9}}';
+  function fermerPop() { if (POP.el) { POP.el.remove(); POP.el = null; } document.removeEventListener('keydown', escPop); }
+  function escPop(e) { if (e.key === 'Escape') fermerPop(); }
+  function montrerPop(f) {
+    if (!document.getElementById('cbo-css')) document.head.appendChild(E('style', { id: 'cbo-css', text: POP_CSS }));
+    marquerVue(f.id); POP.force = null;
+    var p = partenaire(f.partenaire_id) || {}, nom = p.name || f.partenaire_id;
+    var voir = function () {
+      stat(f.id, 'clic'); fermerPop();
+      var S = window.CasaSite; if (!S) return;
+      S.go('partners'); setTimeout(function () { S.setState({ partnerId: f.partenaire_id }); }, 60);
+    };
+    POP.el = E('div', { id: 'cbo-pop', role: 'dialog', 'aria-label': 'Nouveau chez ' + nom },
+      E('button', { type: 'button', class: 'cbo-x', 'aria-label': 'Fermer', onclick: fermerPop }, '✕'),
+      E('div', { class: 'cbo-img' }, f.image ? E('img', { src: f.image, alt: f.titre || '' }) : E('span', {}, nom)),
+      E('div', { class: 'cbo-c' },
+        E('div', { class: 'cbo-eb' }, 'Nouveau chez nos partenaires'),
+        E('div', { class: 'cbo-k' }, nom + ' · ' + typeLabel(f.type)),
+        E('div', { class: 'cbo-t' }, f.titre || ''),
+        f.avantage ? E('p', { class: 'cbo-av' }, E('b', {}, 'BE+'), f.avantage) : null,
+        E('div', { class: 'cbo-btns' },
+          E('button', { type: 'button', class: 'cbo-go', onclick: voir }, 'Découvrir'),
+          E('button', { type: 'button', class: 'cbo-later', onclick: fermerPop }, 'Plus tard'))));
+    document.body.appendChild(POP.el);
+    document.addEventListener('keydown', escPop);
+    stat(f.id, 'vue');
+  }
+  function guetterPop() {
+    if (Date.now() - POP.charge > 600000) chargerAnnonces(); // annonces relues toutes les 10 minutes
+    if (POP.el && window.CasaSite && window.CasaSite.state && window.CasaSite.state.view !== 'home') { fermerPop(); return; }
+    if (!popLibre()) { POP.pret = 0; return; }
+    if (!POP.pret) { POP.pret = Date.now(); return; }
+    if (Date.now() - POP.pret < 2500) return; // l'accueil s'affiche d'abord, la fenêtre arrive ensuite
+    var f = aMontrer(); if (f) montrerPop(f);
+  }
+
   // Démarrage : fiches publiées pour tous, et « suis-je un partenaire ? » à chaque connexion
   function demarrer() {
     var a = C(); if (!a) return;
     chargerEnLigne();
+    try { var oq = new URLSearchParams(location.search).get('offre'); if (oq && /^[0-9a-f-]{36}$/i.test(oq)) { POP.force = oq; POP.attente = Date.now(); } } catch (e) {}
+    chargerAnnonces();
+    setInterval(guetterPop, 1000);
     if (a.onChange) a.onChange(function () { chargerMoi(); });
     depuisAdresse();
   }
