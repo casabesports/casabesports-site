@@ -518,6 +518,14 @@
 '@media (max-width:1000px) and (orientation:portrait){.cd-root:not(.is-mini):not(.is-fs) .cd-stage{aspect-ratio:16/10;max-height:none}}' +
 '@media (max-width:1000px) and (orientation:landscape) and (max-height:520px){.cd-main{flex-direction:row}.cd-left{flex:1 1 auto;overflow:auto}.cd-side{flex:0 0 min(330px,42vw);border-left:1px solid var(--cd-trait)}.cd-root:not(.is-fs) .cd-top{padding-top:.4rem;padding-bottom:.4rem}}' +
 '@media (prefers-reduced-motion:reduce){.cd-fly,.cd-goal,.cd-goal b{animation-duration:.01s}}' +
+// Plein écran sur iPhone : tout reste hors de l’encoche, de l’heure et de la batterie (zones sûres) ; en portrait, la vidéo entière, centrée
+'.cd-root{--cd-st:env(safe-area-inset-top,0px);--cd-sr:env(safe-area-inset-right,0px);--cd-sb:env(safe-area-inset-bottom,0px);--cd-sl:env(safe-area-inset-left,0px)}' +
+'.cd-root.is-fs .cd-bug{top:calc(8px + var(--cd-st));left:calc(8px + var(--cd-sl))}.cd-root.is-fs .cd-live{top:calc(8px + var(--cd-st));right:calc(8px + var(--cd-sr))}' +
+'.cd-root.is-fs .cd-ctrl{padding-left:calc(.6rem + var(--cd-sl));padding-right:calc(.6rem + var(--cd-sr));padding-bottom:calc(.5rem + var(--cd-sb))}.cd-root.is-fs .cd-info{left:calc(14px + var(--cd-sl));right:calc(14px + var(--cd-sr));bottom:calc(60px + var(--cd-sb))}' +
+'.cd-root.is-fs .cd-logo-bug{right:calc(16px + var(--cd-sr));bottom:calc(62px + var(--cd-sb))}.cd-root.is-fs .cd-side{padding-top:var(--cd-st);padding-right:var(--cd-sr);padding-bottom:var(--cd-sb)}' +
+'.cd-root.is-fs.is-volet .cd-ctrl{right:calc(min(400px,86vw) + var(--cd-sr))}' +
+'@media (orientation:portrait){.cd-root.is-fs .cd-bug .ps i{display:inline}.cd-root.is-fs .cd-bug{top:max(calc(8px + var(--cd-st)),calc(50% - 28.125vw - 46px))}.cd-root.is-fs .cd-live{top:max(calc(8px + var(--cd-st)),calc(50% - 28.125vw - 88px))}}' +
+'@media (orientation:portrait){.cd-root.is-fs .cd-slot{background:#000}.cd-root.is-fs .cd-slot>video{object-fit:contain}.cd-root.is-fs .cd-slot>iframe{inset:0;left:0;top:0;width:100%;height:100%;transform:none}}' +
 // --- Tribune et barre de réactions, version « pro » : League Spartan partout, normale pour les messages ---
 '.cd-tab{font:700 12px/1 "League Spartan",sans-serif;letter-spacing:.09em;padding:.95rem .7rem .8rem;color:rgba(233,239,238,.55);transition:color .15s}.cd-tab:hover{color:#fff}.cd-tab.is-on{color:#fff}' +
 '.cd-react{gap:.7rem 1.4rem}.cd-emos{gap:.35rem}.cd-emo{width:38px;height:38px;font-size:18px;background:rgba(255,255,255,.04)}' +
