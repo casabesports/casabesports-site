@@ -2145,7 +2145,8 @@ class Component extends DCLogic {
     // Les Trophées BE+ : rubrique spéciale, grisée et réservée à l'administrateur tant qu'elle n'est pas rendue publique (contenus/trophees.js › public)
     const trPublic = !!(window.CASA_TROPHEES || {}).public;
     const trItem = (trPublic || s.role === 'admin') ? { label: 'Les Trophées BE+', sub: trPublic ? 'La soirée des trophées du sport local' : 'Rubrique privée · visible par l’administrateur seulement', cls: trPublic ? '' : 'mn-prive', go: goV('trophees') } : { label: 'Les Trophées BE+', sub: 'Bientôt : la soirée des trophées du sport local', cls: 'mn-prive', go: () => this.say('Les Trophées BE+ arrivent bientôt.') };
-    { const it = menuGroups[0].items, iJ = it.findIndex(x => x.label === 'Jeux'); it.splice(iJ < 0 ? it.length : iJ, 0, trItem); }
+    if (trPublic) { const it = menuGroups[0].items, iJ = it.findIndex(x => x.label === 'Jeux'); it.splice(iJ < 0 ? it.length : iJ, 0, trItem); }
+    else menuGroups.splice(1, 0, { titre: '', cls: 'mn-mini mn-bientot', items: [Object.assign({}, trItem, { cls: '' })] }); // pas encore publique : en petite italique au-dessus de « Casa Besports »
     const moreNav = [].concat(...menuGroups.map((g) => g.items));
     // Accueil : toutes les rubriques du site, en accès direct
     const rubriques = [{ titre: 'L’essentiel', items: [['Le Terrain', 'live', 'Scores, agenda et classements'], ['Actualités', 'news', 'Récits et résultats'], ['Clubs', 'clubs', 'Les clubs et le Club House'], ['Boutique', 'shop', 'Maillots et collections'], ['Offres', 'offers', 'BE+, La Gazette et Casa PRO'], ['Partenaires', 'partners', 'Les entreprises qui nous soutiennent']].map(([label, v, sub]) => ({ label, sub, go: goV(v) })) }].concat(planGroups);

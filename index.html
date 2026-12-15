@@ -1277,6 +1277,10 @@ body:has(.mn-side) .rt-fab { display: none !important; } /* le bouton Retoucher 
 .mn-side .mn-mini .mn-sl-t { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-size: 23px; font-weight: 500; letter-spacing: 0; text-transform: none; color: rgba(255, 255, 255, .85); }
 .mn-side .mn-mini .mn-sl:hover .mn-sl-t { color: var(--gold-text); }
 .mn-side .mn-mini .mn-sl-a { display: none; }
+.mn-side .mn-bientot { display: block; }
+.mn-side .mn-bientot .mn-gt { display: none; }
+.mn-side .mn-bientot + .mn-mini { margin-top: 0; padding-top: 1.1rem; }
+.mn-side .mn-bientot .mn-sl-t::after { content: " · bientôt"; font-size: .62em; color: var(--gold-text); }
 .mn-side-f { padding: .9rem 1.6rem calc(1rem + env(safe-area-inset-bottom, 0px)); border-top: 1px solid rgba(255, 255, 255, .08); background: #10283a; }
 .mn-acc { padding: 0; gap: .8rem; }
 .mn-acc-i { width: 38px; height: 38px; font-size: 16px; }
