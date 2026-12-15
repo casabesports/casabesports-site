@@ -1,6 +1,6 @@
 /* ================================================================
    LES MARÉES D’OR — la soirée des trophées du sport local (page « Les trophées », adresse /trophees)
-   Modifiable ici ou dans Espace admin › Contenus du site › Les Marées d’or.
+   Modifiable ici ou dans Espace admin › Contenus du site › Les Trophées BE+.
    Pour une apostrophe dans le texte, utilisez ’ (apostrophe typographique).
 
    - phase : l’étape en cours, affichée en haut de la page et qui ouvre ou ferme le vote
@@ -18,7 +18,7 @@
    ================================================================ */
 window.CASA_TROPHEES = {
   public: false,
-  nom: 'Les Marées d’or',
+  nom: 'Les Trophées BE+',
   sousTitre: 'La soirée des trophées du sport local',
   edition: '1re édition',
   saison: 'Saison 2026-2027',
@@ -107,7 +107,7 @@ window.CASA_TROPHEES = {
       forme: 'Maquette du sous-marin Le Redoutable (S 611), visitable à la Cité de la Mer, posée sur deux berceaux en laiton', socle: 'Noyer massif huilé, plaque laiton gravée', hauteur: '22 cm (longueur 45 cm)', poids: 'environ 2,5 kg', nombre: 1,
       fabrication: 'Maquette de la boutique de la Cité de la Mer ou faite par un maquettiste naval, berceaux en laiton tourné, socle en noyer.' }
   ],
-  fabrication: 'Chaque trophée est pensé pour être fabriqué dans la région. Demandez au moins deux devis par pièce. Gravure de chaque plaque : nom du prix, nom du ou de la lauréat(e), « Les Marées d’or · 2027 », et le nom du partenaire. Les images sont des dessins provisoires : remplacez-les dans l’admin (champ « img » de chaque trophée) par la photo officielle fournie par chaque partenaire, avec son accord.',
+  fabrication: 'Chaque trophée est pensé pour être fabriqué dans la région. Demandez au moins deux devis par pièce. Gravure de chaque plaque : nom du prix, nom du ou de la lauréat(e), « Les Trophées BE+ · 2027 », et le nom du partenaire. Les images sont des dessins provisoires : remplacez-les dans l’admin (champ « img » de chaque trophée) par la photo officielle fournie par chaque partenaire, avec son accord.',
   deroule: [
     { heure: '19 h 00', quoi: 'Accueil, photocall bleu marée, installation en salle (10 min)' },
     { heure: '19 h 10', quoi: 'Ouverture : le mot de Casa Besports et le film de la saison (5 min)' },

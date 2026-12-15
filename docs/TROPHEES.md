@@ -1,18 +1,18 @@
-# Les Marées d’or : la soirée des trophées du sport local
+# Les Trophées BE+ : la soirée des trophées du sport local
 
-Page du site et de l’appli : **Plus › Les Marées d’or** (adresse `/trophees` ou `#/trophees`).
-Contenu : `contenus/trophees.js`, modifiable dans **Espace admin › Contenus du site › Les Marées d’or (trophées)**.
+Page du site et de l’appli : **Plus › Les Trophées BE+** (adresse `/trophees` ou `#/trophees`).
+Contenu : `contenus/trophees.js`, modifiable dans **Espace admin › Contenus du site › Les Trophées BE+ (trophées)**.
 
-## Pourquoi « Les Marées d’or » et pas « Ballon d’or »
+## Le nom
 
-« Ballon d’Or » est une marque déposée (France Football). Pour un événement public avec partenaires et billetterie,
-il vaut mieux un nom à soi. « Les Marées d’or » reprend la signature Marée de BE+. Le nom se change dans le champ `nom`.
+La rubrique s’appelle **Les Trophées BE+** (choix du 2026-12-15). « Ballon d’Or » est une marque déposée (France Football),
+on ne l’utilise pas. Le nom se change dans le champ `nom`. Le trophée suprême garde son nom : **La Marée d’or**.
 
 ## Rubrique privée tant que vous ne la publiez pas
 
 - Par défaut (`public: false`), la rubrique est **grisée** dans le menu Plus : les visiteurs voient « Bientôt » et rien d’autre.
 - L’administrateur connecté voit toute la page, avec un bandeau « Rubrique privée » et un bouton **Rendre la rubrique publique**.
-- On peut aussi cocher la case `public` dans **Espace admin › Contenus du site › Les Marées d’or**. Décocher la remet en privé.
+- On peut aussi cocher la case `public` dans **Espace admin › Contenus du site › Les Trophées BE+**. Décocher la remet en privé.
 
 ## Le concept en bref
 
@@ -37,7 +37,7 @@ il vaut mieux un nom à soi. « Les Marées d’or » reprend la signature Maré
 - **Trophées réalistes et réalisables** : chaque fiche indique forme, socle, taille, poids et fabrication
   (ex. Marée d’or en bronze doré sur granit de Flamanville, 38 cm). Dessins : `assets/trophees/maree-or.svg`,
   `boussole-horloge.svg`, `phare-lumiere.svg`, `rade-port.svg`.
-- **Changer une image** : Espace admin › Les Marées d’or › trophée › champ `img` › « Choisir une image » (photo, rendu 3D…).
+- **Changer une image** : Espace admin › Les Trophées BE+ › trophée › champ `img` › « Choisir une image » (photo, rendu 3D…).
   Les anciens dessins restent dans `assets/trophees/`.
 - **Qui remet quoi à qui** : le représentant du partenaire remet son trophée ; la case « nom » reste vide jusqu’à son accord.
 - **Lieu** : théâtre à l’italienne de Cherbourg (géré par le Trident, scène nationale) ; date, jauge et technique à confirmer.

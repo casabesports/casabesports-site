@@ -70,7 +70,7 @@ window.CASA_TARIFS = {
           "Seul partenaire de votre secteur",
           "Une page pleine dans La Gazette chaque mois",
           "Une vidéo de marque d’une minute par an",
-          "Un trophée des Marées d’or à votre nom"
+          "Un trophée des Trophées BE+ à votre nom"
         ]
       }
     ],
@@ -97,7 +97,7 @@ window.CASA_TARIFS = {
       ] },
       { "groupe": "Exclusivité et événements", "note": "", "lignes": [
         { "t": "Seul partenaire de votre secteur", "d": "", "v": ["—", "—", "✓"] },
-        { "t": "Un trophée des Marées d’or à votre nom", "d": "", "v": ["—", "—", "✓"] }
+        { "t": "Un trophée des Trophées BE+ à votre nom", "d": "", "v": ["—", "—", "✓"] }
       ] },
       { "groupe": "Votre bilan chaque mois", "note": "", "lignes": [
         { "t": "Vues, clics, appels, clubs soutenus", "d": "dans votre espace partenaire et par e-mail", "v": ["L’essentiel", "Complet", "Complet|+ point avec nous chaque trimestre"] }
@@ -134,7 +134,7 @@ window.CASA_TARIFS = {
     ]
   },
   "marees": {
-    "titre": "Les Marées d’or",
+    "titre": "Les Trophées BE+",
     "intro": "La soirée des trophées du sport du Cotentin.",
     "lignes": [
       { "t": "Parrain d’un trophée", "d": "Le trophée porte votre nom, vous le remettez sur scène, 2 places", "prix": "300 €", "unite": "HT" },

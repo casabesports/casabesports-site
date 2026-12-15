@@ -1,6 +1,6 @@
 /*!
- * Casa Besports — Les Marées d'or : la soirée des trophées du sport local (page « Les trophées », adresse /trophees)
- * Contenu : contenus/trophees.js (modifiable dans l'espace administrateur › Les Marées d'or).
+ * Casa Besports — Les Trophées BE+ : la soirée des trophées du sport local (page « Les trophées », adresse /trophees)
+ * Contenu : contenus/trophees.js (modifiable dans l'espace administrateur › Les Trophées BE+).
  * Votes du public : Supabase, fonctions voter_trophee / mes_votes_trophees / resultats_trophees (supabase/trophees.sql).
  * Un vote par prix et par compte ; l'administrateur voit les compteurs et la note finale calculée avec le barème.
  */
@@ -109,7 +109,7 @@ var CasaTrophees = (function () {
     var basculer = function () {
       var A = auth(); if (!A.saveContent) { app.say('Espace administrateur indisponible.'); return; }
       var v = JSON.parse(JSON.stringify(window.CASA_TROPHEES || {})); v.public = !v.public;
-      A.saveContent('CASA_TROPHEES', v).then(function () { window.CASA_TROPHEES = v; app.say(v.public ? 'La rubrique Les Marées d’or est maintenant publique.' : 'La rubrique est de nouveau privée.'); refresh(app); }, function (e) { app.say('Non enregistré : ' + ((e && e.message) || 'réessayez')); });
+      A.saveContent('CASA_TROPHEES', v).then(function () { window.CASA_TROPHEES = v; app.say(v.public ? 'La rubrique Les Trophées BE+ est maintenant publique.' : 'La rubrique est de nouveau privée.'); refresh(app); }, function (e) { app.say('Non enregistré : ' + ((e && e.message) || 'réessayez')); });
     };
     var adm = { on: isAdmin, prive: prive, cls: prive ? 'is-prive' : '', etat: prive ? 'Rubrique privée : grisée dans le menu, visible par vous seul.' : 'Rubrique publique : visible par tout le monde.', bascule: prive ? 'Rendre la rubrique publique' : 'Remettre en privé', basculer: basculer, busy: resBusy, err: resErr, hasErr: !!resErr, loaded: !!res, charger: function () { chargerResultats(app, T); }, rows: [] };
     if (isAdmin && res) {
@@ -130,7 +130,7 @@ var CasaTrophees = (function () {
     }
 
     return {
-      heroImg: imgOf('maree'), nom: T.nom || 'Les Marées d’or', sousTitre: T.sousTitre || '', edition: T.edition || '', saison: T.saison || '', quand: quand, heure: T.heure || '', lieu: T.lieu || '', adresse: T.adresse || '', lieuNote: T.lieuNote || '', territoire: T.territoire || '',
+      heroImg: imgOf('maree'), nom: T.nom || 'Les Trophées BE+', sousTitre: T.sousTitre || '', edition: T.edition || '', saison: T.saison || '', quand: quand, heure: T.heure || '', lieu: T.lieu || '', adresse: T.adresse || '', lieuNote: T.lieuNote || '', territoire: T.territoire || '',
       phaseLabel: ((T.phases || []).find(function (x) { return x.id === phase; }) || {}).titre || '',
       phases: (T.phases || []).map(function (x) { var i = ORDRE.indexOf(x.id); return { titre: x.titre, quand: x.quand, texte: x.texte, cls: i < iPh ? 'is-done' : i === iPh ? 'is-on' : '', etat: i < iPh ? 'Fait' : i === iPh ? 'En cours' : 'À venir' }; }),
       voteOuvert: prix.some(ouvert), showSoiree: true,
