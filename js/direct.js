@@ -219,13 +219,15 @@
   ajouter({ id: 'instagram', nom: 'Instagram (reel)', priorite: 20, test: function (u) { return /instagram\.com\/(?:[\w.]+\/)?(reels?|p|tv)\/[\w-]+/i.test(u); },
     monter: function (boite, u) {
       var m = u.match(/instagram\.com\/(?:[\w.]+\/)?(reels?|p|tv)\/([\w-]+)/i), genre = /^reels?$/i.test(m[1]) ? 'reel' : m[1].toLowerCase();
-      var LW = 400, LH = 710, w = document.createElement('div'); w.className = 'cd-insta';
+      // Rognage : seule une bande horizontale au centre de l'image du reel reste visible (en-tête, bordures et bas de carte Instagram cachés)
+      // LW × LH = taille réelle du lecteur ; (CX, CY) = point de l'image placé au centre du cadre ; VW/VH = zone visible maximale sans bordure
+      var LW = 400, LH = 900, CX = 200, CY = 360, VW = 360, VH = 240, w = document.createElement('div'); w.className = 'cd-insta';
       var f = document.createElement('iframe');
       f.src = 'https://www.instagram.com/' + genre + '/' + m[2] + '/embed/'; f.title = 'Vidéo Instagram'; f.width = LW; f.height = LH;
       f.setAttribute('allow', 'autoplay; fullscreen; picture-in-picture; encrypted-media; clipboard-write; web-share');
       f.setAttribute('allowfullscreen', ''); f.setAttribute('scrolling', 'no'); f.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
       w.appendChild(f); boite.appendChild(w);
-      function ajuster() { var r = boite.getBoundingClientRect(); if (!r.width || !r.height) return; var k = Math.min(r.height / LH, r.width / LW); f.style.transform = 'translate(-50%,-50%) scale(' + k + ')'; }
+      function ajuster() { var r = boite.getBoundingClientRect(); if (!r.width || !r.height) return; var k = Math.max(r.width / VW, r.height / VH); f.style.transform = 'translate(' + (r.width / 2 - CX * k) + 'px,' + (r.height / 2 - CY * k) + 'px) scale(' + k + ')'; }
       var ro = null; try { ro = new ResizeObserver(ajuster); ro.observe(boite); } catch (e) { window.addEventListener('resize', ajuster); }
       ajuster(); setTimeout(ajuster, 300);
       return { cadre: true, detruire: function () { try { if (ro) ro.disconnect(); else window.removeEventListener('resize', ajuster); } catch (e) {} f.src = 'about:blank'; w.remove(); } };
@@ -507,7 +509,7 @@
 '.cd-slot{container-type:size;overflow:hidden}.cd-slot>video{object-fit:cover}' +
 '.cd-slot>iframe{inset:auto;left:50%;top:50%;width:max(100%,calc(100cqh * 16 / 9));height:max(100%,calc(100cqw * 9 / 16));transform:translate(-50%,-50%)}' +
 '.cd-stage.is-lshape .cd-slot>video{object-fit:contain}.cd-stage.is-lshape .cd-slot>iframe{inset:0;left:0;top:0;width:100%;height:100%;transform:none}' +
-'.cd-insta{position:absolute;inset:0;overflow:hidden;background:radial-gradient(ellipse at center,rgba(16,40,58,.55),rgba(11,29,43,.92))}.cd-insta>iframe{position:absolute;left:50%;top:50%;width:400px;height:710px;border:0;border-radius:8px;background:#fff;transform-origin:center center;transform:translate(-50%,-50%)}' +
+'.cd-insta{position:absolute;inset:0;overflow:hidden;background:#000}.cd-insta>iframe{position:absolute;left:0;top:0;width:400px;height:900px;border:0;background:#000;transform-origin:0 0}' +
 '.cd-root{background:linear-gradient(180deg,rgba(11,29,43,.35),rgba(11,29,43,.7)),url(assets/direct/fond-cap-carteret.jpg) center 62%/cover no-repeat,var(--cd-nuit)}' +
 '.cd-top{background:rgba(16,40,58,.78);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}.cd-side{background:rgba(16,40,58,.74);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}' +
 '.cd-board{background:rgba(16,40,58,.88);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}.cd-react{background:rgba(11,29,43,.8);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}' +
