@@ -1690,6 +1690,18 @@ class Component extends DCLogic {
       siteUrl: cbSiteUrl(), connect: () => this.setState({ loginOpen: true }) }, o);
     if (s.lineupN) this.setState({ lineupN: 0 });
   }
+  // Teaser de l'Analyse vidéo Pro (js/teaser-analyse.js) : le play de l'illustration lance un exemple fictif de 10 s
+  openTeaserAnalyse() {
+    if (typeof window === 'undefined') return;
+    if (!window.CasaTeaserAnalyse && window.CasaCharge && !this._tzLoad) {
+      this._tzLoad = true;
+      window.CasaCharge(window.CASA_LIBS.teaser).then(() => { this._tzLoad = false; this.openTeaserAnalyse(); }).catch(() => { this._tzLoad = false; this.openAnalyse(); });
+      return;
+    }
+    if (this._tzLoad) return;
+    if (!window.CasaTeaserAnalyse) { this.openAnalyse(); return; }
+    window.CasaTeaserAnalyse.open({ ouvrir: () => this.openAnalyse() });
+  }
   // Analyse vidéo Pro (js/analyse-video.js) : plein écran autonome, ouvert seulement depuis la rubrique Vidéos
   openAnalyse() {
     const s = this.state;
@@ -3154,6 +3166,7 @@ class Component extends DCLogic {
     const vidPro = (() => { const A = workVals.ar; const pro = !!(s.arPro || s.role === 'admin');
       return { pro, essai: !pro, statut: pro ? 'Pro actif · vidéo entière' : 'Essai gratuit · 5 premières minutes', prix: A.mois && A.mois !== '0 €' ? A.mois + ' par mois' : '',
         ouvrir: () => this.openAnalyse(),
+        teaser: () => this.openTeaserAnalyse(),
         offre: () => { this.go('work'); setTimeout(() => { try { const el = document.getElementById('pro-ar'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} }, 300); } }; })();
     workVals.hasTarifs = workVals.tarifs.length > 0; workVals.hasClubPro = workVals.clubPro.length > 0; workVals.clubProActif = !!s.clubPro;
     // Réseaux sociaux du pied de page (contenus/reseaux.js, modifiables dans l'admin) : un réseau sans adresse est masqué
