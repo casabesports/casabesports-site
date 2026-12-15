@@ -110,7 +110,7 @@
   };
   Object.defineProperty(ENCART_SELECTS, 'partenaire', { enumerable: true, get: partenairesOpts });
   var LABELS = {
-    logo: 'Logo (image carrée de préférence)', logoFond: 'Couleur derrière le logo (#ffffff blanc, #000000 noir…)', adresse: 'Adresse', telephone: 'Téléphone (un numéro par ligne, ex. « 07 00 00 00 00 - Prénom Nom »)', email: 'E-mail de contact', horaires: 'Horaires d’ouverture (collez-les tels quels, par exemple depuis Google : ils sont remis en ordre, ex. « Du lundi au samedi : 9h30 – 19h »)', niveau: 'Niveau / championnat (ex. Régional 2, Nationale 3)', handi: 'Handisport : pratiques proposées (une par ligne, ex. Basket fauteuil, Football adapté). Vide = aucune section', handiInfos: 'Handisport : créneaux, lieu, public accueilli, contact du référent (avec son accord)', famille: 'Famille (Handisport ou Sport adapté)', mots: 'Mots qui rangent un club sous cette discipline', appel: 'Appel aux clubs (bas de page)', liens: 'Liens utiles', disciplines: 'Disciplines', fondation: 'Année de création', stade: 'Stade ou salle',
+    logo: 'Logo (image carrée de préférence)', logoFond: 'Couleur derrière le logo (#ffffff blanc, #000000 noir…)', adresse: 'Adresse', telephone: 'Téléphone (un numéro par ligne, ex. « 07 00 00 00 00 - Prénom Nom »)', email: 'E-mail de contact', horaires: 'Horaires d’ouverture (collez-les tels quels, par exemple depuis Google : ils sont remis en ordre, ex. « Du lundi au samedi : 9h30 – 19h »)', niveau: 'Niveau / championnat (ex. Régional 2, Nationale 3)', handi: 'Handisport : pratiques proposées (une par ligne, ex. Basket fauteuil, Football adapté). Vide = aucune section', handiInfos: 'Handisport : créneaux, lieu, public accueilli, contact du référent (avec son accord)', famille: 'Famille (Handisport ou Sport adapté)', mots: 'Mots qui rangent un club sous cette discipline', appel: 'Appel aux clubs (bas de page)', liens: 'Liens utiles', disciplines: 'Disciplines', fondation: 'Année de création', alias: 'Anciens identifiants fusionnés dans cette fiche (doublons supprimés : ne pas modifier)', zone: 'Zone (département ou région)', stade: 'Stade ou salle',
     instagram: 'Instagram : adresse de la page (https://www.instagram.com/…)', youtube: 'YouTube : adresse de la chaîne (https://www.youtube.com/@…)', tiktok: 'TikTok : adresse du compte (https://www.tiktok.com/@…)', facebook: 'Facebook : adresse de la page (https://www.facebook.com/…)', x: 'X (Twitter) : adresse du compte (https://x.com/…)', linkedin: 'LinkedIn : adresse de la page (https://www.linkedin.com/company/…)',
     id: 'Identifiant (unique, sans espace ni accent)', title: 'Titre', titre: 'Titre', titleEn: 'Titre (anglais)', titreEn: 'Titre (anglais)', dek: 'Chapeau', dekEn: 'Chapeau (anglais)',
     body: 'Texte de l’article (## intertitre, > citation, ![légende](image))', bodyEn: 'Texte (anglais)', tag: 'Rubrique', tagEn: 'Rubrique (anglais)', sport: 'Discipline', date: 'Date affichée', read: 'Temps de lecture',
@@ -216,6 +216,12 @@
     '.cba-sub{color:var(--text-2,#555);margin:0 0 1rem}' +
     '.cba-btn{border:1.5px solid var(--ink,#111);background:var(--surface,#fff);color:var(--ink,#111);font-weight:800;padding:.5rem .9rem;cursor:pointer;min-height:40px;font-size:14px}' +
     '.cba-btn.pri{background:var(--ink,#111);color:var(--bg,#fff)}' +
+    '.cba-align{border:1.5px solid var(--line,#ddd);padding:1rem;margin:0 0 1.2rem;background:var(--surface,#fff)}.cba-align h3{margin:0 0 .3rem;font-size:18px}' +
+    '.cba-align-s{margin:.8rem 0 0}.cba-align-s>summary{cursor:pointer;font-weight:800;padding:.4rem 0}' +
+    '.cba-align-l{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.6rem;align-items:start;padding:.55rem 0;border-top:1px solid var(--line,#eee)}' +
+    '.cba-align-n small,.cba-align-a small{display:block;font-size:12.5px;color:var(--muted,#666);margin-top:.2rem}.cba-align-a{display:grid;gap:.35rem}' +
+    '.cba-align-l.is-doublon .cba-align-n input,.cba-align-l.is-supprimer .cba-align-n input{text-decoration:line-through;opacity:.7}' +
+    '@media(max-width:640px){.cba-align-l{grid-template-columns:1fr}}' +
     '.cba-btn.dan{border-color:var(--danger,#c22);color:var(--danger,#c22)}' +
     '.cba-btn.sm{min-height:32px;padding:.25rem .55rem;font-size:13px}' +
     '.cba-mf{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .5rem;margin:.4rem 0 .2rem;padding:.5rem .65rem;border-left:3px solid #c9a227;background:rgba(201,162,39,.09);font-size:13px}' +
@@ -953,7 +959,7 @@
     ['Boutique, offres et partenaires', 'Ce qui se vend et ceux qui soutiennent', ['CASA_BOUTIQUE', 'CASA_PRODUITS', 'CASA_ABONNEMENTS', 'CASA_OFFRES_PRO', 'CASA_TARIFS', 'CASA_PARTENAIRES', 'CASA_ENCARTS']],
     ['Pages et habillage', 'À propos, fonds, réseaux, pages légales', ['CASA_APROPOS', 'CASA_VISITES', 'CASA_FONDS', 'CASA_RESEAUX', 'CASA_LEGAL', 'CASA_RETOUCHES']]
   ];
-  function openSection(k) { S.key = k; S.work = withFields(k, clone(window[k])); S.dirty = false; S.openCards = {}; S.art = null; S.gzSel = null; render(); if (body) body.scrollTop = 0; }
+  function openSection(k) { S.key = k; S.work = withFields(k, clone(window[k])); S.dirty = false; S.openCards = {}; S.art = null; S.align = null; S.gzSel = null; render(); if (body) body.scrollTop = 0; }
   function norm(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
   function viewContent() {
     if (S.key) return viewEditor();
@@ -1250,7 +1256,74 @@
       howTo(sec.desc),
       draftNote(S.key, function (v) { S.work = withFields(S.key, v); }),
       gazetteLinks(S.key),
+      S.key === 'CASA_CLUBS' && Array.isArray(v) ? viewClubsAlign() : null,
       ed];
+  }
+  // ---------- Clubs : comparer l'admin avec la rubrique Clubs (js/clubs-alignement.js) ----------
+  // Ajoute à l'admin les clubs visibles dans la rubrique (import des résultats, fédérations) et supprime les doublons
+  // en gardant la fiche d'origine. Aperçu ligne par ligne, rien ne change avant « Appliquer et publier ».
+  var ALIGN_ACT = { ajouter: 'Ajouter à l’admin', doublon: 'Doublon : supprimer (garder la fiche…)', supprimer: 'Supprimer (nom illisible ou inutile)' };
+  function viewClubsAlign() {
+    var CA = window.CasaClubsAlign; if (!CA) return null;
+    var st = S.align;
+    if (!st) {
+      var a = CA.analyser(S.work, window.CASA_SPORT, window.CASA_SPORT_AUTO), n = a.lignes.length;
+      var nAdm = (S.work || []).filter(function (c) { return c && c.id && c.name && !c.masquer; }).length;
+      return E('div', { class: 'cba-note', style: 'font-style:normal;font-family:inherit;font-size:15px' },
+        E('strong', {}, n ? n + ' club(s) de la rubrique Clubs ne sont pas dans cette liste. ' : 'Tous les clubs de la rubrique sont dans cette liste. '),
+        'L’admin en contient ' + nAdm + '. ' + (n ? 'Les autres viennent de l’import des résultats ou des sites des fédérations.' : ''),
+        n ? E('div', { class: 'cba-row', style: 'margin-top:.6rem' },
+          E('button', { type: 'button', class: 'cba-btn pri', onclick: function () { S.align = { lignes: a.lignes, filtre: 'tout' }; render(); } }, 'Comparer avec la rubrique Clubs')) : null);
+    }
+    var L = st.lignes, compte = { ajouter: 0, doublon: 0, supprimer: 0 };
+    L.forEach(function (l) { compte[l.action]++; });
+    function gardables(l) {
+      var out = (S.work || []).filter(function (c) { return c && c.id && c.name && !c.masquer && (!c.sport || c.sport === l.sport || c.sport === 'Multisport'); }).map(function (c) { return { id: c.id, name: c.name + ' (admin)' }; });
+      L.forEach(function (x) { if (x !== l && x.action === 'ajouter' && x.sport === l.sport) out.push({ id: x.id, name: x.nom + ' (ajouté)' }); });
+      return out.sort(function (a, b) { return a.name.localeCompare(b.name, 'fr'); });
+    }
+    function ligne(l) {
+      var g = l.action === 'doublon' ? gardables(l) : [];
+      if (l.action === 'doublon' && !g.some(function (x) { return x.id === l.vers; })) l.vers = g[0] ? g[0].id : '';
+      return E('div', { class: 'cba-align-l is-' + l.action },
+        E('div', { class: 'cba-align-n' },
+          E('input', { class: 'cba-in', value: l.nom, 'aria-label': 'Nom du club', disabled: l.action !== 'ajouter' || null, oninput: function (e) { l.nom = e.target.value; } }),
+          E('small', {}, l.sport + ' · ' + l.origine + (l.nom !== l.name ? ' · lu : « ' + l.name + ' »' : '') + (l.raison ? ' · ' + l.raison : ''))),
+        E('div', { class: 'cba-align-a' },
+          E('select', { class: 'cba-in', 'aria-label': 'Que faire de ce club', onchange: function (e) { l.action = e.target.value; if (l.action === 'doublon' && !l.vers) { var gg = gardables(l); l.vers = gg[0] ? gg[0].id : ''; } render(); } },
+            Object.keys(ALIGN_ACT).map(function (k) { return E('option', { value: k, selected: l.action === k || null }, ALIGN_ACT[k]); })),
+          l.action === 'doublon' ? (g.length ? E('select', { class: 'cba-in', 'aria-label': 'Fiche gardée', onchange: function (e) { l.vers = e.target.value; } },
+            g.map(function (x) { return E('option', { value: x.id, selected: x.id === l.vers || null }, 'Garder : ' + x.name); })) : E('small', {}, 'Aucune fiche de ce sport à garder : le club sera supprimé.')) : null));
+    }
+    var F = st.filtre || 'tout';
+    var vis = L.filter(function (l) { return F === 'tout' || l.action === F; });
+    var onglets = [['tout', 'Tout (' + L.length + ')'], ['ajouter', 'À ajouter (' + compte.ajouter + ')'], ['doublon', 'Doublons (' + compte.doublon + ')'], ['supprimer', 'À supprimer (' + compte.supprimer + ')']];
+    var parSport = {}; vis.forEach(function (l) { (parSport[l.sport] = parSport[l.sport] || []).push(l); });
+    return E('section', { class: 'cba-align' },
+      E('h3', {}, 'Comparer avec la rubrique Clubs'),
+      E('p', { class: 'cba-sub' }, 'Vérifiez chaque ligne : « Ajouter » crée la fiche dans l’admin (vous la compléterez ensuite) ; « Doublon » supprime ce club de la rubrique et garde la fiche choisie (ses matchs y sont reliés) ; « Supprimer » retire un nom mal lu. Rien ne change avant « Appliquer et publier ».'),
+      E('div', { class: 'cba-row', role: 'tablist' }, onglets.map(function (o) { return E('button', { type: 'button', class: 'cba-btn sm' + (F === o[0] ? ' pri' : ''), 'aria-pressed': String(F === o[0]), onclick: function () { st.filtre = o[0]; render(); } }, o[1]); })),
+      Object.keys(parSport).sort(function (a, b) { return a.localeCompare(b, 'fr'); }).map(function (sp) {
+        return E('details', { class: 'cba-align-s', open: (Object.keys(parSport).length < 3 || parSport[sp].length < 15) || null }, E('summary', {}, sp + ' · ' + parSport[sp].length), parSport[sp].map(ligne));
+      }),
+      vis.length ? null : E('p', { class: 'cba-sub' }, 'Aucun club dans ce filtre.'),
+      E('div', { class: 'cba-row', style: 'margin-top:1rem' },
+        E('button', { type: 'button', class: 'cba-btn pri', disabled: S.busy || null, onclick: function () { appliquerAlign(); } }, 'Appliquer et publier'),
+        E('button', { type: 'button', class: 'cba-btn', onclick: function () { S.align = null; render(); } }, 'Fermer sans rien changer')));
+  }
+  function appliquerAlign() {
+    var CA = window.CasaClubsAlign, st = S.align; if (!CA || !st) return;
+    var c = { ajouter: 0, doublon: 0, supprimer: 0 }; st.lignes.forEach(function (l) { c[l.action]++; });
+    var vide = st.lignes.find(function (l) { return l.action === 'ajouter' && !String(l.nom || '').trim(); });
+    if (vide) { toast('Un club à ajouter n’a pas de nom', true); return; }
+    if (!confirm('Ajouter ' + c.ajouter + ' club(s) à l’admin, supprimer ' + c.doublon + ' doublon(s) et ' + c.supprimer + ' nom(s) illisible(s), puis publier ?')) return;
+    var r = CA.appliquer(S.work, window.CASA_SPORT, st.lignes, TEMPLATES.CASA_CLUBS);
+    S.work = withFields('CASA_CLUBS', r.admin); S.align = null; S.dirty = true;
+    var fin = function () { save(); };
+    if (r.sportChange && r.sport) {
+      S.busy = true; render();
+      A.saveContent('CASA_SPORT', r.sport).then(function () { S.busy = false; fin(); }, function (e) { S.busy = false; render(); err(e); });
+    } else fin();
   }
   // ---------- Retouches : liste lisible des textes et images changés sur le site ----------
   var PAGE_NOMS = { home: 'Accueil', news: 'Actualités', article: 'Article', live: 'Le Terrain', videos: 'Vidéos', clubs: 'Clubs', players: 'Joueurs', shop: 'Boutique', offers: 'Abonnements', clubhouse: 'Club House', culture: 'Les Échappées', meteo: 'Météo', partners: 'Partenaires', about: 'À propos', contact: 'Contact', legal: 'Mentions légales', app: 'Application', disciplines: 'Disciplines', handisport: 'Handisport', account: 'Mon espace' };
@@ -2538,7 +2611,7 @@
   // Liste lue par la fonction serveur liste_abonnes() (supabase/abonnes.sql) : réservée à l'administrateur.
   var ETIQUETTES = [['', 'Aucun accès'], ['redacteur', 'Rédacteur'], ['collaborateur', 'Chef d’édition'], ['correspondant', 'Correspondant de club']];
   function etiquetteLabel(r) { if (r === 'admin') return 'Administrateur'; var f = ETIQUETTES.filter(function (x) { return x[0] === r; })[0]; return f ? f[1] : (r || ''); }
-  function clubsList() { return (Array.isArray(window.CASA_CLUBS) ? window.CASA_CLUBS : []).filter(function (c) { return c && c.id && c.name; }); }
+  function clubsList() { return (Array.isArray(window.CASA_CLUBS) ? window.CASA_CLUBS : []).filter(function (c) { return c && c.id && c.name && !c.masquer; }); }
   function clubName(id) { var c = clubsList().filter(function (k) { return k.id === id; })[0]; return c ? c.name : (id || ''); }
   function toutesFormules() { return (Array.isArray(window.CASA_ABONNEMENTS) ? window.CASA_ABONNEMENTS : []).concat(Array.isArray(window.CASA_OFFRES_PRO) ? window.CASA_OFFRES_PRO : []).filter(function (a) { return a && a.id; }); }
   function formuleLabel(id) { var f = toutesFormules().filter(function (a) { return a.id === id; })[0]; return f ? String(f.name || id).replace(/Casa B\+/g, 'BE+') : id; }
