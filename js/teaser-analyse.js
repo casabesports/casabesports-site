@@ -165,6 +165,34 @@
     puces.forEach((p, i) => { ctx.fillStyle = OR; ctx.fillRect(x + 21, y + 63 + i * 26, 6, 6); ctx.fillStyle = 'rgba(233,239,238,.92)'; ctx.fillText(p, x + 36, y + 70 + i * 26); });
     ctx.restore();
   }
+  // Panneau de statistiques (haut à droite) : barres nous / adversaire, mini-graphique d'intensité
+  function stats(t, a, b, titre, lignes) {
+    const al = fade(t, a, b, 0.3); if (!al) return;
+    const x = W - 300, y = 96, w = 272, h = 34 + lignes.length * 40;
+    ctx.save(); ctx.globalAlpha = al;
+    ctx.fillStyle = 'rgba(11,29,43,.88)'; ctx.fillRect(x, y, w, h); ctx.fillStyle = OR; ctx.fillRect(x, y, w, 3);
+    ctx.textBaseline = 'alphabetic'; ctx.font = "800 12px 'League Spartan', 'Arial', sans-serif"; ctx.fillStyle = OR;
+    ctx.fillText(titre.toUpperCase(), x + 14, y + 22);
+    lignes.forEach((l, i) => {
+      const yy = y + 34 + i * 40, u = Math.min(1, Math.max(0, (t - a - 0.25) / 0.8)); // les barres se remplissent
+      ctx.font = "600 13px 'League Spartan', 'Arial', sans-serif"; ctx.fillStyle = 'rgba(233,239,238,.85)'; ctx.fillText(l[0], x + 14, yy + 10);
+      if (l[3] === 'graph') { // intensité : barres par tranche de 5 min, pic en or
+        const v = l[1], bw = (w - 28) / v.length, mx = Math.max.apply(null, v);
+        v.forEach((n, j) => { const hh = n / mx * 18 * u; ctx.fillStyle = n === mx ? OR : 'rgba(233,239,238,.55)'; ctx.fillRect(x + 14 + j * bw + 1, yy + 34 - hh, bw - 3, hh); });
+        ctx.font = "800 13px 'League Spartan', 'Arial', sans-serif"; ctx.fillStyle = '#fff'; const tx = l[2]; ctx.fillText(tx, x + w - 14 - ctx.measureText(tx).width, yy + 10);
+        return;
+      }
+      const nN = l[1], nA = l[2], tot = (l[4] || (nN + nA)) || 1, fx = l[3] || ((v) => String(v));
+      ctx.font = "800 15px 'League Spartan', 'Arial', sans-serif"; ctx.fillStyle = OR; const sN = fx(nN); 
+      const sA = fx(nA); ctx.fillStyle = '#fff'; ctx.fillText(sA, x + w - 14 - ctx.measureText(sA).width, yy + 10);
+      ctx.fillStyle = OR; ctx.fillText(sN, x + w - 22 - ctx.measureText(sA).width - ctx.measureText(sN).width - 12, yy + 10);
+      const bx0 = x + 14, bwid = w - 28, pn = nN / tot;
+      ctx.fillStyle = 'rgba(233,239,238,.18)'; ctx.fillRect(bx0, yy + 20, bwid, 7);
+      ctx.fillStyle = OR; ctx.fillRect(bx0, yy + 20, bwid * pn * u, 7);
+      ctx.fillStyle = ROUGE; ctx.fillRect(bx0 + bwid - bwid * (1 - pn) * u, yy + 20, bwid * (1 - pn) * u, 7);
+    });
+    ctx.restore();
+  }
   function bandeau(t) {
     ctx.save(); ctx.font = "800 12px 'League Spartan', 'Arial', sans-serif"; ctx.textBaseline = 'middle';
     const txt = 'EXEMPLE FICTIF · ANALYSE VIDÉO PRO', w = ctx.measureText(txt).width;
@@ -251,6 +279,10 @@
     cartouche(t, 0.15, 3.5, 'Bloc défensif 4-4-2', ['Deux lignes de 4, compactes', 'Les attaquants ferment l’axe'], 1);
     cartouche(t, 3.5, 6.65, 'Pressing à la perte', ['4 joueurs sur le porteur', 'Ballon récupéré en 2 s'], 2);
     cartouche(t, 6.65, 10.6, 'Attaquer le demi-espace', ['Course de 8 Gosselin dans le dos', 'Passe entre les lignes'], 3);
+    const mn = (s) => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+    stats(t, 0.4, 3.45, 'Stats du match · nous / eux', [['Possession (%)', 46, 54], ['Temps avec le ballon', 1518, 1782, mn]]);
+    stats(t, 3.6, 6.6, 'Intensité · nous', [['Actions par tranche de 5 min', [3, 4, 6, 5, 9, 12, 7, 6, 8, 11, 5, 4], 'pic 25:00', 'graph'], ['Récupérations', 11, 7], ['Efforts intenses', 24, 17]]);
+    stats(t, 6.75, 10.6, 'Attaque · nous / eux', [['Passes réussies', 324, 301], ['Frappes', 13, 8], ['Buts', 2, 1]]);
     bandeau(t);
     frise(t);
   }
@@ -268,13 +300,16 @@
 .ctz-fin[hidden] { display: none; }
 .ctz-fin b { font: 800 clamp(1.1rem, 3.4vw, 2rem)/1.05 'League Spartan', 'Arial Black', sans-serif; text-transform: uppercase; }
 .ctz-fin p { margin: 0; max-width: 34em; color: rgba(233,239,238,.88); font: 500 clamp(13px, 1.8vw, 16px)/1.45 'League Spartan', sans-serif; }
+.ctz-st { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: rgba(242,179,61,.5); border: 1px solid rgba(242,179,61,.5); width: min(100%, 560px); }
+.ctz-st li { background: #0b1d2b; padding: .45rem .3rem; font: 600 clamp(10px, 1.5vw, 13px)/1.2 'League Spartan', sans-serif; color: rgba(233,239,238,.8); text-transform: uppercase; letter-spacing: .03em; }
+.ctz-st li b { display: block; font: 900 clamp(1rem, 3vw, 1.6rem)/1.05 'League Spartan', 'Arial Black', sans-serif; color: #f2b33d; text-transform: none; }
 .ctz-fin div { display: flex; flex-wrap: wrap; justify-content: center; gap: .55rem; margin-top: .3rem; }
 .ctz-b { min-height: 44px; padding: 0 1.05rem; border: 1.5px solid #f2b33d; background: #f2b33d; color: #10283a; font: 800 13.5px/1 'League Spartan', 'Arial Black', sans-serif; text-transform: uppercase; letter-spacing: .04em; cursor: pointer; }
 .ctz-b.ghost { background: transparent; color: #fff; border-color: rgba(233,239,238,.75); }
 .ctz-pause { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 64px; height: 64px; border-radius: 50%; background: #f2b33d; color: #10283a; display: flex; align-items: center; justify-content: center; pointer-events: none; }
 .ctz-pause[hidden] { display: none; }
 .ctz-note { margin: .55rem 0 0; color: rgba(233,239,238,.65); font: 500 12.5px/1.4 'League Spartan', sans-serif; }
-@media (max-width: 640px) { .ctz-fin { gap: .45rem; padding: .6rem; } .ctz-fin p { display: none; } .ctz-b { min-height: 40px; font-size: 12.5px; padding: 0 .8rem; } }
+@media (max-width: 640px) { .ctz-fin { gap: .35rem; padding: .4rem; } .ctz-fin > b { font-size: .95rem; } .ctz-fin p { display: none; } .ctz-st li { padding: .25rem .2rem; } .ctz-b { min-height: 40px; font-size: 12.5px; padding: 0 .8rem; } }
 `;
 
   let el = null, raf = 0, t0 = 0, tps = 0, enPause = false, opts = {}, avant = null;
@@ -315,7 +350,9 @@
       + '<div class="ctz-top"><div>Analyse vidéo <span>Pro</span> · exemple en 10 s</div><button type="button" class="ctz-x" data-a="fermer" aria-label="Fermer">✕</button></div>'
       + '<div style="position:relative"><canvas width="' + W * 2 + '" height="' + H * 2 + '" aria-label="Animation : bloc défensif, pressing, demi-espace, sur un match fictif"></canvas>'
       + '<span class="ctz-pause" hidden aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"></path></svg></span>'
-      + '<div class="ctz-fin" hidden><b>Votre match, analysé comme ça</b><p>Zones, lignes entre joueurs, noms, flèches et actions marquées : tout se dessine sur votre propre vidéo, puis part en rapport pour la causerie.</p>'
+      + '<div class="ctz-fin" hidden><b>Votre match, analysé comme ça</b>'
+      + '<ul class="ctz-st"><li><b>46 %</b>Possession</li><li><b>25:18</b>Avec le ballon</li><li><b>29:42</b>Sans le ballon</li><li><b>13</b>Frappes · 2 buts</li><li><b>84 %</b>Passes réussies</li><li><b>3,8</b>Actions par min</li></ul>'
+      + '<p>Zones, lignes, noms, flèches, possession, passes, frappes, intensité : tout se calcule à partir de votre propre vidéo, puis part en rapport pour la causerie.</p>'
       + '<div><button type="button" class="ctz-b" data-a="ouvrir">Ouvrir l’analyse vidéo</button><button type="button" class="ctz-b ghost" data-a="rejouer">Revoir l’exemple</button></div></div></div>'
       + '<p class="ctz-note">Match et joueurs fictifs, créés pour l’exemple. Touchez l’image pour mettre en pause.</p></div>';
     document.body.appendChild(el);
