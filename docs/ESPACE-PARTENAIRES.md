@@ -66,3 +66,23 @@ Chaque fiche peut porter **jusqu'à 3 boutons**. Le premier est mis en avant (bl
 
 Supabase › SQL Editor › New query › coller le contenu de `supabase/partenaires-actions.sql` › Run (après `espace-partenaires.sql` ; `bilans-partenaires.sql` conseillé avant). Aucune fonction à redéployer.
 Tant que ce fichier n'est pas lancé : les fiches s'enregistrent sans leurs boutons (le partenaire est prévenu) et rien ne casse.
+
+## Prévenir les abonnés quand une fiche est publiée
+
+Quand vous cliquez « ✓ Publier » sur une fiche, le site prévient automatiquement les abonnés :
+
+- **une notification** sur leur téléphone et leur ordinateur (s’ils ont activé les notifications) ;
+- **une petite fenêtre** sur leur page d’accueil, affichée une seule fois par offre (bouton « Découvrir » ou « Plus tard »).
+
+Juste au-dessus du bouton « Publier », la case « 🔔 À la publication, prévenir » propose :
+
+1. **Les abonnés des clubs soutenus par ce partenaire** (choix par défaut) : les personnes qui suivent un de ses clubs, ou qui en ont fait un favori, et les membres validés du Vestiaire de ces clubs. Les clubs se cochent dans Contenus du site › Partenaires › Clubs accompagnés.
+2. **Tous les abonnés**.
+3. **Personne**.
+
+Une fiche n’est annoncée qu’une seule fois, même si elle est retirée puis republiée. Pour une fiche déjà en ligne avant cette fonction, le bouton « Prévenir maintenant » apparaît sur sa carte.
+
+### À faire une seule fois
+
+1. Supabase › SQL Editor › New query : collez `supabase/annonces-partenaires.sql`, puis **Run**.
+2. Redéployez la fonction **notifications** (Edge Functions › notifications › copier `supabase/functions/notifications/index.ts` › Deploy, « Verify JWT » toujours désactivé).

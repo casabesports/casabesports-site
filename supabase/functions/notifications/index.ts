@@ -21,6 +21,8 @@
 //   preferences public  → { endpoint, articles, suivis } : ce que l'abonné veut recevoir quand un article sort (supabase/redaction-ia.sql)
 //   article   admin   → { article: { id, titre, texte, lien, sport, clubs }, public: 'tous'|'suivis' } : annonce un article publié,
 //                       selon le choix de l'administrateur et celui de chaque abonné, une seule fois par article
+//   partenaire admin  → { placement, public: 'clubs'|'tous'|'aucun', clubs, partenaire } : annonce une fiche de l'Espace partenaires
+//                       qui vient d'être publiée, une seule fois (supabase/annonces-partenaires.sql)
 //   discussion connecté → { message } : prévient les membres d'une conversation du Club House selon le choix de chacun
 //                       (tout, seulement si on le cite, rien). Tables : supabase/discussions-plus.sql
 import { createClient } from 'npm:@supabase/supabase-js@2';
@@ -312,6 +314,61 @@ Deno.serve(async (req) => {
       const par = await utilisateur(req);
       await service.from('articles_annonces').upsert({ article_id: id, titre, public: pub, envoyees: r.envoyees, par }, { onConflict: 'article_id' });
       await service.from('notifications_envoyees').insert({ titre, texte: texte || null, lien, essai: false, envoyees: r.envoyees, echecs: r.echecs, retirees: r.perimes.length, par });
+      return json({ ok: true, envoyees: r.envoyees, echecs: r.echecs });
+    }
+
+    // ----- Une fiche de l'Espace partenaires vient d'être publiée : on prévient les abonnés concernés (une seule fois) -----
+    // { placement, public: 'clubs' | 'tous' | 'aucun', clubs: [identifiants des clubs accompagnés], partenaire: nom affiché }
+    // 'clubs' = appareils qui suivent un de ces clubs + membres validés de leur Vestiaire. Tables : supabase/annonces-partenaires.sql
+    if (action === 'partenaire') {
+      const id = String(body.placement ?? '');
+      if (!/^[0-9a-f-]{36}$/i.test(id)) return json({ error: 'Fiche invalide' }, 400);
+      const pub = ['clubs', 'tous', 'aucun'].includes(body.public) ? body.public as string : 'clubs';
+      const clubs = [...new Set((Array.isArray(body.clubs) ? body.clubs : []).filter((x: unknown): x is string => typeof x === 'string' && x.length > 0 && x.length <= 60))].slice(0, 100);
+      const { data: f } = await service.from('partenaires_placements').select('id, partenaire_id, type, titre, avantage, statut').eq('id', id).maybeSingle();
+      if (!f || f.statut !== 'publie') return json({ error: 'La fiche doit d’abord être publiée' }, 400);
+      const { data: deja, error: eDeja } = await service.from('partenaires_annonces').select('placement_id, envoyees').eq('placement_id', id).maybeSingle();
+      if (eDeja) return json({ error: 'Annonce des offres pas encore installée : lancez supabase/annonces-partenaires.sql.' }, 501);
+      if (deja) return json({ ok: true, deja: true, envoyees: 0 });
+      const par = await utilisateur(req);
+      const noter = (envoyees: number) => service.from('partenaires_annonces').insert({ placement_id: id, partenaire_id: f.partenaire_id, public: pub, clubs, envoyees, par });
+      // On réserve l'annonce AVANT d'envoyer : deux clics rapprochés ne préviennent pas deux fois
+      const ins = await noter(0);
+      if (ins.error) return json({ ok: true, deja: true, envoyees: 0 });
+      if (pub === 'aucun' || (pub === 'clubs' && !clubs.length)) return json({ ok: true, envoyees: 0 });
+
+      type Appareil = { endpoint: string; p256dh: string; auth: string };
+      let liste: Appareil[] = [];
+      if (pub === 'tous') {
+        const { data, error } = await service.from('push_abonnements').select('endpoint, p256dh, auth').limit(50000);
+        if (error) return json({ error: error.message }, 500);
+        liste = data ?? [];
+      } else {
+        const vus = new Set<string>();
+        const ajouter = (l: Appareil[]) => l.forEach((a) => { if (!vus.has(a.endpoint)) { vus.add(a.endpoint); liste.push(a); } });
+        // 1. appareils qui suivent un des clubs (Mon espace › Suivis)
+        const { data: tous, error } = await service.from('push_abonnements').select('endpoint, p256dh, auth, suivis').limit(50000);
+        if (error) return json({ error: error.message }, 500);
+        ajouter((tous ?? []).filter((s: { suivis?: { clubs?: unknown } }) => (Array.isArray(s.suivis?.clubs) ? s.suivis!.clubs as unknown[] : []).some((c) => clubs.includes(String(c)))));
+        // 2. membres validés du Vestiaire de ces clubs
+        const { data: membres } = await service.rpc('partenaire_destinataires', { cl: clubs });
+        const ids = ((membres ?? []) as string[]).filter(Boolean);
+        for (let i = 0; i < ids.length; i += 150) {
+          const { data } = await service.from('push_abonnements').select('endpoint, p256dh, auth').in('user_id', ids.slice(i, i + 150)).limit(5000);
+          ajouter(data ?? []);
+        }
+      }
+      const nom = String(body.partenaire ?? f.partenaire_id).trim().slice(0, 60) || f.partenaire_id;
+      const mot: Record<string, string> = { produit: 'nouveau produit', offre: 'nouvelle offre', 'carte-cadeau': 'nouvelle carte cadeau', evenement: 'nouvel événement' };
+      const titre = (nom + ' · ' + (mot[f.type] || 'nouveauté')).slice(0, 80);
+      const texte = (String(f.titre) + (f.avantage ? ' · Avantage BE+ : ' + f.avantage : '')).slice(0, 200);
+      const lien = '/?offre=' + f.id;
+      const r = liste.length ? await pousser(liste, titre, texte, lien, 'offre-' + f.id) : { envoyees: 0, echecs: 0, perimes: [] as string[], erreurs: [] as string[] };
+      await service.from('partenaires_annonces').update({ envoyees: r.envoyees }).eq('placement_id', id);
+      const cible = pub === 'tous' ? 'Tous les abonnés' : 'Abonnés des clubs soutenus par ' + nom;
+      const histo: Record<string, unknown> = { titre, texte, lien, essai: false, envoyees: r.envoyees, echecs: r.echecs, retirees: r.perimes.length, par, cible };
+      const h = await service.from('notifications_envoyees').insert(histo);
+      if (h.error) { delete histo.cible; await service.from('notifications_envoyees').insert(histo); }
       return json({ ok: true, envoyees: r.envoyees, echecs: r.echecs });
     }
 
