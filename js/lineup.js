@@ -59,8 +59,9 @@
   var MODELES = { C: ['Terrain tactique', 'Le terrain en perspective, chacun à son poste : analyses, plateaux, réseaux.'] };
   var FONTS = { auto: ['Selon le modèle', ''], spartan: ['League Spartan', '800'], barlow: ['Barlow Condensed', '700'], cormorant: ['Cormorant Garamond', '700'], archivo: ['Archivo Black', '400'], cinzel: ['Cinzel', '900'] };
   var FONT_MODELE = { A: 'cormorant', B: 'barlow', C: 'spartan' };
-  var FONDS = { auto: 'Selon le modèle', papier: 'Papier clair', clair: 'Teinte claire', degrade: 'Dégradé', uni: 'Couleur unie', texture: 'Texture', maree: 'Marée (Casa Besports)', pelouse: 'Pelouse', photo: 'Ma photo' };
-  var FOND_MODELE = { A: 'papier', B: 'clair', C: 'degrade' };
+  var FONDS = { auto: 'Selon le modèle', papier: 'Papier clair', clair: 'Teinte claire', degrade: 'Dégradé', uni: 'Couleur unie', texture: 'Texture', maree: 'Marée (Casa Besports)', pelouse: 'Pelouse', photo: 'Ma photo', mont: 'Mont-Saint-Michel' };
+  var FOND_MONT = 'assets/lineup/fond-mont-saint-michel.jpg';
+  var FOND_MODELE = { A: 'papier', B: 'clair', C: 'mont' };
   var PALETTES = [['Marée', NAVY, SUN], ['Rouge', '#b3122e', '#ffffff'], ['Bleu roi', '#1f4fa0', '#ffffff'], ['Vert', '#1f5f3a', '#f6f0e1'], ['Noir et or', '#111111', '#d9b45a'], ['Orange', '#d4561c', '#111111'], ['Ciel', '#4fa3d9', '#0b2340'], ['Violet', '#4b2a7a', '#f2b33d']];
   var VIS = { prive: ['Privée', 'Vous seul.'], staff: ['Staff du club', 'Le correspondant et les encadrants du club choisi.'], club: ['Tout le club', 'Le staff et les membres validés du Vestiaire du club.'], redaction: ['Rédaction', 'L’équipe de rédaction Casa Besports.'], public: ['Publique', 'Tout le monde, une fois publiée (et après l’heure choisie).'] };
   var REP = { envoye: 'En attente', accepte: 'Acceptée', refuse: 'Refusée', modification: 'Modification proposée' };
@@ -143,7 +144,7 @@
     return c.ok ? c.el : null;
   }
   function imagesPretes(L, timeout) {
-    var srcs = [L.clubLogo, L.advLogo, L.style.fondImg, 'assets/logo-be.svg'].concat(L.titulaires.map(function (p) { return p.photo; }), L.remplacants.map(function (p) { return p.photo; })).filter(Boolean);
+    var srcs = [L.clubLogo, L.advLogo, L.style.fondImg, fondDe(L) === 'mont' ? FOND_MONT : '', 'assets/logo-be.svg'].concat(L.titulaires.map(function (p) { return p.photo; }), L.remplacants.map(function (p) { return p.photo; })).filter(Boolean);
     srcs.forEach(img);
     return new Promise(function (ok) {
       var t0 = Date.now();
@@ -293,7 +294,14 @@
       var g2 = ctx.createLinearGradient(0, 0, 0, H); g2.addColorStop(0, rgb(hex(c1), .55)); g2.addColorStop(1, 'rgba(0,0,0,.78)'); ctx.fillStyle = g2; ctx.fillRect(0, 0, W, H);
       base = '#000000';
     }
-    if (f !== 'photo') grain(ctx, W, H, .05, 11);
+    if (f === 'mont') {
+      // photo aérienne du Mont-Saint-Michel, voilée de bleu nuit pour garder le terrain et les joueurs lisibles
+      var imM = img(FOND_MONT); if (imM) cover(ctx, imM, 0, 0, W, H, .35);
+      ctx.fillStyle = 'rgba(11,27,40,.56)'; ctx.fillRect(0, 0, W, H);
+      var g3 = ctx.createLinearGradient(0, 0, 0, H); g3.addColorStop(0, 'rgba(11,27,40,.35)'); g3.addColorStop(.45, 'rgba(11,27,40,.18)'); g3.addColorStop(1, 'rgba(6,14,22,.6)'); ctx.fillStyle = g3; ctx.fillRect(0, 0, W, H);
+      base = NAVY;
+    }
+    if (f !== 'photo' && f !== 'mont') grain(ctx, W, H, .05, 11);
     var dark = onDark(base);
     return { base: base, ink: dark ? '#ffffff' : (onDark(c1) ? c1 : '#111111'), sub: dark ? 'rgba(255,255,255,.72)' : 'rgba(0,0,0,.6)', dark: dark };
   }
