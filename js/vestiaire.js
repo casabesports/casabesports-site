@@ -37,7 +37,7 @@ var CasaVestiaire = (function () {
   }
   function quandLong(d) { var a = new Date(); a.setHours(0, 0, 0, 0); var j = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - a) / 86400000);
     return (j === 0 ? 'Aujourd’hui' : j === 1 ? 'Demain' : JOURS_L[d.getDay()].charAt(0).toUpperCase() + JOURS_L[d.getDay()].slice(1) + ' ' + d.getDate() + ' ' + MOIS[d.getMonth()].toLowerCase()) + ' · ' + hhmm(d); }
-  function clubsList() { return (Array.isArray(window.CASA_CLUBS) ? window.CASA_CLUBS : []).filter(function (c) { return c && c.id && c.name; }); }
+  function clubsList() { return (Array.isArray(window.CASA_CLUBS) ? window.CASA_CLUBS : []).filter(function (c) { return c && c.id && c.name && !c.masquer; }); }
   function clubOf(id) { return clubsList().find(function (c) { return c.id === id; }) || null; }
   function initiales(n) { return String(n || '').split(/[\s’'-]+/).filter(Boolean).map(function (w) { return w.charAt(0); }).join('').slice(0, 2).toUpperCase(); }
   // Section jeunes : prénom + initiale du nom, rien d'autre

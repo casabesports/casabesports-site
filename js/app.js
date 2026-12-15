@@ -295,7 +295,14 @@ class Component extends DCLogic {
     });
     const C = (id, name, sport, city, img) => ({ id, name, sport, city, img: img || null });
     // Clubs : contenus/clubs.js (modifiable dans l'espace administrateur)
-    const clubs = ((typeof window !== 'undefined' && Array.isArray(window.CASA_CLUBS)) ? window.CASA_CLUBS : []).filter((c) => c && c.id && c.name).map((c) => Object.assign(C(c.id, c.name, c.sport || 'Football', c.city || '', c.img || null), { logo: c.logo || '', niveau: c.niveau || '', fondation: c.fondation || '', stade: c.stade || '',
+    // Doublons fusionnés dans l'admin (outil « Comparer avec la rubrique Clubs », js/clubs-alignement.js) : chaque fiche
+    // note dans « alias » les identifiants des clubs en double qu'elle remplace ; ils ne s'affichent plus et mènent à elle.
+    const clubAlias = {};
+    ((typeof window !== 'undefined' && Array.isArray(window.CASA_CLUBS)) ? window.CASA_CLUBS : []).forEach((c) => {
+      if (!c || !c.id) return;
+      (Array.isArray(c.alias) ? c.alias : String(c.alias || '').split(/[\s,;]+/)).map((a) => String(a).trim()).filter((a) => a && a !== c.id).forEach((a) => { if (!clubAlias[a]) clubAlias[a] = c.masquer ? '' : c.id; });
+    });
+    const clubs = ((typeof window !== 'undefined' && Array.isArray(window.CASA_CLUBS)) ? window.CASA_CLUBS : []).filter((c) => c && c.id && c.name && !c.masquer).map((c) => Object.assign(C(c.id, c.name, c.sport || 'Football', c.city || '', c.img || null), { logo: c.logo || '', niveau: c.niveau || '', fondation: c.fondation || '', stade: c.stade || '',
       // Section handisport ou sport adapté déclarée par le club (une pratique par ligne) : rubrique Handisport, badge et fiche
       handi: String(c.handi || '').split(/\n|;/).map((x) => x.trim()).filter(Boolean), handiInfos: String(c.handiInfos || '').trim() }));
     const P = (id, num, name, role, club, clubLabel, img) => ({ id, num, name, role, club, clubLabel, img: img || null });
@@ -317,15 +324,15 @@ class Component extends DCLogic {
     const allArts = extra.concat(articles);
     // Clubs supplémentaires : contenus/sport.js
     const SP = (typeof window !== 'undefined' && window.CASA_SPORT) || {};
-    (SP.clubs || []).forEach((c) => { if (c && c.id && !clubs.some((x) => x.id === c.id)) clubs.push(C(c.id, c.name, c.sport || 'Football', c.city || '', c.img || null)); });
+    (SP.clubs || []).forEach((c) => { if (c && c.id && !(c.id in clubAlias) && !clubs.some((x) => x.id === c.id)) clubs.push(C(c.id, c.name, c.sport || 'Football', c.city || '', c.img || null)); });
     // Clubs lus sur les sites des fédérations : contenus/sport-federations.js (ajoutés s'ils ne sont pas déjà dans la liste)
     const AUTO = (typeof window !== 'undefined' && window.CASA_SPORT_AUTO) || {};
     const normN = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
     Object.keys(AUTO).forEach((sp) => ((AUTO[sp] || {}).clubs || []).forEach((c) => {
-      if (!c || !c.id || clubs.some((x) => x.id === c.id || (x.sport === (c.sport || sp) && normN(x.name) === normN(c.name)))) return;
+      if (!c || !c.id || (c.id in clubAlias) || clubs.some((x) => x.id === c.id || (x.sport === (c.sport || sp) && normN(x.name) === normN(c.name)))) return;
       clubs.push(Object.assign(C(c.id, c.name, c.sport || sp, c.city || '', c.img || null), { logo: c.logo || '', niveau: c.niveau || '', fondation: c.fondation || '', stade: c.stade || '', zone: c.zone || '' }));
     }));
-    this._d = { articles: allArts, videos, clubs, players, cities, sports };
+    this._d = { articles: allArts, videos, clubs, clubAlias, players, cities, sports };
     return this._d;
   }
 
@@ -400,11 +407,14 @@ class Component extends DCLogic {
       });
     }
     const teamClubBase = { 'FCEH': 'fceh', 'AS Tourlaville Football': 'as-tourlaville', 'CS Carentan Football': 'cs-carentan', 'US Côte des Isles': 'us-cote-isles', 'SC Douve Divette': 'sc-douve', 'UC Briquebec': 'uc-briquebec', 'ES Pointe Hague': 'esph', 'US Avranches MSM': 'us-avranches', 'USON Mondeville FC': 'uson-mondeville', 'AS Cherbourg Football': 'as-cherbourg', 'Les Marais Cherbourg Basketball': 'marais-basket', 'UST Basket': 'ust-basket', 'PL Tourlaville Basket': 'pl-tourlaville', 'La Valognaise Basket': 'valognaise', 'Basket Club de la Hague': 'bc-hague', 'Les Redoutables': 'redoutables' };
+    const clubAlias = this.data().clubAlias || {};
+    Object.keys(autoTeamClub).forEach((t) => { if (autoTeamClub[t] in clubAlias) { if (clubAlias[autoTeamClub[t]]) autoTeamClub[t] = clubAlias[autoTeamClub[t]]; else delete autoTeamClub[t]; } });
     const clubNames = {}; this.data().clubs.forEach((c) => { clubNames[c.name] = c.id; });
     // une équipe lue chez la fédération dont le club existait déjà sur le site pointe vers la fiche existante
     const dClubs = this.data().clubs, nrm = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
     Object.keys(autoTeamClub).forEach((t) => { if (!dClubs.some((c) => c.id === autoTeamClub[t])) { const base = nrm(t).replace(/ (\d|[a-h])$/, ''); const hit = dClubs.find((c) => nrm(c.name) === base); if (hit) autoTeamClub[t] = hit.id; else delete autoTeamClub[t]; } });
     const teamClub = Object.assign({}, teamClubBase, autoTeamClub, clubNames, SP.teamClub || {});
+    Object.keys(teamClub).forEach((t) => { if (teamClub[t] in clubAlias) { if (clubAlias[teamClub[t]]) teamClub[t] = clubAlias[teamClub[t]]; else delete teamClub[t]; } });
     // Formules d'abonnement : contenus/abonnements.js (modifiable dans l'espace administrateur)
     const subPlans = {};
     // Ancien nom « Casa B+ » (copie publiée en ligne avant le renommage) → BE+
@@ -2015,7 +2025,7 @@ class Component extends DCLogic {
     const eur = (n) => (Math.round(n * 100) / 100).toFixed(2).replace('.', ',') + ' €';
     const eur0 = (n) => (n % 1 === 0 ? String(n) : n.toFixed(2).replace('.', ',')) + ' €';
     const norm = (t) => (t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-    const clubById = (id) => D.clubs.find((c) => c.id === id);
+    const clubById = (id) => D.clubs.find((c) => c.id === id) || ((D.clubAlias || {})[id] ? D.clubs.find((c) => c.id === D.clubAlias[id]) : undefined);
     const monoColors = ['#0f2236', '#20405e', '#9a6410', '#18705f', '#7a2a33', '#3a4a78'];
     const initials = (n) => n.replace(/^(AS|ES|FC|CS|US|UC|SC|PL|USON|UST)\s/, '').split(/[\s-]+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
     const pill = (on) => ({ bg: on ? 'var(--inv-bg)' : 'var(--surface)', fg: on ? 'var(--on-inv)' : 'var(--text)', border: on ? 'var(--ink)' : 'var(--line-2)', pressed: on ? 'true' : 'false' });
