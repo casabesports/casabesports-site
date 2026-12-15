@@ -54,6 +54,7 @@ var CasaEspacePartenaire = (function () {
   }
   var STATUTS = { brouillon: ['Brouillon', 'Visible par vous seul'], a_valider: ['À valider', 'En attente de l’équipe Casa Besports'], publie: ['En ligne', 'Visible par tous les visiteurs'], refuse: ['À corriger', 'Renvoyée par l’équipe : lisez la note'], retire: ['Retirée', 'N’est plus affichée'] };
   var P = { mien: undefined, compte: null, fiches: null, err: '', sql: false, user: null, enLigne: [], enLigneOk: false };
+  var OUVERTS = {}; // textes des fiches dépliés par « Lire la suite »
   var A_ = { list: null, comptes: null, err: '', sql: false, note: {}, q: '', pid: '', voir: 'a_valider', prevenir: {}, annonces: null };
   var root = null, toastEl = null, pushed = false, edit = null;
 
@@ -805,7 +806,9 @@ var CasaEspacePartenaire = (function () {
     var map = function (f) {
       var p = partenaire(f.partenaire_id) || {};
       var lien = f.lien && typeof cbPartnerLink === 'function' ? cbPartnerLink(f.lien, f.partenaire_id, 'fiche-' + f.type) : (f.lien || '');
-      return { id: f.id, titre: f.titre, texte: f.texte || '', hasTexte: !!f.texte, img: f.image || '', hasImg: !!f.image, noImg: !f.image, prix: f.prix || '', hasPrix: !!f.prix,
+      var long = String(f.texte || '').length > 140 || String(f.texte || '').split('\n').length > 3, ouvert = !!OUVERTS[f.id];
+      return { id: f.id, titre: f.titre, texte: f.texte || '', hasTexte: !!f.texte, long: long, cls: ouvert ? 'is-ouvert' : '', suiteTxt: ouvert ? 'Réduire' : 'Lire la suite',
+        suite: function () { OUVERTS[f.id] = !OUVERTS[f.id]; tick(); }, img: f.image || '', hasImg: !!f.image, noImg: !f.image, prix: f.prix || '', hasPrix: !!f.prix,
         avantage: f.avantage || '', hasAvantage: !!f.avantage, type: typeLabel(f.type) + (f.type === 'carte-cadeau' && f.valeur_euros != null ? ' · ' + euros(f.valeur_euros) : ''), periode: periode(f), hasPeriode: !!periode(f),
         lien: lien, hasLien: !!lien, partenaire: p.name || f.partenaire_id, color: p.color || '#10283a',
         actions: actionsValides(f.actions).map(function (b, i) {

@@ -4432,6 +4432,8 @@ img, video, canvas, svg { max-width: 100%; }
 .po-t { font-family: var(--bn-font, "League Spartan", system-ui, sans-serif); font-weight: 800; font-size: 1.2rem; line-height: 1.15; color: var(--ink); }
 .po-prix { font-weight: 800; }
 .po-p { margin: 0; color: var(--text); line-height: 1.5; font-size: 14.5px; white-space: pre-line; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.po-p.is-ouvert { display: block; -webkit-line-clamp: unset; overflow: visible; }
+.po-suite { align-self: flex-start; margin: .25rem 0 0; padding: 0; border: 0; background: none; color: var(--text); font: 700 13.5px var(--bn-font, "League Spartan", system-ui, sans-serif); text-decoration: underline; text-decoration-color: #f2b33d; text-underline-offset: 3px; cursor: pointer; }
 .po-av { font-size: 14px; }
 .po-av b { background: #10283a; color: #f2b33d; font-family: var(--bn-font, "League Spartan", system-ui, sans-serif); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; padding: .16rem .4rem .08rem; margin-right: .35rem; }
 .po-d { font-size: 13px; color: var(--muted); }
@@ -4478,7 +4480,8 @@ img, video, canvas, svg { max-width: 100%; }
 .po-fiche .po-card { flex-direction: row; }
 .po-fiche .po-img { aspect-ratio: auto; width: 150px; flex: none; min-height: 96px; align-self: flex-start; }
 .po-fiche .po-img img { max-height: none; }
-.po-fiche .po-p { -webkit-line-clamp: 3; }
+/* Fiche complète du partenaire : le texte de chaque offre en entier */
+.po-fiche .po-p { display: block; -webkit-line-clamp: unset; overflow: visible; }
 
 /* ===== Bibliothèque BE+ (#/bibliotheque) : livres numériques — couleurs BE+ (bleu nuit, or), police League Spartan ===== */
 .bib { --bib-nuit: var(--rade, #10283a); --bib-or: var(--sun, #f2b33d); }
@@ -8778,7 +8781,7 @@ img, video, canvas, svg { max-width: 100%; }
                 <div class="po-k">{{o.partenaire}} · {{o.type}}</div>
                 <div class="po-t">{{o.titre}}</div>
                 <sc-if value="{{o.hasPrix}}" hint-placeholder-val="{{ false }}"><div class="po-prix">{{o.prix}}</div></sc-if>
-                <sc-if value="{{o.hasTexte}}" hint-placeholder-val="{{ true }}"><p class="po-p">{{o.texte}}</p></sc-if>
+                <sc-if value="{{o.hasTexte}}" hint-placeholder-val="{{ true }}"><p class="po-p {{o.cls}}">{{o.texte}}</p><sc-if value="{{o.long}}" hint-placeholder-val="{{ false }}"><button type="button" class="po-suite" onClick="{{o.suite}}">{{o.suiteTxt}}</button></sc-if></sc-if>
                 <sc-if value="{{o.hasAvantage}}" hint-placeholder-val="{{ false }}"><div class="po-av"><b>BE+</b>{{o.avantage}}</div></sc-if>
                 <sc-if value="{{o.hasPeriode}}" hint-placeholder-val="{{ false }}"><div class="po-d">{{o.periode}}</div></sc-if>
                 <sc-if value="{{o.hasActions}}" hint-placeholder-val="{{ false }}"><div class="po-acts"><sc-for list="{{o.actions}}" as="ba" hint-placeholder-count="2"><sc-if value="{{ba.isLien}}" hint-placeholder-val="{{ true }}"><a class="po-act {{ba.cls}}" href="{{ba.href}}" target="{{ba.target}}" rel="noopener" data-cbp-action="1" onClick="{{ba.go}}">{{ba.label}}</a></sc-if><sc-if value="{{ba.isForm}}" hint-placeholder-val="{{ false }}"><button type="button" class="po-act {{ba.cls}}" onClick="{{ba.go}}">{{ba.label}}</button></sc-if></sc-for></div></sc-if>
