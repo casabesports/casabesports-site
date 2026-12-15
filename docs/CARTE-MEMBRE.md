@@ -1,6 +1,6 @@
 # Carte membre et QR code
 
-Chaque abonné connecté a une **carte membre** (Club House › Ma carte membre) avec :
+Chaque abonné connecté a une **carte membre** (menu Plus › Ma carte, adresse #/carte) avec :
 - un **numéro permanent** (ex. `CB-7K2M-9QXA-4`), calculé à partir de son compte : il ne change jamais et n'expire pas ;
 - un **QR code** qui ouvre la page de vérification du site avec ce numéro.
 

@@ -4074,6 +4074,22 @@ html[data-decor="papier"] .art-txt { font-family: 'Source Serif 4', Georgia, ser
 /* Clubs et disciplines : encart de la discipline choisie */
 /* Filtre des disciplines rangé par catégories (page Clubs) */
 .cf-outils { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; justify-content: flex-end; margin: -1rem 0 1rem; }
+/* Loupe compacte (recherche par nom) : un simple bouton 🔍 qui s'ouvre en champ ; ✕ ou Échap pour refermer */
+.lp { display: inline-flex; align-items: center; gap: 0; height: 44px; border: 1.5px solid var(--line-2); background: var(--surface); color: var(--ink); max-width: 100%; }
+.lp-b { width: 42px; height: 41px; flex: none; display: inline-flex; align-items: center; justify-content: center; border: 0; background: transparent; color: inherit; cursor: pointer; padding: 0; }
+.lp-b:hover, .lp-b:focus-visible { color: var(--gold-text); }
+.lp.is-open { border-color: var(--ink); flex: 1 1 260px; max-width: 420px; }
+.lp.is-open .lp-b { color: var(--gold-text); }
+.lp-in { flex: 1 1 auto; min-width: 0; height: 41px; border: 0; outline: none; background: transparent; color: var(--text); font: inherit; font-size: 16px; padding: 0 .2rem; }
+.lp-in::-webkit-search-cancel-button { display: none; }
+.lp-x { width: 38px; height: 41px; flex: none; border: 0; background: transparent; color: var(--muted); cursor: pointer; font-size: 15px; }
+.lp-x:hover { color: var(--ink); }
+.lp-row { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; margin: 0 0 1rem; }
+.lp-res { margin: -.3rem 0 1rem; font-size: 14px; color: var(--text-2); text-align: right; }
+.lp-vide { margin: 0 0 1.5rem; padding: 1.2rem; border: 1.5px dashed var(--line-2); color: var(--text-2); text-align: center; }
+@media (max-width: 640px) { .lp.is-open { flex-basis: 100%; max-width: none; order: 9; } }
+/* Clubs sur téléphone : loupe ouverte = la rangée d'outils passe à la ligne et le champ prend toute la largeur */
+@media (max-width: 640px) { .cf-outils:has(.lp.is-open) { flex-wrap: wrap; overflow: visible; } .cf-outils > .lp.is-open { flex: 1 1 100%; } }
 .cf-filtre { background: var(--surface); border: 1px solid var(--line); margin-bottom: 1.5rem; }
 .cf-fams { display: flex; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--line); }
 .cf-fams::-webkit-scrollbar, .cf-sports::-webkit-scrollbar, .pz-tabs::-webkit-scrollbar { display: none; }
@@ -4975,6 +4991,27 @@ img, video, canvas, svg { max-width: 100%; }
 .vs-head .vs-lnk { color: #fff; }
 .vs-pick { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: 0 0 1rem; }
 .vs-pick .field { max-width: 420px; }
+/* Vestiaire : recherche du club en tapant son nom */
+.vs-q { flex: 1 1 100%; display: grid; grid-template-columns: minmax(0, 480px) auto; justify-content: start; align-items: center; gap: .5rem .9rem; }
+.vs-q-res, .vs-q-vide { grid-column: 1 / -1; }
+@media (max-width: 640px) { .vs-q { grid-template-columns: minmax(0, 1fr); } .vs-q-tout { justify-self: start; } }
+.vs-q-champ { min-width: 0; display: flex; align-items: center; height: 50px; border: 1.5px solid var(--rade, #10283a); background: var(--surface); color: var(--ink); }
+.vs-q-ico { width: 44px; flex: none; display: inline-flex; justify-content: center; color: var(--gold-text); }
+.vs-q-in { flex: 1 1 auto; min-width: 0; height: 47px; border: 0; outline: none; background: transparent; font: inherit; font-size: 16px; color: var(--text); }
+.vs-q-in::-webkit-search-cancel-button { display: none; }
+.vs-q-x { width: 42px; height: 47px; border: 0; background: transparent; color: var(--muted); cursor: pointer; font-size: 15px; }
+.vs-q-tout { border: 0; background: none; padding: .3rem 0; font: 700 13px/1.2 inherit; font-family: inherit; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.vs-q-res { max-width: 640px; max-height: 360px; overflow: auto; background: var(--surface); border: 1.5px solid var(--rade, #10283a); display: grid; }
+.vs-q-r { display: flex; align-items: center; gap: .75rem; padding: .55rem .8rem; min-height: 52px; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--text); text-align: left; cursor: pointer; font-family: inherit; }
+.vs-q-r:last-child { border-bottom: 0; }
+.vs-q-r:hover, .vs-q-r:focus-visible { background: var(--surface-2); }
+.vs-q-r.is-on { box-shadow: inset 3px 0 0 var(--gold, #e3b23c); }
+.vs-q-logo { width: 36px; height: 36px; flex: none; border-radius: 50%; background: var(--rade, #10283a); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; overflow: hidden; }
+.vs-q-logo img { width: 100%; height: 100%; object-fit: contain; background: #fff; }
+.vs-q-t { display: flex; flex-direction: column; min-width: 0; }
+.vs-q-t b { font-size: 15px; }
+.vs-q-t small { font-size: 12.5px; color: var(--muted); }
+.vs-q-vide { margin: 0; font-size: 14px; color: var(--text-2); }
 .vs-chip { min-height: 40px; padding: .4rem .8rem; border: 1.5px solid var(--rade, #10283a); background: var(--surface); color: var(--ink); font-weight: 700; font-size: 13px; line-height: 1.2; font-family: inherit; cursor: pointer; border-radius: 0; }
 .vs-chip.is-on { background: var(--rade, #10283a); color: #fff; }
 .vs-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 560px; border: 1.5px solid var(--rade, #10283a); background: var(--surface); margin: 0 0 1rem; }
@@ -5978,6 +6015,8 @@ img, video, canvas, svg { max-width: 100%; }
         <span class="cav-play" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"></path></svg></span>
       </button>
     </section>
+    <sc-if value="{{hasVideosAll}}" hint-placeholder-val="{{ false }}"><div class="lp-row"><span class="eb">Toutes les vidéos</span><div class="lp {{lpVideos.cls}}" data-lp="videos"><button type="button" class="lp-b" onClick="{{lpVideos.toggle}}" aria-expanded="{{lpVideos.exp}}" aria-label="Rechercher une vidéo" title="Rechercher une vidéo"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="M15.5 15.5 21 21"></path></svg></button><sc-if value="{{lpVideos.open}}" hint-placeholder-val="{{ false }}"><input class="lp-in" type="search" value="{{lpVideos.q}}" onInput="{{lpVideos.onQ}}" onKeyDown="{{lpVideos.onKey}}" placeholder="{{lpVideos.ph}}" aria-label="Rechercher une vidéo" autocomplete="off" enterkeyhint="search"><button type="button" class="lp-x" onClick="{{lpVideos.clear}}" aria-label="Fermer la recherche">✕</button></sc-if></div></div></sc-if>
+    <sc-if value="{{videosVide}}" hint-placeholder-val="{{ false }}"><p class="lp-vide">Aucune vidéo ne correspond à « {{lpVideos.q}} ».</p></sc-if>
     <div class="grid3">
       <sc-for list="{{videos}}" as="v" hint-placeholder-count="3">
         <div class="card cb-deep" style="border: 0; background: var(--inv-bg)"><button type="button" class="hit" onClick="{{v.open}}" style="aspect-ratio: 16 / 10; position: relative; color: var(--on-inv)">
@@ -6117,11 +6156,16 @@ img, video, canvas, svg { max-width: 100%; }
 
     <div class="vs-pick">
       <sc-for list="{{vs.mesClubs}}" as="c" hint-placeholder-count="0"><button type="button" class="vs-chip {{c.cls}}" aria-pressed="{{c.pressed}}" onClick="{{c.pick}}">{{c.label}}</button></sc-for>
-      <label class="lbl" style="flex: 1 1 260px"><x-select class="field" value="{{vs.club}}" onChange="{{vs.onClub}}" aria-label="Choisir un club"><sc-for list="{{vs.clubOpts}}" as="o" hint-placeholder-count="4"><x-option value="{{o.v}}">{{o.l}}</x-option></sc-for></x-select></label>
+      <div class="vs-q">
+        <div class="vs-q-champ"><span class="vs-q-ico"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="M15.5 15.5 21 21"></path></svg></span><input type="search" class="vs-q-in" value="{{vs.cherche.q}}" onInput="{{vs.cherche.onQ}}" onKeyDown="{{vs.cherche.onKey}}" placeholder="{{vs.cherche.ph}}" aria-label="Rechercher un club par son nom" autocomplete="off" enterkeyhint="search"><sc-if value="{{vs.cherche.aTexte}}" hint-placeholder-val="{{ false }}"><button type="button" class="vs-q-x" onClick="{{vs.cherche.efface}}" aria-label="Effacer">✕</button></sc-if></div>
+        <button type="button" class="vs-q-tout" onClick="{{vs.cherche.toggleTout}}">{{vs.cherche.toutLabel}}</button>
+        <sc-if value="{{vs.cherche.ouvert}}" hint-placeholder-val="{{ false }}"><div class="vs-q-res" role="listbox" aria-label="Clubs trouvés"><sc-for list="{{vs.cherche.res}}" as="r" hint-placeholder-count="4"><button type="button" role="option" class="vs-q-r {{r.cls}}" onClick="{{r.pick}}"><span class="vs-q-logo"><sc-if value="{{r.hasLogo}}" hint-placeholder-val="{{ false }}"><img src="{{r.logo}}" alt="" loading="lazy"></sc-if><sc-if value="{{r.noLogo}}" hint-placeholder-val="{{ true }}">{{r.ini}}</sc-if></span><span class="vs-q-t"><b>{{r.name}}</b><small>{{r.sous}}</small></span></button></sc-for></div></sc-if>
+        <sc-if value="{{vs.cherche.vide}}" hint-placeholder-val="{{ false }}"><p class="vs-q-vide">Aucun club trouvé. Essayez une partie du nom ou la ville, ou « Voir tous les clubs ».</p></sc-if>
+      </div>
     </div>
 
     <sc-if value="{{vs.noClub}}" hint-placeholder-val="{{ false }}">
-      <div class="vs-box"><p class="vs-vide">Choisissez votre club dans la liste pour voir son planning, ses présences et son fil.</p></div>
+      <div class="vs-box"><p class="vs-vide">Tapez le nom de votre club dans la recherche pour voir son planning, ses présences et son fil.</p></div>
     </sc-if>
 
     <sc-if value="{{vs.hasClub}}" hint-placeholder-val="{{ true }}">
@@ -7130,7 +7174,10 @@ img, video, canvas, svg { max-width: 100%; }
       <button type="button" class="chip lu-btn" onClick="{{lu.open}}">Casa Line Up<sc-if value="{{lu.has}}" hint-placeholder-val="{{ false }}"><span class="lu-n" aria-label="compositions reçues">{{lu.n}}</span></sc-if></button>
       <button type="button" class="hs-lien" onClick="{{goHandisport}}">Handisport et sport adapté</button>
       <button type="button" class="lnk" onClick="{{goMap}}">Vue carte</button>
+      <div class="lp {{lpClubs.cls}}" data-lp="clubs"><button type="button" class="lp-b" onClick="{{lpClubs.toggle}}" aria-expanded="{{lpClubs.exp}}" aria-label="Rechercher un club" title="Rechercher un club"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="M15.5 15.5 21 21"></path></svg></button><sc-if value="{{lpClubs.open}}" hint-placeholder-val="{{ false }}"><input class="lp-in" type="search" value="{{lpClubs.q}}" onInput="{{lpClubs.onQ}}" onKeyDown="{{lpClubs.onKey}}" placeholder="{{lpClubs.ph}}" aria-label="Rechercher un club" autocomplete="off" enterkeyhint="search"><button type="button" class="lp-x" onClick="{{lpClubs.clear}}" aria-label="Fermer la recherche">✕</button></sc-if></div>
     </div>
+    <sc-if value="{{lpClubs.active}}" hint-placeholder-val="{{ false }}"><p class="lp-res">{{lpClubs.n}} pour « {{lpClubs.q}} »</p></sc-if>
+    <sc-if value="{{lpClubs.vide}}" hint-placeholder-val="{{ false }}"><p class="lp-vide">Aucun club ne correspond. Essayez une partie du nom ou la ville.</p></sc-if>
     <div class="cf-filtre">
       <div class="cf-fams" role="tablist" aria-label="Catégories de disciplines">
         <sc-for list="{{clubFams}}" as="cf" hint-placeholder-count="6"><button type="button" role="tab" aria-selected="{{cf.sel}}" class="cf-fam {{cf.cls}}" onClick="{{cf.pick}}">{{cf.label}}<span class="cf-n">{{cf.n}}</span></button></sc-for>
@@ -7359,6 +7406,7 @@ img, video, canvas, svg { max-width: 100%; }
       <sc-for list="{{zoneChips}}" as="c" hint-placeholder-count="2">
         <button type="button" class="chip" onClick="{{c.pick}}" aria-pressed="{{c.pressed}}" style="background: {{c.bg}}; color: {{c.fg}}; border: 1.5px solid {{c.border}}">{{c.label}}</button>
       </sc-for>
+      <div class="lp {{lpJoueurs.cls}}" data-lp="joueurs"><button type="button" class="lp-b" onClick="{{lpJoueurs.toggle}}" aria-expanded="{{lpJoueurs.exp}}" aria-label="Rechercher un joueur" title="Rechercher un joueur"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="M15.5 15.5 21 21"></path></svg></button><sc-if value="{{lpJoueurs.open}}" hint-placeholder-val="{{ false }}"><input class="lp-in" type="search" value="{{lpJoueurs.q}}" onInput="{{lpJoueurs.onQ}}" onKeyDown="{{lpJoueurs.onKey}}" placeholder="{{lpJoueurs.ph}}" aria-label="Rechercher un joueur" autocomplete="off" enterkeyhint="search"><button type="button" class="lp-x" onClick="{{lpJoueurs.clear}}" aria-label="Fermer la recherche">✕</button></sc-if></div>
       <button type="button" class="btn btn-gold" onClick="{{proposePlayer}}" style="margin-left: auto">Je suis joueur : ma fiche</button>
     </div>
     <sc-if value="{{hasSportChips}}" hint-placeholder-val="{{ true }}"><div style="display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 .6rem; align-items: center">
@@ -7930,6 +7978,7 @@ img, video, canvas, svg { max-width: 100%; }
       </sc-for>
       <sc-if value="{{maillots.show}}" hint-placeholder-val="{{ true }}"><button type="button" class="chip mc-chip" onClick="{{maillots.voir}}">♥ {{maillots.titre}}</button></sc-if>
       <span style="flex: 1"></span>
+      <div class="lp {{lpShop.cls}}" data-lp="boutique"><button type="button" class="lp-b" onClick="{{lpShop.toggle}}" aria-expanded="{{lpShop.exp}}" aria-label="Rechercher un article de la boutique" title="Rechercher un article de la boutique"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="M15.5 15.5 21 21"></path></svg></button><sc-if value="{{lpShop.open}}" hint-placeholder-val="{{ false }}"><input class="lp-in" type="search" value="{{lpShop.q}}" onInput="{{lpShop.onQ}}" onKeyDown="{{lpShop.onKey}}" placeholder="{{lpShop.ph}}" aria-label="Rechercher un article de la boutique" autocomplete="off" enterkeyhint="search"><button type="button" class="lp-x" onClick="{{lpShop.clear}}" aria-label="Fermer la recherche">✕</button></sc-if></div>
       <label style="display: flex; align-items: center; gap: .5rem; font-size: 14px; font-weight: 700; color: var(--text-2)">Trier
         <x-select class="field" value="{{shopSort}}" onChange="{{onShopSort}}" style="width: auto; min-height: 44px"><x-option value="pop">Meilleures ventes</x-option><x-option value="asc">Prix croissant</x-option><x-option value="desc">Prix décroissant</x-option><x-option value="new">Nouveautés</x-option></x-select>
       </label>
@@ -7969,6 +8018,7 @@ img, video, canvas, svg { max-width: 100%; }
         <span class="cond" style="font-size: 13px; color: var(--gold-text)">Fabriqué et personnalisé à Cherbourg</span>
       </div>
     </sc-if>
+    <sc-if value="{{shopVide}}" hint-placeholder-val="{{ false }}"><p class="lp-vide">Aucun article ne correspond à « {{lpShop.q}} ».</p></sc-if>
     <div class="grid4">
       <sc-for list="{{shopProducts}}" as="p" hint-placeholder-count="8">
         <div class="card" style="display: flex; flex-direction: column">
@@ -11096,7 +11146,7 @@ img, video, canvas, svg { max-width: 100%; }
                   </div>
                   <p class="dc-aide">Ou avec son numéro de membre :</p>
                   <label class="dc-l">Numéro de membre de votre ami<input class="field dc-code-in" value="{{dc.numero}}" onChange="{{dc.onNumero}}" maxlength="20" placeholder="CB-XXXX-XXXX-X" autocomplete="off"></label>
-                  <p class="dc-aide">Il figure sur sa carte du Club House (onglet Ma carte).<sc-if value="{{dc.hasNumero}}" hint-placeholder-val="{{ true }}"> Le vôtre : <b>{{dc.monNumero}}</b></sc-if></p>
+                  <p class="dc-aide">Il figure sur sa carte membre (menu Plus › Ma carte).<sc-if value="{{dc.hasNumero}}" hint-placeholder-val="{{ true }}"> Le vôtre : <b>{{dc.monNumero}}</b></sc-if></p>
                   <button type="button" class="dc-btn is-dark" onClick="{{dc.ecrireNumero}}">Ouvrir la conversation</button>
                 </div>
               </sc-if>
@@ -11384,8 +11434,15 @@ img, video, canvas, svg { max-width: 100%; }
       </sc-if>
     </sc-if>
 
-    <!-- MA CARTE MEMBRE -->
-    <sc-if value="{{ch.tCarte}}" hint-placeholder-val="{{ false }}">
+  </section>
+</sc-if>
+
+<!-- ================= MA CARTE MEMBRE (#/carte, menu Plus › Ma carte) ================= -->
+<sc-if value="{{isCarte}}" hint-placeholder-val="{{ false }}">
+  <section class="wrap" style="padding-top: 2rem; padding-bottom: 4.5rem">
+    <div class="eb" style="margin-bottom: .5rem">Club House</div>
+    <h1 class="h1" style="font-size: clamp(2.4rem, 5vw, 4.2rem); margin-bottom: .6rem">Ma carte membre</h1>
+    <p style="max-width: 36rem; font-size: 1.05rem; line-height: 1.6; color: var(--text-2); margin: 0 0 1.5rem">Votre numéro, votre niveau, votre album de vignettes et vos avantages chez les partenaires.<sc-if value="{{loggedOut}}" hint-placeholder-val="{{ false }}"> <button type="button" class="lnk" onClick="{{openLogin}}">Se connecter</button></sc-if></p>
       <div style="display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: flex-start">
         <div style="flex: 1 1 360px; max-width: 460px">
           <div role="radiogroup" aria-label="Couleur de la carte" style="display: flex; gap: .5rem; margin-bottom: .9rem; flex-wrap: wrap"><sc-for list="{{cardColors}}" as="cc" hint-placeholder-count="3"><button type="button" role="radio" aria-checked="{{cc.checked}}" onClick="{{cc.pick}}" style="display: inline-flex; align-items: center; gap: .5rem; min-height: 42px; padding: 0 .9rem 0 .5rem; border-radius: 0; cursor: pointer; font-weight: 800; font-size: 14px; background: var(--surface); color: var(--text); border: 2px solid {{cc.ring}}"><span style="width: 26px; height: 26px; border-radius: 50%; background: {{cc.sw}}; box-shadow: inset 0 0 0 1px rgba(0,0,0,.2)"></span>{{cc.label}}</button></sc-for></div>
@@ -11450,7 +11507,6 @@ img, video, canvas, svg { max-width: 100%; }
           </div>
         </div>
       </div>
-    </sc-if>
   </section>
 </sc-if>
 

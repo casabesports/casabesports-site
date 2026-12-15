@@ -11,7 +11,7 @@ Solution choisie le 14 décembre 2026 : les abonnés BE+ montrent leur carte, le
 
 ## Pour l'abonné
 
-Club House › **Ma carte** › touchez le QR (ou « Ouvrir ma carte vivante »).
+menu **Plus** › **Ma carte** › touchez le QR (ou « Ouvrir ma carte vivante »).
 - Le QR et le code à 6 chiffres changent toutes les 30 secondes, l'heure défile, une vague dorée bouge.
 - Une capture d'écran est refusée au bout d'une minute environ.
 - Si la carte s'ouvre sur un autre téléphone, le premier ne donne plus de code valable.

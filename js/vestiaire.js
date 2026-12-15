@@ -516,6 +516,24 @@ var CasaVestiaire = (function () {
       openFiche: function () { app.go('club', { clubId: club, clubTab: 'articles' }); },
       clubOpts: [{ v: '', l: 'Choisir un club…' }].concat(all.map(function (c) { return { v: c.id, l: c.name + (c.sport ? ' · ' + c.sport : '') }; })),
       onClub: function (e) { var v = val(e); if (v) pickClub(v); },
+      // Recherche du club en tapant son nom (sans accents ni majuscules ; « cherb foot » trouve « AS Cherbourg Football »)
+      cherche: (function () {
+        var u = ui(app), q = String(u.cq || ''), tout = !!u.cTout;
+        var nq = (window.cbNorm || function (t) { return String(t || '').toLowerCase(); })(q);
+        var ok = function (c) { return !nq || (window.cbMatch ? window.cbMatch(q, [c.name, c.sport, c.city]) : String(c.name).toLowerCase().indexOf(nq) >= 0); };
+        var liste = nq || tout ? all.filter(ok).slice().sort(function (a, b) { return nq ? 0 : String(a.name).localeCompare(String(b.name), 'fr'); }) : [];
+        var choisir = function (id) { set(app, { cq: '', cTout: false }); pickClub(id); };
+        return {
+          q: q, ph: co ? 'Changer de club : tapez son nom…' : 'Tapez le nom de votre club…',
+          onQ: function (e) { set(app, { cq: val(e) }); },
+          onKey: function (e) { if (!e) return; if (e.key === 'Escape') set(app, { cq: '', cTout: false }); if (e.key === 'Enter' && liste.length) { e.preventDefault(); choisir(liste[0].id); } },
+          efface: function () { set(app, { cq: '', cTout: false }); }, aTexte: !!q,
+          ouvert: liste.length > 0, vide: !!nq && !liste.length,
+          toutLabel: tout ? 'Masquer la liste' : 'Voir tous les clubs (' + all.length + ')',
+          toggleTout: function () { set(app, { cTout: !tout, cq: '' }); },
+          res: liste.slice(0, nq ? 12 : 400).map(function (c) { return { name: c.name, sous: [c.sport, c.city].filter(Boolean).join(' · '), logo: c.logo || '', hasLogo: !!c.logo, noLogo: !c.logo, ini: initiales(c.name), cls: c.id === club ? 'is-on' : '', pick: function () { choisir(c.id); } }; })
+        };
+      })(),
       mesClubs: mesClubIds.concat(corresp && mesClubIds.indexOf(corresp) < 0 ? [corresp] : []).map(function (id) { var c = clubOf(id); return c ? { label: c.name, pressed: id === club ? 'true' : 'false', cls: id === club ? 'is-on' : '', pick: function () { pickClub(id); } } : null; }).filter(Boolean),
       secTabs: [['tout', 'Tout le club'], ['seniors', 'Seniors'], ['jeunes', 'Jeunes']].map(function (t) { return { label: t[1], sel: sec === t[0] ? 'true' : 'false', cls: sec === t[0] ? 'is-on' : '', pick: function () { set(app, { sec: t[0], evOpen: null }); } }; }),
       loading: !!busy['c' + club] && !D.clubs[club],
