@@ -167,6 +167,8 @@ function cbParsePath(p) {
 // Recherche « loupe » : sans accents ni majuscules, tous les mots tapés doivent se retrouver (« cherb foot » trouve « AS Cherbourg Football »)
 function cbNorm(t) { return String(t == null ? '' : t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); }
 function cbMatch(q, parts) { const n = cbNorm(q); if (!n) return true; const t = ' ' + cbNorm([].concat(parts).filter(Boolean).join(' ')); return n.split(' ').every((m) => t.indexOf(m) >= 0); }
+// Ordre alphabétique des clubs, sans tenir compte des accents ni des majuscules (« Équeurdreville » avec les E)
+function cbAlpha(a, b) { return String((a && a.name) || '').localeCompare(String((b && b.name) || ''), 'fr', { sensitivity: 'base', numeric: true }); }
 function cbParseRoute(h) {
   if (!h || h === '#' || h === '#/') { try { if (location.pathname && location.pathname !== '/' && location.pathname !== '/index.html') return cbParsePath(location.pathname); } catch (e) {} }
   const m = String(h || '').match(/^#\/([a-z]+)(?:\/(.+))?$/); if (!m) return null;
@@ -2221,7 +2223,7 @@ class Component extends DCLogic {
     const clubFamSports = clubFamObj ? [{ id: 'Tous', label: 'Toutes' }].concat(clubFamObj.sports.map((x) => ({ id: x, label: x }))).map((x) => ({ label: x.label, n: x.id === 'Tous' ? '' : String(nClubsOf([x.id])), sel: x.id === clubSport ? 'true' : 'false', cls: (x.id === clubSport ? 'on' : '') + (x.id !== 'Tous' && !nClubsOf([x.id]) ? ' vide' : ''), pick: () => this.setState({ clubFam: clubFam, clubSport: x.id }) })) : [];
     // Loupe : en tapant un nom, la recherche porte sur tous les clubs (quelle que soit la catégorie choisie)
     const lpClubs = this.loupe('clubs', 'Nom du club, ville, discipline…');
-    const clubList = D.clubs.filter((c) => lpClubs.active ? lpClubs.match([c.name, c.city, c.sport, c.niveau]) : clubSport !== 'Tous' ? c.sport === clubSport : (!clubFamObj || clubFamObj.sports.indexOf(c.sport) >= 0)).map((c) => clubV(c));
+    const clubList = D.clubs.filter((c) => lpClubs.active ? lpClubs.match([c.name, c.city, c.sport, c.niveau]) : clubSport !== 'Tous' ? c.sport === clubSport : (!clubFamObj || clubFamObj.sports.indexOf(c.sport) >= 0)).slice().sort(cbAlpha).map((c) => clubV(c));
     lpClubs.vide = lpClubs.active && !clubList.length; lpClubs.n = lpClubs.active ? clubList.length + (clubList.length > 1 ? ' clubs' : ' club') : '';
     const clubDiscRaw = disciplines.find((d) => d.name === clubSport);
     const clubDisc = { has: !!clubDiscRaw, name: clubSport, stats: clubDiscRaw ? clubDiscRaw.stats : '', noClub: clubSport !== 'Tous' && clubList.length === 0,
@@ -2250,13 +2252,13 @@ class Component extends DCLogic {
       filtres: hsFam.map((f) => ({ label: f, sel: f === hsF ? 'true' : 'false', cls: f === hsF ? 'is-on' : '', pick: () => this.setState({ hsFam: f }) })),
       list: hsList.map(({ d, clubs }) => ({
         id: d.id || hsNorm(d.nom).replace(/\s+/g, '-'), nom: d.nom, famille: d.famille || 'Handisport', famCls: d.famille === 'Sport adapté' ? 'is-sa' : 'is-hs', texte: d.texte || '',
-        clubs: clubs.map((c) => ({ name: c.name, city: c.city, open: () => this.go('club', { clubId: c.id, clubTab: 'infos' }) })),
+        clubs: clubs.slice().sort(cbAlpha).map((c) => ({ name: c.name, city: c.city, open: () => this.go('club', { clubId: c.id, clubTab: 'infos' }) })),
         hasClubs: clubs.length > 0, noClubs: clubs.length === 0,
         hasSport: !!(d.sport && D.sports.indexOf(d.sport) >= 0), sportLabel: 'Tous les clubs de ' + String(d.sport || '').toLowerCase(), openSport: () => this.go('clubs', { clubSport: d.sport }),
         signaler: () => hsSignal(d.nom)
       })),
       vide: hsList.length === 0,
-      clubCards: hsClubs.map((c) => Object.assign(clubV(c), { pratiques: c.handi.join(' · '), openInfos: () => this.go('club', { clubId: c.id, clubTab: 'infos' }) })),
+      clubCards: hsClubs.slice().sort(cbAlpha).map((c) => Object.assign(clubV(c), { pratiques: c.handi.join(' · '), openInfos: () => this.go('club', { clubId: c.id, clubTab: 'infos' }) })),
       liens: (Array.isArray(HS.liens) ? HS.liens : []).filter((l) => l && l.url && /^https:\/\//.test(l.url)).map((l) => ({ nom: l.nom || l.url, texte: l.texte || '', url: l.url })),
       signaler: () => hsSignal(''), go: () => this.go('handisport')
     };
@@ -3438,7 +3440,7 @@ class Component extends DCLogic {
     const sportChips = sportList.map(sportChipV);
     const sportFams = cbFamilles(sportList).map((f) => { const n = f.sports.filter((x) => favS.indexOf(x) >= 0).length; return { label: f.label, chips: f.sports.map(sportChipV), count: n ? n + ' choisi' + (n > 1 ? 's' : '') : '' }; });
     const cfq = nrm(s.cfQ);
-    const clubPool = D.clubs.filter((c) => favC.indexOf(c.id) < 0 && !cbClubDouteux(c.name) && (!favS.length || favS.indexOf(c.sport) >= 0) && (!cfq || nrm(c.name + " " + c.city).indexOf(cfq) >= 0))
+    const clubPool = D.clubs.slice().sort(cbAlpha).filter((c) => favC.indexOf(c.id) < 0 && !cbClubDouteux(c.name) && (!favS.length || favS.indexOf(c.sport) >= 0) && (!cfq || nrm(c.name + " " + c.city).indexOf(cfq) >= 0))
       .sort((a, b) => ((ZONE_RANG[a.zone || ''] != null ? ZONE_RANG[a.zone || ''] : 7) - (ZONE_RANG[b.zone || ''] != null ? ZONE_RANG[b.zone || ''] : 7)) || (a.name > b.name ? 1 : -1));
     const favClubChip = (c, on) => ({ label: c.name, sub: [c.sport, c.city].filter(Boolean).join(' · '), city: c.city || '', pressed: on ? 'true' : 'false', cls: on ? 'on' : '', bg: on ? 'var(--ink)' : 'var(--surface)', fg: on ? 'var(--bg)' : 'var(--text)', toggle: () => this.setFav('clubs', on ? favC.filter((x) => x !== c.id) : favC.concat([c.id])) });
     const favClubChips = favClubObjs.map((c) => favClubChip(c, true)).concat(clubPool.slice(0, 24).map((c) => favClubChip(c, false)));

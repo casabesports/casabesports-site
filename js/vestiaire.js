@@ -521,7 +521,7 @@ var CasaVestiaire = (function () {
         var u = ui(app), q = String(u.cq || ''), tout = !!u.cTout;
         var nq = (window.cbNorm || function (t) { return String(t || '').toLowerCase(); })(q);
         var ok = function (c) { return !nq || (window.cbMatch ? window.cbMatch(q, [c.name, c.sport, c.city]) : String(c.name).toLowerCase().indexOf(nq) >= 0); };
-        var liste = nq || tout ? all.filter(ok).slice().sort(function (a, b) { return nq ? 0 : String(a.name).localeCompare(String(b.name), 'fr'); }) : [];
+        var liste = nq || tout ? all.filter(ok).slice().sort(function (a, b) { return String(a.name).localeCompare(String(b.name), 'fr', { sensitivity: 'base', numeric: true }); }) : [];
         var choisir = function (id) { set(app, { cq: '', cTout: false }); pickClub(id); };
         return {
           q: q, ph: co ? 'Changer de club : tapez son nom…' : 'Tapez le nom de votre club…',
