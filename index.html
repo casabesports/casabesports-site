@@ -4243,7 +4243,7 @@ html[data-decor="papier"] .art-txt { font-family: 'Source Serif 4', Georgia, ser
 .mo-tro-p { font-size: 13px; line-height: 1.35; color: var(--text); }
 .mo-tro-d { font-size: 12px; line-height: 1.4; color: var(--muted); }
 .mo-tro-n { position: absolute; top: .6rem; right: .6rem; font: 800 12px/1 var(--bn-font, sans-serif); background: var(--mo-rade); color: var(--sun, #f2b33d); padding: .3rem .45rem; }
-@media (max-width: 560px) { .mo-trophees { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; } .mo-tro { padding: .7rem .5rem .8rem; } .mo-tro img { height: 140px; } .mo-tro-d { display: none; } }
+@media (max-width: 560px) { .mo-tro img { height: 220px; } }
 /* qui remet quoi à qui */
 .mo-rem { border: 1px solid var(--line); background: var(--surface); }
 .mo-rem-h, .mo-rem-l { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.4fr) minmax(0, .9fr); gap: .8rem; padding: .55rem .8rem; align-items: center; }
@@ -4274,6 +4274,17 @@ html[data-decor="papier"] .art-txt { font-family: 'Source Serif 4', Georgia, ser
 .mo-res-l.is-top { background: rgba(226, 173, 69, .18); }
 .mo-fin { margin-top: 3rem; padding: 1.4rem 1.2rem; border: 1px solid var(--line); background: var(--surface); }
 .mo-fin .mo-h2 { margin-top: 0; }
+.mo-priv { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; justify-content: space-between; margin: 0 0 1rem; padding: .8rem 1rem; border: 1.5px solid var(--line-2); background: var(--surface); }
+.mo-priv.is-prive { border-style: dashed; border-color: #9a7322; background: repeating-linear-gradient(135deg, var(--surface) 0 12px, var(--surface-2, var(--surface)) 12px 24px); }
+.mo-priv-t { font: 800 13.5px/1.35 var(--bn-font, sans-serif); color: var(--ink); }
+.mo-spon { display: block; margin: .35rem 0 0; font: 800 11.5px/1.35 var(--bn-font, sans-serif); letter-spacing: .06em; text-transform: uppercase; color: #9a7322; }
+.mo-fiche { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .25rem .6rem; margin: .7rem 0 0; text-align: left; font-size: 12.5px; line-height: 1.4; }
+.mo-fiche dt { font-weight: 800; color: var(--ink); }
+.mo-fiche dd { margin: 0; color: var(--muted); }
+.mo-trophees { grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
+.mo-tro img { height: 260px; max-width: 200px; }
+.mn-sl.mn-prive { opacity: .5; filter: grayscale(1); }
+.mn-sl.mn-prive .mn-sl-s { font-style: italic; }
 /* Le podcast */
 .pod-adm { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: -0.6rem 0 1.4rem; padding: .7rem .9rem; border: 1px dashed var(--line); }
 .pod-adm .pod-k { margin-right: .3rem; }
@@ -7319,12 +7330,15 @@ img, video, canvas, svg { max-width: 100%; }
             <button type="button" class="mo-btn mo-btn-ghost" onClick="{{tr.proposer}}">Proposer un nom</button>
           </div>
         </div>
-        <img class="mo-hero-img" src="assets/trophees/maree.svg" alt="Le trophée de la Marée d’or : une vague en laiton doré sur un socle en granit">
+        <img class="mo-hero-img" src="{{tr.heroImg}}" alt="Le trophée de la Marée d’or : une vague en laiton doré sur un socle en granit">
       </div>
       <svg class="mo-houle" viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 22 C150 4 300 40 450 22 C600 4 750 40 900 22 C1050 4 1150 30 1200 20 L1200 40 L0 40 Z" fill="var(--bg)"></path></svg>
     </header>
 
     <div class="wrap mo-body">
+      <sc-if value="{{tr.adm.on}}" hint-placeholder-val="{{ false }}">
+        <div class="mo-priv {{tr.adm.cls}}"><span class="mo-priv-t">{{tr.adm.etat}}</span><button type="button" class="btn btn-dark" onClick="{{tr.adm.basculer}}">{{tr.adm.bascule}}</button></div>
+      </sc-if>
       <h2 class="mo-h2">Le calendrier</h2>
       <ol class="mo-phases">
         <sc-for list="{{tr.phases}}" as="ph" hint-placeholder-count="6">
@@ -7333,7 +7347,7 @@ img, video, canvas, svg { max-width: 100%; }
       </ol>
 
       <h2 class="mo-h2" id="mo-prix">Les {{tr.nbPrix}} prix</h2>
-      <p class="mo-p">Pour la 1re édition, dix trophées seulement, toutes disciplines confondues : les sportifs, les équipes, et tous ceux qui font vivre le sport. Trois nommé(e)s par prix, cinq minutes sur scène pour chacun.</p>
+      <p class="mo-p">Pour la 1re édition, quatre trophées, toutes disciplines confondues, chacun porté par un partenaire du territoire. Trois nommé(e)s par prix.</p>
       <sc-if value="{{tr.showSoiree}}" hint-placeholder-val="{{ true }}">
         <div class="mo-grid">
           <sc-for list="{{tr.soiree}}" as="p" hint-placeholder-count="6">
@@ -7344,6 +7358,7 @@ img, video, canvas, svg { max-width: 100%; }
                 <h4 class="mo-prix-t">{{p.titre}}</h4>
                 <p class="mo-prix-x">{{p.criteres}}</p>
                 <p class="mo-prix-m">{{p.parts}}</p>
+                <sc-if value="{{p.hasSponsor}}" hint-placeholder-val="{{ false }}"><p class="mo-spon">Partenaire · {{p.sponsor}}</p></sc-if>
                 <sc-if value="{{p.hasLaureat}}" hint-placeholder-val="{{ false }}"><p class="mo-laureat">Lauréat(e) : <b>{{p.laureat}}</b></p></sc-if>
                 <sc-if value="{{p.hasNommes}}" hint-placeholder-val="{{ false }}">
                   <ul class="mo-noms">
@@ -7390,12 +7405,12 @@ img, video, canvas, svg { max-width: 100%; }
       </div>
 
       <h2 class="mo-h2">Les trophées <span class="mo-h2-s">{{tr.totalTrophees}} pièces</span></h2>
-      <p class="mo-p">Une même famille, née de la mer : du laiton doré comme le soleil couchant sur la rade, du granit de la Manche, et pour chaque prix un symbole du littoral.</p>
+      <p class="mo-p">Quatre pièces réalistes et réalisables dans la région : bronze doré, laiton, inox, verre et granit de la Manche. Chaque image se remplace dans l’espace administrateur si vous trouvez mieux.</p>
       <div class="mo-trophees">
         <sc-for list="{{tr.trophees}}" as="t" hint-placeholder-count="12">
           <figure class="mo-tro">
             <img src="{{t.img}}" alt="Trophée {{t.nom}}" loading="lazy">
-            <figcaption><b>{{t.nom}}</b><span class="mo-tro-p">{{t.pour}}</span><span class="mo-tro-d">{{t.forme}} · {{t.socle}} · {{t.hauteur}}</span><span class="mo-tro-n">× {{t.nombre}}</span></figcaption>
+            <figcaption><b>{{t.nom}}</b><span class="mo-tro-p">{{t.pour}}</span><sc-if value="{{t.hasSponsor}}" hint-placeholder-val="{{ false }}"><span class="mo-spon">Partenaire · {{t.sponsor}}</span></sc-if><dl class="mo-fiche"><dt>Forme</dt><dd>{{t.forme}}</dd><dt>Socle</dt><dd>{{t.socle}}</dd><dt>Taille</dt><dd>{{t.hauteur}} · {{t.poids}}</dd><sc-if value="{{t.hasFab}}" hint-placeholder-val="{{ true }}"><dt>Fabrication</dt><dd>{{t.fab}}</dd></sc-if></dl></figcaption>
           </figure>
         </sc-for>
       </div>
@@ -7408,7 +7423,7 @@ img, video, canvas, svg { max-width: 100%; }
         <sc-for list="{{tr.remises}}" as="r" hint-placeholder-count="8">
           <div class="mo-rem-l" role="row">
             <span role="cell" class="mo-rem-p"><img src="{{r.img}}" alt=""><span><b>{{r.prix}}</b><span>{{r.trophee}}</span></span></span>
-            <span role="cell" class="mo-rem-q"><span>{{r.remisPar}}</span><b class="{{r.cls}}">{{r.remettant}}</b></span>
+            <span role="cell" class="mo-rem-q"><span>{{r.remisPar}}</span><span>Partenaire : {{r.sponsor}}</span><b class="{{r.cls}}">{{r.remettant}}</b></span>
             <span role="cell" class="mo-rem-a">{{r.a}}</span>
           </div>
         </sc-for>
@@ -7455,6 +7470,9 @@ img, video, canvas, svg { max-width: 100%; }
   </section>
 </sc-if>
 
+<sc-if value="{{isTropheesBientot}}" hint-placeholder-val="{{ false }}">
+  <section class="wrap" style="padding-top: 3rem; padding-bottom: 5rem"><div class="mo-fin"><span class="mo-k mo-k-d">Bientôt</span><h1 class="mo-h2">Les Marées d’or</h1><p class="mo-p">La soirée des trophées du sport local se prépare. Cette rubrique ouvrira prochainement.</p></div></section>
+</sc-if>
 <sc-if value="{{isClubs}}" hint-placeholder-val="{{ false }}">
   <section class="wrap" style="padding-top: 2rem; padding-bottom: 5rem">
     <div class="cl-switch" role="tablist" aria-label="Rubrique Clubs"><sc-for list="{{clubsSwitch}}" as="cs" hint-placeholder-count="2"><button type="button" role="tab" class="cl-sw {{cs.cls}}" aria-selected="{{cs.sel}}" onClick="{{cs.go}}"><span class="cl-sw-t">{{cs.label}}</span><span class="cl-sw-s">{{cs.sub}}</span></button></sc-for></div>

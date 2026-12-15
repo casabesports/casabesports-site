@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 560" role="img" aria-label="Trophée maree-or"><defs>
+<linearGradient id="gold" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6e4a12"/><stop offset=".18" stop-color="#b7832a"/><stop offset=".34" stop-color="#f6dc8a"/><stop offset=".42" stop-color="#fff4cf"/><stop offset=".52" stop-color="#e2b04c"/><stop offset=".72" stop-color="#a9741f"/><stop offset=".9" stop-color="#d9a648"/><stop offset="1" stop-color="#5e3e0e"/></linearGradient>
+<linearGradient id="goldV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1c4"/><stop offset=".3" stop-color="#e6b551"/><stop offset=".65" stop-color="#a06c1c"/><stop offset="1" stop-color="#5c3b0c"/></linearGradient>
+<linearGradient id="brass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5a4214"/><stop offset=".2" stop-color="#a8853c"/><stop offset=".38" stop-color="#e9d28f"/><stop offset=".46" stop-color="#fbf0c8"/><stop offset=".58" stop-color="#c9a457"/><stop offset=".8" stop-color="#8c6a2a"/><stop offset="1" stop-color="#4b360f"/></linearGradient>
+<linearGradient id="steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4b545b"/><stop offset=".25" stop-color="#9aa5ad"/><stop offset=".42" stop-color="#e9eef1"/><stop offset=".55" stop-color="#b8c2c8"/><stop offset=".8" stop-color="#7d8890"/><stop offset="1" stop-color="#3f474d"/></linearGradient>
+<linearGradient id="granTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8d969c"/><stop offset="1" stop-color="#6b747a"/></linearGradient>
+<linearGradient id="granFace" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3c4449"/><stop offset=".45" stop-color="#5d666c"/><stop offset=".55" stop-color="#626b71"/><stop offset="1" stop-color="#363d42"/></linearGradient>
+<linearGradient id="wood" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3a2212"/><stop offset=".4" stop-color="#6b4326"/><stop offset=".55" stop-color="#7a4f2e"/><stop offset="1" stop-color="#32200f"/></linearGradient>
+<linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".35" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="enamel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#081826"/><stop offset=".4" stop-color="#1d4766"/><stop offset=".5" stop-color="#3b6d90"/><stop offset="1" stop-color="#081826"/></linearGradient>
+<linearGradient id="resin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f86b0"/><stop offset=".6" stop-color="#14466a"/><stop offset="1" stop-color="#0b2a42"/></linearGradient>
+<radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff6d6"/><stop offset=".35" stop-color="#ffd970" stop-opacity=".85"/><stop offset="1" stop-color="#ffcf4a" stop-opacity="0"/></radialGradient>
+<radialGradient id="dial" cx=".45" cy=".4" r=".7"><stop offset="0" stop-color="#fbf7ec"/><stop offset="1" stop-color="#e3d9c2"/></radialGradient>
+<radialGradient id="shadow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity=".35"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+<filter id="granit" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="2" seed="7"/><feColorMatrix values="0 0 0 0 .9  0 0 0 0 .92  0 0 0 0 .94  0 0 0 1.4 -.55"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+<filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9 .04" numOctaves="3" seed="3"/><feColorMatrix values="0 0 0 0 .1  0 0 0 0 .05  0 0 0 0 .02  0 0 0 .9 -.25"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+<filter id="soft"><feGaussianBlur stdDeviation="2"/></filter></defs><ellipse cx="200" cy="540" rx="150" ry="12" fill="url(#shadow)"/>
+<path d="M88 452 L312 452 L330 470 L70 470 Z" fill="url(#granTop)"/><path d="M88 452 L312 452 L330 470 L70 470 Z" fill="#000" filter="url(#granit)" opacity=".9"/>
+<rect x="70" y="470" width="260" height="62" fill="url(#granFace)"/><rect x="70" y="470" width="260" height="62" fill="#000" filter="url(#granit)"/>
+<rect x="70" y="470" width="260" height="2" fill="#fff" opacity=".25"/><rect x="70" y="530" width="260" height="2" fill="#000" opacity=".35"/>
+<rect x="150" y="488" width="100" height="26" rx="2" fill="url(#brass)" stroke="#4b360f" stroke-width=".8"/><rect x="153" y="491" width="94" height="20" rx="1" fill="none" stroke="#fff3c4" stroke-opacity=".5" stroke-width=".6"/><text x="200" y="505" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-size="9" letter-spacing="1.2" fill="#3a2a0c">LA MARÉE D’OR</text>
+<ellipse cx="200" cy="452" rx="110" ry="6" fill="#000" opacity=".3"/>
+<path d="M96 452 C90 360 120 270 178 200 C226 142 296 104 344 122 C384 138 388 196 352 214 C324 228 296 208 306 182 C312 166 332 166 336 178 C322 150 282 152 252 178 C206 220 200 300 226 360 C240 392 268 420 300 452 Z" fill="url(#gold)" stroke="#5e3e0e" stroke-width="1.2"/>
+<path d="M122 452 C116 370 142 290 196 218" fill="none" stroke="#fff6d4" stroke-width="7" stroke-linecap="round" opacity=".65"/>
+<path d="M246 150 C286 124 326 120 346 134" fill="none" stroke="#fff6d4" stroke-width="5" stroke-linecap="round" opacity=".75"/>
+<path d="M226 360 C206 310 206 250 240 200" fill="none" stroke="#5e3e0e" stroke-width="4" opacity=".4"/>
+<path d="M250 452 C232 428 214 404 206 380" fill="none" stroke="#fff6d4" stroke-width="3" opacity=".5"/>
+<path d="M140 410 C162 392 178 402 194 386 M150 360 C170 344 184 352 198 336 M168 300 C186 286 200 292 212 278" fill="none" stroke="#7a5216" stroke-width="2.4" opacity=".45"/>
+<circle cx="350" cy="190" r="3.5" fill="#fff8de" opacity=".9"/></svg>

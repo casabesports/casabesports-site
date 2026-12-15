@@ -61,6 +61,10 @@ var CasaTrophees = (function () {
     var phase = ORDRE.indexOf(T.phase) >= 0 ? T.phase : 'preparation', iPh = ORDRE.indexOf(phase);
     var BAR = {}; (T.baremes || []).forEach(function (b) { BAR[b.id] = b; });
     var isAdmin = s.role === 'admin';
+    var TRO = {}; (T.trophees || []).forEach(function (t) { TRO[t.id] = t; });
+    var imgOf = function (id) { var t = TRO[id]; return (t && t.img) || 'assets/trophees/' + (id || 'vague') + '.svg'; };
+    var nomOf = function (id) { var t = TRO[id]; return (t && t.nom) || NOMS[id] || ''; };
+    var sponsorOf = function (id) { var t = TRO[id] || {}; return t.partenaire ? t.partenaire : (t.partenaireType ? t.partenaireType + ' (à confirmer)' : ''); };
     if (s.view === 'trophees' && s.loggedIn && auth().user) chargerMesVotes(app, T, auth().user.id || '');
 
     var ouvert = function (p) {
@@ -83,7 +87,7 @@ var CasaTrophees = (function () {
           cls: (moi ? 'is-mine ' : '') + (gagne ? 'is-win' : ''), canVote: open, voteLabel: moi ? 'Mon vote ✓' : 'Voter', pressed: moi ? 'true' : 'false',
           vote: function () { voter(app, T, p, nn); }, gagne: !!gagne };
       });
-      return { id: p.id, titre: p.titre, discipline: p.discipline || '', img: 'assets/trophees/' + (p.trophee || 'vague') + '.svg', tropheeNom: NOMS[p.trophee] || '',
+      return { id: p.id, titre: p.titre, discipline: p.discipline || '', img: imgOf(p.trophee), tropheeNom: nomOf(p.trophee), sponsor: sponsorOf(p.trophee), hasSponsor: !!sponsorOf(p.trophee),
         parts: partsTxt(b), criteres: p.criteres || '', remisPar: p.remisPar || '', remettant: p.remettant || '', hasRemettant: !!p.remettant,
         nommes: nommes, hasNommes: nommes.length > 0, noNommes: !nommes.length, open: open && nommes.length > 0, voteNote: open ? (mine[p.id] ? 'Vous avez voté · vous pouvez changer d’avis' : 'Vote ouvert · un vote par compte') : '',
         hasLaureat: palmares && !!p.laureat, laureat: p.laureat || '' };
@@ -94,17 +98,20 @@ var CasaTrophees = (function () {
     // Vagues d'or rangées par discipline (sportive + sportif côte à côte)
     var discs = []; vagues.forEach(function (p) { var d = p.discipline || 'Autre', g = discs.find(function (x) { return x.nom === d; }); if (!g) discs.push(g = { nom: d, list: [] }); g.list.push(carte(p)); });
     var fil = s.trF || 'tout';
-    var filtres = [['tout', 'Les 31 trophées'], ['vagues', 'Vagues d’or'], ['soiree', 'Prix de la soirée']].map(function (f) {
-      return { label: f[1], cls: fil === f[0] ? 'is-on' : '', sel: fil === f[0] ? 'true' : 'false', pick: function () { app.setState({ trF: f[0] }); } };
-    });
-
+    
     var quand = T.dateTexte || 'Date à fixer';
     if (T.date && /^\d{4}-\d{2}-\d{2}$/.test(T.date)) { var d = new Date(T.date + 'T12:00:00'); quand = d.getDate() + ' ' + MOIS[d.getMonth()] + ' ' + d.getFullYear(); }
-    var trophees = (T.trophees || []).map(function (t) { return { nom: t.nom, pour: t.pour, forme: t.forme, socle: t.socle, hauteur: t.hauteur, nombre: String(t.nombre || 1), img: 'assets/trophees/' + t.id + '.svg', pluriel: (+t.nombre || 1) > 1 }; });
+    var trophees = (T.trophees || []).map(function (t) { var sp = sponsorOf(t.id); return { nom: t.nom, pour: t.pour, forme: t.forme, socle: t.socle, hauteur: t.hauteur, poids: t.poids || '', fab: t.fabrication || '', hasFab: !!t.fabrication, sponsor: sp, hasSponsor: !!sp, sponsorVide: !t.partenaire, nombre: String(t.nombre || 1), img: imgOf(t.id), pluriel: (+t.nombre || 1) > 1 }; });
     var total = (T.trophees || []).reduce(function (a, t) { return a + (+t.nombre || 1); }, 0);
 
     // Coulisses (administrateur) : votes, notes du jury et des pairs, note finale
-    var adm = { on: isAdmin, busy: resBusy, err: resErr, hasErr: !!resErr, loaded: !!res, charger: function () { chargerResultats(app, T); }, rows: [] };
+    var prive = !T.public;
+    var basculer = function () {
+      var A = auth(); if (!A.saveContent) { app.say('Espace administrateur indisponible.'); return; }
+      var v = JSON.parse(JSON.stringify(window.CASA_TROPHEES || {})); v.public = !v.public;
+      A.saveContent('CASA_TROPHEES', v).then(function () { window.CASA_TROPHEES = v; app.say(v.public ? 'La rubrique Les Marées d’or est maintenant publique.' : 'La rubrique est de nouveau privée.'); refresh(app); }, function (e) { app.say('Non enregistré : ' + ((e && e.message) || 'réessayez')); });
+    };
+    var adm = { on: isAdmin, prive: prive, cls: prive ? 'is-prive' : '', etat: prive ? 'Rubrique privée : grisée dans le menu, visible par vous seul.' : 'Rubrique publique : visible par tout le monde.', bascule: prive ? 'Rendre la rubrique publique' : 'Remettre en privé', basculer: basculer, busy: resBusy, err: resErr, hasErr: !!resErr, loaded: !!res, charger: function () { chargerResultats(app, T); }, rows: [] };
     if (isAdmin && res) {
       adm.rows = prix.filter(function (p) { return (p.nommes || []).some(function (n) { return n && n.nom; }); }).map(function (p) {
         var b = BAR[p.bareme] || { jury: 100, public: 0, pairs: 0 }, R = res[p.id] || {};
@@ -123,7 +130,7 @@ var CasaTrophees = (function () {
     }
 
     return {
-      nom: T.nom || 'Les Marées d’or', sousTitre: T.sousTitre || '', edition: T.edition || '', saison: T.saison || '', quand: quand, heure: T.heure || '', lieu: T.lieu || '', adresse: T.adresse || '', lieuNote: T.lieuNote || '', territoire: T.territoire || '',
+      heroImg: imgOf('maree'), nom: T.nom || 'Les Marées d’or', sousTitre: T.sousTitre || '', edition: T.edition || '', saison: T.saison || '', quand: quand, heure: T.heure || '', lieu: T.lieu || '', adresse: T.adresse || '', lieuNote: T.lieuNote || '', territoire: T.territoire || '',
       phaseLabel: ((T.phases || []).find(function (x) { return x.id === phase; }) || {}).titre || '',
       phases: (T.phases || []).map(function (x) { var i = ORDRE.indexOf(x.id); return { titre: x.titre, quand: x.quand, texte: x.texte, cls: i < iPh ? 'is-done' : i === iPh ? 'is-on' : '', etat: i < iPh ? 'Fait' : i === iPh ? 'En cours' : 'À venir' }; }),
       voteOuvert: prix.some(ouvert), showSoiree: true,
@@ -137,7 +144,7 @@ var CasaTrophees = (function () {
       jury: (T.jury || []).map(function (j) { return { role: j.role, nom: j.nom || 'À désigner', cls: j.nom ? '' : 'is-vide' }; }),
       trophees: trophees, totalTrophees: String(total), fabrication: T.fabrication || '',
       deroule: (T.deroule || []).map(function (x) { return { heure: x.heure, quoi: x.quoi }; }),
-      remises: prix.map(function (p) { return { prix: p.titre, trophee: NOMS[p.trophee] || '', img: 'assets/trophees/' + (p.trophee || 'vague') + '.svg', remisPar: p.remisPar || '', remettant: p.remettant || 'Nom à confirmer', cls: p.remettant ? '' : 'is-vide', a: palmares && p.laureat ? p.laureat : 'Lauréat(e) annoncé(e) le soir' }; }),
+      remises: prix.map(function (p) { return { prix: p.titre, trophee: nomOf(p.trophee), sponsor: sponsorOf(p.trophee), img: imgOf(p.trophee), remisPar: p.remisPar || '', remettant: p.remettant || 'Nom à confirmer', cls: p.remettant ? '' : 'is-vide', a: palmares && p.laureat ? p.laureat : 'Lauréat(e) annoncé(e) le soir' }; }),
       proposer: function () { app.go('contact'); },
       allerVote: function () { try { var el = document.getElementById('mo-prix'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} },
       adm: adm
