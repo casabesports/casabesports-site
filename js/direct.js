@@ -8,7 +8,7 @@
  *  - Panneau latéral : la Tribune (discussion, émojis, sondage), le Fil du match, les Stats en temps réel,
  *    les Compos (avec les changements), les Infos de l'équipe Casa Besports.
  *  - La Régie (administrateur) : tout se pilote d'ici, pendant le match.
- * Données : Supabase (supabase/direct.sql). Aperçu sans base : ?direct=apercu (match fictif, reel Instagram de démonstration).
+ * Données : Supabase (supabase/direct.sql). Aperçu sans base : ?direct=apercu (match fictif, vidéo assets/direct/apercu/reel.mp4).
  * Branché dans js/app.js (rubrique Vidéos, lien ?direct=…) et js/admin.js (onglet « Direct BE+ »).
  */
 (function () {
@@ -255,8 +255,9 @@
   function errTxt(e) { return manque(e) ? 'Le Direct n’est pas encore installé dans Supabase : lancez supabase/direct.sql (voir docs/DIRECT.md).' : String(e && e.message || e || 'Erreur').replace(/^.*?ERROR:\s*/, ''); }
 
   // ---------------------------------------------------------------- l'aperçu (match fictif, sans base de données)
-  // Vidéo de l'aperçu : reel Instagram lu avec le lecteur officiel d'Instagram (l'ancienne animation reste dans assets/direct/apercu/)
-  var APERCU_VIDEO = 'https://www.instagram.com/reel/DZkw_UfChiK/';
+  // Vidéo de l'aperçu : le reel Casa Besports (fichier fourni, remis à l'horizontale), lu en boucle et en plein cadre
+  // (l'ancienne animation de synthèse reste dans assets/direct/apercu/direct.m3u8)
+  var APERCU_VIDEO = 'assets/direct/apercu/reel.mp4';
   function apercuDonnees() {
     var t0 = Date.now() - (62 * 60 + 14) * 1000;
     var d = { id: 'apercu', titre: 'Match d’aperçu', sport: 'football', competition: 'Aperçu du Direct BE+ · match fictif', lieu: 'Stade imaginaire', debut_prevu: new Date(t0).toISOString(),
@@ -1339,7 +1340,7 @@
       S.evts.forEach(function (e) { S.vus['e' + e.id] = 1; });
       try { bc = new BroadcastChannel('cd-apercu'); bc.onmessage = function (m) { if (!m.data) return; var nv = m.data.evts || []; var neufs = nv.filter(function (e) { return !S.vus['e' + e.id]; }); S.evts = nv; neufs.forEach(function (e) { S.vus['e' + e.id] = 1; annoncer(e); }); var srcCh = JSON.stringify(m.data.src) !== JSON.stringify(S.src); S.d = m.data.d; S.src = m.data.src; rendreTout(); if (srcCh) lancerLecteur(); }; } catch (e) {}
       lancer(); apercuAnimer();
-      if (!o.regie) setTimeout(function () { if (S && S.apercu) bandeau('Aperçu', 'Match fictif : appuyez sur la vidéo pour la lancer. Voici à quoi ressemblera le Direct BE+.'); }, 1200);
+      if (!o.regie) setTimeout(function () { if (S && S.apercu) bandeau('Aperçu', 'Score et tribune fictifs : voici à quoi ressemblera le Direct BE+.'); }, 1200);
       return;
     }
     S.d = { dom_nom: '…', ext_nom: '…', score_dom: 0, score_ext: 0, statut: 'a_venir', stats: {}, compo: {} };
