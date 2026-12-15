@@ -67,7 +67,7 @@
       vus[c.id] = 1;
       var nom = x.source === 'import' ? nomPropre(c.name) : c.name, k = cle(nom);
       var l = { id: c.id, name: c.name, nom: nom, sport: sp, city: c.city || '', zone: c.zone || '', source: x.source, origine: x.origine, action: 'ajouter', vers: '', raison: '', club: c };
-      if (alias[c.id]) { l.action = 'doublon'; l.vers = alias[c.id]; l.raison = 'Déjà fusionné avec une fiche de l’admin'; lignes.push(l); return; }
+      if (alias[c.id]) return; // déjà fusionné ou supprimé : n'apparaît plus dans la rubrique
       var g = k && gardes.find(function (y) { return y.k === k && memeSport(y.sport, sp); });
       if (g) { l.action = 'doublon'; l.vers = g.id; l.raison = g.admin ? 'Même club que la fiche de l’admin « ' + g.name + ' »' : 'Même club que « ' + g.name + ' » (ajouté juste au-dessus)'; }
       else if (/^(sans libell?e|s[eé]lection\b|selection\b)/i.test(norm(nom))) { l.action = 'supprimer'; l.raison = 'Pas un club (sélection départementale ou équipe sans nom)'; }
@@ -84,7 +84,7 @@
    * - admin : nouvelle liste CASA_CLUBS (clubs ajoutés à la suite, alias notés sur les fiches gardées)
    * - sport : copie de CASA_SPORT sans les clubs traités, liens équipe → club redirigés vers la fiche gardée
    */
-  function appliquer(admin, sport, lignes, modele) {
+  function appliquer(admin, sport, lignes, modele, opts) {
     admin = JSON.parse(JSON.stringify(Array.isArray(admin) ? admin : []));
     sport = sport ? JSON.parse(JSON.stringify(sport)) : null;
     var parId = {}; admin.forEach(function (c) { if (c && c.id) parId[c.id] = c; });
@@ -108,6 +108,12 @@
         if (l.source === 'federation') masquer(admin, l.id);
       }
     });
+    // Option « la rubrique n'affiche que les clubs de l'admin » : notée sur la fiche technique des clubs masqués
+    if (opts && typeof opts.seulementAdmin === 'boolean') {
+      var fm = admin.find(function (c) { return c && c.id === 'clubs-masques'; });
+      if (opts.seulementAdmin && !fm) { masquer(admin, ''); fm = admin.find(function (c) { return c && c.id === 'clubs-masques'; }); }
+      if (fm) fm.seulementAdmin = !!opts.seulementAdmin;
+    }
     r.sportChange = false;
     if (sport) {
       var avant = (sport.clubs || []).length;
@@ -126,10 +132,11 @@
   function masquer(admin, id) {
     var m = admin.find(function (c) { return c && c.id === 'clubs-masques'; });
     if (!m) { m = { id: 'clubs-masques', name: 'Clubs masqués (ne pas supprimer)', sport: 'Multisport', city: '', masquer: true, alias: '' }; admin.push(m); }
-    var al = aliasDe(m); if (al.indexOf(id) < 0) al.push(id); m.alias = al.join(', ');
+    var al = aliasDe(m); if (id && al.indexOf(id) < 0) al.push(id); m.alias = al.join(', ');
   }
 
-  var api = { analyser: analyser, appliquer: appliquer, cle: cle, illisible: illisible, nomPropre: nomPropre, aliasDe: aliasDe };
+  function seulementAdmin(admin) { return (Array.isArray(admin) ? admin : []).some(function (c) { return c && c.id === 'clubs-masques' && c.seulementAdmin; }); }
+  var api = { seulementAdmin: seulementAdmin, analyser: analyser, appliquer: appliquer, cle: cle, illisible: illisible, nomPropre: nomPropre, aliasDe: aliasDe };
   if (typeof window !== 'undefined') window.CasaClubsAlign = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();
