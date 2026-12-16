@@ -525,7 +525,7 @@
 '.cd-root .cd-bar,.cd-root .cd-dual>div,.cd-root .cd-b,.cd-root .cd-li .no,.cd-root .cd-seg button.is-on,.cd-root .cd-qmenu button:hover,.cd-root .cd-emopick button:hover{background:#2b6596}' +
 '.cd-root .cd-msg .tg:not(.is-be),.cd-root .cd-av{color:color-mix(in srgb,var(--c) 55%,#fff);border-color:color-mix(in srgb,var(--c) 55%,#fff);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c) 55%,#fff);opacity:1}.cd-root .cd-msg .tg:not(.is-be){box-shadow:none}' +
 '.cd-root.is-fs .cd-side,.cd-root.is-fs .cd-trh{background:rgba(29,79,122,.94)}.cd-root.is-mini{background:#000}' +
-// Essais de couleurs (?theme=clair : bleu BE+ encore plus clair ; ?theme=blanc : panneaux blancs, texte bleu nuit)
+// Couleurs : BLANC par défaut (panneaux blancs, texte bleu nuit, choisi le 2026-12-16) ; ?theme=clair (bleu très clair) ou ?theme=bleu (bleu BE+) restent possibles
 '.cd-root.th-clair .cd-top,.cd-root.th-clair .cd-board,.cd-root.th-clair .cd-side,.cd-root.th-clair .cd-trh,.cd-root.th-clair .cd-input{background:#3a75a8}.cd-root.th-clair .cd-react{background:#346d9e}' +
 '.cd-root.th-clair .cd-input input,.cd-root.th-clair .cd-opt,.cd-root.th-clair .cd-card,.cd-root.th-clair .cd-lst button,.cd-root.th-clair .cd-emo{background:#2d5f8a}.cd-root.th-clair .cd-bar,.cd-root.th-clair .cd-dual>div,.cd-root.th-clair .cd-b,.cd-root.th-clair .cd-li .no{background:#5089bb}' +
 '.cd-root.th-clair{--cd-trait:rgba(255,255,255,.2);background:linear-gradient(180deg,rgba(58,117,168,.2),rgba(58,117,168,.45)),url(assets/direct/fond-cap-carteret.jpg) center 62%/cover no-repeat,#3a75a8}' +
@@ -595,7 +595,7 @@
   function construire() {
     if (!document.getElementById('cd-css')) { var st = document.createElement('style'); st.id = 'cd-css'; st.textContent = CSS; document.head.appendChild(st); }
     root = document.createElement('div');
-    root.className = 'cd-root'; try { var thm = new URLSearchParams(location.search).get('theme'); if (thm === 'clair' || thm === 'blanc') root.classList.add('th-' + thm); } catch (e) {}
+    root.className = 'cd-root'; var thm = 'blanc'; try { thm = new URLSearchParams(location.search).get('theme') || 'blanc'; } catch (e) {} if (thm === 'clair' || thm === 'blanc') root.classList.add('th-' + thm); // blanc par défaut (choix du 2026-12-16) ; ?theme=bleu ou clair pour les anciens essais
     root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', 'Le Direct BE+');
     root.innerHTML =
       '<header class="cd-top">' +
