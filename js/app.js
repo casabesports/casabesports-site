@@ -4524,13 +4524,28 @@ class Component extends DCLogic {
         const piliers = (pick('piliers') || []).filter((p) => p && p.titre).map((p, i) => ({ titre: p.titre, texte: p.texte || '', num: String(i + 1).padStart(2, '0') }));
         const appel = arr('appel');
         // Présentation choisie dans Espace admin › Visites À propos et Culture : « immersion » (par défaut, plein écran BE+) ou « phare » (le plan)
-        const immersion = VA.affichage !== 'phare';
+        // « modeApropos » (nouveau réglage) l'emporte sur l'ancien « affichage » : 'gravure' (par défaut), 'immersion' ou 'phare'
+        const pres = VA.modeApropos || VA.affichage || 'gravure';
+        const gravure = pres === 'gravure', phare = pres === 'phare', immersion = !gravure && !phare;
+        // La gravure de la cité face à la mer : image principale de l'À propos (ouverture de la Chronique et de l'Immersion)
+        const gvSrc = VA.gravureImage || '';
+        const ROM = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+        const gv = {
+          src: gvSrc, has: !!gvSrc,
+          legende: (en ? VA.gravureLegendeEn : VA.gravureLegende) || VA.gravureLegende || '', credit: VA.gravureCredit || '', hasCredit: !!VA.gravureCredit,
+          planche: en ? 'Plate' : 'Planche', chap: en ? 'The chronicle' : 'La chronique', planches: en ? 'The plates of our story' : 'Les planches de notre histoire',
+          tours: en ? 'Three towers, one wall' : 'Trois tours, un même rempart', loupe: en ? 'Move the magnifier over the engraving' : 'Promenez la loupe sur la gravure',
+          defiler: en ? 'Turn the page' : 'Tourner la page'
+        };
+        etapes.forEach((e, i) => { e.rom = ROM[Math.min(i + 1, ROM.length - 1)]; e.cote = i % 2 ? 'abg-pl abg-droite' : 'abg-pl'; });
+        piliers.forEach((p, i) => { p.rom = ROM[Math.min(i, ROM.length - 1)]; });
+        const imOuv = gvSrc ? { src: gvSrc, credit: VA.gravureCredit || '' } : imPhoto(0, A.photo || 'assets/hero.jpg');
         return {
-          immersion, phare: !immersion,
+          immersion, phare, gravure, gv,
           im: en ? { defiler: 'Scroll', parcours: 'The journey', raison: 'Why we exist', conviction: 'Our conviction', ensemble: 'Together', ouverture: 'Opening', manifeste: 'Manifesto', son: 'Sound' }
             : { defiler: 'Défiler', parcours: 'Le parcours', raison: 'La raison d’être', conviction: 'La conviction', ensemble: 'Ensemble', ouverture: 'Ouverture', manifeste: 'Le manifeste', son: 'Son' },
           surtitre: pick('surtitre') || 'Notre histoire', titre: pick('titre') || 'Casa Besports', soustitre: pick('soustitre') || '', intro: pick('intro') || '', hasIntro: !!pick('intro'),
-          photo: A.photo || 'assets/hero.jpg', imOuv: imPhoto(0, A.photo || 'assets/hero.jpg'), photoPlan: photoPlan(A.photo || 'assets/hero.jpg'), photoAlt: pick('photoAlt') || '',
+          photo: A.photo || 'assets/hero.jpg', imOuv, imFond: imPhoto(0, A.photo || 'assets/hero.jpg'), photoPlan: photoPlan(A.photo || 'assets/hero.jpg'), photoAlt: pick('photoAlt') || '',
           manifeste, hasManifeste: manifeste.length > 0, citation: pick('citation') || '', hasQuote: !!pick('citation'), manifesteFin: pick('manifesteFin') || '', hasManifesteFin: !!pick('manifesteFin'),
           etapes, hasEtapes: etapes.length > 0, frise: en ? 'Our story, step by step' : 'Notre histoire, étape par étape',
           raisonSurtitre: pick('raisonSurtitre') || 'Notre raison d’être', raisonTitre: pick('raisonTitre') || '', piliers, hasPiliers: piliers.length > 0,
