@@ -518,6 +518,13 @@
 '@media (max-width:1000px) and (orientation:portrait){.cd-root:not(.is-mini):not(.is-fs) .cd-stage{aspect-ratio:16/10;max-height:none}}' +
 '@media (max-width:1000px) and (orientation:landscape) and (max-height:520px){.cd-main{flex-direction:row}.cd-left{flex:1 1 auto;overflow:auto}.cd-side{flex:0 0 min(330px,42vw);border-left:1px solid var(--cd-trait)}.cd-root:not(.is-fs) .cd-top{padding-top:.4rem;padding-bottom:.4rem}}' +
 '@media (prefers-reduced-motion:reduce){.cd-fly,.cd-goal,.cd-goal b{animation-duration:.01s}}' +
+// Couleurs « BE+ éclairé » (demande du 2026-12-16) : bleu BE+ plus clair à la place du bleu nuit, or et blanc inchangés
+'.cd-root{--cd-trait:rgba(233,239,238,.16);background:linear-gradient(180deg,rgba(29,79,122,.25),rgba(29,79,122,.55)),url(assets/direct/fond-cap-carteret.jpg) center 62%/cover no-repeat,#1d4f7a}' +
+'.cd-root .cd-top,.cd-root .cd-board,.cd-root .cd-side,.cd-root .cd-trh,.cd-root .cd-input,.cd-root .cd-qmenu,.cd-root .cd-emopick{background:#1d4f7a}.cd-root .cd-react{background:#1a4669}' +
+'.cd-root .cd-input input,.cd-root .cd-opt,.cd-root .cd-card,.cd-root .cd-lst button,.cd-root .cd-emo{background:#163d5c}' +
+'.cd-root .cd-bar,.cd-root .cd-dual>div,.cd-root .cd-b,.cd-root .cd-li .no,.cd-root .cd-seg button.is-on,.cd-root .cd-qmenu button:hover,.cd-root .cd-emopick button:hover{background:#2b6596}' +
+'.cd-root .cd-msg .tg:not(.is-be),.cd-root .cd-av{color:color-mix(in srgb,var(--c) 55%,#fff);border-color:color-mix(in srgb,var(--c) 55%,#fff);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c) 55%,#fff);opacity:1}.cd-root .cd-msg .tg:not(.is-be){box-shadow:none}' +
+'.cd-root.is-fs .cd-side,.cd-root.is-fs .cd-trh{background:rgba(29,79,122,.94)}.cd-root.is-mini{background:#000}' +
 // Plein écran sur iPhone : tout reste hors de l’encoche, de l’heure et de la batterie (zones sûres) ; en portrait, la vidéo entière, centrée
 '.cd-root{--cd-st:env(safe-area-inset-top,0px);--cd-sr:env(safe-area-inset-right,0px);--cd-sb:env(safe-area-inset-bottom,0px);--cd-sl:env(safe-area-inset-left,0px)}' +
 '.cd-root.is-fs .cd-bug{top:calc(8px + var(--cd-st));left:calc(8px + var(--cd-sl))}.cd-root.is-fs .cd-live{top:calc(8px + var(--cd-st));right:calc(8px + var(--cd-sr))}' +
