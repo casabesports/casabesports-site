@@ -1,8 +1,11 @@
 /* ================================================================
    « À PROPOS » (visite du phare au défilement) ET PAGE « CULTURE » (titre et lieux de culture)
    Modifiable ici ou dans Espace admin › Contenus du site › Visites À propos et Culture.
-   - affichage (À propos) : 'immersion' = plein écran bleu nuit et or (photos en duotone, chapitres au défilement) ;
+   - modeApropos (présentation de l'À propos) : 'gravure' = « La Chronique » autour de la gravure de la cité face à la mer (page de livre,
+     planches, loupe, trois tours du rempart) ; 'immersion' = plein écran bleu nuit et or (photos en duotone) ;
      'phare' = la visite sur le plan du phare (réglages ci-dessous).
+   - gravureImage : l'image principale de l'À propos (ouverture de la Chronique et de l'Immersion).
+     gravureLegende : la légende écrite sous la gravure ; gravureCredit : auteur, source ou licence (à compléter).
    - photos (À propos) : true = la photo de chaque étape est accrochée sur le plan (tableau, cadre suspendu, affiche) ;
      false = le plan seul, sans photo.
    - x, y : le point du plan où la caméra se pose, en pixels de l'image (941 de large, 1672 de haut ;
@@ -19,8 +22,12 @@
    ================================================================ */
 window.CASA_VISITES = {
   apropos: {
-    affichage: 'immersion',
-    // Présentation « Immersion BE+ » : une photo par chapitre (paysages du Cotentin conseillés). Vide = la photo de l'À propos.
+    modeApropos: 'gravure',
+    gravureImage: 'assets/apropos/gravure-cite.jpg',
+    gravureLegende: 'La cité fortifiée face à la mer, gravure ancienne',
+    gravureLegendeEn: 'The fortified town facing the sea, old engraving',
+    gravureCredit: '',
+    // Photos des chapitres (Immersion BE+ et planches de la Chronique). Ouverture = fond de l'Immersion (la gravure passe devant). Vide = la photo de l'À propos.
     // credit : auteur et licence de la photo, affichés en petit sur l'image (obligatoire pour une photo Wikimedia Commons).
     photosImmersion: [
       { chapitre: 'Ouverture', photo: 'assets/apropos/immersion/fort-rade.jpg', credit: '' },
