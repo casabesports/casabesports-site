@@ -525,6 +525,19 @@
 '.cd-root .cd-bar,.cd-root .cd-dual>div,.cd-root .cd-b,.cd-root .cd-li .no,.cd-root .cd-seg button.is-on,.cd-root .cd-qmenu button:hover,.cd-root .cd-emopick button:hover{background:#2b6596}' +
 '.cd-root .cd-msg .tg:not(.is-be),.cd-root .cd-av{color:color-mix(in srgb,var(--c) 55%,#fff);border-color:color-mix(in srgb,var(--c) 55%,#fff);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c) 55%,#fff);opacity:1}.cd-root .cd-msg .tg:not(.is-be){box-shadow:none}' +
 '.cd-root.is-fs .cd-side,.cd-root.is-fs .cd-trh{background:rgba(29,79,122,.94)}.cd-root.is-mini{background:#000}' +
+// Essais de couleurs (?theme=clair : bleu BE+ encore plus clair ; ?theme=blanc : panneaux blancs, texte bleu nuit)
+'.cd-root.th-clair .cd-top,.cd-root.th-clair .cd-board,.cd-root.th-clair .cd-side,.cd-root.th-clair .cd-trh,.cd-root.th-clair .cd-input{background:#3a75a8}.cd-root.th-clair .cd-react{background:#346d9e}' +
+'.cd-root.th-clair .cd-input input,.cd-root.th-clair .cd-opt,.cd-root.th-clair .cd-card,.cd-root.th-clair .cd-lst button,.cd-root.th-clair .cd-emo{background:#2d5f8a}.cd-root.th-clair .cd-bar,.cd-root.th-clair .cd-dual>div,.cd-root.th-clair .cd-b,.cd-root.th-clair .cd-li .no{background:#5089bb}' +
+'.cd-root.th-clair{--cd-trait:rgba(255,255,255,.2);background:linear-gradient(180deg,rgba(58,117,168,.2),rgba(58,117,168,.45)),url(assets/direct/fond-cap-carteret.jpg) center 62%/cover no-repeat,#3a75a8}' +
+'.cd-root.th-blanc{--cd-trait:rgba(16,40,58,.13);background:linear-gradient(180deg,rgba(233,239,238,.25),rgba(233,239,238,.6)),url(assets/direct/fond-cap-carteret.jpg) center 62%/cover no-repeat,#e9efee}' +
+'.cd-root.th-blanc .cd-top,.cd-root.th-blanc .cd-board,.cd-root.th-blanc .cd-side,.cd-root.th-blanc .cd-trh,.cd-root.th-blanc .cd-input{background:#fff;color:#10283a}.cd-root.th-blanc .cd-react{background:#f3f6f7;color:#10283a}' +
+'.cd-root.th-blanc :is(.cd-top,.cd-board,.cd-react,.cd-side,.cd-input) *{color:inherit}.cd-root.th-blanc :is(.cd-top,.cd-board,.cd-react,.cd-side,.cd-input) small,.cd-root.th-blanc .cd-tab:not(.is-on),.cd-root.th-blanc .cd-msg .m,.cd-root.th-blanc .cd-camp,.cd-root.th-blanc .cd-ferveur .h{color:rgba(16,40,58,.62)}' +
+'.cd-root.th-blanc .cd-input input,.cd-root.th-blanc .cd-opt,.cd-root.th-blanc .cd-card,.cd-root.th-blanc .cd-lst button,.cd-root.th-blanc .cd-emo{background:#eef3f6}.cd-root.th-blanc .cd-camp,.cd-root.th-blanc .cd-camp>*{background:transparent}.cd-root.th-blanc .cd-camp button:not(.is-on){background:#fff}.cd-root.th-blanc .cd-input input::placeholder{color:rgba(16,40,58,.5)}' +
+'.cd-root.th-blanc .cd-bar,.cd-root.th-blanc .cd-dual>div,.cd-root.th-blanc .cd-b,.cd-root.th-blanc .cd-li .no,.cd-root.th-blanc .cd-seg button.is-on{background:#dbe5ea}' +
+'.cd-root.th-blanc :is(.cd-top,.cd-board,.cd-react,.cd-side,.cd-input) :is(.cd-score span,.cd-pane h4,.mn,.by,.k,h4){color:#a8700a}.cd-root.th-blanc .cd-tab.is-on{color:#10283a}' +
+'.cd-root.th-blanc :is(.cd-top,.cd-board,.cd-react,.cd-side,.cd-input) :is(.cd-pbtn,.cd-send,.cd-b.is-or,.cd-camp button.is-on,.cd-ib.is-or,.cd-msg .tg.is-be,.cd-li .cap){color:#10283a}.cd-root.th-blanc .cd-camp button.is-on{background:#10283a;color:#fff}' +
+'.cd-root.th-blanc .cd-msg .tg:not(.is-be),.cd-root.th-blanc .cd-av{color:color-mix(in srgb,var(--c) 75%,#10283a);border-color:color-mix(in srgb,var(--c) 75%,#10283a);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c) 75%,#10283a);background:#fff}.cd-root.th-blanc .cd-msg .tg:not(.is-be){box-shadow:none}' +
+'.cd-root.th-blanc .cd-board .cd-crest{color:#fff}.cd-root.th-blanc .cd-out,.cd-root.th-blanc .lv{color:#c8102e}.cd-root.th-blanc .cd-in{color:#1d7a46}.cd-root.th-blanc .cd-brand b{color:#a8700a}.cd-root.th-blanc.is-fs .cd-side,.cd-root.th-blanc.is-fs .cd-trh{background:rgba(255,255,255,.96)}' +
 // Plein écran sur iPhone : tout reste hors de l’encoche, de l’heure et de la batterie (zones sûres) ; en portrait, la vidéo entière, centrée
 '.cd-root{--cd-st:env(safe-area-inset-top,0px);--cd-sr:env(safe-area-inset-right,0px);--cd-sb:env(safe-area-inset-bottom,0px);--cd-sl:env(safe-area-inset-left,0px)}' +
 '.cd-root.is-fs .cd-bug{top:calc(8px + var(--cd-st));left:calc(8px + var(--cd-sl))}.cd-root.is-fs .cd-live{top:calc(8px + var(--cd-st));right:calc(8px + var(--cd-sr))}' +
@@ -582,7 +595,8 @@
   function construire() {
     if (!document.getElementById('cd-css')) { var st = document.createElement('style'); st.id = 'cd-css'; st.textContent = CSS; document.head.appendChild(st); }
     root = document.createElement('div');
-    root.className = 'cd-root'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', 'Le Direct BE+');
+    root.className = 'cd-root'; try { var thm = new URLSearchParams(location.search).get('theme'); if (thm === 'clair' || thm === 'blanc') root.classList.add('th-' + thm); } catch (e) {}
+    root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', 'Le Direct BE+');
     root.innerHTML =
       '<header class="cd-top">' +
         '<button type="button" class="cd-back" data-a="fermer">← <span class="cd-hide-m">Vidéos</span></button>' +
