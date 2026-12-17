@@ -4,3 +4,9 @@ et le modèle officiel hand_landmarker.task (float16, version 1).
 Utilisés par js/ar-main.js : piloter « Ma compo AR » avec la main devant la caméra.
 Tout tourne sur l'appareil : aucune image de la caméra n'est envoyée sur internet.
 Les appareils sans WebAssembly SIMD (très anciens) chargent la variante « nosimd » depuis cdn.jsdelivr.net.
+
+Ajout du 2026-12-17 (Analyse vidéo Pro · IA sur l'appareil, js/analyse-ia.js) — modèles officiels Google, Apache 2.0 :
+- efficientdet_lite2.tflite (float16, v1) : détection des personnes et du ballon, version précise (ordinateur)
+- efficientdet_lite0.tflite (float16, v1) : même chose, version rapide (téléphone)
+- pose_landmarker_lite.task (float16, v1) : posture d'un joueur (33 points du corps)
+Source : https://storage.googleapis.com/mediapipe-models/
