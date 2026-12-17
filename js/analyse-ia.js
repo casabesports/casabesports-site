@@ -289,6 +289,7 @@
               var cat = dd.categories && dd.categories[0]; if (!cat) return; var bb = dd.boundingBox;
               var o = { c: cat.categoryName === 'sports ball' ? 1 : 0, x: bb.originX / W, y: bb.originY / H, w: bb.width / W, h: bb.height / H, s: cat.score };
               if (o.c === 0 && (o.h < 0.02 || o.h > 0.9)) return;
+              if (o.c === 0 && o.y + o.h > 0.97 && o.h > 0.35) return; // spectateur ou tête au premier plan (coupé par le bas de l'image) : ce n'est pas un joueur
               o.col = o.c === 0 ? sample(c, o.x, o.y, o.w, o.h, W, H) : [255, 255, 255];
               out.push(o);
             });
@@ -362,7 +363,8 @@
 
     // ----- Calibration -----
     function rects() { return RECTS[ctx.sportKey()] || null; }
-    function startCalib(i) { st.crect = i; st.cpts = []; st.opt.grille = true; ctx.pause(); ctx.toast('Touchez le coin HAUT-GAUCHE du rectangle'); render(); ctx.redraw(); }
+    function showVideo() { try { ctx.video().parentNode.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {} }
+    function startCalib(i) { st.crect = i; st.cpts = []; st.opt.grille = true; ctx.pause(); showVideo(); ctx.toast('Touchez le coin HAUT-GAUCHE du rectangle'); render(); ctx.redraw(); }
     function finishCalib() {
       var R = rects()[st.crect], dst = [[R[1], R[2]], [R[1] + R[3], R[2]], [R[1] + R[3], R[2] + R[4]], [R[1], R[2] + R[4]]];
       var H = homography(st.cpts, dst);
@@ -382,7 +384,7 @@
       out.n = pts.length; out.cov = Math.min(1, pts.length / st.fps / span);
       if (!st.calib) { out.raison = 'terrain non calibré'; return out; }
       var raw = pts.map(function (q) { var f = toField(q); return f ? { t: q.t, x: f[0], y: f[1] } : null; }).filter(function (f) { return f && f.x > -6 && f.x < L + 6 && f.y > -6 && f.y < Wd + 6; });
-      if (raw.length < 4) { out.raison = 'pas assez de positions sur le terrain'; return out; }
+      if (raw.length < 4 || raw.length < pts.length * 0.5) { out.raison = pts.length < 4 ? 'pas assez de positions' : 'positions hors du terrain calibré, recalibrez'; return out; }
       // lissage sur 1 s (moyenne glissante centrée, sans franchir les trous)
       var sm = raw.map(function (a, i) { var sx = 0, sy = 0, n = 0; for (var j = i; j >= 0 && a.t - raw[j].t <= 0.5; j--) { sx += raw[j].x; sy += raw[j].y; n++; } for (j = i + 1; j < raw.length && raw[j].t - a.t <= 0.5; j++) { sx += raw[j].x; sy += raw[j].y; n++; } return { t: a.t, x: sx / n, y: sy / n }; });
       out.pos = sm;
@@ -418,12 +420,13 @@
       if (!hit) { ctx.toast('Le joueur suivi n’est pas visible à cet instant'); return; }
       ctx.pause(); ctx.toast('Analyse de la posture…');
       poser().then(function (pl) {
-        var q = hit.q, vw = v.videoWidth, vh = v.videoHeight, mx = q.w * 0.35, my = q.h * 0.15;
-        var x0 = Math.max(0, q.x - mx), y0 = Math.max(0, q.y - my), x1 = Math.min(1, q.x + q.w + mx), y1 = Math.min(1, q.y + q.h + my);
-        var cw = (x1 - x0) * vw, ch = (y1 - y0) * vh, sc = Math.max(1, 256 / ch), c = document.createElement('canvas');
+        // cadre carré autour du joueur (le modèle attend une personne centrée avec un peu de contexte), agrandi à 384 px
+        var q = hit.q, vw = v.videoWidth, vh = v.videoHeight, side = q.h * vh * 1.5, cx = (q.x + q.w / 2) * vw, cy = (q.y + q.h / 2) * vh;
+        var x0 = Math.max(0, (cx - side / 2) / vw), y0 = Math.max(0, (cy - side / 2) / vh), x1 = Math.min(1, (cx + side / 2) / vw), y1 = Math.min(1, (cy + side / 2) / vh);
+        var cw = (x1 - x0) * vw, ch = (y1 - y0) * vh, sc = Math.max(1, 384 / Math.max(cw, ch)), c = document.createElement('canvas');
         c.width = Math.round(cw * sc); c.height = Math.round(ch * sc); c.getContext('2d').drawImage(v, x0 * vw, y0 * vh, cw, ch, 0, 0, c.width, c.height);
         var res = pl.detect(c), L = res.landmarks && res.landmarks[0];
-        if (!L) { ctx.toast('Posture indisponible : corps pas assez visible'); return; }
+        if (!L) { ctx.toast(q.h * vh < 120 ? 'Posture indisponible : joueur trop petit à l’image (filmez plus près)' : 'Posture indisponible : corps pas assez visible'); return; }
         var pts = L.map(function (a) { return [x0 + a.x * (x1 - x0), y0 + a.y * (y1 - y0), a.visibility == null ? 1 : a.visibility]; });
         st.poses = st.poses.filter(function (o) { return Math.abs(o.t - t) > 0.05; }); st.poses.push({ t: t, pts: pts.map(function (a) { return [r3(a[0]), r3(a[1]), Math.round(a[2] * 100) / 100]; }) });
         persist(); render(); ctx.redraw();
@@ -454,7 +457,7 @@
         var x = q.x * W, y = q.y * H, w = q.w * W, h = q.h * H;
         if (st.opt.masque && anyMine) { g.save(); g.fillStyle = 'rgba(11,29,43,.82)'; g.fillRect(x - 2, y - 2, w + 4, h + 4); g.restore(); return; }
         if (!st.opt.ids) return;
-        var c = teamCol(k.team); g.save(); g.strokeStyle = c; g.lineWidth = lw * 0.8; g.globalAlpha = 0.9;
+        var c = teamCol(k.team); g.save(); g.strokeStyle = c; g.lineWidth = lw * 1.2; g.globalAlpha = 0.95;
         var L = Math.min(w, h) * 0.28; [[x, y, 1, 1], [x + w, y, -1, 1], [x, y + h, 1, -1], [x + w, y + h, -1, -1]].forEach(function (o) { g.beginPath(); g.moveTo(o[0], o[1] + L * o[3]); g.lineTo(o[0], o[1]); g.lineTo(o[0] + L * o[2], o[1]); g.stroke(); });
         g.fillStyle = c; g.font = '700 ' + Math.max(10, W / 95) + 'px "League Spartan",sans-serif'; g.fillText('#' + k.id, x, y - lw); g.restore();
       });
@@ -575,7 +578,7 @@
       // 4. Player Tracker
       var sec4 = el('div', { class: 'av-card ai-step' }); sec4.appendChild(el('h4', {}, '4 · BE+ Player Tracker'));
       var r4 = el('div', { class: 'av-row' });
-      var pk = btn(st.pick === 'nouveau' ? 'Touchez le joueur sur la vidéo…' : '＋ Suivre un joueur', function () { st.pick = st.pick === 'nouveau' ? false : 'nouveau'; ctx.pause(); if (st.pick) ctx.toast('Touchez le joueur sur la vidéo'); render(); }, !st.players.length);
+      var pk = btn(st.pick === 'nouveau' ? 'Touchez le joueur sur la vidéo…' : '＋ Suivre un joueur', function () { st.pick = st.pick === 'nouveau' ? false : 'nouveau'; ctx.pause(); if (st.pick) showVideo(); if (st.pick) ctx.toast('Touchez le joueur sur la vidéo'); render(); }, !st.players.length);
       pk.setAttribute('aria-pressed', String(st.pick === 'nouveau')); r4.appendChild(pk); sec4.appendChild(r4);
       if (st.players.length) {
         var tabs = el('div', { class: 'av-row' });
@@ -583,7 +586,7 @@
         sec4.appendChild(tabs);
         var p = st.players[st.sel] || st.players[0]; st.sel = st.players.indexOf(p);
         var idr = el('div', { class: 'av-row' }), nm = el('input', { type: 'text', maxlength: '40', placeholder: 'Nom', 'aria-label': 'Nom du joueur', style: 'flex:1;min-width:120px' }), nu = el('input', { type: 'text', maxlength: '3', inputmode: 'numeric', placeholder: 'N°', 'aria-label': 'Numéro', style: 'width:64px' });
-        nm.value = p.nom; nu.value = p.num; nm.addEventListener('change', function () { p.nom = nm.value.trim(); persist(); ctx.redraw(); }); nu.addEventListener('change', function () { p.num = nu.value.replace(/\D/g, ''); persist(); ctx.redraw(); });
+        nm.value = p.nom; nu.value = p.num; nm.addEventListener('change', function () { p.nom = nm.value.trim(); persist(); var tb = tabs.children[st.sel]; if (tb) tb.lastChild.textContent = p.nom || ('Joueur ' + (st.sel + 1)); ctx.redraw(); ctx.changed(); }); nu.addEventListener('change', function () { p.num = nu.value.replace(/\D/g, ''); persist(); ctx.redraw(); ctx.changed(); });
         idr.appendChild(nm); idr.appendChild(nu); sec4.appendChild(idr);
         var cr = el('div', { class: 'av-row' });
         var cl = btn(st.pick === 'cestlui' ? 'Touchez le bon joueur…' : '✓ C’est lui (corriger)', function () { st.pick = st.pick === 'cestlui' ? false : 'cestlui'; ctx.pause(); render(); }, false, 'Si l’IA a perdu ou confondu le joueur : placez la vidéo, puis touchez le bon joueur');
