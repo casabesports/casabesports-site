@@ -32,3 +32,7 @@ Sans ce script, tout marche quand même, mais les données restent sur l'apparei
 3. Admin › Contenus › Joueurs › la fiche › « Statistiques de la saison » (une ligne par chiffre, ex. Buts : 12), la saison, la source et la date.
 
 Sans statistiques vérifiées, la fiche affiche « Pas encore de statistiques vérifiées » (les faux « [—] » ont été retirés).
+
+## BE+ Cloud
+
+Ma trajectoire a deux nouveaux onglets : **Chronologie** (anciens clubs, récompenses, meilleurs moments, matchs, perfs et vidéos, par saison) et **BE+ Cloud** (stockage des vidéos et documents). Les étapes de carrière sont enregistrées avec la trajectoire (`carriere`). Mise en service : `docs/BE-PLUS-CLOUD.md`.
