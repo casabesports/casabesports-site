@@ -21,7 +21,8 @@
     perte: /perte|perdu|perd|deposs|faute directe|point perdu|en avant/, faute: /faute|carton|sanction|exclusion|2 min|penalite concedee|double faute/, cpa: /corner|coup franc|coup de pied|arrete|touche|penalty|cpa|melee|lancer franc|jet de 7/,
     fort: /temps fort|bonne sequence|belle action/, note: /\bnote|remarque|commentaire/, arret: /arret|parade/, ace: /\bace/, contre: /\bcontre\b/, plaquage: /plaquage|plaque/,
     depart: /depart/, passage: /passage|split|tour/, arrivee: /arrivee|chrono final|temps final/, tech: /technique|appui|foulee|posture/,
-    passe: /\bpasses? reussies?|\bpasses?\b/, passeko: /passes? (manquee|ratee|perdue)s?/, sprint: /sprint|effort intense|effort|course haute/ };
+    passe: /\bpasses? reussies?|\bpasses?\b/, passeko: /passes? (manquee|ratee|perdue)s?/, sprint: /sprint|effort intense|effort|course haute/,
+    tirc: /cadre/, passed: /decisive/, but3: /3 pts|3 points|trois points/, lfko: /lancers? francs? manque/, rebo: /rebonds? off/, rebd: /rebonds? def/ };
   function A(id, label) { return [id, label, R[id] || /$^/]; }
   var DISC = {
     football: { label: 'Football', len: 105, wid: 68, surf: 'herbe', n: 18, mi: 'Mi-temps', eff: ['but', 'tir', 'Efficacité devant le but'],
@@ -48,6 +49,17 @@
     var d = DISC[k]; d.poss = true;
     d.actions.splice(d.actions.length - 1, 0, A('passe', 'Passe réussie'), A('passeko', 'Passe manquée'), A('sprint', 'Effort intense'));
   });
+  /* Statistiques avancées (2026-12-17) : actions supplémentaires nécessaires aux calculs documentés (voir « Méthodes de calcul » du rapport).
+     Les ids existants ne changent pas : les analyses déjà enregistrées restent lisibles. */
+  (function () {
+    var f = DISC.football.actions, b = DISC.basket.actions, at = function (L, id) { for (var i = 0; i < L.length; i++) if (L[i][0] === id) return i; return L.length - 1; };
+    f.splice(at(f, 'tir') + 1, 0, A('tirc', 'Tir cadré arrêté'));
+    f.splice(at(f, 'passeko') + 1, 0, A('passed', 'Passe décisive'));
+    b[at(b, 'but')] = A('but', 'Panier à 2 pts'); b[at(b, 'tir')] = A('tir', 'Tir à 2 pts manqué'); b[at(b, 'cpa')] = A('cpa', 'Lancer franc réussi'); b[at(b, 'recup')] = A('recup', 'Interception');
+    b.splice(at(b, 'tir') + 1, 0, A('but3', 'Panier à 3 pts'), A('tir3', 'Tir à 3 pts manqué'));
+    b.splice(at(b, 'cpa') + 1, 0, A('lfko', 'Lancer franc manqué'), A('rebo', 'Rebond offensif'), A('rebd', 'Rebond défensif'));
+    b.splice(at(b, 'passeko') + 1, 0, A('passed', 'Passe décisive'), A('contre', 'Contre'));
+  })();
   var ORDER = ['football', 'rugby', 'basket', 'hand', 'volley', 'waterpolo', 'tennis', 'roller', 'athle'];
   var SPORT_OF = { football: 'football', foot: 'football', rugby: 'rugby', basket: 'basket', basketball: 'basket', handball: 'hand', hand: 'hand', volley: 'volley', 'volley-ball': 'volley', 'water-polo': 'waterpolo', waterpolo: 'waterpolo', tennis: 'tennis', 'roller hockey': 'roller', roller: 'roller', 'rink hockey': 'roller', athletisme: 'athle', 'athlétisme': 'athle', 'course à pied': 'athle' };
 
@@ -122,7 +134,7 @@
     var w0 = el('div', {}, '<svg class="av-pitch" viewBox="' + vb + '" role="img" aria-label="' + esc(o.label || D.label) + '">' + st + bg + lines(key) + pts + arrow + '</svg>');
     return w0.firstChild;
   }
-  var PCOL = { but: GOLD, tir: '#ffffff', occasion: CYAN, recup: '#4fbf86', perte: RED, faute: '#c98bff', cpa: '#9aa6b4', fort: GOLD, arret: '#4fbf86', ace: GOLD, contre: CYAN, plaquage: '#4fbf86', passe: '#8ecae6', passeko: '#e07a5f', sprint: '#f28c4e' };
+  var PCOL = { but: GOLD, tir: '#ffffff', occasion: CYAN, recup: '#4fbf86', perte: RED, faute: '#c98bff', cpa: '#9aa6b4', fort: GOLD, arret: '#4fbf86', ace: GOLD, contre: CYAN, plaquage: '#4fbf86', passe: '#8ecae6', passeko: '#e07a5f', sprint: '#f28c4e', tirc: '#d8e2ec', passed: '#ffd37a', but3: '#ffcf5c', tir3: '#ffffff', lfko: '#e07a5f', rebo: '#4fbf86', rebd: '#3a9d6e' };
 
   /* ---------- Styles : fond photo du Mont-Saint-Michel à marée haute (assets/analyse/), thème BE+ (bleu nuit, or, League Spartan), angles droits ---------- */
   function css() {
@@ -190,7 +202,7 @@
       '#cbav .av-ab{position:absolute;top:0;height:15px;background:rgba(242,179,61,.18);border-left:2px solid ' + GOLD + ';border-right:2px solid ' + GOLD + ';pointer-events:none}' +
       '#cbav .av-essai{position:absolute;top:18px;height:4px;background:rgba(232,80,91,.65);right:0}' +
       '#cbav .av-time{font:800 15px/1 ' + SP + ';min-width:110px;text-align:center;font-variant-numeric:tabular-nums}' +
-      '#cbav .av-tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:0;border:1px solid #2a4c6c;margin:-.9rem -.9rem .8rem}' +
+      '#cbav .av-tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:0;border:1px solid #2a4c6c;margin:-.9rem -.9rem .8rem}' +
       '#cbav .av-tabs button{min-height:44px;border:0;border-right:1px solid #2a4c6c;background:transparent;color:#c3d1de;font:800 12px/1.1 ' + SP + ';text-transform:uppercase;letter-spacing:.06em;cursor:pointer;padding:0 .2rem}' +
       '#cbav .av-tabs button:last-child{border-right:0}#cbav .av-tabs button[aria-selected=true]{background:' + GOLD + ';color:#0b1d2b}' +
       '#cbav .av-sec{display:flex;flex-direction:column;gap:.6rem}' +
@@ -226,6 +238,16 @@
       '#cbav .av-duel .n{font:800 14px ' + SP + ';text-align:center}#cbav .av-duel .k{grid-column:1/-1;font-size:12px;color:#c3d1de;margin-bottom:-.25rem}' +
       '#cbav .av-duel .b{display:flex;height:8px;overflow:hidden;background:rgba(255,255,255,.1)}#cbav .av-duel .b i{display:block}' +
       '#cbav .av-leg{display:flex;gap:.8rem;flex-wrap:wrap;font-size:12px;color:#c3d1de}#cbav .av-leg i{display:inline-block;width:10px;height:10px;margin-right:.3rem;vertical-align:-1px}' +
+      // IA, propositions, bandeau « au moment affiché » (2026-12-17)
+      '#cbav .av-live{display:flex;flex-wrap:wrap;gap:.35rem;align-items:stretch;border:1px solid #2a4c6c;background:rgba(9,25,40,.72);padding:.45rem .55rem}#cbav .av-live .av-lbl{align-self:center;color:' + GOLD + '}' +
+      '#cbav .av-lv{display:flex;flex-direction:column;padding:.15rem .6rem;border-left:2px solid ' + GOLD + ';font-size:11.5px;color:#c3d1de;line-height:1.25}#cbav .av-lv b{font:900 16px League Spartan,Arial Black,sans-serif;color:#fff}' +
+      '#cbav .av-iab{display:inline-block;font:800 10.5px League Spartan,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#0b1d2b;background:' + CYAN + ';padding:.12rem .35rem;margin-right:.2rem}' +
+      '#cbav .av-ev.prop{border-left-style:dashed;background:rgba(95,212,255,.07)}#cbav .av-ev .x.ok{color:#4fbf86;font-weight:900}#cbav .av-propose{border-color:rgba(95,212,255,.6)}' +
+      '#cbav .av-sync{color:#9fb3c6;font-size:11.5px;letter-spacing:.04em}' +
+      '#cbav .ai-step h4{display:flex;align-items:center;gap:.4rem}#cbav .ai-step{display:flex;flex-direction:column;gap:.55rem}' +
+      '#cbav .ai-prog{height:10px;border:1px solid #2a4c6c;background:rgba(255,255,255,.05)}#cbav .ai-prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,' + GOLD + ',' + CYAN + ');transition:width .3s}' +
+      '#cbav .ai-teams{display:flex;flex-wrap:wrap;gap:.8rem;font-size:13px;color:#fff}#cbav .ai-teams i{display:inline-block;width:14px;height:14px;margin-right:.35rem;vertical-align:-2px;border:1px solid rgba(255,255,255,.5)}' +
+      '#cbav .av-meth{font-size:12.5px;line-height:1.55;color:#c3d1de}#cbav .av-meth b{color:#fff}#cbav .av-meth code{color:' + GOLD + ';font-size:12px}' +
       '#cbav .av-keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:.3rem .8rem;font-size:12.5px;color:#c3d1de}#cbav .av-keys kbd{font:700 11px ' + SP + ';border:1px solid #3a5a78;padding:.1rem .35rem;margin-right:.35rem;color:#fff}' +
       '#cbav details summary{cursor:pointer;font:700 12px ' + SP + ';text-transform:uppercase;letter-spacing:.1em;color:#9fb3c6;list-style:none}' +
       '@media (pointer:coarse){#cbav .av-acts .av-btn kbd{display:none}}' +
@@ -310,27 +332,82 @@
     }
 
     var video, canvas, g, player, range, marks, timeLbl, playBtn, lock, panel, tagEl;
-    function save() { if (S.key) LS.set(S.key, { events: S.events, drawings: S.drawings, seqs: S.seqs, sport: S.sport, poss: S.poss, vu: S.vu, obj: S.obj, reco: S.reco }); }
+    function snapshot() { return { events: S.events, drawings: S.drawings, seqs: S.seqs, sport: S.sport, poss: S.poss, vu: S.vu, obj: S.obj, reco: S.reco, maj: S.maj || 0 }; }
+    function save() { if (!S.key) return; S.maj = Date.now(); LS.set(S.key, snapshot()); syncLater(); if (S.liveT) S.liveT = 0; renderLive(); }
     function limit() { return pro ? Infinity : ESSAI; }
     function dur() { return video && isFinite(video.duration) ? video.duration : 0; }
+    // Actions qui comptent dans les statistiques : celles du coach et les propositions de l'IA validées (jamais les propositions en attente)
+    function VAL() { return S.events.filter(function (e) { return e.st !== 'propose'; }); }
+    function proposals() { return S.events.filter(function (e) { return e.st === 'propose'; }); }
+
+    /* Copie dans le compte (Supabase, table analyses_video, supabase/analyses-video.sql) : actions, séquences, dessins, notes et résumé IA.
+       La vidéo elle-même n'est jamais envoyée. Sans connexion ou sans la table : tout reste sur l'appareil, comme avant. */
+    function AUTH() { return window.CasaAuth && window.CasaAuth.on && window.CasaAuth.user ? window.CasaAuth : null; }
+    function sqlAbsent(e) { return /does not exist|schema cache|PGRST20|42P01|Could not find/i.test(String(e && e.message || e)); }
+    function syncBadge(t) { S.sync = t; var b = wrap.querySelector('.av-sync'); if (b) b.textContent = t || ''; }
+    function syncLater() { if (!AUTH() || S.noSql || !S.key) return; clearTimeout(S.tSync); S.tSync = setTimeout(syncNow, 1500); }
+    function syncNow() {
+      var a = AUTH(); if (!a || !S.key) return;
+      var d = snapshot(); d.ia = ia && ia.hasData() ? ia.summary() : null; d.fichier = S.file ? S.file.name : '';
+      a.db(function (c) { return c.from('analyses_video').upsert({ user_id: a.user.id, cle: S.key.slice(0, 300), discipline: S.sport, nom_fichier: (S.file ? S.file.name : '').slice(0, 200), donnees: d, maj_le: new Date(S.maj || Date.now()).toISOString() }, { onConflict: 'user_id,cle' }); })
+        .then(function () { syncBadge('Copié dans votre compte'); }, function (e) { if (sqlAbsent(e)) S.noSql = true; syncBadge('Gardé sur cet appareil'); });
+    }
+    function syncRead() {
+      var a = AUTH(); if (!a || !S.key) { syncBadge(''); return; }
+      var key = S.key;
+      a.db(function (c) { return c.from('analyses_video').select('donnees, maj_le').eq('user_id', a.user.id).eq('cle', key.slice(0, 300)).maybeSingle(); }).then(function (row) {
+        if (key !== S.key) return;
+        var d = row && row.donnees;
+        if (d && (d.maj || 0) > (S.maj || 0)) { apply(d); LS.set(S.key, snapshot()); renderMarks(); renderPanel(); redraw(); renderLive(); toastIn('Analyse récupérée depuis votre compte'); }
+        else if (S.maj && (!d || (d.maj || 0) < S.maj)) syncNow();
+        syncBadge('Copié dans votre compte');
+      }, function (e) { if (sqlAbsent(e)) S.noSql = true; syncBadge('Gardé sur cet appareil'); });
+    }
+    function apply(old) {
+      S.events = (old && old.events) || []; S.drawings = (old && old.drawings) || []; S.seqs = (old && old.seqs) || []; S.poss = (old && old.poss) || []; S.vu = (old && old.vu) || 0; S.obj = (old && old.obj) || ''; S.reco = (old && old.reco) || ''; S.maj = (old && old.maj) || 0;
+      if (old && old.sport && DISC[old.sport]) S.sport = old.sport;
+    }
+    // Données de l'IA (détections image par image, parfois plusieurs Mo) : base locale du navigateur (IndexedDB)
+    var IDB = {
+      db: function () { if (this._p) return this._p; this._p = new Promise(function (ok, ko) { try { var r = indexedDB.open('cb-analyse', 1); r.onupgradeneeded = function () { r.result.createObjectStore('ia'); }; r.onsuccess = function () { ok(r.result); }; r.onerror = function () { ko(r.error); }; } catch (e) { ko(e); } }); return this._p; },
+      get: function (k) { return this.db().then(function (db) { return new Promise(function (ok) { var q = db.transaction('ia').objectStore('ia').get(k); q.onsuccess = function () { ok(q.result || null); }; q.onerror = function () { ok(null); }; }); }).catch(function () { return null; }); },
+      put: function (k, v) { return this.db().then(function (db) { db.transaction('ia', 'readwrite').objectStore('ia').put(v, k); }).catch(function () {}); }
+    };
+    var ia = null;
+    function iaCtx() {
+      return { sportKey: function () { return S.sport; }, sport: function () { return S.sport; }, disc: D, time: function () { return video ? video.currentTime : 0; }, duration: dur, limit: limit, url: function () { return S.url; }, video: function () { return video; },
+        toast: toastIn, redraw: redraw, pause: function () { if (video) video.pause(); }, loopAB: function () { return S.A != null && S.B != null ? [S.A, S.B] : null; }, montage: montageList, proOnly: proOnly,
+        hasType: function (k) { return D().actions.some(function (a) { return a[0] === k; }); }, propose: propose,
+        persist: function (d) { var k = S.key; clearTimeout(S.tIa); S.tIa = setTimeout(function () { IDB.put(k, d); }, 600); syncLater(); },
+        changed: function () { renderLive(); if (S.tab === 'rapport') renderPanel(); } };
+    }
+    // Propositions de l'IA : elles arrivent « à valider » ; elles ne comptent qu'une fois validées
+    function propose(list) {
+      var n = 0;
+      list.forEach(function (p) { if (S.events.some(function (e) { return e.type === p.type && Math.abs(e.t - p.t) < 1 && (e.n == null || p.n == null || e.n === p.n); })) return; S.events.push(p); n++; });
+      S.events.sort(function (a, b) { return a.t - b.t; }); save(); renderMarks();
+      toastIn(n ? n + ' action' + (n > 1 ? 's' : '') + ' proposée' + (n > 1 ? 's' : '') + ' : à valider dans « Actions »' : 'Déjà proposées');
+      if (n) { S.tab = 'actions'; renderPanel(); }
+    }
 
     function load(f) {
       if (!/^video\//.test(f.type || '') && !/\.(mp4|mov|m4v|webm|mkv|avi)$/i.test(f.name)) { alert('Ce fichier n’est pas une vidéo.'); return; }
       S.file = f; S.key = 'cb-analyse:' + f.name + ':' + f.size;
-      var old = LS.get(S.key, null);
-      S.events = (old && old.events) || []; S.drawings = (old && old.drawings) || []; S.seqs = (old && old.seqs) || []; S.poss = (old && old.poss) || []; S.vu = (old && old.vu) || 0; S.obj = (old && old.obj) || ''; S.reco = (old && old.reco) || '';
-      if (old && old.sport && DISC[old.sport]) S.sport = old.sport;
+      apply(LS.get(S.key, null));
       S.A = S.B = null; S.loop = false; S.num = null;
       if (S.url) URL.revokeObjectURL(S.url);
       S.url = URL.createObjectURL(f);
+      if (ia) ia.close(); ia = window.CasaIA ? window.CasaIA.create(iaCtx()) : null;
       build(); video.src = S.url; sub();
+      if (ia) { var k = S.key; IDB.get(k).then(function (d) { if (d && k === S.key && ia) { ia.restore(d); if (S.tab === 'ia') renderPanel(); redraw(); renderLive(); } }); }
+      syncRead();
     }
 
     // ---------- 2. Lecteur + dessins ----------
     function build() {
       wrap.innerHTML = '';
       var head = el('div', { class: 'av-row', style: 'justify-content:space-between' });
-      head.appendChild(el('div', { class: 'av-row' }, badge() + '<span class="av-pro off" style="border-color:#3a6488;color:#fff">' + esc(D().label) + '</span>'));
+      head.appendChild(el('div', { class: 'av-row' }, badge() + '<span class="av-pro off" style="border-color:#3a6488;color:#fff">' + esc(D().label) + '</span><span class="av-sync av-small">' + esc(S.sync || '') + '</span>'));
       var hr = el('div', { class: 'av-row' });
       var sel = el('select', { 'aria-label': 'Discipline' }, ORDER.map(function (k) { return '<option value="' + k + '"' + (k === S.sport ? ' selected' : '') + '>' + esc(DISC[k].label) + '</option>'; }).join(''));
       sel.addEventListener('change', function () { S.sport = sel.value; LS.set('cb-analyse-sport', S.sport); save(); sub(); head.firstChild.lastChild.textContent = D().label; S.aPlacer = null; renderPanel(); renderMarks(); });
@@ -381,6 +458,8 @@
       var abLbl = el('span', { class: 'av-small', style: 'min-width:120px' }); ab.appendChild(abLbl);
       function abInfo() { bLoop.setAttribute('aria-pressed', String(!!S.loop)); abLbl.textContent = S.A != null ? fmt(S.A) + ' → ' + (S.B != null ? fmt(S.B) : '…') : ''; if (S.tab === 'seq') renderPanel(); }
       S.abInfo = abInfo; left.appendChild(ab);
+      // statistiques au moment affiché (actions validées jusqu'à cet instant + mesures estimées du joueur suivi)
+      S.live = el('div', { class: 'av-live', 'aria-live': 'off' }); left.appendChild(S.live);
 
       panel = el('div', { class: 'av-box av-sec' }); right.appendChild(panel);
 
@@ -391,9 +470,9 @@
       });
       video.addEventListener('loadedmetadata', function () { fit(); renderMarks(); renderPanel(); onTime(); });
       video.addEventListener('timeupdate', onTime);
-      video.addEventListener('seeked', function () { redraw(); onTime(); });
+      video.addEventListener('seeked', function () { redraw(); onTime(); S.liveT = 0; renderLive(); });
       video.addEventListener('play', function () { playBtn.textContent = '⏸ Pause'; tick(); });
-      video.addEventListener('pause', function () { playBtn.textContent = '▶ Lecture'; redraw(); });
+      video.addEventListener('pause', function () { playBtn.textContent = '▶ Lecture'; redraw(); renderLive(); });
       setupDraw(); renderPanel();
     }
     var toastT;
@@ -431,6 +510,7 @@
       if (S.play) { var c = S.play.list[S.play.i]; if (c && t >= c[1]) { S.play.i++; var n = S.play.list[S.play.i]; if (n) { video.currentTime = n[0]; toastIn(n[2] || ('Extrait ' + (S.play.i + 1) + ' / ' + S.play.list.length)); } else { video.pause(); S.play = null; renderPanel(); } } }
       if (d) range.value = String(Math.round(t / d * 1000));
       timeLbl.textContent = fmt(t) + ' / ' + fmt(d);
+      var now = Date.now(); if (!S.liveT || now - S.liveT > 250) { S.liveT = now; renderLive(); }
     }
 
     // dessins : coordonnées de 0 à 1, visibles 4 secondes à partir du moment dessiné
@@ -465,10 +545,27 @@
       });
     }
     var drawing = null;
-    function redraw() { if (!g) return; g.clearRect(0, 0, canvas.width, canvas.height); paint(g, canvas.width, canvas.height, visibleDrawings().concat(drawing ? [drawing] : [])); }
+    function redraw() {
+      if (!g) return; g.clearRect(0, 0, canvas.width, canvas.height);
+      if (ia) { try { ia.draw(g, canvas.width, canvas.height, video.currentTime); } catch (e) {} }
+      paint(g, canvas.width, canvas.height, visibleDrawings().concat(drawing ? [drawing] : []));
+      camera();
+    }
+    // caméra virtuelle (BE+ Player Tracker) : la vidéo et les dessins sont agrandis ensemble, centrés sur le joueur suivi
+    var cam = { s: 1, x: 0.5, y: 0.5 };
+    function camera() {
+      var c = ia && ia.camera(video.currentTime), W = player.clientWidth, H = player.clientHeight;
+      var goal = c || { s: 1, x: cam.x, y: cam.y }, k = video.paused ? 1 : 0.12;
+      cam.s += (goal.s - cam.s) * k; cam.x += (goal.x - cam.x) * k; cam.y += (goal.y - cam.y) * k;
+      if (Math.abs(cam.s - 1) < 0.01 && !c) { cam.s = 1; video.style.transform = canvas.style.transform = ''; return; }
+      var tx = Math.min(0, Math.max(W - cam.s * W, W / 2 - cam.s * cam.x * W)), ty = Math.min(0, Math.max(H - cam.s * H, H / 2 - cam.s * cam.y * H));
+      video.style.transformOrigin = canvas.style.transformOrigin = '0 0';
+      video.style.transform = canvas.style.transform = 'translate(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px) scale(' + cam.s.toFixed(3) + ')';
+    }
     function setupDraw() {
       function pos(e) { var r = canvas.getBoundingClientRect(); return [Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)), Math.max(0, Math.min(1, (e.clientY - r.top) / r.height))]; }
       canvas.addEventListener('pointerdown', function (e) {
+        if (ia && ia.picking()) { var pp = pos(e); ia.click(pp[0], pp[1]); return; }
         if (S.tool === 'main') { toggle(); return; }
         video.pause(); try { canvas.setPointerCapture(e.pointerId); } catch (x) {}
         drawing = { t: video.currentTime, kind: S.tool, color: S.color, pts: [pos(e)] }; redraw();
@@ -499,11 +596,11 @@
       if (S.poss.length) { var P0 = possSorted(), e0 = possEnd(); P0.forEach(function (p, i) { var b = i + 1 < P0.length ? P0[i + 1].t : e0; if (b > p.t && p.team) marks.appendChild(el('div', { class: 'av-pb', style: 'left:' + (p.t / d * 100) + '%;width:' + ((b - p.t) / d * 100) + '%;background:' + teamCol(p.team), title: 'Ballon : ' + (p.team === 'nous' ? 'nous' : 'adversaire') })); }); }
       S.seqs.forEach(function (q) { marks.appendChild(el('div', { class: 'av-seqb', style: 'left:' + (q.a / d * 100) + '%;width:' + Math.max(0.3, (q.b - q.a) / d * 100) + '%' })); });
       if (S.A != null) marks.appendChild(el('div', { class: 'av-ab', style: 'left:' + (S.A / d * 100) + '%;width:' + Math.max(0.3, ((S.B != null ? S.B : S.A) - S.A) / d * 100) + '%' }));
-      S.events.forEach(function (ev) { marks.appendChild(el('button', { type: 'button', class: 'av-mk', style: 'left:' + (ev.t / d * 100) + '%;background:' + (ev.team ? teamCol(ev.team) : CYAN), title: fmt(ev.t) + ' · ' + NAME(ev.type), 'aria-label': fmt(ev.t) + ' ' + NAME(ev.type), onclick: function () { seek(ev.t - 3); } })); });
+      S.events.forEach(function (ev) { var pr = ev.st === 'propose', c0 = ev.team ? teamCol(ev.team) : CYAN; marks.appendChild(el('button', { type: 'button', class: 'av-mk', style: 'left:' + (ev.t / d * 100) + '%;background:' + (pr ? 'transparent;border:2px dashed ' + c0 : c0), title: fmt(ev.t) + ' · ' + NAME(ev.type) + (pr ? ' (proposé par l’IA, à valider)' : ''), 'aria-label': fmt(ev.t) + ' ' + NAME(ev.type), onclick: function () { seek(ev.t - 3); } })); });
     }
     function placerSur(ev) {
       var box = el('div', { class: 'av-place' });
-      box.appendChild(el('b', {}, esc(label(ev)) + ' à ' + fmt(ev.t)));
+      box.appendChild(el('b', {}, label(ev) + ' à ' + fmt(ev.t)));
       if (!D().noPlace) {
         box.appendChild(el('p', { class: 'av-small' }, 'Où ? Touchez l’endroit du terrain (facultatif) : les cartes du rapport se remplissent.'));
         var pg = terrainSvg(S.sport, [ev], { label: 'Touchez pour placer l’action' });
@@ -548,21 +645,22 @@
     function intensite(team) {
       var end = possEnd() || 0, W = end > 1800 ? 300 : end > 600 ? 120 : 60, n = Math.max(1, Math.ceil(end / W)), bins = [];
       for (var i = 0; i < n; i++) bins.push(0);
-      S.events.forEach(function (e) { if (e.type === 'mi' || e.type === 'note' || (team && e.team !== team)) return; var i = Math.min(n - 1, Math.floor(e.t / W)); bins[i] += e.type === 'sprint' ? 2 : 1; });
+      VAL().forEach(function (e) { if (e.type === 'mi' || e.type === 'note' || (team && e.team !== team)) return; var i = Math.min(n - 1, Math.floor(e.t / W)); bins[i] += e.type === 'sprint' ? 2 : 1; });
       var max = Math.max.apply(null, bins), pic = bins.indexOf(max);
       return { W: W, bins: bins, max: max, pic: pic, parMin: end ? (bins.reduce(function (a, b) { return a + b; }, 0) / (end / 60)) : 0 };
     }
     function half() { var m = S.events.find(function (e) { return e.type === 'mi'; }); return m ? m.t : dur() / 2; }
-    function label(ev) { return NAME(ev.type) + (ev.team ? ' · ' + (ev.team === 'nous' ? 'Nous' : 'Adversaire') : '') + (ev.n != null ? ' · n° ' + ev.n : '') + (ev.note ? ' — ' + esc(ev.note) : ''); }
+    function label(ev) { return (ev.src === 'ia' ? '<span class="av-iab">' + (ev.st === 'propose' ? 'IA · à valider' : ev.st === 'corrige' ? 'IA · corrigé' : 'IA · validé') + (ev.conf != null ? ' · ' + Math.round(ev.conf * 100) + ' %' : '') + '</span> ' : '') + NAME(ev.type) + (ev.team ? ' · ' + (ev.team === 'nous' ? 'Nous' : 'Adversaire') : '') + (ev.n != null ? ' · n° ' + ev.n : '') + (ev.note ? ' — ' + esc(ev.note) : ''); }
     function proOnly(label2, fn) { return pro ? btn(label2, fn) : btn('🔒 ' + label2, function () { if (data.offre) data.offre(); }, false, 'Réservé à l’offre Analyse vidéo Pro'); }
 
     function renderPanel() {
       if (!panel) return; panel.innerHTML = '';
       var tabs = el('div', { class: 'av-tabs', role: 'tablist' });
-      [['actions', 'Actions'], ['dessin', 'Dessin'], ['seq', 'Séquences'], ['rapport', 'Rapport'], ['questions', 'Questions']].forEach(function (x) {
+      [['actions', 'Actions'], ['ia', 'IA'], ['dessin', 'Dessin'], ['seq', 'Séquences'], ['rapport', 'Rapport'], ['questions', 'Questions']].forEach(function (x) {
         tabs.appendChild(el('button', { type: 'button', role: 'tab', 'aria-selected': String(S.tab === x[0]), onclick: function () { S.tab = x[0]; renderPanel(); } }, x[1]));
       });
       panel.appendChild(tabs);
+      if (S.tab === 'ia') return renderIA();
       if (S.tab === 'dessin') return renderDraw();
       if (S.tab === 'questions') return renderAsk();
       if (S.tab === 'rapport') return renderReport();
@@ -596,16 +694,58 @@
         panel.appendChild(kd);
       }
       if (!S.events.length) { panel.appendChild(el('p', { class: 'av-small' }, 'Aucune action marquée pour l’instant.')); return; }
+      var prop = proposals();
+      if (prop.length) {
+        var pv = el('div', { class: 'av-card av-propose' }); pv.appendChild(el('h4', {}, prop.length + ' proposition' + (prop.length > 1 ? 's' : '') + ' de l’IA à vérifier'));
+        pv.appendChild(el('p', { class: 'av-small', style: 'margin:0' }, 'Revoyez chaque moment (touchez l’heure), puis validez ou rejetez. Une proposition ne compte dans aucune statistique tant qu’elle n’est pas validée.'));
+        var pr0 = el('div', { class: 'av-row' });
+        pr0.appendChild(btn('✓ Tout valider', function () { prop.forEach(function (e) { e.st = 'valide'; }); save(); renderMarks(); renderPanel(); }));
+        pr0.appendChild(btn('✕ Tout rejeter', function () { S.events = S.events.filter(function (e) { return e.st !== 'propose'; }); save(); renderMarks(); renderPanel(); }));
+        pv.appendChild(pr0); panel.appendChild(pv);
+      }
       var list = el('div', { class: 'av-sec', style: 'gap:.3rem;max-height:360px;overflow-y:auto' });
       S.events.slice().reverse().forEach(function (ev) {
-        var row = el('div', { class: 'av-ev', style: '--c:' + (ev.team ? teamCol(ev.team) : CYAN) });
+        var row = el('div', { class: 'av-ev' + (ev.st === 'propose' ? ' prop' : ''), style: '--c:' + (ev.team ? teamCol(ev.team) : CYAN) });
         row.appendChild(el('button', { type: 'button', class: 't', onclick: function () { seek(ev.t - 3); } }, fmt(ev.t)));
         row.appendChild(el('span', { style: 'flex:1;min-width:0' }, label(ev)));
+        if (ev.st === 'propose') row.appendChild(el('button', { type: 'button', class: 'x ok', title: 'Valider', 'aria-label': 'Valider la proposition', onclick: function () { ev.st = 'valide'; save(); renderMarks(); renderPanel(); } }, '✓'));
+        if (ev.src === 'ia' && ev.st !== 'propose') row.appendChild(el('button', { type: 'button', class: 'x', title: 'Changer l’action', 'aria-label': 'Corriger l’action', onclick: function () { corriger(ev); } }, '✎'));
         if (ev.type !== 'mi' && ev.type !== 'note') row.appendChild(el('button', { type: 'button', class: 'x', title: 'Position et joueur', 'aria-label': 'Position et joueur', style: 'opacity:' + (ev.x != null || ev.n != null ? 1 : .5), onclick: function () { S.aPlacer = ev; renderPanel(); } }, '📍'));
         row.appendChild(el('button', { type: 'button', class: 'x', 'aria-label': 'Supprimer', onclick: function () { S.events.splice(S.events.indexOf(ev), 1); save(); renderMarks(); renderPanel(); } }, '×'));
         list.appendChild(row);
       });
       panel.appendChild(list);
+    }
+    // Corriger une action proposée par l'IA : on choisit la bonne action dans la liste de la discipline
+    function corriger(ev) {
+      var opts = D().actions.filter(function (a) { return a[0] !== 'note'; }), txt = opts.map(function (a, i) { return (i + 1) + '. ' + a[1]; }).join('\n');
+      var r = prompt('Quelle est la bonne action à ' + fmt(ev.t) + ' ?\n' + txt, String(opts.map(function (a) { return a[0]; }).indexOf(ev.type) + 1)); if (r == null) return;
+      var a = opts[Number(r) - 1]; if (!a) return; if (a[0] !== ev.type) { ev.type = a[0]; ev.st = 'corrige'; } else ev.st = 'valide'; save(); renderMarks(); renderPanel();
+    }
+    function renderIA() {
+      if (!ia) { panel.appendChild(el('p', { class: 'av-small' }, window.CasaIA ? 'Choisissez d’abord une vidéo.' : 'Le module IA n’a pas pu se charger. Vérifiez votre connexion puis rouvrez l’analyse.')); return; }
+      var box = el('div', { class: 'av-sec' }); panel.appendChild(box); ia.render(box);
+    }
+    // Bandeau « au moment affiché » : les chiffres correspondent exactement à l'instant de la vidéo
+    function statsAt(t) {
+      var Dd = D(), ev = VAL().filter(function (e) { return e.t <= t + 0.05; }), c = {}; ev.forEach(function (e) { var k = e.type + ':' + e.team; c[k] = (c[k] || 0) + 1; });
+      var n = function (k, tm) { return c[k + ':' + tm] || 0; }, tiles = [];
+      if (Dd.solo) return tiles;
+      var score = function (tm) { return S.sport === 'basket' ? 2 * n('but', tm) + 3 * n('but3', tm) + n('cpa', tm) : n('but', tm); };
+      var sn = score('nous'), sa = score('adv');
+      if (sn || sa) tiles.push([S.sport === 'basket' ? 'Points' : NAME('but').replace(/ à 2 pts$/, '') + 's', sn + ' – ' + sa]);
+      var sh = function (tm) { return n('but', tm) + n('tir', tm) + n('tirc', tm) + n('but3', tm) + n('tir3', tm); };
+      if (sh('nous') + sh('adv')) tiles.push(['Tirs', sh('nous') + ' – ' + sh('adv')]);
+      if (Dd.poss && S.poss.length) { var ps = possStats(0, t); if (ps.jeu) tiles.push(['Possession', ps.pc + ' % – ' + (100 - ps.pc) + ' %']); }
+      var pN = n('passe', 'nous') + n('passeko', 'nous'); if (pN) tiles.push(['Passes réussies · nous', Math.round(n('passe', 'nous') / pN * 100) + ' %']);
+      return tiles;
+    }
+    function renderLive() {
+      if (!S.live || !video) return;
+      var t = video.currentTime, tiles = statsAt(t).concat(ia ? ia.liveTiles(t) : []);
+      if (!tiles.length) { S.live.style.display = 'none'; return; }
+      S.live.style.display = '';
+      S.live.innerHTML = '<span class="av-lbl">À ' + fmt(t) + '</span>' + tiles.map(function (x) { return '<span class="av-lv"><b>' + esc(x[1]) + '</b>' + esc(x[0]) + '</span>'; }).join('');
     }
     function renderDraw() {
       var r1 = el('div', { class: 'av-row' });
@@ -663,7 +803,7 @@
     }
 
     // ---------- 5. Rapport ----------
-    function counts(filter) { var o = {}; S.events.filter(filter || function () { return true; }).forEach(function (e) { if (e.type === 'mi' || e.type === 'note') return; var k = e.type + ':' + e.team; o[k] = (o[k] || 0) + 1; }); return o; }
+    function counts(filter) { var o = {}; VAL().filter(filter || function () { return true; }).forEach(function (e) { if (e.type === 'mi' || e.type === 'note') return; var k = e.type + ':' + e.team; o[k] = (o[k] || 0) + 1; }); return o; }
     function anneau(titre, n, total, couleur, detail) {
       var c = el('div', { class: 'av-card' }); c.appendChild(el('h4', {}, esc(titre)));
       var pc = total ? Math.round(n / total * 100) : 0;
@@ -672,7 +812,7 @@
     }
     function athleSplits() {
       var rows = [], start = {}, last = {};
-      S.events.forEach(function (e) {
+      VAL().forEach(function (e) {
         var who = e.n != null ? 'n° ' + e.n : 'Athlète';
         if (e.type === 'depart') { start[who] = e.t; last[who] = e.t; rows.push([who, 'Départ', fmt(e.t), '0 s', '']); return; }
         if ((e.type === 'passage' || e.type === 'arrivee') && start[who] != null) { rows.push([who, NAME(e.type), fmt(e.t), fmtC(e.t - start[who]), fmtC(e.t - last[who])]); last[who] = e.t; }
@@ -713,7 +853,7 @@
           if (ps.arret) tiles.push(['Arrêts de jeu', fmt(ps.arret)]);
         }
       }
-      if (has('tir') && has('but')) { var fN = n('but', 'nous') + n('tir', 'nous'), fA = n('but', 'adv') + n('tir', 'adv'); if (fN + fA) { bars.push(duel(/^Panier/.test(NAME('but')) ? 'Tirs' : 'Frappes', fN, fA)); tiles.push([/^Panier/.test(NAME('but')) ? 'Tirs · nous' : 'Frappes · nous', fN + ' dont ' + n('but', 'nous') + ' ' + NAME('but').toLowerCase()]); } }
+      if (has('tir') && has('but')) { var sh = function (t) { return n('but', t) + n('tir', t) + n('tirc', t) + n('but3', t) + n('tir3', t); }, fN = sh('nous'), fA = sh('adv'); if (fN + fA) { bars.push(duel(/^Panier/.test(NAME('but')) ? 'Tirs' : 'Frappes', fN, fA)); tiles.push([/^Panier/.test(NAME('but')) ? 'Tirs · nous' : 'Frappes · nous', fN + ' dont ' + (S.sport === 'basket' ? (n('but', 'nous') + n('but3', 'nous')) + ' réussi' + (n('but', 'nous') + n('but3', 'nous') > 1 ? 's' : '') : n('but', 'nous') + ' ' + NAME('but').toLowerCase())]); } }
       if (has('passe')) {
         var pN = n('passe', 'nous') + n('passeko', 'nous'), pA = n('passe', 'adv') + n('passeko', 'adv');
         if (pN + pA) { bars.push(duel('Passes tentées', pN, pA)); if (pN) tiles.push(['Passes réussies · nous', n('passe', 'nous') + ' / ' + pN + ' (' + Math.round(n('passe', 'nous') / pN * 100) + ' %)']); }
@@ -732,6 +872,49 @@
       box.appendChild(el('div', { class: 'av-leg' }, '<span><i style="background:' + GOLD + '"></i>Nous</span><span><i style="background:' + RED + '"></i>Adversaire</span>'));
       return box;
     }
+    /* Statistiques avancées calculées à partir des actions VALIDÉES (formules dans « Méthodes de calcul »).
+       Une valeur s'affiche « — » quand les actions nécessaires n'ont pas été marquées : jamais de chiffre inventé. */
+    function teamStats(tm, numero) {
+      var c = {}; VAL().forEach(function (e) { if (e.team !== tm || (numero != null && e.n !== numero)) return; c[e.type] = (c[e.type] || 0) + 1; });
+      var n = function (k) { return c[k] || 0; }, pc = function (a, b) { return b ? Math.round(a / b * 1000) / 10 : null; };
+      if (S.sport === 'basket') {
+        var fgm = n('but') + n('but3'), fga = fgm + n('tir') + n('tir3'), tpm = n('but3'), tpa = tpm + n('tir3'), ftm = n('cpa'), fta = ftm + n('lfko'), pts = 2 * n('but') + 3 * tpm + ftm;
+        return { pts: pts, fgm: fgm, fga: fga, fg: pc(fgm, fga), tpm: tpm, tpa: tpa, tp: pc(tpm, tpa), ftm: ftm, fta: fta, ft: pc(ftm, fta), efg: fga ? Math.round((fgm + 0.5 * tpm) / fga * 1000) / 10 : null,
+          ts: (fga + 0.44 * fta) ? Math.round(pts / (2 * (fga + 0.44 * fta)) * 1000) / 10 : null, ro: n('rebo'), rd: n('rebd'), ast: n('passed'), stl: n('recup'), blk: n('contre'), tov: n('perte'), pf: n('faute') };
+      }
+      var tirs = n('but') + n('tir') + n('tirc'), cad = n('but') + n('tirc'), pa = n('passe') + n('passeko');
+      return { buts: n('but'), tirs: tirs, cadres: n('tirc') ? cad : null, pcCadres: n('tirc') ? pc(cad, tirs) : null, conv: pc(n('but'), tirs), pa: pa, pr: pc(n('passe'), pa), ast: n('passed'), recup: n('recup'), perte: n('perte'), occ: n('occasion'), faute: n('faute') };
+    }
+    function v(x, suf) { return x == null ? '—' : String(x).replace('.', ',') + (suf || ''); }
+    function advBox() {
+      if (S.sport !== 'basket' && S.sport !== 'football') return null;
+      var N = teamStats('nous'), Av = teamStats('adv'), rows;
+      if (S.sport === 'basket') rows = [['Points', N.pts, Av.pts], ['Tirs réussis / tentés', N.fgm + ' / ' + N.fga, Av.fgm + ' / ' + Av.fga], ['Adresse aux tirs (FG %)', v(N.fg, ' %'), v(Av.fg, ' %')], ['3 pts réussis / tentés', N.tpm + ' / ' + N.tpa, Av.tpm + ' / ' + Av.tpa], ['Adresse à 3 pts', v(N.tp, ' %'), v(Av.tp, ' %')], ['Lancers francs', N.ftm + ' / ' + N.fta, Av.ftm + ' / ' + Av.fta], ['Adresse aux lancers francs', v(N.ft, ' %'), v(Av.ft, ' %')], ['eFG %', v(N.efg, ' %'), v(Av.efg, ' %')], ['True Shooting (TS %)', v(N.ts, ' %'), v(Av.ts, ' %')], ['Rebonds off. / déf.', N.ro + ' / ' + N.rd, Av.ro + ' / ' + Av.rd], ['Passes décisives', N.ast, Av.ast], ['Interceptions', N.stl, Av.stl], ['Contres', N.blk, Av.blk], ['Balles perdues', N.tov, Av.tov]];
+      else rows = [['Buts', N.buts, Av.buts], ['Tirs', N.tirs, Av.tirs], ['Tirs cadrés', v(N.cadres), v(Av.cadres)], ['Tirs cadrés (%)', v(N.pcCadres, ' %'), v(Av.pcCadres, ' %')], ['Conversion (buts / tirs)', v(N.conv, ' %'), v(Av.conv, ' %')], ['Passes réussies (%)', v(N.pr, ' %'), v(Av.pr, ' %')], ['Passes décisives', N.ast, Av.ast], ['Occasions', N.occ, Av.occ], ['Récupérations', N.recup, Av.recup], ['Pertes de balle', N.perte, Av.perte]];
+      var any = rows.some(function (r) { return r[1] && r[1] !== '—' && r[1] !== '0 / 0' || r[2] && r[2] !== '—' && r[2] !== '0 / 0'; });
+      var box = el('div', { class: 'av-card', style: 'grid-column:1/-1' }); box.appendChild(el('h4', {}, 'Statistiques avancées · ' + esc(D().label)));
+      if (!any) { box.appendChild(el('p', { class: 'av-small', style: 'margin:0' }, S.sport === 'basket' ? 'Marquez les paniers à 2 et 3 pts, les tirs manqués, les lancers francs, rebonds, passes décisives… : points, adresse, eFG % et True Shooting se calculent ici.' : 'Marquez les buts, les tirs (manqués ou cadrés arrêtés), les passes et les passes décisives : tirs cadrés, conversion et réussite des passes se calculent ici.')); return box; }
+      box.appendChild(el('div', { style: 'overflow-x:auto' }, '<table class="av-tbl"><thead><tr><th>Indicateur</th><th style="color:' + GOLD + '">Nous</th><th style="color:' + RED + '">Adv.</th></tr></thead><tbody>' + rows.map(function (r) { return '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td><td>' + esc(r[2]) + '</td></tr>'; }).join('') + '</tbody></table>'));
+      // par joueur (numéro), pour le basket : la feuille de stats individuelle
+      if (S.sport === 'basket') {
+        var nums = []; VAL().forEach(function (e) { if (e.team === 'nous' && e.n != null && nums.indexOf(e.n) < 0) nums.push(e.n); }); nums.sort(function (a, b) { return a - b; });
+        if (nums.length) box.appendChild(el('div', { style: 'overflow-x:auto' }, '<table class="av-tbl"><thead><tr><th>N°</th><th>Pts</th><th>Tirs</th><th>3 pts</th><th>LF</th><th>eFG %</th><th>TS %</th><th>Reb.</th><th>Pd</th><th>Int.</th><th>BP</th></tr></thead><tbody>' + nums.map(function (k) { var P = teamStats('nous', k); return '<tr><td>' + k + '</td><td><b>' + P.pts + '</b></td><td>' + P.fgm + '/' + P.fga + '</td><td>' + P.tpm + '/' + P.tpa + '</td><td>' + P.ftm + '/' + P.fta + '</td><td>' + v(P.efg) + '</td><td>' + v(P.ts) + '</td><td>' + (P.ro + P.rd) + '</td><td>' + P.ast + '</td><td>' + P.stl + '</td><td>' + P.tov + '</td></tr>'; }).join('') + '</tbody></table>'));
+      }
+      var m = el('details', { class: 'av-meth' }); m.appendChild(el('summary', {}, 'Méthodes de calcul ▾'));
+      m.appendChild(el('div', {}, (S.sport === 'basket'
+        ? '<p><b>Points</b> = 2 × paniers à 2 pts + 3 × paniers à 3 pts + lancers francs réussis.</p><p><b>FG %</b> = tirs réussis / tirs tentés (2 et 3 pts, hors lancers francs).</p><p><b>eFG %</b> (adresse effective, D. Oliver) = (tirs réussis + 0,5 × paniers à 3 pts) / tirs tentés.</p><p><b>TS %</b> (True Shooting) = points / (2 × (tirs tentés + 0,44 × lancers francs tentés)).</p>'
+        : '<p><b>Tirs</b> = buts + tirs manqués + tirs cadrés arrêtés. <b>Tirs cadrés</b> = buts + tirs cadrés arrêtés (affiché seulement si vous marquez les tirs cadrés).</p><p><b>Conversion</b> = buts / tirs. <b>Passes réussies</b> = passes réussies / (réussies + manquées).</p><p>Indicateurs comme xG, xA, xT ou PPDA : pas encore calculés, ils demandent des positions précises de chaque tir et de chaque passe (étape suivante du plan).</p>') +
+        '<p>Source : uniquement les actions <b>validées</b> sur cette vidéo (marquées par vous, ou proposées par l’IA puis validées). Ce sont des statistiques BE+, pas des données d’un fournisseur officiel.</p>'));
+      box.appendChild(m);
+      return box;
+    }
+    function iaBox() {
+      var sm = ia.summary(), box = el('div', { class: 'av-card', style: 'grid-column:1/-1' }); box.appendChild(el('h4', {}, 'BE+ Player Tracker · ' + fmt(sm.range[0]) + ' → ' + fmt(sm.range[1])));
+      if (!sm.joueurs.length) { box.appendChild(el('p', { class: 'av-small', style: 'margin:0' }, 'Passage analysé par l’IA. Ouvrez l’onglet IA et touchez un joueur pour le suivre.')); return box; }
+      box.appendChild(el('div', { style: 'overflow-x:auto' }, '<table class="av-tbl"><thead><tr><th>Joueur</th><th>Visible</th><th>Distance</th><th>Vitesse max</th><th>Sprints</th></tr></thead><tbody>' + sm.joueurs.map(function (j) { return '<tr><td>' + esc((j.num ? j.num + ' · ' : '') + j.nom) + '</td><td>' + j.visible + ' %</td><td>' + (j.distance_m_estimee == null ? 'indisp.' : j.distance_m_estimee + ' m') + '</td><td>' + (j.vitesse_max_kmh_estimee == null ? 'indisp.' : v(j.vitesse_max_kmh_estimee) + ' km/h') + '</td><td>' + (j.sprints_estimes == null ? 'indisp.' : j.sprints_estimes) + '</td></tr>'; }).join('') + '</tbody></table>'));
+      box.appendChild(el('p', { class: 'av-small', style: 'margin:0' }, 'Estimations BE+ calculées sur l’appareil (détection et suivi par IA' + (sm.calibre ? ', terrain calibré à 4 points' : ', terrain non calibré : distances indisponibles') + '). À lire comme des ordres de grandeur.'));
+      return box;
+    }
     function renderReport() {
       var Dd = D(), types = Dd.actions.filter(function (a) { return a[0] !== 'note'; });
       if (Dd.solo) {
@@ -741,7 +924,7 @@
         if (!rows.length) panel.appendChild(el('p', { class: 'av-small' }, 'Marquez « Départ », puis « Temps de passage » et « Arrivée » au bon moment : les temps se calculent ici. Choisissez le numéro de l’athlète pour suivre plusieurs couloirs.'));
         else panel.appendChild(el('div', { style: 'overflow-x:auto' }, '<table class="av-tbl"><thead><tr><th>Athlète</th><th>Repère</th><th>Vidéo</th><th>Depuis le départ</th><th>Intervalle</th></tr></thead><tbody>' + rows.map(function (r) { return '<tr>' + r.map(function (c) { return '<td>' + esc(c) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>'));
         panel.appendChild(el('p', { class: 'av-small' }, 'Précision : celle de la vidéo (environ 1/25e de seconde avec « Image par image »). Ce n’est pas un chronométrage officiel.'));
-        var tech = S.events.filter(function (e) { return e.type === 'tech' || e.type === 'note'; });
+        var tech = VAL().filter(function (e) { return e.type === 'tech' || e.type === 'note'; });
         tech.forEach(function (e) { var r0 = el('div', { class: 'av-ev', style: '--c:' + CYAN }); r0.appendChild(el('button', { type: 'button', class: 't', onclick: function () { seek(e.t - 2); } }, fmt(e.t))); r0.appendChild(el('span', {}, label(e))); panel.appendChild(r0); });
         panel.appendChild(retenirBox());
         panel.appendChild(reportActions());
@@ -752,6 +935,8 @@
       panel.appendChild(objectifBox());
       var ig = el('div', { class: 'av-ig' });
       ig.appendChild(statsBox());
+      var adv = advBox(); if (adv) ig.appendChild(adv);
+      if (ia && ia.hasData()) ig.appendChild(iaBox());
       var ok = Dd.eff[0], ko = Dd.eff[1];
       [['nous', 'nous', GOLD], ['adv', 'adversaire', RED]].forEach(function (x) { var t = n(ok, x[0]) + n(ko, x[0]); if (t) ig.appendChild(anneau(Dd.eff[2] + ' · ' + x[1], n(ok, x[0]), t, x[2], n(ok, x[0]) + ' sur ' + t + ' · ' + NAME(ok).toLowerCase() + ' / ' + NAME(ko).toLowerCase())); });
       var balN = n('recup', 'nous') + n('perte', 'nous');
@@ -763,7 +948,7 @@
         ig.appendChild(dc);
       }
       // cartes du terrain, cadrées selon l'analyse : moitié offensive pour nos tirs, notre moitié pour ceux de l'adversaire
-      var places = S.events.filter(function (e) { return e.x != null; });
+      var places = VAL().filter(function (e) { return e.x != null; });
       var shotT = ok === 'but' && ko === 'tir';
       [[NAME('but') + (shotT ? ' et tirs · nous' : ' · nous'), function (e) { return e.team === 'nous' && (e.type === ok || e.type === ko || e.type === 'occasion'); }, shotT && S.sport !== 'volley' ? 'right' : 'full', [ok, ko, 'occasion']],
        ['Ballons gagnés et perdus · nous', function (e) { return e.team === 'nous' && (e.type === 'recup' || e.type === 'perte'); }, 'full', ['recup', 'perte']],
@@ -774,7 +959,7 @@
         ig.appendChild(cc);
       });
       // par joueur (nos actions avec un numéro)
-      var byN = {}; S.events.forEach(function (e) { if (e.n == null || e.team === 'adv' || e.type === 'mi' || e.type === 'note') return; (byN[e.n] = byN[e.n] || {})[e.type] = (byN[e.n][e.type] || 0) + 1; });
+      var byN = {}; VAL().forEach(function (e) { if (e.n == null || e.team === 'adv' || e.type === 'mi' || e.type === 'note') return; (byN[e.n] = byN[e.n] || {})[e.type] = (byN[e.n][e.type] || 0) + 1; });
       var nums = Object.keys(byN).map(Number).sort(function (a, b) { return a - b; });
       if (nums.length) {
         var used = types.filter(function (a) { return nums.some(function (k) { return byN[k][a[0]]; }); });
@@ -782,10 +967,10 @@
         pc.appendChild(el('div', { style: 'overflow-x:auto' }, '<table class="av-tbl"><thead><tr><th>N°</th>' + used.map(function (a) { return '<th>' + esc(a[1]) + '</th>'; }).join('') + '<th>Total</th></tr></thead><tbody>' + nums.map(function (k) { var tot = 0; return '<tr><td>' + k + '</td>' + used.map(function (a) { var v = byN[k][a[0]] || 0; tot += v; return '<td>' + (v || '·') + '</td>'; }).join('') + '<td><b>' + tot + '</b></td></tr>'; }).join('') + '</tbody></table>'));
         ig.appendChild(pc);
       }
-      var d0 = dur(), chrono = S.events.filter(function (e) { return e.type !== 'mi' && e.type !== 'note'; });
+      var d0 = dur(), chrono = VAL().filter(function (e) { return e.type !== 'mi' && e.type !== 'note'; });
       if (d0 && chrono.length) {
         var tc = el('div', { class: 'av-card', style: 'grid-column:1/-1' }); tc.appendChild(el('h4', {}, 'Le match dans le temps'));
-        var pts = chrono.map(function (e) { var x = (e.t / d0 * 100).toFixed(2), y = e.team === 'adv' ? 30 : 10; return '<circle cx="' + x + '" cy="' + y + '" r="' + (e.type === 'but' ? 2.6 : 1.6) + '" fill="' + (e.type === 'but' ? GOLD : teamCol(e.team)) + '"><title>' + fmt(e.t) + ' · ' + esc(label(e)) + '</title></circle>'; }).join('');
+        var pts = chrono.map(function (e) { var x = (e.t / d0 * 100).toFixed(2), y = e.team === 'adv' ? 30 : 10; return '<circle cx="' + x + '" cy="' + y + '" r="' + (e.type === 'but' ? 2.6 : 1.6) + '" fill="' + (e.type === 'but' ? GOLD : teamCol(e.team)) + '"><title>' + fmt(e.t) + ' · ' + esc(label(e).replace(/<[^>]+>/g, '')) + '</title></circle>'; }).join('');
         tc.appendChild(el('div', {}, '<svg viewBox="0 0 100 40" preserveAspectRatio="none" style="width:100%;height:90px;display:block"><line x1="0" y1="20" x2="100" y2="20" stroke="rgba(255,255,255,.25)" stroke-width=".3"/>' + (Dd.mi ? '<line x1="' + (m / d0 * 100).toFixed(2) + '" y1="2" x2="' + (m / d0 * 100).toFixed(2) + '" y2="38" stroke="rgba(255,255,255,.4)" stroke-width=".3" stroke-dasharray="1 1"/>' : '') + pts + '</svg>'));
         tc.appendChild(el('div', { class: 'av-leg' }, '<span><i style="background:' + GOLD + '"></i>Nous (en haut)</span><span><i style="background:' + RED + '"></i>Adversaire (en bas)</span><span>Gros point : ' + esc(NAME('but').toLowerCase()) + (Dd.mi ? ' · pointillés : ' + esc(Dd.mi.toLowerCase()) : '') + '</span>'));
         ig.appendChild(tc);
@@ -809,23 +994,34 @@
         });
       }
       r.appendChild(proOnly('🖨 Fiche d’analyse (PDF)', fiche));
-      r.appendChild(proOnly('⬇ Tableur (CSV)', csv));
+      r.appendChild(proOnly('⬇ Tableur (CSV, Excel)', csv));
+      r.appendChild(proOnly('⬇ Données (JSON)', json));
       r.appendChild(proOnly('☁ Enregistrer dans BE+ Cloud', versCloud));
       return r;
     }
     function montage(filter) {
-      var list = S.events.filter(filter).map(function (e) { return [Math.max(0, e.t - 5), e.t + 3, fmt(e.t) + ' · ' + NAME(e.type)]; });
+      var list = VAL().filter(filter).map(function (e) { return [Math.max(0, e.t - 5), e.t + 3, fmt(e.t) + ' · ' + NAME(e.type)]; });
       if (!list.length) { alert('Aucune action de ce type n’est marquée.'); return; }
       var merged = [list[0]]; list.slice(1).forEach(function (c) { var l = merged[merged.length - 1]; if (c[0] <= l[1]) l[1] = Math.max(l[1], c[1]); else merged.push(c); });
       montageList(merged);
     }
     function montageList(list) { S.loop = false; if (S.abInfo) S.abInfo(); S.play = { list: list, i: 0 }; video.currentTime = list[0][0]; toastIn(list[0][2] || 'Extrait 1 / ' + list.length); video.play().catch(function () {}); }
     function csv() {
-      var lines = [['Discipline', 'Temps', 'Secondes', 'Action', 'Équipe', 'Joueur', 'Position X (%)', 'Position Y (%)', 'Note']].concat(S.events.map(function (e) { return [D().label, fmt(e.t), Math.round(e.t), NAME(e.type), e.team === 'nous' ? 'Nous' : e.team === 'adv' ? 'Adversaire' : '', e.n != null ? e.n : '', e.x != null ? Math.round(e.x * 100) : '', e.y != null ? Math.round(e.y * 100) : '', e.note || '']; }));
+      var lines = [['Discipline', 'Temps', 'Secondes', 'Action', 'Équipe', 'Joueur', 'Position X (%)', 'Position Y (%)', 'Note', 'Origine', 'Confiance (%)', 'Statut']].concat(S.events.map(function (e) { return [D().label, fmt(e.t), Math.round(e.t * 100) / 100, NAME(e.type), e.team === 'nous' ? 'Nous' : e.team === 'adv' ? 'Adversaire' : '', e.n != null ? e.n : '', e.x != null ? Math.round(e.x * 100) : '', e.y != null ? Math.round(e.y * 100) : '', e.note || '', e.src === 'ia' ? 'IA' : 'Coach', e.conf != null ? Math.round(e.conf * 100) : '', e.st === 'propose' ? 'À valider' : e.st === 'corrige' ? 'Corrigé' : 'Validé']; }));
+      if (ia && ia.hasData()) ia.csvRows().forEach(function (r) { lines.push([D().label, '', '', r[0], '', '', '', '', String(r[1]), 'IA (estimation)', '', '']); });
       possSorted().forEach(function (p) { lines.push([D().label, fmt(p.t), Math.round(p.t), 'Ballon : ' + (p.team === 'nous' ? 'nous' : p.team === 'adv' ? 'adversaire' : 'arrêt de jeu'), p.team === 'nous' ? 'Nous' : p.team === 'adv' ? 'Adversaire' : '', '', '', '', '']); });
       S.seqs.forEach(function (q) { lines.push([D().label, fmt(q.a), Math.round(q.a), 'Séquence (' + Math.round(q.b - q.a) + ' s)', '', '', '', '', q.nom]); });
       var txt = '﻿' + lines.map(function (l) { return l.map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(';'); }).join('\r\n');
       download(new Blob([txt], { type: 'text/csv;charset=utf-8' }), 'rapport-' + S.file.name.replace(/\.[^.]+$/, '') + '.csv');
+    }
+    // Données complètes (JSON) : pour un tableur, un logiciel d'analyse ou une sauvegarde
+    function json() {
+      var d = { format: 'BE+ Analyse vidéo Pro', version: 1, exporte_le: new Date().toISOString(), discipline: S.sport, fichier: S.file.name, duree_s: Math.round(dur()),
+        actions: S.events.map(function (e) { return { t: Math.round(e.t * 100) / 100, action: e.type, libelle: NAME(e.type), equipe: e.team || null, joueur: e.n != null ? e.n : null, x: e.x != null ? e.x : null, y: e.y != null ? e.y : null, note: e.note || '', origine: e.src === 'ia' ? 'ia' : 'coach', confiance: e.conf != null ? e.conf : null, statut: e.st || 'valide' }; }),
+        possession: possSorted(), sequences: S.seqs, objectif: S.obj, a_retenir: S.reco,
+        statistiques: (S.sport === 'basket' || S.sport === 'football') ? { nous: teamStats('nous'), adversaire: teamStats('adv'), note: 'Calculées à partir des actions validées uniquement' } : null,
+        ia: ia && ia.hasData() ? Object.assign({ note: 'Estimations BE+ calculées sur l’appareil' }, ia.summary()) : null };
+      download(new Blob([JSON.stringify(d, null, 2)], { type: 'application/json' }), 'analyse-' + S.file.name.replace(/\.[^.]+$/, '') + '.json');
     }
     // BE+ Cloud (js/cloud.js) : l'analyse (actions, séquences, possession, objectif, à retenir) est enregistrée
     // dans l'espace personnel, et la vidéo aussi si on le souhaite. Point d'accroche : window.CasaCloud.enregistrer.
@@ -835,7 +1031,7 @@
       var base = S.file.name.replace(/\.[^.]+$/, ''), jour = new Date().toISOString().slice(0, 10);
       var meta = { categorie: 'analyse', source: 'analyse', discipline: D().label, date_evt: jour, rencontre: base, description: [S.obj ? 'Objectif : ' + S.obj : '', S.reco ? 'À retenir : ' + S.reco : ''].filter(Boolean).join('\n') || null };
       var analyse = { format: 'be-plus-analyse-video', version: 1, discipline: D().label, sport: S.sport, video: { nom: S.file.name, taille: S.file.size, duree: video.duration || null },
-        actions: S.events, sequences: S.seqs, possession: S.poss, dessins: S.drawings, objectif: S.obj, a_retenir: S.reco, enregistre_le: new Date().toISOString() };
+        actions: S.events, sequences: S.seqs, possession: S.poss, dessins: S.drawings, objectif: S.obj, a_retenir: S.reco, ia: ia && ia.hasData() ? Object.assign({ note: 'Estimations BE+ calculées sur l’appareil' }, ia.summary()) : null, enregistre_le: new Date().toISOString() };
       var avecVideo = confirm('Enregistrer aussi la vidéo (' + (S.file.size >= 1073741824 ? (S.file.size / 1073741824).toFixed(1) + ' Go' : Math.round(S.file.size / 1048576) + ' Mo') + ') dans BE+ Cloud ?\nOK : l’analyse ET la vidéo. Annuler : seulement l’analyse.');
       charge.then(function () {
         var C = window.CasaCloud;
@@ -867,7 +1063,7 @@
         '<div class="k">Rapport</div>' + rep.innerHTML +
         (seqs ? '<div class="k">Séquences à revoir</div><table><tbody>' + seqs + '</tbody></table>' : '') +
         '<div class="k">Actions marquées (' + S.events.length + ')</div><table><thead><tr><th>Temps</th><th>Action</th><th>Équipe</th><th>N°</th><th>Note</th></tr></thead><tbody>' + evs + '</tbody></table>' +
-        '<p class="av-small">Établie à partir des actions marquées par le coach sur la vidéo. Analyse vidéo Pro · Casa Besports.</p></body></html>';
+        '<p class="av-small">Établie à partir des actions validées sur la vidéo (marquées par le coach ou proposées par l’IA puis validées). Distances et vitesses : estimations BE+. Analyse vidéo Pro · Casa Besports.</p></body></html>';
       var fr = el('iframe', { style: 'position:fixed;right:0;bottom:0;width:0;height:0;border:0', title: 'Fiche d’analyse' });
       document.body.appendChild(fr);
       var w = fr.contentWindow, docu = w.document; docu.open(); docu.write(html); docu.close();
@@ -878,7 +1074,7 @@
     var history = [];
     function answer(q) {
       var n = norm(q), m = half(), Dd = D();
-      var ev = S.events.filter(function (e) { return e.type !== 'mi'; });
+      var ev = VAL().filter(function (e) { return e.type !== 'mi'; });
       if (!ev.length) return { text: 'Je réponds à partir des actions que vous marquez. Ouvrez « Actions » et touchez un bouton (' + Dd.actions.slice(0, 3).map(function (a) { return a[1]; }).join(', ') + '…) au bon moment : je pourrai ensuite tout vous dire sur votre ' + (Dd.solo ? 'course' : 'match') + '.' };
       if (/(quel|notre|leur|son|mon).{0,20}temps (fort|faible)|meilleur moment|moins bon moment|quand .{0,30}(mieux|domin)/.test(n) && !Dd.solo) {
         var tm = /advers|adverse|\beux\b|\bleur\b/.test(n) ? 'adv' : null;
@@ -953,7 +1149,7 @@
         var p = el('div', {}, esc(h.a.text)); (h.a.times || []).forEach(function (e) { p.appendChild(el('button', { type: 'button', title: label(e).replace(/<[^>]+>/g, ''), onclick: function () { seek(e.t - 3); } }, fmt(e.t))); });
         box.appendChild(p); panel.appendChild(box);
       });
-      panel.appendChild(el('div', { class: 'av-ia' }, '<b>Bientôt, en option : l’analyse par intelligence artificielle.</b> Aujourd’hui, les réponses sont calculées à partir des actions que vous marquez, gratuitement et sans que la vidéo quitte votre appareil. Une IA pourrait regarder la vidéo elle-même ; elle demande d’envoyer des images à un service payant : cette option n’est pas encore activée.'));
+      panel.appendChild(el('div', { class: 'av-ia' }, '<b>Les réponses viennent de vos actions validées.</b> Pour suivre un joueur, mesurer ses déplacements ou voir sa heatmap, ouvrez l’onglet <b>IA</b> : l’IA regarde la vidéo sur votre appareil, sans rien envoyer. L’assistant qui répond en langage libre à partir de l’analyse complète d’un match viendra avec le serveur de calcul (étape suivante).'));
     }
 
     // ---------- Raccourcis clavier (ordinateur) ----------
@@ -981,7 +1177,7 @@
     document.addEventListener('keydown', onKey);
 
     home();
-    return { close: function () { try { if (video) video.pause(); } catch (e) {} if (S.url) URL.revokeObjectURL(S.url); window.removeEventListener('resize', fit); document.removeEventListener('keydown', onKey); } };
+    return { close: function () { try { if (video) video.pause(); } catch (e) {} if (ia) ia.close(); if (S.url) URL.revokeObjectURL(S.url); window.removeEventListener('resize', fit); document.removeEventListener('keydown', onKey); } };
   }
 
   window.CasaAnalyse = { open: open, mount: mount, ESSAI: ESSAI, terrain: terrainSvg };
