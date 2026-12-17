@@ -810,6 +810,7 @@
       }
       r.appendChild(proOnly('🖨 Fiche d’analyse (PDF)', fiche));
       r.appendChild(proOnly('⬇ Tableur (CSV)', csv));
+      r.appendChild(proOnly('☁ Enregistrer dans BE+ Cloud', versCloud));
       return r;
     }
     function montage(filter) {
@@ -825,6 +826,24 @@
       S.seqs.forEach(function (q) { lines.push([D().label, fmt(q.a), Math.round(q.a), 'Séquence (' + Math.round(q.b - q.a) + ' s)', '', '', '', '', q.nom]); });
       var txt = '﻿' + lines.map(function (l) { return l.map(function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; }).join(';'); }).join('\r\n');
       download(new Blob([txt], { type: 'text/csv;charset=utf-8' }), 'rapport-' + S.file.name.replace(/\.[^.]+$/, '') + '.csv');
+    }
+    // BE+ Cloud (js/cloud.js) : l'analyse (actions, séquences, possession, objectif, à retenir) est enregistrée
+    // dans l'espace personnel, et la vidéo aussi si on le souhaite. Point d'accroche : window.CasaCloud.enregistrer.
+    function versCloud() {
+      if (!S.file) { alert('Choisissez d’abord une vidéo.'); return; }
+      var charge = window.CasaCloud ? Promise.resolve() : (window.CasaCharge && window.CASA_LIBS && window.CASA_LIBS.cloud ? window.CasaCharge(window.CASA_LIBS.cloud) : Promise.reject(new Error('BE+ Cloud indisponible')));
+      var base = S.file.name.replace(/\.[^.]+$/, ''), jour = new Date().toISOString().slice(0, 10);
+      var meta = { categorie: 'analyse', source: 'analyse', discipline: D().label, date_evt: jour, rencontre: base, description: [S.obj ? 'Objectif : ' + S.obj : '', S.reco ? 'À retenir : ' + S.reco : ''].filter(Boolean).join('\n') || null };
+      var analyse = { format: 'be-plus-analyse-video', version: 1, discipline: D().label, sport: S.sport, video: { nom: S.file.name, taille: S.file.size, duree: video.duration || null },
+        actions: S.events, sequences: S.seqs, possession: S.poss, dessins: S.drawings, objectif: S.obj, a_retenir: S.reco, enregistre_le: new Date().toISOString() };
+      var avecVideo = confirm('Enregistrer aussi la vidéo (' + (S.file.size >= 1073741824 ? (S.file.size / 1073741824).toFixed(1) + ' Go' : Math.round(S.file.size / 1048576) + ' Mo') + ') dans BE+ Cloud ?\nOK : l’analyse ET la vidéo. Annuler : seulement l’analyse.');
+      charge.then(function () {
+        var C = window.CasaCloud;
+        var json = new Blob([JSON.stringify(analyse, null, 1)], { type: 'application/json' });
+        return C.enregistrer(json, Object.assign({ nom: 'analyse-' + base + '.json' }, meta)).then(function () {
+          if (avecVideo) return C.enregistrer(S.file, Object.assign({}, meta, { categorie: 'match', nom: S.file.name, description: 'Vidéo de l’analyse « ' + base + ' »' }));
+        });
+      }).then(function () { toastIn('Enregistré dans BE+ Cloud ✓'); }, function (e) { alert((e && e.message) || 'Enregistrement impossible.'); });
     }
     // Fiche d'analyse imprimable (Enregistrer en PDF depuis la fenêtre d'impression) : uniquement vos actions marquées
     function fiche() {

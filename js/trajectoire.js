@@ -108,10 +108,10 @@ var CasaTrajectoire = (function () {
   }
 
   // ---------------------------------------------------------------- données
-  function vide() { return { v: 1, profil: { nom: '', discipline: '', poste: '', club: '', finSaison: finSaisonDefaut(), matchsPrevus: '' }, matchs: [], perfs: [], bilans: [], seances: [], objectifs: [], maj: 0 }; }
+  function vide() { return { v: 1, profil: { nom: '', discipline: '', poste: '', club: '', finSaison: finSaisonDefaut(), matchsPrevus: '' }, matchs: [], perfs: [], bilans: [], seances: [], objectifs: [], carriere: [], maj: 0 }; }
   function lire(k) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
   function ecrire(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
-  function propre(d) { var o = vide(); d = d || {}; o.profil = Object.assign(o.profil, d.profil || {}); ['matchs', 'perfs', 'bilans', 'seances', 'objectifs'].forEach(function (k) { o[k] = Array.isArray(d[k]) ? d[k].slice(0, 400) : []; }); o.maj = d.maj || 0; return o; }
+  function propre(d) { var o = vide(); d = d || {}; o.profil = Object.assign(o.profil, d.profil || {}); ['matchs', 'perfs', 'bilans', 'seances', 'objectifs', 'carriere'].forEach(function (k) { o[k] = Array.isArray(d[k]) ? d[k].slice(0, 400) : []; }); o.maj = d.maj || 0; return o; }
   function sauver() {
     st.d.maj = Date.now(); ecrire(st.key, st.d);
     if (!A() || !moi() || st.sqlMissing) return;
@@ -262,11 +262,11 @@ var CasaTrajectoire = (function () {
     document.removeEventListener('keydown', st.onKey); document.body.style.overflow = st.ovf || ''; st.root.remove();
     var b = st.back; st = null; if (b && b.focus) try { b.focus(); } catch (e) {}
   }
-  function aller(v) { st.vue = v; draw(); var m = st.root.querySelector('.tj-main'); if (m) m.scrollTop = 0; }
+  function aller(v) { if (v === 'cloud') { if (st.ctx.cloud) st.ctx.cloud({}); return; } st.vue = v; draw(); var m = st.root.querySelector('.tj-main'); if (m) m.scrollTop = 0; }
 
   function draw() {
     if (!st) return; var r = st.root, p = st.d.profil, d = D(); r.innerHTML = '';
-    var onglets = !d ? [] : [['bord', 'Tableau de bord'], [d.type === 'perf' ? 'perfs' : 'matchs', d.type === 'perf' ? 'Mes performances' : 'Mes matchs'], ['forme', 'Forme et charge'], ['objectifs', 'Objectifs'], ['profil', 'Mon profil']];
+    var onglets = !d ? [] : [['bord', 'Tableau de bord'], [d.type === 'perf' ? 'perfs' : 'matchs', d.type === 'perf' ? 'Mes performances' : 'Mes matchs'], ['forme', 'Forme et charge'], ['objectifs', 'Objectifs'], ['chrono', 'Chronologie'], ['cloud', 'BE+ Cloud'], ['profil', 'Mon profil']];
     add(r, el('header', { class: 'tj-top' },
       el('div', { class: 'tj-brand' }, el('span', { class: 'tj-k' }, 'BE+ · Suivi de l’athlète'), el('b', null, 'Ma trajectoire')),
       el('span', { class: 'tj-sync', 'aria-live': 'polite' }, st.synchro || ''),
@@ -278,7 +278,26 @@ var CasaTrajectoire = (function () {
     else if (st.vue === 'perfs') add(wrap, vuePerfs());
     else if (st.vue === 'forme') add(wrap, vueForme());
     else if (st.vue === 'objectifs') add(wrap, vueObjectifs());
+    else if (st.vue === 'chrono') add(wrap, vueChrono());
     else add(wrap, d.type === 'perf' ? bordPerf() : bordMatchs());
+  }
+
+  // ---------------------------------------------------------------- chronologie de carrière (avec les vidéos de BE+ Cloud, js/cloud.js)
+  function vueChrono() {
+    var box = el('div', { class: 'tj-chrono' }, el('p', { class: 'tj-muted' }, 'Chargement de la chronologie…'));
+    var ctx = st.ctx;
+    if (!ctx.chargerCloud) { box.textContent = 'Chronologie indisponible.'; return box; }
+    ctx.chargerCloud().then(function (C) {
+      return (C.mesFichiers ? C.mesFichiers() : Promise.resolve({ fichiers: [], minis: {} })).then(function (r) {
+        if (!st || st.vue !== 'chrono') return;
+        box.innerHTML = '';
+        add(box, el('p', { class: 'tj-muted' }, 'Votre carrière en un fil : anciens clubs, sélections, récompenses, meilleurs moments, matchs et performances, avec les vidéos de BE+ Cloud qui leur sont reliées.'));
+        add(box, C.chronologie({ d: st.d, fichiers: r.fichiers, minis: r.minis, ouvrir: function (f) { if (ctx.cloud) ctx.cloud({ fichier: f.id }); },
+          sauver: function (d) { st.d.carriere = d.carriere || []; sauver(); } }));
+        if (!r.ouvert) add(box, el('p', { class: 'tj-muted' }, 'Pour relier vos vidéos à ces étapes, ouvrez l’onglet BE+ Cloud.'));
+      });
+    }, function () { box.textContent = 'La chronologie n’a pas pu se charger. Vérifiez votre connexion.'; });
+    return box;
   }
 
   // ---------------------------------------------------------------- tableau de bord (sports d'équipe, duels)
@@ -623,6 +642,7 @@ var CasaTrajectoire = (function () {
       '.tj-tabs{display:flex;gap:0;overflow-x:auto;background:var(--surface,#fff);border-bottom:1px solid var(--line,#d3dedc);padding:0 max(8px,env(safe-area-inset-left,0px));scrollbar-width:none}.tj-tabs::-webkit-scrollbar{display:none}',
       '.tj-tab{flex:none;min-height:46px;padding:.6rem .9rem;border:0;border-bottom:3px solid transparent;background:none;color:var(--muted,#587080);font:800 13px/1 "League Spartan",sans-serif;text-transform:uppercase;letter-spacing:.03em;cursor:pointer}.tj-tab.is-on{color:var(--ink,#10283a);border-bottom-color:var(--tj-sun)}',
       '.tj-main{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}',
+      '.tj-muted{color:var(--muted,#587080);font-size:13.5px;margin:0 0 .8rem}',
       '.tj-wrap{max-width:1120px;margin:0 auto;padding:1.1rem max(16px,env(safe-area-inset-right,0px)) calc(3rem + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:1.1rem}',
       // le cockpit : toujours sur fond bleu de rade (même en thème clair), accents soleil et herbe
       '.tj-hero{position:relative;overflow:hidden;background:radial-gradient(120% 90% at 50% 0%,#1d4561 0%,#10283a 55%,#0b1c29 100%);color:#fff;padding:1.3rem 1.1rem 1.2rem;border-bottom:3px solid var(--tj-sun)}',

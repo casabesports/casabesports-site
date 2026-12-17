@@ -1,4 +1,4 @@
-// Casa Besports — ouverture d'une page de paiement sécurisée Stripe (abonnement, abonnement offert, commande boutique, livre numérique).
+// Casa Besports — ouverture d'une page de paiement sécurisée Stripe (abonnement, abonnement offert, commande boutique, livre numérique, BE+ Cloud).
 // Déploiement : voir docs/PAIEMENTS.md (Supabase › Edge Functions › nom « paiement »).
 // Secrets à créer dans Supabase › Edge Functions › Secrets :
 //   STRIPE_SECRET_KEY   clé secrète Stripe (dashboard.stripe.com › Développeurs › Clés API), sk_test_… pour les essais, sk_live_… en vrai
@@ -73,6 +73,43 @@ Deno.serve(async (req) => {
   }
 
   try {
+    // ---------- BE+ Cloud : capacité de stockage (abonnement mensuel / annuel, ou achat unique valable 1 an) ----------
+    // Offres : contenus/cloud.js (CASA_CLOUD_OFFRES). L'accès est ouvert par « stripe-webhook » (table cloud_acces, supabase/cloud.sql).
+    if (b.type === 'cloud') {
+      if (!user) return json({ error: 'Connectez-vous pour ouvrir votre espace BE+ Cloud.' }, 401);
+      const offres = await contenu(sb, 'CASA_CLOUD_OFFRES', 'cloud.js');
+      const o = offres.find((x) => x && x.id === b.offre && String(x.id).startsWith('cloud-'));
+      const periode = b.periode === 'an' ? 'an' : b.periode === 'achat' ? 'achat' : 'mois';
+      const prix = o ? Number(o[periode]) : 0;
+      const go = o ? Number(o.go) : 0;
+      if (!o || o.masque || o.surDevis || !(prix > 0) || !(go > 0)) return json({ error: 'Offre BE+ Cloud indisponible.' }, 400);
+      const nom = txt(o.name, 120) + (periode === 'achat' ? ' · 1 an (achat unique)' : periode === 'an' ? ' · annuel' : ' · mensuel');
+      const retourOk = site + '/?paiement=reussi&type=cloud&formule=' + encodeURIComponent(o.id) + '#/cloud';
+      const retourKo = site + '/?paiement=annule&type=cloud#/cloud';
+      if (periode === 'achat') {
+        const md = { type: 'cloud-achat', offre: o.id, go: String(go), user_id: user.id, email: user.email };
+        const session = await stripe.checkout.sessions.create({
+          mode: 'payment', locale: 'fr',
+          line_items: [{ quantity: 1, price_data: { currency: 'eur', unit_amount: cents(prix), product_data: { name: nom, description: go + ' Go pendant 1 an, sans renouvellement' } } }],
+          customer_email: user.email, payment_intent_data: { metadata: md }, metadata: md, allow_promotion_codes: true,
+          success_url: retourOk, cancel_url: retourKo,
+        });
+        return json({ url: session.url });
+      }
+      const { data: deja } = await sb.from('abonnements').select('id').eq('formule', o.id).in('statut', ['active', 'trialing', 'past_due']).eq('user_id', user.id).limit(1);
+      if (deja?.length) return json({ error: 'Vous avez déjà cette offre BE+ Cloud : retrouvez-la dans Mon espace.', code: 'deja_abonne' }, 409);
+      const md = { type: 'abonnement', formule: o.id, periode, cadeau: '0', email: user.email, nom: txt(b.nom, 100) || '', adresse: '', user_id: user.id, payeur_user_id: user.id, cloud_go: String(go) };
+      const customer = await clientConnu(user.email);
+      const session = await stripe.checkout.sessions.create({
+        mode: 'subscription', locale: 'fr',
+        line_items: [{ quantity: 1, price_data: { currency: 'eur', unit_amount: cents(prix), product_data: { name: nom }, recurring: { interval: periode === 'an' ? 'year' : 'month' } } }],
+        ...(customer ? { customer } : { customer_email: user.email }),
+        subscription_data: { metadata: md }, metadata: md, allow_promotion_codes: true,
+        success_url: retourOk, cancel_url: retourKo,
+      });
+      return json({ url: session.url });
+    }
+
     // ---------- Abonnement (pour soi : prélèvement mensuel ou annuel ; offert : paiement unique) ----------
     if (b.type === 'abonnement') {
       // formules grand public + offres professionnelles (contenus/offres-pro.js)

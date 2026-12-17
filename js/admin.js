@@ -22,6 +22,7 @@
     { key: 'CASA_JOUEURS', label: 'Joueurs', desc: 'Joueurs, entraîneurs et arbitres : nom, numéro, poste, club, photo. Les joueurs des clubs pros normands viennent aussi de contenus/joueurs-libres.js : pour en masquer un, ajoutez-le ici avec le même identifiant (wd-q…) et cochez « masquer ».', item: 'name' },
     { key: 'CASA_PARTENAIRES', label: 'Partenaires', desc: 'Les partenaires affichés sur la page Partenaires : nom, secteur, avantage offert.', item: 'name' },
     { key: 'CASA_ABONNEMENTS', label: 'Abonnements', desc: 'Les formules BE+ et La Gazette : nom, prix TTC au mois et à l’année, avantages. « famille » = nombre de comptes, « jeunes » = case à cocher sur l’âge, « masque » = formule retirée de la vente (les abonnés gardent leur accès). Ne changez pas les identifiants.', item: 'name' },
+    { key: 'CASA_CLOUD_OFFRES', label: 'BE+ Cloud : offres', desc: 'Les capacités de stockage de BE+ Cloud (Ma trajectoire) : nom, capacité en Go (« go »), prix TTC au mois, à l’année et en achat unique valable 1 an (« achat », 0 = non proposé), avantages. « masque » = retirée de la vente (les abonnés la gardent). « surDevis » = pack club sans paiement en ligne. Ne changez pas l’identifiant d’une offre déjà vendue (il commence par cloud-). Les comptes, codes et packs club se gèrent dans l’onglet « BE+ Cloud ».', item: 'name' },
     { key: 'CASA_OFFRES_PRO', label: 'Offres pro (payables en ligne)', desc: 'Club PRO, Club PRO + Analyse vidéo et Analyse vidéo Pro : nom, prix TTC au mois et à l’année, avantages. Ne changez pas les identifiants (club-pro, club-pro-video, ar-pro).', item: 'name' },
     { key: 'CASA_TARIFS', label: 'Tarifs pros (sur devis)', desc: 'Les prix affichés pour les partenaires (Club, Or, Platinum, à la carte), la couverture des clubs, les collectivités, les Trophées BE+ et les sportifs. Réglés par devis et facture : le prix est écrit tel quel (« 120 € ») avec HT ou TTC.' },
     { key: 'CASA_CLUBHOUSE', label: 'Club House', desc: 'Le message de bienvenue et le sondage de la semaine (question vide = pas de sondage).' },
@@ -70,6 +71,7 @@
     CASA_PARTENAIRES: { id: '', name: '', mono: '', logo: '', logoFond: '#ffffff', murImage: '', sector: '', city: '', tier: 'Club', color: '#163a5f', since: 2026, perk: '', adresse: '', telephone: '', email: '', horaires: '', desc: '', site: '', app: '', clubs: [], principal: [], real: true },
     CASA_ABONNEMENTS: { id: '', name: '', mois: 0, an: 0, perks: [''], casab: false, gazette: '', paper: false, famille: 0, jeunes: false, masque: false },
     CASA_OFFRES_PRO: { id: '', name: '', mois: 0, an: 0, perks: [''], clubPro: false, arPro: false, casab: false, gazette: null, paper: false },
+    CASA_CLOUD_OFFRES: { id: 'cloud-', name: '', go: 0, mois: 0, an: 0, achat: 0, perks: [''], masque: false, surDevis: false },
     CASA_CULTURE: { salle: '3', title: '', author: '', year: '', technique: '', img: '', alt: '', text: '' }
   };
   // Modèle d'un élément ajouté dans une sous-liste vide
@@ -556,7 +558,7 @@
     // Fenêtres ouvertes par-dessus (assistant IA, rognage) : gardées quand l'espace se redessine
     var garder = Array.prototype.slice.call(root.children).filter(function (c) { return c.classList && c.classList.contains('cba-keep'); });
     root.textContent = '';
-    var tabs = [['msg', 'Messagerie', unread()], ['content', 'Contenus du site', 0], ['sport', 'Résultats', 0], ['direct', 'Direct BE+', 0], ['img', 'Images', 0], ['subs', 'Abonnés', 0], ['carnet', 'Carnet de contacts', 0], ['parts', 'Fiches partenaires', window.CasaEspacePartenaire ? window.CasaEspacePartenaire.adminEnAttente() : 0], ['clics', 'Clics boutiques', 0], ['notif', 'Notifications', 0], ['diapos', 'Diapos', 0], ['valid', 'Demandes à valider', pendingVal()], ['team', 'Équipe et accès', pendingReqs()], ['help', 'Aide', 0]];
+    var tabs = [['msg', 'Messagerie', unread()], ['content', 'Contenus du site', 0], ['sport', 'Résultats', 0], ['direct', 'Direct BE+', 0], ['img', 'Images', 0], ['subs', 'Abonnés', 0], ['cloud', 'BE+ Cloud', 0], ['carnet', 'Carnet de contacts', 0], ['parts', 'Fiches partenaires', window.CasaEspacePartenaire ? window.CasaEspacePartenaire.adminEnAttente() : 0], ['clics', 'Clics boutiques', 0], ['notif', 'Notifications', 0], ['diapos', 'Diapos', 0], ['valid', 'Demandes à valider', pendingVal()], ['team', 'Équipe et accès', pendingReqs()], ['help', 'Aide', 0]];
     // Onglets en panneau latéral gauche (même style que le menu « Plus » du site) : toujours visible sur grand écran, tiroir sur téléphone
     var cur = tabs.filter(function (t) { return t[0] === S.tab; })[0] || tabs[0];
     var alerts = tabs.reduce(function (n, t) { return n + (t[2] || 0); }, 0);
@@ -584,7 +586,7 @@
     var w = E('div', { class: 'cba-wrap' });
     if (S.setup === 'sql') add(w, E('div', { class: 'cba-note' }, E('strong', {}, 'Une étape à faire une seule fois. '), 'La base de l’espace administrateur n’est pas encore installée : ouvrez Supabase › SQL Editor › New query, collez le contenu du fichier supabase/administration.sql du dépôt, puis cliquez « Run ». Rechargez ensuite cette page. (Guide : docs/ESPACE-ADMIN.md)'));
     else if (S.setup === 'norole') add(w, E('div', { class: 'cba-note' }, 'Votre compte n’est pas reconnu comme administrateur par Supabase : vérifiez que votre adresse e-mail est confirmée et qu’elle figure dans la table « equipe » avec le rôle admin.'));
-    add(w, ({ msg: viewMsg, content: viewContent, sport: viewSport, direct: viewDirect, img: viewImages, subs: viewSubs, carnet: viewCarnet, parts: viewParts, clics: viewClics, notif: viewNotif, diapos: viewDiapos, valid: viewValid, team: viewTeam, help: viewHelp })[S.tab]());
+    add(w, ({ msg: viewMsg, content: viewContent, sport: viewSport, direct: viewDirect, img: viewImages, subs: viewSubs, cloud: viewCloud, carnet: viewCarnet, parts: viewParts, clics: viewClics, notif: viewNotif, diapos: viewDiapos, valid: viewValid, team: viewTeam, help: viewHelp })[S.tab]());
     add(body, w); add(main, body);
     body.scrollTop = y;
     garder.forEach(function (c) { root.appendChild(c); });
@@ -2984,6 +2986,14 @@
     var a = E('a', { href: URL.createObjectURL(blob), download: 'carnet-contacts-casa-besports.csv' }); document.body.appendChild(a); a.click();
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
   }
+  // ================= BE+ CLOUD (js/cloud-admin.js, supabase/cloud.sql) =================
+  function viewCloud() {
+    var box = E('div', { class: 'cba-cloud' }, E('p', { class: 'cba-sub' }, 'Chargement de BE+ Cloud…'));
+    var monter = function () { if (window.CasaCloudAdmin) window.CasaCloudAdmin.monter(box, { toast: toast }); };
+    if (window.CasaCloudAdmin) setTimeout(monter, 0);
+    else if (window.CasaCharge && window.CASA_LIBS && window.CASA_LIBS.cloudAdmin) window.CasaCharge(window.CASA_LIBS.cloudAdmin).then(monter, function () { box.textContent = 'BE+ Cloud n’a pas pu se charger. Vérifiez votre connexion.'; });
+    return E('div', {}, E('h1', { class: 'cba-h' }, 'BE+ Cloud'), box);
+  }
   function viewCarnet() {
     var head = [E('h1', { class: 'cba-h' }, 'Carnet de contacts'),
       E('p', { class: 'cba-sub' }, 'Les personnes avec qui vous traitez directement : clubs, associations, entreprises, villes et collectivités, médias, partenaires et contacts utiles. Ajoutez-les depuis l’onglet Abonnés avec « Ajouter aux contacts », ou à la main avec « Nouveau contact » pour quelqu’un qui n’est pas inscrit sur le site.'),
@@ -3760,6 +3770,13 @@
       'Étiquettes de la rédaction : Rédacteur, Chef d’édition, Correspondant de club (rattaché à un club).',
       '« Offres et postes » : offrir une formule (BE+, La Gazette, Club PRO, Analyse vidéo…) sans paiement, pour 1, 3, 6, 12 mois ou sans fin, et placer la personne dans le Vestiaire d’un club comme joueur, parent, encadrant ou coach / staff. L’accès s’applique à sa prochaine ouverture du site.',
       'Ces coordonnées sont réservées à Casa Besports (RGPD) : ne les copiez pas ailleurs.'] },
+    { t: 'BE+ Cloud', tab: 'cloud', p: [
+      'L’espace de stockage personnel des abonnés, dans Ma trajectoire : vidéos de matchs, entraînements, photos, PDF, CV, statistiques. Les fichiers sont chez Cloudflare R2, les droits sont vérifiés par Supabase.',
+      'Tableau de bord : stockage utilisé, coût estimé, téléchargements, revenus, signalements et incidents.',
+      'Comptes : « Donner un accès » à une adresse e-mail (Go, durée), capacité imposée, suspension, protection des mineurs, accord parental, recruteur vérifié ; chaque accès se modifie, se suspend ou se révoque.',
+      'Codes et packs club : codes promo (capacité, durée, nombre d’utilisations) et packs club (places, Go par joueur, code à donner au club).',
+      'Signalements : vous voyez seulement les fichiers signalés, pour les retirer ou classer le signalement. Les offres et prix : Contenus du site › « BE+ Cloud : offres ».',
+      'À faire une fois : supabase/cloud.sql, l’espace R2, la fonction « cloud » et ses secrets (docs/BE-PLUS-CLOUD.md).'] },
     { t: 'Carnet de contacts', tab: 'carnet', p: [
       'Votre carnet personnel des personnes avec qui vous traitez directement : clubs, associations, entreprises, villes et collectivités, médias, partenaires, contacts utiles. Vous seul le voyez.',
       'Pour y mettre un abonné : onglet Abonnés, fiche de la personne, « ＋ Ajouter aux contacts », choisissez la catégorie, complétez la structure, la fonction et vos notes, puis « Ajouter au carnet ». Pour quelqu’un qui n’est pas inscrit : « ＋ Nouveau contact ».',
