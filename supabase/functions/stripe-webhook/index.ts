@@ -1,4 +1,4 @@
-// Casa Besports — Stripe prévient le site à chaque paiement (abonnement, renouvellement, résiliation, commande).
+// Casa Besports — Stripe prévient le site à chaque paiement (abonnement, renouvellement, résiliation, commande, BE+ Cloud).
 // Déploiement : voir docs/PAIEMENTS.md (Supabase › Edge Functions › nom « stripe-webhook », « Verify JWT » DÉSACTIVÉ).
 // Secrets à créer dans Supabase › Edge Functions › Secrets :
 //   STRIPE_SECRET_KEY       clé secrète Stripe (la même que pour la fonction « paiement »)
@@ -44,6 +44,10 @@ async function formule(id: string): Promise<any> {
         new Function('window', await (await fetch(SITE + '/contenus/offres-pro.js')).text())(w);
         if (Array.isArray(w.CASA_OFFRES_PRO)) liste = liste.concat(w.CASA_OFFRES_PRO as any[]);
       }
+      if (!liste.some((p) => p?.id === id) && id.startsWith('cloud-')) {
+        new Function('window', await (await fetch(SITE + '/contenus/cloud.js')).text())(w);
+        if (Array.isArray(w.CASA_CLOUD_OFFRES)) liste = liste.concat(w.CASA_CLOUD_OFFRES as any[]);
+      }
     } catch (_) { /* site injoignable */ }
   }
   return liste.find((p) => p?.id === id) || { id, name: id, perks: [] };
@@ -88,6 +92,14 @@ ${P(esc(fin))}${P('À très vite au bord du terrain,<br><strong>L’équipe Casa
   else await sb.from('messages').insert({ source: 'Paiement', sens: 'envoye', destinataire: o.email, sujet, message: text, lu: true, traite: true });
 }
 
+// BE+ Cloud : un accès par paiement (une seule fois, même si Stripe renvoie l'avis)
+async function accesCloud(a: Record<string, unknown>) {
+  const { data: deja } = await sb.from('cloud_acces').select('id').eq('stripe_session', a.stripe_session as string).limit(1);
+  if (deja?.length) return;
+  const { error } = await sb.from('cloud_acces').insert(a);
+  if (error) throw error;
+}
+
 async function sessionPayee(s: any) {
   if (s.payment_status !== 'paid' && s.payment_status !== 'no_payment_required') return; // virement en attente : on attend async_payment_succeeded
   const md = s.metadata || {};
@@ -113,8 +125,19 @@ async function sessionPayee(s: any) {
       const { error } = await sb.from('abonnements').upsert({ ...base, statut: sub.status, resiliation_prevue: !!sub.cancel_at_period_end, fin: finDe(sub), stripe_subscription: sub.id }, { onConflict: 'stripe_subscription' });
       if (error) throw error;
       if (!deja?.length) await bienvenue({ email: base.email, prenom: prenomDe(md.nom || s.customer_details?.name), formule: base.formule, periode: base.periode, cadeau: false }).catch((e) => console.error(e));
+      // BE+ Cloud : ouvre l'espace de stockage (actif tant que Stripe dit l'abonnement actif, supabase/cloud.sql)
+      if (String(base.formule).startsWith('cloud-') && md.user_id && Number(md.cloud_go) > 0) await accesCloud({ user_id: md.user_id, source: 'abonnement', quota: Math.round(Number(md.cloud_go) * 1073741824), offre: base.formule, stripe_subscription: sub.id, stripe_session: s.id, montant: (s.amount_total || 0) / 100 });
       await avis('Nouvel abonné : ' + base.formule, `${base.email} s'abonne à « ${base.formule} » (${base.periode === 'an' ? 'annuel' : 'mensuel'}), ${eur(s.amount_total)}.${base.adresse ? '\nAdresse (Gazette papier) : ' + base.adresse : ''}`, base.nom, base.email);
     }
+    return;
+  }
+
+  // BE+ Cloud acheté une fois : capacité valable 1 an, sans renouvellement
+  if (md.type === 'cloud-achat') {
+    if (!md.user_id || !(Number(md.go) > 0)) throw new Error('Achat BE+ Cloud sans compte ou sans capacité');
+    const fin = new Date(); fin.setFullYear(fin.getFullYear() + 1);
+    await accesCloud({ user_id: md.user_id, source: 'achat', quota: Math.round(Number(md.go) * 1073741824), offre: md.offre, fin: fin.toISOString(), stripe_session: s.id, montant: (s.amount_total || 0) / 100 });
+    await avis('BE+ Cloud acheté : ' + md.offre, `${email || md.email} a acheté « ${md.offre} » (${md.go} Go pendant 1 an), ${eur(s.amount_total)}.`, s.customer_details?.name, email || md.email);
     return;
   }
 

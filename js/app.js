@@ -284,6 +284,9 @@ class Component extends DCLogic {
     try { document.documentElement.setAttribute('data-cb-theme', this.state.theme); } catch (e) {}
     try {
       const r0 = cbParseRoute(location.hash); if (r0 && r0.view !== 'home' && r0.view !== 'admin' && r0.view !== 'studio') setTimeout(() => this.go(r0.view, r0), 0);
+      // BE+ Cloud : #/cloud ouvre l'espace (retour de paiement), #/cloud/lien/<jeton> ouvre un fichier partagé par lien temporaire
+      this._cloudHash = () => { const m = String(location.hash || '').match(/^#\/cloud(?:\/lien\/([A-Za-z0-9_-]{32,64}))?\/?$/); if (!m) return; if (m[1]) this.openCloud({ lien: m[1] }); else { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} if (!(window.CasaPaiement && window.CasaPaiement.retour && window.CasaPaiement.retour.type === 'cloud')) setTimeout(() => this.openCloud({}), 600); } };
+      this._cloudHash(); window.addEventListener('hashchange', this._cloudHash);
       this._onPop = () => { let r = cbParseRoute(location.hash) || { view: 'home' }; if (r.view === 'product' && !this.prodExists(r.productId)) r = { view: 'shop' }; if (r.view === 'video' && r.videoId === 'analyse') { this.go('video', r); return; } if (r.view === 'admin') return; if (r.view === 'studio' && !this.state.role) r.view = 'home'; this.setState(Object.assign({ menuOpen: false, moreOpen: false, searchOpen: false }, r)); this.setTitle(Object.assign({}, this.state, r)); try { window.scrollTo(0, 0); } catch (e) {} };
       window.addEventListener('popstate', this._onPop);
     } catch (e) {}
@@ -1691,6 +1694,22 @@ class Component extends DCLogic {
     if (!window.CasaDiapos) return;
     window.CasaDiapos.open({ deck: deck || 'presentation', n: o.n || 1, lecture: !!o.lecture, stats: this.diaposStats(), say: (t) => this.say(t) });
   }
+  // BE+ Cloud (js/cloud.js) : l'espace de stockage personnel rattaché à Ma trajectoire, chargé à la demande
+  openCloud(o) {
+    o = o || {};
+    if (typeof window === 'undefined') return;
+    if (!window.CasaCloud && window.CasaCharge && !this._clLoad) {
+      this._clLoad = true; this.say('Ouverture de BE+ Cloud…');
+      window.CasaCharge(window.CASA_LIBS.cloud).then(() => { this._clLoad = false; this.openCloud(o); }).catch(() => { this._clLoad = false; this.say('BE+ Cloud n’a pas pu se charger. Vérifiez votre connexion.'); });
+      return;
+    }
+    if (!window.CasaCloud) return;
+    window.CasaCloudLogin = () => this.setState({ loginOpen: true, linkSent: false });
+    window.CasaCloudContact = (sujet) => this.go('contact', { subject: sujet, profile: 'Club', contactSent: false, formError: '' });
+    window.CasaCloudSay = (m) => this.say(m);
+    if (o.lien) { window.CasaCloud.ouvrirLien(o.lien); return; }
+    window.CasaCloud.open({ say: (m) => this.say(m), cleTraj: 'cb-trajectoire:' + this.profileKey() }, { vue: o.vue, fichier: o.fichier });
+  }
   openTrajectoire(o) {
     o = o || {};
     if (typeof window === 'undefined') return;
@@ -1703,6 +1722,7 @@ class Component extends DCLogic {
     const s = this.state, prof = s.cvProf || {}, cv = prof.cv || {};
     const nom = o.nom || [cv.prenom, cv.nom].filter(Boolean).join(' ') || s.name || '';
     window.CasaTrajectoire.open({ cle: this.profileKey(), nom, discipline: o.discipline || '', club: o.club || '', photo: o.photo || prof.photo || '', say: (m) => this.say(m),
+      cloud: (x) => this.openCloud(x || {}), chargerCloud: () => (window.CasaCloud ? Promise.resolve(window.CasaCloud) : window.CasaCharge(window.CASA_LIBS.cloud).then(() => window.CasaCloud)),
       envoyer: (texte, p) => {
         const email = (s.email || (window.CasaAuth && window.CasaAuth.user && window.CasaAuth.user.email) || '').trim();
         if (!email) { this.setState({ loginOpen: true, linkSent: false }); return Promise.resolve(false); }
@@ -1933,6 +1953,7 @@ class Component extends DCLogic {
         return;
       }
       if (r.type === 'livre') { if (window.CasaBibliotheque) window.CasaBibliotheque.retourPaiement(this, r); return; }
+      if (r.type === 'cloud') { this.say(r.etat === 'annule' ? 'Paiement annulé : rien n’a été débité.' : 'Paiement reçu : votre capacité BE+ Cloud s’active dans quelques secondes.'); setTimeout(() => this.openCloud({ vue: 'espace' }), 2500); return; }
       if (r.type === 'commande') { P.oublierPanier(); this.setState({ view: 'order', orderDone: true, orderNo: r.numero, orderPaid: true, cart: [] }); this.say('Paiement reçu. Merci !'); setTimeout(() => this.loadPaid(), 4000); return; }
       if (r.cadeau) { this.say('Paiement reçu : l’abonnement offert est activé pour votre proche. Il lui suffit de créer son compte avec son adresse e-mail.'); return; }
       this._waitPaid = r.formule; this.say('Paiement reçu. Activation de votre abonnement…');
@@ -3101,7 +3122,7 @@ class Component extends DCLogic {
       ['Partenaires', 'partners', 'partenaires sponsors'], ['Casa PRO', 'work', 'pro clubs marques collectivités analyse vidéo'], ['À propos', 'about', 'à propos histoire équipe'],
       ['Contact', 'contact', 'contact écrire message'], ['Mon espace', 'account', 'mon espace compte profil réglages invitations confidentialité'],
       ['Me retrouver et m’ajouter', 'account', 'confidentialité invitations ajout direct demande retrouver nom'], ['Mon quotidien', 'private', 'quotidien agenda listes budget journée'],
-      ['Mon CV', 'cv', 'cv curriculum certification'], ['Ma trajectoire', 'trajectoire', 'trajectoire stats statistiques progression athlète'],
+      ['Mon CV', 'cv', 'cv curriculum certification'], ['Ma trajectoire', 'trajectoire', 'trajectoire stats statistiques progression athlète'], ['BE+ Cloud', 'cloud', 'cloud stockage videos vidéos fichiers matchs sauvegarde'],
       ['Mon badge BE+', 'badge:mon', 'badge correspondant'], ['Trombinoscope des correspondants', 'badge:trombi', 'trombinoscope correspondants badges'],
       ['Vérifier une carte membre', 'verifier', 'vérifier carte certificat'], ['L’application', 'app', 'application installer téléphone'], ['Informations légales', 'legal', 'mentions légales cgv confidentialité']
     ].concat(s.role === 'admin' ? [['Administration', 'admin', 'admin administration abonnés gestion']] : []).concat(s.role ? [['Rédaction', 'studio', 'rédaction articles écrire']] : []);
@@ -3109,7 +3130,7 @@ class Component extends DCLogic {
       this.setState({ searchOpen: false });
       if (v === 'clubhouse:discussions') this.go('clubhouse', { chTab: 'discussions' }); else if (v === 'clubhouse:carte') this.go('carte');
       else if (v === 'videos:analyse') this.go('video', { videoId: 'analyse' });
-      else if (v === 'ar:lineup') this.openAR('lineup'); else if (v === 'ar:banc') this.openAR('banc'); else if (v === 'lineup') this.openLineup({}); else if (v === 'trajectoire') this.openTrajectoire({});
+      else if (v === 'ar:lineup') this.openAR('lineup'); else if (v === 'ar:banc') this.openAR('banc'); else if (v === 'lineup') this.openLineup({}); else if (v === 'trajectoire') this.openTrajectoire({}); else if (v === 'cloud') this.openCloud({});
       else if (v === 'culture:parcours') this.go('culture', { cuTab: 'parcours' }); else if (v === 'offers:gazette') this.go('offers', { offerTab: 'La Gazette' });
       else if (v === 'badge:mon') { if (window.CasaBadge) window.CasaBadge.ouvrir(); } else if (v === 'badge:trombi') { if (window.CasaBadge) window.CasaBadge.trombinoscope(); }
       else this.go(v);
@@ -4137,7 +4158,7 @@ class Component extends DCLogic {
       mb: { q: s.mbQ || '', onQ: (e) => this.setState({ mbQ: e.target.value, mbRes: null }), check: () => this.checkMember(s.mbQ), busy: s.mbRes === 'busy',
         ok: s.mbRes === 'ok', off: s.mbRes === 'off', none: s.mbRes === 'none', bad: s.mbRes === 'bad', format: s.mbRes === 'format',
         prenom: (s.mbInfo && s.mbInfo.prenom) || 'Membre', depuis: s.mbInfo && s.mbInfo.depuis ? 'Membre depuis ' + new Date(s.mbInfo.depuis).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }) : '' },
-      rs: RS, cvv: CVV, isCv: V === 'cv', isVerifier: V === 'verifier', goCv: () => this.go('cv'), goTrajectoire: () => this.openTrajectoire(), goVerifier: () => this.go('verifier', { verifId: '' }),
+      rs: RS, cvv: CVV, isCv: V === 'cv', isVerifier: V === 'verifier', goCv: () => this.go('cv'), goTrajectoire: () => this.openTrajectoire(), goCloud: () => this.openCloud({}), goVerifier: () => this.go('verifier', { verifId: '' }),
       hasAvatar: !!CVV.avatar, avatar: CVV.avatar, showInitial: s.loggedIn && !CVV.avatar,
       isClubRole, notClubRole: !isClubRole, canReseau, stReseau: s.studioTab === 'reseau' && canReseau, stClubAny: isClubRole && ['club', 'clist', 'fiche', 'charte', 'cedit'].indexOf(s.studioTab) >= 0,
       newPostLabel: isClubRole ? 'Nouveau contenu' : 'Nouvel article',

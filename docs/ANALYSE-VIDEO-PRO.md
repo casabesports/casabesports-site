@@ -86,3 +86,7 @@ Il faut alors envoyer des images de la vidéo à un service payant. Ordre de gra
 un match de 90 minutes = environ 540 images (une toutes les 10 secondes), réduites en 640 × 360,
 soit environ 170 000 « jetons » → **environ 0,02 € avec le modèle léger, 0,35 € avec le modèle intermédiaire** par analyse complète,
 plus une clé API Anthropic et une fonction serveur. Le visionnage reste sur l'appareil tant que cette option n'est pas branchée.
+
+## Enregistrement dans BE+ Cloud
+
+Dans le rapport, « ☁ Enregistrer dans BE+ Cloud » enregistre l analyse (fichier JSON `be-plus-analyse-video` v1 : actions, séquences, possession, dessins, objectif, à retenir) et, si on le souhaite, la vidéo, dans la catégorie « Analyse vidéo ». Point d accroche pour les futures analyses automatiques : `CasaCloud.enregistrer(blob, meta)` (voir `js/cloud.js`). Mise en service : `docs/BE-PLUS-CLOUD.md`.
