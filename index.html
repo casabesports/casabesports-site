@@ -310,8 +310,6 @@ a.of-sp-c:hover { border-color: var(--ink); }
 .of-fam-add { display: flex; flex-wrap: wrap; gap: .6rem; align-items: flex-end; margin-top: .8rem; }
 
 /* ===== Bouton « Partager » (en-tête + menu) et sa fenêtre : remplace le partage du navigateur dans l'appli installée (js/partager.js) ===== */
-.mn-share { display: flex; align-items: center; gap: .7rem; width: 100%; background: none; border: 0; border-bottom: 1px solid rgba(255, 255, 255, .08); padding: .3rem 0 .8rem; margin-bottom: .7rem; color: var(--gold-text, #f2b33d); cursor: pointer; font: inherit; font-size: 14px; font-weight: 600; text-align: left; }
-.mn-share:hover span, .mn-share:focus-visible span { text-decoration: underline; text-underline-offset: 3px; }
 .pg-root { position: fixed; inset: 0; z-index: 9000; display: flex; align-items: flex-end; justify-content: center; }
 .pg-ov { position: absolute; inset: 0; background: rgba(4, 12, 20, .55); backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); animation: pgFade .2s ease both; }
 .pg-box { position: relative; width: min(520px, 100%); max-height: calc(100dvh - 24px - env(safe-area-inset-top, 0px)); overflow-y: auto; overscroll-behavior: contain; background: #10283a; color: #fff; padding: .6rem 1.3rem calc(1.2rem + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -20px 60px -20px rgba(0, 0, 0, .6); border-top: 2px solid #f2b33d; animation: pgUp .26s cubic-bezier(.2, .8, .2, 1) both; font-family: 'Barlow', system-ui, sans-serif; }
@@ -5740,7 +5738,6 @@ img, video, canvas, svg { max-width: 100%; }
       </sc-for>
     </nav>
     <div class="mn-side-f">
-      <button type="button" class="mn-share" onClick="{{partagerPage}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"></path><path d="M7.5 7.5 12 3l4.5 4.5"></path><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"></path></svg><span>Partager cette page, un lien ou un fichier</span></button>
       <button type="button" class="mn-acc" onClick="{{accountClick}}">
         <span class="mn-acc-i" aria-hidden="true"><sc-if value="{{loggedIn}}" hint-placeholder-val="{{ false }}">{{initial}}</sc-if><sc-if value="{{loggedOut}}" hint-placeholder-val="{{ true }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg></sc-if></span>
         <span class="mn-acc-t"><strong>{{accountLabel}}</strong><sc-if value="{{loggedIn}}" hint-placeholder-val="{{ false }}"><span>Profil, abonnements et réglages</span></sc-if><sc-if value="{{loggedOut}}" hint-placeholder-val="{{ true }}"><span>Se connecter ou créer un compte</span></sc-if></span>
