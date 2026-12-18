@@ -1738,6 +1738,7 @@ class Component extends DCLogic {
     const s = this.state, prof = s.cvProf || {}, cv = prof.cv || {};
     const nom = o.nom || [cv.prenom, cv.nom].filter(Boolean).join(' ') || s.name || '';
     window.CasaTrajectoire.open({ cle: this.profileKey(), nom, discipline: o.discipline || '', club: o.club || '', photo: o.photo || prof.photo || '', say: (m) => this.say(m),
+      be: this.pcPlus(), offres: () => this.go('offers', { offerTab: 'BE+' }),
       cloud: (x) => this.openCloud(x || {}), chargerCloud: () => (window.CasaCloud ? Promise.resolve(window.CasaCloud) : window.CasaCharge(window.CASA_LIBS.cloud).then(() => window.CasaCloud)),
       envoyer: (texte, p) => {
         const email = (s.email || (window.CasaAuth && window.CasaAuth.user && window.CasaAuth.user.email) || '').trim();

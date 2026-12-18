@@ -4,6 +4,7 @@
  *    tennis, tennis de table, badminton, judo), ou performances chronométrées / mesurées (natation, athlétisme, course et trail, cyclisme).
  *  - Tableau de bord : indice de forme, totaux, moyennes, ratios de la discipline, courbe de progression.
  *  - Le « futur » : projection de fin de saison pour chaque objectif, rythme à tenir, date estimée d'un record visé.
+ *  - Entraînements au poids du corps (js/entrainements.js) : séances guidées qui alimentent Forme et charge.
  *  - Forme et charge : bilan du jour (forme, sommeil, douleur) et charge d'entraînement (durée × intensité),
  *    rapport charge de la semaine / charge habituelle. Repères indicatifs, jamais un avis médical.
  * Rien n'est inventé : tout vient de ce que l'athlète saisit. Les calculs sont expliqués à l'écran.
@@ -111,7 +112,7 @@ var CasaTrajectoire = (function () {
   function vide() { return { v: 1, profil: { nom: '', discipline: '', poste: '', club: '', finSaison: finSaisonDefaut(), matchsPrevus: '' }, matchs: [], perfs: [], bilans: [], seances: [], objectifs: [], carriere: [], maj: 0 }; }
   function lire(k) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
   function ecrire(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
-  function propre(d) { var o = vide(); d = d || {}; o.profil = Object.assign(o.profil, d.profil || {}); ['matchs', 'perfs', 'bilans', 'seances', 'objectifs', 'carriere'].forEach(function (k) { o[k] = Array.isArray(d[k]) ? d[k].slice(0, 400) : []; }); o.maj = d.maj || 0; return o; }
+  function propre(d) { var o = vide(); d = d || {}; o.profil = Object.assign(o.profil, d.profil || {}); ['matchs', 'perfs', 'bilans', 'seances', 'objectifs', 'carriere'].forEach(function (k) { o[k] = Array.isArray(d[k]) ? d[k].slice(0, 400) : []; }); o.maj = d.maj || 0; if (d.entr && typeof d.entr === 'object') o.entr = d.entr; return o; }
   function sauver() {
     st.d.maj = Date.now(); ecrire(st.key, st.d);
     if (!A() || !moi() || st.sqlMissing) return;
@@ -251,7 +252,7 @@ var CasaTrajectoire = (function () {
     if (!st.d.profil.discipline && ctx.discipline) { var dk = cleDisc(ctx.discipline); if (dk) st.d.profil.discipline = dk; }
     if (!st.d.profil.club && ctx.club) st.d.profil.club = ctx.club;
     if (opts.vue) st.vue = opts.vue;
-    st.onKey = function (e) { if (e.key === 'Escape') { if (root.querySelector('.tj-modal')) fermerModal(); else fermer(); } };
+    st.onKey = function (e) { if (e.key === 'Escape' && !document.querySelector('.en-modal, .en-jeu')) { if (root.querySelector('.tj-modal')) fermerModal(); else fermer(); } };
     document.addEventListener('keydown', st.onKey); document.body.style.overflow = 'hidden';
     document.body.appendChild(root); draw();
     lireCompte().then(function () { if (st) draw(); });
@@ -266,7 +267,7 @@ var CasaTrajectoire = (function () {
 
   function draw() {
     if (!st) return; var r = st.root, p = st.d.profil, d = D(); r.innerHTML = '';
-    var onglets = !d ? [] : [['bord', 'Tableau de bord'], [d.type === 'perf' ? 'perfs' : 'matchs', d.type === 'perf' ? 'Mes performances' : 'Mes matchs'], ['forme', 'Forme et charge'], ['objectifs', 'Objectifs'], ['chrono', 'Chronologie'], ['cloud', 'BE+ Cloud'], ['profil', 'Mon profil']];
+    var onglets = !d ? [] : [['bord', 'Tableau de bord'], [d.type === 'perf' ? 'perfs' : 'matchs', d.type === 'perf' ? 'Mes performances' : 'Mes matchs'], ['entr', 'Entraînements'], ['forme', 'Forme et charge'], ['objectifs', 'Objectifs'], ['chrono', 'Chronologie'], ['cloud', 'BE+ Cloud'], ['profil', 'Mon profil']];
     add(r, el('header', { class: 'tj-top' },
       el('div', { class: 'tj-brand' }, el('span', { class: 'tj-k' }, 'BE+ · Suivi de l’athlète'), el('b', null, 'Ma trajectoire')),
       el('span', { class: 'tj-sync', 'aria-live': 'polite' }, st.synchro || ''),
@@ -276,10 +277,18 @@ var CasaTrajectoire = (function () {
     if (!d || st.vue === 'profil') { add(wrap, vueProfil(!d)); return; }
     if (st.vue === 'matchs') add(wrap, vueMatchs());
     else if (st.vue === 'perfs') add(wrap, vuePerfs());
+    else if (st.vue === 'entr') add(wrap, vueEntr());
     else if (st.vue === 'forme') add(wrap, vueForme());
     else if (st.vue === 'objectifs') add(wrap, vueObjectifs());
     else if (st.vue === 'chrono') add(wrap, vueChrono());
     else add(wrap, d.type === 'perf' ? bordPerf() : bordMatchs());
+  }
+
+  // ---------------------------------------------------------------- entraînements au poids du corps (js/entrainements.js)
+  function vueEntr() {
+    if (!window.CasaEntrainements) return info('Les entraînements n’ont pas pu se charger. Vérifiez votre connexion puis rouvrez Ma trajectoire.', true);
+    return window.CasaEntrainements.vue({ d: st.d, be: !!st.ctx.be, sauver: sauver, say: say, redraw: function () { var m = st.root.querySelector('.tj-main'), y = m ? m.scrollTop : 0; draw(); m = st.root.querySelector('.tj-main'); if (m) m.scrollTop = y; },
+      forme: indiceForme, allerForme: function () { aller('forme'); }, offres: st.ctx.offres ? function () { var f = st.ctx.offres; fermer(); f(); } : null });
   }
 
   // ---------------------------------------------------------------- chronologie de carrière (avec les vidéos de BE+ Cloud, js/cloud.js)
@@ -674,7 +683,7 @@ var CasaTrajectoire = (function () {
   function formSeance(x) {
     var o = x ? Object.assign({}, x) : { id: nid(), date: auj(), type: 'Entraînement', duree: '90', rpe: '6' };
     modal(x ? 'Modifier la séance' : 'Noter une séance', el('div', null,
-      el('div', { class: 'tj-cols' }, lab('Date', el('input', { class: 'tj-in', type: 'date', value: o.date, onchange: function (e) { o.date = e.target.value; } })), lab('Type', el('select', { class: 'tj-in', onchange: function (e) { o.type = e.target.value; } }, ['Entraînement', 'Match', 'Musculation', 'Footing', 'Récupération', 'Autre'].map(function (t) { return el('option', { value: t, selected: t === o.type ? 'selected' : null }, t); })))),
+      el('div', { class: 'tj-cols' }, lab('Date', el('input', { class: 'tj-in', type: 'date', value: o.date, onchange: function (e) { o.date = e.target.value; } })), lab('Type', el('select', { class: 'tj-in', onchange: function (e) { o.type = e.target.value; } }, ['Entraînement', 'Match', 'Poids du corps', 'Musculation', 'Footing', 'Récupération', 'Autre'].map(function (t) { return el('option', { value: t, selected: t === o.type ? 'selected' : null }, t); })))),
       champNum(o, 'duree', 'Durée (minutes)'), curseur(o, 'rpe', 'Intensité ressentie (1 très facile, 10 maximale)', 1, 10, 1, ' /10')), function () {
       if (!o.date || !num(o.duree)) { say('Indiquez la date et la durée.'); return; }
       o.duree = String(Math.min(600, Math.round(num(o.duree))));
