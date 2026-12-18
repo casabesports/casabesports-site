@@ -179,7 +179,7 @@ var CasaEntrainements = (function () {
     return out;
   }
 
-  // En-tête : « Un jour est un rêve, le jour un est une décision », fil or et anneau autour de la silhouette
+  // En-tête : anneau or autour de la silhouette
   function anneau(exId) {
     var w = el('div', { class: 'en-anneau' });
     var s = svgEl('svg', { viewBox: '0 0 200 200', class: 'en-anneau-svg', 'aria-hidden': 'true' });
@@ -196,9 +196,6 @@ var CasaEntrainements = (function () {
       el('div', { class: 'en-hero-t' },
         el('span', { class: 'en-k' }, 'BE+ · Poids du corps'),
         el('h1', { class: 'en-h1' }, 'Entraînements'),
-        el('div', { class: 'en-devise' },
-          el('p', null, el('b', null, 'Un jour'), el('span', null, 'c’est un rêve')), el('i', { class: 'en-fil', 'aria-hidden': 'true' }),
-          el('p', null, el('b', null, 'Jour un'), el('span', null, n ? 'c’était une décision · ' + n + ' séance' + (n > 1 ? 's' : '') + ' depuis' : 'c’est une décision'))),
         el('p', { class: 'en-lead' }, 'Les meilleures séances sans matériel, au salon ou dehors. Chaque séance guidée remplit votre courbe de forme et de charge.'),
         pref ? el('div', { class: 'en-tags' }, el('span', null, pref.lieu === 'tous' ? 'Intérieur et extérieur' : lieuTxt(pref.lieu)), el('span', null, niveauTxt(pref.niveau)), el('span', null, (pref.duree || 20) + ' min environ'),
           el('button', { type: 'button', class: 'en-lnk-w', onclick: reglages }, 'Modifier mes réglages')) : null),
@@ -609,9 +606,6 @@ var CasaEntrainements = (function () {
       '.en-hero{position:relative;overflow:hidden;display:grid;grid-template-columns:1fr minmax(200px,300px);gap:1rem;align-items:center;background:radial-gradient(80% 120% at 75% 30%,#1d4561 0%,#10283a 50%,#081621 100%);color:#fff;padding:1.4rem 1.3rem 1.3rem;border-bottom:3px solid var(--tj-sun,#f2b33d)}',
       '.en-hero:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.04),transparent 40%),repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 1px,transparent 1px 32px);pointer-events:none}.en-hero>*{position:relative}',
       '@media(max-width:700px){.en-hero{grid-template-columns:1fr}.en-anneau{order:-1;max-width:210px;margin:0 auto}}',
-      '.en-devise{display:flex;flex-direction:column;align-items:flex-start;gap:.15rem;margin:.6rem 0 .9rem}.en-devise p{margin:0;display:flex;flex-direction:column}',
-      '.en-devise b{font:700 clamp(15px,2.4vw,18px)/1.1 "League Spartan",sans-serif;text-transform:uppercase;letter-spacing:.32em;color:var(--tj-sun,#f2b33d)}.en-devise span{font:600 11.5px/1.4 Inter,sans-serif;text-transform:uppercase;letter-spacing:.2em;color:#c9d6dc}',
-      '.en-fil{display:block;width:1px;height:26px;background:var(--tj-sun,#f2b33d);margin:.35rem 0 .35rem 2.4rem;position:relative}.en-fil:after{content:"";position:absolute;left:-2.5px;bottom:-3px;width:6px;height:6px;border-radius:50%;background:var(--tj-sun,#f2b33d)}',
       '.en-anneau{position:relative;width:100%;aspect-ratio:1}.en-anneau-svg{position:absolute;inset:0;width:100%;height:100%}.en-anneau-f{position:absolute;inset:20% 16% 14%}',
       '.en-ring{fill:none;stroke:var(--tj-sun,#f2b33d);stroke-width:1.6;filter:drop-shadow(0 0 6px rgba(242,179,61,.55))}.en-ring-d{fill:none;stroke:rgba(242,179,61,.25);stroke-width:1;stroke-dasharray:1 5}.en-ring-t{stroke:rgba(242,179,61,.6);stroke-width:1}.en-ring-p{fill:var(--tj-sun,#f2b33d)}',
       '.en-anneau .en-os{stroke:#fff}.en-anneau .en-tete{fill:#fff}.en-anneau .is-loin{stroke:rgba(255,255,255,.45)}.en-anneau .en-sol{stroke:rgba(242,179,61,.5)}',
@@ -635,7 +629,7 @@ var CasaEntrainements = (function () {
       '@media(max-width:700px){.en-recup{text-align:left}.en-recup-g{grid-template-columns:1fr;gap:0}.en-recup-g:before{left:2.55rem;right:auto;top:.6rem;bottom:.6rem;width:1px;height:auto;background:linear-gradient(180deg,transparent,var(--tj-sun,#f2b33d) 6%,var(--tj-sun,#f2b33d) 94%,transparent)}',
       '.en-recup-g li{display:grid;grid-template-columns:2rem 1.2rem 1fr;grid-template-rows:auto auto auto;column-gap:.6rem;align-items:start;padding:.4rem 0}.en-recup-n{grid-row:1/4;font-size:18px;padding-top:.1rem}.en-recup-p{grid-row:1/4;margin:.3rem 0 0}.en-recup-g strong,.en-recup-q,.en-recup-g p{grid-column:3}}',
       '.en-recup-d{margin:1.1rem 0 0;font:600 11.5px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.28em;color:var(--tj-sun,#f2b33d)}',
-      '.en-h1{font:800 clamp(1.8rem,5vw,2.7rem)/1 "League Spartan",sans-serif;text-transform:uppercase;margin:.3rem 0 .4rem}',
+      '.en-h1{font:800 clamp(1.8rem,5vw,2.7rem)/1 "League Spartan",sans-serif;text-transform:uppercase;margin:.3rem 0 .8rem}',
       '.en-lead{margin:0;max-width:62ch;color:#c9d6dc;font-size:15px}.en-lead-ink{font-size:15px;margin:.2rem 0 .6rem}',
       '.en-tags{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.8rem;align-items:center}.en-tags span{font:700 12px/1 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.06em;padding:.4rem .55rem;border:1px solid rgba(255,255,255,.35);color:#fff}',
       '.en-lnk-w{background:none;border:0;color:var(--tj-sun,#f2b33d);font:700 13px Inter,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:36px;padding:0 .3rem}',
