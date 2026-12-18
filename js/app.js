@@ -2025,8 +2025,8 @@ class Component extends DCLogic {
         else if (st.view === 'article') t = ((this.allArticles() || []).find((a) => a.id === st.articleId) || {}).title;
         else if (st.view === 'discipline') t = st.discId;
       } catch (e) {}
-      const LG = window.CasaLang; const en = LG && LG.lang === 'en';
-      document.title = (t ? (LG ? LG.t(t) : t) + ' · ' : '') + (en ? 'Casa Besports — sports media of the Cotentin' : 'Casa Besports — le média sport du Cotentin');
+      const LG = window.CasaLang; const en = LG && LG.lang === 'en'; const it = LG && LG.lang === 'it';
+      document.title = (t ? (LG ? LG.t(t) : t) + ' · ' : '') + (en ? 'Casa Besports — sports media of the Cotentin' : it ? 'Casa Besports — il media sportivo del Cotentin' : 'Casa Besports — le média sport du Cotentin');
       const md = document.querySelector('meta[name="description"]');
       if (md) {
         if (!this._metaDesc) this._metaDesc = md.getAttribute('content');
@@ -4596,8 +4596,8 @@ class Component extends DCLogic {
         };
       })(),
       langLabel: window.CasaLang && window.CasaLang.lang === 'en' ? 'FR' : 'EN', langAria: window.CasaLang && window.CasaLang.lang === 'en' ? 'Passer le site en français' : 'Switch the site to English', toggleLang: () => { if (window.CasaLang) window.CasaLang.toggle(); },
-      langNom: window.CasaLang && window.CasaLang.lang === 'en' ? 'English' : 'Français',
-      langues: [['fr', 'Français', 'Le site en français'], ['en', 'English', 'The site in English']].map(([code, label, sub]) => { const on = (window.CasaLang && window.CasaLang.lang === 'en' ? 'en' : 'fr') === code; return { code, label, sub, checked: on ? 'true' : 'false', border: on ? 'var(--acc)' : 'var(--line)', pick: () => { if (window.CasaLang && !on) window.CasaLang.set(code); } }; }),
+      langNom: ({ en: 'English', it: 'Italiano' })[window.CasaLang && window.CasaLang.lang] || 'Français',
+      langues: [['fr', 'Français', 'Le site en français'], ['en', 'English', 'The site in English'], ['it', 'Italiano', 'Il sito in italiano']].map(([code, label, sub]) => { const on = ((window.CasaLang && window.CasaLang.lang) || 'fr') === code; return { code, label, sub, checked: on ? 'true' : 'false', border: on ? 'var(--acc)' : 'var(--line)', pick: () => { if (window.CasaLang && !on) window.CasaLang.set(code); } }; }),
       isLegal: V === 'legal', legal, legalTabs, legalLinks, legalMaj: 'Dernière mise à jour : ' + ((window.CASA_LEGAL_MAJ) || '—') + ' · Les passages entre [crochets] sont à compléter.',
       weather, wx, wxCities, wxFind, isMeteo: V === 'meteo', goMeteo: () => this.go('meteo'), goPrivate: () => this.go('private'), goTable: () => this.go('live', { dSport: 'Football', dComp: 'r2', dTab: 'table' }),
       isHomeDash: V === 'home' && s.homeLayout !== 'magazine', isHomeMag: V === 'home' && s.homeLayout === 'magazine', toMagazine: () => this.setLayout('magazine'), toDashboard: () => this.setLayout('dashboard'),

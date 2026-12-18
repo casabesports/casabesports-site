@@ -6,7 +6,8 @@
  *    on voit le résultat tout de suite (aperçu), puis « Publier ». Les changements non publiés restent en brouillon sur l'appareil.
  */
 (function () {
-  var EN = !!(window.CasaLang && window.CasaLang.lang === 'en');
+  // Site traduit (anglais ou italien) : une retouche du texte français ne s'applique que si le dictionnaire ne le traduit pas
+  var EN = !!(window.CasaLang && window.CasaLang.lang !== 'fr'), VRAI_EN = !!(window.CasaLang && window.CasaLang.lang === 'en');
   var norm = function (s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); };
   var normSrc = function (s) { return String(s || '').trim().replace(/^\.\//, '').replace(/^\//, ''); };
   var clone = function (v) { return JSON.parse(JSON.stringify(v == null ? null : v)); };
@@ -23,7 +24,7 @@
       if (!r || !norm(r.avant)) return;
       var a = norm(r.avant), to;
       if (EN) {
-        if (norm(r.apresEn)) to = r.apresEn;
+        if (VRAI_EN && norm(r.apresEn)) to = r.apresEn;
         else { var t = window.CasaLang.t(a); if (t !== a) return; to = r.apres; }
       } else to = r.apres;
       if (to == null || norm(to) === '') return;
