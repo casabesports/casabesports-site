@@ -5669,7 +5669,6 @@ img, video, canvas, svg { max-width: 100%; }
         <button type="button" class="cond hidesm" onClick="{{goStudio}}" style="min-height: 40px; padding: 0 .8rem; border-radius: 0; border: 1.5px solid var(--ink); background: var(--surface); cursor: pointer; font-size: 13px; color: var(--ink); display: inline-flex; align-items: center; gap: .4rem">Rédaction<sc-if value="{{hasPending}}" hint-placeholder-val="{{ false }}"><span class="num" style="min-width: 20px; height: 20px; border-radius: 0; background: var(--danger); color: var(--on-inv); font-size: 12px; display: inline-flex; align-items: center; justify-content: center; padding: 0 5px">{{pendingCount}}</span></sc-if></button>
       </sc-if>
         <button type="button" class="hdr-pro cond" onClick="{{goWork}}" aria-label="Casa PRO : accès professionnels">PRO</button>
-        <button type="button" class="hdr-ico cond" onClick="{{toggleLang}}" aria-label="{{langAria}}" title="{{langAria}}" style="width: 44px; height: 44px; border: 1px solid var(--line-2); border-radius: 50%; background: var(--surface); cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--text); font-size: 13px; font-weight: 800">{{langLabel}}</button>
             <span style="position: relative; display: inline-flex">
         <button type="button" class="hdr-ico" onClick="{{toggleThemeMenu}}" aria-label="Thème de l’interface : {{themeName}}" aria-haspopup="true" aria-expanded="{{themeMenuExp}}" style="width: 44px; height: 44px; border: 1px solid var(--line-2); border-radius: 50%; background: var(--surface); cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--text)">
           <sc-if value="{{themeIconSun}}" hint-placeholder-val="{{ true }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></sc-if>
@@ -10707,6 +10706,9 @@ img, video, canvas, svg { max-width: 100%; }
         <h1 class="h2" style="font-size: 2.2rem; margin-bottom: .6rem">Mon espace</h1>
         <p style="color: var(--text-2); line-height: 1.6; margin: 0 0 1.5rem">Votre compte BE+ : abonnements, commandes, notifications, apparence, CV et Mon quotidien. Connectez-vous ou créez votre compte gratuit.</p>
         <button type="button" class="btn btn-dark" onClick="{{openLogin}}">Se connecter ou créer un compte</button>
+        <div role="radiogroup" aria-label="Langue du site" style="display: flex; justify-content: center; gap: .5rem; margin-top: 1.4rem">
+          <sc-for list="{{langues}}" as="lg" hint-placeholder-count="2"><button type="button" role="radio" aria-checked="{{lg.checked}}" onClick="{{lg.pick}}" lang="{{lg.code}}" style="min-height: 44px; padding: 0 1rem; border-radius: 0; cursor: pointer; background: var(--surface); color: var(--text); font-weight: 700; border: 2px solid {{lg.border}}">{{lg.label}}</button></sc-for>
+        </div>
       </div>
     </sc-if>
     <sc-if value="{{loggedIn}}" hint-placeholder-val="{{ true }}">
@@ -10846,8 +10848,12 @@ img, video, canvas, svg { max-width: 100%; }
       </div>
     </details>
     <details class="esp-sec" id="esp-apparence" aria-labelledby="appearance-title">
-      <summary class="esp-sum"><span class="pf-app-sw esp-sw" style="background: {{themeCur.bg}}"><span style="background: {{themeCur.bar}}"></span><i style="background: {{themeCur.acc}}"></i></span><span class="esp-st"><span id="appearance-title" class="esp-h">Apparence</span><span class="esp-cur">Thème {{themeCur.name}} · {{themeSavedNote}}</span></span><span class="esp-chev" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"></path></svg></span></summary>
+      <summary class="esp-sum"><span class="pf-app-sw esp-sw" style="background: {{themeCur.bg}}"><span style="background: {{themeCur.bar}}"></span><i style="background: {{themeCur.acc}}"></i></span><span class="esp-st"><span id="appearance-title" class="esp-h">Apparence</span><span class="esp-cur">Thème {{themeCur.name}} · {{langNom}} · {{themeSavedNote}}</span></span><span class="esp-chev" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"></path></svg></span></summary>
       <div class="esp-b pf-app-b">
+      <div class="lbl" style="margin: 0 0 .45rem">Langue · Language</div>
+      <div role="radiogroup" aria-label="Langue du site" class="pf-app-opts" style="margin-bottom: 1rem">
+        <sc-for list="{{langues}}" as="lg" hint-placeholder-count="2"><button type="button" role="radio" aria-checked="{{lg.checked}}" onClick="{{lg.pick}}" lang="{{lg.code}}" style="text-align: left; padding: .75rem .9rem; border-radius: 0; cursor: pointer; background: var(--surface); color: var(--text); border: 2px solid {{lg.border}}"><span style="display: block; font-weight: 800">{{lg.label}}</span><span style="font-size: 12.5px; color: var(--muted)">{{lg.sub}}</span></button></sc-for>
+      </div>
       <div class="lbl" style="margin: 0 0 .45rem">Thème</div>
       <div role="radiogroup" aria-label="Thème de l’interface" class="pf-app-thm">
         <sc-for list="{{themes}}" as="th" hint-placeholder-count="5">
