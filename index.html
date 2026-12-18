@@ -308,6 +308,51 @@ a.of-sp-c:hover { border-color: var(--ink); }
 .of-fam { margin-top: 1rem; border: 1.5px solid var(--ink); padding: 1.1rem 1.2rem; }
 .of-fam-m { display: flex; justify-content: space-between; align-items: center; gap: .6rem; padding: .55rem 0; border-bottom: 1px solid var(--line); font-size: 14.5px; overflow-wrap: anywhere; }
 .of-fam-add { display: flex; flex-wrap: wrap; gap: .6rem; align-items: flex-end; margin-top: .8rem; }
+
+/* ===== Bouton « Partager » (en-tête + menu) et sa fenêtre : remplace le partage du navigateur dans l'appli installée (js/partager.js) ===== */
+.mn-share { display: flex; align-items: center; gap: .7rem; width: 100%; background: none; border: 0; border-bottom: 1px solid rgba(255, 255, 255, .08); padding: .3rem 0 .8rem; margin-bottom: .7rem; color: var(--gold-text, #f2b33d); cursor: pointer; font: inherit; font-size: 14px; font-weight: 600; text-align: left; }
+.mn-share:hover span, .mn-share:focus-visible span { text-decoration: underline; text-underline-offset: 3px; }
+.pg-root { position: fixed; inset: 0; z-index: 9000; display: flex; align-items: flex-end; justify-content: center; }
+.pg-ov { position: absolute; inset: 0; background: rgba(4, 12, 20, .55); backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); animation: pgFade .2s ease both; }
+.pg-box { position: relative; width: min(520px, 100%); max-height: calc(100dvh - 24px - env(safe-area-inset-top, 0px)); overflow-y: auto; overscroll-behavior: contain; background: #10283a; color: #fff; padding: .6rem 1.3rem calc(1.2rem + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -20px 60px -20px rgba(0, 0, 0, .6); border-top: 2px solid #f2b33d; animation: pgUp .26s cubic-bezier(.2, .8, .2, 1) both; font-family: 'Barlow', system-ui, sans-serif; }
+@media (min-width: 700px) { .pg-root { align-items: center; } .pg-box { border: 1px solid rgba(255, 255, 255, .14); border-top: 2px solid #f2b33d; padding-bottom: 1.3rem; } }
+@keyframes pgUp { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes pgFade { from { opacity: 0; } to { opacity: 1; } }
+.pg-h { display: grid; grid-template-columns: 1fr auto; align-items: center; padding-top: .5rem; }
+.pg-poignee { grid-column: 1 / -1; justify-self: center; width: 42px; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .25); margin-bottom: .5rem; }
+@media (min-width: 700px) { .pg-poignee { display: none; } }
+.pg-t { margin: 0; font-family: 'League Spartan', 'Arial Black', sans-serif; font-weight: 700; font-size: 26px; letter-spacing: -.01em; text-transform: uppercase; color: #fff; }
+.pg-x { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; background: none; border: 1px solid rgba(255, 255, 255, .2); color: #fff; cursor: pointer; }
+.pg-x:hover, .pg-x:focus-visible { background: #f2b33d; color: #10283a; border-color: #f2b33d; }
+.pg-page { display: flex; flex-direction: column; gap: .2rem; margin: .9rem 0 1rem; padding: .8rem .9rem; border-left: 3px solid #f2b33d; background: rgba(255, 255, 255, .05); }
+.pg-eb { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 11.5px; letter-spacing: .18em; text-transform: uppercase; color: #f2b33d; }
+.pg-eb2 { display: block; margin: 1.1rem 0 .55rem; }
+.pg-pt { font-size: 16px; line-height: 1.3; color: #fff; }
+.pg-url { font-size: 13px; color: rgba(255, 255, 255, .62); word-break: break-all; }
+.pg-act { display: grid; gap: .55rem; }
+.pg-main, .pg-sec { display: flex; align-items: center; justify-content: center; gap: .6rem; min-height: 52px; padding: 0 1rem; font: inherit; font-weight: 700; font-size: 16px; cursor: pointer; border: 1.5px solid #f2b33d; }
+.pg-main { background: #f2b33d; color: #10283a; }
+.pg-main:hover, .pg-main:focus-visible { background: #ffc85a; }
+.pg-sec { background: transparent; color: #fff; border-color: rgba(255, 255, 255, .3); }
+.pg-sec:hover, .pg-sec:focus-visible { border-color: #f2b33d; color: #f2b33d; }
+.pg-apps { display: flex; flex-wrap: wrap; gap: .45rem; }
+.pg-app { display: inline-flex; align-items: center; min-height: 40px; padding: 0 .85rem; border: 1px solid rgba(255, 255, 255, .22); color: #fff; text-decoration: none; font-size: 14px; font-weight: 600; }
+.pg-app:hover, .pg-app:focus-visible { border-color: #f2b33d; color: #f2b33d; }
+.pg-plus { margin-top: 1.1rem; border-top: 1px solid rgba(255, 255, 255, .1); }
+.pg-ligne { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: .85rem; width: 100%; background: none; border: 0; border-bottom: 1px solid rgba(255, 255, 255, .08); padding: .85rem 0; min-height: 60px; color: #fff; cursor: pointer; text-align: left; font: inherit; }
+.pg-ligne svg { color: #f2b33d; }
+.pg-ligne span { display: flex; flex-direction: column; gap: .15rem; }
+.pg-ligne strong { font-size: 15.5px; }
+.pg-ligne small { font-size: 13px; color: rgba(255, 255, 255, .6); }
+.pg-ligne:hover strong, .pg-ligne:focus-visible strong { color: #f2b33d; }
+.pg-file { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.pg-autre { padding: .7rem 0 .4rem; }
+.pg-lab { display: block; font-size: 13px; color: rgba(255, 255, 255, .7); margin-bottom: .35rem; }
+.pg-row { display: flex; gap: .45rem; }
+.pg-in { flex: 1; min-width: 0; min-height: 46px; padding: 0 .8rem; border: 1px solid rgba(255, 255, 255, .3); background: rgba(255, 255, 255, .06); color: #fff; font: inherit; font-size: 16px; border-radius: 0; }
+.pg-in:focus { outline: 2px solid #f2b33d; outline-offset: 0; }
+.pg-go { min-height: 46px; padding: 0 1rem; background: #f2b33d; color: #10283a; border: 0; font: inherit; font-weight: 700; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .pg-box, .pg-ov { animation: none; } }
 </style>
 <style>
 /* Casa Besports — styles globaux (utilisent les variables de theme.css) */
@@ -5624,7 +5669,6 @@ img, video, canvas, svg { max-width: 100%; }
         <button type="button" class="cond hidesm" onClick="{{goStudio}}" style="min-height: 40px; padding: 0 .8rem; border-radius: 0; border: 1.5px solid var(--ink); background: var(--surface); cursor: pointer; font-size: 13px; color: var(--ink); display: inline-flex; align-items: center; gap: .4rem">Rédaction<sc-if value="{{hasPending}}" hint-placeholder-val="{{ false }}"><span class="num" style="min-width: 20px; height: 20px; border-radius: 0; background: var(--danger); color: var(--on-inv); font-size: 12px; display: inline-flex; align-items: center; justify-content: center; padding: 0 5px">{{pendingCount}}</span></sc-if></button>
       </sc-if>
         <button type="button" class="hdr-pro cond" onClick="{{goWork}}" aria-label="Casa PRO : accès professionnels">PRO</button>
-        <button type="button" class="hdr-ico cond" onClick="{{toggleLang}}" aria-label="{{langAria}}" title="{{langAria}}" style="width: 44px; height: 44px; border: 1px solid var(--line-2); border-radius: 50%; background: var(--surface); cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--text); font-size: 13px; font-weight: 800">{{langLabel}}</button>
             <span style="position: relative; display: inline-flex">
         <button type="button" class="hdr-ico" onClick="{{toggleThemeMenu}}" aria-label="Thème de l’interface : {{themeName}}" aria-haspopup="true" aria-expanded="{{themeMenuExp}}" style="width: 44px; height: 44px; border: 1px solid var(--line-2); border-radius: 50%; background: var(--surface); cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--text)">
           <sc-if value="{{themeIconSun}}" hint-placeholder-val="{{ true }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></sc-if>
@@ -5651,6 +5695,9 @@ img, video, canvas, svg { max-width: 100%; }
           </div>
         </sc-if>
       </span>
+      <button type="button" class="hdr-ico hdr-share" onClick="{{partagerPage}}" aria-label="Partager cette page, un lien ou un fichier" title="Partager" style="width: 44px; height: 44px; border: 1px solid var(--line-2); border-radius: 50%; background: var(--surface); cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--text)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"></path><path d="M7.5 7.5 12 3l4.5 4.5"></path><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"></path></svg>
+      </button>
       <button type="button" class="hdr-ico" onClick="{{openSearch}}" aria-label="Rechercher" style="width: 44px; height: 44px; border: 1px solid var(--line-2); border-radius: 50%; background: var(--surface); cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--text)">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
       </button>
@@ -5693,6 +5740,7 @@ img, video, canvas, svg { max-width: 100%; }
       </sc-for>
     </nav>
     <div class="mn-side-f">
+      <button type="button" class="mn-share" onClick="{{partagerPage}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"></path><path d="M7.5 7.5 12 3l4.5 4.5"></path><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"></path></svg><span>Partager cette page, un lien ou un fichier</span></button>
       <button type="button" class="mn-acc" onClick="{{accountClick}}">
         <span class="mn-acc-i" aria-hidden="true"><sc-if value="{{loggedIn}}" hint-placeholder-val="{{ false }}">{{initial}}</sc-if><sc-if value="{{loggedOut}}" hint-placeholder-val="{{ true }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg></sc-if></span>
         <span class="mn-acc-t"><strong>{{accountLabel}}</strong><sc-if value="{{loggedIn}}" hint-placeholder-val="{{ false }}"><span>Profil, abonnements et réglages</span></sc-if><sc-if value="{{loggedOut}}" hint-placeholder-val="{{ true }}"><span>Se connecter ou créer un compte</span></sc-if></span>
@@ -10658,6 +10706,9 @@ img, video, canvas, svg { max-width: 100%; }
         <h1 class="h2" style="font-size: 2.2rem; margin-bottom: .6rem">Mon espace</h1>
         <p style="color: var(--text-2); line-height: 1.6; margin: 0 0 1.5rem">Votre compte BE+ : abonnements, commandes, notifications, apparence, CV et Mon quotidien. Connectez-vous ou créez votre compte gratuit.</p>
         <button type="button" class="btn btn-dark" onClick="{{openLogin}}">Se connecter ou créer un compte</button>
+        <div role="radiogroup" aria-label="Langue du site" style="display: flex; justify-content: center; gap: .5rem; margin-top: 1.4rem">
+          <sc-for list="{{langues}}" as="lg" hint-placeholder-count="2"><button type="button" role="radio" aria-checked="{{lg.checked}}" onClick="{{lg.pick}}" lang="{{lg.code}}" style="min-height: 44px; padding: 0 1rem; border-radius: 0; cursor: pointer; background: var(--surface); color: var(--text); font-weight: 700; border: 2px solid {{lg.border}}">{{lg.label}}</button></sc-for>
+        </div>
       </div>
     </sc-if>
     <sc-if value="{{loggedIn}}" hint-placeholder-val="{{ true }}">
@@ -10797,8 +10848,12 @@ img, video, canvas, svg { max-width: 100%; }
       </div>
     </details>
     <details class="esp-sec" id="esp-apparence" aria-labelledby="appearance-title">
-      <summary class="esp-sum"><span class="pf-app-sw esp-sw" style="background: {{themeCur.bg}}"><span style="background: {{themeCur.bar}}"></span><i style="background: {{themeCur.acc}}"></i></span><span class="esp-st"><span id="appearance-title" class="esp-h">Apparence</span><span class="esp-cur">Thème {{themeCur.name}} · {{themeSavedNote}}</span></span><span class="esp-chev" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"></path></svg></span></summary>
+      <summary class="esp-sum"><span class="pf-app-sw esp-sw" style="background: {{themeCur.bg}}"><span style="background: {{themeCur.bar}}"></span><i style="background: {{themeCur.acc}}"></i></span><span class="esp-st"><span id="appearance-title" class="esp-h">Apparence</span><span class="esp-cur">Thème {{themeCur.name}} · {{langNom}} · {{themeSavedNote}}</span></span><span class="esp-chev" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"></path></svg></span></summary>
       <div class="esp-b pf-app-b">
+      <div class="lbl" style="margin: 0 0 .45rem">Langue · Language</div>
+      <div role="radiogroup" aria-label="Langue du site" class="pf-app-opts" style="margin-bottom: 1rem">
+        <sc-for list="{{langues}}" as="lg" hint-placeholder-count="2"><button type="button" role="radio" aria-checked="{{lg.checked}}" onClick="{{lg.pick}}" lang="{{lg.code}}" style="text-align: left; padding: .75rem .9rem; border-radius: 0; cursor: pointer; background: var(--surface); color: var(--text); border: 2px solid {{lg.border}}"><span style="display: block; font-weight: 800">{{lg.label}}</span><span style="font-size: 12.5px; color: var(--muted)">{{lg.sub}}</span></button></sc-for>
+      </div>
       <div class="lbl" style="margin: 0 0 .45rem">Thème</div>
       <div role="radiogroup" aria-label="Thème de l’interface" class="pf-app-thm">
         <sc-for list="{{themes}}" as="th" hint-placeholder-count="5">
@@ -13734,9 +13789,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 <script src="contenus/gazette.js?v=__VERSION__"></script>
 <script src="contenus/retouches.js?v=__VERSION__"></script>
 <script>
-  /* Dictionnaire anglais : téléchargé seulement si le site est affiché en anglais (même règle que js/langue.js) */
-  (function () { var l = 'fr'; try { var q = new URLSearchParams(location.search).get('lang'); if (q === 'en' || q === 'fr') l = q; else if (localStorage.getItem('cb-lang') === 'en') l = 'en'; } catch (e) {}
-    if (l === 'en') document.write('<script src="contenus/anglais.js?v=__VERSION__"><\/script>'); })();
+  /* Dictionnaire anglais ou italien : téléchargé seulement si le site est affiché dans cette langue (même règle que js/langue.js) */
+  (function () { var l = 'fr'; try { var q = new URLSearchParams(location.search).get('lang'); if (q === 'en' || q === 'it' || q === 'fr') l = q; else { var m = localStorage.getItem('cb-lang'); if (m === 'en' || m === 'it') l = m; } } catch (e) {}
+    if (l === 'en') document.write('<script src="contenus/anglais.js?v=__VERSION__"><\/script>');
+    if (l === 'it') document.write('<script src="contenus/italien.js?v=__VERSION__"><\/script>'); })();
 </script>
 <script src="js/langue.js?v=__VERSION__"></script>
 <script src="js/comptes.js?v=__VERSION__"></script>
@@ -13744,6 +13800,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 <script src="js/notifications.js?v=__VERSION__"></script>
 <script src="js/casa-ia.js?v=__VERSION__"></script>
 <script src="js/partage.js?v=__VERSION__"></script>
+<script src="js/partager.js?v=__VERSION__"></script>
 <script src="js/badge.js?v=__VERSION__"></script>
 <script src="js/trophees.js?v=__VERSION__"></script>
 <script src="js/app.js?v=__VERSION__"></script>
