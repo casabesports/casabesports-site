@@ -1,16 +1,16 @@
 /*!
- * Casa Besports — bascule français / anglais.
+ * Casa Besports — langue du site : français, anglais ou italien.
  * Le site est écrit en français ; en anglais, chaque texte affiché est remplacé à la volée
- * par sa traduction trouvée dans contenus/anglais.js (window.CASA_EN).
+ * par sa traduction trouvée dans contenus/anglais.js (window.CASA_EN) ou contenus/italien.js (window.CASA_IT).
  * Un texte absent du dictionnaire reste en français.
- * Langue choisie : ?lang=en dans l'adresse, sinon le choix du visiteur (bouton FR / EN), sinon le français.
+ * Langue choisie : ?lang=en ou ?lang=it dans l'adresse, sinon le choix du visiteur (Mon espace › Apparence), sinon le français.
  */
 (function () {
   var KEY = 'cb-lang';
   function read() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
   function pick() {
-    try { var q = new URLSearchParams(location.search).get('lang'); if (q === 'en' || q === 'fr') return q; } catch (e) {}
-    var s = read(); if (s === 'en' || s === 'fr') return s;
+    try { var q = new URLSearchParams(location.search).get('lang'); if (q === 'en' || q === 'it' || q === 'fr') return q; } catch (e) {}
+    var s = read(); if (s === 'en' || s === 'it' || s === 'fr') return s;
     // Français par défaut pour tout le monde (et pour les moteurs de recherche) ; l'anglais se choisit avec le bouton EN ou ?lang=en
     return 'fr';
   }
@@ -21,7 +21,7 @@
       try { localStorage.setItem(KEY, l); } catch (e) {}
       try {
         var u = new URL(location.href); u.searchParams.delete('lang');
-        if (l === 'en') u.searchParams.set('lang', 'en');
+        if (l === 'en' || l === 'it') u.searchParams.set('lang', l);
         location.replace(u.toString());
       } catch (e) { location.reload(); }
     },
@@ -29,9 +29,10 @@
     t: function (s) { return s; }
   };
   document.documentElement.setAttribute('lang', lang);
-  if (lang !== 'en') return;
+  if (lang !== 'en' && lang !== 'it') return;
+  var IT = lang === 'it';
 
-  var DICT = window.CASA_EN || {};
+  var DICT = (IT ? window.CASA_IT : window.CASA_EN) || {};
   var exact = Object.create(null), pats = [];
   var norm = function (s) { return String(s).replace(/\s+/g, ' ').trim(); };
   var esc = function (s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); };
@@ -47,9 +48,10 @@
   // Le modèle le plus précis passe en premier (« Voir l’œuvre : {{x}} » avant « Voir {{x}} »)
   pats.sort(function (a, b) { return b.lit - a.lit; });
   // Dates : jours et mois français vers l'anglais (ex. « mercredi 11 novembre », « ven. 13 »)
-  var DAYS = { lundi: 'Monday', mardi: 'Tuesday', mercredi: 'Wednesday', jeudi: 'Thursday', vendredi: 'Friday', samedi: 'Saturday', dimanche: 'Sunday' };
-  var DAB = { 'lun.': 'Mon', 'mar.': 'Tue', 'mer.': 'Wed', 'jeu.': 'Thu', 'ven.': 'Fri', 'sam.': 'Sat', 'dim.': 'Sun' };
-  var MONTHS = { janvier: 'January', 'février': 'February', mars: 'March', avril: 'April', mai: 'May', juin: 'June', juillet: 'July', 'août': 'August', septembre: 'September', octobre: 'October', novembre: 'November', 'décembre': 'December',
+  var DAYS = IT ? { lundi: 'lunedì', mardi: 'martedì', mercredi: 'mercoledì', jeudi: 'giovedì', vendredi: 'venerdì', samedi: 'sabato', dimanche: 'domenica' } : { lundi: 'Monday', mardi: 'Tuesday', mercredi: 'Wednesday', jeudi: 'Thursday', vendredi: 'Friday', samedi: 'Saturday', dimanche: 'Sunday' };
+  var DAB = IT ? { 'lun.': 'lun', 'mar.': 'mar', 'mer.': 'mer', 'jeu.': 'gio', 'ven.': 'ven', 'sam.': 'sab', 'dim.': 'dom' } : { 'lun.': 'Mon', 'mar.': 'Tue', 'mer.': 'Wed', 'jeu.': 'Thu', 'ven.': 'Fri', 'sam.': 'Sat', 'dim.': 'Sun' };
+  var MONTHS = IT ? { janvier: 'gennaio', 'février': 'febbraio', mars: 'marzo', avril: 'aprile', mai: 'maggio', juin: 'giugno', juillet: 'luglio', 'août': 'agosto', septembre: 'settembre', octobre: 'ottobre', novembre: 'novembre', 'décembre': 'dicembre',
+    'janv.': 'gen', 'févr.': 'feb', 'avr.': 'apr', 'juil.': 'lug', 'sept.': 'set', 'oct.': 'ott', 'nov.': 'nov', 'déc.': 'dic' } : { janvier: 'January', 'février': 'February', mars: 'March', avril: 'April', mai: 'May', juin: 'June', juillet: 'July', 'août': 'August', septembre: 'September', octobre: 'October', novembre: 'November', 'décembre': 'December',
     'janv.': 'Jan', 'févr.': 'Feb', 'avr.': 'Apr', 'juil.': 'Jul', 'sept.': 'Sep', 'oct.': 'Oct', 'nov.': 'Nov', 'déc.': 'Dec' };
   function cap(w, src) { return src[0] === src[0].toUpperCase() ? w : w.toLowerCase(); }
   function dates(k) {
@@ -127,7 +129,7 @@
   function start() {
     run(null);
     new MutationObserver(run).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS });
-    try { document.title = document.title.replace('le média sport du Cotentin', 'sports media of the Cotentin'); } catch (e) {}
+    try { document.title = document.title.replace('le média sport du Cotentin', IT ? 'il media sportivo del Cotentin' : 'sports media of the Cotentin'); } catch (e) {}
   }
   if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
 })();
