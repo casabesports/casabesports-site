@@ -111,7 +111,7 @@ const dispo = (nom: string) => `attachment; filename="${nomSur(nom)}"; filename*
 
 async function effacerFiche(s3: S3, f: any) {
   if (f.upload_id) await s3.abandon(f.cle, f.upload_id).catch(() => {});
-  await s3.effacer(f.cle);
+  if (!f.url) await s3.effacer(f.cle);
   if (f.miniature) await s3.effacer(f.miniature).catch(() => {});
   await sb.from('cloud_fichiers').delete().eq('id', f.id);
 }
@@ -149,6 +149,7 @@ Deno.serve(async (req) => {
       await sb.from('cloud_liens').update({ vues: l.vues + 1 }).eq('token', token);
       await journal({ fichier_id: f.id, proprietaire: f.user_id, action: 'lien-ouvert', octets: f.taille });
       const sec = Math.min(600, Math.max(30, (new Date(l.fin).getTime() - Date.now()) / 1000));
+      if (f.url) return json({ nom: f.nom, mime: f.mime, taille: 0, categorie: f.categorie, date_evt: f.date_evt, description: f.description, fin: l.fin, url: f.url, externe: true, telecharger: null, miniature: f.image || null });
       return json({
         nom: f.nom, mime: f.mime, taille: f.taille, categorie: f.categorie, date_evt: f.date_evt, description: f.description, fin: l.fin,
         url: await s3.presign('GET', f.cle, sec), telecharger: await s3.presign('GET', f.cle, sec, { 'response-content-disposition': dispo(f.nom) }),
@@ -262,6 +263,7 @@ Deno.serve(async (req) => {
       const moderation = !proprio && f.signalements > 0 && (await estAdmin(u));
       if (!proprio && !moderation && !(await peutVoir(f.id, u))) throw new Refus('Ce fichier n’est pas partagé avec vous.', 403);
       if (f.statut !== 'pret') throw new Refus('Ce fichier n’est pas encore arrivé.');
+      if (f.url) { if (!proprio) await journal({ fichier_id: f.id, proprietaire: f.user_id, par: u, action: 'ouverture' }); return json({ url: f.url, nom: f.nom, mime: f.mime, externe: true }); }
       const tele = !!b.telecharger;
       if (!proprio || tele) await journal({ fichier_id: f.id, proprietaire: f.user_id, par: u, action: moderation ? 'admin' : tele ? 'telechargement' : 'ouverture', octets: f.taille });
       return json({ url: await s3.presign('GET', f.cle, 600, tele ? { 'response-content-disposition': dispo(f.nom) } : {}), nom: f.nom, mime: f.mime });
@@ -314,7 +316,7 @@ Deno.serve(async (req) => {
       const fichiers = [];
       for (const f of data || []) {
         const { cle: _c, upload_id: _u, partie_taille: _p, miniature: _m, ...fiche } = f;
-        fichiers.push({ ...fiche, telecharger: await s3.presign('GET', f.cle, 86400, { 'response-content-disposition': dispo(f.nom) }) });
+        fichiers.push({ ...fiche, telecharger: f.url ? null : await s3.presign('GET', f.cle, 86400, { 'response-content-disposition': dispo(f.nom) }) });
       }
       const [{ data: acces }, { data: journalPerso }, { data: liens }] = await Promise.all([
         sb.from('cloud_acces').select('source, quota, debut, fin, statut, offre').eq('user_id', u),

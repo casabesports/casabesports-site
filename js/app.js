@@ -1710,6 +1710,22 @@ class Component extends DCLogic {
     if (o.lien) { window.CasaCloud.ouvrirLien(o.lien); return; }
     window.CasaCloud.open({ say: (m) => this.say(m), cleTraj: 'cb-trajectoire:' + this.profileKey() }, { vue: o.vue, fichier: o.fichier });
   }
+  // Enregistrer un article du site dans Ma trajectoire (BE+ Cloud) : seule la fiche est gardée (adresse, titre, image)
+  saveArticleCloud(a, iso) {
+    if (typeof window === 'undefined' || !a) return;
+    if (!(window.CasaAuth && window.CasaAuth.user)) { this.say('Connectez-vous pour enregistrer cet article dans Ma trajectoire.'); this.setState({ loginOpen: true, linkSent: false }); return; }
+    if (!window.CasaCloud) { if (window.CasaCharge) window.CasaCharge(window.CASA_LIBS.cloud).then(() => this.saveArticleCloud(a, iso), () => this.say('BE+ Cloud n’a pas pu se charger.')); return; }
+    const abs = (u) => { try { const x = new URL(String(u || ''), cbSite() + '/'); return x.protocol === 'https:' ? x.href : ''; } catch (e) { return ''; } };
+    const img = typeof a.img === 'string' ? a.img : (a.img && (a.img.src || a.img.url)) || '';
+    const d = String(iso || '').slice(0, 10);
+    window.CasaCloud.enregistrerLien({ url: cbUrlOf({ view: 'article', articleId: a.id }), nom: String(a.title || 'Article').slice(0, 200), image: abs(img), categorie: 'article',
+      date_evt: /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : null, discipline: a.sport || null, description: a.dek ? String(a.dek).slice(0, 500) : null, tags: ['BE+'] })
+      .then(() => this.say('Article enregistré dans Ma trajectoire › BE+ Cloud ✓'), (e) => {
+        const m = (e && e.message) || '';
+        if (/Ouvrez d.abord/.test(m)) { this.say('Ouvrez d’abord votre BE+ Cloud (essai gratuit) pour garder vos articles.'); this.openCloud({ vue: 'espace' }); }
+        else this.say(m || 'Enregistrement impossible.');
+      });
+  }
   openTrajectoire(o) {
     o = o || {};
     if (typeof window === 'undefined') return;
@@ -2089,6 +2105,7 @@ class Component extends DCLogic {
       return Object.assign({}, a, {
         open: () => this.go('article', { articleId: a.id }),
         toggleSave: () => this.toggleIn('saved', a.id, 'Ajouté à vos favoris', 'Retiré de vos favoris'),
+        saveCloud: () => this.saveArticleCloud(a, pubIso),
         saveFill: saved ? 'currentColor' : 'none', saveColor: saved ? 'var(--gold-text)' : 'var(--text)', saveLabel: saved ? 'Retirer des favoris' : 'Ajouter aux favoris',
         hasBody: !!a.body, noBody: !a.body, blocks: a.body ? this.blocksOf(a.body) : [], author: a.author || 'la rédaction',
         pubLabel: pubIso ? fmtLong(pubIso) : (a.date || ''), hasPub: !!(pubIso || a.date), pubIso: pubIso || '',

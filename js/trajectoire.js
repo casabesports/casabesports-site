@@ -306,7 +306,7 @@ var CasaTrajectoire = (function () {
     var obj0 = st.d.objectifs.find(function (o) { return o.stat; }), P0 = obj0 ? projection(obj0, T) : null;
     var kpis = duel ? [['Matchs', T.n], ['Victoires', t.victoires], ['Défaites', t.defaites], [libelleStat(d.champs[0].k), t[d.champs[0].k]]]
       : [['Matchs', T.n], [libelleStat(d.principal), t[d.principal]], d.duree ? ['Minutes', T.minutes] : [libelleStat(d.champs[1].k), t[d.champs[1].k]], ['Note moyenne', moyNote(T.ms)]];
-    var hero = el('section', { class: 'tj-hero' },
+    var hero = el('section', { class: 'tj-hero' }, devise(),
       el('div', { class: 'tj-hero-id' },
         el('span', { class: 'tj-k' }, [d.nom, p.poste].filter(Boolean).join(' · ')),
         el('h1', { class: 'tj-nom' }, p.nom || 'Mon profil d’athlète'),
@@ -321,7 +321,7 @@ var CasaTrajectoire = (function () {
       el('div', { class: 'tj-hero-a' },
         el('button', { type: 'button', class: 'tj-btn', onclick: function () { formMatch(); } }, duel ? '+ Ajouter un match' : '+ Ajouter un match'),
         el('button', { type: 'button', class: 'tj-btn tj-ghost-w', onclick: function () { formBilan(); } }, 'Mon bilan du jour')));
-    var out = [hero];
+    var out = [hero, blocSemaine(forme, ch), blocParcours(T.ms.slice(-5), false)];
     if (!T.n) { out.push(info('Votre tableau de bord se remplit avec vos matchs. Ajoutez le premier : la date, l’adversaire, vos minutes et vos chiffres. Tout reste privé tant que vous ne demandez pas à les publier.')); }
     // le futur : projections
     out.push(blocFutur(T));
@@ -338,7 +338,6 @@ var CasaTrajectoire = (function () {
         el('div', { class: 'tj-barres' }, d.champs.filter(function (c) { return !c.g || /gardien/i.test(p.poste); }).map(function (c) { var v = t[c.k], mx = Math.max.apply(null, d.champs.map(function (q) { return t[q.k]; }).concat([1]));
           return el('div', { class: 'tj-barre' }, el('span', { class: 'tj-barre-l' }, c.l), el('span', { class: 'tj-barre-t' }, el('i', { style: 'width:' + Math.max(v ? 3 : 0, v / mx * 100).toFixed(1) + '%' })), el('b', { class: 'tj-barre-v' }, fmt(v)), el('span', { class: 'tj-barre-m' }, T.n ? fmt(v / T.n, 1) + ' / match' : '')); }))));
     }
-    out.push(blocCharge(ch, forme));
     out.push(blocPartage(T));
     return out;
   }
@@ -378,6 +377,111 @@ var CasaTrajectoire = (function () {
   }
   function uniq(a) { return a.filter(function (x, i) { return a.indexOf(x) === i; }); }
 
+  // ---------------------------------------------------------------- habillage « nuit BE+ » : devise, semaine en tuiles, parcours numéroté
+  function devise() {
+    return el('div', { class: 'tj-devise', 'aria-label': 'Un jour, c’est un rêve. Jour un, c’est une décision.' },
+      el('div', null, el('b', null, 'Un jour'), el('span', null, 'c’est un rêve')), el('i', { 'aria-hidden': 'true' }),
+      el('div', null, el('b', null, 'Jour un'), el('span', null, 'c’est une décision')), el('i', { 'aria-hidden': 'true' }));
+  }
+  function jours7() { var a = []; for (var i = 6; i >= 0; i--) a.push(iso(new Date(Date.now() - i * 86400000))); return a; }
+  var JL = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
+  function tuile(ic, titre, corps, pied) {
+    return el('div', { class: 'tj-tuile' }, el('div', { class: 'tj-tuile-h' }, el('span', { class: 'tj-tic', 'aria-hidden': 'true' }, ic), el('b', null, titre), el('small', null, '7 derniers jours')), corps, pied ? el('div', { class: 'tj-tuile-p' }, pied) : null);
+  }
+  function grand(v, unite, sous) { return el('div', { class: 'tj-grand' }, el('span', null, v), unite ? el('em', null, unite) : null, sous ? el('small', null, sous) : null); }
+  function blocSemaine(forme, ch) {
+    var js = jours7(), W = 210, H = 84;
+    // activité : chaque séance = un trait, hauteur selon la durée
+    var se = st.d.seances.filter(function (x) { return x.date >= js[0]; }), minTot = se.reduce(function (a, x) { return a + num(x.duree); }, 0);
+    var col = function (i) { return 14 + i * (W - 28) / 6; };
+    var act = '<svg viewBox="0 0 ' + W + ' ' + (H + 16) + '" class="tj-svg" aria-hidden="true">' + js.map(function (j, i) {
+      var l = se.filter(function (x) { return x.date === j; }), y = H;
+      return l.map(function (x) { var h = Math.max(6, Math.min(H - 4, num(x.duree) / 120 * H)); y -= h + 3; var c = num(x.rpe) >= 8 ? 'tj-f-haut' : num(x.rpe) >= 5 ? 'tj-f-sun' : 'tj-f-herbe'; return '<rect x="' + (col(i) - 6) + '" y="' + y.toFixed(1) + '" width="12" height="' + h.toFixed(1) + '" class="' + c + '"/>'; }).join('') +
+        '<text x="' + col(i) + '" y="' + (H + 13) + '" class="tj-svg-t">' + JL[jourDe(j).getDay()] + '</text>';
+    }).join('') + '</svg>';
+    // sommeil et forme jour par jour
+    var bi = js.map(function (j) { return st.d.bilans.find(function (b) { return b.date === j; }) || null; });
+    var ligne = function (k, max, cls) {
+      var pts = bi.map(function (b, i) { return b ? [col(i), H - Math.max(0, Math.min(1, num(b[k]) / max)) * (H - 8) - 4] : null; }).filter(Boolean);
+      if (!pts.length) return '';
+      return '<path d="' + pts.map(function (q, i) { return (i ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1); }).join(' ') + '" class="' + cls + '"/>' + pts.map(function (q) { return '<circle cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="2.6" class="' + cls + '-p"/>'; }).join('');
+    };
+    var grille = [0.25, 0.5, 0.75].map(function (f) { return '<line x1="4" x2="' + (W - 4) + '" y1="' + (H * f).toFixed(1) + '" y2="' + (H * f).toFixed(1) + '" class="tj-svg-g"/>'; }).join('');
+    var lab = js.map(function (j, i) { return '<text x="' + col(i) + '" y="' + (H + 13) + '" class="tj-svg-t">' + JL[jourDe(j).getDay()] + '</text>'; }).join('');
+    var som = '<svg viewBox="0 0 ' + W + ' ' + (H + 16) + '" class="tj-svg" aria-hidden="true">' + grille + ligne('sommeil', 10, 'tj-l-sun') + ligne('forme', 10, 'tj-l-herbe') + lab + '</svg>';
+    var bars = '<svg viewBox="0 0 ' + W + ' ' + (H + 16) + '" class="tj-svg" aria-hidden="true">' + bi.map(function (b, i) {
+      var v = b ? num(b.forme) : 0; var h = v / 10 * (H - 6);
+      return '<rect x="' + (col(i) - 9) + '" y="4" width="18" height="' + (H - 6) + '" class="tj-f-vide"/>' + (b ? '<rect x="' + (col(i) - 9) + '" y="' + (H - 2 - h).toFixed(1) + '" width="18" height="' + h.toFixed(1) + '" class="' + (v >= 7 ? 'tj-f-sun' : v >= 5 ? 'tj-f-sun2' : 'tj-f-haut') + '"/>' : '');
+    }).join('') + lab + '</svg>';
+    var nb = bi.filter(Boolean), somMoy = nb.length ? nb.reduce(function (a, b) { return a + num(b.sommeil); }, 0) / nb.length : null;
+    var hh = somMoy == null ? '—' : Math.floor(somMoy) + ' h ' + pad(Math.round((somMoy % 1) * 60));
+    var fMoy = nb.length ? nb.reduce(function (a, b) { return a + num(b.forme); }, 0) / nb.length : null;
+    var w = el('section', { class: 'tj-semaine', 'aria-label': 'Ma semaine' },
+      tuile('⚡', 'Activité', el('div', { class: 'tj-tuile-c' }, grand(fmt(minTot), 'min', se.length + ' séance' + (se.length > 1 ? 's' : '')), el('div', { class: 'tj-tuile-g', html: act })),
+        el('button', { type: 'button', class: 'tj-lnk tj-lnk-w', onclick: function () { formSeance(); } }, '+ Noter une séance')),
+      tuile('☾', 'Sommeil', el('div', { class: 'tj-tuile-c' }, grand(hh, '', 'moyenne par nuit'), el('div', { class: 'tj-tuile-g', html: som })),
+        el('span', { class: 'tj-leg' }, el('i', { class: 'tj-pt tj-pt-sun' }), 'Sommeil ', el('i', { class: 'tj-pt tj-pt-herbe' }), 'Forme')),
+      tuile('♥', 'Forme', el('div', { class: 'tj-tuile-c' }, grand(fMoy == null ? '—' : fmt(fMoy, 1), '/10', 'ressenti moyen'), el('div', { class: 'tj-tuile-g', html: bars })),
+        el('button', { type: 'button', class: 'tj-lnk tj-lnk-w', onclick: function () { formBilan(); } }, 'Mon bilan du jour')),
+      el('div', { class: 'tj-tuile tj-tuile-jauge' }, el('div', { class: 'tj-tuile-h' }, el('b', null, 'Récupération')),
+        el('div', { html: compteur(forme ? forme.v : null) }),
+        el('div', { class: 'tj-jtxt' }, el('b', null, forme ? (forme.v >= 70 ? 'Prêt à performer' : forme.v >= 50 ? 'Récupération en cours' : 'Priorité au repos') : 'À remplir'),
+          el('small', null, ch && ch.ratio != null ? 'Charge semaine / habitude : ' + fmt(ch.ratio, 2) : 'Indice sur 100 : forme, sommeil, douleurs'))));
+    var sem = el('div', null, w, barres28());
+    return sem;
+  }
+  // compteur en demi-cercle (indice de forme sur 100)
+  function compteur(v) {
+    var cx = 120, cy = 112, R = 92, n = 41, t = '';
+    for (var i = 0; i < n; i++) {
+      var a = Math.PI + i / (n - 1) * Math.PI, on = v != null && i / (n - 1) <= v / 100, L = i % 5 === 0 ? 16 : 10;
+      t += '<line x1="' + (cx + R * Math.cos(a)).toFixed(1) + '" y1="' + (cy + R * Math.sin(a)).toFixed(1) + '" x2="' + (cx + (R - L) * Math.cos(a)).toFixed(1) + '" y2="' + (cy + (R - L) * Math.sin(a)).toFixed(1) + '" class="' + (on ? 'tj-c-on' : 'tj-c-off') + '"/>';
+    }
+    var aig = '';
+    if (v != null) { var a2 = Math.PI + v / 100 * Math.PI; aig = '<path d="M' + (cx + (R + 8) * Math.cos(a2)).toFixed(1) + ' ' + (cy + (R + 8) * Math.sin(a2)).toFixed(1) + ' l' + (6 * Math.cos(a2 + 2.6)).toFixed(1) + ' ' + (6 * Math.sin(a2 + 2.6)).toFixed(1) + ' l' + (6 * Math.cos(a2 - 2.6) - 6 * Math.cos(a2 + 2.6)).toFixed(1) + ' ' + (6 * Math.sin(a2 - 2.6) - 6 * Math.sin(a2 + 2.6)).toFixed(1) + 'z" class="tj-c-aig"/>'; }
+    return '<svg viewBox="0 0 240 128" class="tj-compteur" role="img" aria-label="Indice de forme ' + (v == null ? 'non calculé' : v + ' sur 100') + '">' + t + aig +
+      '<text x="' + cx + '" y="' + (cy - 14) + '" class="tj-c-v">' + (v == null ? '—' : v + '%') + '</text></svg>';
+  }
+  // 28 jours de charge, une barre par jour (durée × intensité), aujourd'hui marqué
+  function barres28() {
+    var js = []; for (var i = 27; i >= 0; i--) js.push(iso(new Date(Date.now() - i * 86400000)));
+    var ch = js.map(function (j) { return st.d.seances.filter(function (x) { return x.date === j; }).reduce(function (a, x) { return a + num(x.duree) * num(x.rpe); }, 0); });
+    if (!ch.some(Boolean)) return null;
+    var mx = Math.max.apply(null, ch), moy = ch.filter(Boolean).reduce(function (a, b) { return a + b; }, 0) / ch.filter(Boolean).length;
+    var W = 560, H = 90, bw = W / 28;
+    var svg = '<svg viewBox="0 0 ' + W + ' ' + (H + 4) + '" class="tj-svg tj-svg-l" preserveAspectRatio="none" aria-hidden="true">' + ch.map(function (c, i) {
+      var h = c ? Math.max(6, c / mx * H) : 3, cl = !c ? 'tj-b-vide' : c > moy * 1.3 ? 'tj-b-haut' : c > moy * 0.8 ? 'tj-b-mid' : 'tj-b-bas';
+      return '<rect x="' + (i * bw + 2).toFixed(1) + '" y="' + (H - h).toFixed(1) + '" width="' + (bw - 4).toFixed(1) + '" height="' + h.toFixed(1) + '" class="' + cl + '"/>';
+    }).join('') + '<rect x="' + (27 * bw).toFixed(1) + '" y="0" width="' + bw.toFixed(1) + '" height="' + H + '" class="tj-b-auj"/></svg>';
+    return el('div', { class: 'tj-tuile tj-c28' }, el('div', { class: 'tj-tuile-h' }, el('b', null, 'Charge d’entraînement'), el('small', null, '28 derniers jours · durée × intensité')),
+      el('div', { html: svg }), el('div', { class: 'tj-c28-l' }, el('span', null, el('i', { class: 'tj-pt tj-b-bas' }), 'Léger'), el('span', null, el('i', { class: 'tj-pt tj-b-mid' }), 'Habituel'), el('span', null, el('i', { class: 'tj-pt tj-b-haut' }), 'Chargé'), el('span', { class: 'tj-c28-a' }, 'Aujourd’hui ↓')));
+  }
+  // parcours numéroté 01 → 05 : derniers matchs ou dernières performances
+  function blocParcours(items, perf) {
+    if (!items.length) return null;
+    var d = D();
+    var cartes = items.map(function (x, i) {
+      var titre, gros, sous, lig;
+      if (perf) { titre = x.epreuve; gros = ecrireValeur(x.val, MESURE.test(x.epreuve)); sous = x.lieu || ''; lig = x.comp || ''; }
+      else {
+        titre = (x.adv ? 'contre ' + x.adv : 'Match');
+        gros = x.score || (x.res === 'V' ? 'Victoire' : x.res === 'D' ? 'Défaite' : x.res === 'N' ? 'Nul' : '—');
+        sous = [x.comp, x.min ? x.min + ' min' : ''].filter(Boolean).join(' · ');
+        lig = d.champs.filter(function (c) { return num(x.s && x.s[c.k]); }).slice(0, 3).map(function (c) { var n = num(x.s[c.k]), l = c.l.toLowerCase(); return n + ' ' + (n <= 1 ? l.replace(/s(?=\s|$)/g, '') : l); }).join(' · ');
+      }
+      return el('button', { type: 'button', class: 'tj-etape' + (!perf && x.res ? ' r-' + x.res : ''), onclick: function () { if (perf) formPerf(x); else formMatch(x); } },
+        el('span', { class: 'tj-etape-d' }, dateCourte(x.date)),
+        el('b', { class: 'tj-etape-t' }, titre),
+        el('span', { class: 'tj-etape-g' }, gros),
+        sous ? el('span', { class: 'tj-etape-s' }, sous) : null,
+        !perf && num(x.note) ? el('span', { class: 'tj-etape-n' }, 'Note ', el('b', null, fmt(num(x.note), 1))) : null,
+        lig ? el('span', { class: 'tj-etape-s' }, lig) : null);
+    });
+    return el('section', { class: 'tj-parcours', 'aria-label': perf ? 'Mes dernières performances' : 'Mes derniers matchs' },
+      el('div', { class: 'tj-parcours-h' }, el('span', { class: 'tj-k' }, 'Le parcours'), el('h2', { class: 'tj-h2' }, perf ? 'Mes dernières performances' : 'Mes derniers matchs')),
+      el('div', { class: 'tj-etapes' }, cartes),
+      el('ol', { class: 'tj-frise', 'aria-hidden': 'true' }, items.map(function (x, i) { return el('li', null, el('i'), el('span', null, pad(i + 1))); })));
+  }
   function blocCharge(ch, forme) {
     var zones = [[0, 0.8, 'tj-z-bas'], [0.8, 1.3, 'tj-z-ok'], [1.3, 1.5, 'tj-z-mid'], [1.5, 2, 'tj-z-haut']];
     var txt = ch.ratio == null ? (ch.jours ? 'Encore ' + Math.max(1, 21 - ch.jours) + ' jour' + (21 - ch.jours > 1 ? 's' : '') + ' de séances notées pour comparer votre semaine à vos habitudes.' : 'Notez vos séances (durée et intensité ressentie) pour suivre votre charge.')
@@ -407,7 +511,7 @@ var CasaTrajectoire = (function () {
     var E = st.ep ? epreuve(st.ep) : null, obj = st.ep ? st.d.objectifs.find(function (o) { return o.epreuve === st.ep; }) : null, cible = obj ? lireValeur(obj.cible) : null;
     var pctObj = E && cible ? Math.max(0, Math.min(100, E.mesure ? E.best.val / cible * 100 : cible / E.best.val * 100)) : 0;
     var saisonPs = saison(st.d.perfs);
-    var hero = el('section', { class: 'tj-hero' },
+    var hero = el('section', { class: 'tj-hero' }, devise(),
       el('div', { class: 'tj-hero-id' }, el('span', { class: 'tj-k' }, [d.nom, p.poste].filter(Boolean).join(' · ')), el('h1', { class: 'tj-nom' }, p.nom || 'Mon profil d’athlète'), el('div', { class: 'tj-muted-i' }, [p.club, 'Saison ' + saisonTxt()].filter(Boolean).join(' · '))),
       el('div', { class: 'tj-hero-g' },
         el('div', { class: 'tj-orbits' }, [['Courses / concours', saisonPs.length], ['Épreuves', noms.length]].map(orbite)),
@@ -415,7 +519,7 @@ var CasaTrajectoire = (function () {
         el('div', { class: 'tj-orbits' }, [['Record ' + (st.ep || ''), E ? ecrireValeur(E.best.val, E.mesure) : '—'], ['Records cette saison', Es.filter(function (x) { return saisonPs.indexOf(x.best) >= 0; }).length]].map(orbite))),
       el('div', { class: 'tj-legende' }, el('span', null, el('i', { class: 'tj-pt tj-pt-sun' }), 'Indice de forme : ', el('b', null, forme ? forme.v + '/100' : 'à remplir')), el('span', null, el('i', { class: 'tj-pt tj-pt-herbe' }), 'Objectif ' + (st.ep || '') + ' : ', el('b', null, cible ? ecrireValeur(cible, E && E.mesure) : 'à fixer'))),
       el('div', { class: 'tj-hero-a' }, el('button', { type: 'button', class: 'tj-btn', onclick: function () { formPerf(); } }, '+ Ajouter une performance'), el('button', { type: 'button', class: 'tj-btn tj-ghost-w', onclick: function () { formBilan(); } }, 'Mon bilan du jour')));
-    var out = [hero];
+    var out = [hero, blocSemaine(forme, ch), blocParcours(tri(st.d.perfs.filter(function (x) { return x.val != null; })).slice(-5), true)];
     if (!E) { out.push(info('Ajoutez vos chronos ou vos mesures, épreuve par épreuve (date, épreuve, résultat, lieu). Casa trace votre progression, garde vos records et estime quand vous pourriez atteindre votre objectif.')); }
     else {
       var vise = dateVisee(E, cible);
@@ -427,7 +531,6 @@ var CasaTrajectoire = (function () {
         el('p', { class: 'tj-note' }, 'Calcul : droite de tendance de vos résultats dans le temps. Une estimation, pas une promesse.')));
       out.push(el('section', { class: 'tj-box' }, el('h2', { class: 'tj-h2' }, 'Mes records'), el('div', { class: 'tj-ratios' }, Es.map(function (x) { return el('div', { class: 'tj-ratio' }, el('div', { class: 'tj-ratio-v' }, ecrireValeur(x.best.val, x.mesure)), el('div', { class: 'tj-ratio-l' }, x.nom + ' · ' + dateCourte(x.best.date) + ' ' + jourDe(x.best.date).getFullYear())); }))));
     }
-    out.push(blocCharge(ch, forme));
     out.push(blocPartage(null));
     return out;
   }
@@ -438,7 +541,7 @@ var CasaTrajectoire = (function () {
     var box = el('section', { class: 'tj-box' }, el('div', { class: 'tj-box-h' }, el('h2', { class: 'tj-h2' }, 'Mes matchs ', el('small', null, ms.length + ' au total')), el('button', { type: 'button', class: 'tj-btn', onclick: function () { formMatch(); } }, '+ Ajouter un match')));
     if (!ms.length) { add(box, info('Aucun match noté pour l’instant.')); return box; }
     add(box, el('ul', { class: 'tj-list' }, ms.map(function (m) {
-      var resume = d.champs.filter(function (c) { return num(m.s && m.s[c.k]); }).slice(0, 4).map(function (c) { return num(m.s[c.k]) + ' ' + c.l.toLowerCase(); }).join(' · ');
+      var resume = d.champs.filter(function (c) { return num(m.s && m.s[c.k]); }).slice(0, 4).map(function (c) { var n = num(m.s[c.k]), l = c.l.toLowerCase(); return n + ' ' + (n <= 1 ? l.replace(/s(?=\s|$)/g, '') : l); }).join(' · ');
       return el('li', { class: 'tj-li' }, el('div', { class: 'tj-li-d' }, el('b', null, dateCourte(m.date)), el('span', null, jourDe(m.date).getFullYear())),
         el('div', { class: 'tj-li-m' }, el('b', null, (m.res ? { V: 'Victoire', D: 'Défaite', N: 'Nul' }[m.res] + ' · ' : '') + (m.adv || 'Adversaire non précisé') + (m.score ? ' (' + m.score + ')' : '')), el('span', null, [m.comp, !duel && m.min ? m.min + ' min' : '', resume, m.note ? 'note ' + m.note + '/10' : ''].filter(Boolean).join(' · '))),
         el('div', { class: 'tj-li-a' }, el('button', { type: 'button', class: 'tj-lnk', onclick: function () { formMatch(m); } }, 'Modifier')));
@@ -459,7 +562,7 @@ var CasaTrajectoire = (function () {
   }
   function vueForme() {
     var forme = indiceForme(), ch = charges(), b = tri(st.d.bilans).slice(-28), s = tri(st.d.seances).reverse().slice(0, 30);
-    var out = [blocCharge(ch, forme)];
+    var out = [blocSemaine(forme, ch), blocCharge(ch, forme)];
     if (b.length >= 2) out.push(el('section', { class: 'tj-box' }, el('h2', { class: 'tj-h2' }, 'Ma forme ', el('small', null, '4 dernières semaines')), el('div', { html: courbe(b.map(function (x) { return num(x.forme); }), b.map(function (x) { return dateCourte(x.date); }), { min: 1, moyenne: true, label: 'Forme ressentie sur 10' }) })));
     out.push(el('section', { class: 'tj-box' }, el('div', { class: 'tj-box-h' }, el('h2', { class: 'tj-h2' }, 'Mes séances'), el('button', { type: 'button', class: 'tj-btn tj-btn-s', onclick: function () { formSeance(); } }, '+ Noter une séance')),
       s.length ? el('ul', { class: 'tj-list' }, s.map(function (x) { return el('li', { class: 'tj-li' }, el('div', { class: 'tj-li-d' }, el('b', null, dateCourte(x.date))), el('div', { class: 'tj-li-m' }, el('b', null, x.type || 'Séance'), el('span', null, x.duree + ' min · intensité ' + x.rpe + '/10 · charge ' + fmt(num(x.duree) * num(x.rpe)))), el('div', { class: 'tj-li-a' }, el('button', { type: 'button', class: 'tj-lnk', onclick: function () { formSeance(x); } }, 'Modifier'))); })) : info('Aucune séance notée.')));
@@ -711,7 +814,54 @@ var CasaTrajectoire = (function () {
       '.tj-intro p{font-size:15px;color:var(--text-2,#3b5566);max-width:60ch}',
       '.tj-modal{position:fixed;inset:0;z-index:9100;background:var(--overlay,rgba(16,40,58,.5));display:flex;align-items:flex-end;justify-content:center;padding:0}',
       '@media(min-width:640px){.tj-modal{align-items:center;padding:1rem}}',
-      '.tj-modal-in{background:var(--surface,#fff);width:100%;max-width:640px;max-height:92vh;overflow:auto;padding:1.1rem max(16px,env(safe-area-inset-right,0px)) calc(1.1rem + env(safe-area-inset-bottom,0px));border-top:4px solid var(--tj-sun)}'
+      '.tj-modal-in{background:var(--surface,#fff);width:100%;max-width:640px;max-height:92vh;overflow:auto;padding:1.1rem max(16px,env(safe-area-inset-right,0px)) calc(1.1rem + env(safe-area-inset-bottom,0px));border-top:4px solid var(--tj-sun)}',
+      // ===== habillage « nuit BE+ » : photo du Cotentin assombrie, tuiles vitrées à angles droits, filets or
+      '#tj{--bg:#06121c;--surface:rgba(13,33,49,.66);--surface-2:rgba(255,255,255,.08);--surface-3:rgba(255,255,255,.045);--line:rgba(255,255,255,.13);--line-2:rgba(255,255,255,.26);--ink:#fff;--text:#e6eef2;--text-2:#c4d3db;--muted:#93a9b6;--note-bg:rgba(255,255,255,.05);--overlay:rgba(3,10,16,.72);color:var(--text);background:linear-gradient(180deg,rgba(6,18,28,.25) 0%,rgba(6,18,28,.7) 42%,#06121c 80%),#06121c url(/assets/apropos/immersion/fort-rade.jpg) 50% 0/cover no-repeat}',
+      '#tj .tj-top{background:rgba(6,18,28,.55);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid rgba(242,179,61,.55)}',
+      '#tj .tj-tabs{background:rgba(6,18,28,.35);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}#tj .tj-tab{color:#9fb3bf}#tj .tj-tab.is-on{color:#fff}',
+      '#tj .tj-box,#tj .tj-tuile,#tj .tj-etape{background:var(--surface);-webkit-backdrop-filter:blur(16px) saturate(120%);backdrop-filter:blur(16px) saturate(120%);border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}',
+      '#tj .tj-hero{background:transparent;border:0;padding-top:1.6rem}#tj .tj-hero:before{display:none}',
+      '#tj .tj-ratio,#tj .tj-fsum>div{background:rgba(9,25,38,.6)}#tj .tj-proj{background:rgba(255,255,255,.035)}#tj .tj-proj-a{background:#fff}#tj .tj-barre-t i{background:linear-gradient(90deg,var(--tj-sun),#f7cf7d)}',
+      '#tj .tj-dot{fill:#0d2131}#tj .tj-dot.is-last{stroke:#fff}#tj .tj-moy{stroke:#c4d3db}#tj .tj-needle,#tj .tj-needle-c{stroke:#fff;fill:#fff}',
+      '#tj .tj-segb,#tj .tj-disc,#tj .tj-in{background:rgba(255,255,255,.06);color:#fff}#tj select.tj-in option{background:#10283a;color:#fff}#tj .tj-segb.is-on,#tj .tj-disc.is-on{background:var(--tj-sun);color:#10283a;border-color:var(--tj-sun)}',
+      '#tj .tj-modal-in{background:#0d2131;border:1px solid var(--line);border-top:3px solid var(--tj-sun)}',
+      '#tj .tj-area{fill:rgba(242,179,61,.1)}#tj .tj-li-d{background:rgba(242,179,61,.12);border:1px solid rgba(242,179,61,.45)}',
+      // devise
+      '.tj-devise{display:flex;flex-direction:column;align-items:center;text-align:center;margin:0 auto .6rem}.tj-devise b{display:block;font:500 clamp(15px,2.4vw,19px)/1 "Barlow Condensed",sans-serif;letter-spacing:.42em;text-transform:uppercase;color:var(--tj-sun);padding-left:.42em}',
+      '.tj-devise span{display:block;font:500 10.5px/1.6 Inter,sans-serif;letter-spacing:.32em;text-transform:uppercase;color:#d7e2e8;padding-left:.32em}',
+      '.tj-devise i{display:block;width:84px;height:26px;background:linear-gradient(var(--tj-sun),var(--tj-sun)) center top/100% 1px no-repeat,linear-gradient(var(--tj-sun),var(--tj-sun)) center top/1px 100% no-repeat;margin:.45rem 0 .5rem;position:relative}',
+      '.tj-devise i:after{content:"";position:absolute;left:50%;bottom:-2px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--tj-sun);box-shadow:0 0 10px var(--tj-sun)}',
+      // tuiles de la semaine
+      '.tj-semaine{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8rem}@media(max-width:1000px){.tj-semaine{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.tj-semaine{gap:.5rem}#tj .tj-tuile{padding:.7rem .65rem .6rem;gap:.4rem}.tj-tuile-h small{display:none}.tj-tuile-h b{font-size:14px}.tj-tic{width:28px;height:28px;font-size:14px}.tj-grand span{font-size:27px}.tj-tuile-p{font-size:11px;flex-wrap:wrap}#tj .tj-lnk-w{font-size:12px}.tj-c-v{font-size:40px}.tj-jtxt b{font-size:13px}}',
+      '.tj-tuile{padding:.9rem .95rem .8rem;display:flex;flex-direction:column;gap:.5rem;min-width:0}',
+      '.tj-tuile-h{display:flex;align-items:center;gap:.55rem}.tj-tuile-h b{font:600 16px/1.1 Inter,sans-serif;color:#fff;flex:1}.tj-tuile-h small{font-size:11px;color:var(--muted)}',
+      '.tj-tic{width:34px;height:34px;flex:none;display:flex;align-items:center;justify-content:center;border:1px solid rgba(242,179,61,.5);color:var(--tj-sun);font-size:16px;background:rgba(242,179,61,.08)}',
+      '.tj-tuile-c{display:flex;flex-direction:column;gap:.55rem}.tj-tuile-g{max-width:320px}',
+      '.tj-grand{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .4rem;min-width:0}.tj-grand small{flex-basis:100%}.tj-grand span{font:300 clamp(30px,3.4vw,40px)/1 Inter,sans-serif;color:#fff;letter-spacing:-.02em;white-space:nowrap}.tj-grand em{font:500 13px Inter,sans-serif;font-style:normal;color:var(--muted);margin-top:.15rem}.tj-grand small{font-size:11.5px;color:var(--muted);margin-top:.25rem}',
+      '.tj-tuile-g{min-width:0}.tj-svg{width:100%;height:auto;display:block}.tj-svg-t{fill:#93a9b6;font:600 9px Inter,sans-serif;text-anchor:middle}.tj-svg-g{stroke:rgba(255,255,255,.08);stroke-width:1}',
+      '.tj-f-sun{fill:var(--tj-sun)}.tj-f-sun2{fill:rgba(242,179,61,.6)}.tj-f-herbe{fill:#6fcf97}.tj-f-haut{fill:#e0674f}.tj-f-vide{fill:rgba(255,255,255,.06)}',
+      '.tj-l-sun{fill:none;stroke:var(--tj-sun);stroke-width:2;stroke-linejoin:round}.tj-l-sun-p{fill:var(--tj-sun)}.tj-l-herbe{fill:none;stroke:#6fcf97;stroke-width:2;stroke-linejoin:round}.tj-l-herbe-p{fill:#6fcf97}',
+      '.tj-tuile-p{display:flex;align-items:center;gap:.5rem;border-top:1px solid var(--line);padding-top:.45rem;font-size:12px;color:var(--muted)}.tj-leg{display:flex;align-items:center;gap:.3rem}.tj-leg .tj-pt{margin:0 .1rem 0 .4rem}.tj-leg .tj-pt:first-child{margin-left:0}',
+      '#tj .tj-lnk-w{color:#fff;min-height:28px;font-size:12.5px}',
+      '.tj-tuile-jauge{align-items:center;text-align:center;background:linear-gradient(180deg,rgba(13,33,49,.4),rgba(13,33,49,.8)) !important}.tj-tuile-jauge .tj-tuile-h{align-self:stretch}.tj-tuile-jauge>div:nth-child(2){width:100%;max-width:260px}',
+      '.tj-compteur{width:100%;height:auto;display:block}.tj-c-on{stroke:#fff;stroke-width:2.2}.tj-c-off{stroke:rgba(255,255,255,.18);stroke-width:2}.tj-c-aig{fill:var(--tj-sun)}.tj-c-v{fill:#fff;font:300 34px Inter,sans-serif;text-anchor:middle}',
+      '.tj-jtxt{display:flex;flex-direction:column;gap:.15rem;margin-top:-.4rem}.tj-jtxt b{font:600 14.5px Inter,sans-serif;color:#fff}.tj-jtxt small{font-size:11.5px;color:var(--muted)}',
+      '.tj-c28{margin-top:.8rem}.tj-svg-l{height:90px}.tj-b-bas{fill:#4fae7f}.tj-b-mid{fill:var(--tj-sun)}.tj-b-haut{fill:#e0674f}.tj-b-vide{fill:rgba(255,255,255,.1)}.tj-b-auj{fill:rgba(255,255,255,.08);stroke:rgba(255,255,255,.5);stroke-dasharray:3 3}',
+      '.tj-c28-l{display:flex;flex-wrap:wrap;gap:.3rem 1rem;font-size:12px;color:var(--muted)}.tj-c28-l .tj-pt{border-radius:0}.tj-c28-l .tj-b-bas{background:#4fae7f}.tj-c28-l .tj-b-mid{background:var(--tj-sun)}.tj-c28-l .tj-b-haut{background:#e0674f}.tj-c28-a{margin-left:auto}',
+      // parcours numéroté
+      '.tj-parcours{display:flex;flex-direction:column;gap:.7rem}.tj-parcours-h .tj-h2{color:#fff}',
+      '.tj-etapes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.7rem}',
+      '.tj-etape{display:flex;flex-direction:column;align-items:center;text-align:center;gap:.3rem;padding:1rem .7rem 1.1rem;color:#fff;cursor:pointer;font:inherit;min-height:200px;position:relative;border-top:2px solid rgba(242,179,61,.55) !important}',
+      '.tj-etape:hover,.tj-etape:focus-visible{border-color:var(--tj-sun) !important;background:rgba(242,179,61,.1)}',
+      '.tj-etape.r-V{border-top-color:#6fcf97 !important}.tj-etape.r-D{border-top-color:#e0674f !important}',
+      '.tj-etape-d{font:600 11px/1 "Barlow Condensed",sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--tj-sun)}',
+      '.tj-etape-t{font:600 15px/1.2 Inter,sans-serif;text-transform:uppercase;letter-spacing:.04em}',
+      '.tj-etape-g{font:300 34px/1.05 Inter,sans-serif;letter-spacing:-.01em;margin:.2rem 0}.tj-etape-s{font-size:12px;color:#c4d3db;line-height:1.35}.tj-etape-n{font-size:12px;color:var(--muted)}.tj-etape-n b{color:var(--tj-sun);font-weight:700}',
+      '.tj-frise{list-style:none;margin:.1rem 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.7rem;position:relative}',
+      '.tj-frise:before{content:"";position:absolute;left:0;right:0;top:6px;height:1px;background:linear-gradient(90deg,transparent,var(--tj-sun) 8%,var(--tj-sun) 92%,transparent)}',
+      '.tj-frise li{display:flex;flex-direction:column;align-items:center;gap:.5rem;position:relative}.tj-frise i{width:13px;height:13px;border-radius:50%;background:radial-gradient(circle,#ffd58a 0 35%,var(--tj-sun) 36% 60%,#7a5a1c 61%);box-shadow:0 0 12px rgba(242,179,61,.7)}',
+      '.tj-frise span{font:300 22px/1 Inter,sans-serif;color:var(--tj-sun);letter-spacing:.04em}',
+      '@media(max-width:760px){.tj-etapes,.tj-frise{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(64%,1fr);overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.tj-etapes::-webkit-scrollbar{display:none}.tj-etape{scroll-snap-align:start}.tj-frise{display:none}}'
     ].join('\n');
     document.head.appendChild(s);
   }

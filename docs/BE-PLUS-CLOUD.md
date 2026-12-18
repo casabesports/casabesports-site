@@ -8,6 +8,9 @@ Où le trouver dans le site :
 
 - **Mon espace › BE+ Cloud** (grand bloc sous Ma trajectoire), ou l'adresse `#/cloud`.
 - **Ma trajectoire** : onglets **Chronologie** (carrière, matchs, perfs, vidéos par saison) et **BE+ Cloud**.
+- **Chaque article du site** : bouton nuage « Enregistrer dans Ma trajectoire » (à côté du partage).
+- **« 🔗 Lien ou article »** dans BE+ Cloud : article de presse, page de club, vidéo YouTube… Rien n'est copié,
+  seule la fiche (adresse, titre, image) est gardée ; elle ne prend pas de place dans la capacité.
 - **Analyse vidéo Pro › Rapport › « ☁ Enregistrer dans BE+ Cloud »** : l'analyse (actions, séquences, possession,
   dessins, objectif) est enregistrée, et la vidéo aussi si l'abonné le veut.
 - **Espace admin › BE+ Cloud** : tableau de bord, comptes, codes, packs club, signalements, incidents, réglages.
@@ -155,6 +158,9 @@ Les prix sont **des propositions** (`contenus/cloud.js`), modifiables dans Admin
 | Clubs pros | sur devis | | |
 
 Le prix est toujours recalculé par le serveur : changer le prix dans la page ne permet pas de payer moins.
+
+> **Déjà installé avant le 18 décembre 2026 ?** Relancez `supabase/cloud.sql` (ajout des liens et articles)
+> et recollez `supabase/functions/cloud/index.ts` dans la fonction « cloud ». Rien d'autre.
 
 ### Étape 9 · Vérifier (10 minutes, sur téléphone)
 

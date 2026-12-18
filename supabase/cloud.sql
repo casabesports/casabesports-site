@@ -122,7 +122,7 @@ create table if not exists public.cloud_fichiers (
   nom text not null check (char_length(nom) between 1 and 200),
   mime text not null default 'application/octet-stream',
   taille bigint not null check (taille >= 0),
-  categorie text not null default 'autre' check (categorie in ('match', 'entrainement', 'compilation', 'photo', 'analyse', 'sequence', 'stats', 'pdf', 'cv', 'programme', 'rapport', 'autre')),
+  categorie text not null default 'autre' check (categorie in ('match', 'entrainement', 'compilation', 'photo', 'analyse', 'sequence', 'stats', 'pdf', 'cv', 'programme', 'rapport', 'article', 'lien', 'autre')),
   dossier text check (char_length(coalesce(dossier, '')) <= 120),
   saison text check (char_length(coalesce(saison, '')) <= 12),
   discipline text check (char_length(coalesce(discipline, '')) <= 40),
@@ -143,7 +143,7 @@ create table if not exists public.cloud_fichiers (
   duree_s numeric, largeur int, hauteur int,
   miniature text,                                -- chemin de la miniature dans R2
   miniature_taille bigint not null default 0,
-  source text not null default 'depot' check (source in ('depot', 'camera', 'analyse', 'trajectoire')),
+  source text not null default 'depot' check (source in ('depot', 'camera', 'analyse', 'trajectoire', 'lien', 'article')),
   statut text not null default 'en_cours' check (statut in ('en_cours', 'pret', 'erreur')),
   upload_id text,                                -- transfert en plusieurs morceaux en cours (reprise possible)
   partie_taille int,
@@ -152,6 +152,13 @@ create table if not exists public.cloud_fichiers (
   cree_le timestamptz not null default now(),
   maj_le timestamptz not null default now()
 );
+-- Liens et articles enregistrés (aucun fichier dans R2 : juste l'adresse, le titre et une image)
+alter table public.cloud_fichiers add column if not exists url text check (url is null or (url ~* '^https?://' and char_length(url) <= 2000));
+alter table public.cloud_fichiers add column if not exists image text check (image is null or (image ~* '^https://' and char_length(image) <= 2000));
+alter table public.cloud_fichiers drop constraint if exists cloud_fichiers_categorie_check;
+alter table public.cloud_fichiers add constraint cloud_fichiers_categorie_check check (categorie in ('match', 'entrainement', 'compilation', 'photo', 'analyse', 'sequence', 'stats', 'pdf', 'cv', 'programme', 'rapport', 'article', 'lien', 'autre'));
+alter table public.cloud_fichiers drop constraint if exists cloud_fichiers_source_check;
+alter table public.cloud_fichiers add constraint cloud_fichiers_source_check check (source in ('depot', 'camera', 'analyse', 'trajectoire', 'lien', 'article'));
 create index if not exists cloud_fichiers_user on public.cloud_fichiers (user_id, cree_le desc);
 create index if not exists cloud_fichiers_vis on public.cloud_fichiers (visibilite) where visibilite <> 'prive';
 alter table public.cloud_fichiers enable row level security;
@@ -668,3 +675,37 @@ begin
 end $$;
 -- cloud_peut_voir sert aux règles de lecture : appelable par les comptes connectés
 grant execute on function public.cloud_peut_voir(uuid, uuid) to authenticated;
+
+-- ========== Liens et articles enregistrés dans Ma trajectoire ==========
+-- Un article de BE+ ou d'un journal, une page de club, une vidéo YouTube… : rien n'est copié, seule la fiche est gardée.
+-- Ne compte pas dans la capacité. Mêmes règles de partage que les fichiers.
+create or replace function public.cloud_ajouter_lien(p jsonb) returns public.cloud_fichiers
+language plpgsql security definer set search_path = public as $$
+declare u uuid := auth.uid(); n public.cloud_fichiers; i uuid := gen_random_uuid();
+        adr text := trim(coalesce(p->>'url', '')); img text := nullif(trim(coalesce(p->>'image', '')), '');
+        cat text := coalesce(nullif(p->>'categorie', ''), 'lien'); titre text := left(trim(coalesce(p->>'nom', '')), 200);
+begin
+  if u is null then raise exception 'Connectez-vous'; end if;
+  if public.cloud_quota(u) <= 0 then raise exception 'Ouvrez d''abord votre espace BE+ Cloud (essai gratuit possible)'; end if;
+  if adr !~* '^https?://[^ ]+$' or char_length(adr) > 2000 then raise exception 'Adresse invalide : elle doit commencer par https://'; end if;
+  if img is not null and (img !~* '^https://[^ ]+$' or char_length(img) > 2000) then img := null; end if;
+  if cat not in ('article', 'lien', 'match', 'entrainement', 'compilation', 'photo', 'analyse', 'sequence', 'stats', 'pdf', 'cv', 'programme', 'rapport', 'autre') then cat := 'lien'; end if;
+  if titre = '' then titre := left(regexp_replace(adr, '^https?://(www\.)?', ''), 200); end if;
+  if (select count(*) from public.cloud_fichiers where user_id = u and url is not null) >= 5000 then raise exception '5 000 liens au plus'; end if;
+  insert into public.cloud_fichiers (id, user_id, cle, nom, mime, taille, categorie, url, image, statut, source,
+    dossier, saison, discipline, club, competition, rencontre, joueur, type_perf, date_evt, description, tags, etape, etape_type, tags_auto)
+  values (i, u, 'lien/' || u || '/' || i, titre, 'text/uri-list', 0, cat, adr, img, 'pret',
+    case when cat = 'article' then 'article' else 'lien' end,
+    nullif(left(p->>'dossier', 120), ''), nullif(left(p->>'saison', 12), ''), nullif(left(p->>'discipline', 40), ''), nullif(left(p->>'club', 80), ''),
+    nullif(left(p->>'competition', 80), ''), nullif(left(p->>'rencontre', 120), ''), nullif(left(p->>'joueur', 80), ''), nullif(left(p->>'type_perf', 60), ''),
+    case when coalesce(p->>'date_evt', '') ~ '^\d{4}-\d{2}-\d{2}$' then (p->>'date_evt')::date else null end,
+    nullif(left(p->>'description', 2000), ''),
+    coalesce((select array_agg(distinct left(lower(trim(t)), 30)) from jsonb_array_elements_text(coalesce(p->'tags', '[]'::jsonb)) t where trim(t) <> ''), '{}'),
+    nullif(left(p->>'etape', 40), ''), case when p->>'etape_type' in ('match', 'perf', 'carriere', 'objectif') then p->>'etape_type' else null end,
+    array[case when cat = 'article' then 'article' else 'lien' end, lower(split_part(regexp_replace(adr, '^https?://(www\.)?', ''), '/', 1))])
+  returning * into n;
+  insert into public.cloud_journal (fichier_id, proprietaire, par, action) values (n.id, u, u, 'depot');
+  return n;
+end $$;
+revoke all on function public.cloud_ajouter_lien(jsonb) from public, anon;
+grant execute on function public.cloud_ajouter_lien(jsonb) to authenticated;
