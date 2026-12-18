@@ -1062,7 +1062,22 @@ var CasaCloud = (function () {
       '.bcl-ti.k-club .bcl-tdot,.bcl-ti.k-recompense .bcl-tdot{background:var(--s);color:var(--r)}',
       '.bcl-tc{display:flex;flex-direction:column;gap:.15rem;background:var(--surface,#fff);border:1px solid var(--line,#d3dedc);padding:.6rem .75rem}.bcl-td{font:700 11.5px/1.2 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--muted,#587080)}',
       '.bcl-tf{display:flex;gap:.35rem;flex-wrap:wrap;margin-top:.35rem}.bcl-tfb{width:112px;padding:0;border:1px solid var(--line,#d3dedc);background:none;cursor:pointer}',
-      '[data-cb-theme="dark"] #bcl .bcl-vo.is-on,[data-cb-theme="dark"] #bcl .bcl-drop.is-over{background:#2a2412}'
+      '[data-cb-theme="dark"] #bcl .bcl-vo.is-on,[data-cb-theme="dark"] #bcl .bcl-drop.is-over{background:#2a2412}',
+      // ===== habillage « nuit BE+ » (comme Ma trajectoire) : photo du Cotentin assombrie, verre, angles droits, filets or
+      '#bcl{--bg:#06121c;--surface:rgba(13,33,49,.66);--line:rgba(255,255,255,.13);--line-2:rgba(255,255,255,.26);--ink:#fff;--text:#e6eef2;--muted:#93a9b6;color:var(--text);background:linear-gradient(180deg,rgba(6,18,28,.25) 0%,rgba(6,18,28,.72) 42%,#06121c 80%),#06121c url(/assets/apropos/immersion/fort-rade.jpg) 50% 0/cover no-repeat}',
+      '#bcl .bcl-top{background:rgba(6,18,28,.55);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid rgba(242,179,61,.55)}',
+      '#bcl .bcl-tabs{background:rgba(6,18,28,.35);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}#bcl .bcl-tab{color:#9fb3bf}#bcl .bcl-tab.is-on{color:#fff}',
+      '#bcl .bcl-c,#bcl .bcl-card,#bcl .bcl-offre,#bcl .bcl-note,#bcl .bcl-drop,#bcl .bcl-tc,#bcl .bcl-lienv{background:var(--surface);-webkit-backdrop-filter:blur(16px) saturate(120%);backdrop-filter:blur(16px) saturate(120%)}',
+      '#bcl .bcl-hero{background:linear-gradient(180deg,rgba(13,33,49,.35),rgba(13,33,49,.75));border:1px solid var(--line);border-bottom:2px solid var(--s)}',
+      '#bcl .bcl-btn{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.55);color:#fff}#bcl .bcl-btn:hover,#bcl .bcl-btn:focus-visible{background:#fff;color:#10283a}',
+      '#bcl .bcl-btn.pri{background:var(--s);border-color:var(--s);color:#10283a}#bcl .bcl-btn.pri:hover{background:#ffd27a}#bcl .bcl-btn.dan{border-color:#e0674f;color:#ff9b85}#bcl .bcl-btn.is-on{background:var(--s);color:#10283a;border-color:var(--s)}',
+      '#bcl .bcl-in{background:rgba(255,255,255,.06);color:#fff;border-color:var(--line-2)}#bcl select.bcl-in option{background:#10283a;color:#fff}#bcl .bcl-in::placeholder{color:#8aa0ad}',
+      '#bcl .bcl-form{background:#0d2131;color:var(--text);border:1px solid var(--line);border-top:3px solid var(--s)}#bcl .bcl-modal{background:rgba(3,10,16,.72)}',
+      '#bcl .bcl-vo.is-on,#bcl .bcl-drop.is-over{background:rgba(242,179,61,.14)}#bcl .bcl-lnk{color:#fff}#bcl .bcl-go{color:#fff}',
+      '#bcl .bcl-c .bcl-cn{color:#fff}#bcl .bcl-vi{background:rgba(6,18,28,.8)}',
+      // frise de la chronologie (dans BE+ Cloud et dans Ma trajectoire) : fil or et repères lumineux
+      '#bcl .bcl-tl2,#tj .bcl-tl2{border-left:1px solid rgba(242,179,61,.6)}#bcl .bcl-tdot,#tj .bcl-tdot{box-shadow:0 0 12px rgba(242,179,61,.45);border:1px solid rgba(242,179,61,.7)}',
+      '#tj .bcl-tc{-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}#tj .bcl-btn{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.55);color:#fff}#tj .bcl-btn.pri,#tj .bcl-btn.is-on{background:#f2b33d;border-color:#f2b33d;color:#10283a}#tj .bcl-lnk{color:#fff}'
     ].join('\n');
     document.head.appendChild(s);
   }
