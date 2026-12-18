@@ -4518,6 +4518,7 @@ class Component extends DCLogic {
       },
       resetSms: () => this.setState({ codeSent: false, smsCode: '', formError: '' }),
       doLogin: () => { this.setState({ loggedIn: true, loginOpen: false }); this.applyProfileTheme(s.email.trim().toLowerCase() || 'compte'); this.say('Connecté. Bienvenue !'); },
+      partagerPage: () => { this.setState({ menuOpen: false, moreOpen: false, themeMenuOpen: false }); if (window.CasaPartager) window.CasaPartager.ouvrir(this); },
       searchOpen: s.searchOpen, openSearch: () => this.setState({ searchOpen: true, sq: '', anFiche: null, anF: {}, menuOpen: false, moreOpen: false }), closeSearch: () => this.setState({ searchOpen: false, anFiche: null }),
       sq: s.sq, onSq: (e) => this.setState({ sq: e.target.value, anFiche: null }), noSq: !sq, sResults, sEmpty: !!sq && sResults.length === 0 && !(typeof CasaAnnuaire !== 'undefined' && CasaAnnuaire.attente(s.sq)), quick,
       an: AN, sPending: !!sq && typeof CasaAnnuaire !== 'undefined' && CasaAnnuaire.attente(s.sq), sPeopleHint: !!sq && sq.length >= 2 && !s.loggedIn, sLogin: () => this.setState({ searchOpen: false, loginOpen: true, linkSent: false }), noFiche: !AN.fiche.open,
