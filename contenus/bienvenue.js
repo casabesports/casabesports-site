@@ -2,13 +2,16 @@
  * Casa Besports — l'accueil de bienvenue (5 écrans qui présentent l'application à la première visite).
  * Modifiable depuis l'espace administrateur (Contenus du site › Accueil de bienvenue). Une version modifiée en ligne passe avant ce fichier.
  * - actif : false = l'accueil ne s'ouvre plus tout seul (il reste accessible par le lien « Bienvenue en 5 écrans » en bas de page).
+ * - style : la présentation, au choix « plein » (photo plein écran), « vitrine » (téléphone et étiquettes) ou « clair » (photo + fiche claire).
  * - version : augmentez ce nombre (2, 3…) pour remontrer l'accueil une fois à tout le monde, par exemple après de grosses nouveautés.
  * - Chaque écran : surtitre (petite ligne en capitales), titre, points (3 ou 4 phrases courtes ; le début avant « : » s'affiche en gras),
  *   ou (où trouver la rubrique), page (la rubrique ouverte par le bouton : live, news, videos, clubs, vestiaire, clubhouse, account, jeux, offers, app…)
- *   et bouton (texte du bouton ; vide = pas de bouton). Gardez 5 écrans : les dessins suivent l'ordre.
+ *   bouton (texte du bouton ; vide = pas de bouton),
+ *   photo (image de fond, styles « plein » et « clair ») et ecran (capture affichée dans le téléphone, style « vitrine »). Gardez 5 écrans : les dessins suivent l'ordre.
  */
 window.CASA_BIENVENUE = {
   actif: true,
+  style: 'plein',
   version: 1,
   slides: [
     {
@@ -22,7 +25,9 @@ window.CASA_BIENVENUE = {
       ],
       ou: 'Barre du bas › Terrain',
       page: 'live',
-      bouton: 'Ouvrir Le Terrain'
+      bouton: 'Ouvrir Le Terrain',
+      photo: 'assets/gz_cover.jpg',
+      ecran: 'assets/bienvenue/ecran-terrain.jpg'
     },
     {
       surtitre: 'Actus et Vidéos',
@@ -35,7 +40,9 @@ window.CASA_BIENVENUE = {
       ],
       ou: 'Barre du bas › Actus et Vidéos',
       page: 'news',
-      bouton: 'Lire les actus'
+      bouton: 'Lire les actus',
+      photo: 'assets/a_bluesquad.jpg',
+      ecran: 'assets/bienvenue/ecran-actus.jpg'
     },
     {
       surtitre: 'Clubs',
@@ -48,7 +55,9 @@ window.CASA_BIENVENUE = {
       ],
       ou: 'Barre du bas › Clubs',
       page: 'clubs',
-      bouton: 'Voir les clubs'
+      bouton: 'Voir les clubs',
+      photo: 'assets/img_fe51d409.jpg',
+      ecran: 'assets/bienvenue/ecran-clubs.jpg'
     },
     {
       surtitre: 'Vestiaire et Club House',
@@ -61,7 +70,9 @@ window.CASA_BIENVENUE = {
       ],
       ou: 'Barre du bas › Vestiaire · Clubs › Club House',
       page: 'vestiaire',
-      bouton: 'Entrer au Vestiaire'
+      bouton: 'Entrer au Vestiaire',
+      photo: 'assets/a_fceh.jpg',
+      ecran: 'assets/bienvenue/ecran-vestiaire.jpg'
     },
     {
       surtitre: 'Mon espace et BE+',
@@ -74,7 +85,9 @@ window.CASA_BIENVENUE = {
       ],
       ou: 'Pastille du compte › Mon espace · menu ☰ Plus',
       page: 'app',
-      bouton: 'Installer l’application'
+      bouton: 'Installer l’application',
+      photo: 'assets/gz_scarf.jpg',
+      ecran: 'assets/bienvenue/ecran-espace.jpg'
     }
   ]
 };
