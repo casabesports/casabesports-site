@@ -315,7 +315,7 @@ var CasaTrajectoire = (function () {
     var obj0 = st.d.objectifs.find(function (o) { return o.stat; }), P0 = obj0 ? projection(obj0, T) : null;
     var kpis = duel ? [['Matchs', T.n], ['Victoires', t.victoires], ['Défaites', t.defaites], [libelleStat(d.champs[0].k), t[d.champs[0].k]]]
       : [['Matchs', T.n], [libelleStat(d.principal), t[d.principal]], d.duree ? ['Minutes', T.minutes] : [libelleStat(d.champs[1].k), t[d.champs[1].k]], ['Note moyenne', moyNote(T.ms)]];
-    var hero = el('section', { class: 'tj-hero' }, devise(),
+    var hero = el('section', { class: 'tj-hero' },
       el('div', { class: 'tj-hero-id' },
         el('span', { class: 'tj-k' }, [d.nom, p.poste].filter(Boolean).join(' · ')),
         el('h1', { class: 'tj-nom' }, p.nom || 'Mon profil d’athlète'),
@@ -386,12 +386,7 @@ var CasaTrajectoire = (function () {
   }
   function uniq(a) { return a.filter(function (x, i) { return a.indexOf(x) === i; }); }
 
-  // ---------------------------------------------------------------- habillage « nuit BE+ » : devise, semaine en tuiles, parcours numéroté
-  function devise() {
-    return el('div', { class: 'tj-devise', 'aria-label': 'Un jour, c’est un rêve. Jour un, c’est une décision.' },
-      el('div', null, el('b', null, 'Un jour'), el('span', null, 'c’est un rêve')), el('i', { 'aria-hidden': 'true' }),
-      el('div', null, el('b', null, 'Jour un'), el('span', null, 'c’est une décision')), el('i', { 'aria-hidden': 'true' }));
-  }
+  // ---------------------------------------------------------------- habillage « nuit BE+ » : semaine en tuiles, parcours numéroté
   function jours7() { var a = []; for (var i = 6; i >= 0; i--) a.push(iso(new Date(Date.now() - i * 86400000))); return a; }
   var JL = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
   function tuile(ic, titre, corps, pied) {
@@ -520,7 +515,7 @@ var CasaTrajectoire = (function () {
     var E = st.ep ? epreuve(st.ep) : null, obj = st.ep ? st.d.objectifs.find(function (o) { return o.epreuve === st.ep; }) : null, cible = obj ? lireValeur(obj.cible) : null;
     var pctObj = E && cible ? Math.max(0, Math.min(100, E.mesure ? E.best.val / cible * 100 : cible / E.best.val * 100)) : 0;
     var saisonPs = saison(st.d.perfs);
-    var hero = el('section', { class: 'tj-hero' }, devise(),
+    var hero = el('section', { class: 'tj-hero' },
       el('div', { class: 'tj-hero-id' }, el('span', { class: 'tj-k' }, [d.nom, p.poste].filter(Boolean).join(' · ')), el('h1', { class: 'tj-nom' }, p.nom || 'Mon profil d’athlète'), el('div', { class: 'tj-muted-i' }, [p.club, 'Saison ' + saisonTxt()].filter(Boolean).join(' · '))),
       el('div', { class: 'tj-hero-g' },
         el('div', { class: 'tj-orbits' }, [['Courses / concours', saisonPs.length], ['Épreuves', noms.length]].map(orbite)),
@@ -829,17 +824,12 @@ var CasaTrajectoire = (function () {
       '#tj .tj-top{background:rgba(6,18,28,.55);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid rgba(242,179,61,.55)}',
       '#tj .tj-tabs{background:rgba(6,18,28,.35);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}#tj .tj-tab{color:#9fb3bf}#tj .tj-tab.is-on{color:#fff}',
       '#tj .tj-box,#tj .tj-tuile,#tj .tj-etape{background:var(--surface);-webkit-backdrop-filter:blur(16px) saturate(120%);backdrop-filter:blur(16px) saturate(120%);border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}',
-      '#tj .tj-hero{background:transparent;border:0;padding-top:1.6rem}#tj .tj-hero:before{display:none}',
+      '#tj .tj-hero{background:transparent;border:0;padding-top:1.1rem}#tj .tj-hero:before{display:none}',
       '#tj .tj-ratio,#tj .tj-fsum>div{background:rgba(9,25,38,.6)}#tj .tj-proj{background:rgba(255,255,255,.035)}#tj .tj-proj-a{background:#fff}#tj .tj-barre-t i{background:linear-gradient(90deg,var(--tj-sun),#f7cf7d)}',
       '#tj .tj-dot{fill:#0d2131}#tj .tj-dot.is-last{stroke:#fff}#tj .tj-moy{stroke:#c4d3db}#tj .tj-needle,#tj .tj-needle-c{stroke:#fff;fill:#fff}',
       '#tj .tj-segb,#tj .tj-disc,#tj .tj-in{background:rgba(255,255,255,.06);color:#fff}#tj select.tj-in option{background:#10283a;color:#fff}#tj .tj-segb.is-on,#tj .tj-disc.is-on{background:var(--tj-sun);color:#10283a;border-color:var(--tj-sun)}',
       '#tj .tj-modal-in{background:#0d2131;border:1px solid var(--line);border-top:3px solid var(--tj-sun)}',
       '#tj .tj-area{fill:rgba(242,179,61,.1)}#tj .tj-li-d{background:rgba(242,179,61,.12);border:1px solid rgba(242,179,61,.45)}',
-      // devise
-      '.tj-devise{display:flex;flex-direction:column;align-items:center;text-align:center;margin:0 auto .6rem}.tj-devise b{display:block;font:500 clamp(15px,2.4vw,19px)/1 "Barlow Condensed",sans-serif;letter-spacing:.42em;text-transform:uppercase;color:var(--tj-sun);padding-left:.42em}',
-      '.tj-devise span{display:block;font:500 10.5px/1.6 Inter,sans-serif;letter-spacing:.32em;text-transform:uppercase;color:#d7e2e8;padding-left:.32em}',
-      '.tj-devise i{display:block;width:84px;height:26px;background:linear-gradient(var(--tj-sun),var(--tj-sun)) center top/100% 1px no-repeat,linear-gradient(var(--tj-sun),var(--tj-sun)) center top/1px 100% no-repeat;margin:.45rem 0 .5rem;position:relative}',
-      '.tj-devise i:after{content:"";position:absolute;left:50%;bottom:-2px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--tj-sun);box-shadow:0 0 10px var(--tj-sun)}',
       // tuiles de la semaine
       '.tj-semaine{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8rem}@media(max-width:1000px){.tj-semaine{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.tj-semaine{gap:.5rem}#tj .tj-tuile{padding:.7rem .65rem .6rem;gap:.4rem}.tj-tuile-h small{display:none}.tj-tuile-h b{font-size:14px}.tj-tic{width:28px;height:28px;font-size:14px}.tj-grand span{font-size:27px}.tj-tuile-p{font-size:11px;flex-wrap:wrap}#tj .tj-lnk-w{font-size:12px}.tj-c-v{font-size:40px}.tj-jtxt b{font-size:13px}}',
       '.tj-tuile{padding:.9rem .95rem .8rem;display:flex;flex-direction:column;gap:.5rem;min-width:0}',
