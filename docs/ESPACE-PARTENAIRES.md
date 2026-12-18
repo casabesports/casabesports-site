@@ -86,3 +86,14 @@ Une fiche n’est annoncée qu’une seule fois, même si elle est retirée puis
 
 1. Supabase › SQL Editor › New query : collez `supabase/annonces-partenaires.sql`, puis **Run**.
 2. Redéployez la fonction **notifications** (Edge Functions › notifications › copier `supabase/functions/notifications/index.ts` › Deploy, « Verify JWT » toujours désactivé).
+
+## Fiche de contact BE+ (Postuler, Prendre rendez-vous), QR code et lien
+
+**Une étape à faire une seule fois** : lancez `supabase/fiche-contact.sql` (Supabase › SQL Editor › New query › coller › Run). Sans ce script, « Postuler » n'accepte une fiche que si le bouton est réglé sur « Formulaire BE+ ».
+
+- **Postuler** ouvre toujours la fiche de contact BE+, même si le partenaire a mis un lien ou un e-mail sur ce bouton (son lien est proposé en bas de la fiche). **Prendre rendez-vous** l'ouvre quand le bouton est réglé sur « Formulaire BE+ ».
+- La fiche rappelle le **partenaire** et le **partenariat** (titre de la fiche), puis demande : prénom, nom, téléphone portable, e-mail, commune, poste visé et lien du CV (Postuler), **jours et créneaux** pour être rappelé, **rendez-vous** en face à face ou à distance (visio ou téléphone) avec une date souhaitée.
+- Elle arrive dans l'espace du partenaire, onglet **Mes demandes**. Vous la voyez aussi : **Espace partenaires › Demandes des clients** et une copie dans la **Messagerie**.
+- **QR code et lien** : bouton sous chaque fiche en ligne (espace du partenaire et Espace admin › Espace partenaires). On y télécharge **l'affiche A4** à imprimer pour les panneaux en ville, le **QR code seul**, et on copie ou envoie le **lien** (WhatsApp, SMS, e-mail, Partager). Adresse : `/?contact=IDENTIFIANT&b=postuler`. La ligne « Arrivée par » de chaque demande dit si elle vient du QR code ou du lien.
+- Le QR code pointe vers l'adresse du site ouvert au moment du téléchargement (aujourd'hui casabesports.pages.dev, qui restera valable après le branchement de casabesports.fr).
+- **Lire la suite** sur une publication ouvre une liseuse : image en haut et texte en dessous quand le téléphone est droit, image à gauche et texte à droite quand il est couché (et sur ordinateur), boutons toujours visibles en bas.

@@ -54,7 +54,6 @@ var CasaEspacePartenaire = (function () {
   }
   var STATUTS = { brouillon: ['Brouillon', 'Visible par vous seul'], a_valider: ['À valider', 'En attente de l’équipe Casa Besports'], publie: ['En ligne', 'Visible par tous les visiteurs'], refuse: ['À corriger', 'Renvoyée par l’équipe : lisez la note'], retire: ['Retirée', 'N’est plus affichée'] };
   var P = { mien: undefined, compte: null, fiches: null, err: '', sql: false, user: null, enLigne: [], enLigneOk: false };
-  var OUVERTS = {}; // textes des fiches dépliés par « Lire la suite »
   var A_ = { list: null, comptes: null, err: '', sql: false, note: {}, q: '', pid: '', voir: 'a_valider', prevenir: {}, annonces: null };
   var root = null, toastEl = null, pushed = false, edit = null;
 
@@ -107,10 +106,10 @@ var CasaEspacePartenaire = (function () {
     db(function (c) { return c.from('partenaires_demandes').select('*').eq('partenaire_id', P.mien).order('recu_le', { ascending: false }).limit(300); })
       .then(function (r) { P.demandes = r || []; P.demErr = ''; render(); }, function (e) { P.demandes = []; P.demErr = sqlManque(e) ? 'bientot' : ((e && e.message) || 'Erreur'); render(); });
   }
-  var DETAILS = { commande: 'Commande', quand: 'Pour quand', date: 'Date', heure: 'Heure', personnes: 'Personnes', creneau: 'Créneau', projet: 'Projet', ville: 'Commune', poste: 'Poste visé', cv: 'CV' };
+  var DETAILS = { commande: 'Commande', quand: 'Pour quand', date: 'Date', heure: 'Heure', personnes: 'Personnes', creneau: 'Créneau', projet: 'Projet', ville: 'Commune', poste: 'Poste visé', cv: 'CV', jours: 'Jours d’appel', creneaux: 'Créneaux d’appel', rdv: 'Rendez-vous', origine: 'Arrivée par' };
   function vueDemandes() {
     var l = P.demandes;
-    var out = [E('p', { class: 'cba-sub' }, 'Les commandes, réservations, demandes de devis, de rendez-vous et candidatures envoyées depuis vos boutons « Formulaire BE+ ». Répondez directement à la personne, puis marquez la demande comme traitée.')];
+    var out = [E('p', { class: 'cba-sub' }, 'Les commandes, réservations, demandes de devis, fiches de contact (candidatures, rendez-vous) envoyées depuis vos boutons « Formulaire BE+ », votre QR code ou votre lien. Rappelez la personne sur le créneau choisi, puis marquez la demande comme traitée. Votre QR code se trouve sous chaque fiche en ligne (« QR code et lien »).')];
     if (l === null || l === undefined) return out.concat(E('p', {}, 'Chargement…'));
     if (P.demErr === 'bientot') return out.concat(E('div', { class: 'cba-note' }, 'La réception des demandes ouvre très bientôt. Vos boutons « Appeler », « WhatsApp », « E-mail » et vos liens fonctionnent déjà.'));
     if (P.demErr) return out.concat(E('div', { class: 'cba-note' }, 'Vos demandes n’ont pas pu être chargées : ' + P.demErr), E('button', { type: 'button', class: 'cba-btn', onclick: chargerDemandes }, 'Réessayer'));
@@ -134,7 +133,7 @@ var CasaEspacePartenaire = (function () {
         E('span', { class: 'cbp-aide', style: 'margin:0 0 0 auto' }, quand.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) + ' à ' + quand.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }))),
       E('div', { class: 'cbp-dmd-t' }, d.nom, admin ? E('span', { class: 'cbp-aide', style: 'margin:0 0 0 .4rem;display:inline' }, 'pour ' + nomPart(d.partenaire_id)) : null),
       d.fiche ? E('div', { class: 'cbp-aide', style: 'margin:0 0 .3rem' }, 'Fiche : ' + d.fiche) : null,
-      Object.keys(det).length ? E('dl', { class: 'cbp-dmd-dl' }, Object.keys(det).map(function (k) { return [E('dt', {}, DETAILS[k] || k), E('dd', {}, k === 'date' && /^\d{4}-\d\d-\d\d$/.test(det[k]) ? jour(det[k]) : String(det[k]))]; })) : null,
+      Object.keys(det).length ? E('dl', { class: 'cbp-dmd-dl' }, Object.keys(det).map(function (k) { return [E('dt', {}, DETAILS[k] || k), E('dd', {}, k === 'date' && /^\d{4}-\d\d-\d\d$/.test(det[k]) ? jour(det[k]) : k === 'cv' && /^https?:\/\//i.test(det[k]) ? E('a', { href: det[k], target: '_blank', rel: 'noopener' }, 'Ouvrir le CV ↗') : String(det[k]))]; })) : null,
       d.message ? E('p', { class: 'cbp-p', style: 'margin:.3rem 0' }, d.message) : null,
       E('div', { class: 'cba-row', style: 'gap:.4rem;flex-wrap:wrap;margin-top:.5rem' },
         d.telephone ? E('a', { class: 'cba-btn sm pri', href: 'tel:' + telNet(d.telephone) }, 'Appeler ' + d.telephone) : null,
@@ -211,7 +210,8 @@ var CasaEspacePartenaire = (function () {
   };
   var TITRES_DEM = { commander: 'Votre commande', reserver: 'Votre réservation', rdv: 'Votre demande de rendez-vous', devis: 'Votre demande de devis', postuler: 'Votre candidature', inscrire: 'Votre inscription', ecrire: 'Votre message' };
   var LIB_DEM = { commander: 'Commande', reserver: 'Réservation', rdv: 'Rendez-vous', devis: 'Devis', postuler: 'Candidature', inscrire: 'Inscription', ecrire: 'Message', appeler: 'Appel', whatsapp: 'WhatsApp', itineraire: 'Itinéraire', acheter: 'Achat' };
-  function ouvrirDemande(f, b) {
+  function ouvrirDemande(f, b, origine) {
+    if (CONTACT[b.t]) return ouvrirContact(f, b, origine);
     css();
     var a = C(), u = a && a.user || {}, pnom = nomPart(f.partenaire_id), vals = {};
     var fond = E('div', { class: 'cbp-dem-fond', role: 'dialog', 'aria-modal': 'true', 'aria-label': (b.l || ACTIONS[b.t].l) + ' · ' + pnom });
@@ -271,6 +271,314 @@ var CasaEspacePartenaire = (function () {
     setTimeout(function () { var x = form.querySelector('input,textarea,select'); if (x) x.focus(); }, 30);
   }
 
+  // ================= Fiche de contact BE+ (Postuler, Prendre rendez-vous) =================
+  // Coordonnées, jours et créneaux pour être rappelé, rendez-vous en face à face ou à distance.
+  // La fiche part dans l'espace du partenaire (onglet « Mes demandes ») ; l'administrateur voit tout.
+  // Ouverte depuis le bouton d'une fiche, ou par le QR code / le lien (?contact=ID&b=postuler&o=qr|lien).
+  var CONTACT = { postuler: 1, rdv: 1 };
+  var JOURS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
+  var CRENEAUX = ['8 h – 10 h', '10 h – 12 h', '12 h – 14 h', '14 h – 17 h', '17 h – 19 h'];
+  var RDV = [['face', 'En face à face', 'Sur place, chez le partenaire'], ['distance', 'À distance', 'En visio ou par téléphone'], ['non', 'Pas besoin pour l’instant', 'Un premier appel suffit']];
+  // Adresse du QR code et du lien : celle du site réellement ouvert (casabesports.pages.dev aujourd'hui, casabesports.fr une fois le domaine branché).
+  // Pas cbSiteUrl() : il peut renvoyer casabesports.fr, où l'ancien site est encore en ligne.
+  function siteUrl() { try { if (/^https:$/.test(location.protocol) && !/^(localhost|127\.)/.test(location.hostname)) return location.origin + '/'; } catch (e) {} return 'https://casabesports.pages.dev/'; }
+  // « Postuler » ouvre toujours la fiche de contact BE+ (le lien ou l'e-mail du partenaire est proposé dedans)
+  function versFiche(b) { return b.m === 'formulaire' || b.t === 'postuler'; }
+  function lienContact(f, t, o) { return siteUrl() + '?contact=' + f.id + '&b=' + (t || 'postuler') + (o ? '&o=' + o : ''); }
+  function mobileOk(v) { var t = String(v || '').replace(/[\s.\-()]/g, ''); return /^(?:\+33|0033|0)[67]\d{8}$/.test(t) || /^\+(?!33)\d{8,15}$/.test(t); }
+  function dire(m) { if (window.CasaSite && window.CasaSite.say) window.CasaSite.say(m); else alert(m); }
+  function ouvrirContact(f, b, origine) {
+    css();
+    var a = C(), u = a && a.user || {}, pnom = nomPart(f.partenaire_id), vals = {}, choix = { jours: [], creneaux: [], rdv: b.t === 'rdv' ? 'face' : '' };
+    var noms = String(u.name || '').trim().split(/\s+/);
+    var fond = E('div', { class: 'cbp-dem-fond', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Fiche de contact · ' + pnom });
+    var fermerD = function () { fond.remove(); document.removeEventListener('keydown', esc); };
+    var esc = function (e) { if (e.key === 'Escape') fermerD(); };
+    document.addEventListener('keydown', esc);
+    fond.addEventListener('click', function (e) { if (e.target === fond) fermerD(); });
+    var inp = function (k, type, ph, val, max) {
+      var el = type === 'area' ? E('textarea', { class: 'cbp-dem-in', rows: '3', maxlength: '1500', placeholder: ph || '' })
+        : E('input', { class: 'cbp-dem-in', type: type, placeholder: ph || '', maxlength: max || (type === 'url' ? '300' : '120'), min: type === 'date' ? new Date().toISOString().slice(0, 10) : null,
+          autocomplete: { prenom: 'given-name', nom: 'family-name', telephone: 'tel', email: 'email', ville: 'address-level2' }[k] || null, inputmode: k === 'telephone' ? 'tel' : null });
+      if (val) el.value = val;
+      vals[k] = el; return el;
+    };
+    var lab = function (t, el, oblig, cls) { return E('label', { class: 'cbp-dem-l' + (cls ? ' ' + cls : '') }, E('span', {}, t + (oblig ? ' *' : '')), el); };
+    var puces = function (cle, liste) {
+      return E('div', { class: 'cbp-ct-puces', role: 'group', 'aria-label': cle === 'jours' ? 'Jours' : 'Créneaux' }, liste.map(function (x) {
+        var bt = E('button', { type: 'button', class: 'cbp-ct-puce', 'aria-pressed': 'false', onclick: function () {
+          var l = choix[cle], i = l.indexOf(x); if (i >= 0) l.splice(i, 1); else l.push(x);
+          bt.setAttribute('aria-pressed', String(l.indexOf(x) >= 0));
+        } }, x);
+        return bt;
+      }));
+    };
+    var blocDate = E('div', { class: 'cbp-ct-date' }, lab('Date souhaitée (facultatif)', inp('date', 'date', '')));
+    var options = RDV.filter(function (r) { return b.t !== 'rdv' || r[0] !== 'non'; });
+    var rdvBox = E('div', { class: 'cbp-ct-rdv', role: 'radiogroup', 'aria-label': 'Rendez-vous' });
+    var majRdv = function () {
+      [].forEach.call(rdvBox.children, function (x) { x.setAttribute('aria-checked', String(x.getAttribute('data-v') === choix.rdv)); });
+      blocDate.style.display = choix.rdv && choix.rdv !== 'non' ? '' : 'none';
+    };
+    options.forEach(function (r) {
+      add(rdvBox, E('button', { type: 'button', role: 'radio', class: 'cbp-ct-opt', 'data-v': r[0], 'aria-checked': 'false', onclick: function () { choix.rdv = r[0]; majRdv(); } },
+        E('b', {}, r[1]), E('small', {}, r[0] === 'face' ? 'Sur place, chez ' + pnom : r[2])));
+    });
+    majRdv();
+    var sec = function (n, titre, aide) { return E('div', { class: 'cbp-ct-sec' }, E('span', { class: 'cbp-ct-n' }, n), E('span', { class: 'cbp-ct-st' }, titre), aide ? E('small', {}, aide) : null); };
+    var ok = E('input', { type: 'checkbox' });
+    var msgEl = E('p', { class: 'cbp-dem-err', role: 'alert' });
+    var btn = E('button', { type: 'submit', class: 'cbp-dem-go' }, 'Envoyer ma fiche à ' + pnom);
+    var form = E('form', { class: 'cbp-dem cbp-ct', novalidate: 'novalidate' },
+      E('button', { type: 'button', class: 'cbp-dem-x', 'aria-label': 'Fermer', onclick: fermerD }, '✕'),
+      E('div', { class: 'cbp-dem-k' }, 'Fiche de contact BE+'),
+      E('h2', { class: 'cbp-dem-h' }, b.t === 'postuler' ? 'Postuler' : (b.l || ACTIONS[b.t].l)),
+      E('dl', { class: 'cbp-ct-recap' },
+        E('dt', {}, 'Partenaire'), E('dd', {}, pnom),
+        E('dt', {}, 'Partenariat'), E('dd', {}, f.titre || typeLabel(f.type)),
+        f.avantage ? [E('dt', {}, 'Avantage BE+'), E('dd', {}, f.avantage)] : null),
+      sec('1', 'Vos coordonnées'),
+      E('div', { class: 'cbp-dem-2' }, lab('Prénom', inp('prenom', 'text', 'Prénom', noms.length > 1 ? noms[0] : (u.name || '')), true), lab('Nom', inp('nom', 'text', 'Nom', noms.length > 1 ? noms.slice(1).join(' ') : ''), true)),
+      E('div', { class: 'cbp-dem-2' }, lab('Téléphone portable', inp('telephone', 'tel', '06 00 00 00 00', u.phone || '', '40'), true), lab('E-mail', inp('email', 'email', 'vous@exemple.fr', u.email || '', '200'), true)),
+      E('div', { class: 'cbp-dem-2' }, lab('Commune', inp('ville', 'text', 'Ex. : Cherbourg-en-Cotentin')),
+        b.t === 'postuler' ? lab('Poste visé', inp('poste', 'text', 'Le poste ou la formation', f.titre || '')) : E('span', {})),
+      b.t === 'postuler' ? lab('Lien vers votre CV ou LinkedIn (facultatif)', inp('cv', 'url', 'https://…')) : null,
+      sec('2', 'Quand vous appeler ?', 'Touchez un ou plusieurs jours, puis vos créneaux.'),
+      E('div', { class: 'cbp-ct-l' }, 'Jours'), puces('jours', JOURS),
+      E('div', { class: 'cbp-ct-l' }, 'Créneaux'), puces('creneaux', CRENEAUX),
+      sec('3', b.t === 'rdv' ? 'Votre rendez-vous' : 'Un rendez-vous si besoin ?'),
+      rdvBox, blocDate,
+      lab(b.t === 'postuler' ? 'Quelques mots sur vous (facultatif)' : 'Votre demande (facultatif)', inp('message', 'area', b.t === 'postuler' ? 'Votre expérience, vos disponibilités…' : 'L’objet du rendez-vous, une question…')),
+      E('label', { class: 'cbp-dem-ok' }, ok, E('span', {}, 'J’accepte que ma fiche soit transmise à ' + pnom + ' pour me recontacter. Elle ne sert à rien d’autre.')),
+      msgEl, btn,
+      b.m !== 'formulaire' && String(b.v || '').trim() ? E('p', { class: 'cbp-ct-ext' }, 'Vous préférez ' + (b.m === 'email' ? 'écrire' : 'passer par le site de ' + pnom) + ' ? ', E('a', { href: hrefAction(b, f, f.partenaire_id), target: b.m === 'lien' ? '_blank' : '_self', rel: 'noopener' }, b.m === 'email' ? 'Envoyer un e-mail' : 'Postuler sur leur site ↗')) : null,
+      E('p', { class: 'cbp-dem-pied' }, pnom + ' reçoit votre fiche dans son espace partenaire et vous rappelle sur le créneau choisi. Casa Besports en garde une copie pour s’assurer qu’elle a bien été traitée.'));
+    form.addEventListener('submit', function (e) {
+      e.preventDefault(); msgEl.textContent = '';
+      var v = function (k) { return vals[k] ? String(vals[k].value || '').trim() : ''; };
+      var err = function (m, k) { msgEl.textContent = m; if (k && vals[k]) vals[k].focus(); };
+      if (!v('prenom')) return err('Indiquez votre prénom', 'prenom');
+      if (!v('nom')) return err('Indiquez votre nom', 'nom');
+      if (!v('telephone')) return err('Indiquez votre numéro de portable', 'telephone');
+      if (!mobileOk(v('telephone'))) return err('Le numéro de portable semble incorrect (06 ou 07…)', 'telephone');
+      if (!v('email')) return err('Indiquez votre e-mail', 'email');
+      if (!mailOk(v('email'))) return err('L’adresse e-mail semble incorrecte', 'email');
+      if (v('cv') && !/^https?:\/\/\S+$/i.test(v('cv'))) return err('Le lien du CV doit commencer par https://', 'cv');
+      if (b.t === 'rdv' && !choix.rdv) return err('Choisissez : en face à face ou à distance');
+      if (!ok.checked) return err('Cochez la case pour accepter la transmission de votre fiche');
+      var lib = RDV.filter(function (r) { return r[0] === choix.rdv; })[0];
+      var det = {};
+      if (v('poste')) det.poste = v('poste').slice(0, 200);
+      if (v('ville')) det.ville = v('ville').slice(0, 120);
+      if (v('cv')) det.cv = v('cv').slice(0, 300);
+      det.jours = choix.jours.length ? JOURS.filter(function (j) { return choix.jours.indexOf(j) >= 0; }).join(', ') : 'Peu importe';
+      det.creneaux = choix.creneaux.length ? CRENEAUX.filter(function (c) { return choix.creneaux.indexOf(c) >= 0; }).join(', ') : 'Peu importe';
+      if (lib) det.rdv = lib[0] === 'face' ? 'En face à face' : lib[0] === 'distance' ? 'À distance (visio ou téléphone)' : 'Pas besoin pour l’instant';
+      if (lib && lib[0] !== 'non' && v('date')) det.date = v('date');
+      if (origine) det.origine = origine;
+      var nomComplet = (v('prenom') + ' ' + v('nom')).slice(0, 120);
+      var cli = C();
+      if (!cli) return err('L’envoi n’est pas encore possible sur ce site. Contactez directement ' + pnom + '.');
+      btn.disabled = true; btn.textContent = 'Envoi…';
+      cli.db(function (c) { return c.rpc('partenaire_demande', { p_placement: f.id, p_action: b.t, p_nom: nomComplet, p_telephone: v('telephone'), p_email: v('email'), p_message: v('message') || null, p_details: det }); })
+        .then(function () {
+          form.textContent = '';
+          add(form, [E('button', { type: 'button', class: 'cbp-dem-x', 'aria-label': 'Fermer', onclick: fermerD }, '✕'),
+            E('div', { class: 'cbp-dem-k' }, 'Fiche de contact BE+ · ' + pnom), E('h2', { class: 'cbp-dem-h' }, 'C’est envoyé'),
+            E('p', {}, pnom + ' a bien reçu votre fiche et vous rappelle au ' + v('telephone') + ([det.jours, det.creneaux].filter(function (x) { return x !== 'Peu importe'; }).length ? ' : ' + [det.jours.toLowerCase(), det.creneaux].filter(function (x) { return x !== 'peu importe' && x !== 'Peu importe'; }).join(' · ') : '') + '.'),
+            det.rdv && lib[0] !== 'non' ? E('p', {}, 'Rendez-vous souhaité : ' + det.rdv.toLowerCase() + (det.date ? ', le ' + jour(det.date) : '') + '.') : null,
+            f.avantage ? E('p', {}, 'Pensez à rappeler votre avantage BE+ : ' + f.avantage) : null,
+            E('button', { type: 'button', class: 'cbp-dem-go', onclick: fermerD }, 'Fermer')]);
+        }, function (er) { btn.disabled = false; btn.textContent = 'Envoyer ma fiche à ' + pnom; msgEl.textContent = /partenaire_demande|Could not find|42883|PGRST20|accepte pas de demande/.test(String(er && er.message)) ? 'L’envoi par formulaire ouvre très bientôt. En attendant, contactez directement ' + pnom + '.' : ((er && er.message) || 'Envoi impossible'); });
+    });
+    add(fond, form); document.body.appendChild(fond);
+    setTimeout(function () { var x = form.querySelector('input'); if (x && !x.value) x.focus(); }, 30);
+  }
+
+  // Ouverture par le QR code ou le lien partagé : /?contact=ID&b=postuler&o=qr
+  function depuisLienContact() {
+    var q; try { q = new URLSearchParams(location.search); } catch (e) { return; }
+    var id = q.get('contact'); if (!id || !/^[0-9a-f-]{36}$/i.test(id)) return;
+    var t = q.get('b') || 'postuler', o = q.get('o');
+    try { ['contact', 'b', 'o'].forEach(function (k) { q.delete(k); }); history.replaceState(history.state, '', location.pathname + (q.toString() ? '?' + q.toString() : '') + location.hash); } catch (e) {}
+    var n = 0;
+    (function attendre() {
+      var f = (P.enLigne || []).filter(function (x) { return x.id === id; })[0];
+      if ((!f && !P.enLigneOk) || !partenaires().length) { if (n++ < 80) { setTimeout(attendre, 250); return; } }
+      if (!f) { dire('Cette offre n’est plus en ligne. Retrouvez les offres du moment sur la page Partenaires.'); return; }
+      var l = actionsValides(f.actions).filter(versFiche);
+      var b = l.filter(function (x) { return x.t === t; })[0] || l[0];
+      if (!b) { dire('Cette fiche de contact n’est plus disponible. Contactez directement ' + nomPart(f.partenaire_id) + '.'); return; }
+      stat(f.id, 'clic');
+      if (window.CasaBilan) window.CasaBilan.compter(f.partenaire_id, 'action', b.t, true);
+      ouvrirDemande(f, b, o === 'qr' ? 'QR code' : o === 'lien' ? 'Lien partagé' : 'Lien direct');
+    })();
+  }
+
+  // ================= QR code et lien de la fiche de contact (espace partenaire et administrateur) =================
+  function qrModules(txt) { if (!window.qrcode) return null; var q = window.qrcode(0, 'M'); q.addData(txt); q.make(); return q; }
+  function qrSvg(txt) {
+    var q = qrModules(txt); if (!q) return E('p', {}, txt);
+    var n = q.getModuleCount(), d = '';
+    for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (q.isDark(r, c)) d += 'M' + (c + 4) + ' ' + (r + 4) + 'h1v1h-1z';
+    var ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg'), bg = document.createElementNS(ns, 'rect'), p = document.createElementNS(ns, 'path');
+    svg.setAttribute('viewBox', '0 0 ' + (n + 8) + ' ' + (n + 8)); svg.setAttribute('shape-rendering', 'crispEdges'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', 'QR code vers la fiche de contact');
+    bg.setAttribute('width', n + 8); bg.setAttribute('height', n + 8); bg.setAttribute('fill', '#fff'); p.setAttribute('d', d); p.setAttribute('fill', '#10283a');
+    svg.appendChild(bg); svg.appendChild(p); return svg;
+  }
+  function dessinerQR(ctx, txt, x, y, taille, encre) {
+    var q = qrModules(txt); if (!q) return;
+    var n = q.getModuleCount(), m = taille / (n + 8);
+    ctx.fillStyle = '#fff'; ctx.fillRect(x, y, taille, taille); ctx.fillStyle = encre || '#10283a';
+    for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (q.isDark(r, c)) ctx.fillRect(Math.floor(x + (c + 4) * m), Math.floor(y + (r + 4) * m), Math.ceil(m), Math.ceil(m));
+  }
+  function lignes(ctx, txt, larg) {
+    var mots = String(txt || '').split(/\s+/), out = [], l = '';
+    mots.forEach(function (w) { var t = l ? l + ' ' + w : w; if (ctx.measureText(t).width > larg && l) { out.push(l); l = w; } else l = t; });
+    if (l) out.push(l); return out;
+  }
+  function telecharger(cv, nom) {
+    cv.toBlob(function (bl) {
+      if (!bl) return;
+      var u = URL.createObjectURL(bl), aEl = E('a', { href: u, download: nom });
+      document.body.appendChild(aEl); aEl.click(); setTimeout(function () { URL.revokeObjectURL(u); aEl.remove(); }, 4000);
+    }, 'image/png');
+  }
+  function nomFichier(f, b, quoi) { return (quoi + '-' + sansAccent(nomPart(f.partenaire_id) + '-' + (f.titre || b.t)).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')).slice(0, 80) + '.png'; }
+  // Affiche A4 (1240 × 1754 px) à imprimer pour les panneaux en ville
+  function affiche(f, b) {
+    var polices = document.fonts && document.fonts.load ? Promise.all(['800 90px "League Spartan"', '600 40px "League Spartan"', '400 30px Inter'].map(function (p) { return document.fonts.load(p).catch(function () {}); })) : Promise.resolve();
+    var logo = new Promise(function (ok) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = function () { ok(null); }; i.src = 'assets/logo-be.svg'; });
+    return Promise.all([polices, logo]).then(function (r) {
+      var W = 1240, H = 1754, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+      var x = cv.getContext('2d'), F = '"League Spartan", "Arial Black", sans-serif', nuit = '#10283a', or = '#f2b33d', pnom = nomPart(f.partenaire_id);
+      x.fillStyle = nuit; x.fillRect(0, 0, W, H);
+      x.fillStyle = or; x.fillRect(0, 0, W, 14);
+      x.fillStyle = or; x.font = '700 30px ' + F; x.textBaseline = 'alphabetic';
+      if (x.letterSpacing !== undefined) x.letterSpacing = '6px';
+      x.fillText('FICHE DE CONTACT BE+', 100, 150);
+      if (x.letterSpacing !== undefined) x.letterSpacing = '0px';
+      x.fillStyle = '#fff'; x.font = '800 96px ' + F;
+      var y = 260; lignes(x, pnom.toUpperCase(), W - 200).slice(0, 2).forEach(function (l) { x.fillText(l, 100, y); y += 100; });
+      x.fillStyle = or; x.font = '600 50px ' + F;
+      lignes(x, f.titre || '', W - 200).slice(0, 2).forEach(function (l) { x.fillText(l, 100, y + 6); y += 60; });
+      var q = 760, qx = (W - q) / 2, qy = Math.max(y + 60, 560);
+      x.fillStyle = '#fff'; x.fillRect(qx - 30, qy - 30, q + 60, q + 60);
+      dessinerQR(x, lienContact(f, b.t, 'qr'), qx, qy, q);
+      var y2 = qy + q + 120;
+      x.fillStyle = '#fff'; x.font = '800 74px ' + F; x.textAlign = 'center';
+      x.fillText(('Scannez pour ' + (b.t === 'postuler' ? 'postuler' : 'prendre rendez-vous')).toUpperCase(), W / 2, y2);
+      x.fillStyle = 'rgba(255,255,255,.82)'; x.font = '400 32px Inter, system-ui, sans-serif';
+      var y3 = y2 + 70; lignes(x, 'Vos coordonnées, vos créneaux pour être rappelé, un rendez-vous sur place ou à distance. ' + pnom + ' vous recontacte.', W - 260).forEach(function (l) { x.fillText(l, W / 2, y3); y3 += 46; });
+      x.fillStyle = or; x.fillRect(100, H - 150, W - 200, 3);
+      x.textAlign = 'left'; x.fillStyle = 'rgba(255,255,255,.75)'; x.font = '500 26px Inter, system-ui, sans-serif';
+      x.fillText(siteUrl().replace(/^https?:\/\//, '').replace(/\/$/, ''), 100, H - 80);
+      if (r[1]) { var lh = 64, lw = r[1].naturalWidth && r[1].naturalHeight ? lh * r[1].naturalWidth / r[1].naturalHeight : 108; x.drawImage(r[1], W - 100 - lw, H - 124, lw, lh); }
+      else { x.textAlign = 'right'; x.fillStyle = '#fff'; x.font = '900 52px ' + F; x.fillText('BE+', W - 100, H - 75); }
+      return cv;
+    });
+  }
+  function qrSeul(f, b) {
+    var cv = document.createElement('canvas'); cv.width = cv.height = 1200;
+    dessinerQR(cv.getContext('2d'), lienContact(f, b.t, 'qr'), 0, 0, 1200, '#000');
+    return cv;
+  }
+  function aContact(f) { return actionsValides(f.actions).some(versFiche); }
+  function ouvrirQR(f, toastFn) {
+    css();
+    var forms = actionsValides(f.actions).filter(versFiche);
+    var note = toastFn || dire;
+    if (!forms.length) { note('Ajoutez d’abord un bouton « Postuler » ou « Prendre rendez-vous » en « Formulaire BE+ » à cette fiche.'); return; }
+    var cur = forms.filter(function (x) { return CONTACT[x.t]; })[0] || forms[0], pnom = nomPart(f.partenaire_id);
+    var fond = E('div', { class: 'cbp-dem-fond', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'QR code · ' + (f.titre || '') });
+    var fermerQ = function () { fond.remove(); document.removeEventListener('keydown', esc); };
+    var esc = function (e) { if (e.key === 'Escape') fermerQ(); };
+    document.addEventListener('keydown', esc);
+    fond.addEventListener('click', function (e) { if (e.target === fond) fermerQ(); });
+    var box = E('div', { class: 'cbp-dem cbp-qr' });
+    var dessiner = function () {
+      box.textContent = '';
+      var lien = lienContact(f, cur.t, 'lien'), champ = E('input', { class: 'cbp-dem-in', type: 'text', readonly: 'readonly', value: lien, 'aria-label': 'Lien de la fiche de contact', onfocus: function (e) { e.target.select(); } });
+      var copier = function () {
+        var fin = function () { note('Lien copié'); };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(lien).then(fin, function () { champ.select(); try { document.execCommand('copy'); fin(); } catch (e) {} });
+        else { champ.select(); try { document.execCommand('copy'); fin(); } catch (e) {} }
+      };
+      var texteMsg = (cur.t === 'postuler' ? 'Postulez' : 'Prenez rendez-vous') + ' auprès de ' + pnom + ' (' + (f.titre || '') + ') sur BE+ : ' + lien;
+      add(box, [
+        E('button', { type: 'button', class: 'cbp-dem-x', 'aria-label': 'Fermer', onclick: fermerQ }, '✕'),
+        E('div', { class: 'cbp-dem-k' }, pnom + ' · ' + (f.titre || '')),
+        E('h2', { class: 'cbp-dem-h' }, 'QR code et lien'),
+        forms.length > 1 ? E('div', { class: 'cbp-ct-puces', style: 'margin:0 0 .7rem' }, forms.map(function (x) { return E('button', { type: 'button', class: 'cbp-ct-puce', 'aria-pressed': String(x === cur), onclick: function () { cur = x; dessiner(); } }, x.l || ACTIONS[x.t].l); })) : null,
+        f.statut && f.statut !== 'publie' ? E('p', { class: 'cbp-dem-err' }, 'Cette fiche n’est pas encore en ligne : le QR code fonctionnera dès sa publication.') : null,
+        E('div', { class: 'cbp-qr-g' },
+          E('div', { class: 'cbp-qr-img' }, qrSvg(lienContact(f, cur.t, 'qr'))),
+          E('div', { class: 'cbp-qr-t' },
+            E('p', { style: 'margin:0 0 .6rem' }, 'Le QR code ouvre la fiche de contact « ' + (cur.l || ACTIONS[cur.t].l) + ' ». Chaque fiche envoyée arrive dans l’onglet « Mes demandes » de ' + pnom + '.'),
+            E('button', { type: 'button', class: 'cbp-dem-go', onclick: function (e) { var bt = e.currentTarget; bt.disabled = true; affiche(f, cur).then(function (cv) { telecharger(cv, nomFichier(f, cur, 'affiche')); bt.disabled = false; }, function () { bt.disabled = false; }); } }, 'Télécharger l’affiche A4'),
+            E('button', { type: 'button', class: 'cbp-qr-b', onclick: function () { telecharger(qrSeul(f, cur), nomFichier(f, cur, 'qr')); } }, 'Télécharger le QR code seul'))),
+        E('div', { class: 'cbp-ct-l', style: 'margin-top:1rem' }, 'Le lien à envoyer'),
+        E('div', { class: 'cbp-qr-lien' }, champ, E('button', { type: 'button', class: 'cbp-qr-b', onclick: copier }, 'Copier')),
+        E('div', { class: 'cbp-qr-env' },
+          navigator.share ? E('button', { type: 'button', class: 'cbp-qr-b', onclick: function () { navigator.share({ title: f.titre || pnom, text: texteMsg.replace(': ' + lien, ''), url: lien }).catch(function () {}); } }, 'Partager…') : null,
+          E('a', { class: 'cbp-qr-b', href: 'https://wa.me/?text=' + encodeURIComponent(texteMsg), target: '_blank', rel: 'noopener' }, 'WhatsApp'),
+          E('a', { class: 'cbp-qr-b', href: 'sms:?&body=' + encodeURIComponent(texteMsg) }, 'SMS'),
+          E('a', { class: 'cbp-qr-b', href: 'mailto:?subject=' + encodeURIComponent((f.titre || pnom) + ' · ' + (cur.l || ACTIONS[cur.t].l)) + '&body=' + encodeURIComponent(texteMsg) }, 'E-mail')),
+        E('p', { class: 'cbp-dem-pied' }, 'Imprimez l’affiche pour vos panneaux et vitrines, ou envoyez le lien. Le bilan du mois compte les fiches arrivées par le QR code et par le lien.')]);
+    };
+    dessiner();
+    add(fond, box); document.body.appendChild(fond);
+  }
+
+  // ================= Liseuse : une publication au texte long, lisible au téléphone en vertical comme en horizontal =================
+  var PUCE = /^\s*(?:[-–•·*▪►▶➤✓✔✅☑👉➡]|\d{1,2}[.)])\s+/;
+  function mettreEnForme(txt) {
+    var out = [], liste = null;
+    String(txt || '').replace(/\r/g, '').split('\n').forEach(function (l, i) {
+      var t = l.trim();
+      if (!t) { liste = null; return; }
+      if (PUCE.test(t)) { if (!liste) { liste = E('ul', {}); out.push(liste); } add(liste, E('li', {}, t.replace(PUCE, ''))); return; }
+      liste = null;
+      var lettres = t.replace(/[^A-Za-zÀ-ÿ]/g, '');
+      if ((lettres.length > 3 && lettres === lettres.toUpperCase() && t.length < 70) || (/:$/.test(t) && t.length < 70)) out.push(E('h3', {}, t));
+      else out.push(E('p', {}, t));
+    });
+    return out;
+  }
+  function ouvrirLecture(f) {
+    css();
+    var pnom = nomPart(f.partenaire_id);
+    var fond = E('div', { class: 'cbp-lec-fond', role: 'dialog', 'aria-modal': 'true', 'aria-label': f.titre || pnom });
+    var fermerL = function () { fond.remove(); document.removeEventListener('keydown', esc); document.documentElement.classList.remove('cbp-lec-on'); };
+    var esc = function (e) { if (e.key === 'Escape' && !document.querySelector('.cbp-dem-fond')) fermerL(); };
+    document.addEventListener('keydown', esc);
+    fond.addEventListener('click', function (e) { if (e.target === fond) fermerL(); });
+    var acts = actionsValides(f.actions).map(function (b, i) {
+      var href = versFiche(b) ? null : hrefAction(b, f, f.partenaire_id), ext = b.m === 'lien' || b.m === 'whatsapp' || b.m === 'adresse';
+      var go = function (e) { if (window.CasaBilan) window.CasaBilan.compter(f.partenaire_id, 'action', b.t, true); stat(f.id, 'clic'); if (!href) { e.preventDefault(); ouvrirDemande(f, b); } };
+      return href ? E('a', { class: 'cbp-lec-act' + (i ? '' : ' pri'), href: href, target: ext ? '_blank' : '_self', rel: 'noopener', onclick: go }, b.l || ACTIONS[b.t].l)
+        : E('button', { type: 'button', class: 'cbp-lec-act' + (i ? '' : ' pri'), onclick: go }, b.l || ACTIONS[b.t].l);
+    });
+    var voir = E('button', { type: 'button', class: 'cbp-lec-voir', onclick: function () { fermerL(); stat(f.id, 'clic'); var S = window.CasaSite; if (S) { if (S.state && S.state.view !== 'partners') S.go('partners'); setTimeout(function () { S.setState({ partnerId: f.partenaire_id }); }, 60); } } }, 'Voir la fiche de ' + pnom + ' →');
+    var art = E('article', { class: 'cbp-lec' + (f.image ? '' : ' sans-img'), tabindex: '-1' },
+      E('button', { type: 'button', class: 'cbp-lec-x', 'aria-label': 'Fermer', onclick: fermerL }, '✕'),
+      f.image ? E('div', { class: 'cbp-lec-img' }, E('img', { src: f.image, alt: f.titre || '' })) : null,
+      E('div', { class: 'cbp-lec-d' },
+        E('div', { class: 'cbp-lec-c' },
+          E('div', { class: 'cbp-lec-k' }, pnom + ' · ' + typeLabel(f.type)),
+          E('h2', { class: 'cbp-lec-t' }, f.titre || ''),
+          f.prix ? E('div', { class: 'cbp-lec-prix' }, f.prix) : null,
+          f.avantage ? E('div', { class: 'cbp-lec-av' }, E('b', {}, 'BE+'), f.avantage) : null,
+          periode(f) ? E('div', { class: 'cbp-lec-per' }, periode(f)) : null,
+          E('div', { class: 'cbp-lec-txt' }, mettreEnForme(f.texte)),
+          voir),
+        acts.length ? E('div', { class: 'cbp-lec-acts' }, acts) : null));
+    add(fond, art); document.body.appendChild(fond);
+    document.documentElement.classList.add('cbp-lec-on');
+    stat(f.id, 'clic');
+    setTimeout(function () { try { art.focus({ preventScroll: true }); } catch (e) {} }, 30);
+  }
+
   // ================= La carte d'une fiche (même rendu que sur le site) =================
   function carte(f, extra) {
     return E('div', { class: 'cbp-carte' },
@@ -284,7 +592,7 @@ var CasaEspacePartenaire = (function () {
         f.type === 'carte-cadeau' && f.points ? E('div', { class: 'cbp-av' }, E('span', {}, 'Points'), ' ', Number(f.points).toLocaleString('fr-FR') + ' points BE+') : null,
         periode(f) ? E('div', { class: 'cbp-d' }, periode(f)) : null,
         actionsValides(f.actions).length ? E('div', { class: 'cbp-acts' }, actionsValides(f.actions).map(function (b, i) {
-          return E('span', { class: 'cbp-act' + (i ? '' : ' pri'), title: (MODES[b.m] || [''])[0] + (b.v ? ' : ' + b.v : '') }, b.l || ACTIONS[b.t].l, E('small', {}, b.m === 'formulaire' ? 'formulaire BE+' : (MODES[b.m] || [''])[0].toLowerCase()));
+          return E('span', { class: 'cbp-act' + (i ? '' : ' pri'), title: (MODES[b.m] || [''])[0] + (b.v ? ' : ' + b.v : '') }, b.l || ACTIONS[b.t].l, E('small', {}, versFiche(b) ? (CONTACT[b.t] ? 'fiche de contact BE+' : 'formulaire BE+') : (MODES[b.m] || [''])[0].toLowerCase()));
         })) : null,
         extra || null));
   }
@@ -363,6 +671,69 @@ var CasaEspacePartenaire = (function () {
     '.cbp-dem-go[disabled]{opacity:.6}' +
     '.cbp-dem-pied{font-size:12px;color:var(--muted,#6b7780);margin:.7rem 0 0}' +
     '@media (max-width:520px){.cbp-dem-2{grid-template-columns:1fr}.cbp-dem{padding:1.1rem 1rem .9rem}}' +
+    // Fiche de contact BE+
+    '.cbp-ct{width:min(600px,100%)}' +
+    '.cbp-ct-ext{font-size:14px;margin:.6rem 0 0;text-align:center}.cbp-ct-ext a{color:var(--ink,#10283a);font-weight:700;text-decoration:underline;text-decoration-color:#f2b33d;text-underline-offset:3px}' +
+    '.cbp-ct-recap{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:.25rem .9rem;margin:0 0 1rem;padding:.75rem .9rem;background:#10283a;color:#fff;font-size:14.5px}' +
+    '.cbp-ct-recap dt{font:700 10.5px/1.9 "League Spartan",system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#f2b33d}.cbp-ct-recap dd{margin:0;font-weight:600;overflow-wrap:anywhere}' +
+    '.cbp-ct-sec{display:flex;align-items:baseline;flex-wrap:wrap;gap:.2rem .55rem;margin:1.1rem 0 .55rem;padding-top:.75rem;border-top:1px solid var(--line,#d5dde0)}' +
+    '.cbp-ct-n{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;background:#f2b33d;color:#10283a;font:800 13px/1 "League Spartan",sans-serif;flex:none}' +
+    '.cbp-ct-st{font:800 15px "League Spartan",system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--ink,#10283a)}' +
+    '.cbp-ct-sec small{flex-basis:100%;font-size:13px;color:var(--text-2,#5a6670)}' +
+    '.cbp-ct-l{font-size:13px;font-weight:600;margin:.35rem 0 .3rem}' +
+    '.cbp-ct-puces{display:flex;flex-wrap:wrap;gap:.35rem;margin:0 0 .5rem}' +
+    '.cbp-ct-puce{min-height:40px;padding:.4rem .7rem;border:1.5px solid var(--line-2,#c9d2d7);background:var(--surface,#fff);color:var(--text,#14212b);font:600 14px Inter,system-ui,sans-serif;cursor:pointer;border-radius:0}' +
+    '.cbp-ct-puce[aria-pressed="true"]{background:#10283a;border-color:#10283a;color:#f2b33d}' +
+    '.cbp-ct-rdv{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.4rem;margin:0 0 .6rem}' +
+    '.cbp-ct-opt{display:flex;flex-direction:column;align-items:flex-start;gap:.15rem;text-align:left;min-height:56px;padding:.55rem .7rem;border:1.5px solid var(--line-2,#c9d2d7);background:var(--surface,#fff);color:var(--text,#14212b);font:inherit;cursor:pointer;border-radius:0}' +
+    '.cbp-ct-opt b{font:700 14.5px "League Spartan",system-ui,sans-serif}.cbp-ct-opt small{font-size:12.5px;color:var(--text-2,#5a6670)}' +
+    '.cbp-ct-opt[aria-checked="true"]{border-color:#10283a;box-shadow:inset 0 0 0 2px #f2b33d}' +
+    '.cbp-ct-puce:focus-visible,.cbp-ct-opt:focus-visible,.cbp-qr-b:focus-visible,.cbp-lec-act:focus-visible{outline:3px solid #f2b33d;outline-offset:2px}' +
+    // QR code et lien
+    '.cbp-qr{width:min(640px,100%)}' +
+    '.cbp-qr-g{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:1rem;align-items:start}' +
+    '.cbp-qr-img{background:#fff;border:1px solid var(--line,#d5dde0)}.cbp-qr-img svg{display:block;width:100%;height:auto}' +
+    '.cbp-qr-t .cbp-dem-go{margin:0 0 .45rem}' +
+    '.cbp-qr-b{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:.4rem .85rem;border:1.5px solid #10283a;background:transparent;color:var(--ink,#10283a);font:700 14px "League Spartan",system-ui,sans-serif;text-decoration:none;cursor:pointer;border-radius:0}' +
+    '.cbp-qr-t .cbp-qr-b{width:100%}' +
+    '.cbp-qr-lien{display:flex;gap:.4rem}.cbp-qr-lien .cbp-dem-in{flex:1;min-width:0;font-size:14px}' +
+    '.cbp-qr-env{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.5rem}' +
+    '@media (max-width:520px){.cbp-qr-g{grid-template-columns:1fr}.cbp-qr-img{width:min(260px,100%);justify-self:center}}' +
+    // Liseuse des publications partenaires
+    'html.cbp-lec-on{overflow:hidden}' +
+    '.cbp-lec-fond{position:fixed;inset:0;z-index:2147482990;background:rgba(8,20,30,.7);display:flex;align-items:center;justify-content:center;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}' +
+    '.cbp-lec:focus{outline:none}.cbp-lec{position:relative;background:var(--surface,#fff);color:var(--text,#14212b);width:min(1040px,100%);max-height:100%;overflow:auto;overscroll-behavior:contain;border-top:5px solid #f2b33d;font:16px/1.6 Inter,system-ui,sans-serif;-webkit-overflow-scrolling:touch}' +
+    '.cbp-lec-x{position:absolute;top:.55rem;right:.55rem;z-index:3;width:40px;height:40px;border:0;background:rgba(16,40,58,.82);color:#fff;font-size:17px;cursor:pointer}' +
+    '.cbp-lec-img{background:#10283a;display:flex;align-items:center;justify-content:center}' +
+    '.cbp-lec-img img{display:block;width:100%;height:auto;max-height:62vh;object-fit:contain}' +
+    '.cbp-lec-c{padding:1.1rem 1.2rem 1.2rem;max-width:40rem}' +
+    '.cbp-lec-k{font:700 11px "League Spartan",system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--text-2,#5a6670);padding-right:2.8rem}' +
+    '.sans-img .cbp-lec-k{padding-right:3rem}' +
+    '.cbp-lec-t{font:800 clamp(1.45rem,4.6vw,2.1rem)/1.08 "League Spartan",system-ui,sans-serif;letter-spacing:-.01em;color:var(--ink,#10283a);margin:.3rem 0 .6rem;text-wrap:balance;overflow-wrap:anywhere}' +
+    '.cbp-lec-prix{font-weight:800;margin:0 0 .4rem}' +
+    '.cbp-lec-av{font-size:15px;margin:0 0 .5rem}.cbp-lec-av b{background:#10283a;color:#f2b33d;font:700 11px "League Spartan",sans-serif;letter-spacing:.08em;padding:.18rem .4rem .1rem;margin-right:.4rem}' +
+    '.cbp-lec-per{font-size:14px;color:var(--muted,#6b7780);margin:0 0 .6rem}' +
+    '.cbp-lec-txt{border-top:1px solid var(--line,#d5dde0);padding-top:.8rem;margin-top:.4rem;overflow-wrap:anywhere;hyphens:auto}' +
+    '.cbp-lec-txt p{margin:0 0 .7rem}' +
+    '.cbp-lec-txt h3{font:800 15px/1.3 "League Spartan",system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--ink,#10283a);margin:1.1rem 0 .4rem}' +
+    '.cbp-lec-txt h3:first-child{margin-top:0}' +
+    '.cbp-lec-txt ul{list-style:none;margin:0 0 .8rem;padding:0}' +
+    '.cbp-lec-txt li{position:relative;padding-left:1.1rem;margin:0 0 .35rem}.cbp-lec-txt li::before{content:"";position:absolute;left:0;top:.62em;width:7px;height:7px;background:#f2b33d}' +
+    '.cbp-lec-voir{border:0;background:none;padding:.3rem 0;min-height:40px;font:700 14.5px "League Spartan",system-ui,sans-serif;color:var(--ink,#10283a);text-decoration:underline;text-decoration-color:#f2b33d;text-underline-offset:3px;cursor:pointer}' +
+    '.cbp-lec-acts{position:sticky;bottom:0;z-index:2;display:flex;gap:.45rem;flex-wrap:wrap;padding:.7rem 1.2rem calc(.7rem + env(safe-area-inset-bottom,0px));background:var(--surface,#fff);border-top:1px solid var(--line,#d5dde0)}' +
+    '.cbp-lec-act{flex:1 1 140px;display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:.45rem .9rem;border:1.5px solid #10283a;background:transparent;color:var(--ink,#10283a);font:700 14.5px "League Spartan",system-ui,sans-serif;text-decoration:none;cursor:pointer;border-radius:0;text-align:center}' +
+    '.cbp-lec-act.pri{background:#10283a;color:#f2b33d}' +
+    // Horizontal (téléphone couché, tablette, ordinateur) : l'image à gauche, le texte défile à droite, les boutons restent en bas
+    '@media (orientation:landscape) and (min-width:560px){' +
+      '.cbp-lec{display:grid;grid-template-columns:minmax(0,44%) minmax(0,1fr);height:min(100%,780px);overflow:hidden}' +
+      '.cbp-lec.sans-img{grid-template-columns:1fr;width:min(760px,100%)}' +
+      '.cbp-lec-img{height:100%;min-height:0;overflow:hidden}.cbp-lec-img img{max-height:100%;height:100%;width:100%}' +
+      '.cbp-lec-d{display:flex;flex-direction:column;min-height:0;height:100%}' +
+      '.cbp-lec-c{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;max-width:none}' +
+      '.cbp-lec-acts{position:static;padding-bottom:.7rem}' +
+    '}' +
+    '@media (orientation:landscape) and (max-height:500px){.cbp-lec-fond{padding:6px max(6px,env(safe-area-inset-right)) 6px max(6px,env(safe-area-inset-left))}.cbp-lec{height:100%}.cbp-lec-t{font-size:1.35rem}.cbp-lec-c{padding:.8rem 1rem}.cbp-lec-acts{padding:.5rem 1rem}.cbp-lec-act{min-height:42px}}' +
+    '@media (max-width:559px){.cbp-lec-fond{padding:0;align-items:stretch}.cbp-lec{width:100%;max-height:none;height:100%;border-top-width:4px}.cbp-lec-img img{max-height:52vh}.cbp-lec-c{padding:1rem 1rem 1.1rem}.cbp-lec-acts{padding:.6rem 1rem calc(.6rem + env(safe-area-inset-bottom,0px))}}' +
     '@media (max-width:640px){#cbp .cbp-carte,#cba .cbp-carte{grid-template-columns:1fr}#cbp .cbp-img,#cba .cbp-img{min-height:170px}#cbp .cbp-img img,#cba .cbp-img img{max-height:70vh}#cbp .cbp-chiffres{grid-template-columns:1fr 1fr}#cbp .cbp-2{grid-template-columns:1fr}#cbp .cbp-types{grid-template-columns:1fr 1fr}}';
   function css() {
     if (document.getElementById('cbp-css')) return;
@@ -468,6 +839,7 @@ var CasaEspacePartenaire = (function () {
       E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { edit = { f: JSON.parse(JSON.stringify(f)), modifie: false }; render(); } }, 'Modifier'),
       f.statut === 'brouillon' || f.statut === 'refuse' || f.statut === 'retire' ? E('button', { type: 'button', class: 'cba-btn sm pri', onclick: function () { changer(f, 'a_valider'); } }, 'Envoyer à valider') : null,
       f.statut === 'a_valider' ? E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { changer(f, 'brouillon'); } }, 'Reprendre en brouillon') : null,
+      f.statut === 'publie' && aContact(f) ? E('button', { type: 'button', class: 'cba-btn sm pri', onclick: function () { ouvrirQR(f, toast); } }, 'QR code et lien') : null,
       f.statut === 'publie' ? E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { if (confirm('Retirer « ' + f.titre + ' » du site ? Vous pourrez la renvoyer à valider plus tard.')) changer(f, 'retire'); } }, 'Retirer du site') : null,
       f.statut !== 'publie' ? E('button', { type: 'button', class: 'cba-btn sm dan', style: 'margin-left:auto', onclick: function () { supprimer(f); } }, 'Supprimer') : null);
     return E('div', {},
@@ -547,7 +919,8 @@ var CasaEspacePartenaire = (function () {
       add(boutons, [E('div', { class: 'cba-lbl' }, act ? 'Autres boutons' : 'Boutons possibles'), E('div', { class: 'cbp-puces' }, Object.keys(ACTIONS).filter(function (t) { return !act || act[2].indexOf(t) < 0; }).map(function (t) { return puce(t, false); }))]);
       add(boutons, f.actions.map(function (b, i) {
         var modes = ACTIONS[b.t].modes;
-        var val = b.m === 'formulaire' ? E('p', { class: 'cbp-aide', style: 'margin:.4rem 0 0' }, 'Le client remplit une courte demande sur BE+ (' + ({ commander: 'sa commande', reserver: 'date, heure, nombre de personnes', rdv: 'date et créneau souhaités', devis: 'son projet et sa commune', postuler: 'le poste visé, son CV', inscrire: 'le nombre de personnes', ecrire: 'son message' }[b.t] || 'son message') + ', nom, téléphone ou e-mail). Vous la recevez dans l’onglet « Mes demandes ».')
+        var val = b.t === 'postuler' && b.m !== 'formulaire' ? E('div', {}, E('input', { class: 'cba-in', type: b.m === 'lien' ? 'url' : 'email', maxlength: '600', placeholder: MODES[b.m][1], value: b.v || '', 'aria-label': MODES[b.m][0], oninput: function (e) { b.v = e.target.value; edit.modifie = true; dessinerApercu(); } }), E('p', { class: 'cbp-aide', style: 'margin:.4rem 0 0' }, '« Postuler » ouvre toujours la fiche de contact BE+ (coordonnées, créneaux d’appel, rendez-vous). Votre ' + (b.m === 'lien' ? 'lien' : 'e-mail') + ' y est proposé en plus. Les fiches arrivent dans « Mes demandes ».'))
+          : b.m === 'formulaire' ? E('p', { class: 'cbp-aide', style: 'margin:.4rem 0 0' }, 'Le client remplit une courte demande sur BE+ (' + ({ commander: 'sa commande', reserver: 'date, heure, nombre de personnes', rdv: 'fiche de contact : jours et créneaux d’appel, rendez-vous sur place ou à distance', devis: 'son projet et sa commune', postuler: 'fiche de contact : poste visé, CV, jours et créneaux d’appel, rendez-vous sur place ou à distance', inscrire: 'le nombre de personnes', ecrire: 'son message' }[b.t] || 'son message') + ', nom, téléphone ou e-mail). Vous la recevez dans l’onglet « Mes demandes ».')
           : E('input', { class: 'cba-in', type: b.m === 'lien' ? 'url' : b.m === 'email' ? 'email' : (b.m === 'tel' || b.m === 'whatsapp') ? 'tel' : 'text', maxlength: '600', placeholder: MODES[b.m][1], value: b.v || '', 'aria-label': MODES[b.m][0], oninput: function (e) { b.v = e.target.value; edit.modifie = true; dessinerApercu(); } });
         return E('div', { class: 'cbp-bouton' },
           E('div', { class: 'cbp-bouton-h' },
@@ -741,6 +1114,7 @@ var CasaEspacePartenaire = (function () {
         f.statut === 'a_valider' || f.statut === 'brouillon' ? E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { adminDecider(h, f, 'refuse'); } }, 'À corriger') : null,
         f.statut === 'publie' ? E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { if (confirm('Retirer « ' + f.titre + ' » du site ?')) adminDecider(h, f, 'retire'); } }, 'Retirer du site') : null,
         f.lien ? E('a', { class: 'cba-btn sm', href: f.lien, target: '_blank', rel: 'noopener' }, 'Ouvrir le lien ↗') : null,
+        aContact(f) ? E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { ouvrirQR(f, h.toast); } }, 'QR code et lien') : null,
         E('button', { type: 'button', class: 'cba-btn sm dan', style: 'margin-left:auto', onclick: function () { if (!confirm('Supprimer définitivement « ' + f.titre + ' » ?')) return; h.db(function (c) { return c.from('partenaires_placements').delete().eq('id', f.id); }).then(function () { h.toast('Supprimée'); adminCharger(h); chargerEnLigne(); }, function (e) { h.toast((e && e.message) || 'Erreur', true); }); } }, 'Supprimer')));
     return E('div', { style: 'margin-bottom:.4rem' },
       E('div', { style: 'display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;margin:.3rem 0' },
@@ -806,13 +1180,13 @@ var CasaEspacePartenaire = (function () {
     var map = function (f) {
       var p = partenaire(f.partenaire_id) || {};
       var lien = f.lien && typeof cbPartnerLink === 'function' ? cbPartnerLink(f.lien, f.partenaire_id, 'fiche-' + f.type) : (f.lien || '');
-      var long = String(f.texte || '').length > 140 || String(f.texte || '').split('\n').length > 3, ouvert = !!OUVERTS[f.id];
-      return { id: f.id, titre: f.titre, texte: f.texte || '', hasTexte: !!f.texte, long: long, cls: ouvert ? 'is-ouvert' : '', suiteTxt: ouvert ? 'Réduire' : 'Lire la suite',
-        suite: function () { OUVERTS[f.id] = !OUVERTS[f.id]; tick(); }, img: f.image || '', hasImg: !!f.image, noImg: !f.image, prix: f.prix || '', hasPrix: !!f.prix,
+      var long = String(f.texte || '').length > 140 || String(f.texte || '').split('\n').length > 3;
+      return { id: f.id, titre: f.titre, texte: f.texte || '', hasTexte: !!f.texte, long: long, cls: '', suiteTxt: 'Lire la suite',
+        suite: function () { ouvrirLecture(f); }, img: f.image || '', hasImg: !!f.image, noImg: !f.image, prix: f.prix || '', hasPrix: !!f.prix,
         avantage: f.avantage || '', hasAvantage: !!f.avantage, type: typeLabel(f.type) + (f.type === 'carte-cadeau' && f.valeur_euros != null ? ' · ' + euros(f.valeur_euros) : ''), periode: periode(f), hasPeriode: !!periode(f),
         lien: lien, hasLien: !!lien, partenaire: p.name || f.partenaire_id, color: p.color || '#10283a',
         actions: actionsValides(f.actions).map(function (b, i) {
-          var href = hrefAction(b, f, f.partenaire_id), ext = b.m === 'lien' || b.m === 'whatsapp' || b.m === 'adresse';
+          var href = versFiche(b) ? null : hrefAction(b, f, f.partenaire_id), ext = b.m === 'lien' || b.m === 'whatsapp' || b.m === 'adresse';
           return { label: b.l || ACTIONS[b.t].l, cls: i ? '' : 'pri', isLien: !!href, isForm: !href, href: href || '#', target: ext ? '_blank' : '_self',
             go: function (e) { if (window.CasaBilan) window.CasaBilan.compter(f.partenaire_id, 'action', b.t, true); stat(f.id, 'clic'); if (!href) { if (e && e.preventDefault) e.preventDefault(); ouvrirDemande(f, b); } } };
         }), hasActions: actionsValides(f.actions).length > 0,
@@ -925,10 +1299,11 @@ var CasaEspacePartenaire = (function () {
     setInterval(guetterPop, 1000);
     if (a.onChange) a.onChange(function () { chargerMoi(); });
     depuisAdresse();
+    depuisLienContact();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(demarrer, 0); }); else setTimeout(demarrer, 0);
 
   return { open: ouvrir, close: fermer, pourSite: pourSite, recharger: chargerEnLigne, enLigne: function () { return P.enLigne.slice(); }, stat: stat,
-    adminView: adminView, adminCharger: adminCharger, adminEnAttente: adminEnAttente, estPartenaire: function () { return !!P.mien; } };
+    adminView: adminView, adminCharger: adminCharger, qr: ouvrirQR, lire: ouvrirLecture, contact: function (f, t, o) { var b = actionsValides(f.actions).filter(function (x) { return x.t === t; })[0] || { t: t || 'postuler', m: 'formulaire' }; ouvrirDemande(f, b, o); }, adminEnAttente: adminEnAttente, estPartenaire: function () { return !!P.mien; } };
 })();
 window.CasaEspacePartenaire = CasaEspacePartenaire;
