@@ -861,7 +861,7 @@ var CasaEspacePartenaire = (function () {
     if (!st || st.view !== 'home' || document.hidden || root || POP.el) return false;
     if (st.loginOpen || st.readerOpen || st.partnerId || st.menuOpen || st.moreOpen || st.searchOpen || st.cartOpen || st.customizeOpen || st.aiOpen) return false;
     if (window.CasaAdmin && window.CasaAdmin.isOpen && window.CasaAdmin.isOpen()) return false;
-    if (document.querySelector('.cbp-dem-fond, #cbp')) return false;
+    if (document.querySelector('.cbp-dem-fond, #cbp, #cb-bv')) return false;
     return true;
   }
   var POP_CSS = '' +
