@@ -47,6 +47,12 @@ function cbIso0(v) {
 }
 function cbSiteUrl() { return String(window.CASA_SITE_URL || (/^https?:/.test(location.protocol) ? location.origin + location.pathname : 'https://casabesports.fr/')).replace(/index\.html$/, ''); }
 
+// ---------- Actualisation de la page : on revient exactement où l'on était ----------
+// Fenêtres ouvertes par-dessus une page (pas d'adresse à elles) : méthode qui les ouvre et identifiant de leur cadre dans la page.
+// Si l'une est encore ouverte au moment d'actualiser, elle est rouverte telle quelle après le rechargement.
+const CB_FENETRES = { ar: ['openAR', 'cbar'], trajectoire: ['openTrajectoire', 'tj'], cloud: ['openCloud', 'bcl'], lineup: ['openLineup', 'cbl'], analyse: ['openAnalyse', 'cbav'], causeries: ['openCauseries', 'cz'], studio: ['openStudio', 'cbs'] };
+// Ouverture de l'appli installée (icône de l'écran d'accueil) peu après l'avoir quittée : on reprend la dernière page (le téléphone a pu fermer l'appli en arrière-plan)
+const CB_REPRISE_MIN = 15;
 // ---------- adresses partageables : #/page ou #/page/identifiant ----------
 const CB_ROUTE_ID = { vestiaire: 'vsClub', article: 'articleId', video: 'videoId', discipline: 'discId', club: 'clubId', player: 'playerId', product: 'productId' };
 // Familles de disciplines : range les sports par catégorie (Personnaliser mon accueil, filtre de la page Clubs).
@@ -283,6 +289,21 @@ class Component extends DCLogic {
     try { this._mq = window.matchMedia('(prefers-color-scheme: dark)'); this._onMq = (e) => this.setState({ sysDark: e.matches }); if (this._mq.addEventListener) this._mq.addEventListener('change', this._onMq); else this._mq.addListener(this._onMq); } catch (e) {}
     try { document.documentElement.setAttribute('data-cb-theme', this.state.theme); } catch (e) {}
     try {
+      // Actualisation : ce qui a été noté juste avant (page, position, fenêtre ouverte)
+      let rec = null; try { rec = JSON.parse(sessionStorage.getItem('cb-actualiser') || 'null'); sessionStorage.removeItem('cb-actualiser'); } catch (e) {}
+      // Appli installée rouverte depuis son icône (adresse de départ /?app=1) peu après l'avoir quittée : on reprend la dernière page
+      try {
+        if (!rec && /[?&]app=1(&|$)/.test(location.search) && (!location.hash || location.hash === '#/') && location.pathname === '/') {
+          const d = JSON.parse(localStorage.getItem('cb-derniere-page') || 'null');
+          if (d && Date.now() - d.t < CB_REPRISE_MIN * 60000 && ((d.h && d.h !== '#/' && d.h !== '#') || (d.p && d.p !== '/' && d.p !== '/index.html')) && !/^#\/cloud\/lien\//.test(d.h || '')) history.replaceState(null, '', (d.p || '/') + location.search + (d.h || ''));
+        }
+      } catch (e) {}
+      try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (e) {}
+      this._onQuitte = () => this.memoActualiser();
+      window.addEventListener('pagehide', this._onQuitte);
+      window.addEventListener('beforeunload', this._onQuitte);
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') this._onQuitte(); });
+      setTimeout(() => this.reprendreActualiser(rec), 0);
       const r0 = cbParseRoute(location.hash); if (r0 && r0.view !== 'home' && r0.view !== 'admin' && r0.view !== 'studio') setTimeout(() => this.go(r0.view, r0), 0);
       // BE+ Cloud : #/cloud ouvre l'espace (retour de paiement), #/cloud/lien/<jeton> ouvre un fichier partagé par lien temporaire
       this._cloudHash = () => { const m = String(location.hash || '').match(/^#\/cloud(?:\/lien\/([A-Za-z0-9_-]{32,64}))?\/?$/); if (!m) return; if (m[1]) this.openCloud({ lien: m[1] }); else { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} if (!(window.CasaPaiement && window.CasaPaiement.retour && window.CasaPaiement.retour.type === 'cloud')) setTimeout(() => this.openCloud({}), 600); } };
@@ -1639,7 +1660,43 @@ class Component extends DCLogic {
     window.CasaCharge(window.CASA_LIBS.carte).then(() => this.setState({ tick: (this.state.tick || 0) + 1 })).catch(() => { this._carteLoad = false; this.say('La carte n’a pas pu se charger. Vérifiez votre connexion.'); });
   }
   // Causeries d'avant-match du Vestiaire (js/causeries.js), téléchargées seulement quand on les ouvre
+  // Retient la fenêtre qu'on vient d'ouvrir (rouverte après une actualisation de la page, voir CB_FENETRES)
+  memoFenetre(k, args) {
+    try { const a = Array.prototype.slice.call(args || []); JSON.stringify(a, (x, v) => { if (typeof v === 'function') throw new Error('fn'); return v; }); this._fenetre = { k, a }; } catch (e) { this._fenetre = null; }
+  }
+  // Juste avant de quitter ou d'actualiser : page, position dans la page et fenêtre ouverte (sessionStorage : propre à l'onglet, effacé à sa fermeture)
+  memoActualiser() {
+    try {
+      const f = this._fenetre, F = f && CB_FENETRES[f.k], ouverte = !!(F && document.getElementById(F[1]));
+      sessionStorage.setItem('cb-actualiser', JSON.stringify({ ici: location.pathname + location.search + location.hash, y: Math.round(window.scrollY || window.pageYOffset || 0), f: ouverte ? f : null, t: Date.now() }));
+      localStorage.setItem('cb-derniere-page', JSON.stringify({ p: location.pathname, h: location.hash, t: Date.now() }));
+    } catch (e) {}
+  }
+  // Au chargement : retour à la position dans la page et réouverture de la fenêtre, si c'est bien une actualisation de cette même page
+  reprendreActualiser(rec) {
+    if (!rec || rec.ici !== location.pathname + location.search + location.hash || !(Date.now() - rec.t < 6 * 3600000)) return;
+    if (rec.y > 0) {
+      let fini = false; const stop = () => { fini = true; };
+      try { ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach((ev) => window.addEventListener(ev, stop, { once: true, passive: true })); } catch (e) {}
+      // La page se construit petit à petit (images, contenus en ligne) : on réessaie jusqu'à pouvoir descendre au bon endroit
+      const essai = (n) => {
+        if (fini) return;
+        const max = Math.max(0, (document.documentElement.scrollHeight || 0) - (window.innerHeight || 0));
+        try { window.scrollTo(0, Math.min(rec.y, max)); } catch (e) {}
+        if (max >= rec.y || n > 16) fini = true; else setTimeout(() => essai(n + 1), 250);
+      };
+      setTimeout(() => essai(0), 350);
+    }
+    const f = rec.f, F = f && CB_FENETRES[f.k];
+    if (F && typeof this[F[0]] === 'function') {
+      // Fenêtres liées au compte : on laisse d'abord la connexion se rétablir (3 s au plus)
+      const compte = f.k === 'cloud' || f.k === 'trajectoire' || f.k === 'causeries';
+      const ouvrir = (n) => { if (compte && !this.state.loggedIn && n < 12) { setTimeout(() => ouvrir(n + 1), 250); return; } try { this[F[0]].apply(this, f.a || []); } catch (e) {} };
+      setTimeout(() => ouvrir(0), 700);
+    }
+  }
   openCauseries(o) {
+    this.memoFenetre('causeries', arguments);
     o = o || {};
     if (typeof window === 'undefined') return;
     if (!window.CasaCauseries && window.CasaCharge && !this._czLoad) {
@@ -1696,6 +1753,7 @@ class Component extends DCLogic {
   }
   // BE+ Cloud (js/cloud.js) : l'espace de stockage personnel rattaché à Ma trajectoire, chargé à la demande
   openCloud(o) {
+    this.memoFenetre('cloud', arguments);
     o = o || {};
     if (typeof window === 'undefined') return;
     if (!window.CasaCloud && window.CasaCharge && !this._clLoad) {
@@ -1727,6 +1785,7 @@ class Component extends DCLogic {
       });
   }
   openTrajectoire(o) {
+    this.memoFenetre('trajectoire', arguments);
     o = o || {};
     if (typeof window === 'undefined') return;
     if (!window.CasaTrajectoire && window.CasaCharge && !this._tjLoad) {
@@ -1748,6 +1807,7 @@ class Component extends DCLogic {
   }
   // Casa Line Up (js/lineup.js) : compositions d'équipe, téléchargé seulement quand on l'ouvre
   openLineup(o) {
+    this.memoFenetre('lineup', arguments);
     o = o || {};
     if (typeof window === 'undefined') return;
     if (!window.CasaLineup && window.CasaCharge && !this._luLoad) {
@@ -1775,6 +1835,7 @@ class Component extends DCLogic {
   }
   // Analyse vidéo Pro (js/analyse-video.js) : plein écran autonome, ouvert seulement depuis la rubrique Vidéos
   openAnalyse() {
+    this.memoFenetre('analyse', arguments);
     const s = this.state;
     if (typeof window === 'undefined') return;
     if (!window.CasaAnalyse && window.CasaCharge && !this._avLoad) {
@@ -1787,6 +1848,7 @@ class Component extends DCLogic {
       offre: () => { this.go('work'); setTimeout(() => { try { const el = document.getElementById('pro-ar'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} }, 300); } });
   }
   openAR(mode) {
+    this.memoFenetre('ar', arguments);
     if (mode === 'analyse') { this.go('video', { videoId: 'analyse' }); return; }
     const s = this.state;
     // 3D et réalité augmentée : téléchargées seulement quand on les ouvre
@@ -1868,6 +1930,7 @@ class Component extends DCLogic {
   }
   // Casa Studio (js/studio.js) : le lecteur plein écran, téléchargé à la première ouverture
   openStudio(id, o) {
+    this.memoFenetre('studio', arguments);
     if (typeof window === 'undefined') return;
     if (!window.CasaStudio && window.CasaCharge && !this._stLoad) {
       this._stLoad = true;
