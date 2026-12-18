@@ -318,7 +318,8 @@
       if (st.cpts) { st.cpts.push([x, y]); if (st.cpts.length === 4) finishCalib(); else ctx.toast('Coin ' + (st.cpts.length + 1) + ' / 4'); ctx.redraw(); render(); return true; }
       if (!st.pick) return false;
       var t = ctx.time(), k = nearest(x, y, t);
-      if (!k) { ctx.toast('Aucun joueur détecté ici à ce moment'); return true; }
+      if (!st.range || t < st.range[0] - 0.2 || t > st.range[1] + 0.2) { ctx.toast('Ce moment n’est pas analysé : placez la vidéo entre ' + fmt(st.range ? st.range[0] : 0) + ' et ' + fmt(st.range ? st.range[1] : 0)); return true; }
+      if (!k) { ctx.toast('Aucun joueur ici : touchez un joueur encadré'); return true; }
       var mode = st.pick; st.pick = false;
       if (mode === 'nouveau') {
         if (st.players.length >= 4) st.players.shift();
@@ -452,11 +453,13 @@
         Object.keys(mine).forEach(function (id) { var q = mine[id].q; g.ellipse((q.x + q.w / 2) * W, (q.y + q.h / 2) * H, q.w * W * 1.4, q.h * H * 0.75, 0, 0, Math.PI * 2); });
         g.fill('evenodd'); g.restore();
       }
-      if (st.opt.ids || st.opt.masque) st.tracks.forEach(function (k) {
-        if (mine[k.id]) return; var q = at(k, t); if (!q) return;
+      var showIds = st.opt.ids || !!st.pick;
+      if (showIds || st.opt.masque) st.tracks.forEach(function (k) {
+        if (mine[k.id] && st.pick !== 'nouveau') return; var q = at(k, t); if (!q) return;
         var x = q.x * W, y = q.y * H, w = q.w * W, h = q.h * H;
-        if (st.opt.masque && anyMine) { g.save(); g.fillStyle = 'rgba(11,29,43,.82)'; g.fillRect(x - 2, y - 2, w + 4, h + 4); g.restore(); return; }
-        if (!st.opt.ids) return;
+        if (st.opt.masque && anyMine && !st.pick) { g.save(); g.fillStyle = 'rgba(11,29,43,.82)'; g.fillRect(x - 2, y - 2, w + 4, h + 4); g.restore(); return; }
+        if (!showIds) return;
+        if (st.pick) { g.save(); g.fillStyle = 'rgba(242,179,61,.16)'; g.fillRect(x, y, w, h); g.strokeStyle = '#f2b33d'; g.lineWidth = lw * 1.4; g.strokeRect(x, y, w, h); g.restore(); return; }
         var c = teamCol(k.team); g.save(); g.strokeStyle = c; g.lineWidth = lw * 1.2; g.globalAlpha = 0.95;
         var L = Math.min(w, h) * 0.28; [[x, y, 1, 1], [x + w, y, -1, 1], [x, y + h, 1, -1], [x + w, y + h, -1, -1]].forEach(function (o) { g.beginPath(); g.moveTo(o[0], o[1] + L * o[3]); g.lineTo(o[0], o[1]); g.lineTo(o[0] + L * o[2], o[1]); g.stroke(); });
         g.fillStyle = c; g.font = '700 ' + Math.max(10, W / 95) + 'px "League Spartan",sans-serif'; g.fillText('#' + k.id, x, y - lw); g.restore();
@@ -501,7 +504,7 @@
     }
     // caméra virtuelle : agrandissement centré sur le joueur suivi
     function camera(t) {
-      if (!st.opt.camera) return null; var p = st.players[st.sel], h = p && playerAt(p, t); if (!h) return null;
+      if (!st.opt.camera || st.pick || st.cpts) return null; var p = st.players[st.sel], h = p && playerAt(p, t); if (!h) return null;
       var q = h.q, s = Math.max(1.6, Math.min(3.2, 0.45 / Math.max(0.05, q.h))); return { s: s, x: q.x + q.w / 2, y: q.y + q.h / 2 };
     }
 
@@ -578,7 +581,7 @@
       // 4. Player Tracker
       var sec4 = el('div', { class: 'av-card ai-step' }); sec4.appendChild(el('h4', {}, '4 · BE+ Player Tracker'));
       var r4 = el('div', { class: 'av-row' });
-      var pk = btn(st.pick === 'nouveau' ? 'Touchez le joueur sur la vidéo…' : '＋ Suivre un joueur', function () { st.pick = st.pick === 'nouveau' ? false : 'nouveau'; ctx.pause(); if (st.pick) showVideo(); if (st.pick) ctx.toast('Touchez le joueur sur la vidéo'); render(); }, !st.players.length);
+      var pk = btn(st.pick === 'nouveau' ? 'Touchez le joueur sur la vidéo…' : '＋ Suivre un joueur', function () { st.pick = st.pick === 'nouveau' ? false : 'nouveau'; ctx.pause(); if (st.pick) showVideo(); if (st.pick) ctx.toast('Touchez un joueur encadré sur la vidéo'); render(); ctx.redraw(); }, !st.players.length);
       pk.setAttribute('aria-pressed', String(st.pick === 'nouveau')); r4.appendChild(pk); sec4.appendChild(r4);
       if (st.players.length) {
         var tabs = el('div', { class: 'av-row' });
@@ -589,7 +592,7 @@
         nm.value = p.nom; nu.value = p.num; nm.addEventListener('change', function () { p.nom = nm.value.trim(); persist(); var tb = tabs.children[st.sel]; if (tb) tb.lastChild.textContent = p.nom || ('Joueur ' + (st.sel + 1)); ctx.redraw(); ctx.changed(); }); nu.addEventListener('change', function () { p.num = nu.value.replace(/\D/g, ''); persist(); ctx.redraw(); ctx.changed(); });
         idr.appendChild(nm); idr.appendChild(nu); sec4.appendChild(idr);
         var cr = el('div', { class: 'av-row' });
-        var cl = btn(st.pick === 'cestlui' ? 'Touchez le bon joueur…' : '✓ C’est lui (corriger)', function () { st.pick = st.pick === 'cestlui' ? false : 'cestlui'; ctx.pause(); render(); }, false, 'Si l’IA a perdu ou confondu le joueur : placez la vidéo, puis touchez le bon joueur');
+        var cl = btn(st.pick === 'cestlui' ? 'Touchez le bon joueur…' : '✓ C’est lui (corriger)', function () { st.pick = st.pick === 'cestlui' ? false : 'cestlui'; ctx.pause(); if (st.pick) { showVideo(); ctx.toast('Touchez le bon joueur sur la vidéo'); } render(); ctx.redraw(); }, false, 'Si l’IA a perdu ou confondu le joueur : placez la vidéo, puis touchez le bon joueur');
         cl.setAttribute('aria-pressed', String(st.pick === 'cestlui')); cr.appendChild(cl);
         cr.appendChild(btn('✂ Ce n’est plus lui à partir d’ici', cutHere));
         cr.appendChild(btn('✕ Ne plus suivre', function () { st.players.splice(st.sel, 1); st.sel = 0; persist(); render(); ctx.redraw(); ctx.changed(); }));
