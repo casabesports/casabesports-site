@@ -276,6 +276,8 @@ class Component extends DCLogic {
     };
   }
   componentDidMount() {
+    // Amorcer le chargement asynchrone des voix avant le premier appui sur Écouter.
+    try { window.speechSynthesis?.getVoices(); } catch (_) {}
     try { window.CasaSite = this; } catch (e) {} // accès console / tests : CasaSite.go('shop')
     try { this._onPwa = () => this.setState({ pwaTick: Date.now() }); window.addEventListener('casa-pwa', this._onPwa); } catch (e) {} // application installable (js/pwa.js)
     try { this._onNotif = () => this.setState({ notifEtat: window.CasaNotif ? window.CasaNotif.dernier() : null }); window.addEventListener('casa-notif', this._onNotif); } catch (e) {} // notifications (js/notifications.js)
@@ -2054,12 +2056,23 @@ class Component extends DCLogic {
     // découpé en morceaux : certains navigateurs coupent les textes longs
     const morceaux = texte.match(/[^.!?…\n]+[.!?…]*\s*/g) || [texte];
     const total = texte.length || 1; let lu = 0;
-    const voix = (S.getVoices() || []).filter((v) => /^fr/i.test(v.lang));
-    const v = voix.find((x) => /fr-FR/i.test(x.lang) && /google|natural|premium|enhanced|amelie|thomas|audrey/i.test(x.name)) || voix.find((x) => /fr-FR/i.test(x.lang)) || voix[0];
+    // La liste des voix peut être initialement vide sur mobile.
+    const choisir = () => {
+      const voices = (S.getVoices() || []).filter(x => /^fr(?:[-_]|$)/i.test(x.lang));
+      const score = x => {
+        const name = x.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        return (/\b(audrey|amelie|aurelie|denise|hortense|virginie|julie|lea|charline|caroline|celine|female)\b/i.test(name) ? 100 : 0)
+          + (/^fr[-_]FR$/i.test(x.lang) ? 30 : 0)
+          + (/premium|natural|enhanced|amelioree|superieure/i.test(name) ? 12 : 0)
+          + (/audrey/i.test(name) ? 5 : 0) + (x.default ? 1 : 0);
+      };
+      return voices.sort((a,b) => score(b) - score(a))[0];
+    };
+    const v = choisir();
     S.cancel();
     this._voix = (this._voix || 0) + 1; const tour = this._voix;
     morceaux.forEach((m, i) => {
-      const u = new SpeechSynthesisUtterance(m); u.lang = 'fr-FR'; if (v) u.voice = v; u.rate = 1;
+      const u = new SpeechSynthesisUtterance(m); u.lang = v ? v.lang : 'fr-FR'; if (v) u.voice = v; u.rate = radioT ? 1 : 0.96;
       u.onstart = () => { if (tour === this._voix) this.setState({ voixPct: Math.round(lu / total * 100) + '%' }); };
       u.onend = () => { lu += m.length; if (tour !== this._voix) return; if (i === morceaux.length - 1) this.setState({ listening: false, voixPct: '0%', radioT: '' }); else this.setState({ voixPct: Math.round(lu / total * 100) + '%' }); };
       u.onerror = () => { if (tour === this._voix && i === morceaux.length - 1) this.setState({ listening: false, radioT: '' }); };

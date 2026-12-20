@@ -4391,6 +4391,22 @@ html[data-decor="papier"] .art-txt { font-family: 'Source Serif 4', Georgia, ser
 .bn-une-pt { appearance: none; width: 22px; height: 3px; padding: 0; border: 0; background: rgba(255,255,255,.35); cursor: pointer; transition: background .2s, width .2s; }
 .bn-une-pt[aria-pressed="true"] { background: #F2B33D; width: 36px; }
 .bn-une-fl { appearance: none; width: 42px; height: 42px; display: grid; place-items: center; border: 1px solid rgba(255,255,255,.4); background: rgba(12,29,42,.55); color: #fff; cursor: pointer; border-radius: 50%; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+
+/* Une mobile : conserver toute la photo, y compris les visages en bord de cadre. */
+@media (max-width: 760px) {
+  .bento-item .bn-une-car { height:auto; background:#10283a; align-self:flex-start; }
+  .bento-item .bn-une-car > .bn-une { min-height:0; height:auto; background:#10283a; gap:0; transform:none; }
+  .bn-une-car .bn-une > img.zimg { position:static !important; height:auto; aspect-ratio:16/9; object-fit:contain; transform:none; filter:none; }
+  .bn-une-car .bn-une-txt { position:static; width:100%; padding:14px 16px 15px; background:#10283a; border-top:3px solid #f2b33d; }
+  .bn-une-car .bn-une-t { font-size:clamp(1.2rem,5.25vw,1.55rem); line-height:1.12; text-wrap:pretty; overflow-wrap:anywhere; }
+  .bn-une-car .bn-une-t::after { content:" →"; color:#f2b33d; }
+  .bn-une-car .bn-etiq, .bn-une-car .bn-une-d, .bn-une-car .bn-une-cta { display:none; }
+  .bn-une-car .bn-une-nav { position:static; padding:0 12px 10px; gap:8px; }
+  .bn-une-car .bn-une-pts { min-width:0; flex:1; }
+  .bn-une-car .bn-une-pt { min-width:0; }
+  .bn-une-car .bn-une-fl { flex:none; }
+}
+
 .bn-une-fl:hover, .bn-une-fl:focus-visible { background: #F2B33D; color: #10283A; border-color: #F2B33D; }
 .bn-une:hover .bn-une-cta, .bn-une:focus-visible .bn-une-cta { background: #fff; }
 .ess { width: 100%; }

@@ -2328,7 +2328,83 @@
   }
   // Signal mono à 16 kHz, décodé dans le navigateur à partir de la source BE+ autorisée.
   var MONTAGE_ASR_LIMIT = 600, MONTAGE_ASR_BYTES = 50 * 1048576;
-  async function montageAsrAudio(src, signal) {
+  // MOV / MP4 : masquer les pistes non audio sans déplacer les échantillons (stco/co64).
+  function montageAudioOnly(raw) {
+    var view = new DataView(raw), remove = [], sound = false;
+    function boxes(start, end, visit) {
+      for (var pos = start; pos + 8 <= end;) {
+        var size = view.getUint32(pos), header = 8, type = view.getUint32(pos + 4);
+        if (size === 1) {
+          if (pos + 16 > end || view.getUint32(pos + 8)) return;
+          size = view.getUint32(pos + 12); header = 16;
+        } else if (!size) size = end - pos;
+        if (size < header || size > end - pos) return;
+        visit(type, pos + header, pos + size, pos);
+        pos += size;
+      }
+    }
+    boxes(0, raw.byteLength, function (type, begin, end) {
+      if (type !== 0x6d6f6f76) return; // moov
+      boxes(begin, end, function (kind, a, b, pos) {
+        if (kind !== 0x7472616b) return; // trak
+        boxes(a, b, function (k, left, right) {
+          if (k !== 0x6d646961) return; // mdia
+          boxes(left, right, function (t, p, q) {
+            if (t !== 0x68646c72 || q - p < 12) return; // hdlr
+            if (view.getUint32(p + 8) === 0x736f756e) sound = true; // soun
+            else remove.push(pos + 4);
+          });
+        });
+      });
+    });
+    if (!sound || !remove.length) return null;
+    var copy = raw.slice(0), target = new DataView(copy);
+    remove.forEach(function (offset) { target.setUint32(offset, 0x66726565); }); // free
+    return copy;
+  }
+  // Ultime recours : lire la source localement à vitesse normale dans un graphe muet.
+  function montageLocalPlayback(raw, ctx, signal, duration, status) {
+    return new Promise(function (resolve, reject) {
+      if (signal.aborted) return resolve(null);
+      var player = document.createElement('video'), url, source, node, count = 0, ended = false;
+      var samples = new Float32Array(Math.ceil((duration + 1) * 16000));
+      function finish(error) {
+        if (ended) return;
+        ended = true;
+        signal.removeEventListener('abort', cancel);
+        player.onended = player.onerror = null;
+        player.pause(); player.removeAttribute('src'); player.load();
+        if (url) URL.revokeObjectURL(url);
+        if (source) source.disconnect();
+        if (node) { node.onaudioprocess = null; node.disconnect(); }
+        if (signal.aborted) resolve(null);
+        else if (error || count < Math.max(1, (duration - .6) * 16000)) reject(new Error('Piste audio illisible. Gardez cette page ouverte et réessayez, ou importez un VTT.'));
+        else resolve(samples.subarray(0, Math.min(count, Math.ceil(duration * 16000))));
+      }
+      function cancel() { finish(true); }
+      signal.addEventListener('abort', cancel, { once:true });
+      try {
+        player.playsInline = true;
+        player.src = url = URL.createObjectURL(new Blob([raw], {type:'video/mp4'}));
+        source = ctx.createMediaElementSource(player);
+        node = ctx.createScriptProcessor(2048, 1, 1);
+        source.connect(node); node.connect(ctx.destination);
+        node.onaudioprocess = function (event) {
+          event.outputBuffer.getChannelData(0).fill(0);
+          if (ended || player.paused || player.readyState < 3 || !player.currentTime) return;
+          var data = event.inputBuffer.getChannelData(0), scale = ctx.sampleRate / 16000;
+          var start = count;
+          for (var i = 0; i * scale < data.length && start + i < samples.length; i++) samples[start+i] = data[Math.floor(i * scale)];
+          count = Math.max(count, start + i);
+        };
+        player.ontimeupdate = function () { status.textContent = 'Lecture locale pour extraire le son… ' + Math.min(100, Math.round(player.currentTime * 100 / duration)) + ' %'; };
+        player.onended = function () { finish(false); };
+        player.onerror = function () { finish(true); };
+        player.play().catch(function () { finish(true); });
+      } catch (_) { finish(true); }
+    });
+  }
+  async function montageAsrAudio(src, signal, ctx, duration, status) {
     var response = await fetch(src.href, { signal: signal, credentials: 'omit', referrerPolicy: 'no-referrer' });
     if (!response.ok) throw new Error('Impossible de lire la source. Rouvrez ce brouillon si le lien a expiré.');
     if (Number(response.headers.get('content-length')) > MONTAGE_ASR_BYTES) throw new Error('La source dépasse 50 Mio. Utilisez une version plus légère ou importez un fichier VTT.');
@@ -2346,15 +2422,26 @@
     } else raw = await response.arrayBuffer();
     if (!raw.byteLength || raw.byteLength > MONTAGE_ASR_BYTES) throw new Error('Le fichier audio est vide ou dépasse 50 Mio.');
     var Offline = window.OfflineAudioContext || window.webkitOfflineAudioContext;
-    var buffer;
-    try { buffer = await new Offline(1, 1, 16000).decodeAudioData(raw); }
-    catch (_) { throw new Error('Ce navigateur ne décode pas la piste audio de ce fichier. Essayez un MP4 H.264/AAC ou importez un fichier VTT.'); }
+    var buffer, pcm;
+    var isolated = montageAudioOnly(raw);
+    try { buffer = await new Offline(1, 1, 16000).decodeAudioData(isolated || raw.slice(0)); }
+    catch (_) {
+      if (isolated && !signal.aborted) {
+        try { buffer = await new Offline(1, 1, 16000).decodeAudioData(raw.slice(0)); } catch (_) {}
+      }
+    }
     if (signal.aborted) return null;
-    if (!buffer.numberOfChannels || buffer.sampleRate !== 16000 || buffer.duration > MONTAGE_ASR_LIMIT + 1) throw new Error('Piste audio absente ou durée incompatible.');
-    var pcm = new Float32Array(buffer.length), channels = buffer.numberOfChannels;
-    for (var c = 0; c < channels; c++) {
-      var track = buffer.getChannelData(c);
-      for (var i = 0; i < pcm.length; i++) pcm[i] += track[i] / channels;
+    if (buffer) {
+      if (!buffer.numberOfChannels || buffer.sampleRate !== 16000 || buffer.duration > MONTAGE_ASR_LIMIT + 1) throw new Error('Piste audio absente ou durée incompatible.');
+      pcm = new Float32Array(buffer.length);
+      for (var c = 0; c < buffer.numberOfChannels; c++) {
+        var track = buffer.getChannelData(c);
+        for (var i = 0; i < pcm.length; i++) pcm[i] += track[i] / buffer.numberOfChannels;
+      }
+    } else {
+      if (!ctx || ctx.state !== 'running') throw new Error('Piste audio inaccessible. Réactivez le son et relancez la génération.');
+      pcm = await montageLocalPlayback(raw, ctx, signal, duration, status);
+      if (!pcm || signal.aborted) return null;
     }
     var energy = 0, samples = 0;
     for (var j = 0; j < pcm.length; j += 31) { energy += pcm[j] * pcm[j]; samples++; }
@@ -2484,6 +2571,9 @@
     function asrButtons(ready, lock) {
       asrStart.disabled = lock || !ready || !asrAvailable || !!asrJob;
       asrCancel.hidden = !asrJob;
+      asrCancel.style.display = asrJob ? '' : 'none';
+      asrApply.style.display = asrSuggestions.length && !asrJob ? '' : 'none';
+      asrStart.style.display = asrJob ? 'none' : '';
       asrApply.hidden = !asrSuggestions.length;
       asrApply.disabled = lock || !!asrJob;
     }
@@ -2491,6 +2581,7 @@
       var job = asrJob; asrJob = null;
       if (job) {
         clearTimeout(job.timer); job.signal.abort();
+        if (job.ctx) job.ctx.close().catch(function () {});
         if (job.worker) job.worker.terminate();
       }
       if (!closed) {
@@ -2506,8 +2597,16 @@
       }
       var job = { signal: new AbortController(), worker: null };
       asrJob = job; asrStatus.textContent = 'Extraction locale de la piste audio…'; buttons();
-      job.timer = setTimeout(function () { if (asrJob === job) disposeAsr('La génération est trop lente sur cet appareil. Essayez sur ordinateur ; les sous-titres existants sont conservés.'); }, 360000);
-      montageAsrAudio(src, job.signal.signal).then(function (audio) {
+      job.timer = setTimeout(function () { if (asrJob === job) disposeAsr('La génération est trop lente sur cet appareil. Essayez sur ordinateur ; les sous-titres existants sont conservés.'); }, 360000 + duration * 1000);
+      media.pause();
+      try {
+        var AudioCtor = window.AudioContext || window.webkitAudioContext;
+        job.ctx = new AudioCtor();
+        job.ctx.resume().catch(function () {});
+      } catch (_) {}
+      montageAsrAudio(src, job.signal.signal, job.ctx, duration, asrStatus).then(function (audio) {
+        if (job.ctx && job.ctx.state !== 'closed') job.ctx.close().catch(function () {});
+        job.ctx = null;
         if (closed || asrJob !== job || !audio) return;
         if (!isAdmin() || S.setup !== 'ok' || !dlg.isConnected) { disposeAsr(); return; }
         var worker = new Worker(new URL('/js/montage-asr-worker.js?v=1', location.origin), { type: 'module', name: 'be-montage-asr' });
@@ -2530,7 +2629,7 @@
       }).catch(function (err) {
         if (asrJob !== job || closed) return;
         var message = err && err.message || '';
-        var isExpected = /^(Impossible de lire la source|La source dépasse|Le fichier audio est vide|Ce navigateur ne décode|Piste audio absente|La piste est trop silencieuse)/.test(message);
+        var isExpected = /^(Impossible de lire la source|La source dépasse|Le fichier audio est vide|Ce navigateur ne décode|Piste audio|La piste est trop silencieuse)/.test(message);
         disposeAsr(isExpected ? message : 'Impossible de préparer la piste. Rouvrez ce brouillon ou importez un fichier VTT.');
       });
     }
