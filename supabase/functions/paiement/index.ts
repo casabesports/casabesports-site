@@ -184,7 +184,9 @@ Deno.serve(async (req) => {
         if (!(unit > 0)) return json({ error: 'Prix manquant pour ' + p.name + '.' }, 400);
         const u = remise ? Math.round(cents(unit) * 0.9) : cents(unit);
         net += u * qty;
-        const variante = [txt(l.variant, 60) || null, perso ? 'Flocage ' + perso : null, remise ? 'remise abonné −10 %' : null].filter(Boolean).join(' · ');
+        // Atelier patchwork : la composition du maillot (carreaux, fanions) part en clair avec la commande
+        const compo = p.patchwork && txt(l.config, 300) ? txt(l.config, 300) : '';
+        const variante = [compo || txt(l.variant, 60) || null, perso ? 'Flocage ' + perso : null, remise ? 'remise abonné −10 %' : null].filter(Boolean).join(' · ');
         items.push({ quantity: qty, price_data: { currency: 'eur', unit_amount: u, product_data: { name: txt(p.name, 120), ...(variante ? { description: variante } : {}), metadata: { produit: String(p.id), taille: txt(l.size, 20) } } } });
       }
       if (b.emballage) items.push({ quantity: 1, price_data: { currency: 'eur', unit_amount: 300, product_data: { name: 'Emballage cadeau' } } });
