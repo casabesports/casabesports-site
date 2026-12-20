@@ -93,12 +93,14 @@
   function motif(liste, colonnes, rangs) {
     var n = liste.length, out = [];
     if (!n) return out;
+    // Chaque partenaire passe une fois avant la première répétition, même sur mobile.
+    while (rangs * colonnes - Math.floor(rangs / 2) < n) rangs++;
     var cw = 100 / colonnes, rh = 100 / rangs, k = 0;
     for (var r = 0; r < rangs; r++) {
       var impair = r % 2 === 1, nb = impair ? colonnes - 1 : colonnes;
       for (var c = 0; c < nb; c++) {
-        // réseau en triangle : avec 3 logos ou plus, les 6 voisins d'un logo sont tous différents de lui
-        var idx = (((2 * c + (impair ? 1 : 0) + 3 * r) / 2) % n + n) % n;
+        // Les petites listes gardent le motif en triangle.
+        var idx = n > colonnes ? k % n : (((2 * c + (impair ? 1 : 0) + 3 * r) / 2) % n + n) % n;
         out.push({ item: liste[idx], x: (c + (impair ? 0.5 : 0)) * cw, y: r * rh, w: cw, h: rh, n: k++ });
       }
     }

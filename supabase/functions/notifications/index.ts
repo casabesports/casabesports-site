@@ -123,6 +123,28 @@ Deno.serve(async (req) => {
   const action = body?.action;
 
   try {
+    if (action === 'pensee' || action === 'alerte-admin') {
+      const secret = Deno.env.get('BEPLUS_HOOK_SECRET');
+      if (!secret || req.headers.get('x-beplus-hook') !== secret) return json({ error: 'Accès refusé' }, 403);
+      const admin = action === 'alerte-admin';
+      let texte = 'Nouvelle demande · ' + String(body.origine || 'Contact').slice(0, 48);
+      if (!admin) {
+        const { data, error } = await service.rpc('pensee_be');
+        if (error || !data) return json({ error: 'Citation indisponible' }, 503);
+        texte = data;
+      }
+      const cibles = [];
+      for (;;) {
+        const { data, error } = await service.from(admin ? 'be_admin_push' : 'be_pensee_push')
+          .select('endpoint,p256dh,auth').order('endpoint').range(cibles.length, cibles.length + 499);
+        if (error) return json({ error: 'Destinataires indisponibles' }, 503);
+        if (!data?.length) break;
+        cibles.push(...data);
+      }
+      const { envoyees, echecs } = await pousser(cibles, admin ? 'BE+ · Administration' : 'BE+ · La pensée du jour',
+        texte, admin ? '/#/admin' : '/?pensee=1', admin ? crypto.randomUUID() : 'pensee-be');
+      return json({ envoyees, echecs });
+    }
     if (action === 'cle') return json({ cle: (await cles()).publique });
 
     if (action === 'inscrire') {

@@ -75,7 +75,7 @@ var CasaBibliotheque = (function () {
   function lienProtege(l, telecharger) {
     var A = auth(); if (!A || !A.on) return Promise.reject(new Error('Connexion indisponible.'));
     return A.db(function (c) { return c.storage.from('bibliotheque').createSignedUrl(String(l.fichierPrive).replace(/^\/+/, ''), 3600, telecharger ? { download: nomFichier(l) } : undefined); })
-      .then(function (d) { return d && d.signedUrl; }, function () { throw new Error('Le livre ne s’ouvre pas : reconnectez-vous puis réessayez. Si cela continue, écrivez-nous depuis la page Contact.'); });
+      .then(function (d) { if (!d || !d.signedUrl) throw new Error('Lien de téléchargement indisponible. Réessayez.'); return d.signedUrl; }, function () { throw new Error('Le livre ne s’ouvre pas : reconnectez-vous puis réessayez. Si cela continue, écrivez-nous depuis la page Contact.'); });
   }
   function lireProtege(l, telecharger) {
     if (lecture) return; lecture = true;
