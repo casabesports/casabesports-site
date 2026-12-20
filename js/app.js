@@ -309,7 +309,7 @@ class Component extends DCLogic {
           if (firstFor) {
             let propose = false;
             try { propose = Date.now()-Date.parse(u.created) < 86400000 && !localStorage.getItem('be-notif-'+u.id); } catch (_) {}
-            this.setState({ proposeNotif:propose, pensee:'', penseeActive:null, penseeBusy:false });
+            this.setState({ proposeNotif:propose, pensee:'', penseeActive:null, penseeBusy:false, espNotifOpen:false });
             if (window.CasaAuth.db) {
               window.CasaAuth.db(c=>c.from('be_citations').select('user_id').eq('user_id',u.id)).then(rows=>{
                 if(this._authFor===u.id) this.setState({penseeActive:!!rows.length});
@@ -2111,7 +2111,7 @@ class Component extends DCLogic {
     try { const r = document.documentElement; r.classList.remove('cb-nav'); void r.offsetWidth; r.classList.add('cb-nav'); } catch (e) {}
     const s = this.state;
     const cur = { view: s.view, articleId: s.articleId, videoId: s.videoId, discId: s.discId, clubId: s.clubId, playerId: s.playerId, productId: s.productId };
-    this.setState(Object.assign({ view, hist: s.hist.concat([cur]).slice(-40), menuOpen: false, moreOpen: false, searchOpen: false, cartOpen: false, matchId: null, readerOpen: false, placeOpen: false, themeMenuOpen: false, customizeOpen: false, workIdx: null, partnerId: null, hdrY: '0', sq: '', lp: {}, summary: false, listening: false, playing: false, reaction: null, formError: '', prodError: '' }, extra || {}));
+    this.setState(Object.assign({ view, hist: s.hist.concat([cur]).slice(-40), espNotifOpen: false, menuOpen: false, moreOpen: false, searchOpen: false, cartOpen: false, matchId: null, readerOpen: false, placeOpen: false, themeMenuOpen: false, customizeOpen: false, workIdx: null, partnerId: null, hdrY: '0', sq: '', lp: {}, summary: false, listening: false, playing: false, reaction: null, formError: '', prodError: '' }, extra || {}));
     try { window.scrollTo(0, 0); } catch (e) {}
     this.syncRoute(Object.assign({}, s, { view }, extra || {}), false);
   }
@@ -4323,7 +4323,7 @@ class Component extends DCLogic {
       this.setState({proposeNotif:false});
     };
     const pensee = {
-      visible:!!s.pensee, texte:s.pensee, reglable:s.penseeActive!=null && (notif.on || s.penseeActive),
+      visible:!!s.pensee, texte:s.pensee, busy:!!s.penseeBusy, reglable:s.penseeActive!=null && (notif.on || s.penseeActive),
       label:s.penseeBusy?'Un instant…':s.penseeActive?'Arrêter les citations sur mes appareils':'Recevoir la citation à 8 h sur mes appareils',
       toggle:async()=>{
         const id=this._authFor;
@@ -4419,6 +4419,7 @@ class Component extends DCLogic {
       accent, heroOpacity: showBg ? Math.min(1, k * 2.2) : 0, sectionOpacity: showBg ? k * 0.45 : 0, progressW: progress + '%',
       nav, moreNav, menuGroups, rubriques, menuOpen: s.menuOpen, menuWrapCls: s.menuOpen ? 'is-menu' : '', toggleMenu: () => this.setState({ menuOpen: !s.menuOpen, themeMenuOpen: false, moreOpen: false }),
       moreOpen: s.moreOpen, moreExp: s.moreOpen ? 'true' : 'false', toggleMore: () => this.setState({ moreOpen: !s.moreOpen }),
+      espCompactHeader: V === 'account' && s.loggedIn, espRegularHeader: V !== 'account' || !s.loggedIn, espBurgerClass: V === 'account' && s.loggedIn ? 'esp-menu' : '',
       drawerOpen: !!(s.menuOpen || s.moreOpen), closeDrawer: () => this.setState({ menuOpen: false, moreOpen: false }),
       gateways,
       // Le Direct BE+ (js/direct.js) : bandeau des matchs en direct en haut de la rubrique Vidéos
@@ -4508,7 +4509,7 @@ class Component extends DCLogic {
       },
       cartOpen: s.cartOpen, openCart: () => this.setState({ cartOpen: true, menuOpen: false }),
       // Icône panier du haut : ouvre la boutique ; le panier s'ouvre s'il contient des articles ou si l'on est déjà dans la boutique
-      openShopCart: () => (cartCount > 0 || s.view === 'shop' || s.view === 'product' ? this.setState({ cartOpen: true, menuOpen: false }) : this.go('shop')), closeCart: () => this.setState({ cartOpen: false }),
+      openShopCart: () => (cartCount > 0 || s.view === 'shop' || s.view === 'product' ? this.setState({ cartOpen: true, menuOpen: false, moreOpen: false }) : this.go('shop')), closeCart: () => this.setState({ cartOpen: false }),
       cartLines, cartCount: String(cartCount), hasCart: cartCount > 0, cartEmpty: cartCount === 0, cartAria: 'Panier, ' + cartCount + ' article(s)',
       cartSub: eur(sub), hasDiscount: disc10 > 0, discount: eur(disc10), cartNet: eur(net),
       shipMsg: net >= FREE ? 'Livraison offerte ✓' : 'Plus que ' + eur(FREE - net) + ' pour la livraison offerte', shipPct: Math.min(100, Math.round(net / FREE * 100)) + '%',
@@ -4893,10 +4894,10 @@ class Component extends DCLogic {
         const nF = followList.length, nS = savedArticles.length, nO = s.orders.length, nM = ((CVV.prof && CVV.prof.mrs) || []).length;
         const bloque = nEtat === 'bloque' || nEtat === 'installer' || nEtat === 'non-supporte';
         return {
-          bellCls: s.notifBusy ? 'is-busy' : nEtat === 'actif' ? 'is-on' : bloque ? 'is-blocked' : 'is-off',
-          bellEtat: s.notifBusy ? 'Un instant…' : nEtat === 'actif' ? 'Activées' : nEtat === 'bloque' ? 'Bloquées' : nEtat === 'installer' ? 'À installer' : nEtat === 'non-supporte' ? 'Indisponibles' : 'Activer',
-          bellAria: nEtat === 'actif' ? 'Notifications activées : toucher pour les couper' : 'Activer les notifications',
-          bellHint: !s.notifBusy && bloque,
+          bellCls: nEtat === 'actif' ? 'is-on' : bloque ? 'is-blocked' : '',
+          settingsExpanded: s.espNotifOpen ? 'true' : 'false',
+          settingsClosed: !s.espNotifOpen,
+          toggleSettings: () => this.setState({ espNotifOpen: !s.espNotifOpen }),
           profil: [CVV.prof && CVV.prof.hasPhoto ? 'Photo ajoutée' : 'Ajouter une photo', CVV.prof && CVV.prof.cvStatut ? 'CV : ' + String(CVV.prof.cvStatut).toLowerCase() : '', AN.on ? 'qui peut me trouver' : ''].filter(Boolean).join(' · '),
           abo: subStatus + (nO ? ' · ' + pl(nO, 'commande', 'commandes') : ''),
           suivis: [nF ? pl(nF, 'suivi', 'suivis') : 'Aucun suivi', nS ? pl(nS, 'favori', 'favoris') : 'aucun favori', nM ? pl(nM, 'mise en relation', 'mises en relation') : ''].filter(Boolean).join(' · '),
