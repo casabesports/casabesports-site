@@ -25,6 +25,9 @@
 //                       qui vient d'être publiée, une seule fois (supabase/annonces-partenaires.sql)
 //   discussion connecté → { message } : prévient les membres d'une conversation du Club House selon le choix de chacun
 //                       (tout, seulement si on le cite, rien). Tables : supabase/discussions-plus.sql
+//   plateau   connecté → { fait, club } : direct d'un match ou d'un plateau du Vestiaire (coup d'envoi, but, fin, petit mot) :
+//                       prévient les parents qui ont touché « Me prévenir ». Le prénom du buteur (jeunes) n'est donné
+//                       qu'à son parent. Tables : supabase/vestiaire-direct.sql
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import * as webpush from 'jsr:@negrel/webpush@0.5.0';
 
@@ -303,6 +306,59 @@ Deno.serve(async (req) => {
       }
       await service.from('notifications_envoyees').insert({ titre: '[' + club + '] ' + titre, texte: texte || null, lien, essai: false, envoyees: r.envoyees, echecs: r.echecs, retirees: r.perimes.length, par: moi });
       return json({ ok: true, envoyees: r.envoyees });
+    }
+
+    // ----- Le direct du plateau (Vestiaire) : coup d'envoi, but, fin du match, petit mot → les parents qui suivent -----
+    // { fait, club? } : seul l'auteur du fait prévient, une seule fois. Tables : supabase/vestiaire-direct.sql
+    if (action === 'plateau') {
+      const moi = await utilisateur(req);
+      if (!moi) return json({ error: 'Connexion requise' }, 401);
+      const id = String(body.fait ?? '');
+      if (!/^[0-9a-f-]{36}$/i.test(id)) return json({ error: 'Fait invalide' }, 400);
+      const { data: f, error: eF } = await service.from('vestiaire_faits').select('id, evenement_id, type, membre_id, adversaire, score, texte, user_id, auteur, notifie, cree_le').eq('id', id).maybeSingle();
+      if (eF) return json({ error: 'Le direct du plateau n’est pas encore installé (supabase/vestiaire-direct.sql).' }, 501);
+      if (!f || f.user_id !== moi || f.notifie) return json({ ok: true, envoyees: 0 });
+      await service.from('vestiaire_faits').update({ notifie: true }).eq('id', id);
+      // Deux personnes touchent « Coup d'envoi » ou « Fin » en même temps : une seule notification
+      if (f.type === 'debut' || f.type === 'fin') {
+        const depuis = new Date(new Date(f.cree_le).getTime() - 180000).toISOString();
+        const { count } = await service.from('vestiaire_faits').select('id', { count: 'exact', head: true })
+          .eq('evenement_id', f.evenement_id).eq('type', f.type).eq('notifie', true).neq('id', id).gte('cree_le', depuis);
+        if ((count ?? 0) > 0) return json({ ok: true, envoyees: 0, doublon: true });
+      }
+      const { data: ev } = await service.from('vestiaire_evenements').select('id, club, section, equipe, titre, adversaire').eq('id', f.evenement_id).maybeSingle();
+      if (!ev) return json({ ok: true, envoyees: 0 });
+      const { data: dest, error: eD } = await service.rpc('vs_direct_destinataires', { fid: id });
+      if (eD) return json({ error: 'Le direct du plateau n’est pas encore installé (supabase/vestiaire-direct.sql).' }, 501);
+      const lignes = (dest ?? []) as { user_id: string; perso: boolean; prenom: string | null; section: string }[];
+      if (!lignes.length) return json({ ok: true, envoyees: 0 });
+      const nomClub = String(body.club ?? '').trim().slice(0, 60) || 'Le club';
+      const equipe = ev.equipe ? ' (' + String(ev.equipe).slice(0, 30) + ')' : '';
+      const adv = String(f.adversaire || ev.adversaire || '').slice(0, 60);
+      const contre = adv ? ' contre ' + adv : '';
+      const score = f.score ? ' · ' + String(f.score).slice(0, 15) : '';
+      const lien = '/?plateau=' + ev.id + '&club=' + encodeURIComponent(ev.club);
+      // Le prénom n'est donné qu'au parent du buteur (section jeunes) ; en seniors, tout le monde le connaît déjà
+      const texteDe = (perso: boolean, prenom: string | null) => {
+        if (f.type === 'debut') return { t: '▶ Coup d’envoi' + contre, x: nomClub + equipe + ' : le match commence.' };
+        if (f.type === 'fin') return { t: '⏹ Fin du match' + contre, x: nomClub + equipe + (f.score ? ' · score final ' + f.score : ' : le match est terminé.') };
+        if (f.type === 'info') return { t: '📣 ' + nomClub + equipe, x: String(f.texte || '').slice(0, 140) };
+        const nomme = prenom && (perso || ev.section === 'seniors');
+        return { t: nomme ? '⚽ ' + prenom + ' a marqué !' : '⚽ But pour ' + nomClub + ' !', x: (nomme ? nomClub + equipe : 'Un but' + equipe) + contre + score };
+      };
+      const groupes = new Map<string, { t: string; x: string; ids: string[] }>();
+      for (const l of lignes) {
+        const m = texteDe(!!l.perso, l.prenom);
+        const k = m.t + '|' + m.x;
+        if (!groupes.has(k)) groupes.set(k, { ...m, ids: [] });
+        groupes.get(k)!.ids.push(l.user_id);
+      }
+      let envoyees = 0;
+      for (const g of groupes.values()) {
+        const { data: appareils } = await service.from('push_abonnements').select('endpoint, p256dh, auth').in('user_id', g.ids.slice(0, 1000)).limit(5000);
+        if (appareils?.length) envoyees += (await pousser(appareils, g.t, g.x, lien, 'pl-' + id)).envoyees;
+      }
+      return json({ ok: true, envoyees, personnes: lignes.length });
     }
 
     // ----- réservé à l'administrateur -----

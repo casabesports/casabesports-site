@@ -74,3 +74,21 @@ de la même façon (SQL Editor › New query › coller › Run).
 
 ## Les causeries d'avant-match
 Dans chaque vestiaire, le cadre « Les causeries » permet au coach de partager sa causerie (PDF, photo de son travail ou modèle Casa avec compo, remplaçants, capitaine et tableau tactique) uniquement avec les convoqués, le staff et les personnes qu'il choisit. Pour la mise en route et le détail, voir [CAUSERIES.md](CAUSERIES.md).
+
+## Le direct du match : prévenir les parents absents
+Pendant un match ou un plateau (pas les entraînements), chaque événement du planning a un bouton **« Le direct du match »**,
+visible des familles validées de la section et du club.
+
+- **Le parent qui n'est pas sur place** touche « Me prévenir pendant ce match » (ou « Tous les matchs du club ») :
+  il reçoit une notification au **coup d'envoi**, à **chaque but** et à la **fin du match**, plus les petits mots du coach.
+  Sur iPhone, cela marche dans l'application installée sur l'écran d'accueil.
+- **Le lien à partager** (« Partager le lien aux parents ») ouvre directement ce match : `…/?plateau=<événement>&club=<club>`.
+  On peut le coller dans le groupe des parents ; seuls les membres du vestiaire voient le direct.
+- **Sur place**, le coach ou un parent touche « ▶ Coup d'envoi », « ⚽ But ! », « ⏹ Fin du match » (adversaire et score facultatifs,
+  pratique pour les plateaux à plusieurs matchs). Les boutons s'ouvrent le jour du match.
+- **Protection des jeunes** : le prénom du buteur n'est envoyé **qu'à son parent** (« Léo a marqué ! ») ; les autres familles
+  reçoivent « But pour le club ! ». Un parent ne peut nommer que son propre enfant ; le club peut nommer n'importe quel joueur.
+  Si deux personnes annoncent le coup d'envoi ou la fin à moins de 3 minutes d'écart, une seule notification part.
+
+Mise en route (une seule fois) : lancer `supabase/vestiaire-direct.sql` dans Supabase (SQL Editor › New query › coller › Run),
+puis **redéployer la fonction « notifications »** (Verify JWT désactivé, comme avant).

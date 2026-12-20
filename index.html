@@ -5467,6 +5467,21 @@ img, video, canvas, svg { max-width: 100%; }
 .vs-car a.vs-lnk { font-size: 13.5px; align-self: flex-start; }
 @media (max-width: 560px) { .vs-cv { margin-left: -70px; } .vs-msg-in .btn { padding-left: .8rem; padding-right: .8rem; } }
 .vs-msg-in .btn { min-height: 44px; flex: none; }
+/* Le direct du plateau (parents absents prévenus) */
+.vs-pl-btn { gap: .4rem; }
+.vs-pl-dot { width: 9px; height: 9px; border-radius: 50%; background: #d7263d; box-shadow: 0 0 0 0 rgba(215, 38, 61, .6); animation: vsPlPulse 1.6s infinite; flex: none; }
+@keyframes vsPlPulse { 0% { box-shadow: 0 0 0 0 rgba(215, 38, 61, .55); } 70% { box-shadow: 0 0 0 8px rgba(215, 38, 61, 0); } 100% { box-shadow: 0 0 0 0 rgba(215, 38, 61, 0); } }
+@media (prefers-reduced-motion: reduce) { .vs-pl-dot { animation: none; } }
+.vs-pl { border-left-color: var(--sun, #f2b33d); }
+.vs-pl-b { display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: .4rem; }
+.vs-pl-b .btn { min-height: 52px; padding-left: .4rem; padding-right: .4rem; font-size: 14px; }
+.vs-pl-but { font-size: 16px !important; }
+.vs-pl-f { display: grid; grid-template-columns: auto 1fr auto; gap: .6rem; align-items: start; padding: .45rem 0; border-top: 1px solid var(--line, rgba(16, 40, 58, .12)); }
+.vs-pl-f b { display: block; font-size: 14.5px; }
+.vs-pl-h { font: 700 12px/1.6 var(--bn-font, sans-serif); color: var(--muted, #5b6b78); font-variant-numeric: tabular-nums; }
+.vs-pl-s { display: block; font-size: 12.5px; color: var(--muted, #5b6b78); }
+.vs-pl-f.vs-pl-but { background: rgba(242, 179, 61, .14); padding-left: .4rem; padding-right: .4rem; }
+@media (max-width: 560px) { .vs-pl-b { grid-template-columns: 1fr 1fr; } .vs-pl-b .vs-pl-but { grid-column: 1 / -1; order: -1; } }
 @media (max-width: 560px) { .vs-rep-n { width: 100%; } .vs-r { flex: 1 1 0; padding-left: .3rem; padding-right: .3rem; } .vs-head { padding: 1rem; } .vs-logo { width: 56px; height: 56px; font-size: 19px; } .vs-box { padding: .9rem .85rem 1rem; } .vs-liste-l { grid-template-columns: 1fr; gap: 0; } .vsh-in { padding: 1.1rem 1rem; } .vsh-col { padding: .8rem 1rem 1rem; } }
 /* ===== Fiche joueur : statistiques vérifiées et accès à Ma trajectoire (js/trajectoire.js) ===== */
 .pl-stats-h { margin-bottom: .5rem; }
@@ -5930,6 +5945,7 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
                           <span class="vs-meta">{{e.quand}}<sc-if value="{{e.hasLieu}}" hint-placeholder-val="{{ true }}"> · {{e.lieu}}</sc-if><sc-if value="{{e.hasClub}}" hint-placeholder-val="{{ true }}"> · <button type="button" class="vs-club-l" onClick="{{e.openClub}}">{{e.club}}</button></sc-if></span>
                           <sc-if value="{{e.hasComptes}}" hint-placeholder-val="{{ false }}"><span class="vs-cpt">{{e.comptes}}</span></sc-if>
                           <sc-if value="{{e.hasCovoit}}" hint-placeholder-val="{{ false }}"><button type="button" class="vs-cv-btn" onClick="{{e.toggleCovoit}}"><span>{{e.covoitLabel}}</span> <span aria-hidden="true">→</span></button></sc-if>
+                          <sc-if value="{{e.hasDirect}}" hint-placeholder-val="{{ false }}"><button type="button" class="vs-cv-btn vs-pl-btn" onClick="{{e.toggleDirect}}"><sc-if value="{{e.directLive}}" hint-placeholder-val="{{ false }}"><span class="vs-pl-dot" aria-hidden="true"></span></sc-if><span>{{e.directLabel}}</span> <span aria-hidden="true">→</span></button></sc-if>
                           <sc-for list="{{e.reps}}" as="r" hint-placeholder-count="0">
                             <div class="vs-rep"><span class="vs-rep-n">{{r.nom}}</span><sc-for list="{{r.boutons}}" as="b" hint-placeholder-count="3"><button type="button" class="vs-r {{b.cls}}" aria-pressed="{{b.pressed}}" onClick="{{b.pick}}">{{b.label}}</button></sc-for></div>
                           </sc-for>
@@ -6673,6 +6689,8 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
       <sc-if value="{{vs.on}}" hint-placeholder-val="{{ true }}"><p class="vs-info">Le Vestiaire ouvre très bientôt : les clubs pourront y publier leur planning et leurs nouvelles.</p></sc-if>
     </sc-if>
     <sc-if value="{{vs.hasErr}}" hint-placeholder-val="{{ false }}"><p class="vs-info is-warn">{{vs.err}}</p></sc-if>
+    <sc-if value="{{vs.plMissing}}" hint-placeholder-val="{{ false }}"><p class="vs-info is-warn"><b>Direct du plateau :</b> lancer une fois supabase/vestiaire-direct.sql dans Supabase (SQL Editor › New query › coller › Run), puis redéployer la fonction « notifications », pour l’activer.</p></sc-if>
+    <sc-if value="{{vs.plNotice}}" hint-placeholder-val="{{ false }}"><p class="vs-info is-warn">{{vs.plNotice}}</p></sc-if>
     <sc-if value="{{vs.cvMissing}}" hint-placeholder-val="{{ false }}"><p class="vs-info is-warn"><b>Covoiturage :</b> lancer une fois supabase/vestiaire-covoiturage.sql dans Supabase (SQL Editor › New query › coller › Run) pour l’activer.</p></sc-if>
 
     <div class="vs-pick">
@@ -6737,7 +6755,7 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
           <sc-for list="{{vs.jours}}" as="j" hint-placeholder-count="2">
             <p class="vs-jour">{{j.label}}</p>
             <sc-for list="{{j.events}}" as="e" hint-placeholder-count="2">
-              <div class="vs-ev {{e.cls}}">
+              <div class="vs-ev {{e.cls}}" id="vs-ev-{{e.id}}">
                 <div class="vs-d" aria-hidden="true"><span class="vs-d-j">{{e.jour}}</span><span class="vs-d-n">{{e.num}}</span><span class="vs-d-m">{{e.mois}}</span></div>
                 <div class="vs-ev-b">
                   <div class="vs-ev-top"><span class="vs-tag {{e.typeCls}}">{{e.type}}</span><span class="vs-sec">{{e.section}}</span><sc-if value="{{e.annule}}" hint-placeholder-val="{{ false }}"><span class="vs-annule">Annulé</span></sc-if></div>
@@ -6797,6 +6815,44 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
                           <div class="vs-msg"><span class="vs-av" aria-hidden="true">{{k.ini}}</span><div><div class="vs-p-h"><span class="vs-p-a">{{k.auteur}}</span><span class="vs-p-r">{{k.role}} · {{k.quand}}</span><sc-if value="{{k.canDel}}" hint-placeholder-val="{{ false }}"><button type="button" class="vs-lnk is-danger" onClick="{{k.del}}">Supprimer</button></sc-if></div><p class="vs-p-x">{{k.texte}}</p></div></div>
                         </sc-for>
                         <div class="vs-msg-in"><input class="field" value="{{e.cv.msg.texte}}" onChange="{{e.cv.msg.onTexte}}" maxlength="500" placeholder="On part à 9 h 15, quelqu’un a un maillot en plus ?" aria-label="Message aux familles du déplacement"><button type="button" class="btn btn-dark" onClick="{{e.cv.msg.send}}" disabled="{{e.cv.msg.busy}}">Envoyer</button></div>
+                      </sc-if>
+                    </div>
+                  </sc-if>
+                  <sc-if value="{{e.hasDirect}}" hint-placeholder-val="{{ false }}"><button type="button" class="vs-cv-btn vs-pl-btn" aria-expanded="{{e.directPressed}}" onClick="{{e.toggleDirect}}"><sc-if value="{{e.directLive}}" hint-placeholder-val="{{ false }}"><span class="vs-pl-dot" aria-hidden="true"></span></sc-if><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg><span>{{e.directLabel}}</span></button></sc-if>
+                  <sc-if value="{{e.directOpen}}" hint-placeholder-val="{{ false }}">
+                    <div class="vs-cv vs-pl">
+                      <p class="vs-cv-priv">Pour les parents qui ne sont pas au bord du terrain : une notification au coup d’envoi, à chaque but et à la fin du match. Privé : le prénom d’un enfant n’est envoyé qu’à son parent.</p>
+                      <sc-if value="{{e.pl.loading}}" hint-placeholder-val="{{ false }}"><p class="vs-vide">Chargement…</p></sc-if>
+                      <sc-if value="{{e.pl.ready}}" hint-placeholder-val="{{ true }}">
+                        <sc-if value="{{e.pl.hasErr}}" hint-placeholder-val="{{ false }}"><p class="vs-err">{{e.pl.err}}</p></sc-if>
+                        <span class="vs-cv-h">Je ne suis pas sur place</span>
+                        <div class="vs-car-a">
+                          <button type="button" class="btn {{e.pl.suiviCls}}" aria-pressed="{{e.pl.suiviPressed}}" onClick="{{e.pl.basculer}}">{{e.pl.suiviLabel}}</button>
+                          <button type="button" class="btn btn-ghost" aria-pressed="{{e.pl.tousPressed}}" onClick="{{e.pl.basculerTous}}">{{e.pl.tousLabel}}</button>
+                          <button type="button" class="vs-lnk" onClick="{{e.pl.partager}}">Partager le lien aux parents</button>
+                        </div>
+                        <sc-if value="{{e.pl.iphone}}" hint-placeholder-val="{{ false }}"><p class="vs-note">Sur iPhone, les notifications arrivent seulement dans l’application installée : Safari › Partager › « Sur l’écran d’accueil », puis ouvrez ce lien depuis l’application.</p></sc-if>
+                        <span class="vs-cv-h">Sur place : j’annonce</span>
+                        <sc-if value="{{e.pl.pasLive}}" hint-placeholder-val="{{ false }}"><p class="vs-vide">Les boutons s’ouvrent le jour du match. Les parents peuvent déjà demander à être prévenus.</p></sc-if>
+                        <sc-if value="{{e.pl.live}}" hint-placeholder-val="{{ true }}">
+                          <div class="vs-form">
+                            <label class="lbl">Adversaire (plateau : l’équipe de ce match)<input class="field" value="{{e.pl.adversaire}}" onChange="{{e.pl.onAdversaire}}" maxlength="60" placeholder="US Valognes"></label>
+                            <label class="lbl">Score (facultatif)<input class="field" value="{{e.pl.score}}" onChange="{{e.pl.onScore}}" maxlength="15" placeholder="2-1" inputmode="text"></label>
+                            <sc-if value="{{e.pl.hasButeurs}}" hint-placeholder-val="{{ false }}"><label class="lbl is-wide">Qui a marqué ?<x-select class="field" value="{{e.pl.buteur}}" onChange="{{e.pl.onButeur}}"><sc-for list="{{e.pl.buteurs}}" as="o" hint-placeholder-count="3"><x-option value="{{o.v}}">{{o.l}}</x-option></sc-for></x-select></label><p class="vs-note is-wide" style="margin: 0">{{e.pl.buteurAide}}</p></sc-if>
+                          </div>
+                          <div class="vs-pl-b">
+                            <button type="button" class="btn {{e.pl.debut.cls}}" onClick="{{e.pl.debut.go}}" disabled="{{e.pl.debut.busy}}">{{e.pl.debut.label}}</button>
+                            <button type="button" class="btn {{e.pl.but.cls}} vs-pl-but" onClick="{{e.pl.but.go}}" disabled="{{e.pl.but.busy}}">{{e.pl.but.label}}</button>
+                            <button type="button" class="btn {{e.pl.fin.cls}}" onClick="{{e.pl.fin.go}}" disabled="{{e.pl.fin.busy}}">{{e.pl.fin.label}}</button>
+                          </div>
+                          <div class="vs-msg-in"><input class="field" value="{{e.pl.texte}}" onChange="{{e.pl.onTexte}}" maxlength="140" placeholder="Mi-temps, on mène 1-0 · Retour au club vers 17 h" aria-label="Petit mot aux parents"><button type="button" class="btn btn-dark" onClick="{{e.pl.info.go}}" disabled="{{e.pl.info.busy}}">{{e.pl.info.label}}</button></div>
+                          <sc-if value="{{e.pl.hasFormErr}}" hint-placeholder-val="{{ false }}"><p class="vs-err">{{e.pl.formErr}}</p></sc-if>
+                        </sc-if>
+                        <span class="vs-cv-h">Le direct<sc-if value="{{e.pl.resume}}" hint-placeholder-val="{{ false }}"> · {{e.pl.resume}}</sc-if></span>
+                        <sc-if value="{{e.pl.noFaits}}" hint-placeholder-val="{{ true }}"><p class="vs-vide">Rien d’annoncé pour l’instant.</p></sc-if>
+                        <sc-for list="{{e.pl.faits}}" as="k" hint-placeholder-count="2">
+                          <div class="vs-pl-f {{k.cls}}"><span class="vs-pl-h">{{k.heure}}</span><div><b>{{k.t}}</b><sc-if value="{{k.sous}}" hint-placeholder-val="{{ false }}"><span class="vs-pl-s">{{k.sous}}</span></sc-if><span class="vs-pl-s">par {{k.auteur}}</span></div><sc-if value="{{k.canDel}}" hint-placeholder-val="{{ false }}"><button type="button" class="vs-lnk is-danger" onClick="{{k.del}}">Effacer</button></sc-if></div>
+                        </sc-for>
                       </sc-if>
                     </div>
                   </sc-if>

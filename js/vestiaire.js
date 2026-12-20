@@ -56,11 +56,19 @@ var CasaVestiaire = (function () {
   }
   function loadClub(app, club, force) {
     if (!club || busy['c' + club] || (!force && D.clubs[club])) return; busy['c' + club] = 1;
-    var since = new Date(Date.now() - 3 * 3600 * 1000).toISOString();
     var cd = D.clubs[club] || { events: [], posts: [], comptes: {}, presences: [], membres: [], staff: false };
     var A = C(); if (!A) { busy['c' + club] = 0; return; }
     var u = uid(); // si la personne connectée change pendant le chargement, le résultat est ignoré et relu
-    var evs = db(function (c) { return c.from('vestiaire_evenements').select('*').eq('club', club).gte('debut', since).order('debut').limit(60); });
+    // Les matchs et plateaux du jour restent affichés jusqu'à leur fin (et 8 heures après le début s'ils n'ont pas d'heure de fin),
+    // pour que le direct reste ouvert ; le match d'un lien ?plateau= est toujours chargé.
+    var iso = function (t) { return '"' + new Date(t).toISOString().replace(/\.\d+Z$/, 'Z') + '"'; };
+    var lie = ui(app).plOpen;
+    var evs = db(function (c) { return c.from('vestiaire_evenements').select('*').eq('club', club).or('debut.gte.' + iso(Date.now() - 3 * 3600000) + ',fin.gte.' + iso(Date.now()) + ',and(type.neq.entrainement,debut.gte.' + iso(Date.now() - 8 * 3600000) + ')').order('debut').limit(60); })
+      .then(function (rows) {
+        rows = rows || [];
+        if (!lie || !/^[0-9a-f-]{36}$/i.test(lie) || rows.some(function (e) { return e.id === lie; })) return rows;
+        return db(function (c) { return c.from('vestiaire_evenements').select('*').eq('id', lie).eq('club', club).limit(1); }).then(function (r) { return (r || []).concat(rows); }, function () { return rows; });
+      });
     var fil = db(function (c) { return c.from('vestiaire_fil').select('*').eq('club', club).order('epingle', { ascending: false }).order('cree_le', { ascending: false }).limit(60); });
     var staff = uid() ? db(function (c) { return c.rpc('vs_staff', { c: club }); }).catch(function () { return false; }) : Promise.resolve(false);
     Promise.all([evs, fil, staff]).then(function (r) {
@@ -78,8 +86,8 @@ var CasaVestiaire = (function () {
   // Accueil : les clubs de l'abonné (s'il est membre), sinon les dernières nouvelles de tous les vestiaires
   function loadHome(app, clubs) {
     if (busy.home || (D.home && Date.now() - D.home.at < 120000 && D.home.key === clubs.join(','))) return; busy.home = 1;
-    var since = new Date(Date.now() - 2 * 3600 * 1000).toISOString(), u = uid();
-    var evs = db(function (c) { var q = c.from('vestiaire_evenements').select('*').gte('debut', since).eq('annule', false).order('debut').limit(clubs.length ? 8 : 4); return clubs.length ? q.in('club', clubs) : q; });
+    var u = uid(), iso = function (t) { return '"' + new Date(t).toISOString().replace(/\.\d+Z$/, 'Z') + '"'; };
+    var evs = db(function (c) { var q = c.from('vestiaire_evenements').select('*').or('debut.gte.' + iso(Date.now() - 2 * 3600000) + ',fin.gte.' + iso(Date.now()) + ',and(type.neq.entrainement,debut.gte.' + iso(Date.now() - 8 * 3600000) + ')').eq('annule', false).order('debut').limit(clubs.length ? 8 : 4); return clubs.length ? q.in('club', clubs) : q; });
     var fil = db(function (c) { var q = c.from('vestiaire_fil').select('*').order('cree_le', { ascending: false }).limit(3); return clubs.length ? q.in('club', clubs) : q; });
     Promise.all([evs, fil]).then(function (r) {
       var h = { at: Date.now(), key: clubs.join(','), events: r[0] || [], posts: r[1] || [], comptes: {}, presences: [] };
@@ -164,6 +172,12 @@ var CasaVestiaire = (function () {
       covoitOpen: mode !== 'home' && U.cvOpen === ev.id, covoitPressed: U.cvOpen === ev.id ? 'true' : 'false',
       toggleCovoit: function () { if (mode === 'home') { app.go('vestiaire', { vsClub: ev.club, vs: Object.assign({}, ui(app), { cvOpen: ev.id }) }); return; } set(app, { cvOpen: U.cvOpen === ev.id ? null : ev.id }); },
       cv: mode !== 'home' && U.cvOpen === ev.id ? covoitVals(app, ev, cd) : { ready: false, loading: false },
+      // Le direct du plateau : visible des familles de la section et du club (pas pour les entraînements)
+      hasDirect: accesDirect(ev, cd) && (mode !== 'home' || aujourdhui(ev)), directLive: enDirect(ev) && aujourdhui(ev),
+      directLabel: mode === 'home' ? 'Aujourd’hui : suivre le match en direct' : aujourdhui(ev) ? 'Le direct du match · prévenir les parents' : 'Le direct du match · me prévenir',
+      directOpen: mode !== 'home' && U.plOpen === ev.id, directPressed: U.plOpen === ev.id ? 'true' : 'false',
+      toggleDirect: function () { if (mode === 'home') { app.go('vestiaire', { vsClub: ev.club, vs: Object.assign({}, ui(app), { plOpen: ev.id }) }); return; } set(app, { plOpen: U.plOpen === ev.id ? null : ev.id }); },
+      pl: mode !== 'home' && U.plOpen === ev.id && accesDirect(ev, cd) ? directVals(app, ev, cd, titre) : { ready: false, loading: false },
       canList: mode !== 'home' && canSee && !!uid(), listOpen: open, liste: liste, listLabel: open ? 'Masquer les réponses' : 'Qui vient ?',
       toggleList: function () { set(app, { evOpen: open ? null : ev.id }); },
       isStaff: mode !== 'home' && !!cd.staff,
@@ -275,6 +289,140 @@ var CasaVestiaire = (function () {
         send: function () { var t = String(m.texte || '').trim(); if (!t) return; set(app, { cvMsg: { eid: ev.id, texte: t, busy: true } });
           db(function (c) { return c.from('vestiaire_messages').insert({ evenement_id: ev.id, texte: t.slice(0, 500) }); }).then(function () { set(app, { cvMsg: { eid: ev.id } }); delete D.cv[ev.id]; loadCovoit(app, ev.id); }, function (e) { set(app, { cvMsg: { eid: ev.id, texte: t } }); app.say(e.message); }); } },
       refresh: function () { delete D.cv[ev.id]; loadCovoit(app, ev.id); }
+    };
+  }
+  // ---------- Le direct du plateau (supabase/vestiaire-direct.sql) ----------
+  // Pendant un match ou un plateau, le coach ou un parent sur place touche « Coup d'envoi », « But ! », « Fin du match » :
+  // les parents absents qui ont touché « Me prévenir » reçoivent une notification. Lien à partager : /?plateau=<id>&club=<club>.
+  // Le prénom d'un buteur (jeunes) n'est montré et envoyé qu'à son parent et au club.
+  D.pl = {}; D.suivis = null; D.plMissing = false;
+  var FAITS = { debut: 'Coup d’envoi', but: 'But !', fin: 'Fin du match', info: 'Message' };
+  var plTimer = null;
+  function lienPlateau(ev) { return location.origin + '/?plateau=' + ev.id + '&club=' + encodeURIComponent(ev.club); }
+  // Fenêtre du direct : 6 heures avant le début, jusqu'à 18 heures après la fin (comme supabase/vestiaire-direct.sql)
+  function enDirect(ev) { var t = Date.now(), d = new Date(ev.debut).getTime(), f = ev.fin ? new Date(ev.fin).getTime() : d; return !ev.annule && t >= d - 6 * 3600000 && t <= f + 18 * 3600000; }
+  function aujourdhui(ev) { var t = Date.now(), d = new Date(ev.debut).getTime(), f = ev.fin ? new Date(ev.fin).getTime() : d + 3 * 3600000; return !ev.annule && t >= d - 2 * 3600000 && t <= f + 2 * 3600000; }
+  // Le direct concerne les familles validées de la section et le club
+  function accesDirect(ev, cd) {
+    if (!uid() || ev.type === 'entrainement') return false;
+    return !!(cd && cd.staff) || (D.mine || []).some(function (m) { return m.statut === 'valide' && m.club === ev.club && (m.staff || ev.section === 'club' || m.section === ev.section); });
+  }
+  function loadSuivis(app) {
+    if (!uid() || busy.suivis || D.suivis) return; busy.suivis = 1;
+    db(function (c) { return c.from('vestiaire_suivis').select('*').eq('user_id', uid()); })
+      .then(function (r) { D.suivis = r || []; }, function (e) { D.suivis = []; if (missing(e)) D.plMissing = true; })
+      .then(function () { busy.suivis = 0; tick(app); });
+  }
+  function loadDirect(app, eid) {
+    if (busy['pl' + eid]) return; busy['pl' + eid] = 1;
+    db(function (c) { return c.from('vestiaire_faits').select('*').eq('evenement_id', eid).order('cree_le', { ascending: false }).limit(120); })
+      .then(function (r) { D.pl[eid] = { at: Date.now(), faits: r || [] }; D.plMissing = false; },
+        function (e) { if (missing(e)) D.plMissing = true; D.pl[eid] = { at: Date.now(), faits: [], err: missing(e) ? '' : e.message }; })
+      .then(function () { busy['pl' + eid] = 0; tick(app); });
+  }
+  // Tant que le direct est ouvert, on relit toutes les 20 secondes
+  function suivreOuvert(app) {
+    if (plTimer) return;
+    plTimer = setInterval(function () {
+      var eid = ui(app).plOpen;
+      if (!eid || app.state.view !== 'vestiaire') { clearInterval(plTimer); plTimer = null; return; }
+      if (document.hidden) return;
+      loadDirect(app, eid);
+    }, 20000);
+  }
+  function suiviDe(ev, tous) { return (D.suivis || []).find(function (s) { return tous ? (!s.evenement_id && s.club === ev.club) : s.evenement_id === ev.id; }) || null; }
+  // Active les notifications de cet appareil (doit partir du toucher), puis enregistre le suivi
+  function basculerSuivi(app, ev, tous) {
+    var s = suiviDe(ev, tous);
+    if (s) {
+      db(function (c) { return c.from('vestiaire_suivis').delete().eq('id', s.id); })
+        .then(function () { D.suivis = (D.suivis || []).filter(function (x) { return x.id !== s.id; }); app.say(tous ? 'Vous ne serez plus prévenu pour tous les matchs du club.' : 'Vous ne serez plus prévenu pour ce match.'); tick(app); }, function (e) { app.say(e.message); });
+      return;
+    }
+    var N = window.CasaNotif;
+    var notif = N && N.activer ? N.activer().then(function () { return ''; }, function (e) { return e.message || 'Notifications non activées.'; }) : Promise.resolve('Les notifications ne sont pas disponibles sur ce navigateur.');
+    notif.then(function (avert) {
+      return db(function (c) { return c.from('vestiaire_suivis').insert(tous ? { club: ev.club } : { club: ev.club, evenement_id: ev.id }).select('*'); }).then(function (r) {
+        D.suivis = (D.suivis || []).concat(r || []);
+        app.say(avert ? 'C’est noté, mais attention : ' + avert : tous ? 'C’est noté : vous serez prévenu pendant tous les matchs du club.' : 'C’est noté : vous serez prévenu au coup d’envoi, à chaque but et à la fin du match.');
+        tick(app);
+      });
+    }).catch(function (e) { app.say(missing(e) ? 'Le direct du plateau n’est pas encore ouvert sur le site.' : e.message); });
+  }
+  function partagerLien(app, ev, titre) {
+    var url = lienPlateau(ev), texte = 'Suivez le match en direct (' + titre + ') et soyez prévenu à chaque but :';
+    if (navigator.share) { navigator.share({ title: 'Le direct du plateau · BE+', text: texte, url: url }).catch(function () {}); return; }
+    var copie = navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(url) : Promise.reject();
+    copie.then(function () { app.say('Lien copié : collez-le dans le groupe des parents.'); }, function () { window.prompt('Copiez ce lien et envoyez-le aux parents :', url); });
+  }
+  function directVals(app, ev, cd, titre) {
+    var U = ui(app), x = D.pl[ev.id], me = uid();
+    loadSuivis(app);
+    if (!x) { loadDirect(app, ev.id); return { ready: false, loading: true }; }
+    suivreOuvert(app);
+    var f = U.plForm && U.plForm.eid === ev.id ? U.plForm : { eid: ev.id };
+    var on = function (k) { return function (e) { var o = Object.assign({}, f); o[k] = val(e); set(app, { plForm: o }); }; };
+    var nomDe = function (mid) {
+      var m = (D.mine || []).find(function (k) { return k.id === mid; }) || (cd.membres || []).find(function (k) { return k.id === mid; });
+      return m ? m.nom : '';
+    };
+    // Buteurs possibles : le club choisit n'importe quel joueur de la section ; un parent, seulement son enfant
+    var buteurs = (cd.staff ? (cd.membres || []).filter(function (m) { return m.statut === 'valide' && m.qualite !== 'encadrant' && !m.staff && (ev.section === 'club' || m.section === ev.section) && (!ev.equipe || !m.equipe || ev.equipe.toLowerCase() === m.equipe.toLowerCase()); }) : repondants(ev))
+      .map(function (m) { return { v: m.id, l: m.qualite === 'parent' || cd.staff ? m.nom : 'Moi (' + m.nom + ')' }; })
+      .sort(function (a, b) { return a.l.localeCompare(b.l, 'fr'); });
+    var live = enDirect(ev);
+    var envoyer = function (type) {
+      if (f.busy) return;
+      var texte = String(f.texte || '').trim();
+      if (type === 'info' && !texte) return set(app, { plForm: Object.assign({}, f, { err: 'Écrivez votre message.' }) });
+      if (type === 'fin' && !window.confirm('Annoncer la fin du match aux parents' + (f.score ? ' (score ' + f.score + ')' : '') + ' ?')) return;
+      var row = { evenement_id: ev.id, type: type, adversaire: String(f.adversaire || '').trim().slice(0, 60) || null, score: String(f.score || '').trim().slice(0, 15) || null };
+      if (type === 'but' && f.buteur) row.membre_id = f.buteur;
+      if (type === 'info') row.texte = texte.slice(0, 140);
+      set(app, { plForm: Object.assign({}, f, { busy: type, err: '' }) });
+      var co = clubOf(ev.club);
+      db(function (c) { return c.from('vestiaire_faits').insert(row).select('id'); }).then(function (r) {
+        var id = r && r[0] && r[0].id;
+        set(app, { plForm: { eid: ev.id, adversaire: f.adversaire || '', score: type === 'fin' ? '' : f.score || '' } });
+        delete D.pl[ev.id]; loadDirect(app, ev.id);
+        var dit = type === 'but' ? 'But annoncé' : type === 'debut' ? 'Coup d’envoi annoncé' : type === 'fin' ? 'Fin du match annoncée' : 'Message envoyé';
+        if (!id || !C().appel) { app.say(dit + '.'); return; }
+        C().appel('notifications', { action: 'plateau', fait: id, club: co ? co.name : '' }).then(function (res) {
+          var n = res && res.envoyees || 0;
+          app.say(res && res.doublon ? dit + ' (déjà annoncé par quelqu’un d’autre à l’instant : pas de deuxième notification).' : n ? dit + ' : ' + n + ' téléphone' + (n > 1 ? 's' : '') + ' prévenu' + (n > 1 ? 's' : '') + '.' : dit + '. Aucun parent n’a encore demandé à être prévenu : partagez le lien.');
+        }, function () { app.say(dit + ' (affiché dans le direct ; notification non envoyée).'); });
+      }, function (e) { set(app, { plForm: Object.assign({}, f, { busy: false, err: missing(e) ? 'Le direct du plateau n’est pas encore ouvert sur le site.' : String(e.message || e).replace(/^.*?ERROR:\s*/, '') }) }); });
+    };
+    var btn = function (type, label, cls) { return { label: f.busy === type ? 'Envoi…' : label, cls: cls, go: function () { envoyer(type); }, busy: !!f.busy }; };
+    var buts = x.faits.filter(function (k) { return k.type === 'but'; }).length;
+    var sMatch = suiviDe(ev, false), sTous = suiviDe(ev, true);
+    return {
+      ready: true, loading: false, err: x.err || '', hasErr: !!x.err,
+      // Les familles : être prévenu, partager le lien
+      suivi: !!(sMatch || sTous), suiviLabel: sMatch ? '✓ Vous êtes prévenu pour ce match' : 'Me prévenir pendant ce match',
+      suiviCls: sMatch ? 'btn-ghost' : 'btn-gold', suiviPressed: sMatch ? 'true' : 'false', basculer: function () { basculerSuivi(app, ev, false); },
+      tousLabel: sTous ? '✓ Prévenu pour tous les matchs du club' : 'Tous les matchs du club', tousPressed: sTous ? 'true' : 'false', basculerTous: function () { basculerSuivi(app, ev, true); },
+      iphone: !!(window.CasaNotif && window.CasaNotif.dernier && window.CasaNotif.dernier() === 'installer'),
+      partager: function () { partagerLien(app, ev, titre); },
+      // Le fil du direct
+      faits: x.faits.map(function (k) {
+        var nom = k.type === 'but' && k.membre_id ? nomDe(k.membre_id) : '';
+        var t = k.type === 'but' ? (nom ? '⚽ But de ' + nom : '⚽ But !') : k.type === 'debut' ? '▶ Coup d’envoi' : k.type === 'fin' ? '⏹ Fin du match' : '📣 ' + (k.texte || '');
+        var d = new Date(k.cree_le);
+        return { t: t, sous: [k.adversaire ? 'contre ' + k.adversaire : '', k.score ? 'score ' + k.score : ''].filter(Boolean).join(' · '), heure: hhmm(d), auteur: String(k.auteur || '').split(' · ')[0],
+          cls: 'vs-pl-' + k.type, canDel: k.user_id === me || !!cd.staff,
+          del: function () { if (!window.confirm('Effacer ce message du direct ? (La notification déjà envoyée ne peut pas être reprise.)')) return; db(function (c) { return c.from('vestiaire_faits').delete().eq('id', k.id); }).then(function () { delete D.pl[ev.id]; loadDirect(app, ev.id); }, function (e) { app.say(e.message); }); } };
+      }),
+      hasFaits: x.faits.length > 0, noFaits: !x.faits.length, resume: buts ? buts + (buts > 1 ? ' buts annoncés' : ' but annoncé') : '',
+      // Sur place : annoncer
+      live: live, pasLive: !live,
+      adversaire: f.adversaire || '', onAdversaire: on('adversaire'), score: f.score || '', onScore: on('score'),
+      buteur: f.buteur || '', onButeur: on('buteur'), buteurs: [{ v: '', l: 'Un but de l’équipe (sans nom)' }].concat(buteurs), hasButeurs: buteurs.length > 0,
+      buteurAide: cd.staff ? 'Le prénom n’est envoyé qu’au parent du buteur ; les autres familles reçoivent « But ! ».' : 'Vous pouvez nommer seulement votre enfant ; les autres familles reçoivent « But ! » sans prénom.',
+      texte: f.texte || '', onTexte: on('texte'),
+      debut: btn('debut', '▶ Coup d’envoi', 'btn-dark'), but: btn('but', '⚽ But !', 'btn-gold'), fin: btn('fin', '⏹ Fin du match', 'btn-dark'), info: btn('info', 'Envoyer', 'btn-ghost'),
+      formErr: f.err || '', hasFormErr: !!f.err,
+      refresh: function () { delete D.pl[ev.id]; loadDirect(app, ev.id); }
     };
   }
   function postVals(app, p, cd, mode) {
@@ -509,6 +657,10 @@ var CasaVestiaire = (function () {
     var pickClub = function (id) { app.setState({ vsClub: id, vs: Object.assign({}, ui(app), { evOpen: null, evForm: { open: false }, join: { open: false }, post: {} }) }); app.syncRoute(Object.assign({}, app.state, { view: 'vestiaire', vsClub: id }), true); };
     var groupes = {}; events.forEach(function (e) { var d = new Date(e.debut); var k = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); (groupes[k] = groupes[k] || []).push(e); });
     var join = joinVals(app, club);
+    if (D.plScroll && D.plScroll === (s.vs || {}).plOpen && cd.events.some(function (e) { return e.id === D.plScroll; })) {
+      var cible = D.plScroll; D.plScroll = null;
+      setTimeout(function () { try { var el = document.getElementById('vs-ev-' + cible); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} }, 400);
+    }
     var page = {
       on: on, off: !on, sqlMissing: D.sqlMissing, isAdmin: s.role === 'admin', err: D.err, hasErr: !!D.err && !D.sqlMissing,
       club: club, hasClub: !!co, noClub: !co, clubName: co ? co.name : '', clubSport: co ? [co.sport, co.city].filter(Boolean).join(' · ') : '',
@@ -550,10 +702,27 @@ var CasaVestiaire = (function () {
       czOn: !!co && (membre || !!cd.staff || s.role === 'admin'), czStaff: !!cd.staff,
       openCauseries: function () { app.openCauseries({ club: club }); }, nouvelleCauserie: function () { app.openCauseries({ club: club, nouvelle: true }); },
       cvMissing: D.cvMissing && s.role === 'admin',
+      plMissing: D.plMissing && s.role === 'admin',
+      // Arrivée par le lien du direct (?plateau=) sans accès : on explique quoi faire
+      plNotice: (function () {
+        var eid = ui(app).plOpen; if (!eid || !D.clubs[club]) return '';
+        var ev = cd.events.find(function (e) { return e.id === eid; });
+        if (ev && accesDirect(ev, cd)) return '';
+        if (!logged) return 'Le direct de ce match est réservé aux familles du club : connectez-vous pour être prévenu à chaque but.';
+        if (!ev) return 'Ce match n’est plus au planning du club.';
+        return 'Le direct de ce match est réservé aux familles du club : rejoignez d’abord le vestiaire (le club valide votre demande).';
+      })(),
       secNote: sec === 'jeunes' ? 'Section jeunes : les prénoms et les présences des jeunes ne sont visibles que du club et de leurs parents.' : '', hasSecNote: sec === 'jeunes'
     };
     return { home: home, page: page };
   }
 
-  return { vals: vals, nomCourt: nomCourt, _data: D };
+  // Lien du direct (notification ou lien partagé) : /?plateau=<événement>&club=<club>
+  function ouvrirPlateau(app, eid, club) {
+    if (!/^[0-9a-f-]{36}$/i.test(String(eid || '')) || !club) return;
+    D.plScroll = eid; delete D.clubs[club]; delete D.pl[eid];
+    app.go('vestiaire', { vsClub: club, vs: Object.assign({}, ui(app), { plOpen: eid, sec: 'tout' }) });
+  }
+
+  return { vals: vals, nomCourt: nomCourt, ouvrirPlateau: ouvrirPlateau, _data: D };
 })();
