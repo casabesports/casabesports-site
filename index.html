@@ -12879,8 +12879,8 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
 <sc-if value="{{proposerNotif}}">
   <aside aria-label="Notifications BE+" style="position:fixed;z-index:1250;bottom:calc(5rem + env(safe-area-inset-bottom));right:4%;width:min(92%,390px);background:#102839;color:white;padding:1.2rem;border-top:4px solid #e7aa37">
     <strong>Activer les notifications BE+ ?</strong>
-    <p>{{notif.etat}}</p>
-    <button class="btn btn-light" type="button" onClick="{{accepterNotif}}">Activer</button>
+    <p>{{proposeTexte}}</p>
+    <button class="btn btn-light" type="button" onClick="{{accepterNotif}}">{{notif.label}}</button>
     <button type="button" style="color:white;background:transparent;border:none;padding:.9rem" onClick="{{fermerProposition}}">Plus tard</button>
   </aside>
 </sc-if>

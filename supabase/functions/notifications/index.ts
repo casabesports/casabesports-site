@@ -123,12 +123,22 @@ Deno.serve(async (req) => {
   const action = body?.action;
 
   try {
+    // ----- Envois automatiques lancés par la base (supabase/alertes-beplus.sql) -----
+    //   pensee       → la pensée du jour, à 8 h, aux abonnés qui l'ont choisie
+    //   alerte-admin → { origine, nom, extrait } : une demande vient d'arriver, l'administrateur est prévenu
     if (action === 'pensee' || action === 'alerte-admin') {
-      const secret = Deno.env.get('BEPLUS_HOOK_SECRET');
-      if (!secret || req.headers.get('x-beplus-hook') !== secret) return json({ error: 'Accès refusé' }, 403);
+      const recu = req.headers.get('x-beplus-hook') || '';
+      const { data: reg } = await service.from('be_hook_reglages').select('secret').eq('id', 1).maybeSingle();
+      const secrets = [reg?.secret, Deno.env.get('BEPLUS_HOOK_SECRET')].filter((x): x is string => !!x && x.length >= 32);
+      if (!recu || !secrets.includes(recu)) return json({ error: 'Accès refusé' }, 403);
       const admin = action === 'alerte-admin';
-      let texte = 'Nouvelle demande · ' + String(body.origine || 'Contact').slice(0, 48);
-      if (!admin) {
+      const court = (v: unknown, n: number) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
+      let titre = 'BE+ · La pensée du jour', texte = '';
+      if (admin) {
+        titre = 'BE+ · ' + (court(body.origine, 60) || 'Nouvelle demande');
+        const nom = court(body.nom, 60), extrait = court(body.extrait, 120);
+        texte = [nom, extrait].filter(Boolean).join(' — ') || 'Nouvelle demande reçue. Ouvrez l’administration pour la traiter.';
+      } else {
         const { data, error } = await service.rpc('pensee_be');
         if (error || !data) return json({ error: 'Citation indisponible' }, 503);
         texte = data;
@@ -140,9 +150,9 @@ Deno.serve(async (req) => {
         if (error) return json({ error: 'Destinataires indisponibles' }, 503);
         if (!data?.length) break;
         cibles.push(...data);
+        if (data.length < 500) break;
       }
-      const { envoyees, echecs } = await pousser(cibles, admin ? 'BE+ · Administration' : 'BE+ · La pensée du jour',
-        texte, admin ? '/#/admin' : '/?pensee=1', admin ? crypto.randomUUID() : 'pensee-be');
+      const { envoyees, echecs } = await pousser(cibles, titre, texte, admin ? '/#/admin' : '/?pensee=1', admin ? crypto.randomUUID() : 'pensee-be');
       return json({ envoyees, echecs });
     }
     if (action === 'cle') return json({ cle: (await cles()).publique });

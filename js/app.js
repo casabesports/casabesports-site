@@ -4745,8 +4745,23 @@ class Component extends DCLogic {
       isPrivate: V === 'private', pv, pf: pfm, pvTabs, tabBar,
       diaposPres: () => this.openDiapos('presentation'), diaposFaq: () => this.openDiapos('faq'),
       isApp: V === 'app', appUrl, arModes, notif, installSteps, pensee, fermerProposition,
-      proposerNotif:!!s.loggedIn && !!s.proposeNotif && ['inactif','installer'].includes(nEtat) && !s.loginOpen,
-      accepterNotif:()=>{fermerProposition();notif.toggle();}, installApp, installLabel, openArHub: () => this.openAR('hub'), openLineupAR: () => this.openAR('lineup'), goApp: () => this.go('app'), appHint: pwaIn ? 'Vous êtes dans l’application.' : 'Gratuite, sans passer par un store. Fonctionne sur téléphone, tablette et ordinateur.',
+      proposerNotif:!!s.loggedIn && !!s.proposeNotif && ['inactif','installer'].includes(nEtat) && !s.loginOpen && !s.pwOpen,
+      accepterNotif:()=>{
+        // Compte tout neuf : on active les notifications ET la pensée du jour à 8 h (désactivables dans Mon espace)
+        fermerProposition();
+        if (!NT) { this.say('Notifications indisponibles sur ce navigateur.'); return; }
+        if (nEtat === 'installer') { this.say('Sur iPhone : Safari › Partager › « Sur l’écran d’accueil », puis activez les notifications dans l’appli.'); return; }
+        const id=this._authFor;
+        this.setState({ notifBusy: true });
+        NT.activer().then((e) => {
+          this.setState({ notifBusy: false, notifEtat: e });
+          if (!id || !window.CasaAuth.db) { this.say('Notifications activées'); return; }
+          window.CasaAuth.db(c=>c.from('be_citations').upsert({user_id:id},{onConflict:'user_id',ignoreDuplicates:true}))
+            .then(()=>{ if(this._authFor===id) this.setState({penseeActive:true}); this.say('Notifications activées. La pensée du jour arrivera chaque matin à 8 h.'); },
+              ()=>this.say('Notifications activées'));
+        }, (e) => { this.setState({ notifBusy: false }); this.say((e && e.message) || 'Activation impossible'); });
+      },
+      proposeTexte: nEtat === 'installer' ? 'Sur iPhone et iPad, installez d’abord l’application (Safari › Partager › « Sur l’écran d’accueil ») puis activez les notifications depuis Mon espace.' : 'Chaque matin à 8 h, la pensée du jour (Hillel l’Ancien, Sénèque, Marc Aurèle…), et les infos de vos clubs dès leur sortie. Vous pourrez tout régler dans Mon espace.', installApp, installLabel, openArHub: () => this.openAR('hub'), openLineupAR: () => this.openAR('lineup'), goApp: () => this.go('app'), appHint: pwaIn ? 'Vous êtes dans l’application.' : 'Gratuite, sans passer par un store. Fonctionne sur téléphone, tablette et ordinateur.',
       isOlisto: V === 'olisto', ol, goOlisto: () => this.go('olisto'),
       clubsSwitch: [['clubs', 'Clubs et disciplines', 'Tous les sports, les clubs et leurs résultats'], ['players', 'Joueurs', 'Les profils du Cotentin'], ['clubhouse', 'Club House', 'La communauté des supporters'], ['handisport', 'Handisport', 'Le sport adapté, par discipline']].map(([v, label, sub]) => ({ label, sub, sel: V === v ? 'true' : 'false', cls: V === v ? 'is-on' : '', go: () => this.go(v) })),
       isClubhouse: V === 'clubhouse', isCarte: V === 'carte', dc: DC.page || { off: true }, dcBadge: DC.hasBadge, dcBadgeTxt: DC.badgeTxt, goDiscussions: () => this.go('clubhouse', { chTab: 'discussions' }), card, cardColors, chTabs, ch, chf, chMe, chLevelColor: LV[lvIdx][2], chHome, goClubhouse: () => this.go('clubhouse'),
