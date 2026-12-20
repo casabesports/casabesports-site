@@ -25,6 +25,48 @@
  */
 window.CASA_ARTICLES = [
 {
+  "id": "magazine-2026-12-20",
+  "sport": "Multisport",
+  "tag": "Le magazine",
+  "tagEn": "The magazine",
+  "date": "20 déc.",
+  "creeLe": "2026-12-20",
+  "read": "1 min",
+  "premium": false,
+  "brouillon": true,
+  "format": "article",
+  "img": "assets/articles/esph-verson-2026/57.jpg",
+  "alt": "Les joueurs de l’ES Pointe Hague après leur victoire 3-1 face à l’AS Verson en Coupe de Normandie.",
+  "title": "Le magazine de la semaine : Pointe Hague passe en Coupe de Normandie",
+  "titleEn": "The weekly magazine: Pointe Hague go through in the Coupe de Normandie",
+  "dek": "Une semaine, une histoire. Dimanche 20 décembre, l’ES Pointe Hague a renversé l’AS Verson (1-3) au 4e tour de la Coupe de Normandie. Retour sur le match de la semaine.",
+  "dekEn": "One week, one story. On Sunday 20 December, ES Pointe Hague came from behind to beat AS Verson (1-3) in the fourth round of the Coupe de Normandie.",
+  "clubs": [
+    "esph"
+  ],
+  "points": [
+    "Menés 1-0, les Haguais ont renversé Verson grâce à un doublé de Thierno Diallo et un but de Calvyn Collet."
+  ],
+  "author": "La rédaction",
+  "credit": "Casa Besports",
+  "body": "Cette semaine, le sport du Cotentin a pris la route du Calvados. Voici ce qu’il fallait retenir.\n\n## Coupe de Normandie : Pointe Hague renverse Verson\n\n![Les joueurs de l’ES Pointe Hague après leur victoire à Verson](assets/articles/esph-verson-2026/57.jpg)\n\nMenée sur le terrain de l’AS Verson (R3), l’ES Pointe Hague (R2) a renversé la rencontre grâce à deux buts coup sur coup de Thierno Diallo avant la pause. Calvyn Collet a scellé la qualification des Haguais (1-3), dimanche 20 décembre.\n\nÀ lire : Thierno Diallo renverse Verson et envoie Pointe Hague au tour suivant.\n\nRendez-vous dimanche prochain pour un nouveau magazine.",
+  "bodyEn": "This week, Cotentin sport headed to Calvados. Here is what you need to know.\n\n## Coupe de Normandie: Pointe Hague turn it around at Verson\n\n![ES Pointe Hague players after their win at Verson](assets/articles/esph-verson-2026/57.jpg)\n\nTrailing at AS Verson (R3), ES Pointe Hague (R2) turned the match around with two quick goals from Thierno Diallo before the break. Calvyn Collet sealed the Hague side’s place in the next round (1-3) on Sunday 20 December.\n\nRead: Thierno Diallo renverse Verson et envoie Pointe Hague au tour suivant.\n\nSee you next Sunday for a new magazine.",
+  "ia": {
+    "le": "2026-12-20",
+    "sources": [],
+    "aVerifier": [
+      "Une seule publication cette semaine : le magazine reprend uniquement le match Verson - Pointe Hague. À garder, compléter ou supprimer."
+    ],
+    "titreCourt": "Le magazine de la semaine"
+  },
+  "notif": {
+    "envoyer": true,
+    "public": "tous",
+    "titre": "Le magazine de la semaine",
+    "texte": "Pointe Hague renverse Verson en Coupe de Normandie : le récap de la semaine."
+  }
+},
+{
   "id": "pointe-hague-verson-coupe-normandie-2026",
   "sport": "Football",
   "tag": "Coupe de Normandie · 4e tour",
