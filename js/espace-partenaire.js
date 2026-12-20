@@ -400,6 +400,7 @@ var CasaEspacePartenaire = (function () {
     var q; try { q = new URLSearchParams(location.search); } catch (e) { return; }
     var id = q.get('contact'); if (!id || !/^[0-9a-f-]{36}$/i.test(id)) return;
     var t = q.get('b') || 'postuler', o = q.get('o');
+    window.CB_LIEN_DIRECT = 'contact';   // l'accueil de bienvenue (js/bienvenue.js) ne s'ouvre pas sur ce lien
     try { ['contact', 'b', 'o'].forEach(function (k) { q.delete(k); }); history.replaceState(history.state, '', location.pathname + (q.toString() ? '?' + q.toString() : '') + location.hash); } catch (e) {}
     var n = 0;
     (function attendre() {
