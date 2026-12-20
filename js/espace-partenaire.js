@@ -125,7 +125,9 @@ var CasaEspacePartenaire = (function () {
       go(function (c) { return c.from('partenaires_demandes').update({ statut: st, traite_le: st === 'traitee' ? new Date().toISOString() : null }).eq('id', d.id); })
         .then(function () { d.statut = st; if (admin) h.render(); else render(); }, function (e) { (admin ? h.toast : toast)((e && e.message) || 'Erreur', true); });
     };
-    return E('div', { class: 'cbp-dmd' + (d.statut === 'nouvelle' ? ' neuf' : '') },
+    var attrs = { class: 'cbp-dmd' + (d.statut === 'nouvelle' ? ' neuf' : '') };
+    if (admin && h && h.pickAttrs) attrs = h.pickAttrs(attrs, 'demande partenaire', d.id, d.nom || d.fiche);
+    return E('div', attrs,
       E('div', { class: 'cbp-dmd-h' },
         E('span', { class: 'cbp-act pri' }, LIB_DEM[d.action] || d.action),
         d.statut === 'nouvelle' ? E('span', { class: 'cbp-st a_valider' }, 'Nouvelle') : E('span', { class: 'cbp-st publie' }, 'Traitée'),
@@ -1117,7 +1119,9 @@ var CasaEspacePartenaire = (function () {
         f.lien ? E('a', { class: 'cba-btn sm', href: f.lien, target: '_blank', rel: 'noopener' }, 'Ouvrir le lien ↗') : null,
         aContact(f) ? E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { ouvrirQR(f, h.toast); } }, 'QR code et lien') : null,
         E('button', { type: 'button', class: 'cba-btn sm dan', style: 'margin-left:auto', onclick: function () { if (!confirm('Supprimer définitivement « ' + f.titre + ' » ?')) return; h.db(function (c) { return c.from('partenaires_placements').delete().eq('id', f.id); }).then(function () { h.toast('Supprimée'); adminCharger(h); chargerEnLigne(); }, function (e) { h.toast((e && e.message) || 'Erreur', true); }); } }, 'Supprimer')));
-    return E('div', { style: 'margin-bottom:.4rem' },
+    var attrs = { style: 'margin-bottom:.4rem' };
+    if (h.pickAttrs) attrs = h.pickAttrs(attrs, 'fiche partenaire', f.id, f.titre || nomPart(f.partenaire_id));
+    return E('div', attrs,
       E('div', { style: 'display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;margin:.3rem 0' },
         E('strong', {}, nomPart(f.partenaire_id)), E('span', { class: 'cbp-st ' + f.statut }, (STATUTS[f.statut] || STATUTS.brouillon)[0]),
         E('span', { style: 'font-size:13px;color:var(--muted)' }, (f.envoye_le ? 'envoyée le ' + jour(f.envoye_le) : 'modifiée le ' + jour(f.modifie_le)) + (f.statut === 'publie' ? ' · ' + (f.vues || 0) + ' vue(s) · ' + (f.clics || 0) + ' clic(s)' : ''))),
@@ -1129,7 +1133,9 @@ var CasaEspacePartenaire = (function () {
     var compteDe = function (id) { return (subs || []).filter(function (u) { return u.id === id; })[0] || null; };
     var existants = A_.comptes.map(function (c) {
       var u = compteDe(c.user_id);
-      return E('div', { class: 'cbp-acc' },
+      var attrs = { class: 'cbp-acc' };
+      if (h.pickAttrs) attrs = h.pickAttrs(attrs, 'accès partenaire', c.user_id, nomPart(c.partenaire_id));
+      return E('div', attrs,
         E('div', { class: 'cbp-acc-n' }, E('strong', {}, nomPart(c.partenaire_id)), E('div', { style: 'font-size:13.5px;color:var(--text-2)' }, (u ? (u.nom ? u.nom + ' · ' : '') + (u.email || u.telephone || '') : (c.nom || 'Compte ' + c.user_id.slice(0, 8))) + ' · depuis le ' + jour(c.ajoute_le))),
         E('button', { type: 'button', class: 'cba-btn sm dan', onclick: function () {
           if (!confirm('Retirer l’accès de ce compte à l’espace de ' + nomPart(c.partenaire_id) + ' ?\nSes fiches restent en place.')) return;

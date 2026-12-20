@@ -755,7 +755,9 @@
     var vignettes = [];
     deck.slides.forEach(function (s, k) {
       var c = E('canvas', { width: 216, height: 270 }); vignettes.push(c);
-      liste.appendChild(E('button', { type: 'button', class: 'cdpa-th', 'aria-current': String(k === A.i), onclick: function () { A.i = k; redraw(); } }, c, E('span', {}, (k + 1) + '. ' + remplace(libelle(s, k), o))));
+      var label = (k + 1) + '. ' + remplace(libelle(s, k), o);
+      var choix = E('button', { type: 'button', class: 'cdpa-th', 'aria-current': String(k === A.i), onclick: function () { A.i = k; redraw(); } }, c, E('span', {}, label));
+      liste.appendChild(ctx.pickButton ? ctx.pickButton(choix, 'diapo', s, label) : choix);
     });
     liste.appendChild(E('button', { type: 'button', class: 'cba-btn', onclick: function () { var s = { type: 'points', titre: 'Nouvelle diapo', points: [{ t: '' }] }; deck.slides.splice(A.i + 1, 0, s); A.i++; A.dirty = true; redraw(); } }, '＋ Diapo'));
     var dessV = function () { vignettes.forEach(function (c, k) { var x = c.getContext('2d'); x.save(); x.scale(216 / W, 270 / H); dessine(x, deck, k, Object.assign({}, o, { t: 1 })); x.restore(); }); };
