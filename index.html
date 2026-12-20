@@ -3175,38 +3175,44 @@ html[data-decor="gazette"] .art-txt p.art-p1::first-letter { float: left; font-f
 /* Signature Marée · édition app, ne s'applique à aucune page du site classique. */
 .art-signature-maree {
   --sm-navy: #10283A; --sm-deep: #0C1D2A; --sm-paper: #E9EFEE; --sm-gold: #F2B33D; --sm-green: #2F6B4F;
-  --bg: var(--sm-paper); --surface: var(--sm-paper); --surface-2: #dce8e2; --ink: var(--sm-navy);
-  --text: var(--sm-navy); --text-2: #3a5666; --muted: #3a5666; --line: #a7bbb7; --line-2: #789087;
-  --inv-bg: var(--sm-deep); --on-inv: #fff; --gold-text: var(--sm-green); color-scheme: light;
+  --sm-ink: var(--sm-navy); --sm-muted: #3a5666; --sm-rubric: var(--sm-green);
+  --bg: var(--sm-paper); --surface: var(--sm-paper); --surface-2: #dce8e2; --ink: var(--sm-ink);
+  --text: var(--sm-ink); --text-2: var(--sm-muted); --muted: var(--sm-muted); --line: #a7bbb7; --line-2: #789087;
+  --inv-bg: var(--sm-deep); --on-inv: #fff; --gold-text: var(--sm-rubric); color-scheme: light;
   /* Les vues news et article partagent le décor Actualités de BE+. */
-  color: var(--sm-navy); background: transparent;
+  color: var(--sm-ink); background: transparent;
+}
+:is([data-cb-theme="dark"], [data-cb-theme="noir"]) .art-signature-maree {
+  --sm-ink: var(--sm-paper); --sm-muted: #b8cbd0; --sm-rubric: #a9d8bd;
+  --bg: var(--sm-deep); --surface: var(--sm-navy); --surface-2: #183546; --line: #52717c; --line-2: #7897a0;
+  color-scheme: dark;
 }
 .art-signature-maree .sm-tag { margin: 0 0 .45rem; padding: .44rem .6rem; color: #fff; background: var(--sm-green); font: 800 .85rem/1.35 system-ui, sans-serif; text-transform: uppercase; }
 .art-signature-maree .sm-title-fit { container: sm-titre / inline-size; }
-.art-signature-maree .sm-title { margin: 0 0 .7rem; max-width: none; color: var(--sm-navy); font: 700 clamp(1.25rem,8.25vw,5.2rem)/1.02 'Cormorant Garamond', Georgia, serif; letter-spacing: -.025em; white-space: nowrap; }
+.art-signature-maree .sm-title { margin: 0 0 .7rem; max-width: none; color: var(--sm-ink); font: 700 clamp(1.25rem,8.25vw,5.2rem)/1.02 'Cormorant Garamond', Georgia, serif; letter-spacing: -.025em; white-space: nowrap; }
 @supports (font-size: 1cqi) {
   .art-signature-maree .sm-title { font-size: clamp(1.25rem,10cqi,5.2rem); }
 }
 @container sm-titre (max-width: 13rem) {
   .art-signature-maree .sm-title { white-space: normal; overflow-wrap: anywhere; }
 }
-.art-signature-maree .sm-date { display: block; margin: 0 0 .75rem; color: #3a5666; font: 800 .78rem/1.35 system-ui, sans-serif; text-transform: uppercase; }
+.art-signature-maree .sm-date { display: block; margin: 0 0 .75rem; color: var(--sm-muted); font: 800 .78rem/1.35 system-ui, sans-serif; text-transform: uppercase; }
 .art-signature-maree .sm-score { display: grid; grid-template-columns: minmax(0,1fr) max-content minmax(0,1fr); align-items: stretch; margin: 0 0 1rem; text-align: center; background: var(--sm-navy); color: #fff; }
 .art-signature-maree .sm-team { display: grid; align-content: center; padding: .48rem .3rem; min-width: 0; overflow-wrap: anywhere; font: 800 clamp(.7rem,2.2vw,1.05rem)/1.2 system-ui,sans-serif; text-transform: uppercase; }
 .art-signature-maree .sm-result { display: grid; place-items: center; min-height: 3.4rem; padding: .3rem clamp(.55rem,3vw,1.35rem); background: var(--sm-gold); color: var(--sm-deep); font: 700 clamp(2.1rem,6vw,4rem)/1 'Cormorant Garamond',Georgia,serif; font-variant-numeric: lining-nums; white-space: nowrap; }
 .art-signature-maree .sm-hero { margin: 0; }
 .art-signature-maree .sm-hero img { display: block; width: 100%; height: auto; }
-.art-signature-maree .sm-caption { margin: .45rem 0 .7rem; color: #3a5666; font: italic 600 1.15rem/1.3 'Cormorant Garamond',Georgia,serif; }
+.art-signature-maree .sm-caption { margin: .45rem 0 .7rem; color: var(--sm-muted); font: italic 600 1.15rem/1.3 'Cormorant Garamond',Georgia,serif; }
 .art-signature-maree .sm-lead { margin: 0 0 .6rem; font: 400 clamp(1.16rem,3vw,1.56rem)/1.4 'Source Serif 4',Georgia,serif; }
 .art-signature-maree .sm-listen { order: -1; color: #fff !important; background: var(--sm-deep) !important; }
-.art-signature-maree .sm-story-head { margin: .5rem 0 .85rem; padding-top: .9rem; border-top: 2px solid var(--sm-navy); }
-.art-signature-maree .sm-kicker { color: var(--sm-green); font: 800 .79rem/1.35 system-ui,sans-serif; letter-spacing: .035em; text-transform: uppercase; }
-.art-signature-maree .sm-chapter { margin: .22rem 0 0; color: var(--sm-navy); font: 700 clamp(2.05rem,6vw,3.2rem)/1.06 'Cormorant Garamond',Georgia,serif; }
+.art-signature-maree .sm-story-head { margin: .5rem 0 .85rem; padding-top: .9rem; border-top: 2px solid var(--sm-ink); }
+.art-signature-maree .sm-kicker { color: var(--sm-rubric); font: 800 .79rem/1.35 system-ui,sans-serif; letter-spacing: .035em; text-transform: uppercase; }
+.art-signature-maree .sm-chapter { margin: .22rem 0 0; color: var(--sm-ink); font: 700 clamp(2.05rem,6vw,3.2rem)/1.06 'Cormorant Garamond',Georgia,serif; }
 .art-signature-maree .art-txt { font-family: 'Source Serif 4',Georgia,serif; }
 .art-signature-maree .sm-inline-photo { width: 100%; max-width: none; }
 .art-signature-maree .sm-inline-photo img { max-width: none; height: auto; }
 .art-signature-maree .sm-inline-photo figcaption { margin-top: .35rem; padding-bottom: .5rem; border-bottom: 1px solid var(--line); }
-.art-signature-maree .sm-pause { margin: 2rem 0; padding: 1.05rem 0 1.15rem; border-top: 2px solid var(--sm-green); border-bottom: 1px solid var(--line); background: transparent; }
+.art-signature-maree .sm-pause { margin: 2rem 0; padding: 1.05rem 0 1.15rem; border-top: 2px solid var(--sm-rubric); border-bottom: 1px solid var(--line); background: transparent; }
 .art-signature-maree .sm-pause-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(.85rem, 3vw, 1.45rem); align-items: start; }
 .art-signature-maree .sm-pause-grid:has(.sm-pause-photo) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); }
 .art-signature-maree .sm-pause h2 { margin: .32rem 0 .85rem; max-width: 24ch; font: 700 clamp(1.7rem, 4.5vw, 2.45rem)/1.07 'Cormorant Garamond', Georgia, serif; }
@@ -3215,7 +3221,7 @@ html[data-decor="gazette"] .art-txt p.art-p1::first-letter { float: left; font-f
 .art-signature-maree .sm-pause-photo { min-width: 0; width: 100%; margin: 0; }
 .art-signature-maree .sm-pause-photo img { display: block; width: 100%; height: auto; }
 .art-signature-maree .sm-pause-photo figcaption { margin-bottom: 0; }
-.art-signature-maree .art-gallery-caption { color: #3a5666; font-family: 'Cormorant Garamond',Georgia,serif; font-size: 1.2rem; font-style: italic; }
+.art-signature-maree .art-gallery-caption { color: var(--sm-muted); font-family: 'Cormorant Garamond',Georgia,serif; font-size: 1.2rem; font-style: italic; }
 @media (max-width: 640px) {
   .art-signature-maree .sm-pause-grid:has(.sm-pause-photo) { grid-template-columns: minmax(0, 1fr); }
 }
