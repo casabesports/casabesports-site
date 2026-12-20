@@ -3714,6 +3714,26 @@ html[data-decor="papier"] .art-txt { font-family: 'Source Serif 4', Georgia, ser
 /* Fiche produit en deux colonnes façon boutique premium : visuel collant, onglets, bouton or BE+ */
 @media (min-width: 900px) { .px-split > .bn-vitrine { position: sticky; top: 90px; } }
 .px-chapo { color: var(--text-2); line-height: 1.6; margin: 0 0 1.5rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+/* Fiche vêtement : galerie sous plusieurs angles, choix de couleur et de taille compacts */
+.px-galerie { flex: 1 1 440px; max-width: 620px; min-width: 0; }
+@media (min-width: 900px) { .px-split > .px-galerie { position: sticky; top: 90px; } }
+.px-galerie .bn-vitrine { touch-action: pan-y; }
+.px-nav { position: absolute; top: 50%; transform: translateY(-50%); z-index: 2; width: 44px; height: 44px; border: 0; background: rgba(255,255,255,.86); color: #10283a; font-size: 28px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 14px rgba(8,15,26,.18); }
+.px-nav-prev { left: 10px; } .px-nav-next { right: 10px; }
+.px-nav:hover, .px-nav:focus-visible { background: #fff; }
+.px-compte { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 2; background: rgba(16,40,58,.82); color: #fff; font-size: 12px; font-weight: 700; letter-spacing: .04em; padding: .3rem .65rem; white-space: nowrap; pointer-events: none; }
+.px-vues { display: flex; gap: .5rem; margin-top: .6rem; overflow-x: auto; scrollbar-width: thin; padding-bottom: 2px; }
+.px-vues button { flex: 0 0 auto; width: 72px; height: 72px; padding: 0; border: 2px solid transparent; background: var(--surface); cursor: pointer; overflow: hidden; }
+.px-vues button[aria-pressed="false"] img { opacity: .72; }
+.px-vues button:hover img { opacity: 1; }
+.px-vues img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.px-lbl { margin-bottom: .45rem; }
+.px-choix { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: 1.1rem; }
+.px-coul { width: 34px; height: 34px; border-radius: 50%; cursor: pointer; border: 2px solid; box-shadow: inset 0 0 0 2px var(--surface); padding: 0; }
+.px-taille { min-width: 46px; min-height: 42px; padding: 0 .7rem; border-radius: 0; cursor: pointer; font-size: 15px; border: 1.5px solid; }
+.px-aide { margin: 0 0 1rem; font-size: 14px; color: var(--muted); }
+.px-stock { margin: 0 0 1.1rem; padding: .7rem .9rem; background: rgba(242,179,61,.14); border-left: 4px solid #f2b33d; font-weight: 700; line-height: 1.45; }
+@media (max-width: 640px) { .px-vues button { width: 58px; height: 58px; } .px-nav { width: 38px; height: 38px; font-size: 24px; } }
 .px-ajout { background: #F2B33D; color: #10283A; border: 2px solid #F2B33D; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; }
 .px-ajout:hover, .px-ajout:focus-visible { background: #10283A; color: #fff; border-color: #10283A; }
 .px-tabs { display: flex; gap: 1.4rem; border-bottom: 1px solid var(--line); margin: .5rem 0 1rem; overflow-x: auto; }
@@ -9055,42 +9075,44 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
 <!-- ================= PRODUIT ================= -->
 <sc-if value="{{isProduct}}" hint-placeholder-val="{{ false }}">
   <section class="wrap px-split" style="padding-top: 1.5rem; padding-bottom: 4rem; display: flex; flex-wrap: wrap; gap: 3rem; align-items: flex-start">
-    <div class="cb-scope-light bn-vitrine" style="flex: 1 1 440px; aspect-ratio: 1 / 1; max-width: 620px; background: {{prod.tint}}; border-radius: 0; display: flex; align-items: center; justify-content: center; position: relative">
+    <div class="px-galerie">
+    <div class="cb-scope-light bn-vitrine" style="width: 100%; aspect-ratio: 1 / 1; background: {{prod.tint}}; border-radius: 0; display: flex; align-items: center; justify-content: center; position: relative">
       <sc-if value="{{prod.isPoster}}" hint-placeholder-val="{{ false }}"><img src="assets/hero.jpg" alt="Affiche du tableau du port" style="width: 56%; aspect-ratio: 2 / 3; object-fit: cover; box-shadow: 0 24px 50px rgba(8,15,26,.4); border: 10px solid var(--surface)"></sc-if>
       <sc-if value="{{prod.hasImg}}" hint-placeholder-val="{{ false }}"><button class="be-photo" type="button" aria-label="Agrandir {{prod.name}}" aria-haspopup="dialog"><img src="{{prod.img}}" alt="{{prod.name}}"><span>Agrandir</span></button></sc-if><sc-if value="{{prod.isIcon}}" hint-placeholder-val="{{ true }}"><svg viewBox="0 0 120 120" width="68%" height="68%" aria-hidden="true"><path d="{{prod.path}}" fill="{{prod.color}}" stroke="#080f1a" stroke-opacity=".18" stroke-width="1.2" fill-rule="evenodd"></path><text x="60" y="{{prod.markY}}" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="700" font-size="{{prod.markSize}}" fill="{{prod.markColor}}">{{prod.mark}}</text><text x="60" y="{{prod.persoY}}" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="700" font-size="7" fill="{{prod.markColor}}">{{prod.persoText}}</text></svg></sc-if>
-      <span class="cond" style="position: absolute; top: 14px; left: 14px; font-size: 12px; background: {{prod.badgeBg}}; color: {{prod.badgeFg}}; padding: .35rem .6rem">{{prod.line}}</span>
       <sc-if value="{{prod.hasOverlay}}" hint-placeholder-val="{{ false }}"><span class="cond" style="position: absolute; left: 50%; top: {{prod.ovTop}}; transform: translate(-50%, -50%); font-size: clamp(18px, 2.6vw, 34px); letter-spacing: .14em; color: var(--text); white-space: nowrap; pointer-events: none">{{prod.overlayText}}</span></sc-if>
       <sc-if value="{{prod.hasBackPreview}}" hint-placeholder-val="{{ false }}"><span class="cond" style="position: absolute; right: 14px; bottom: 14px; font-size: 14px; background: var(--inv-bg); color: var(--on-inv); padding: .5rem .75rem; border-radius: 0">Dos : {{prod.backText}}</span></sc-if>
-      <sc-if value="{{prod.hasGallery}}" hint-placeholder-val="{{ false }}"><div class="be-vues"><sc-for list="{{prod.gallery}}" as="gi" hint-placeholder-count="2"><button type="button" onClick="{{gi.pick}}" aria-label="{{gi.aria}}" aria-pressed="{{gi.pressed}}" style="width: 68px; height: 68px; padding: 0; border-radius: 0; overflow: hidden; cursor: pointer; border: 3px solid {{gi.ring}}; box-shadow: 0 6px 16px rgba(0,0,0,.25)"><img src="{{gi.src}}" alt="" style="width: 100%; height: 100%; object-fit: cover"></button></sc-for></div></sc-if>
+      <sc-if value="{{prod.hasGallery}}" hint-placeholder-val="{{ false }}"><button type="button" class="px-nav px-nav-prev" onClick="{{prod.prevImg}}" aria-label="Photo précédente">‹</button><button type="button" class="px-nav px-nav-next" onClick="{{prod.nextImg}}" aria-label="Photo suivante">›</button><span class="px-compte" aria-live="polite">{{prod.vueLabel}}</span></sc-if>
+    </div>
+      <sc-if value="{{prod.hasGallery}}" hint-placeholder-val="{{ false }}"><div class="px-vues" role="group" aria-label="Photos du vêtement"><sc-for list="{{prod.gallery}}" as="gi" hint-placeholder-count="3"><button type="button" onClick="{{gi.pick}}" aria-label="{{gi.aria}}" aria-pressed="{{gi.pressed}}" title="{{gi.aria}}" style="border-color: {{gi.ring}}"><img src="{{gi.src}}" alt="" loading="lazy"></button></sc-for></div></sc-if>
     </div>
     <div style="flex: 1 1 380px">
       <div class="eb" style="margin-bottom: .4rem">{{prod.lineLong}}</div>
       <h1 class="h1" style="font-size: clamp(2.2rem, 4vw, 3.4rem); margin-bottom: .75rem">{{prod.name}}</h1>
       <div style="display: flex; align-items: baseline; gap: .75rem; margin-bottom: 1.25rem"><span class="num" style="font-size: 34px; color: var(--ink)">{{prod.priceLabel}}</span><sc-if value="{{subscribed}}" hint-placeholder-val="{{ false }}"><span class="cond" style="font-size: 14px; color: var(--success)">−10 % abonné appliqué au panier</span></sc-if></div>
-      <sc-if value="{{prod.stockLabel}}" hint-placeholder-val="{{ false }}"><p role="status" style="font-weight:800;border-left:4px solid #f2b33d;padding-left:12px">{{prod.stockLabel}}</p></sc-if>
-      <p class="px-chapo">{{prod.desc}}</p>
+      <sc-if value="{{prod.hasStockNote}}" hint-placeholder-val="{{ false }}"><p role="status" class="px-stock">{{prod.stockNote}}</p></sc-if>
+      <sc-if value="{{prod.hasChapo}}" hint-placeholder-val="{{ false }}"><p class="px-chapo">{{prod.chapo}}</p></sc-if>
 
       <sc-if value="{{prod.hasColors}}" hint-placeholder-val="{{ true }}">
-        <div class="lbl" style="margin-bottom: .5rem">Couleur : <span style="color: var(--text)">{{prod.colorName}}</span></div>
-        <div style="display: flex; gap: .5rem; margin-bottom: 1.25rem; flex-wrap: wrap">
+        <div class="lbl px-lbl">Couleur : <span style="color: var(--text)">{{prod.colorName}}</span></div>
+        <div class="px-choix">
           <sc-for list="{{prod.colors}}" as="c" hint-placeholder-count="3">
-            <button type="button" onClick="{{c.pick}}" aria-label="{{c.name}}" aria-pressed="{{c.pressed}}" style="width: 44px; height: 44px; border-radius: 50%; cursor: pointer; background: {{c.hex}}; border: 3px solid {{c.ring}}; box-shadow: inset 0 0 0 2px var(--surface)"></button>
+            <button type="button" onClick="{{c.pick}}" aria-label="{{c.name}}" aria-pressed="{{c.pressed}}" class="px-coul" title="{{c.name}}" style="background: {{c.hex}}; border-color: {{c.ring}}"></button>
           </sc-for>
         </div>
       </sc-if>
       <sc-if value="{{prod.hasSizes}}" hint-placeholder-val="{{ true }}">
-        <div class="lbl" style="margin-bottom: .5rem; flex-direction: row; justify-content: space-between">Taille <button type="button" onClick="{{toggleSizeGuide}}" style="background: none; border: 0; cursor: pointer; color: var(--gold-text); font-weight: 700; text-decoration: underline; min-height: 32px">Guide des tailles</button></div>
-        <div style="display: flex; gap: .4rem; margin-bottom: 1rem; flex-wrap: wrap">
+        <div class="lbl px-lbl" style="flex-direction: row; justify-content: space-between; align-items: center">Taille <button type="button" onClick="{{toggleSizeGuide}}" style="background: none; border: 0; cursor: pointer; color: var(--gold-text); font-weight: 700; text-decoration: underline; min-height: 32px">Guide des tailles</button></div>
+        <div class="px-choix">
           <sc-for list="{{prod.sizes}}" as="s" hint-placeholder-count="5">
-            <button type="button" onClick="{{s.pick}}" aria-pressed="{{s.pressed}}" class="num" style="min-width: 52px; min-height: 48px; border-radius: 0; cursor: pointer; font-size: 17px; background: {{s.bg}}; color: {{s.fg}}; border: 1.5px solid {{s.border}}">{{s.l}}</button>
+            <button type="button" onClick="{{s.pick}}" aria-pressed="{{s.pressed}}" class="num px-taille" style="background: {{s.bg}}; color: {{s.fg}}; border-color: {{s.border}}">{{s.l}}</button>
           </sc-for>
         </div>
         <sc-if value="{{prod.duo}}" hint-placeholder-val="{{ false }}">
-          <div class="lbl" style="margin-bottom:.5rem">Pointure</div>
-          <sc-if value="{{prod.attendTaille}}" hint-placeholder-val="{{ false }}"><p>Choisissez d’abord votre taille.</p></sc-if>
-        <div style="display: flex; gap: .4rem; margin-bottom: 1rem; flex-wrap: wrap">
+          <div class="lbl px-lbl">Pointure</div>
+          <sc-if value="{{prod.attendTaille}}" hint-placeholder-val="{{ false }}"><p class="px-aide">Choisissez d’abord votre taille.</p></sc-if>
+        <div class="px-choix">
           <sc-for list="{{prod.pointures}}" as="s" hint-placeholder-count="5">
-            <button type="button" onClick="{{s.pick}}" aria-pressed="{{s.pressed}}" class="num" style="min-width: 52px; min-height: 48px; border-radius: 0; cursor: pointer; font-size: 17px; background: {{s.bg}}; color: {{s.fg}}; border: 1.5px solid {{s.border}}">{{s.l}}</button>
+            <button type="button" onClick="{{s.pick}}" aria-pressed="{{s.pressed}}" class="num px-taille" style="background: {{s.bg}}; color: {{s.fg}}; border-color: {{s.border}}">{{s.l}}</button>
           </sc-for>
         </div>
         </sc-if>

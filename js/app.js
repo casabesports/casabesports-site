@@ -2816,7 +2816,11 @@ class Component extends DCLogic {
       const c = p.colors[0];
       const mp = X.markPos[p.type] || [60, 9];
       const dark = ['#0f2236', '#1f3b33'].indexOf(c.hex) >= 0;
+      // Phrase courte coupée au milieu d’un mot (pièces de l’Atelier) : on s’arrête au dernier mot entier
+      const sh = String(p.short || '').trim(), dsc = String(p.desc || '').trim();
+      const short = sh && dsc.length > sh.length && dsc.indexOf(sh) === 0 && /\S/.test(dsc.charAt(sh.length)) ? sh.replace(/\s+\S*$/, '').replace(/[\s,;:·—-]+$/, '') + '…' : sh;
       return Object.assign({}, p, {
+        short,
         tint: tints[p.line], color: c.hex, path: X.paths[p.type], isPoster: p.type === 'poster', notPoster: p.type !== 'poster', hasImg: !!p.img, isIcon: !p.img && p.type !== 'poster',
         mark: mp[0] ? p.mark : '', markY: String(mp[0]), markSize: String(p.mark.length > 9 ? 6 : mp[1]), markColor: dark ? '#ffffff' : '#0f2236',
         line: lineName[p.line], badgeBg: p.line === 'cherwood' ? '#1f3b33' : p.line === 'goodies' ? '#8a5a0e' : p.line === 'vikings' || p.line === 'atelier' ? '#14171c' : '#080f1a', badgeFg: '#ffffff',
@@ -2915,11 +2919,21 @@ class Component extends DCLogic {
       }));
       prod.attendTaille = !prod.pointures.length;
     }
-    const gal = (curPr.imgsByColor && curPr.imgsByColor[ci] && curPr.imgsByColor[ci].length ? curPr.imgsByColor[ci] : curPr.gallery) || [];
-    const gIdx = Math.min(s.prodImg || 0, Math.max(0, gal.length - 1));
-    if (gal.length) prod.img = gal[gIdx];
+    // Photos du vêtement sous plusieurs angles : la photo principale d’abord, puis la galerie (sans doublon)
+    const galSrc = curPr.imgsByColor && curPr.imgsByColor[ci] && curPr.imgsByColor[ci].length ? curPr.imgsByColor[ci] : [curPr.img].concat(curPr.gallery || []);
+    const gal = galSrc.filter((u, i, a) => typeof u === 'string' && u.trim() && a.indexOf(u) === i);
+    const gIdx = s.prodImgFor === curPr.id + ':' + ci ? Math.min(s.prodImg || 0, Math.max(0, gal.length - 1)) : 0;
+    if (gal.length) { prod.img = gal[gIdx]; prod.hasImg = true; prod.isIcon = false; }
     prod.hasGallery = gal.length > 1;
-    prod.gallery = gal.map((src, i) => ({ src, aria: (curPr.views && curPr.views[i]) || (i === 0 ? 'Vue d’ensemble' : 'Vue de détail'), pressed: i === gIdx ? 'true' : 'false', ring: i === gIdx ? 'var(--acc)' : '#ffffff', pick: () => this.setState({ prodImg: i }) }));
+    const vueNom = (i) => String((curPr.views && curPr.views[i]) || '').trim() || (gal.length > 1 ? 'Vue ' + (i + 1) : 'Vue d’ensemble');
+    prod.gallery = gal.map((src, i) => ({ src, aria: vueNom(i), pressed: i === gIdx ? 'true' : 'false', ring: i === gIdx ? 'var(--ink)' : 'transparent', pick: () => this.setState({ prodImg: i, prodImgFor: curPr.id + ':' + ci }) }));
+    prod.vueLabel = (gIdx + 1) + ' / ' + gal.length + (curPr.views && String(curPr.views[gIdx] || '').trim() ? ' · ' + String(curPr.views[gIdx]).trim() : '');
+    prod.prevImg = () => this.setState({ prodImg: (gIdx - 1 + gal.length) % gal.length, prodImgFor: curPr.id + ':' + ci });
+    prod.nextImg = () => this.setState({ prodImg: (gIdx + 1) % gal.length, prodImgFor: curPr.id + ':' + ci });
+    // La collection est déjà écrite au-dessus du nom : pas de pastille en double sur la photo, chapô = phrase courte
+    prod.chapo = String(curPr.short || '').trim(); prod.hasChapo = !!prod.chapo && String(curPr.desc || '').trim().indexOf(prod.chapo) !== 0;
+    prod.stockNote = curPr.disponibilite === 'rupture' ? 'Rupture de stock : nous attendons la prochaine livraison. Revenez bientôt.' : curPr.disponibilite === 'commande' ? 'Sur commande uniquement : cet article est commandé spécialement pour vous, le délai de livraison est donc plus long.' : '';
+    prod.hasStockNote = !!prod.stockNote;
     prod.hasOverlay = curPr.perso === 'text' && gIdx === 0; prod.ovTop = '47%'; prod.overlayText = (s.persoName.trim() || 'CHERBOURGEOIS').toUpperCase().slice(0, 14);
     if (curPr.perso === 'text') { prod.mark = ''; }
     prod.hasBackPreview = curPr.perso === 'num' && !!s.persoName.trim(); prod.backText = s.persoName.toUpperCase().slice(0, 14) + (s.persoNum ? ' · ' + s.persoNum : '');
@@ -5080,7 +5094,7 @@ class Component extends DCLogic {
       .then(([img, gallery, rows]) => Object.assign(p, { img, gallery, imgsByColor: rows }));
   }
   creaNorm(p) {
-    const s = (v, n) => String(v == null ? '' : v).slice(0, n); const ok = (u) => (typeof u === 'string' && /^(data:image\/(jpeg|png|webp);base64,|\/media\/boutique\/|https:\/\/)/.test(u) ? u : '');
+    const s = (v, n) => String(v == null ? '' : v).slice(0, n); const ok = (u) => (typeof u === 'string' && /^(data:image\/(jpeg|png|webp);base64,|\/media\/boutique\/|https:\/\/|assets\/[\w./-]+$)/.test(u) ? u : '');
     const rows = (Array.isArray(p.imgsByColor) && p.imgsByColor.length ? p.imgsByColor : [Array.isArray(p.gallery) && p.gallery.length ? p.gallery : [p.img]]).map((r) => (Array.isArray(r) ? r : [r]).map(ok).filter(Boolean)).filter((r) => r.length);
     const colors = (Array.isArray(p.colors) ? p.colors : []).map((c) => ({ name: s(c && c.name, 40) || 'Coloris', hex: /^#[0-9a-fA-F]{6}$/.test(String(c && c.hex)) ? c.hex : '#ffffff' })); while (colors.length < rows.length) colors.push({ name: 'Coloris', hex: '#ffffff' });
     return { disponibilite: p.disponibilite || 'disponible', id: s(p.id, 80), line: 'atelier', name: s(p.name, 80) || 'Création Casa', short: s(p.short, 80), desc: s(p.desc, 700), price: Math.max(1, Math.round((+p.price || 0) * 100) / 100), type: s(p.type, 12) || 'tee', supportName: s(p.supportName, 40), technique: s(p.technique, 120),
