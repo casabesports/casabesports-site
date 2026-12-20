@@ -57,7 +57,7 @@
     CASA_ARTICLES: { id: '', sport: 'Football', tag: '', date: '', read: '3 min', premium: false, img: '', alt: '', title: '', dek: '', clubs: [], points: ['', ''], author: 'La rédaction', credit: '', decor: '', body: '', titleEn: '', dekEn: '', bodyEn: '', tagEn: '' },
     CASA_GAZETTE: { id: '', sec: 'À la une', kind: 'article', rubric: '', title: '', script: '', kicker: '', img: '', imgCap: '', imgFormat: 'auto', mise: 'auto', paras: [{ t: '' }], colonnes: 'auto', quote: '', quoteBy: '' },
     CASA_LIEUX: { id: '', name: '', short: '', where: '', year: '', img: '', photo: '', hook: '', desc: '', moment: '', sport: '' },
-    CASA_PRODUITS: { id: '', line: 'casa', name: '', short: '', price: 0, type: 'tee', img: '', gallery: [], colors: ['marine'], sizes: ['S', 'M', 'L', 'XL'], flag: '', isNew: false, desc: '' },
+    CASA_PRODUITS: { disponibilite: 'disponible', id: '', line: 'casa', name: '', short: '', price: 0, type: 'tee', img: '', gallery: [], colors: ['marine'], sizes: ['S', 'M', 'L', 'XL'], flag: '', isNew: false, desc: '' },
     CASA_PODCAST: { id: '', type: 'Réaction', qui: 'Joueur', nom: '', club: '', date: '', title: '', dek: '', audio: '', duree: '', img: '', actif: true,
       // Casa Studio
       emission: '', invite: '', inviteRole: '', description: '', video: '', sousTitres: '', fond: 'auto', fondPerso: '', fondVideo: '',
@@ -67,7 +67,7 @@
     CASA_QUIZ: { id: '', sport: '', question: '', bonne: '', faux1: '', faux2: '', faux3: '', explication: '', actif: true },
     CASA_RECOMPENSES: { id: '', titre: '', type: 'carte-cadeau', partenaire: '', valeur: '', description: '', conditions: '', img: '', cout: 10000, stock: 0, actif: false },
     CASA_VIDEOS: { url: '', title: '', dek: '', tag: '', date: '', dur: '', img: '', alt: '', id: '' },
-    CASA_CLUBS: { id: '', name: '', sport: 'Football', city: '', niveau: '', fondation: '', stade: '', logo: '', img: '', handi: '', handiInfos: '' },
+    CASA_CLUBS: { equipeClub: [], id: '', name: '', sport: 'Football', city: '', niveau: '', fondation: '', stade: '', logo: '', img: '', handi: '', handiInfos: '' },
     CASA_JOUEURS: { id: '', num: '', name: '', role: 'Attaquant', club: '', clubLabel: '', sport: '', img: '', masquer: false, statsSaisonNom: '', statsSaison: [{ k: '', v: '' }], statsPassees: [{ saison: '', k: '', v: '' }], statsSource: '', statsMaj: '' },
     CASA_ENCARTS: { id: '', partenaire: '', nom: '', img: '', site: '', texte: '', ou: 'articles', sport: '', actif: true },
     CASA_PARTENAIRES: { id: '', name: '', mono: '', logo: '', logoFond: '#ffffff', murImage: '', sector: '', city: '', tier: 'Club', color: '#163a5f', since: 2026, perk: '', adresse: '', telephone: '', email: '', horaires: '', desc: '', site: '', app: '', clubs: [], principal: [], real: true },
@@ -77,7 +77,7 @@
     CASA_CULTURE: { salle: '3', title: '', author: '', year: '', technique: '', img: '', alt: '', text: '' }
   };
   // Modèle d'un élément ajouté dans une sous-liste vide
-  var NESTED = { seances: { id: '', nom: '', lieu: 'interieur', niveau: 1, objectif: '', tours: 3, repos: 20, be: false, masque: false, exos: [{ ex: 'squat', reps: 10, sec: 0 }] }, programmes: { id: '', nom: '', pour: '', semaines: 8, parSemaine: 3, seances: [''], progression: '100,110,120,80,115,125,135,85', perks: [''], masque: false }, exos: { ex: '', reps: 0, sec: 0 }, nommes: { nom: '', club: '', photo: '', pourquoi: '', jury: '', pairs: '' }, annonces: { partenaire: '', nom: '', affiche: '', lien: '', texte: '' }, statsSaison: { k: '', v: '' }, statsPassees: { saison: '', k: '', v: '' }, chapitres: { debut: '0:00', titre: '' }, extraits: { debut: '0:00', fin: '0:30', titre: '' }, cols3: { h: '', t: '' }, stats: { k: '', l: '' }, enbref: { h: '', t: '' }, card: { k: '', v: '' }, qs: { n: '', q: '', a: '' }, pts: { t: '' }, entries: { w: '', s: '', d: '' }, baro: { dir: 'up', h: '', t: '' }, classement: { t: '' }, blocks: { img: '', sport: '', title: '', text: '' }, retenir: { n: '', h: '', t: '' }, textes: { avant: '', apres: '', apresEn: '', page: '' }, images: { avant: '', apres: '', page: '' }, dates: { annee: '', titre: '', texte: '', titreEn: '', texteEn: '' }, etapes: { annee: '', titre: '', photo: '', alt: '', paragraphes: [] }, etapesEn: { annee: '', titre: '', alt: '', paragraphes: [] }, piliers: { titre: '', texte: '' }, piliersEn: { titre: '', texte: '' }, paras: { t: '' }, sections: ['', ''], collections: { ligne: '', nom: '', accroche: '', titre: '', texte: '', image: '' }, maillots: { nom: '', club: '', sport: 'Football', city: '', logo: '', boutiqueUrl: '', plateforme: '', partenaire: false, codePromo: '', avantage: '', verification: '', actif: true } };
+  var NESTED = { equipeClub: { nom: '', fonction: '', groupe: 'Staff', photo: '' }, seances: { id: '', nom: '', lieu: 'interieur', niveau: 1, objectif: '', tours: 3, repos: 20, be: false, masque: false, exos: [{ ex: 'squat', reps: 10, sec: 0 }] }, programmes: { id: '', nom: '', pour: '', semaines: 8, parSemaine: 3, seances: [''], progression: '100,110,120,80,115,125,135,85', perks: [''], masque: false }, exos: { ex: '', reps: 0, sec: 0 }, nommes: { nom: '', club: '', photo: '', pourquoi: '', jury: '', pairs: '' }, annonces: { partenaire: '', nom: '', affiche: '', lien: '', texte: '' }, statsSaison: { k: '', v: '' }, statsPassees: { saison: '', k: '', v: '' }, chapitres: { debut: '0:00', titre: '' }, extraits: { debut: '0:00', fin: '0:30', titre: '' }, cols3: { h: '', t: '' }, stats: { k: '', l: '' }, enbref: { h: '', t: '' }, card: { k: '', v: '' }, qs: { n: '', q: '', a: '' }, pts: { t: '' }, entries: { w: '', s: '', d: '' }, baro: { dir: 'up', h: '', t: '' }, classement: { t: '' }, blocks: { img: '', sport: '', title: '', text: '' }, retenir: { n: '', h: '', t: '' }, textes: { avant: '', apres: '', apresEn: '', page: '' }, images: { avant: '', apres: '', page: '' }, dates: { annee: '', titre: '', texte: '', titreEn: '', texteEn: '' }, etapes: { annee: '', titre: '', photo: '', alt: '', paragraphes: [] }, etapesEn: { annee: '', titre: '', alt: '', paragraphes: [] }, piliers: { titre: '', texte: '' }, piliersEn: { titre: '', texte: '' }, paras: { t: '' }, sections: ['', ''], collections: { ligne: '', nom: '', accroche: '', titre: '', texte: '', image: '' }, maillots: { nom: '', club: '', sport: 'Football', city: '', logo: '', boutiqueUrl: '', plateforme: '', partenaire: false, codePromo: '', avantage: '', verification: '', actif: true } };
   // ---------- La Gazette : 31 pages (la Une, le sommaire, puis 29 pages intérieures) et ses cartons ----------
   var GZ_PAGES = 31, GZ_INNER = 29;
   var GZ_MODELS = [
@@ -125,7 +125,7 @@
     salle: 'Salle (1 tableau, 2 lieux, 3 photo, 4 textile)', technique: 'Technique', text: 'Texte', texte: 'Texte', surtitre: 'Surtitre', accroche: 'Accroche', avantages: 'Avantages', note: 'Note', collections: 'Collections', maillots: 'Vos maillots de cœur : boutiques officielles des clubs', maillotsTitre: 'Vos maillots de cœur : titre', maillotsTexte: 'Vos maillots de cœur : phrase d’introduction', boutiqueUrl: 'Adresse de la boutique du club (https://…, marquée « vient de Casa Besports »)', plateforme: 'Plateforme de la boutique (HelloAsso, Kalisport…)', partenaire: 'Club partenaire : accord de commission signé (affiche « Partenaire » et la mention « lien partenaire »)', codePromo: 'Code partenaire donné par le club (ex. CASABE), sert à compter vos ventes', avantage: 'Avantage du code pour l’acheteur (ex. −5 %)', verification: 'Vérification du lien (note pour vous, non affichée sur le site)', maillotsMention: 'Vos maillots de cœur : mention « liens partenaires » (affichée dès qu’un club est partenaire)',
     brouillon: 'Brouillon : page masquée dans la Gazette (décochez après relecture pour la publier)', numero: 'Numéro', mention: 'Mention', legende: 'Légende', sec: 'Cahier', kind: 'Carton (modèle de page)', rubric: 'Rubrique', script: 'Sous-titre', kicker: 'Chapeau', paras: 'Paragraphes', t: 'Paragraphe',
     imgCap: 'Légende de l’image', quote: 'Citation', quoteBy: 'Auteur de la citation', modeParDefaut: 'Fond par défaut (aucun, photo, lieux)', pages: 'Pages', paragraphes: 'Paragraphes', paragraphesEn: 'Paragraphes (anglais)',
-    city: 'Ville', num: 'Numéro de maillot', role: 'Poste ou fonction', club: 'Club (identifiant, voir la section Clubs)', clubLabel: 'Nom du club affiché (facultatif)', masquer: 'Masquer ce joueur sur le site', statsSaisonNom: 'Statistiques : saison (ex. 2026-27)', statsSaison: 'Statistiques de la saison, vérifiées (ex. Buts : 12). Vide = rien d’affiché', statsPassees: 'Saisons précédentes, vérifiées (saison, statistique, valeur : ex. 2025-26 · Buts · 9). Elles s’ajoutent au sélecteur de saison', statsSource: 'Source des statistiques (feuilles de match, club, fédération…)', statsMaj: 'Statistiques mises à jour le (AAAA-MM-JJ)', sector: 'Secteur d’activité', tier: 'Niveau de partenariat (Platinum, Or ou Club)', site: 'Site internet du partenaire (lien, marqué « vient de Casa Besports »)', app: 'Application du partenaire (lien, facultatif)',
+    equipeClub: 'Staff, bureau et encadrement', disponibilite: 'Disponibilité', groupe: 'Groupe', fonction: 'Fonction', city: 'Ville', num: 'Numéro de maillot', role: 'Poste ou fonction', club: 'Club (identifiant, voir la section Clubs)', clubLabel: 'Nom du club affiché (facultatif)', masquer: 'Masquer ce joueur sur le site', statsSaisonNom: 'Statistiques : saison (ex. 2026-27)', statsSaison: 'Statistiques de la saison, vérifiées (ex. Buts : 12). Vide = rien d’affiché', statsPassees: 'Saisons précédentes, vérifiées (saison, statistique, valeur : ex. 2025-26 · Buts · 9). Elles s’ajoutent au sélecteur de saison', statsSource: 'Source des statistiques (feuilles de match, club, fédération…)', statsMaj: 'Statistiques mises à jour le (AAAA-MM-JJ)', sector: 'Secteur d’activité', tier: 'Niveau de partenariat (Platinum, Or ou Club)', site: 'Site internet du partenaire (lien, marqué « vient de Casa Besports »)', app: 'Application du partenaire (lien, facultatif)',
     color: 'Couleur du logo (#xxxxxx)', since: 'Partenaire depuis (année)', perk: 'Avantage offert', real: 'Vrai partenaire (affiché)', mois: 'Prix par mois (€)', an: 'Prix par an (€)', perks: 'Avantages', casab: 'Donne accès à BE+',
     gazette: 'Gazette incluse (num, pap, duo ou vide)', paper: 'Envoi papier', bienvenue: 'Message de bienvenue (épinglé)', sondage: 'Sondage de la semaine', question: 'Question (vide = pas de sondage)', options: 'Réponses possibles',
     actif: 'Affiché sur le site',
@@ -240,6 +240,8 @@
     '.cba-in{width:100%;border:1.5px solid var(--line,#ccc);background:var(--surface,#fff);color:var(--text,#111);padding:.55rem .65rem;font:inherit;min-height:40px}' +
     'textarea.cba-in{min-height:90px;resize:vertical;line-height:1.45}' +
     '.cba-lbl{display:block;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted,#666);margin:.7rem 0 .25rem}' +
+    '#cba .be-inbox{background:linear-gradient(125deg,#0c1d2af5,#10283ad9 55%,#2f6b4fc9),url(/assets/gz_foule.jpg) center/cover;padding:clamp(10px,2vw,24px);border-top:4px solid #f2b33d;align-items:start;color:#10283a;overflow-wrap:anywhere}' +
+    '#cba .be-inbox>div{min-width:0;background:#e9efee;padding:10px;border-radius:12px;color:#10283a;--ink:#10283a;--surface:#fff;--muted:#415567;--text:#10283a;color-scheme:light}#cba .be-inbox .cba-card{border:0;border-radius:9px;background:#fff;color:#10283a}#cba .be-inbox .cba-it.on{background:#dce9ec;box-shadow:inset 4px 0 #f2b33d;color:#10283a}' +
     '.cba-split{display:grid;grid-template-columns:1fr;gap:1rem}' +
     '@media(min-width:900px){.cba-split{grid-template-columns:minmax(300px,380px) 1fr}}' +
     '.cba-list{display:flex;flex-direction:column;border:1.5px solid var(--line,#ddd);max-height:70vh;overflow:auto}' +
@@ -548,6 +550,7 @@
     if (t !== 'content') { S.key = null; S.work = null; }
     if (t !== S.tab) S.dirty = false;
     if (t === 'sport') spLoad();
+    if (t !== 'content') recentsCasa('tab:' + t);
     S.tab = t; loadTab(t);
   }
 
@@ -571,10 +574,23 @@
       E('span', { class: 'cba-brand' }, E('img', { src: 'assets/logo-be.svg', alt: 'BE+', width: '54', height: '32' }), E('span', { class: 'cba-brand-t' }, 'Administration')),
       E('span', { class: 'cba-cur' }, cur[1]),
       E('button', { type: 'button', class: 'cba-x', onclick: function () { close(); } }, 'Voir le site ✕')));
+    var recents = recentsCasa().map(function (k) {
+      var tab = tabs.find(function (t) { return 'tab:' + t[0] === k; });
+      var sec = SECTIONS.find(function (item) { return !item.hide && item.key === k; });
+      if (!tab && !sec) return null;
+      return E('button', { type:'button', class:'cba-tab', onclick:function () {
+        S.side = false;
+        if (tab) setTab(tab[0]);
+        else if (S.key === k && S.tab === 'content') render();
+        else if (S.tab !== 'sport' || !S.dirty || confirm('Quitter les résultats non enregistrés ?')) editSection(k, null);
+      } }, E('span', {class:'cba-tab-t'}, tab ? tab[1] : sec.label));
+    }).filter(Boolean);
     var side = E('aside', { class: 'cba-side' + (S.side ? ' is-open' : ''), 'aria-label': 'Rubriques de l’administration' },
       E('div', { class: 'cba-side-h' },
         E('span', { class: 'cba-side-tag' }, 'Administration'),
         E('button', { type: 'button', class: 'cba-side-x', 'aria-label': 'Fermer le menu', onclick: fermerSide }, '✕')),
+      recents.length ? E('details', {style:'flex:none;max-height:36vh;overflow:auto'},
+        E('summary',{style:'cursor:pointer;padding:12px 16px;color:#ffcb60;font-weight:700'},'Récemment consultés'), recents) : null,
       E('div', { class: 'cba-gt' }, 'Rubriques'),
       E('div', { class: 'cba-tabs', role: 'tablist', 'aria-orientation': 'vertical' }, tabs.map(function (t) {
         return E('button', { type: 'button', class: 'cba-tab', role: 'tab', 'aria-selected': String(S.tab === t[0]), onclick: function () { S.side = false; setTab(t[0]); } },
@@ -851,7 +867,7 @@
         E('button', { type: 'button', class: 'cba-btn', onclick: function () { loadMsgs(); toast('Messagerie actualisée'); } }, 'Actualiser')));
     right = right || E('div', { class: 'cba-card' }, E('p', { class: 'cba-sub', style: 'margin:0' }, par ? 'Choisissez une personne dans la liste : tous ses messages et vos réponses sont rassemblés, du plus récent au plus ancien.' : 'Choisissez un message dans la liste. Les nouvelles demandes du site (contact, OlistO, newsletter, commandes, demandes d’accès) et les e-mails des adresses suivies arrivent ici.'));
     return [E('h1', { class: 'cba-h' }, 'Messagerie'), E('p', { class: 'cba-sub' }, 'Demandes reçues par le site et e-mails des adresses que vous suivez.' + (par ? ' Les messages d’une même personne sont regroupés.' : '')),
-      E('div', { class: 'cba-split' }, left, E('div', {}, right, viewContacts()))];
+      E('div', { class: 'cba-split be-inbox' }, left, E('div', {style:'min-width:0'}, right, viewContacts()))];
   }
   function repondreA(m) { S.compose = { to: m.email, subject: 'Re : ' + (m.sujet || 'votre message à Casa Besports'), text: '\n\n—\nKader Allou · Casa Besports', replyTo: m.id, pieces: [] }; render(); }
   function boutonsMsg(m, court) {
@@ -965,7 +981,19 @@
     ['Boutique, offres et partenaires', 'Ce qui se vend et ceux qui soutiennent', ['CASA_BOUTIQUE', 'CASA_PRODUITS', 'CASA_ABONNEMENTS', 'CASA_OFFRES_PRO', 'CASA_TARIFS', 'CASA_PARTENAIRES', 'CASA_ENCARTS']],
     ['Pages et habillage', 'À propos, fonds, réseaux, pages légales', ['CASA_BIENVENUE', 'CASA_APROPOS', 'CASA_VISITES', 'CASA_FONDS', 'CASA_RESEAUX', 'CASA_LEGAL', 'CASA_RETOUCHES']]
   ];
-  function openSection(k) { S.key = k; S.work = withFields(k, clone(window[k])); S.dirty = false; S.openCards = {}; S.art = null; S.align = null; S.gzSel = null; render(); if (body) body.scrollTop = 0; }
+  function recentsCasa(k) {
+    var id = 'cba-recents-' + (A.user && A.user.id || 'local');
+    try {
+      var list = JSON.parse(localStorage.getItem(id) || '[]');
+      if (!Array.isArray(list)) list = [];
+      if (k) {
+        list = [k].concat(list.filter(function (x) { return x !== k; })).slice(0, 5);
+        localStorage.setItem(id, JSON.stringify(list));
+      }
+      return list;
+    } catch (e) { return []; }
+  }
+  function openSection(k) { recentsCasa(k); S.key = k; S.work = withFields(k, clone(window[k])); S.dirty = false; S.openCards = {}; S.art = null; S.align = null; S.gzSel = null; render(); if (body) body.scrollTop = 0; }
   function norm(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
   function viewContent() {
     if (S.key) return viewEditor();
@@ -1183,7 +1211,7 @@
   function editSection(k, idx) {
     if (S.dirty && S.key !== k && !confirm('Des modifications ne sont pas enregistrées (elles restent en brouillon). Changer de section ?')) return;
     if (S.tab !== 'content') { S.tab = 'content'; }
-    S.key = k; S.work = withFields(k, clone(window[k])); S.dirty = false; S.openCards = {}; S.art = null;
+    recentsCasa(k); S.key = k; S.work = withFields(k, clone(window[k])); S.dirty = false; S.openCards = {}; S.art = null;
     if (idx != null) S.openCards[k + '[' + idx + ']'] = true;
     S.gzSel = k === 'CASA_GAZETTE' ? idx : null;
     render(); var b = root && root.querySelector('.cba-body'); if (b) b.scrollTop = 0;
@@ -1511,6 +1539,22 @@
   function prim(parent, k, label) {
     var v = parent[k];
     var lab = E('label', { class: 'cba-lbl' }, label);
+    if (S.key === 'CASA_PRODUITS' && k === 'disponibilite') {
+      return [lab, E('select', { class: 'cba-in', 'aria-label':'Disponibilité', onchange: function (e) { parent[k] = e.target.value; mark(); } },
+        [['disponible','Disponible'], ['rupture','Rupture de stock'], ['commande','Sur commande uniquement']].map(function (o) {
+          return E('option', { value:o[0], selected:v === o[0] }, o[1]);
+        }))];
+    }
+    if (S.key === 'CASA_JOUEURS' && k === 'club') {
+      var clubs = clubsList().slice().sort(function(a,b){ return a.name.localeCompare(b.name,'fr'); });
+      if (v && !clubs.some(function(c){return c.id===v;})) clubs.unshift({id:v,name:parent.clubLabel || v});
+      return [E('label',{class:'cba-lbl'},'Club d’affiliation'), E('select',{class:'cba-in','aria-label':'Club d’affiliation', onchange:function(e){
+        var c = clubs.find(function(c){return c.id===e.target.value;});
+        parent.club = c ? c.id : ''; parent.clubLabel = c ? c.name : '';
+        if(c && c.sport) parent.sport = c.sport;
+        mark(); render();
+      }}, E('option',{value:''},'Sans club'), clubs.map(function(c){return E('option',{value:c.id,selected:c.id===v},[c.name,c.sport,c.city].filter(Boolean).join(' · '));}))];
+    }
     if (typeof v === 'boolean') return E('label', { style: 'display:flex;gap:.5rem;align-items:center;margin:.7rem 0;font-weight:700' }, E('input', { type: 'checkbox', checked: v || null, onchange: function (e) { parent[k] = e.target.checked; mark(); } }), label);
     if (typeof v === 'number') return [lab, E('input', { class: 'cba-in', type: 'number', step: 'any', value: String(v), oninput: function (e) { parent[k] = e.target.value === '' ? 0 : Number(e.target.value); mark(); } })];
     var str = v == null ? '' : String(v);
@@ -2090,9 +2134,10 @@
     var loupe = root0 && !prims && arr.length >= 6 ? loupeListe(arr, items) : null;
     return E('div', { style: top ? '' : 'margin:.4rem 0' }, head,
       root0 && canAdd && S.key === 'CASA_ARTICLES' ? E('button', { type: 'button', class: 'cba-btn pri', style: 'margin-bottom:.5rem', onclick: function () { addNew(true); } }, '+ Nouvel article (en tête)') : null,
+      canAdd && !prims && S.key !== 'CASA_ARTICLES' ? E('button', { type:'button', class:'cba-btn sm cba-add', style:'margin-bottom:.6rem', onclick:function(){addNew(true);} }, '+ Ajouter') : null,
       root0 && S.key === 'CASA_PRODUITS' ? outilsProduits(arr, loupe, rerender) : loupe,
       items,
-      canAdd ? E('button', { type: 'button', class: 'cba-btn sm cba-add', style: 'margin-top:.3rem', onclick: function () { addNew(false); } }, '+ Ajouter') : E('p', { style: 'color:var(--muted);font-size:13px' }, 'Liste vide.'));
+      canAdd ? (!prims && S.key !== 'CASA_ARTICLES' ? null : E('button', { type: 'button', class: 'cba-btn sm cba-add', style: 'margin-top:.3rem', onclick: function () { addNew(false); } }, '+ Ajouter')) : E('p', { style: 'color:var(--muted);font-size:13px' }, 'Liste vide.'));
   }
 
   // ================= ROGNAGE =================
@@ -3751,7 +3796,7 @@
   // Aide : une fiche par onglet, dans l'ordre du panneau, avec un bouton qui ouvre l'onglet concerné et une recherche
   var AIDE = [
     { t: 'Onglet Diapos', tab: 'diapos', p: [
-      'La présentation de l’application (22 diapos) et la FAQ BE+ (25 diapos), au format publication Instagram 4:5, couleurs et polices BE+. Elles s’affichent sur les pages Application et Contact et en bas de chaque page. Modifiez une diapo puis « Publier ».',
+      'La présentation de l’application (23 diapos) et la FAQ BE+ (26 diapos), au format publication Instagram 4:5, couleurs et polices BE+. Elles s’affichent sur les pages Application et Contact et en bas de chaque page. Modifiez une diapo puis « Publier ».',
       '« ＋ Nouvelle présentation » : une présentation privée pour un rendez-vous (club, association, entreprise, collectivité, athlète), remplie avec les vrais chiffres du site et les tarifs de ce public. Ajoutez vos chiffres vérifiés et vos rendez-vous, puis « Enregistrer » (supabase/diapos.sql à lancer une fois pour la retrouver sur tous vos appareils).',
       '« ▶ Présenter » en plein écran ; téléchargement en PNG, ZIP, PDF ou vidéo.'] },
     { t: 'Pour commencer', p: [

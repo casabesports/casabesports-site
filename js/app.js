@@ -252,6 +252,17 @@ class Component extends DCLogic {
             if (role !== this.state.role || Object.keys(extra).length) this.setState(Object.assign({ role }, extra));
             if (role === 'writer' && window.CasaAuth.myTools) window.CasaAuth.myTools().then((o) => this.setState({ outils: o }), () => this.setState({ outils: [] })); else this.setState({ outils: [] });
             this.rxLoad(); }, () => this.setState({ srvRole: 'erreur' }));
+          if (firstFor) {
+            let propose = false;
+            try { propose = Date.now()-Date.parse(u.created) < 86400000 && !localStorage.getItem('be-notif-'+u.id); } catch (_) {}
+            this.setState({ proposeNotif:propose, pensee:'', penseeActive:null, penseeBusy:false });
+            if (window.CasaAuth.db) {
+              window.CasaAuth.db(c=>c.from('be_citations').select('user_id').eq('user_id',u.id)).then(rows=>{
+                if(this._authFor===u.id) this.setState({penseeActive:!!rows.length});
+              }).catch(()=>{});
+              this.refreshPensee();
+            }
+          }
           if (firstFor) this.loadPaid(this._waitPaid ? 5 : 0);
           // Casa Line Up : compositions reçues qui attendent une réponse (supabase/lineups.sql ; ignoré tant que le fichier n'est pas lancé)
           if (firstFor && window.CasaAuth.db) window.CasaAuth.db((c) => c.rpc('lineup_a_traiter')).then((n) => { n = Number(n) || 0; this.setState({ lineupN: n }); if (n > 0) this.say(n > 1 ? n + ' compositions reçues vous attendent dans Casa Line Up (Clubs)' : 'Une composition reçue vous attend dans Casa Line Up (Clubs)'); }, () => {});
@@ -315,7 +326,7 @@ class Component extends DCLogic {
     try { const dq = new URLSearchParams(location.search).get('discussion'); if (dq && typeof CasaDiscussions !== 'undefined') setTimeout(() => { this.go('clubhouse', { chTab: 'discussions' }); CasaDiscussions.ouvrirLien(this, dq); }, 0); } catch (e) {}
     try { const gq = new URLSearchParams(location.search).get('groupe'); if (gq && typeof CasaDiscussions !== 'undefined') setTimeout(() => { this.go('clubhouse', { chTab: 'discussions' }); CasaDiscussions.invitation(this, gq); }, 0); } catch (e) {}
     try { const mq = new URLSearchParams(location.search).get('membre'); if (mq) setTimeout(() => { this.go('verifier', { mbQ: mq.slice(0, 20) }); this.checkMember(mq); }, 0); } catch (e) {}
-    try { if (new URLSearchParams(location.search).has('invitations')) setTimeout(() => this.go('account'), 0); } catch (e) {}
+    try { if (new URLSearchParams(location.search).has('invitations') || new URLSearchParams(location.search).has('pensee')) setTimeout(() => this.go('account'), 0); } catch (e) {}
     try { const vq = new URLSearchParams(location.search).get('verifier'); if (vq) setTimeout(() => this.go('verifier', { verifId: vq.slice(0, 20) }), 0); } catch (e) {}
     this.creaInit();
     this.fetchWeather(this.state.wxCity); this._wxIv = setInterval(() => { const c = this.state.wxCity; const w = (this.state.wxLive || {})[c]; if (w) { this.setState({ wxLive: Object.assign({}, this.state.wxLive, { [c]: Object.assign({}, w, { at: 0 }) }) }); } this.fetchWeather(c); if (this.state.view === 'live' && this._wxTerrain) this.meteoTerrain(this._wxTerrain, true); }, 10 * 60 * 1000);
@@ -344,7 +355,7 @@ class Component extends DCLogic {
     // « Rubrique = clubs de l'admin seulement » (case de l'outil de comparaison) : les clubs ajoutés automatiquement
     // (import des résultats, fédérations) restent cachés tant qu'ils ne sont pas ajoutés à l'admin
     const seulAdmin = ((typeof window !== 'undefined' && Array.isArray(window.CASA_CLUBS)) ? window.CASA_CLUBS : []).some((c) => c && c.id === 'clubs-masques' && c.seulementAdmin);
-    const clubs = ((typeof window !== 'undefined' && Array.isArray(window.CASA_CLUBS)) ? window.CASA_CLUBS : []).filter((c) => c && c.id && c.name && !c.masquer).map((c) => Object.assign(C(c.id, c.name, c.sport || 'Football', c.city || '', c.img || null), { logo: c.logo || '', niveau: c.niveau || '', fondation: c.fondation || '', stade: c.stade || '',
+    const clubs = ((typeof window !== 'undefined' && Array.isArray(window.CASA_CLUBS)) ? window.CASA_CLUBS : []).filter((c) => c && c.id && c.name && !c.masquer).map((c) => Object.assign(C(c.id, c.name, c.sport || 'Football', c.city || '', c.img || null), { equipeClub: Array.isArray(c.equipeClub) ? c.equipeClub : [], logo: c.logo || '', niveau: c.niveau || '', fondation: c.fondation || '', stade: c.stade || '',
       // Section handisport ou sport adapté déclarée par le club (une pratique par ligne) : rubrique Handisport, badge et fiche
       handi: String(c.handi || '').split(/\n|;/).map((x) => x.trim()).filter(Boolean), handiInfos: String(c.handiInfos || '').trim() }));
     const P = (id, num, name, role, club, clubLabel, img) => ({ id, num, name, role, club, clubLabel, img: img || null });
@@ -2128,6 +2139,15 @@ class Component extends DCLogic {
     if (has ? off : on) this.say(has ? off : on);
   }
 
+  refreshPensee() {
+    const id=this._authFor;
+    clearTimeout(this._penseeTimer);
+    if(!id) return;
+    window.CasaAuth.db(c=>c.rpc('pensee_be')).then(pensee=>{
+      if(this._authFor===id) this.setState({pensee});
+    }).catch(()=>{});
+    this._penseeTimer=setTimeout(()=>this.refreshPensee(), 3600000-Date.now()%3600000+2000);
+  }
   renderVals() {
     const s = this.state;
     const D = this.data();
@@ -2464,7 +2484,11 @@ class Component extends DCLogic {
     club.album.jeuxOk = club.players.length > 0 && albNew.length > 0;
     club.album.jeuxTxt = jxPrix + ' points = 1 carte. ' + (jxPts >= jxPrix ? 'Vous avez ' + jxPts + ' points : de quoi débloquer ' + Math.floor(jxPts / jxPrix) + ' carte' + (jxPts >= 2 * jxPrix ? 's' : '') + '.' : 'Vous avez ' + jxPts + ' point' + (jxPts > 1 ? 's' : '') + '.');
     club.album.jeux = () => this.go('jeux', { jxTab: 'cartes', jxClub: curC.id });
+    club.staff = (curC.equipeClub || []).filter(m => m && m.nom && m.nom.trim()).map(m => ({
+      nom:m.nom, fonction:[m.groupe,m.fonction].filter(Boolean).join(' · '), photo:m.photo || '', hasPhoto:!!m.photo
+    }));
     const tabs = [['articles', 'Articles'], ['matchs', 'Matchs'], ['players', 'Effectif'], ['album', 'Album du club'], ['infos', 'Infos club']];
+    if (club.staff.length) tabs.splice(3,0,['staff','Staff et bureau']);
     const clubTabs = tabs.map(([id, label]) => ({ label, sel: s.clubTab === id ? 'true' : 'false', color: s.clubTab === id ? 'var(--ink)' : 'var(--muted)', line: s.clubTab === id ? accent : 'transparent', pick: () => this.setState({ clubTab: id }) }));
 
     // ---------- joueurs ----------
@@ -2599,6 +2623,7 @@ class Component extends DCLogic {
     const lineName = { casa: 'Casa Besports', cherwood: 'Cherwood × Casa', goodies: 'Goodies', vikings: 'Collection Vikings', atelier: 'Créations Casa' };
     ((window.CASA_BOUTIQUE || {}).collections || []).forEach((c) => { if (c && c.ligne) lineName[c.ligne] = c.nom; });
     const tints = { casa: '#f4f1ea', cherwood: '#eef1ec', goodies: '#f7f0e2', vikings: '#efeeea', atelier: '#efeeea' };
+    const dispo = p => p.disponibilite === 'rupture' ? 'Rupture de stock' : p.disponibilite === 'commande' ? 'Sur commande uniquement' : '';
     const prodV = (p) => {
       const c = p.colors[0];
       const mp = X.markPos[p.type] || [60, 9];
@@ -2607,9 +2632,11 @@ class Component extends DCLogic {
         tint: tints[p.line], color: c.hex, path: X.paths[p.type], isPoster: p.type === 'poster', notPoster: p.type !== 'poster', hasImg: !!p.img, isIcon: !p.img && p.type !== 'poster',
         mark: mp[0] ? p.mark : '', markY: String(mp[0]), markSize: String(p.mark.length > 9 ? 6 : mp[1]), markColor: dark ? '#ffffff' : '#0f2236',
         line: lineName[p.line], badgeBg: p.line === 'cherwood' ? '#1f3b33' : p.line === 'goodies' ? '#8a5a0e' : p.line === 'vikings' || p.line === 'atelier' ? '#14171c' : '#080f1a', badgeFg: '#ffffff',
-        priceLabel: (p.priceBySize ? 'dès ' : '') + eur0(p.price), hasFlag: !!p.flag,
+        priceLabel: (p.priceBySize ? 'dès ' : '') + eur0(p.price), showLine: p.line !== 'atelier', rupture: p.disponibilite === 'rupture', stockLabel: dispo(p),
+        hasFlag: !!dispo(p) || (!!p.flag && !(p.line === 'atelier' && /^concept$/i.test(p.flag))),
+        flag: dispo(p) || p.flag,
         open: () => this.go('product', { productId: p.id, color: 0, size: null, qty: 1, persoName: '', persoNum: '', sizeGuide: false, prodImg: 0 }),
-        quickLabel: p.sizes ? 'Choisir' : 'Ajouter au panier',
+        quickLabel: p.disponibilite === 'rupture' ? 'Indisponible' : p.sizes ? 'Choisir' : 'Ajouter au panier',
         quickAdd: () => { if (p.sizes) { this.go('product', { productId: p.id, color: 0, size: null, qty: 1, persoName: '', persoNum: '' }); return; } this.addLine(p, 0, null, 1, ''); }
       });
     };
@@ -2683,6 +2710,23 @@ class Component extends DCLogic {
       priceLabel: eur0(unit)
     });
     if (curPr.perso === 'text' && s.persoName.trim()) { prod.mark = s.persoName.toUpperCase().slice(0, 14); prod.persoText = ''; }
+    // Conserver la valeur exacte attendue au panier et par le paiement.
+    const variantes = (curPr.sizes || []).map(raw => {
+      const match = /^([^/]+?)\s*\/\s*(\d{2}(?:[.,]5)?)$/.exec(String(raw));
+      return match && { raw, taille:match[1].trim(), pointure:match[2] };
+    });
+    prod.duo = variantes.length > 1 && variantes.every(Boolean) && !curPr.priceBySize;
+    if (prod.duo) {
+      const current = variantes.find(v => v.raw === s.size);
+      const taille = current ? current.taille : s.pairId === curPr.id ? s.pairSize : '';
+      prod.sizes = [...new Set(variantes.map(v=>v.taille))].map(l => Object.assign(pill(l === taille), {
+        l, pressed:String(l === taille), pick:()=>this.setState({ pairId:curPr.id,pairSize:l,size:null,prodError:'' })
+      }));
+      prod.pointures = variantes.filter(v => v.taille === taille).map(v => Object.assign(pill(v.raw === s.size), {
+        l:v.pointure, pressed:String(v.raw === s.size),pick:()=>this.setState({size:v.raw,prodError:''})
+      }));
+      prod.attendTaille = !prod.pointures.length;
+    }
     const gal = (curPr.imgsByColor && curPr.imgsByColor[ci] && curPr.imgsByColor[ci].length ? curPr.imgsByColor[ci] : curPr.gallery) || [];
     const gIdx = Math.min(s.prodImg || 0, Math.max(0, gal.length - 1));
     if (gal.length) prod.img = gal[gIdx];
@@ -2703,9 +2747,10 @@ class Component extends DCLogic {
     prod.hasStar = !!prod.star;
     const crossSell = X.products.filter((p) => p.id !== curPr.id && (p.line !== curPr.line || p.type !== curPr.type)).sort((a, b) => a.pop - b.pop).slice(0, 4).map(prodV);
     // panier
+    prod.cartLabel = prod.rupture ? 'Rupture de stock' : (curPr.disponibilite==='commande'?'Commander sur demande':'Ajouter au panier')+' · '+eur((unit+persoFee)*s.qty);
     const cartLines = s.cart.map((l, idx) => {
       const p = X.products.find((x) => x.id === l.id); if (!p) return null;
-      return { hasImg: !!p.img, img: p.img, isIcon: !p.img, name: p.name, variant: [p.colors[l.color].name, l.size, l.perso].filter(Boolean).join(' · '), qty: String(l.qty), total: eur(l.unit * l.qty), tint: tints[p.line], color: p.colors[l.color].hex, path: X.paths[p.type] || X.paths.gift,
+      return { hasImg: !!p.img, img: p.img, isIcon: !p.img, name: p.name, variant: [dispo(p),p.colors[l.color].name, l.size, l.perso].filter(Boolean).join(' · '), qty: String(l.qty), total: eur(l.unit * l.qty), tint: tints[p.line], color: p.colors[l.color].hex, path: X.paths[p.type] || X.paths.gift,
         open: () => this.go('product', { productId: p.id, color: l.color, size: l.size, qty: 1 }),
         inc: () => this.setState({ cart: s.cart.map((x, i) => i === idx ? Object.assign({}, x, { qty: x.qty + 1 }) : x) }),
         dec: () => this.setState({ cart: s.cart.map((x, i) => i === idx ? Object.assign({}, x, { qty: x.qty - 1 }) : x).filter((x) => x.qty > 0) }),
@@ -4163,6 +4208,24 @@ class Component extends DCLogic {
           (e) => { this.setState({ notifBusy: false }); this.say((e && e.message) || 'Activation impossible'); });
       }
     };
+    const fermerProposition=()=>{
+      try { localStorage.setItem('be-notif-'+this._authFor,'1'); } catch (_) {}
+      this.setState({proposeNotif:false});
+    };
+    const pensee = {
+      visible:!!s.pensee, texte:s.pensee, reglable:s.penseeActive!=null && (notif.on || s.penseeActive),
+      label:s.penseeBusy?'Un instant…':s.penseeActive?'Arrêter les citations sur mes appareils':'Recevoir la citation à 8 h sur mes appareils',
+      toggle:async()=>{
+        const id=this._authFor;
+        if(!id || s.penseeBusy) return;
+        this.setState({penseeBusy:true});
+        try {
+          await window.CasaAuth.db(c=>s.penseeActive?c.from('be_citations').delete().eq('user_id',id):c.from('be_citations').insert({user_id:id}));
+          if(this._authFor===id) this.setState({penseeActive:!s.penseeActive});
+        } catch (_) { this.say('Impossible de modifier la préférence. Réessayez.'); }
+        finally { if(this._authFor===id) this.setState({penseeBusy:false}); }
+      }
+    };
     const installSteps = [['Sur Android', 'Ouvrez l’application dans Chrome, puis touchez « Installer l’application » (ou menu ⋮ → « Ajouter à l’écran d’accueil »).'],
       ['Sur iPhone', 'Ouvrez l’application dans Safari, touchez le bouton Partager puis « Sur l’écran d’accueil ».'],
       ['Sur ordinateur', 'Dans Chrome ou Edge, cliquez sur l’icône d’installation dans la barre d’adresse.']].map(([title, text]) => ({ title, text }));
@@ -4294,7 +4357,7 @@ class Component extends DCLogic {
       vidEmbed: curVS.embed || '', vidIsEmbed: !!curVS.embed, vidIsFile: curVS.kind === 'fichier', vidIsLink: curVS.kind === 'lien', vidIsNone: curVS.kind === 'vide', vidOpenLabel: curVS.label, vidHasOpen: !!curVS.label,
       playLabel: s.playing ? 'Pause' : 'Lire la vidéo', playState: s.playing ? 'Lecture en cours' : 'Prêt à lire', vidDim: s.playing ? 0.9 : 0.75,
       isHandisport: V === 'handisport', hs, goHandisport: () => this.go('handisport'),
-      disciplines, disc, clubChips, clubFams: lpClubs.active ? [] : clubFams, clubFamSports, hasFamSports: clubFamSports.length > 0 && !lpClubs.active, clubList, lpClubs, clubDisc, goClubsAll: () => this.go('clubs', { clubSport: 'Tous' }), club, clubTabs, tabArticles: s.clubTab === 'articles', tabPlayers: s.clubTab === 'players', tabInfos: s.clubTab === 'infos', tabMatches: s.clubTab === 'matchs', tabAlbum: s.clubTab === 'album',
+      disciplines, disc, clubChips, clubFams: lpClubs.active ? [] : clubFams, clubFamSports, hasFamSports: clubFamSports.length > 0 && !lpClubs.active, clubList, lpClubs, clubDisc, goClubsAll: () => this.go('clubs', { clubSport: 'Tous' }), club, clubTabs, tabArticles: s.clubTab === 'articles', tabStaff: s.clubTab === 'staff', tabPlayers: s.clubTab === 'players', tabInfos: s.clubTab === 'infos', tabMatches: s.clubTab === 'matchs', tabAlbum: s.clubTab === 'album',
       roleChips: lpJoueurs.active ? [] : roleChips, sportChips: plSportChips, hasSportChips: plSportChips.length > 0 && !lpJoueurs.active, zoneChips, playerList, lpJoueurs, playerCount: playerList.length + (playerList.length > 1 ? ' profils' : ' profil'), noPlayerList: playerList.length === 0, hasLibres, pl, cityName: s.city, cityClubs,
       // terrain
       lvSponsor: (() => {
@@ -4315,6 +4378,7 @@ class Component extends DCLogic {
       pronoRows, pronoCount,
       matchOpen: !!mxRaw, mx, closeMatch: () => this.setState({ matchId: null }),
       // boutique
+      proposerMaillot:()=>this.go('contact',{subject:'Maillot sur mesure — les clubs de mon parcours',contactSent:false,formError:''}),
       shopPosters, shopPres, showTrailer, trailer, crea, creaBanner, maillots,
       introOn: !!s.introOn, skipIntro: () => { clearTimeout(this._introT); this.setState({ introOn: false }); },
       goShopVikings: () => this.go('shop', { shopLine: 'Collection Vikings' }),
@@ -4326,6 +4390,8 @@ class Component extends DCLogic {
       qty: String(s.qty), qtyUp: () => this.setState({ qty: s.qty + 1 }), qtyDown: () => this.setState({ qty: Math.max(1, s.qty - 1) }),
       lineTotal: eur((unit + persoFee) * s.qty), prodError: s.prodError,
       addToCart: () => {
+        if(prod.rupture) { this.say('Ce produit est en rupture de stock.'); return; }
+        if(prod.duo && !variantes.some(v=>v.raw===s.size)){this.setState({prodError:'Choisissez la taille et la pointure.'});return;}
         if (curPr.sizes && !s.size) { this.setState({ prodError: 'Choisissez une ' + (curPr.priceBySize ? 'valeur' : 'taille') + '.' }); return; }
         const perso = curPr.perso && s.persoName.trim() ? (s.persoName.toUpperCase() + (s.persoNum ? ' ' + s.persoNum : '')) : '';
         this.addLine(curPr, ci, s.size, s.qty, perso, unit + persoFee);
@@ -4342,6 +4408,7 @@ class Component extends DCLogic {
       orderNote: !s.orderPaid ? 'Le paiement en ligne ouvre très bientôt : l’équipe Casa Besports vous recontacte par e-mail pour régler votre commande.' : s.ship === 'cherwood' ? 'Votre commande vous attend chez Cherwood, à Cherbourg, sous 24 h.' : s.ship === 'stade' ? 'Retrait au stand Casa Besports lors du prochain grand match.' : 'Livraison prévue sous 2 à 4 jours ouvrés.',
       placeOrder: () => {
         if (!s.name.trim() || !validEmail || (s.ship === 'home' && !s.address.trim())) { this.setState({ formError: 'Nom, e-mail valide' + (s.ship === 'home' ? ' et adresse' : '') + ' requis.' }); return; }
+        if (s.cart.some(l=>!X.products.some(p=>p.id===l.id && p.disponibilite!=='rupture'))) {this.setState({formError:'Retirez les articles indisponibles avant de commander.'});return;}
         if (!s.cart.length) { this.setState({ formError: 'Votre panier est vide.' }); return; }
         if (s.payBusy) return;
         // Paiement en ligne (Stripe) : les prix sont recalculés côté serveur. Sinon (pas encore activé), la commande part à l'équipe.
@@ -4419,7 +4486,7 @@ class Component extends DCLogic {
         if (joueur && (!s.jAge || !s.jPub)) { this.setState({ formError: 'Cochez les deux accords obligatoires pour que votre fiche puisse être publiée.' }); return; }
         if (joueur) { const fiche = 'FICHE JOUEUR — à ajouter dans Admin › Contenus › Joueurs après vérification\nNom : ' + s.name.trim() + '\nDiscipline : ' + s.jDisc.trim() + '\nClub : ' + s.jClub.trim() + '\nPoste : ' + ((s.jPoste || '').trim() || '—') + '\nPhoto : ' + ((s.jPhoto || '').trim() || 'à envoyer en réponse à ce message') + '\nAccords donnés le ' + new Date().toLocaleString('fr-FR') + ' : 15 ans ou plus, ou accord du représentant légal ✓ · publication du nom, club, poste et photo ✓ · droits sur la photo ' + (s.jDroits ? '✓' : 'non confirmés (ne pas publier la photo)') + '\n\n' + (s.message || '').trim();
           this.setState({ contactSent: true, formError: '' }); this.crmCapture({ avecPieces: true, name: s.name.trim(), email: s.email, source: 'Fiche joueur', type: 'Joueur', consent: 'oui', subject: s.subject || 'Fiche joueur', profile: 'Joueur', message: fiche, note: 'Fiche joueur — ' + s.jDisc.trim() + ' · ' + s.jClub.trim() }); return; }
-        if (!s.name.trim() || !validEmail || !s.message.trim()) { this.setState({ formError: 'Nom, e-mail valide et message sont requis.' }); return; } this.setState({ contactSent: true, formError: '' }); const isOl = /olisto/i.test(s.subject || ''); if (isOl) this.forwardOlisto({ nom: s.name.trim(), email: s.email.trim(), telephone: (s.olPhone || '').trim(), sujet: s.subject || '', message: s.message.trim() }); this.crmCapture({ avecPieces: true, name: s.name.trim(), email: s.email, phone: isOl ? (s.olPhone || '').trim() : '', source: isOl ? 'Formulaire OlistO' : 'Formulaire contact', type: ({ Club: 'Club', Annonceur: 'Annonceur', Partenaire: 'Partenaire' })[s.profile] || 'Supporter', consent: '?', subject: s.subject, profile: s.profile, message: s.message.trim(), note: (s.subject ? s.subject + ' — ' : '') + s.message.trim().slice(0, 200) }); },
+        if (!s.name.trim() || !validEmail || !s.message.trim()) { this.setState({ formError: 'Nom, e-mail valide et message sont requis.' }); return; } this.setState({ contactSent: true, formError: '' }); const isOl = /olisto/i.test(s.subject || ''); if (isOl) this.forwardOlisto({ nom: s.name.trim(), email: s.email.trim(), telephone: (s.olPhone || '').trim(), sujet: s.subject || '', message: s.message.trim() }); this.crmCapture({ avecPieces: true, name: s.name.trim(), email: s.email, phone: isOl ? (s.olPhone || '').trim() : '', source: isOl ? 'Formulaire OlistO' : /^Maillot sur mesure/.test(s.subject||'') ? 'Maillot sur mesure' : 'Formulaire contact', type: ({ Club: 'Club', Annonceur: 'Annonceur', Partenaire: 'Partenaire' })[s.profile] || 'Supporter', consent: '?', subject: s.subject, profile: s.profile, message: s.message.trim(), note: (s.subject ? s.subject + ' — ' : '') + s.message.trim().slice(0, 200) }); },
       olForm: (() => {
         const K = this.partnerContact((X.partners || []).find((p) => p.id === 'olisto'));
         const on = /olisto/i.test(s.subject || '') && !!(K.email || K.tel);
@@ -4669,7 +4736,9 @@ class Component extends DCLogic {
       une, wk, recap, isRecap: V === 'recap', goRecap: () => this.go('recap', { rcOff: 0 }), rdo: { on: !!(s.listening && s.radioT), titre: s.radioT || '', pct: s.voixPct || '0%', stop: () => this.stopVoix(), goWk: () => this.go('home') }, dashScores, resGroups, hasScores: dashScores.length > 0, noScores: dashScores.length === 0, resNote, portes, hp: homePerso, dashNews, dashProducts, dashTable, dashVideos, lieuDuJour, quickChips, todayLabel, greeting,
       isPrivate: V === 'private', pv, pf: pfm, pvTabs, tabBar,
       diaposPres: () => this.openDiapos('presentation'), diaposFaq: () => this.openDiapos('faq'),
-      isApp: V === 'app', appUrl, arModes, notif, installSteps, installApp, installLabel, openArHub: () => this.openAR('hub'), openLineupAR: () => this.openAR('lineup'), goApp: () => this.go('app'), appHint: pwaIn ? 'Vous êtes dans l’application.' : 'Gratuite, sans passer par un store. Fonctionne sur téléphone, tablette et ordinateur.',
+      isApp: V === 'app', appUrl, arModes, notif, installSteps, pensee, fermerProposition,
+      proposerNotif:!!s.loggedIn && !!s.proposeNotif && ['inactif','installer'].includes(nEtat) && !s.loginOpen,
+      accepterNotif:()=>{fermerProposition();notif.toggle();}, installApp, installLabel, openArHub: () => this.openAR('hub'), openLineupAR: () => this.openAR('lineup'), goApp: () => this.go('app'), appHint: pwaIn ? 'Vous êtes dans l’application.' : 'Gratuite, sans passer par un store. Fonctionne sur téléphone, tablette et ordinateur.',
       isOlisto: V === 'olisto', ol, goOlisto: () => this.go('olisto'),
       clubsSwitch: [['clubs', 'Clubs et disciplines', 'Tous les sports, les clubs et leurs résultats'], ['players', 'Joueurs', 'Les profils du Cotentin'], ['clubhouse', 'Club House', 'La communauté des supporters'], ['handisport', 'Handisport', 'Le sport adapté, par discipline']].map(([v, label, sub]) => ({ label, sub, sel: V === v ? 'true' : 'false', cls: V === v ? 'is-on' : '', go: () => this.go(v) })),
       isClubhouse: V === 'clubhouse', isCarte: V === 'carte', dc: DC.page || { off: true }, dcBadge: DC.hasBadge, dcBadgeTxt: DC.badgeTxt, goDiscussions: () => this.go('clubhouse', { chTab: 'discussions' }), card, cardColors, chTabs, ch, chf, chMe, chLevelColor: LV[lvIdx][2], chHome, goClubhouse: () => this.go('clubhouse'),
@@ -4784,7 +4853,7 @@ class Component extends DCLogic {
     const s = (v, n) => String(v == null ? '' : v).slice(0, n); const ok = (u) => (typeof u === 'string' && /^(data:image\/(jpeg|png|webp);base64,|\/media\/boutique\/|https:\/\/)/.test(u) ? u : '');
     const rows = (Array.isArray(p.imgsByColor) && p.imgsByColor.length ? p.imgsByColor : [Array.isArray(p.gallery) && p.gallery.length ? p.gallery : [p.img]]).map((r) => (Array.isArray(r) ? r : [r]).map(ok).filter(Boolean)).filter((r) => r.length);
     const colors = (Array.isArray(p.colors) ? p.colors : []).map((c) => ({ name: s(c && c.name, 40) || 'Coloris', hex: /^#[0-9a-fA-F]{6}$/.test(String(c && c.hex)) ? c.hex : '#ffffff' })); while (colors.length < rows.length) colors.push({ name: 'Coloris', hex: '#ffffff' });
-    return { id: s(p.id, 80), line: 'atelier', name: s(p.name, 80) || 'Création Casa', short: s(p.short, 80), desc: s(p.desc, 700), price: Math.max(1, Math.round((+p.price || 0) * 100) / 100), type: s(p.type, 12) || 'tee', supportName: s(p.supportName, 40), technique: s(p.technique, 120),
+    return { disponibilite: p.disponibilite || 'disponible', id: s(p.id, 80), line: 'atelier', name: s(p.name, 80) || 'Création Casa', short: s(p.short, 80), desc: s(p.desc, 700), price: Math.max(1, Math.round((+p.price || 0) * 100) / 100), type: s(p.type, 12) || 'tee', supportName: s(p.supportName, 40), technique: s(p.technique, 120),
       colors: colors.length ? colors.slice(0, Math.max(1, rows.length)) : [{ name: 'Unique', hex: '#ffffff' }], sizes: Array.isArray(p.sizes) && p.sizes.length ? p.sizes.map((z) => s(z, 12)) : null, perso: p.perso === 'num' || p.perso === 'text' ? p.perso : null,
       flag: s(p.flag, 30), mark: '', pop: 40, isNew: !!p.isNew, img: rows.length ? rows[0][0] : null, gallery: rows.length ? rows[0] : [], imgsByColor: rows, views: Array.isArray(p.views) ? p.views.map((v) => s(v, 30)) : [], status: p.status || 'publie' };
   }
@@ -4837,6 +4906,7 @@ class Component extends DCLogic {
   }
 
   addLine(p, color, size, qty, perso, unit) {
+    if (p.disponibilite === 'rupture') {this.say('Ce produit est en rupture de stock.');return;}
     const u = unit ?? (p.priceBySize ? p.priceBySize[Math.max(0, p.sizes.indexOf(size))] : p.price);
     const cart = this.state.cart.slice();
     const i = cart.findIndex((l) => l.id === p.id && l.color === color && l.size === size && l.perso === perso);
