@@ -3195,18 +3195,24 @@ html[data-decor="gazette"] .art-txt p.art-p1::first-letter { float: left; font-f
 .art-signature-maree .sm-kicker { color: var(--sm-green); font: 800 .79rem/1.35 system-ui,sans-serif; letter-spacing: .035em; text-transform: uppercase; }
 .art-signature-maree .sm-chapter { margin: .22rem 0 0; color: var(--sm-navy); font: 700 clamp(2.05rem,6vw,3.2rem)/1.06 'Cormorant Garamond',Georgia,serif; }
 .art-signature-maree .art-txt { font-family: 'Source Serif 4',Georgia,serif; }
-.art-signature-maree .sm-pause { margin: 1.35rem 0; padding: .8rem 1rem; border-left: .3rem solid var(--sm-green); background: #d9e7e0; }
-.art-signature-maree .sm-pause-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; align-items: start; }
-.art-signature-maree .sm-pause-grid:has(img) { grid-template-columns: minmax(0, 1fr) min(26%, 9rem); }
-.art-signature-maree .sm-pause h2 { margin: .26rem 0 .48rem; font: 700 clamp(1.45rem,4vw,2.1rem)/1.1 'Cormorant Garamond',Georgia,serif; }
-.art-signature-maree .sm-pause p { margin: 0 0 .7em; line-height: 1.5; }
+.art-signature-maree .sm-inline-photo { width: 100%; max-width: none; }
+.art-signature-maree .sm-inline-photo img { max-width: none; height: auto; }
+.art-signature-maree .sm-inline-photo figcaption { margin-top: .35rem; padding-bottom: .5rem; border-bottom: 1px solid var(--line); }
+.art-signature-maree .sm-pause { margin: 2rem 0; padding: 1.05rem 0 1.15rem; border-top: 2px solid var(--sm-green); border-bottom: 1px solid var(--line); background: transparent; }
+.art-signature-maree .sm-pause-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(.85rem, 3vw, 1.45rem); align-items: start; }
+.art-signature-maree .sm-pause-grid:has(.sm-pause-photo) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); }
+.art-signature-maree .sm-pause h2 { margin: .32rem 0 .85rem; max-width: 24ch; font: 700 clamp(1.7rem, 4.5vw, 2.45rem)/1.07 'Cormorant Garamond', Georgia, serif; }
+.art-signature-maree .sm-pause p { margin: 0 0 .8em; line-height: 1.55; }
 .art-signature-maree .sm-pause p:last-child { margin-bottom: 0; }
-.art-signature-maree .sm-pause img { margin-top: .15rem; display: block; width: 100%; height: auto; }
+.art-signature-maree .sm-pause-photo { min-width: 0; width: 100%; margin: 0; }
+.art-signature-maree .sm-pause-photo img { display: block; width: 100%; height: auto; }
+.art-signature-maree .sm-pause-photo figcaption { margin-bottom: 0; }
 .art-signature-maree .art-gallery-caption { color: #3a5666; font-family: 'Cormorant Garamond',Georgia,serif; font-size: 1.2rem; font-style: italic; }
+@media (max-width: 640px) {
+  .art-signature-maree .sm-pause-grid:has(.sm-pause-photo) { grid-template-columns: minmax(0, 1fr); }
+}
 @media (max-width: 360px) {
   .art-signature-maree .sm-title { font-size: clamp(2.55rem, 11vw, 3rem); }
-  .art-signature-maree .sm-pause-grid:has(img) { grid-template-columns: minmax(0,1fr); }
-  .art-signature-maree .sm-pause img { width: min(45%,8rem); }
 }
 /* Galerie en éventail : le décor de l’article reste visible entre les photos. */
 .art-gallery { width: 100%; min-width: 0; max-width: 100%; margin: 1.5rem 0 2rem; background: transparent; }
@@ -6549,16 +6555,21 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
               <sc-if value="{{bk.isQ}}" hint-placeholder-val="{{ false }}"><blockquote style="margin: 1.5rem 0; padding-left: 1.5rem; border-left: 3px solid {{accent}}; font-family: 'League Spartan', 'Arial Black', sans-serif; font-weight: 700; letter-spacing: -.02em; font-size: 1.5em; line-height: 1.3; color: var(--ink)">{{bk.t}}</blockquote></sc-if>
               <sc-if value="{{bk.isL}}" hint-placeholder-val="{{ false }}"><div style="display: flex; gap: .7rem; margin: 0 0 .5em"><span style="width: 7px; height: 7px; border-radius: 50%; background: {{accent}}; margin-top: .7em; flex: none"></span><span>{{bk.t}}</span></div></sc-if>
               <sc-if value="{{bk.isPub}}" hint-placeholder-val="{{ false }}"><a class="art-pub" href="{{bk.lien}}" target="{{bk.target}}" rel="sponsored noopener"><span class="art-pub-k">Publicité · Partenaire</span><span class="art-pub-c"><sc-if value="{{bk.hasImg}}" hint-placeholder-val="{{ true }}"><span class="art-pub-l" style="background: {{bk.fond}}"><img src="{{bk.img}}" alt="{{bk.nom}}" loading="lazy"></span></sc-if><span class="art-pub-x"><span class="art-pub-n">{{bk.nom}}</span><sc-if value="{{bk.hasTexte}}" hint-placeholder-val="{{ true }}"><span class="art-pub-t">{{bk.texte}}</span></sc-if></span><span class="art-pub-go">Découvrir →</span></span></a></sc-if>
-              <sc-if value="{{bk.isImg}}" hint-placeholder-val="{{ false }}"><figure style="margin: 1.6rem 0"><img src="{{bk.src}}" alt="{{bk.t}}" loading="lazy" style="display: block; width: 100%; height: auto"><sc-if value="{{bk.t}}" hint-placeholder-val="{{ false }}"><figcaption style="font-size: 13.5px; color: var(--muted); padding-top: .5rem">{{bk.t}}</figcaption></sc-if></figure></sc-if>
+              <sc-if value="{{bk.isImg}}" hint-placeholder-val="{{ false }}"><figure class="sm-inline-photo" style="margin: 1.6rem 0"><img src="{{bk.src}}" alt="{{bk.t}}" loading="lazy" style="display: block; width: 100%; height: auto"><sc-if value="{{bk.t}}" hint-placeholder-val="{{ false }}"><figcaption style="font-size: 13.5px; color: var(--muted); padding-top: .5rem">{{bk.t}}</figcaption></sc-if></figure></sc-if>
               <sc-if value="{{bk.isMareePause}}" hint-placeholder-val="{{ false }}">
                 <section class="sm-pause" aria-label="Le vestiaire à la pause">
                   <div class="sm-kicker">Le vestiaire / À la pause</div>
+                  <h2>{{bk.t}}</h2>
                   <div class="sm-pause-grid">
-                    <div>
-                      <h2>{{bk.t}}</h2>
+                    <sc-if value="{{bk.photo}}" hint-placeholder-val="{{ false }}">
+                      <figure class="sm-pause-photo">
+                        <img data-gallery-src="{{bk.photo.src}}" alt="{{bk.photo.t}}" width="1280" height="1600" loading="lazy" decoding="async">
+                        <figcaption class="sm-caption">{{bk.photo.t}}</figcaption>
+                      </figure>
+                    </sc-if>
+                    <div class="sm-pause-copy">
                       <sc-for list="{{bk.paras}}" as="pa" hint-placeholder-count="0"><sc-if value="{{pa.isP}}" hint-placeholder-val="{{ true }}"><p>{{pa.t}}</p></sc-if><sc-if value="{{pa.isQ}}" hint-placeholder-val="{{ false }}"><blockquote>{{pa.t}}</blockquote></sc-if></sc-for>
                     </div>
-                    <sc-if value="{{bk.photo}}" hint-placeholder-val="{{ false }}"><img data-gallery-src="{{bk.photo.src}}" alt="{{bk.photo.t}}" loading="lazy" decoding="async"></sc-if>
                   </div>
                 </section>
               </sc-if>
