@@ -516,10 +516,10 @@
     '#cba .cba-artl>.cba-tools{flex-basis:100%;margin-left:0}' +
     '#cba .cba-artl>.cba-tools>.cba-btn.pri{flex:1}}';
 
-  // Un identifiant de fichier par rubrique dans le profil, jamais la photo dans le JWT.
+  // Un identifiant de fichier commun aux rubriques dans le profil, jamais la photo dans le JWT.
   // Les objets utilisent le stockage privé existant des administrateurs.
   var baseFonds, fondActif = '', versionFond = 0, urlFond = '', photoVue = '', travauxFond = new Map();
-  function cleFond(tab) { return A.user && A.user.id ? JSON.stringify([A.user.id,tab]) : ''; }
+  function cleFond() { return A.user && A.user.id ? JSON.stringify([A.user.id,"global"]) : ''; }
   function stockFond(key, value) {
     var lecture = value === undefined;
     if (!baseFonds) baseFonds = new Promise(function (resolve, reject) {
@@ -546,13 +546,20 @@
   function validerCompte(uid) {
     if (!uid || !A.user || A.user.id !== uid || !isAdmin()) throw new Error('Session administrateur requise');
   }
-  async function lireRef(uid,tab) {
+  async function lireRef(uid) {
     validerCompte(uid);
     var info = await db(function(c){return c.auth.getUser();});
     if (!info || !info.user || info.user.id !== uid) throw new Error('Session expirée');
-    var ref = (info.user.user_metadata || {})['be_fond_'+tab];
+    var meta = info.user.user_metadata || {}, tab = 'global';
+    // Compatibilité avec les anciens fonds, sans déplacer ni écraser les photos.
+    if (!meta.be_fond_global) {
+      tab = ['msg','content','sport','direct','img','subs','cloud','carnet','parts','clics','notif','diapos','valid','team','help'].find(function(t){
+        return /^[a-f0-9-]{36}\.webp$/.test(meta['be_fond_'+t]);
+      }) || 'global';
+    }
+    var ref = meta['be_fond_'+tab];
     if (ref && ref !== 'uni' && !/^[a-f0-9-]{36}\.webp$/.test(ref)) throw new Error('Référence de fond invalide');
-    return ref || '';
+    return {ref:ref || '',tab:tab};
   }
   function dossier(uid,tab) { return 'admin/fonds/'+uid+'/'+tab+'/'; }
   async function optimiserFond(source) {
@@ -569,23 +576,23 @@
     } finally { if (typeof source !== 'string') URL.revokeObjectURL(src); }
   }
   function enregistrerFond(tab,source,migration) {
-    var key = cleFond(tab), uid = A.user && A.user.id;
+    var key = cleFond(), uid = A.user && A.user.id;
     if (!key || travauxFond.has(key)) return Promise.reject(new Error('Enregistrement en cours'));
     var travail = (async function(){
-      var ancien = await lireRef(uid,tab);
+      var choix = await lireRef(uid), ancien = choix.ref;
       if (migration && ancien) return;
       var blob = source ? await optimiserFond(source) : null;
       var ref = blob ? crypto.randomUUID()+'.webp' : 'uni';
-      var dir = dossier(uid,tab);
+      var dir = dossier(uid,'global');
       validerCompte(uid);
       if (blob) await db(function(c){return c.storage.from('pieces-jointes').upload(dir+ref,blob,{contentType:blob.type,upsert:false});});
       validerCompte(uid);
-      var data = {}; data['be_fond_'+tab] = ref;
+      var data = {be_fond_global:ref};
       var result = await db(function(c){return c.auth.updateUser({data:data});});
-      if (!result || !result.user || result.user.id !== uid || result.user.user_metadata['be_fond_'+tab] !== ref) throw new Error('Profil non enregistré');
-      if (fondActif === key && key === cleFond(tab)) { versionFond++; montrerFond(blob,ref); }
+      if (!result || !result.user || result.user.id !== uid || result.user.user_metadata.be_fond_global !== ref) throw new Error('Profil non enregistré');
+      if (fondActif === key && key === cleFond()) { versionFond++; montrerFond(blob,ref); }
       await stockFond(key,blob ? {ref:ref,blob:blob} : null).catch(function(){});
-      if (ancien && ancien !== 'uni' && ancien !== ref && cleFond(tab) === key) {
+      if (choix.tab === 'global' && ancien && ancien !== 'uni' && ancien !== ref && cleFond() === key) {
         await db(function(c){return c.storage.from('pieces-jointes').remove([dir+ancien]);}).catch(function(){});
       }
     })();
@@ -593,19 +600,22 @@
     return travail.finally(function(){travauxFond.delete(key);});
   }
   async function chargerFond(tab,force) {
-    var key = cleFond(tab), uid = A.user && A.user.id;
+    var key = cleFond(), uid = A.user && A.user.id;
     if (key === fondActif && !force) return;
     if (key !== fondActif) montrerFond(null);
     fondActif = key;
     var seq = ++versionFond;
-    function actif(){return seq === versionFond && S.open && key === cleFond(tab) && tab === S.tab;}
+    function actif(){return seq === versionFond && S.open && key === cleFond();}
     if (!key) return;
     try {
       if (travauxFond.has(key)) await travauxFond.get(key);
       var cache = await stockFond(key).catch(function(){return null;});
       if (!actif()) return;
       if (cache && cache.blob instanceof Blob && !photoVue) montrerFond(cache.blob,cache.ref);
-      var ref = await lireRef(uid,tab);
+      var choix = await lireRef(uid), ref = choix.ref;
+      if (!ref && !cache) {
+        cache = await stockFond(JSON.stringify([uid,tab])).catch(function(){return null;});
+      }
       if (!actif() || travauxFond.has(key)) return;
       if (!ref && typeof cache === 'string' && /^data:image\/(jpeg|png|webp);base64,/.test(cache)) {
         await enregistrerFond(tab,cache,true);
@@ -618,7 +628,7 @@
         return;
       }
       if (ref === photoVue) return;
-      var blob = await db(function(c){return c.storage.from('pieces-jointes').download(dossier(uid,tab)+ref);});
+      var blob = await db(function(c){return c.storage.from('pieces-jointes').download(dossier(uid,choix.tab)+ref);});
       if (!actif() || travauxFond.has(key)) return;
       if (!(blob instanceof Blob) || !/^image\/(webp|png|jpeg)$/.test(blob.type)) throw new Error('Photo illisible');
       montrerFond(blob,ref);
@@ -631,22 +641,22 @@
   window.addEventListener('focus',actualiserFond);
   window.addEventListener('online',actualiserFond);
   document.addEventListener('visibilitychange',actualiserFond);
-  if (A.onChange) A.onChange(function(){if(S.open && cleFond(S.tab)!==fondActif) actualiserFond();});
-  function choisirFond(tab, titre) {
-    var key = cleFond(tab), pending = false;
-    var status = E('p',{role:'status'},'Ce fond suit votre compte admin sur le site et dans l’application BE+. JPEG, PNG ou WebP, 12 Mo maximum.');
+  if (A.onChange) A.onChange(function(){if(S.open && cleFond()!==fondActif) actualiserFond();});
+  function choisirFond(tab) {
+    var key = cleFond(), pending = false;
+    var status = E('p',{role:'status'},'Ce fond s’applique à toutes les rubriques de votre compte admin sur le site et dans l’application BE+. JPEG, PNG ou WebP, 12 Mo maximum.');
     var dlg = E('dialog',{class:'be-picker cba-keep','aria-labelledby':'be-fond-titre'});
     function fermer() { dlg.close(); dlg.remove(); }
     dlg.oncancel = function (e) { e.preventDefault(); fermer(); };
     dlg.onkeydown = function (e) { if (e.key === 'Escape') e.stopPropagation(); };
     async function appliquer(photo) {
-      if (pending || !dlg.open || key !== cleFond(tab)) return;
+      if (pending || !dlg.open || key !== cleFond()) return;
       pending = true;
       status.textContent = 'Enregistrement sur votre compte…';
       try {
         await enregistrerFond(tab,photo,false);
         fermer();
-        if (S.open && key === cleFond(tab)) toast('Fond enregistré sur votre compte.');
+        if (S.open && key === cleFond()) toast('Fond enregistré sur votre compte.');
       } catch (e) {
         pending = false;
         status.textContent = 'Fond non enregistré. Vérifiez votre connexion, le fichier et les droits de stockage.';
@@ -662,7 +672,7 @@
       appliquer(photo);
     }});
     function action(label,fn) { return E('button',{type:'button',class:'cba-x',onclick:fn},label); }
-    add(dlg,[E('div',{class:'cba-row',style:'justify-content:space-between'},E('strong',{id:'be-fond-titre'},'Arrière-plan · '+titre),action('Fermer',fermer)),
+    add(dlg,[E('div',{class:'cba-row',style:'justify-content:space-between'},E('strong',{id:'be-fond-titre'},'Arrière-plan de tout l’espace admin'),action('Fermer',fermer)),
       status, fichier, E('div',{class:'cba-row'},action('Importer ma photo',function () { fichier.click(); }),action('Sans photo',function () { appliquer(null); }))]);
     root.appendChild(dlg); dlg.showModal();
   }
@@ -779,7 +789,7 @@
         E('span', { class: 'cba-burger-i', 'aria-hidden': 'true' }, E('i'), E('i'), E('i')), alerts ? E('span', { class: 'cba-dot' }, String(alerts)) : null),
       E('span', { class: 'cba-brand' }, E('img', { src: 'assets/logo-be.svg', alt: 'BE+', width: '54', height: '32' }), E('span', { class: 'cba-brand-t' }, 'Administration')),
       E('span', { class: 'cba-cur' }, cur[1]),
-      E('button',{type:'button', class:'cba-x be-choose',title:'Changer le fond de cette rubrique',onclick:function () { choisirFond(cur[0],cur[1]); }}, 'Fond'),
+      E('button',{type:'button', class:'cba-x be-choose',title:'Changer le fond de toutes les rubriques',onclick:function () { choisirFond(cur[0]); }}, 'Fond'),
       E('button', { type: 'button', class: 'cba-x', onclick: function () { close(); } }, 'Voir le site ✕')));
     var side = E('aside', { class: 'cba-side' + (S.side ? ' is-open' : ''), 'aria-label': 'Rubriques de l’administration' },
       E('div', { class: 'cba-side-h' },
