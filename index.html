@@ -3172,18 +3172,27 @@ html[data-decor="gazette"] .art-txt { font-family: 'Source Serif 4', Georgia, se
 html[data-decor="gazette"] .art-dek { font-family: 'Source Serif 4', Georgia, serif !important; font-style: italic; font-weight: 400 !important; }
 html[data-decor="gazette"] .art-txt h2 { hyphens: none; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 700; text-transform: none; text-align: left; border-bottom: 1px solid var(--line-2); padding-bottom: .2em; }
 html[data-decor="gazette"] .art-txt p.art-p1::first-letter { float: left; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 700; font-size: 3.6em; line-height: .82; padding: .06em .1em 0 0; color: var(--ink); }
-/* Galerie de fin d’article : une photo entière par page, sans recadrage. */
-.art-gallery { width: 100%; min-width: 0; max-width: 100%; margin: 1.5rem 0 2rem; }
-.art-gallery-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .55rem; margin-bottom: .65rem; }
-.art-gallery-hint { color: var(--text-2); font-size: .85rem; }
-.art-gallery-nav { display: flex; gap: .35rem; }
-.art-gallery-nav button { min-width: 44px; min-height: 44px; padding: 0; border: 1px solid var(--line-2); background: var(--surface); color: var(--ink); cursor: pointer; font-size: 1.25rem; }
-.art-gallery-track { display: flex; width: 100%; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; }
+/* Galerie en éventail : le décor de l’article reste visible entre les photos. */
+.art-gallery { width: 100%; min-width: 0; max-width: 100%; margin: 1.5rem 0 2rem; background: transparent; }
+.art-gallery-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .55rem; margin-bottom: .35rem; }
+.art-gallery-label { color: var(--ink); font-weight: 800; font-size: .95rem; }
+.art-gallery-position { margin-left: auto; color: var(--text-2); font-size: .85rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.art-gallery-nav { display: flex; justify-content: center; gap: .55rem; margin-top: .2rem; }
+.art-gallery-nav button { min-width: 44px; min-height: 44px; padding: 0; border: 1px solid var(--line-2); border-radius: 50%; background: transparent; color: var(--ink); cursor: pointer; font-size: 1.25rem; }
+.art-gallery-track { --gallery-card: 61%; position: relative; display: flex; width: 100%; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; isolation: isolate; }
+.art-gallery-track::-webkit-scrollbar { display: none; }
+.art-gallery-track::before, .art-gallery-track::after { content: ''; flex: 0 0 calc((100% - var(--gallery-card)) / 2); }
 .art-gallery-track:focus-visible, .art-gallery-nav button:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
-.art-gallery-photo { flex: 0 0 100%; min-width: 0; margin: 0; scroll-snap-align: start; scroll-snap-stop: always; }
-.art-gallery-photo img { display: block; width: 100%; height: clamp(14rem, 67vw, 36rem); object-fit: contain; background: var(--surface-2); }
-.art-gallery-photo figcaption { display: flex; align-items: baseline; justify-content: space-between; gap: .75rem; min-height: 2.45rem; padding: .55rem .65rem; background: var(--surface); color: var(--text-2); font-size: .9rem; line-height: 1.4; overflow-wrap: anywhere; }
-.art-gallery-position { margin-left: auto; flex: none; font-variant-numeric: tabular-nums; }
+.art-gallery-photo { flex: 0 0 var(--gallery-card); min-width: 0; position: relative; z-index: 0; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; height: clamp(16rem, 74vw, 37rem); margin: 0; padding-block: .6rem; scroll-snap-align: center; scroll-snap-stop: always; }
+.art-gallery-photo img { display: block; width: auto; height: auto; max-width: 100%; max-height: 100%; border-radius: .65rem; object-fit: contain; opacity: .46; transform: scale(.71); transition: opacity .24s ease, transform .24s ease; }
+.art-gallery-photo[data-pose="active"] { z-index: 2; }
+.art-gallery-photo[data-pose="active"] img { opacity: 1; transform: none; }
+.art-gallery-photo[data-pose="previous"], .art-gallery-photo[data-pose="next"] { z-index: 1; }
+.art-gallery-photo[data-pose="previous"] img { opacity: .76; transform: translateX(37%) scale(.78) rotate(-5deg); }
+.art-gallery-photo[data-pose="next"] img { opacity: .76; transform: translateX(-37%) scale(.78) rotate(5deg); }
+.art-gallery-caption { max-width: 46rem; min-height: 1.5em; margin: .45rem auto .3rem; padding-inline: .5rem; text-align: center; color: var(--text-2); font-size: .9rem; line-height: 1.45; overflow-wrap: anywhere; }
+@media (max-width: 600px) { .art-gallery-track { --gallery-card: 65%; } }
+@media (prefers-reduced-motion: reduce) { .art-gallery-photo img { transition: none; } }
 html[data-decor="gazette"] article img { filter: sepia(.28) contrast(1.03) saturate(.9); }
 html[data-decor="papier"] .art-txt { font-family: 'Source Serif 4', Georgia, serif; }
 /* Gazette : autres articles floutés dans les marges (grand écran seulement) ; au survol ils redeviennent lisibles */
@@ -6483,21 +6492,22 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
               <sc-if value="{{bk.isPub}}" hint-placeholder-val="{{ false }}"><a class="art-pub" href="{{bk.lien}}" target="{{bk.target}}" rel="sponsored noopener"><span class="art-pub-k">Publicité · Partenaire</span><span class="art-pub-c"><sc-if value="{{bk.hasImg}}" hint-placeholder-val="{{ true }}"><span class="art-pub-l" style="background: {{bk.fond}}"><img src="{{bk.img}}" alt="{{bk.nom}}" loading="lazy"></span></sc-if><span class="art-pub-x"><span class="art-pub-n">{{bk.nom}}</span><sc-if value="{{bk.hasTexte}}" hint-placeholder-val="{{ true }}"><span class="art-pub-t">{{bk.texte}}</span></sc-if></span><span class="art-pub-go">Découvrir →</span></span></a></sc-if>
               <sc-if value="{{bk.isImg}}" hint-placeholder-val="{{ false }}"><figure style="margin: 1.6rem 0"><img src="{{bk.src}}" alt="{{bk.t}}" loading="lazy" style="display: block; width: 100%; height: auto"><sc-if value="{{bk.t}}" hint-placeholder-val="{{ false }}"><figcaption style="font-size: 13.5px; color: var(--muted); padding-top: .5rem">{{bk.t}}</figcaption></sc-if></figure></sc-if>
               <sc-if value="{{bk.isGallery}}" hint-placeholder-val="{{ false }}">
-                <section class="art-gallery" aria-label="Galerie photo">
+                <section class="art-gallery" key="{{bk.galleryId}}" aria-label="Galerie photo">
                   <div class="art-gallery-toolbar">
-                    <span class="art-gallery-hint">Balayez ou utilisez les flèches pour voir les photos.</span>
-                    <div class="art-gallery-nav">
-                      <button type="button" aria-label="Photo précédente" onClick="{{bk.previous}}">←</button>
-                      <button type="button" aria-label="Photo suivante" onClick="{{bk.next}}">→</button>
-                    </div>
+                    <span class="art-gallery-label">Galerie photo</span>
+                    <span class="art-gallery-position" aria-live="polite">{{bk.counter}}</span>
                   </div>
-                  <div class="art-gallery-track" role="group" aria-label="Photos de l’article" tabindex="0" onKeyDown="{{bk.key}}">
+                  <div class="art-gallery-track" role="group" aria-label="Photos de l’article, à faire défiler horizontalement" tabindex="0" onKeyDown="{{bk.key}}" onScroll="{{bk.sync}}">
                     <sc-for list="{{bk.gallery}}" as="ph" hint-placeholder-count="0">
-                      <figure class="art-gallery-photo">
+                      <figure class="art-gallery-photo" data-pose="{{ph.pose}}">
                         <img data-gallery-src="{{ph.src}}" alt="{{ph.t}}" loading="lazy" decoding="async">
-                        <figcaption><sc-if value="{{ph.t}}" hint-placeholder-val="{{ true }}"><span>{{ph.t}}</span></sc-if><span class="art-gallery-position">{{ph.position}}</span></figcaption>
                       </figure>
                     </sc-for>
+                  </div>
+                  <div class="art-gallery-caption">{{bk.firstCaption}}</div>
+                  <div class="art-gallery-nav">
+                    <button type="button" aria-label="Photo précédente" onClick="{{bk.previous}}">←</button>
+                    <button type="button" aria-label="Photo suivante" onClick="{{bk.next}}">→</button>
                   </div>
                 </section>
               </sc-if>
@@ -9746,21 +9756,22 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
                     <sc-if value="{{bk.isH}}" hint-placeholder-val="{{ false }}"><div class="ttl" style="font-size: 1.6rem; margin: 1.2em 0 .5em">{{bk.t}}</div></sc-if>
                     <sc-if value="{{bk.isImg}}" hint-placeholder-val="{{ false }}"><figure style="margin: 1.4rem 0"><img src="{{bk.src}}" alt="{{bk.t}}" loading="lazy" style="display: block; width: 100%; height: auto"><sc-if value="{{bk.t}}" hint-placeholder-val="{{ false }}"><figcaption class="rx-muted" style="margin-top: .4rem">{{bk.t}}</figcaption></sc-if></figure></sc-if>
                     <sc-if value="{{bk.isGallery}}" hint-placeholder-val="{{ false }}">
-                      <section class="art-gallery" aria-label="Galerie photo">
+                      <section class="art-gallery" key="{{bk.galleryId}}" aria-label="Galerie photo">
                         <div class="art-gallery-toolbar">
-                          <span class="art-gallery-hint">Balayez ou utilisez les flèches pour voir les photos.</span>
-                          <div class="art-gallery-nav">
-                            <button type="button" aria-label="Photo précédente" onClick="{{bk.previous}}">←</button>
-                            <button type="button" aria-label="Photo suivante" onClick="{{bk.next}}">→</button>
-                          </div>
+                          <span class="art-gallery-label">Galerie photo</span>
+                          <span class="art-gallery-position" aria-live="polite">{{bk.counter}}</span>
                         </div>
-                        <div class="art-gallery-track" role="group" aria-label="Photos de l’article" tabindex="0" onKeyDown="{{bk.key}}">
+                        <div class="art-gallery-track" role="group" aria-label="Photos de l’article, à faire défiler horizontalement" tabindex="0" onKeyDown="{{bk.key}}" onScroll="{{bk.sync}}">
                           <sc-for list="{{bk.gallery}}" as="ph" hint-placeholder-count="0">
-                            <figure class="art-gallery-photo">
+                            <figure class="art-gallery-photo" data-pose="{{ph.pose}}">
                               <img data-gallery-src="{{ph.src}}" alt="{{ph.t}}" loading="lazy" decoding="async">
-                              <figcaption><sc-if value="{{ph.t}}" hint-placeholder-val="{{ true }}"><span>{{ph.t}}</span></sc-if><span class="art-gallery-position">{{ph.position}}</span></figcaption>
                             </figure>
                           </sc-for>
+                        </div>
+                        <div class="art-gallery-caption">{{bk.firstCaption}}</div>
+                        <div class="art-gallery-nav">
+                          <button type="button" aria-label="Photo précédente" onClick="{{bk.previous}}">←</button>
+                          <button type="button" aria-label="Photo suivante" onClick="{{bk.next}}">→</button>
                         </div>
                       </section>
                     </sc-if>

@@ -855,21 +855,48 @@ class Component extends DCLogic {
       while (start && out[start - 1].isImg) start--;
       if (out.length - start > 1) {
         const count = out.length - start;
-        const gallery = out.splice(start).map((photo, i) => Object.assign({}, photo, { position: (i + 1) + ' / ' + count }));
+        const gallery = out.splice(start).map((photo, i) => Object.assign({}, photo, {
+          position: (i + 1) + ' / ' + count, pose: i === 0 ? 'active' : i === 1 ? 'next' : 'away'
+        }));
+        const counter = (i) => String(i + 1).padStart(2, '0') + ' / ' + String(count).padStart(2, '0');
+        const indexOf = (track) => {
+          const center = track.scrollLeft + track.clientWidth / 2;
+          let best = Infinity, active = 0;
+          Array.from(track.children).forEach((slide, i) => {
+            const distance = Math.abs(slide.offsetLeft + slide.offsetWidth / 2 - center);
+            if (distance < best) { best = distance; active = i; }
+          });
+          return active;
+        };
+        const sync = (event) => {
+          const track = event.currentTarget;
+          if (!track.clientWidth) return;
+          const i = indexOf(track), section = track.closest('.art-gallery');
+          if (track.dataset.active === String(i)) return;
+          track.dataset.active = String(i);
+          Array.from(track.children).forEach((slide, n) => {
+            slide.dataset.pose = n === i ? 'active' : n === i - 1 ? 'previous' : n === i + 1 ? 'next' : 'away';
+          });
+          section.querySelector('.art-gallery-position').textContent = counter(i);
+          section.querySelector('.art-gallery-caption').textContent = gallery[i].t;
+        };
         const move = (event, step) => {
           const track = event.currentTarget.closest('.art-gallery').querySelector('.art-gallery-track');
-          const width = track.clientWidth;
-          if (!width) return;
-          const active = Math.max(0, Math.min(count - 1, Math.round(track.scrollLeft / width)));
+          if (!track.clientWidth) return;
+          const active = indexOf(track);
           const next = step === 'first' ? 0 : step === 'last' ? count - 1 : (active + step + count) % count;
+          const slide = track.children[next];
+          const left = slide.offsetLeft + (slide.offsetWidth - track.clientWidth) / 2;
           const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-          track.scrollTo({ left: next * width, behavior: reduce || Math.abs(next - active) > 1 ? 'instant' : 'smooth' });
+          track.scrollTo({ left, behavior: reduce || Math.abs(next - active) > 1 ? 'instant' : 'smooth' });
         };
-        out.push({ isGallery: true, gallery, previous: (e) => move(e, -1), next: (e) => move(e, 1), key: (e) => {
-          const steps = { ArrowLeft: -1, ArrowRight: 1, Home: 'first', End: 'last' };
-          if (e.target !== e.currentTarget || !Object.prototype.hasOwnProperty.call(steps, e.key)) return;
-          e.preventDefault(); move(e, steps[e.key]);
-        } });
+        out.push({ isGallery: true, gallery, galleryId: gallery.map((photo) => photo.src.length + ':' + photo.src.slice(-24)).join('|'), firstCaption: gallery[0].t, counter: counter(0), sync,
+          previous: (e) => move(e, -1), next: (e) => move(e, 1), key: (e) => {
+            const steps = { ArrowLeft: -1, ArrowRight: 1, Home: 'first', End: 'last' };
+            if (e.target !== e.currentTarget || !Object.prototype.hasOwnProperty.call(steps, e.key)) return;
+            e.preventDefault(); move(e, steps[e.key]);
+          }
+        });
       }
     }
     return out;
