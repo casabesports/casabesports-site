@@ -3,9 +3,9 @@
 Format publication Instagram 4:5 (1080 × 1350), thème Marée (bleu de rade, nuit, brume, soleil, herbe), polices BE+ (League Spartan, Barlow Condensed, Mulish).
 
 ## Ce qui existe
-- **Présentation de l'application** (22 diapos) : bien démarrer (ouvrir, installer, créer son compte, code à 6 chiffres, Mon espace), faire le tour, puis l'utilité pour les clubs, associations, entreprises et athlètes, les chiffres réels et les offres.
-- **FAQ BE+** (25 diapos) : découvrir, application, compte, abonnement, clubs, partenaires, participer, données.
-- **Présentations adaptables** (privées, admin seulement) : créées par public, avec les chiffres du site, vos chiffres et vos rendez-vous.
+- **Présentation de l'application** (26 diapos, mise à jour le 2026-12-20) : bien démarrer (ouvrir, installer, créer son compte, code à 6 chiffres, Mon espace), faire le tour (Terrain, Actus et Vidéos, Clubs et Vestiaire, Club House, Jouer et créer, Ma carte et les avantages, Les Échappées et la Bibliothèque), puis l'utilité pour les clubs, associations, entreprises (dont l'espace partenaire) et athlètes, les nouveautés, les chiffres réels et les offres.
+- **FAQ BE+** (32 diapos) : découvrir, application, compte (dont la langue), abonnement, clubs, partenaires (dont les avantages avec Ma carte), participer (points des jeux, Les Échappées), données (Analyse vidéo, BE+ Cloud), Bibliothèque.
+- **Présentations adaptables** (privées, admin seulement) : créées par public, avec les chiffres du site, vos chiffres, vos rendez-vous et une diapo « Nouveau sur BE+ » propre à chaque public. Les présentations déjà enregistrées gardent leur texte : seules les nouvelles partent du modèle à jour.
 
 ## Fichiers
 - `contenus/diapos.js` : textes de la présentation et de la FAQ (modifiables aussi dans Admin › Diapos, la version en ligne passe avant ce fichier, clé `CASA_DIAPOS`).
