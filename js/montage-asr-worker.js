@@ -43,9 +43,14 @@ self.onmessage = async ({ data }) => {
       }
     });
     self.postMessage({ type: 'recognize' });
-    const result = await transcribe(data.audio, {
-      language: 'french', task: 'transcribe', return_timestamps: 'word', chunk_length_s: 25, stride_length_s: 4
-    });
+    const options = { language: 'french', task: 'transcribe', chunk_length_s: 25, stride_length_s: 4 };
+    let result;
+    try {
+      result = await transcribe(data.audio, { ...options, return_timestamps: 'word' });
+    } catch (alignmentError) {
+      // Certains moteurs ONNX ne fournissent pas l'attention nécessaire aux horodatages par mot.
+      result = await transcribe(data.audio, { ...options, return_timestamps: true });
+    }
     self.postMessage({ type: 'result', chunks: Array.isArray(result.chunks) ? result.chunks : [] });
   } catch (e) {
     // Ne jamais relayer d'URL, de média ou de données d'administration.
