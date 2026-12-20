@@ -25,6 +25,32 @@
  */
 window.CASA_ARTICLES = [
 {
+  "id": "pointe-hague-verson-coupe-normandie-2026",
+  "sport": "Football",
+  "tag": "Coupe de Normandie",
+  "date": "20 déc.",
+  "publierLe": "2026-12-20",
+  "creeLe": "2026-12-20",
+  "read": "2 min",
+  "premium": false,
+  "brouillon": false,
+  "format": "compte-rendu",
+  "img": "assets/articles/esph-verson-2026/57.jpg",
+  "alt": "Les joueurs de l’ES Pointe Hague et leur entourage célèbrent la qualification dans le vestiaire à Verson.",
+  "title": "Pointe Hague s’impose à Verson et fait la fête dans le vestiaire",
+  "dek": "L’ES Pointe Hague a éliminé l’AS Verson ce dimanche 20 décembre en Coupe de Normandie. Du tableau blanc aux poings levés, BE+ vous emmène dans le vestiaire des Haguais.",
+  "clubs": [
+    "esph"
+  ],
+  "points": [
+    "Les Haguais se qualifient en déplacement dans le Calvados.",
+    "Six photos pour revivre ce dimanche de coupe de l’intérieur."
+  ],
+  "author": "La rédaction",
+  "credit": "",
+  "body": "Pour tenir sur la photo, le numéro 5 a trouvé la solution. Il s’est couché en travers des genoux de ses coéquipiers, un poing tendu vers l’objectif. Derrière lui, ça se serre encore un peu. Tout le monde veut sa place sur le cliché de la qualification.\n\n## Le feutre et le bonnet\n\nQuelques images plus tôt, le même vestiaire aux murs jaunes a une tout autre allure. Debout devant le tableau blanc, bonnet noir sur la tête, l’entraîneur de Pointe Hague a gardé son manteau. Il tient un feutre à la main. Deux doigts levés, il détaille un point de sa causerie.\n\n![Devant le tableau, l’entraîneur de l’ESPH s’adresse au groupe.](assets/articles/esph-verson-2026/47.jpg)\n\n![Les consignes se précisent, du bout des doigts.](assets/articles/esph-verson-2026/46.jpg)\n\n## Sur le banc, chacun à sa manière\n\nSous les patères, il y a tout juste assez de place pour les épaules. Un joueur a enfilé sa chasuble bleue par-dessus sa doudoune. Son voisin baisse les yeux. Au mur, le maillot numéro 5 attend encore son propriétaire.\n\n![Au premier plan, le regard fixé sur la causerie. Au fond, le numéro 5.](assets/articles/esph-verson-2026/50.jpg)\n\nLe gardien s’est installé derrière la table. Ses gants dépassent sous la table. Devant lui, une gourde aux couleurs du club. Un peu plus loin, un coéquipier en maillot rayé écoute, les bras croisés.\n\n![Le gardien haguais, en blanc, à l’écoute du staff.](assets/articles/esph-verson-2026/43.jpg)\n\n![Les bras croisés sous l’étoile de Pointe Hague.](assets/articles/esph-verson-2026/41.jpg)\n\n## Et maintenant, cherchez le coach\n\nRevenez à la photo de groupe. À droite, tout contre le mur, on retrouve le bonnet noir. Le feutre a disparu. L’entraîneur rit à pleines dents.\n\n> Le détail de la photo • Le numéro 5, encore suspendu au mur pendant la causerie, occupe à lui seul tout le premier plan de la fête.\n\nLes Haguais repartent de Verson avec un rendez-vous de plus à inscrire au calendrier. Ils seront du prochain tour de la Coupe de Normandie.\n\n## La fiche du match\n\n- Dimanche 20 décembre 2026 à Verson\n- Coupe de Normandie seniors\n- AS Verson – ES Pointe Hague\n- Qualification de l’ES Pointe Hague"
+},
+{
   "id": "la-rentree-est-bien-lancee-a-l-athletisme-261005-d0eccc2f",
   "sport": "Athlétisme",
   "tag": "Athlétisme",
