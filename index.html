@@ -1317,7 +1317,7 @@ body:has(.mn-side) .rt-fab { display: none !important; } /* le bouton Retoucher 
 .mn-side .mn-mini .mn-gt { grid-column: 1 / -1; font-size: 10px; padding-bottom: .7rem; }
 .mn-side .mn-mini .mn-sl { padding: .18rem 0; }
 .mn-side .mn-mini .mn-sl::before { display: none; }
-.mn-side .mn-mini .mn-sl-t { font-family: 'Mrs Saint Delafield', cursive; font-style: normal; font-size: clamp(28px, 8.7vw, 35px); font-weight: 400; line-height: 1.28; letter-spacing: .015em; -webkit-text-stroke: .35px currentColor; text-transform: none; color: #f6f2e9; }
+.mn-side .mn-mini .mn-sl-t { font-family: 'Caveat', cursive; font-style: normal; font-size: clamp(21px, 6.45vw, 27px); font-weight: 500; line-height: 1.42; letter-spacing: 0; text-transform: none; color: #f6f2e9; }
 .mn-side .mn-mini .mn-sl:hover .mn-sl-t { color: var(--gold-text); }
 .mn-side .mn-mini .mn-sl-a { display: none; }
 .mn-side .mn-mini .mn-gt.mn-gt-btn { width: 100%; background: none; border: 0; margin: 0; font-family: var(--bn-font); font-style: normal; font-size: 10px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; min-height: 36px; color: var(--gold-text); text-align: left; cursor: pointer; padding: 0 0 .5rem; }
@@ -4232,6 +4232,20 @@ html[data-decor="papier"] .art-txt { font-family: 'Source Serif 4', Georgia, ser
 .ca-r { display: block; padding: .15rem .3rem .3rem; font: 600 11px/1.2 'Barlow Condensed', sans-serif; text-transform: uppercase; letter-spacing: .08em; color: #f2b33d; min-height: 1.2em; }
 .ca-new { position: absolute; top: 10px; right: 10px; padding: 3px 6px; background: #fff; color: #10283a; font: 800 10px/1 'Barlow Condensed', sans-serif; text-transform: uppercase; letter-spacing: .08em; }
 /* album à vignettes */
+.card-perks { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 13rem),1fr)); gap: .45rem; }
+.card-perks sc-for { display: contents; }
+.card-perks button { display: grid; grid-template-columns: 30px minmax(0,1fr); align-content: center; gap: .1rem .55rem; min-height: 48px; padding: .48rem; background: var(--surface-2); color: var(--text); border: 1px solid var(--line); cursor: pointer; text-align: left; overflow-wrap: anywhere; }
+.card-perks button:is(:hover,:focus-visible) { border-color: var(--gold-text); }
+.card-perks .ttl { grid-row: span 2; display: grid; place-items: center; align-self: center; height: 30px; color: #fff; font-size: 14px; }
+.card-perks strong { font-size: 13px; font-weight: 800; line-height: 1.25; }
+.card-perks .cond { font-size: 11px; }
+.card-perks .perk-info { grid-column: 1/-1; color: var(--text-2); font-size: 12px; line-height: 1.3; }
+.card-perks .perk-info:empty { display: none; }
+@media(max-width: 520px) {
+  .card-perks { grid-template-columns: repeat(auto-fit,minmax(min(100%, 8.6rem),1fr)); }
+  .card-perks button { grid-template-columns: 22px minmax(0,1fr); column-gap: .35rem; padding: .38rem; }
+  .card-perks .ttl { height: 22px; font-size: 12px; }
+}
 .al-head { display: flex; justify-content: space-between; align-items: baseline; gap: .6rem; flex-wrap: wrap; }
 .al-cpt { font-size: 13px; color: var(--muted); }
 .al-cpt b { color: var(--text); font-size: 16px; }
@@ -12263,7 +12277,16 @@ img, video, canvas, svg { max-width: 100%; }
           </div>
           <div style="background: var(--surface); border: 1px solid var(--line); border-radius: 0; padding: 1.1rem 1.2rem">
             <div class="eb" style="font-size: 13px; margin-bottom: .75rem">Mes avantages partenaires</div>
-            <sc-for list="{{chMe.perks}}" as="pk" hint-placeholder-count="3"><button type="button" onClick="{{pk.open}}" style="display: flex; gap: .7rem; align-items: center; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line); padding: .55rem 0; cursor: pointer; color: var(--text)"><span class="ttl" style="width: 38px; height: 38px; border-radius: 0; background: {{pk.color}}; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 15px; flex: none">{{pk.mono}}</span><span style="flex: 1"><span style="display: block; font-weight: 800">{{pk.name}}</span><span style="font-size: 13px; color: var(--muted)">{{pk.perk}}</span></span><span class="cond" style="font-size: 11px; color: {{pk.stColor}}">{{pk.status}}</span></button></sc-for>
+            <div class="card-perks">
+              <sc-for list="{{chMe.perks}}" as="pk" hint-placeholder-count="3">
+                <button type="button" onClick="{{pk.open}}">
+                  <span class="ttl" style="background: {{pk.color}}">{{pk.mono}}</span>
+                  <strong>{{pk.name}}</strong>
+                  <span class="cond" style="color: {{pk.stColor}}">{{pk.status}}</span>
+                  <span class="perk-info">{{pk.perk}}</span>
+                </button>
+              </sc-for>
+            </div>
           </div>
         </div>
       </div>
