@@ -2334,6 +2334,7 @@
     var m = /^(?:(\d{2,}):)?([0-5]\d):([0-5]\d)[.,](\d{3})$/.exec(raw);
     return m ? Number(m[1] || 0) * 3600 + Number(m[2]) * 60 + Number(m[3]) + Number(m[4]) / 1000 : NaN;
   }
+  var MONTAGE_CAPTION_LIMIT = 400;
   function videoCaptionText(raw) {
     return String(raw || '').replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 180);
   }
@@ -2348,7 +2349,7 @@
       var text = videoCaptionText(lines.slice(ix + 1).join(' ').replace(/<[^<>]*>/g, '').replace(/&(?:amp|lt|gt|nbsp);/g, function (e) {
         return { '&amp;':'&', '&lt;':'<', '&gt;':'>', '&nbsp;':' ' }[e];
       }));
-      if (!Number.isFinite(from) || !Number.isFinite(to) || to <= from || !text || out.length >= 100) { skipped++; return; }
+      if (!Number.isFinite(from) || !Number.isFinite(to) || to <= from || !text || out.length >= MONTAGE_CAPTION_LIMIT) { skipped++; return; }
       out.push({ from: from, to: to, text: text });
     });
     return { cues: out.sort(function (a,b) { return a.from-b.from; }), skipped: skipped };
@@ -2356,12 +2357,46 @@
   function videoCaptionAt(list, sec) {
     return list.filter(function (c) { return c.from <= sec && sec < c.to; }).map(function (c) { return c.text; }).join(' ');
   }
-  function paintVideoCaption(ctx, w, h, list, sec) {
+  var MONTAGE_CAPTION_FONTS = {
+    arial: ['Arial','Arial, sans-serif'], verdana: ['Verdana','Verdana, sans-serif'],
+    georgia: ['Georgia','Georgia, serif'], courier: ['Courier New','"Courier New", monospace']
+  };
+  function montageCaptionReviewText(lines) {
+    return lines.map(function (line, i) {
+      var text = line.text.trim().replace(/\s+([,.…])/g, '$1').replace(/(['’])\s+/g, '$1')
+        .replace(/\s+([:;!?])/g, '\u202f$1');
+      if (!i || /[.!?…][»"’)]?$/.test(lines[i - 1].text.trim())) {
+        text = text.replace(/^(\P{L}*)(\p{L})/u, function (_, pre, letter) { return pre + letter.toLocaleUpperCase('fr'); });
+      }
+      return text;
+    }).join('\n');
+  }
+  // Un seul champ pour relire le discours; à nombre égal de lignes, les repères sont exacts.
+  function montageCaptionReviewCues(original, raw) {
+    var lines = raw.replace(/\r\n?/g, '\n').split('\n');
+    if (!raw.trim()) return null;
+    if (lines.length !== original.length) {
+      // Si le texte a été recollé en bloc, répartir les mots selon les lignes d'origine.
+      var words = raw.trim().split(/\s+/), sizes = original.map(function (c) { return c.text.split(/\s+/).length; });
+      var total = sizes.reduce(function (a,b) { return a+b; }, 0), done = 0, index = 0;
+      lines = sizes.map(function (size) {
+        done += size;
+        var end = Math.round(done * words.length / total), line = words.slice(index, end).join(' ');
+        index = end; return line;
+      });
+    }
+    if (lines.some(function (line) { return line.replace(/\s+/g, ' ').trim().length > 180; })) return null;
+    return original.map(function (c, i) { return { from:c.from, to:c.to, text:videoCaptionText(lines[i]) }; })
+      .filter(function (c) { return !!c.text; });
+  }
+  function paintVideoCaption(ctx, w, h, list, sec, look, rasterScale) {
     var text = videoCaptionAt(list, sec);
     if (!text) return;
-    var size = Math.max(12, Math.round(Math.min(w * .061, h * .074))), words;
+    var font = MONTAGE_CAPTION_FONTS[look.font][1], ratio = look.size / 100;
+    var minimum = 10 * (rasterScale || 1);
+    var size = Math.max(minimum, Math.round(Math.min(w * .061, h * .074) * ratio)), words;
     var wrap = function () {
-      ctx.font = '700 ' + size + 'px Arial, sans-serif';
+      ctx.font = '700 ' + size + 'px ' + font;
       var max = w * .84, lines = [], line = '';
       words.forEach(function (word) {
         var next = line ? line + ' ' + word : word;
@@ -2377,7 +2412,7 @@
       return lines;
     };
     ctx.save(); words = text.split(' '); var lines = wrap();
-    while (lines.length > 4 && size > 10) { size -= 2; lines = wrap(); }
+    while (lines.length > 4 && size > minimum) { size = Math.max(minimum, size - 2); lines = wrap(); }
     if (lines.length > 5) { lines = lines.slice(0, 5); lines[4] = lines[4].slice(0, -1) + '…'; }
     var step = size * 1.24, inset = Math.round(size * .35), top = h - Math.max(h * .09, 8) - lines.length * step;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -2556,7 +2591,7 @@
         current.to = Math.max(current.to, to);
         current.text += (/^[.,!?;:%)’”]/.test(words) || /['’]$/.test(current.text) ? '' : ' ') + words;
       }
-      if (current.to - current.from >= 2.5 && /[.!?]$/.test(current.text)) add();
+      if (/[.!?…][»"’)]?$/.test(current.text)) add();
     }
     add();
     return cues.sort(function (a,b) { return a.from - b.from; });
@@ -2622,10 +2657,32 @@
     var cueKey = src.origin + src.pathname;
     if (!cueCache.has(cueKey) && cueCache.size >= 8) cueCache.delete(cueCache.keys().next().value);
     var captions = cueCache.get(cueKey) || [];
-    var captionCanvasPreview = E('div', { hidden:true, 'aria-hidden':'true', style:'position:absolute;bottom:max(15%,42px);left:8%;right:8%;text-align:center;pointer-events:none;color:#fff;font-weight:700;font-size:clamp(13px,3vw,20px);line-height:1.28' });
-    var captionPreviewWords = E('span', { style:'background:rgba(0,0,0,.8);padding:.16em .4em;box-decoration-break:clone;-webkit-box-decoration-break:clone;overflow-wrap:anywhere' });
-    captionCanvasPreview.appendChild(captionPreviewWords);
+    var styles = S.videoMontageCaptionLooks || (S.videoMontageCaptionLooks = new Map());
+    var captionLook = styles.get(cueKey) || { font:'arial', size:100 };
+    var captionFont = E('select', { class:'cba-in', 'aria-label':'Police des sous-titres', style:'min-height:44px;max-width:100%' },
+      Object.keys(MONTAGE_CAPTION_FONTS).map(function (key) {
+        return E('option', { value:key, selected:key === captionLook.font }, MONTAGE_CAPTION_FONTS[key][0]);
+      }));
+    var captionSize = E('select', { class:'cba-in', 'aria-label':'Taille des sous-titres', style:'min-height:44px;max-width:100%' },
+      [[75,'Petite · 75 %'],[100,'Standard · 100 %'],[125,'Grande · 125 %'],[150,'Très grande · 150 %']].map(function (o) {
+        return E('option', { value:String(o[0]), selected:o[0] === captionLook.size }, o[1]);
+      }));
+    function changeCaptionLook() {
+      if (closed || recording || applying) return;
+      var hadOutput = !!out;
+      captionLook = { font:captionFont.value, size:Number(captionSize.value) };
+      if (!styles.has(cueKey) && styles.size >= 8) styles.delete(styles.keys().next().value);
+      styles.set(cueKey, captionLook);
+      clearOutput(); syncVideoCaption(); buttons();
+      if (hadOutput) show('Style des sous-titres modifié. Recréez la coupe pour mettre à jour le fichier.');
+    }
+    captionFont.addEventListener('change', changeCaptionLook);
+    captionSize.addEventListener('change', changeCaptionLook);
+    var captionCanvasPreview = E('canvas', { class:'cba-caption-preview', hidden:true, 'aria-hidden':'true',
+      style:'position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);pointer-events:none' });
     var previewFrame = E('div', { style:'position:relative;background:#10283a' }, media, captionCanvasPreview);
+    var captionResize = typeof ResizeObserver === 'function' ? new ResizeObserver(syncVideoCaption) : null;
+    if (captionResize) captionResize.observe(media);
     var cueText = E('textarea', { class:'cba-in', rows:2, maxlength:180, placeholder:'Saisir le texte à afficher' });
     var cueStart = E('input', { class:'cba-in', type:'number', min:0, step:'.01', value:'0', style:'width:7rem' });
     var cueEnd = E('input', { class:'cba-in', type:'number', min:0, step:'.01', value:'2', style:'width:7rem' });
@@ -2638,30 +2695,47 @@
       if (!cueStart.value || !cueEnd.value || !text || from < 0 || !Number.isFinite(from) || !Number.isFinite(to) || to <= from || to > media.duration + .001) {
         cueStatus.textContent = 'Saisissez un texte et des repères valides dans la durée de la vidéo.'; return;
       }
-      if (!cueEdit && captions.length >= 100) { cueStatus.textContent = 'La limite est de 100 sous-titres.'; return; }
+      if (!cueEdit && captions.length >= MONTAGE_CAPTION_LIMIT) { cueStatus.textContent = 'La limite est de ' + MONTAGE_CAPTION_LIMIT + ' sous-titres.'; return; }
       if (cueEdit) { cueEdit.from = from; cueEdit.to = to; cueEdit.text = text; }
       else captions.push({ from:from, to:to, text:text });
       clearCueEdit(); updateCueList(); cueStatus.textContent = 'Sous-titre synchronisé avec le repère de la vidéo source.';
     });
     var cueReset = action('Nouvelle ligne', function () { if (!recording && !applying) clearCueEdit(); });
-    var asrJob = null, asrSuggestions = [];
+    var asrJob = null, captionReview = null;
     var asrAvailable = !!(window.Worker && window.AbortController && window.WebAssembly && (window.OfflineAudioContext || window.webkitOfflineAudioContext));
     var asrStatus = E('p', { class:'cba-sub', role:'status' });
     var asrStart = action('Générer les sous-titres', startAsr);
     var asrCancel = action('Annuler la génération', function () { disposeAsr('Génération annulée. Vos sous-titres sont conservés.'); });
-    var asrApply = action('Ajouter les propositions', applyAsr);
+    var reviewText = E('textarea', { class:'cba-in', 'aria-label':'Transcription complète', rows:8, maxlength:72000, spellcheck:true, lang:'fr',
+      style:'display:block;width:100%;margin-top:.3rem;resize:vertical;line-height:1.55', placeholder:'Relisez et corrigez le discours ici.' });
+    var reviewStart = action('Relire tout le texte', function () { openCaptionReview(captions, false); });
+    var reviewSave = action('Valider la transcription', applyCaptionReview, true);
+    var reviewCancel = action('Annuler la relecture', function () {
+      captionReview = null; reviewText.value = ''; buttons();
+      asrStatus.textContent = 'Relecture annulée. Les sous-titres déjà validés sont conservés.';
+      if (!reviewStart.disabled) reviewStart.focus(); else asrStart.focus();
+    });
+    var reviewBox = E('section', { class:'cba-card', hidden:true, style:'margin-top:.45rem' },
+      E('label', {}, 'Transcription complète', reviewText),
+      E('p', { class:'cba-sub', style:'margin:.4rem 0' },
+        'Corrigez le texte en une fois. Gardez les sauts de ligne pour conserver la synchronisation exacte. Si vous recollez un paragraphe, BE+ répartit les mots sur les repères existants.'),
+      row(reviewSave, reviewCancel));
     var asrSection = E('div', { class:'cba-note', style:'margin:.55rem 0' },
       E('strong', {}, 'Génération automatique · français'),
-      E('p', { class:'cba-sub', style:'margin:.3rem 0' }, 'La transcription se fait sur cet appareil. Au premier lancement, le moteur se télécharge (environ 100 Mo). Le son reste sur cet appareil. Relisez le texte, surtout les noms propres.'),
-      row(asrStart, asrCancel, asrApply), asrStatus);
+      E('p', { class:'cba-sub', style:'margin:.3rem 0' }, 'La transcription se fait sur cet appareil. Au premier lancement, le moteur se télécharge (environ 100 Mo). Le son reste sur cet appareil.'),
+      row(asrStart, asrCancel, reviewStart), reviewBox, asrStatus);
     function asrButtons(ready, lock) {
-      asrStart.disabled = lock || !ready || !asrAvailable || !!asrJob;
+      asrStart.disabled = lock || !ready || !asrAvailable || !!asrJob || !!captionReview;
       asrCancel.hidden = !asrJob;
       asrCancel.style.display = asrJob ? '' : 'none';
-      asrApply.style.display = asrSuggestions.length && !asrJob ? '' : 'none';
-      asrStart.style.display = asrJob ? 'none' : '';
-      asrApply.hidden = !asrSuggestions.length;
-      asrApply.disabled = lock || !!asrJob;
+      asrStart.style.display = asrJob || captionReview ? 'none' : '';
+      reviewStart.hidden = !captions.length || !!captionReview || !!asrJob;
+      reviewStart.style.display = reviewStart.hidden ? 'none' : '';
+      reviewStart.disabled = lock || !ready || reviewStart.hidden;
+      reviewBox.hidden = !captionReview;
+      reviewBox.style.display = captionReview ? '' : 'none';
+      reviewSave.disabled = reviewCancel.disabled = lock || !!asrJob;
+      reviewText.disabled = lock;
     }
     function disposeAsr(message) {
       var job = asrJob; asrJob = null;
@@ -2676,7 +2750,7 @@
       }
     }
     function startAsr() {
-      if (closed || recording || applying || asrJob || !asrAvailable || !isAdmin() || S.setup !== 'ok') return;
+      if (closed || recording || applying || asrJob || captionReview || !asrAvailable || !isAdmin() || S.setup !== 'ok') return;
       var duration = media.duration;
       if (!Number.isFinite(duration) || duration <= 0 || duration > MONTAGE_ASR_LIMIT) {
         asrStatus.textContent = 'La génération locale accepte des sources de 10 minutes maximum. Le VTT reste disponible.'; return;
@@ -2708,9 +2782,9 @@
           else if (data.type === 'recognize') asrStatus.textContent = 'Transcription locale en français… Gardez cette page ouverte.';
           else if (data.type === 'error') disposeAsr('La transcription locale n’a pas abouti. Réessayez sur ordinateur avec une connexion stable, ou importez un fichier VTT.');
           else if (data.type === 'result') {
-            asrSuggestions = montageAsrCues(data.chunks, duration);
-            disposeAsr(asrSuggestions.length ? asrSuggestions.length + ' proposition(s). Ajoutez-les pour les relire et les corriger ; vos lignes existantes seront conservées.' :
-              'Aucune parole horodatée n’a été reconnue. Vous pouvez saisir les paroles ou importer un fichier VTT.');
+            var suggestions = montageAsrCues(data.chunks, duration);
+            disposeAsr(suggestions.length ? '' : 'Aucune parole horodatée n’a été reconnue. Vous pouvez saisir les paroles ou importer un fichier VTT.');
+            if (suggestions.length) openCaptionReview(suggestions, true);
           }
         };
         worker.postMessage({ audio: audio }, [audio.buffer]);
@@ -2721,30 +2795,53 @@
         disposeAsr(isExpected ? message : 'Impossible de préparer la piste. Rouvrez ce brouillon ou importez un fichier VTT.');
       });
     }
-    function applyAsr() {
-      if (closed || recording || applying || asrJob || !asrSuggestions.length || !isAdmin() || S.setup !== 'ok') return;
-      var found = asrSuggestions, added = [];
-      found.forEach(function (cue) {
-        if (captions.length + added.length >= 100 || captions.concat(added).some(function (old) { return old.from < cue.to && cue.from < old.to; })) return;
-        added.push(cue);
-      });
-      asrSuggestions = [];
-      if (added.length) { captions = captions.concat(added); updateCueList(); }
+    function openCaptionReview(lines, generated) {
+      if (closed || recording || applying || asrJob || captionReview || !lines.length || !isAdmin() || S.setup !== 'ok') return;
+      var count = generated ? Math.min(MONTAGE_CAPTION_LIMIT - captions.length, lines.length) : lines.length;
+      if (!count) { asrStatus.textContent = 'La limite est atteinte. Relisez le texte existant.'; buttons(); return; }
+      captionReview = { lines:lines.slice(0,count), generated:generated };
+      reviewText.value = montageCaptionReviewText(captionReview.lines);
+      asrStatus.textContent = (count < lines.length ? 'Seules les ' + count + ' premières lignes tiennent dans la limite du montage. ' : '') +
+        'Relisez le discours et corrigez les noms ou les mots mal entendus, puis validez. Rien ne sera publié.';
       buttons();
-      asrStatus.textContent = added.length + ' sous-titre(s) ajouté(s), ' + (found.length - added.length) + ' ignoré(s) (chevauchement ou limite de 100). Rien n’a été remplacé.';
+      reviewText.focus();
+      reviewText.setSelectionRange(0,0);
+    }
+    function applyCaptionReview() {
+      if (closed || recording || applying || asrJob || !captionReview || !isAdmin() || S.setup !== 'ok') return;
+      var corrected = montageCaptionReviewCues(captionReview.lines, reviewText.value);
+      if (!corrected || !corrected.length) {
+        asrStatus.textContent = 'Gardez au moins une ligne de texte et un maximum de 180 caractères par ligne.';
+        reviewText.focus(); return;
+      }
+      var added = [];
+      if (captionReview.generated) {
+        corrected.forEach(function (cue) {
+          if (captions.length + added.length >= MONTAGE_CAPTION_LIMIT || captions.concat(added).some(function (old) { return old.from < cue.to && cue.from < old.to; })) return;
+          added.push(cue);
+        });
+        if (added.length) captions = captions.concat(added);
+      } else {
+        captions = corrected; added = corrected;
+      }
+      captionReview = null; reviewText.value = ''; clearCueEdit(); updateCueList();
+      var skipped = corrected.length - added.length;
+      asrStatus.textContent = 'Transcription validée : ' + added.length + ' sous-titre(s).' +
+        (skipped ? ' ' + skipped + ' ligne(s) conservées dans leur version existante ou ignorées en cas de chevauchement.' : '');
+      if (!reviewStart.disabled) reviewStart.focus(); else asrStart.focus();
     }
 
     var cueFile = E('input', { type:'file', accept:'.vtt,text/vtt', 'aria-label':'Fichier de sous-titres VTT', style:'max-width:100%', onchange:function () {
       var f = cueFile.files && cueFile.files[0]; cueFile.value = '';
-      if (!f || recording || applying) return;
+      if (!f || recording || applying || captionReview || asrJob) return;
       if (!/\.vtt$/i.test(f.name) || f.size > 256 * 1024 || !Number.isFinite(media.duration)) {
         cueStatus.textContent = 'Choisissez un fichier .vtt de moins de 256 Ko, après le chargement de la vidéo.'; return;
       }
       f.text().then(function (raw) {
-        if (closed || recording || applying) return;
+        if (closed || recording || applying || captionReview || asrJob) return;
         var parsed = videoCaptionVtt(raw, media.duration);
         if (!parsed.cues.length) { cueStatus.textContent = 'Aucun sous-titre VTT valide pour cette vidéo.'; return; }
-        var available = 100 - captions.length, incoming = parsed.cues.slice(0, available);
+        var available = MONTAGE_CAPTION_LIMIT - captions.length, incoming = parsed.cues.slice(0, available);
         var added = incoming.filter(function (c) { return !captions.some(function (old) { return old.from === c.from && old.to === c.to && old.text === c.text; }); });
         captions = captions.concat(added);
         updateCueList(); cueStatus.textContent = added.length + ' sous-titre(s) importé(s) ; les lignes existantes sont conservées.';
@@ -2758,7 +2855,8 @@
     var captionEditor = E('details', { class:'cba-card', style:'margin:.7rem 0' },
       E('summary', { style:'font-weight:750;cursor:pointer' }, 'Sous-titres'),
       E('p', { class:'cba-sub' }, 'Ajoutez les sous-titres sur le temps de la vidéo source. Ils s’affichent à l’aperçu et sont incrustés dans le fichier exporté. Les parties coupées n’apparaissent pas.'),
-      asrSection, cueControls);
+      row(E('label', {}, 'Police ',captionFont), E('label', {}, 'Taille ',captionSize)),
+      asrSection, E('details', { style:'margin-top:.6rem' }, E('summary', { style:'cursor:pointer' }, 'Ajuster les repères ou importer un VTT'), cueControls));
     function clearCueEdit() {
       cueEdit = null; cueText.value = ''; cueAdd.textContent = 'Ajouter le sous-titre';
       var t = Number(media.currentTime || 0);
@@ -2776,13 +2874,25 @@
       clearOutput(); syncVideoCaption(); buttons();
     }
     function syncVideoCaption() {
-      var t = videoCaptionAt(captions, media.currentTime);
-      captionCanvasPreview.hidden = !t;
-      if (captionPreviewWords.textContent !== t) captionPreviewWords.textContent = t;
+      var sec = media.currentTime, t = videoCaptionAt(captions, sec);
+      var scale = Math.min(media.clientWidth / media.videoWidth, media.clientHeight / media.videoHeight);
+      if (!t || !Number.isFinite(scale) || scale <= 0) { captionCanvasPreview.hidden = true; return; }
+      var w = Math.max(1, Math.round(media.videoWidth * scale));
+      var h = Math.max(1, Math.round(media.videoHeight * scale));
+      var pixels = Math.min(2, window.devicePixelRatio || 1);
+      var pw = Math.round(w * pixels), ph = Math.round(h * pixels);
+      captionCanvasPreview.style.width = w + 'px'; captionCanvasPreview.style.height = h + 'px';
+      if (captionCanvasPreview.width !== pw) captionCanvasPreview.width = pw;
+      if (captionCanvasPreview.height !== ph) captionCanvasPreview.height = ph;
+      var ctx = captionCanvasPreview.getContext('2d');
+      if (!ctx) return;
+      ctx.clearRect(0,0,pw,ph);
+      paintVideoCaption(ctx,pw,ph,captions,sec,captionLook,pixels);
+      captionCanvasPreview.hidden = false;
     }
     function montageFrame(ctx, decoder, w, h) {
       ctx.drawImage(decoder, 0, 0, w, h);
-      paintVideoCaption(ctx, w, h, captions, decoder.currentTime);
+      paintVideoCaption(ctx, w, h, captions, decoder.currentTime, captionLook);
     }
     var dlg = E('div', { class: 'cba-modal cba-keep cba-montage', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'cba-montage-title' },
       E('div', { class: 'cba-crop', style: 'max-height:calc(100dvh - 2rem);overflow:auto;width:min(760px,100%);box-sizing:border-box' },
@@ -2812,7 +2922,9 @@
     dlg.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') { e.stopPropagation(); close(); return; }
       if (e.key === 'Tab') {
-        var items = Array.from(dlg.querySelectorAll('button:not([disabled]):not([hidden]),input:not([disabled]),select:not([disabled]),a:not([hidden]),video:not([hidden])'));
+        var items = Array.from(dlg.querySelectorAll('button,input,textarea,select,summary,a,video')).filter(function (el) {
+          return !el.matches(':disabled') && !el.hidden && el.getClientRects().length;
+        });
         if (!items.length) return;
         if ((e.shiftKey && document.activeElement === items[0]) || (!e.shiftKey && document.activeElement === items[items.length - 1])) {
           e.preventDefault(); items[e.shiftKey ? items.length - 1 : 0].focus();
@@ -2824,15 +2936,16 @@
 
     function show(t) { if (!closed) note.textContent = t; }
     function buttons() {
-      cueControls.disabled = recording || applying;
+      cueControls.disabled = recording || applying || !!captionReview || !!asrJob;
+      captionFont.disabled = captionSize.disabled = recording || applying;
       var ready = Number.isFinite(media.duration) && !!media.videoWidth, lock = recording || applying;
       markA.disabled = markB.disabled = see.disabled = more.disabled = !ready || lock;
       Array.from(list.querySelectorAll('button')).forEach(function (b) { b.disabled = lock; });
       posA.disabled = posB.disabled = lock;
-      make.disabled = !ready || lock || !canRecord || !!asrJob;
+      make.disabled = !ready || lock || !canRecord || !!asrJob || !!captionReview;
       quality.disabled = !ready || lock || !canRecord;
       fileLink.hidden = !out || lock;
-      if (save) { save.hidden = !out; save.disabled = lock || !!asrJob; }
+      if (save) { save.hidden = !out; save.disabled = lock || !!asrJob || !!captionReview; }
       asrButtons(ready, lock);
       closeButton.disabled = applying;
     }
@@ -2894,18 +3007,19 @@
     function close() {
       if (applying || closed) return;
       closed = true; if (cancelRecording) cancelRecording(); if (asrJob) disposeAsr();
+      if (captionResize) captionResize.disconnect();
       media.pause(); media.removeAttribute('src'); clearOutput(); dlg.remove();
       if (originalFocus && originalFocus.isConnected) originalFocus.focus();
     }
     function apply() {
-      if (!out || recording || applying || asrJob || !isAdmin() || S.setup !== 'ok') return;
+      if (!out || recording || applying || asrJob || captionReview || !isAdmin() || S.setup !== 'ok') return;
       applying = true; buttons(); show('Enregistrement dans le brouillon…');
       Promise.resolve().then(function () { return useFile(out); }).then(function (accepted) {
         applying = false; if (accepted === false) { buttons(); show('Le fichier n’a pas été appliqué au brouillon.'); } else close();
       }).catch(function () { applying = false; buttons(); show('La coupe n’a pas été enregistrée. Téléchargez-la ou réessayez.'); });
     }
     function record() {
-      var parts = chosenParts(); if (!parts || recording || applying || asrJob || !canRecord || !isAdmin() || S.setup !== 'ok') return;
+      var parts = chosenParts(); if (!parts || recording || applying || asrJob || captionReview || !canRecord || !isAdmin() || S.setup !== 'ok') return;
       var range = parts[0], segmentIndex = 0, elapsed = 0, moving = false;
       var totalDuration = parts.reduce(function (n, p) { return n + p[1] - p[0]; }, 0);
       var selectedQuality = quality.value;
@@ -3158,9 +3272,13 @@
     }).then(function (rows) { if (S.videoEditorialDrafts === st && isAdmin()) st.rows = rows || []; }, function () { st.error = true; })
       .then(function () { st.loading = false; if (S.key === 'CASA_VIDEOS' && isAdmin()) render(); });
   }
+  function releaseDraftReplacePreview(val) {
+    if (val && val.replaceObjectUrl) { URL.revokeObjectURL(val.replaceObjectUrl); val.replaceObjectUrl = ''; val.replaceObjectFile = null; }
+  }
   function videoDraftRow(st, row) {
     var val = st.active === row.id ? st.edit : null;
     function open() {
+      releaseDraftReplacePreview(st.edit);
       if (val) { st.active = ''; st.edit = null; render(); return; }
       st.edits = st.edits || Object.create(null);
       st.active = row.id; st.edit = st.edits[row.id] || (st.edits[row.id] = { title: row.titre, dek: row.description, note: '', file: null }); render();
@@ -3212,6 +3330,143 @@
       }, function () { val.note = 'L’envoi du montage a échoué. Réessayez sans quitter cet écran.'; })
         .then(function () { val.busy = false; if (S.key === 'CASA_VIDEOS' && isAdmin()) render(); });
     }
+    function replaceSourcePanel() {
+      if (!val) return null;
+      var uid = st.uid;
+      var folder = 'redaction/' + uid + '/videos';
+      var validName = /^admin-import-[a-z0-9-]+\.(mp4|mov|webm)$/;
+      function current() {
+        return isAdmin() && S.setup === 'ok' && S.key === 'CASA_VIDEOS' && A.user && A.user.id === uid &&
+          S.videoEditorialDrafts === st && st.active === row.id && st.edit === val;
+      }
+      function draw() { if (current()) render(); }
+      function loadChoices() {
+        if (!current() || val.replaceLoading) return;
+        val.replaceLoading = true; val.replaceError = false; val.replaceListed = true; draw();
+        A.db(function (c) {
+          var bucket = c.storage.from('site');
+          return bucket.list(folder, { limit: 100, search: 'admin-import-', sortBy: { column: 'created_at', order: 'desc' } }).then(function (r) {
+            if (r.error) return r;
+            return { data: (r.data || []).filter(function (x) { return x && x.id && validName.test(x.name) && folder + '/' + x.name !== row.source_path; }).map(function (x) {
+              var path = folder + '/' + x.name;
+              return { path: path, url: bucket.getPublicUrl(path).data.publicUrl,
+                title: x.name.replace(/^admin-import-/, '').replace(/-[a-f0-9]{32}\.(mp4|mov|webm)$/, '').replace(/-/g, ' ') };
+            }) };
+          });
+        }).then(function (list) { if (current()) val.replaceChoices = list || []; }, function () { val.replaceError = true; })
+          .then(function () { val.replaceLoading = false; draw(); });
+      }
+      function selectFile(file) {
+        if (!file || !current() || val.busy) return;
+        val.replaceFile = null; val.replaceChoice = null; val.replaceUploaded = null; val.replaceDuration = null;
+        var fmt = adminVideoFormat(file);
+        if (!fmt || !file.size || file.size > ADMIN_VIDEO_MAX) {
+          val.replaceNote = 'Choisissez un MP4, MOV ou WebM non vide de 50 Mio maximum.';
+        } else { val.replaceFile = file; val.replaceNote = ''; }
+        draw();
+      }
+      function replaceSource() {
+        if (!current() || val.busy || !/^[a-f0-9-]+$/.test(uid) || (!val.replaceChoice && !val.replaceFile)) return;
+        var now = new Date().toISOString(), expected = row.modifie_le, file = val.replaceFile;
+        var duration = val.replaceDuration > 0 ? val.replaceDuration : null;
+        var previous = row.source_path;
+        var next = val.replaceChoice || val.replaceUploaded;
+        if (next && (next.path === previous || next.path.indexOf(folder + '/') !== 0 || !validName.test(next.path.slice(folder.length + 1)))) return;
+        val.busy = true; val.replaceNote = 'Enregistrement du remplacement…'; draw();
+        var replacement = next ? Promise.resolve(next) : Promise.resolve().then(function () {
+          if (!current()) throw new Error('Brouillon fermé.');
+          var ext = adminVideoFormat(file), bytes = new Uint8Array(16);
+          if (!ext || !file.size || file.size > ADMIN_VIDEO_MAX || !A.uploadArticleVideo) throw new Error('Fichier invalide.');
+          window.crypto.getRandomValues(bytes);
+          var nonce = Array.from(bytes, function (n) { return n.toString(16).padStart(2, '0'); }).join('');
+          var path = folder + '/admin-import-' + slug(file.name.replace(/\.[^.]+$/, '')) + '-' + nonce + '.' + ext;
+          return A.uploadArticleVideo(file, path, ADMIN_VIDEO_TYPES[ext], 'admin-draft-replacement:' + row.id, function (pc) {
+            if (!current()) return;
+            val.replaceNote = 'Import : ' + pc + ' %';
+            var el = root && root.querySelector('[data-cba-video-replacement-status]'); if (el) el.textContent = val.replaceNote;
+          }).then(function (url) {
+            var pathname;
+            try {
+              var parsed = new URL(url), config = new URL((window.CASA_SUPABASE || {}).url || location.href);
+              if (parsed.protocol !== 'https:' || parsed.origin !== config.origin) throw new Error('Origine invalide.');
+              pathname = parsed.pathname;
+            } catch (_) { throw new Error('Adresse du fichier invalide.'); }
+            var marker = '/storage/v1/object/public/site/';
+            var ix = pathname.indexOf(marker);
+            var actual = ix < 0 ? '' : pathname.slice(ix + marker.length);
+            if (actual.indexOf(folder + '/') !== 0 || !validName.test(actual.slice(folder.length + 1))) throw new Error('Adresse du fichier invalide.');
+            // Le transport avec reprise peut avoir retrouvé le nom d'une tentative précédente.
+            return (val.replaceUploaded = { path: actual, url: url });
+          });
+        });
+        replacement.then(function (media) {
+          if (!current()) return null;
+          return A.db(function (c) {
+            return c.from('be_video_brouillons').update({ source_path: media.path, duree_secondes: duration, modifie_le: now })
+              .eq('id', row.id).eq('modifie_le', expected).select('id');
+          }).then(function (rows) {
+            if (!rows || !rows.length) {
+              val.replaceNote = 'Brouillon modifié ailleurs. Actualisez la liste avant de réessayer. L’original est conservé.';
+              return;
+            }
+            row.source_path = media.path; row.url = media.url; row.duree_secondes = duration; row.modifie_le = now;
+            val.file = null; val.finalUrl = ''; val.linkedFile = null;
+            releaseDraftReplacePreview(val);
+            val.replaceOpen = false; val.replaceFile = null; val.replaceChoice = null; val.replaceUploaded = null; val.replaceListed = false;
+            var pending = current() && Array.isArray(S.work) && S.work.find(function (x) { return x && x.id === row.id; });
+            if (pending && !(window.CASA_VIDEOS || []).some(function (x) { return x && x.id === row.id; })) {
+              Object.assign(pending, { url: media.url, dur: '' });
+              mark();
+            }
+            val.note = 'Vidéo remplacée dans le brouillon. Titre et texte conservés. Rien n’a été publié ; l’ancien fichier reste dans le stockage.';
+          });
+        }).catch(function () { val.replaceNote = 'Le remplacement a échoué. Le brouillon et le fichier initial restent inchangés.'; })
+          .then(function () { val.busy = false; draw(); });
+      }
+      var toggle = E('button', { type: 'button', class: 'cba-btn', disabled: val.busy, 'aria-expanded': String(!!val.replaceOpen), onclick: function () {
+        val.replaceOpen = !val.replaceOpen;
+        if (!val.replaceOpen) releaseDraftReplacePreview(val);
+        if (val.replaceOpen && !val.replaceListed) loadChoices(); else draw();
+      } }, val.replaceOpen ? 'Fermer le remplacement' : 'Remplacer la vidéo');
+      if (!val.replaceOpen) return toggle;
+      var choices = (val.replaceChoices || []).filter(function (x) { return x.path !== row.source_path; });
+      var select = E('select', { class: 'cba-in', 'aria-label': 'Vidéo déjà importée', disabled: val.busy || val.replaceLoading, onchange: function (e) {
+        if (!current() || val.busy) return;
+        var path = e.target.value;
+        val.replaceChoice = choices.find(function (x) { return x.path === path; }) || null;
+        val.replaceFile = null; val.replaceUploaded = null; val.replaceDuration = null; val.replaceNote = ''; draw();
+      } }, E('option', { value: '' }, 'Choisir dans les vidéos importées'), choices.map(function (x) {
+        return E('option', { value: x.path, selected: !!(val.replaceChoice && val.replaceChoice.path === x.path) }, x.title);
+      }));
+      var input = E('input', { type: 'file', accept: 'video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm', disabled: val.busy, 'aria-label': 'Importer une autre vidéo', onchange: function (e) {
+        var file = e.target.files && e.target.files[0]; e.target.value = ''; selectFile(file);
+      } });
+      var chosen = val.replaceChoice || val.replaceUploaded;
+      var previewUrl = chosen && chosen.url;
+      if (val.replaceFile && !previewUrl) {
+        // La sélection du fichier seul n’envoie rien. Ne créer qu’une URL locale par fichier sélectionné.
+        if (val.replaceObjectFile !== val.replaceFile) {
+          if (val.replaceObjectUrl) URL.revokeObjectURL(val.replaceObjectUrl);
+          val.replaceObjectFile = val.replaceFile; val.replaceObjectUrl = URL.createObjectURL(val.replaceFile);
+        }
+        previewUrl = val.replaceObjectUrl;
+      } else releaseDraftReplacePreview(val);
+      return E('section', { class: 'cba-card', 'aria-label': 'Remplacer la vidéo du brouillon', style: 'margin-top:.65rem;overflow-wrap:anywhere' },
+        toggle,
+        E('p', { class: 'cba-sub' }, 'Choisissez une vidéo déjà importée ou un nouveau fichier MP4, MOV ou WebM (50 Mio maximum). Le titre et le texte du brouillon restent inchangés. Le fichier précédent n’est pas supprimé.'),
+        E('label', {}, 'Vidéo déjà importée ', select),
+        val.replaceLoading ? E('p', { role: 'status' }, 'Chargement des vidéos importées…') :
+          val.replaceError ? E('button', { type: 'button', class: 'cba-btn sm', onclick: loadChoices }, 'Réessayer la liste') :
+            !choices.length ? E('p', {}, 'Aucune autre vidéo importée disponible.') : null,
+        E('label', { style: 'display:block;margin:.45rem 0' }, 'Importer un autre fichier ', input),
+        val.replaceFile ? E('p', {}, val.replaceFile.name) : null,
+        previewUrl ? E('video', { src: previewUrl, controls: true, playsinline: true, preload: 'metadata', style: 'max-width:100%;width:320px;max-height:300px;display:block;background:#10283a',
+          onloadedmetadata: function (e) { if (current() && Number.isFinite(e.target.duration) && e.target.duration > 0) val.replaceDuration = e.target.duration; } }) : null,
+        val.replaceFile && !val.replaceUploaded ? E('p', { class: 'cba-note' }, 'Le nouveau fichier sera accessible à toute personne qui possède son lien après l’import. La fiche vidéo, elle, restera en brouillon.') : null,
+        E('button', { type: 'button', class: 'cba-btn pri', disabled: val.busy || (!val.replaceChoice && !val.replaceFile), onclick: replaceSource },
+          val.replaceFile && !val.replaceUploaded ? 'Importer avec un lien public et remplacer' : 'Confirmer le remplacement'),
+        E('p', { role: 'status', 'data-cba-video-replacement-status': '' }, val.replaceNote || ''));
+    }
     var montage = function () {
       var m = window.CasaAdmin && window.CasaAdmin.openVideoMontage;
       if (!m) return;
@@ -3233,7 +3488,7 @@
           val.file ? E('button', { type: 'button', class: 'cba-btn', disabled: val.busy, onclick: function () { val.file = null; val.note = 'Original conservé.'; render(); } }, 'Garder l’original') : null,
           E('button', { type: 'button', class: 'cba-btn pri', disabled: val.busy, onclick: stage }, val.file ? 'Envoyer le montage et préparer la fiche' : 'Préparer la fiche à publier')),
         E('p', { class: 'cba-sub' }, val.file ? 'L’envoi rend le fichier accessible par son lien. La fiche reste invisible jusqu’à « Enregistrer et publier ».' : 'La fiche reste invisible jusqu’à « Enregistrer et publier ». Ne partagez pas le lien du fichier original avant validation.'),
-        E('p', { id: 'cba-vid-draft-status', role: 'status' }, val.note)) : null);
+        E('p', { id: 'cba-vid-draft-status', role: 'status' }, val.note), replaceSourcePanel()) : null);
   }
   function videoEditorialDrafts() {
     var uid = A.user && A.user.id;
