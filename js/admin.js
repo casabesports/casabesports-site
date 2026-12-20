@@ -242,7 +242,12 @@
     '.cba-lbl{display:block;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted,#666);margin:.7rem 0 .25rem}' +
     `#cba .cba-body.be-glass{
  --ink:#fff;--text:#f6fafc;--text-2:#e1edf6;--muted:#c0d3de;--line:#ffffff24;--line-2:#ffffff4d;--surface:#0b213766;--surface-2:#bddff114;--danger:#ffb5af;--acc:#ffc252;--on-acc:#0b2135;--gold-text:#ffc252;color-scheme:dark;color:var(--text);
- background:radial-gradient(ellipse at 86% 20%,#427eb56b,transparent 52%),radial-gradient(ellipse at 7% 84%,#168c7566,transparent 50%),radial-gradient(ellipse at 92% 93%,#feb54448,transparent 34%),linear-gradient(180deg,#071929 0%,#102d48e8 40%,#041529a6 85%,#061521c4 100%),var(--cba-photo,none) center bottom/cover no-repeat,#081f32
+ background:transparent}
+#cba .cba-top{background:#07192d55}
+#cba .cba-side{background:#061a2b66;border-right:1px solid #ffc25296}
+#cba .cba-side-x{border-radius:4px}
+@media(max-width:1099px){#cba .cba-side{background:#071c30eb;backdrop-filter:blur(16px)}}
+#cba{background:radial-gradient(ellipse at 86% 20%,#427eb56b,transparent 52%),radial-gradient(ellipse at 7% 84%,#168c7566,transparent 50%),radial-gradient(ellipse at 92% 93%,#feb54448,transparent 34%),linear-gradient(180deg,#071929cf 0%,#102d48d9 40%,#041529a6 85%,#061521c4 100%),var(--cba-photo,none) center bottom/cover no-repeat,#081f32
 }
 #cba .be-glass .be-inbox{align-items:start;gap:clamp(14px,1.6vw,28px);overflow-wrap:anywhere}
 #cba .be-inbox>div{min-width:0}
@@ -545,7 +550,7 @@
   }
   function peindreFond(el, tab, value) {
     var url = decorURL(tab,value);
-    el.style.setProperty('--cba-photo', url ? 'url("' + url + '")' : 'none');
+    root.style.setProperty('--cba-photo', url ? 'url("' + url + '")' : 'none');
   }
   function chargerFond(el, tab) {
     var key = cleFond(tab);
@@ -690,7 +695,6 @@
     if (t !== 'content') { S.key = null; S.work = null; }
     if (t !== S.tab) S.dirty = false;
     if (t === 'sport') spLoad();
-    if (t !== 'content') recentsCasa('tab:' + t);
     S.tab = t; loadTab(t);
   }
 
@@ -715,23 +719,10 @@
       E('span', { class: 'cba-cur' }, cur[1]),
       E('button',{type:'button', class:'cba-x be-choose',title:'Changer le fond de cette rubrique',onclick:function () { choisirFond(cur[0],cur[1]); }}, 'Fond'),
       E('button', { type: 'button', class: 'cba-x', onclick: function () { close(); } }, 'Voir le site ✕')));
-    var recents = recentsCasa().map(function (k) {
-      var tab = tabs.find(function (t) { return 'tab:' + t[0] === k; });
-      var sec = SECTIONS.find(function (item) { return !item.hide && item.key === k; });
-      if (!tab && !sec) return null;
-      return E('button', { type:'button', class:'cba-tab', onclick:function () {
-        S.side = false;
-        if (tab) setTab(tab[0]);
-        else if (S.key === k && S.tab === 'content') render();
-        else if (S.tab !== 'sport' || !S.dirty || confirm('Quitter les résultats non enregistrés ?')) editSection(k, null);
-      } }, E('span', {class:'cba-tab-t'}, tab ? tab[1] : sec.label));
-    }).filter(Boolean);
     var side = E('aside', { class: 'cba-side' + (S.side ? ' is-open' : ''), 'aria-label': 'Rubriques de l’administration' },
       E('div', { class: 'cba-side-h' },
         E('span', { class: 'cba-side-tag' }, 'Administration'),
         E('button', { type: 'button', class: 'cba-side-x', 'aria-label': 'Fermer le menu', onclick: fermerSide }, '✕')),
-      recents.length ? E('details', {style:'flex:none;max-height:36vh;overflow:auto'},
-        E('summary',{style:'cursor:pointer;padding:12px 16px;color:#ffcb60;font-weight:700'},'Récemment consultés'), recents) : null,
       E('div', { class: 'cba-gt' }, 'Rubriques'),
       E('div', { class: 'cba-tabs', role: 'tablist', 'aria-orientation': 'vertical' }, tabs.map(function (t) {
         return E('button', { type: 'button', class: 'cba-tab', role: 'tab', 'aria-selected': String(S.tab === t[0]), onclick: function () { S.side = false; setTab(t[0]); } },
@@ -1123,19 +1114,7 @@
     ['Boutique, offres et partenaires', 'Ce qui se vend et ceux qui soutiennent', ['CASA_BOUTIQUE', 'CASA_PRODUITS', 'CASA_ABONNEMENTS', 'CASA_OFFRES_PRO', 'CASA_TARIFS', 'CASA_PARTENAIRES', 'CASA_ENCARTS']],
     ['Pages et habillage', 'À propos, fonds, réseaux, pages légales', ['CASA_BIENVENUE', 'CASA_APROPOS', 'CASA_VISITES', 'CASA_FONDS', 'CASA_RESEAUX', 'CASA_LEGAL', 'CASA_RETOUCHES']]
   ];
-  function recentsCasa(k) {
-    var id = 'cba-recents-' + (A.user && A.user.id || 'local');
-    try {
-      var list = JSON.parse(localStorage.getItem(id) || '[]');
-      if (!Array.isArray(list)) list = [];
-      if (k) {
-        list = [k].concat(list.filter(function (x) { return x !== k; })).slice(0, 5);
-        localStorage.setItem(id, JSON.stringify(list));
-      }
-      return list;
-    } catch (e) { return []; }
-  }
-  function openSection(k) { recentsCasa(k); S.key = k; S.work = withFields(k, clone(window[k])); S.dirty = false; S.openCards = {}; S.art = null; S.align = null; S.gzSel = null; render(); if (body) body.scrollTop = 0; }
+  function openSection(k) { S.key = k; S.work = withFields(k, clone(window[k])); S.dirty = false; S.openCards = {}; S.art = null; S.align = null; S.gzSel = null; render(); if (body) body.scrollTop = 0; }
   function norm(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
   function viewContent() {
     if (S.key) return viewEditor();
@@ -1353,7 +1332,7 @@
   function editSection(k, idx) {
     if (S.dirty && S.key !== k && !confirm('Des modifications ne sont pas enregistrées (elles restent en brouillon). Changer de section ?')) return;
     if (S.tab !== 'content') { S.tab = 'content'; }
-    recentsCasa(k); S.key = k; S.work = withFields(k, clone(window[k])); S.dirty = false; S.openCards = {}; S.art = null;
+    S.key = k; S.work = withFields(k, clone(window[k])); S.dirty = false; S.openCards = {}; S.art = null;
     if (idx != null) S.openCards[k + '[' + idx + ']'] = true;
     S.gzSel = k === 'CASA_GAZETTE' ? idx : null;
     render(); var b = root && root.querySelector('.cba-body'); if (b) b.scrollTop = 0;
