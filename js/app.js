@@ -1902,7 +1902,7 @@ class Component extends DCLogic {
   ecouter(a, locked) {
     if (this.state.listening) { this.stopVoix(); return; }
     const corps = locked ? cbPhrase(a.body) : String(a.body || '').split(/\n\s*\n/).map((x) => cbTexte(x)).filter(Boolean).join('\n');
-    this.lireTexte([cbTexte(a.title), cbTexte(a.dek), corps].filter(Boolean).map((x) => /[.!?…]$/.test(x) ? x : x + '.').join('\n'), '');
+    this.lireTexte([cbTexte(a.title), cbTexte(a.dek), corps].filter(Boolean).map((x) => /[.!?…]$/.test(x) ? x : x + '.').join('\n'), '', true);
   }
   // Radio du terrain : le journal du week-end ou un récit, lu à voix haute dans un mini-lecteur qui suit la navigation
   radio(titre, texte) {
@@ -1912,18 +1912,30 @@ class Component extends DCLogic {
     this.lireTexte(cbTexte(texte) || texte, titre);
     this.writeLS('cb-radio-n', (+this.readLS('cb-radio-n', 0) || 0) + 1);
   }
-  lireTexte(texte, radioT) {
+  lireTexte(texte, radioT, voixArticle = false) {
     const S = window.speechSynthesis;
     if (!S || typeof window.SpeechSynthesisUtterance !== 'function') { this.say('La lecture audio n’est pas disponible sur ce navigateur.'); return; }
     // découpé en morceaux : certains navigateurs coupent les textes longs
     const morceaux = texte.match(/[^.!?…\n]+[.!?…]*\s*/g) || [texte];
     const total = texte.length || 1; let lu = 0;
     const voix = (S.getVoices() || []).filter((v) => /^fr/i.test(v.lang));
-    const v = voix.find((x) => /fr-FR/i.test(x.lang) && /google|natural|premium|enhanced|amelie|thomas|audrey/i.test(x.name)) || voix.find((x) => /fr-FR/i.test(x.lang)) || voix[0];
+    // L'API Web Speech n'expose pas le genre : on privilégie les voix françaises
+    // féminines reconnues par leur nom, sans empêcher la lecture sur les autres appareils.
+    const normVoix = (x) => String(x.name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const frFrance = (x) => /^fr[-_]fr$/i.test(x.lang);
+    const voixFem = (x) => /\b(audrey|aurelie|amelie|denise|vivienne|hortense|julie|charlotte|sylvie|eloise|louise|female|feminine)\b/.test(normVoix(x));
+    const qualite = (x) => /\b(premium|enhanced|natural|neural|amelioree|qualite superieure)\b/.test(normVoix(x));
+    const f = voixArticle ? (
+      voix.find((x) => frFrance(x) && voixFem(x) && qualite(x)) ||
+      voix.find((x) => frFrance(x) && voixFem(x)) ||
+      voix.find((x) => voixFem(x) && qualite(x)) ||
+      voix.find(voixFem)
+    ) : null;
+    const v = f || voix.find((x) => /fr-FR/i.test(x.lang) && /google|natural|premium|enhanced|amelie|thomas|audrey/i.test(x.name)) || voix.find((x) => /fr-FR/i.test(x.lang)) || voix[0];
     S.cancel();
     this._voix = (this._voix || 0) + 1; const tour = this._voix;
     morceaux.forEach((m, i) => {
-      const u = new SpeechSynthesisUtterance(m); u.lang = 'fr-FR'; if (v) u.voice = v; u.rate = 1;
+      const u = new SpeechSynthesisUtterance(m); u.lang = (voixArticle && v && v.lang) || 'fr-FR'; if (v) u.voice = v; u.rate = voixArticle ? .94 : 1;
       u.onstart = () => { if (tour === this._voix) this.setState({ voixPct: Math.round(lu / total * 100) + '%' }); };
       u.onend = () => { lu += m.length; if (tour !== this._voix) return; if (i === morceaux.length - 1) this.setState({ listening: false, voixPct: '0%', radioT: '' }); else this.setState({ voixPct: Math.round(lu / total * 100) + '%' }); };
       u.onerror = () => { if (tour === this._voix && i === morceaux.length - 1) this.setState({ listening: false, radioT: '' }); };
