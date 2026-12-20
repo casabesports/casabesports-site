@@ -2367,13 +2367,13 @@
   function montageLocalPlayback(raw, ctx, signal, duration, status) {
     return new Promise(function (resolve, reject) {
       if (signal.aborted) return resolve(null);
-      var player = document.createElement('video'), url, source, node, count = 0, ended = false;
+      var player = document.createElement('video'), url, source, node, count = 0, inputFrames = 0, ended = false;
       var samples = new Float32Array(Math.ceil((duration + 1) * 16000));
       function finish(error) {
         if (ended) return;
         ended = true;
         signal.removeEventListener('abort', cancel);
-        player.onended = player.onerror = null;
+        player.ontimeupdate = player.onended = player.onerror = null;
         player.pause(); player.removeAttribute('src'); player.load();
         if (url) URL.revokeObjectURL(url);
         if (source) source.disconnect();
@@ -2394,9 +2394,13 @@
           event.outputBuffer.getChannelData(0).fill(0);
           if (ended || player.paused || player.readyState < 3 || !player.currentTime) return;
           var data = event.inputBuffer.getChannelData(0), scale = ctx.sampleRate / 16000;
-          var start = count;
-          for (var i = 0; i * scale < data.length && start + i < samples.length; i++) samples[start+i] = data[Math.floor(i * scale)];
-          count = Math.max(count, start + i);
+          // Conserver la phase de conversion entre blocs, même à 44,1 kHz.
+          var endFrame = inputFrames + data.length;
+          while (count < samples.length && count * scale < endFrame) {
+            samples[count] = data[Math.floor(count * scale) - inputFrames];
+            count++;
+          }
+          inputFrames = endFrame;
         };
         player.ontimeupdate = function () { status.textContent = 'Lecture locale pour extraire le son… ' + Math.min(100, Math.round(player.currentTime * 100 / duration)) + ' %'; };
         player.onended = function () { finish(false); };
