@@ -1803,6 +1803,24 @@ body:has(.mn-side) .rt-fab { display: none !important; } /* le bouton Retoucher 
 .rx-rights-line { display: flex; flex-wrap: wrap; gap: .35rem .7rem; align-items: center; margin: -.4rem 0 .9rem; font-size: 13px; }
 .rx-right { font-weight: 700; font-size: 12.5px; white-space: nowrap; }
 .rx-artvideo-player { flex: 0 0 100%; display: block; width: 100%; max-height: 75svh; background: #000; }
+/* Vidéos verticales mobiles : le décor de la page reste visible en mode réduit. */
+.be-story-stage, .be-story-host-article { display: contents; }
+.be-story-toggle { display: none; }
+.be-story-host.is-be-story-portrait { display: flex; flex: 0 0 100%; justify-content: center; aspect-ratio: auto !important; background: transparent !important; overflow: visible !important; }
+.is-be-story-portrait .be-story-stage { position: relative; display: block; width: min(100%, 20rem, calc(67vh * var(--be-story-ratio))); width: min(100%, 20rem, calc(67svh * var(--be-story-ratio))); aspect-ratio: var(--be-story-ratio); border-radius: .7rem; overflow: hidden; background: #080d13; }
+.is-be-story-portrait .be-story-stage video[data-be-portrait-video] { position: absolute !important; inset: 0; width: 100% !important; height: 100% !important; max-height: none !important; display: block; object-fit: contain !important; background: #080d13 !important; }
+.is-be-story-portrait .be-story-toggle:not([hidden]) { position: absolute; z-index: 2; display: grid; place-items: center; top: .45rem; right: .45rem; width: 44px; height: 44px; padding: 0; color: #fff; background: #101923d9; border: 1px solid #ffffff79; border-radius: 50%; cursor: pointer; touch-action: manipulation; }
+.be-story-toggle:focus-visible { outline: 2px solid #f2b33d; outline-offset: 2px; }
+.be-story-toggle .be-story-min { display: none; }
+.be-story-toggle[aria-expanded=true] .be-story-min { display: block; }
+.be-story-toggle[aria-expanded=true] .be-story-max { display: none; }
+.is-be-story-portrait .be-story-stage.is-be-story-expanded { position: fixed !important; z-index: 2147482000; inset: 0 !important; box-sizing: border-box; margin: 0; padding: 0; border: 0; border-radius: 0; width: 100vw; max-width: none; height: 100vh; height: 100dvh; max-height: none; aspect-ratio: auto; overflow: hidden; overscroll-behavior: contain; background: #080d13; }
+.be-story-stage.is-be-story-expanded::backdrop { background: #080d13; }
+.is-be-story-expanded video[data-be-portrait-video] { box-sizing: border-box; padding: env(safe-area-inset-top, 0) env(safe-area-inset-right, 0) env(safe-area-inset-bottom, 0) env(safe-area-inset-left, 0); }
+.is-be-story-portrait .is-be-story-expanded .be-story-toggle:not([hidden]) { top: max(.6rem, env(safe-area-inset-top, 0px)); right: max(.6rem, env(safe-area-inset-right, 0px)); }
+html.be-story-lock { overflow: hidden !important; }
+body.be-story-fallback #app main { z-index: 2147481000 !important; }
+
 .rx-artvideo { margin-top: 2rem; padding: 1rem 1.2rem; border: 1px solid var(--line); border-radius: 0; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; background: var(--surface); }
 
 /* ---- une ---- */
@@ -6739,9 +6757,12 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
         <section class="rx-artvideo" aria-label="Vidéo de l’article">
           <span class="cond" style="color: var(--gold-text)">Vidéo</span>
           <sc-if value="{{art.inlineVideo}}" hint-placeholder-val="{{ false }}">
-            <video class="rx-artvideo-player" data-article-video-src="{{art.videoUrl}}" controls="controls" playsinline="playsinline" preload="metadata" aria-label="Lire la vidéo de l’article"></video>
+            <div class="be-story-host be-story-host-article" data-be-story-host=""><div class="be-story-stage" data-be-story-stage="">
+              <video data-be-portrait-video="article" class="rx-artvideo-player" data-article-video-src="{{art.videoUrl}}" controls="controls" playsinline="playsinline" preload="metadata" aria-label="Lire la vidéo de l’article"></video>
+              <button type="button" class="be-story-toggle" data-be-story-toggle="" aria-label="Agrandir le lecteur vidéo" aria-expanded="false" hidden="hidden"><svg class="be-story-max" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"></path></svg><svg class="be-story-min" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg></button>
+            </div></div>
           </sc-if>
-          <a class="btn btn-ghost" href="{{art.videoUrl}}" target="_blank" rel="noopener">Ouvrir la vidéo<sc-if value="{{art.hasVideoDur}}" hint-placeholder-val="{{ false }}"> · {{art.videoDur}}</sc-if></a>
+          <a class="btn btn-ghost" data-be-story-link="article" href="{{art.videoUrl}}" target="_blank" rel="noopener">Ouvrir la vidéo<sc-if value="{{art.hasVideoDur}}" hint-placeholder-val="{{ false }}"> · {{art.videoDur}}</sc-if></a>
         </section>
       </sc-if>
       <sc-if value="{{art.hasClubs}}" hint-placeholder-val="{{ false }}">
@@ -6832,13 +6853,16 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
 
 <!-- ================= VIDÉO ================= -->
 <sc-if value="{{isVideo}}" hint-placeholder-val="{{ false }}">
-  <section class="wrap" style="padding-top: 1.5rem; padding-bottom: 5rem">
-    <div class="cb-deep" style="position: relative; aspect-ratio: 16 / 9; background: #000; border-radius: 0; overflow: hidden">
+  <section class="wrap" data-be-story-detail-page="" style="padding-top: 1.5rem; padding-bottom: 5rem">
+    <div class="cb-deep be-story-host" data-be-story-host="" style="position: relative; aspect-ratio: 16 / 9; background: #000; border-radius: 0; overflow: hidden">
       <sc-if value="{{vidIsEmbed}}" hint-placeholder-val="{{ false }}">
         <iframe src="{{vidEmbed}}" title="{{vid.title}}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen; web-share" allowfullscreen="true" referrerpolicy="strict-origin-when-cross-origin" style="position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block"></iframe>
       </sc-if>
       <sc-if value="{{vidIsFile}}" hint-placeholder-val="{{ false }}">
-        <video src="{{vid.url}}" poster="{{vid.img}}" controls="true" playsinline="true" preload="metadata" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: #000; object-fit: contain"></video>
+        <div class="be-story-stage" data-be-story-stage="">
+          <video data-be-portrait-video="detail" src="{{vid.url}}" poster="{{vid.img}}" controls="true" playsinline="true" preload="metadata" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: #000; object-fit: contain"></video>
+          <button type="button" class="be-story-toggle" data-be-story-toggle="" aria-label="Agrandir le lecteur vidéo" aria-expanded="false" hidden="hidden"><svg class="be-story-max" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"></path></svg><svg class="be-story-min" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg></button>
+        </div>
       </sc-if>
       <sc-if value="{{vidIsLink}}" hint-placeholder-val="{{ false }}">
         <a href="{{vid.url}}" target="_blank" rel="noopener" aria-label="{{vidOpenLabel}}" style="position: absolute; inset: 0; display: block; color: var(--on-acc)">
@@ -6857,7 +6881,7 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
         <div class="cond" style="font-size: 14px; color: var(--gold-text); margin-bottom: .5rem">{{vid.tag}} · <span style="color: var(--muted)">{{vid.date}}</span></div>
         <h1 class="h1 bn-casse" style="font-size: clamp(2rem, 4vw, 3.2rem); margin-bottom: 1rem">{{vid.title}}</h1>
         <p style="color: var(--text-2); line-height: 1.65; margin: 0 0 1.5rem; font-size: 1.05rem">{{vid.dek}}</p>
-        <div style="display: flex; gap: .6rem; flex-wrap: wrap"><sc-if value="{{vidHasOpen}}" hint-placeholder-val="{{ false }}"><a class="btn btn-dark" href="{{vid.url}}" target="_blank" rel="noopener">{{vidOpenLabel}}</a></sc-if><button type="button" class="btn btn-ghost" onClick="{{share}}">Partager</button></div>
+        <div style="display: flex; gap: .6rem; flex-wrap: wrap"><sc-if value="{{vidHasOpen}}" hint-placeholder-val="{{ false }}"><a class="btn btn-dark" data-be-story-link="detail" href="{{vid.url}}" target="_blank" rel="noopener">{{vidOpenLabel}}</a></sc-if><button type="button" class="btn btn-ghost" onClick="{{share}}">Partager</button></div>
       </div>
       <div style="flex: 0 1 360px; width: 100%">
         <div class="eb" style="margin-bottom: .75rem">À suivre</div>
@@ -14377,6 +14401,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 <script src="js/badge.js?v=__VERSION__"></script>
 <script src="js/trophees.js?v=__VERSION__"></script>
 <script src="js/app.js?v=__VERSION__"></script>
+<script src="js/portrait-video.js?v=__VERSION__"></script>
 <script src="js/apropos-navire.js?v=__VERSION__"></script>
 <script src="js/apropos-immersion.js?v=__VERSION__"></script>
 <script src="js/apropos-gravure.js?v=__VERSION__"></script>
