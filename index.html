@@ -3178,10 +3178,18 @@ html[data-decor="gazette"] .art-txt p.art-p1::first-letter { float: left; font-f
   --bg: var(--sm-paper); --surface: var(--sm-paper); --surface-2: #dce8e2; --ink: var(--sm-navy);
   --text: var(--sm-navy); --text-2: #3a5666; --muted: #3a5666; --line: #a7bbb7; --line-2: #789087;
   --inv-bg: var(--sm-deep); --on-inv: #fff; --gold-text: var(--sm-green); color-scheme: light;
-  color: var(--sm-navy); background: var(--sm-paper);
+  /* Les vues news et article partagent le décor Actualités de BE+. */
+  color: var(--sm-navy); background: transparent;
 }
 .art-signature-maree .sm-tag { margin: 0 0 .45rem; padding: .44rem .6rem; color: #fff; background: var(--sm-green); font: 800 .85rem/1.35 system-ui, sans-serif; text-transform: uppercase; }
-.art-signature-maree .sm-title { margin: 0 0 .7rem; max-width: 16ch; color: var(--sm-navy); font: 700 clamp(3rem, 11vw, 6rem)/.95 'Cormorant Garamond', Georgia, serif; line-height: .96; letter-spacing: -.025em; }
+.art-signature-maree .sm-title-fit { container: sm-titre / inline-size; }
+.art-signature-maree .sm-title { margin: 0 0 .7rem; max-width: none; color: var(--sm-navy); font: 700 clamp(1.25rem,8.25vw,5.2rem)/1.02 'Cormorant Garamond', Georgia, serif; letter-spacing: -.025em; white-space: nowrap; }
+@supports (font-size: 1cqi) {
+  .art-signature-maree .sm-title { font-size: clamp(1.25rem,10cqi,5.2rem); }
+}
+@container sm-titre (max-width: 13rem) {
+  .art-signature-maree .sm-title { white-space: normal; overflow-wrap: anywhere; }
+}
 .art-signature-maree .sm-date { display: block; margin: 0 0 .75rem; color: #3a5666; font: 800 .78rem/1.35 system-ui, sans-serif; text-transform: uppercase; }
 .art-signature-maree .sm-score { display: grid; grid-template-columns: minmax(0,1fr) max-content minmax(0,1fr); align-items: stretch; margin: 0 0 1rem; text-align: center; background: var(--sm-navy); color: #fff; }
 .art-signature-maree .sm-team { display: grid; align-content: center; padding: .48rem .3rem; min-width: 0; overflow-wrap: anywhere; font: 800 clamp(.7rem,2.2vw,1.05rem)/1.2 system-ui,sans-serif; text-transform: uppercase; }
@@ -3210,9 +3218,6 @@ html[data-decor="gazette"] .art-txt p.art-p1::first-letter { float: left; font-f
 .art-signature-maree .art-gallery-caption { color: #3a5666; font-family: 'Cormorant Garamond',Georgia,serif; font-size: 1.2rem; font-style: italic; }
 @media (max-width: 640px) {
   .art-signature-maree .sm-pause-grid:has(.sm-pause-photo) { grid-template-columns: minmax(0, 1fr); }
-}
-@media (max-width: 360px) {
-  .art-signature-maree .sm-title { font-size: clamp(2.55rem, 11vw, 3rem); }
 }
 /* Galerie en éventail : le décor de l’article reste visible entre les photos. */
 .art-gallery { width: 100%; min-width: 0; max-width: 100%; margin: 1.5rem 0 2rem; background: transparent; }
@@ -6478,7 +6483,7 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
       </sc-if>
       <sc-if value="{{art.maree}}" hint-placeholder-val="{{ false }}">
         <p class="sm-tag">{{art.tag}}</p>
-        <h1 class="sm-title">{{art.maree.title}}</h1>
+        <div class="sm-title-fit"><h1 class="sm-title">{{art.maree.title}}</h1></div>
         <sc-if value="{{art.hasPub}}" hint-placeholder-val="{{ true }}"><time class="sm-date" datetime="{{art.pubIso}}">{{art.pubLabel}}</time></sc-if>
         <sc-if value="{{art.maree.score}}" hint-placeholder-val="{{ false }}">
           <div class="sm-score" role="group" aria-label="{{art.maree.score.label}}">
