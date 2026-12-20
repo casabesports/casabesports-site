@@ -2142,6 +2142,8 @@ class Component extends DCLogic {
     if (view === 'video' && (extra || {}).videoId === 'analyse') { view = 'videos'; extra = {}; setTimeout(() => { try { const el = document.getElementById('analyse-video'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} }, 350); }
     // Produit introuvable (retiré de la boutique, ancien lien) : on ouvre la boutique plutôt qu’une fiche vide à 0 €
     if (view === 'product' && !this.prodExists((extra || {}).productId)) { view = 'shop'; extra = {}; }
+    // Le maillot patchwork se compose dans l’Atelier patchwork de la boutique (js/patchwork.js), pas sur une fiche produit
+    if (view === 'product' && window.CasaPatchwork && (extra || {}).productId === window.CasaPatchwork.ID) { this.openPatchwork(); return; }
     if (this.state.listening && !this.state.radioT) this.stopVoix();
     if (view === 'admin') {
       if (this.state.role === 'admin' && window.CasaAdmin) { window.CasaAdmin.open(); return; }
@@ -2804,7 +2806,7 @@ class Component extends DCLogic {
         hasFlag: !!dispo(p) || (!!p.flag && !(p.line === 'atelier' && /^concept$/i.test(p.flag))),
         flag: dispo(p) || p.flag,
         open: () => this.go('product', { productId: p.id, color: 0, size: null, qty: 1, persoName: '', persoNum: '', sizeGuide: false, prodImg: 0 }),
-        quickLabel: p.disponibilite === 'rupture' ? 'Indisponible' : p.sizes ? 'Choisir' : 'Ajouter au panier',
+        quickLabel: p.disponibilite === 'rupture' ? 'Indisponible' : p.patchwork ? 'Composer mon maillot' : p.sizes ? 'Choisir' : 'Ajouter au panier',
         quickAdd: () => { if (p.sizes) { this.go('product', { productId: p.id, color: 0, size: null, qty: 1, persoName: '', persoNum: '' }); return; } this.addLine(p, 0, null, 1, ''); }
       });
     };
@@ -2848,6 +2850,8 @@ class Component extends DCLogic {
     // Créations Casa : le bandeau de la collection et la gestion des articles venus de l’Atelier
     const openPr = (id) => this.go('product', { productId: id, color: 0, size: null, qty: 1, persoName: '', persoNum: '', sizeGuide: false, prodImg: 0 });
     const creaSorted = creaProducts.slice().reverse();
+    // Atelier patchwork : maillot « Couleurs de ma ville » composé par le client (js/patchwork.js)
+    const atl = window.CasaPatchwork ? window.CasaPatchwork.vm(this, X) : { show: false };
     const creaBanner = { show: hasCrea && (shopLineEff === 'Tout' || shopLineEff === 'Créations Casa'), sub: (() => { const ps = creaProducts.map((p) => p.price); const lo = Math.min.apply(null, ps.concat([1e9])), hi = Math.max.apply(null, ps.concat([0])); return creaProducts.length + (creaProducts.length > 1 ? ' pièces dessinées' : ' pièce dessinée') + ' dans l’Atelier Casa Besports, ' + (lo === hi ? 'à ' + eur0(lo) : 'de ' + eur0(lo) + ' à ' + eur0(hi)) + '.'; })(),
       cta: shopLineEff === 'Créations Casa' ? 'Voir toute la boutique' : 'Voir les créations', go: () => this.setState({ shopLine: shopLineEff === 'Créations Casa' ? 'Tout' : 'Créations Casa' }),
       items: creaSorted.slice(0, 3).map((p) => ({ img: p.img, price: eur0(p.price), aria: p.name + ', ' + eur0(p.price), open: () => openPr(p.id) })) };
@@ -2918,8 +2922,8 @@ class Component extends DCLogic {
     prod.cartLabel = prod.rupture ? 'Rupture de stock' : (curPr.disponibilite==='commande'?'Commander sur demande':'Ajouter au panier')+' · '+eur((unit+persoFee)*s.qty);
     const cartLines = s.cart.map((l, idx) => {
       const p = X.products.find((x) => x.id === l.id); if (!p) return null;
-      return { hasImg: !!p.img, img: p.img, isIcon: !p.img, name: p.name, variant: [dispo(p),p.colors[l.color].name, l.size, l.perso].filter(Boolean).join(' · '), qty: String(l.qty), total: eur(l.unit * l.qty), tint: tints[p.line], color: p.colors[l.color].hex, path: X.paths[p.type] || X.paths.gift,
-        open: () => this.go('product', { productId: p.id, color: l.color, size: l.size, qty: 1 }),
+      return { hasImg: !!p.img, img: p.img, isIcon: !p.img, name: p.name, variant: [dispo(p), l.config || p.colors[l.color].name, l.size, l.perso].filter(Boolean).join(' · '), qty: String(l.qty), total: eur(l.unit * l.qty), tint: tints[p.line], color: p.colors[l.color].hex, path: X.paths[p.type] || X.paths.gift,
+        open: () => (p.patchwork ? this.openPatchwork() : this.go('product', { productId: p.id, color: l.color, size: l.size, qty: 1 })),
         inc: () => this.setState({ cart: s.cart.map((x, i) => i === idx ? Object.assign({}, x, { qty: x.qty + 1 }) : x) }),
         dec: () => this.setState({ cart: s.cart.map((x, i) => i === idx ? Object.assign({}, x, { qty: x.qty - 1 }) : x).filter((x) => x.qty > 0) }),
         remove: () => { this.setState({ cart: s.cart.filter((x, i) => i !== idx) }); this.say('Article retiré'); } };
@@ -4563,7 +4567,7 @@ class Component extends DCLogic {
       matchOpen: !!mxRaw, mx, closeMatch: () => this.setState({ matchId: null }),
       // boutique
       proposerMaillot:()=>this.go('contact',{subject:'Maillot sur mesure — les clubs de mon parcours',contactSent:false,formError:''}),
-      shopPosters, shopPres, showTrailer, trailer, crea, creaBanner, maillots,
+      shopPosters, shopPres, showTrailer, trailer, crea, creaBanner, maillots, atl,
       introOn: !!s.introOn, skipIntro: () => { clearTimeout(this._introT); this.setState({ introOn: false }); },
       goShopVikings: () => this.go('shop', { shopLine: 'Collection Vikings' }),
       freeShip: FREE + ' €', shopLines, shopSort: s.shopSort, onShopSort: (e) => this.setState({ shopSort: e.target.value }), showCherwoodBanner: s.shopLine === 'Cherwood × Casa' || s.shopLine === 'Tout',
@@ -4596,7 +4600,7 @@ class Component extends DCLogic {
         if (!s.cart.length) { this.setState({ formError: 'Votre panier est vide.' }); return; }
         if (s.payBusy) return;
         // Paiement en ligne (Stripe) : les prix sont recalculés côté serveur. Sinon (pas encore activé), la commande part à l'équipe.
-        const lignes = s.cart.map((l) => { const p = X.products.find((x) => x.id === l.id); return { id: l.id, size: l.size, qty: l.qty, perso: l.perso || '', variant: p && p.colors[l.color] ? p.colors[l.color].name : '' }; });
+        const lignes = s.cart.map((l) => { const p = X.products.find((x) => x.id === l.id); return { id: l.id, size: l.size, qty: l.qty, perso: l.perso || '', variant: l.code || (p && p.colors[l.color] ? p.colors[l.color].name : ''), ...(l.config ? { config: l.config } : {}) }; });
         this.payOnline({ type: 'commande', lignes, livraison: s.ship, emballage: !!s.giftWrap, email: s.email.trim(), nom: s.name.trim() }, () => {
         const no = 'CB-' + String(Date.now()).slice(-6);
         this.crmCapture({ name: s.name.trim(), email: s.email, city: s.city || '', source: 'Boutique', type: 'Supporter', consent: '?', note: 'Commande ' + no + ' · ' + eur(total) });
@@ -5115,13 +5119,21 @@ class Component extends DCLogic {
     this.creaDo('readwrite', (st) => st.delete(id)).then(() => this.creaDo('readonly', (st) => st.getAll())).then((list) => { this.setCreated(list || []); this.say('Article supprimé de cet appareil'); });
   }
 
-  addLine(p, color, size, qty, perso, unit) {
+  // Ouvre l’Atelier patchwork dans la boutique et y descend
+  openPatchwork() {
+    const patch = Object.assign({}, this.state.patch || {}, { open: true });
+    if (this.state.view !== 'shop') this.go('shop', { shopLine: 'Tout', patch }); else this.setState({ patch, cartOpen: false });
+    setTimeout(() => { try { const el = document.getElementById('atelier-patchwork'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} }, 400);
+  }
+  addLine(p, color, size, qty, perso, unit, extra) {
     if (p.disponibilite === 'rupture') {this.say('Ce produit est en rupture de stock.');return;}
     const u = unit ?? (p.priceBySize ? p.priceBySize[Math.max(0, p.sizes.indexOf(size))] : p.price);
     const cart = this.state.cart.slice();
-    const i = cart.findIndex((l) => l.id === p.id && l.color === color && l.size === size && l.perso === perso);
+    // extra (Atelier patchwork, js/patchwork.js) : { config: composition lisible, code: code court envoyé au paiement }
+    const cfg = (extra && extra.config) || '';
+    const i = cart.findIndex((l) => l.id === p.id && l.color === color && l.size === size && l.perso === perso && (l.config || '') === cfg);
     if (i >= 0) cart[i] = Object.assign({}, cart[i], { qty: cart[i].qty + qty });
-    else cart.push({ id: p.id, color, size, qty, perso, unit: u });
+    else cart.push(Object.assign({ id: p.id, color, size, qty, perso, unit: u }, cfg ? { config: cfg, code: extra.code || '' } : {}));
     this.setState({ cart, prodError: '' });
     this.say(p.name + ' ajouté au panier');
   }

@@ -18,6 +18,12 @@
  * }
  */
 window.CASA_PRODUITS = [
+  // Atelier patchwork (js/patchwork.js) : le client compose son maillot dans la boutique ; patchwork: true est obligatoire.
+  // Style sans logo de club : vendable sans accord. Prix et délai à confirmer avec Cherwood.
+  { id: 'patchwork-ma-ville', line: 'casa', name: 'Maillot patchwork « Couleurs de ma ville »', short: 'Sur mesure · 6 carreaux, 4 fanions, assemblé à Cherbourg', price: 59, type: 'tee',
+    img: 'assets/boutique/patchwork-ma-ville.jpg', colors: ['marine'], sizes: ['6 ans', '8 ans', '10 ans', '12 ans', 'S', 'M', 'L', 'XL', 'XXL'], perso: 'num',
+    flag: 'Sur mesure', isNew: true, patchwork: true,
+    desc: 'Un maillot composé par vous : six carreaux aux couleurs de votre choix, quatre fanions au nom des villes du Cotentin et la signature BE+. Nom et numéro au dos en option (+8 €). Fabriqué à la commande par l’atelier Cherwood, à Cherbourg.' }
 ];
 
 /* ---------- Présentation de la boutique (bandeau et affiches des collections) ----------
