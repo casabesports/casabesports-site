@@ -21,6 +21,7 @@
   function db(fn) { return window.CasaAuth.db(fn); }
   function rpc(n, p) { return db(function (c) { return c.rpc(n, p || {}); }); }
   function toast(m, bad) { if (aide.toast) aide.toast(m, bad); }
+  function pick(attrs, kind, id, label) { return aide.pickAttrs ? aide.pickAttrs(attrs || {}, kind, id, label) : attrs; }
   function err(e) { toast((e && e.message) || 'Erreur', true); }
   function taille(o) { return window.CasaCloud ? window.CasaCloud._taille(o) : Math.round((o || 0) / GO) + ' Go'; }
   function eur(n) { return (Math.round(Number(n || 0) * 100) / 100).toLocaleString('fr-FR', { minimumFractionDigits: 2 }) + ' €'; }
@@ -96,7 +97,7 @@
   }
   function ligne(c) {
     var p = c.quota ? Math.min(100, c.utilise / c.quota * 100) : 0;
-    var d = el('details', { class: 'bclA-c' }, el('summary', null,
+    var d = el('details', pick({ class: 'bclA-c' }, 'compte cloud', c.user_id, c.nom || c.email), el('summary', null,
       el('span', { class: 'bclA-n' }, c.nom || c.email, c.nom ? el('small', null, ' ' + c.email) : null),
       el('span', { class: 'bclA-u' }, taille(c.utilise) + ' / ' + taille(c.quota)), el('i', { class: 'bclA-pb' }, el('u', { style: 'width:' + p.toFixed(1) + '%' })),
       el('span', { class: 'bclA-tags' }, c.sources ? el('em', null, c.sources) : el('em', { class: 'off' }, 'sans accès'), c.suspendu ? el('em', { class: 'bad' }, 'suspendu') : null, c.mineur ? el('em', null, 'mineur') : null, c.recruteur ? el('em', null, 'recruteur vérifié') : null)));
@@ -173,12 +174,12 @@
     add(w, el('h4', { class: 'bclA-h' }, 'Codes'));
     add(w, el('ul', { class: 'bclA-ul' }, (S.codes || []).map(function (k) {
       var club = (S.clubs || []).find(function (c) { return c.id === k.club_id; });
-      return el('li', null, el('b', null, k.code), ' · ' + (k.type === 'club' ? 'pack ' + (club ? club.nom : '') : taille(k.quota) + (k.duree_jours ? ' pendant ' + k.duree_jours + ' j' : '')) + ' · ' + k.utilisations + '/' + k.max_utilisations + ' utilisé(s)' + (k.fin ? ' · jusqu’au ' + dateFr(k.fin) : '') + (k.actif ? '' : ' · désactivé') + ' ',
+      return el('li', pick(null, 'code cloud', k.code, k.code), el('b', null, k.code), ' · ' + (k.type === 'club' ? 'pack ' + (club ? club.nom : '') : taille(k.quota) + (k.duree_jours ? ' pendant ' + k.duree_jours + ' j' : '')) + ' · ' + k.utilisations + '/' + k.max_utilisations + ' utilisé(s)' + (k.fin ? ' · jusqu’au ' + dateFr(k.fin) : '') + (k.actif ? '' : ' · désactivé') + ' ',
         el('button', { type: 'button', class: 'cba-btn sm', onclick: function () { db(function (c) { return c.from('cloud_codes').update({ actif: !k.actif }).eq('code', k.code); }).then(charger, err); } }, k.actif ? 'Désactiver' : 'Réactiver'));
     })));
     add(w, el('h4', { class: 'bclA-h' }, 'Packs club'));
     add(w, el('ul', { class: 'bclA-ul' }, (S.clubs || []).map(function (c) {
-      return el('li', null, el('b', null, c.nom), ' · ' + c.places + ' places · ' + taille(c.quota_membre) + ' par joueur' + (c.fin ? ' · jusqu’au ' + dateFr(c.fin) : '') + (c.montant ? ' · ' + eur(c.montant) : '') + ' · ' + c.statut + ' ',
+      return el('li', pick(null, 'pack cloud', c.id, c.nom), el('b', null, c.nom), ' · ' + c.places + ' places · ' + taille(c.quota_membre) + ' par joueur' + (c.fin ? ' · jusqu’au ' + dateFr(c.fin) : '') + (c.montant ? ' · ' + eur(c.montant) : '') + ' · ' + c.statut + ' ',
         el('button', { type: 'button', class: 'cba-btn sm', onclick: function () { db(function (x) { return x.from('cloud_clubs').update({ statut: c.statut === 'actif' ? 'suspendu' : 'actif' }).eq('id', c.id); }).then(charger, err); } }, c.statut === 'actif' ? 'Suspendre' : 'Réactiver'));
     })));
     return w;
@@ -189,7 +190,7 @@
     var w = el('div'), l = S.signal || [];
     if (!l.length) { add(w, el('p', { class: 'cba-sub' }, 'Aucun signalement.')); return w; }
     l.forEach(function (s) {
-      add(w, el('div', { class: 'bclA-box bclA-sig' }, el('b', null, dateFr(s.cree_le) + ' · ' + s.statut), el('p', null, s.motif),
+      add(w, el('div', pick({ class: 'bclA-box bclA-sig' }, 'signalement cloud', s.id, 'Signalement du ' + dateFr(s.cree_le)), el('b', null, dateFr(s.cree_le) + ' · ' + s.statut), el('p', null, s.motif),
         el('div', { class: 'bclA-row' },
           el('button', { type: 'button', class: 'cba-btn sm', onclick: function () { window.CasaAuth.appel('cloud', { action: 'lire', id: s.fichier_id }).then(function (r) { window.open(r.url, '_blank', 'noopener'); }, err); } }, 'Voir le fichier'),
           s.statut === 'ouvert' ? el('button', { type: 'button', class: 'cba-btn sm dan', onclick: function () { var m = prompt('Motif du retrait (noté au journal du propriétaire) :'); if (m == null) return; window.CasaAuth.appel('cloud', { action: 'admin-effacer', id: s.fichier_id, motif: m }).then(function () { return db(function (c) { return c.from('cloud_signalements').update({ statut: 'traite' }).eq('fichier_id', s.fichier_id); }); }).then(function () { toast('Fichier retiré'); charger(); }, err); } }, 'Retirer le fichier') : null,
@@ -203,7 +204,7 @@
     var w = el('div'), l = S.incidents || [];
     if (!l.length) { add(w, el('p', { class: 'cba-sub' }, 'Aucun incident. Les erreurs techniques de la fonction « cloud » (stockage injoignable, clé refusée…) s’affichent ici.')); return w; }
     add(w, el('ul', { class: 'bclA-ul' }, l.map(function (i) {
-      return el('li', null, el('b', null, new Date(i.le).toLocaleString('fr-FR')), ' · ' + (i.action || '') + ' · ' + (i.message || '') + ' · ' + i.statut + ' ',
+      return el('li', pick(null, 'incident cloud', i.id, i.action || 'Incident'), el('b', null, new Date(i.le).toLocaleString('fr-FR')), ' · ' + (i.action || '') + ' · ' + (i.message || '') + ' · ' + i.statut + ' ',
         i.statut === 'ouvert' ? el('button', { type: 'button', class: 'cba-btn sm', onclick: function () { db(function (c) { return c.from('cloud_incidents').update({ statut: 'resolu' }).eq('id', i.id); }).then(charger, err); } }, 'Résolu') : null);
     })));
     return w;
