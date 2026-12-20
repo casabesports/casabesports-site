@@ -364,6 +364,12 @@
     '#cba .cba-h::after{content:"";display:block;width:56px;height:4px;background:var(--co);margin-top:.6rem}' +
     '#cba .cba-sub{color:var(--text-2);line-height:1.5}' +
     // Clubs accompagnés par un partenaire (cases à cocher, angles droits, liseré or quand coché)
+    '#cba .cba-aff-now{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap;padding:.55rem .7rem;border:1px solid var(--line-2);border-left:3px solid var(--co);background:var(--surface)}#cba .cba-aff-now>span:first-child{display:flex;flex-direction:column;min-width:0}#cba .cba-aff-now small{color:var(--muted);font-size:12.5px}' +
+    '#cba .cba-aff-act{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center}' +
+    '#cba .cba-aff-prop{border:1px solid var(--line-2);border-top:3px solid var(--co);background:color-mix(in srgb,var(--co) 5%,var(--surface));padding:.8rem .8rem .7rem}' +
+    '#cba .cba-aff-t{margin:0;font-family:var(--cf);font-weight:800;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase}' +
+    '#cba .cba-aff-sugg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:.45rem}#cba .cba-aff-prop .cba-pc-row{flex-wrap:nowrap}#cba .cba-aff-prop .cba-pc-club{flex:1 1 auto}' +
+    '#cba .cba-aff-club{display:flex;flex-direction:column;align-items:flex-start;gap:.15rem;text-align:left;padding:.6rem .7rem;border:1.5px solid var(--line-2);background:var(--surface);color:inherit;cursor:pointer;font:inherit;min-height:44px}#cba .cba-aff-club:hover,#cba .cba-aff-club:focus-visible{border-color:var(--co)}#cba .cba-aff-club small{color:var(--muted);font-size:12px}#cba .cba-aff-go{margin-top:.2rem;font-family:var(--cf);font-weight:800;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--co)}' +
     '#cba .cba-pc-list{max-height:340px;overflow:auto;border:1px solid var(--line-2);background:var(--surface)}' +
     '#cba .cba-pc-row{display:flex;align-items:center;justify-content:space-between;gap:.8rem;padding:.55rem .7rem;border-bottom:1px solid var(--line);border-left:3px solid transparent;flex-wrap:wrap}' +
     '#cba .cba-pc-row.is-on{border-left-color:var(--co);background:color-mix(in srgb,var(--co) 7%,var(--surface))}' +
@@ -1730,6 +1736,79 @@
     box.appendChild(recherche); box.appendChild(compte); box.appendChild(liste);
     return box;
   }
+  // Admin › Joueurs : proposition d'affiliation à un club enregistré (section Clubs).
+  // Un nouveau joueur (sans club) voit des clubs proposés : nom de club déjà tapé, même discipline,
+  // clubs qui comptent déjà des joueurs. Recherche dans tous les clubs enregistrés, « Changer » ou « Retirer » ensuite.
+  var affOuvert = new WeakMap();
+  function affiliationField(parent) {
+    var clubs = clubsList().slice().sort(function (a, b) { return String(a.name).localeCompare(String(b.name), 'fr'); });
+    var v = parent.club || '';
+    var actuel = clubs.find(function (c) { return c.id === v; });
+    var box = E('div', { class: 'cba-aff' });
+    box.appendChild(E('label', { class: 'cba-lbl' }, 'Club d’affiliation'));
+    var affilier = function (c) {
+      parent.club = c ? c.id : ''; parent.clubLabel = c ? c.name : '';
+      if (c && c.sport) parent.sport = c.sport;
+      affOuvert.delete(parent); mark(); render();
+      if (c) toast('Affilié à ' + c.name + '. Publiez pour l’afficher sur la page du club.');
+    };
+    var ligne = function (txt, boutons) { return E('div', { class: 'cba-aff-now' }, E('span', {}, txt), E('span', { class: 'cba-aff-act' }, boutons)); };
+    var bChanger = function (t) { return E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { affOuvert.set(parent, true); render(); } }, t); };
+    if (v && !affOuvert.get(parent)) {
+      box.appendChild(ligne(actuel ? [E('strong', {}, actuel.name), E('small', {}, [actuel.sport, actuel.city].filter(Boolean).join(' · '))] : [E('strong', {}, parent.clubLabel || v), E('small', {}, 'Ce club n’est plus dans la section Clubs')],
+        [bChanger('Changer de club'), E('button', { type: 'button', class: 'cba-btn sm dan', onclick: function () { if (confirm('Retirer ce joueur de « ' + (actuel ? actuel.name : parent.clubLabel || v) + ' » ?')) affilier(null); } }, 'Retirer')]));
+      return box;
+    }
+    if (!v && String(parent.clubLabel || '').trim() && !affOuvert.get(parent)) {
+      box.appendChild(ligne([E('strong', {}, 'Sans club enregistré'), E('small', {}, '« ' + parent.clubLabel + ' » affiché sur sa fiche')], [bChanger('Proposer un club')]));
+      return box;
+    }
+    // Les clubs proposés
+    var mots = function (t) { return sansAccent(t).split(/[^a-z0-9]+/).filter(function (m) { return m.length > 2 && ['club', 'football', 'sport', 'sports', 'les', 'des', 'association'].indexOf(m) < 0; }); };
+    var tape = mots(parent.clubLabel), sport = sansAccent(parent.sport).trim();
+    var joueurs = S.key === 'CASA_JOUEURS' && Array.isArray(S.work) ? S.work : (window.CASA_JOUEURS || []);
+    var effectif = {};
+    joueurs.forEach(function (j) { if (j && j.club && j !== parent) effectif[j.club] = (effectif[j.club] || 0) + 1; });
+    var props = clubs.map(function (c) {
+      var nomC = mots([c.name, c.city].join(' ')), proche = tape.filter(function (m) { return nomC.indexOf(m) >= 0; }).length;
+      var memeSport = sport && sansAccent(c.sport).trim() === sport, n = effectif[c.id] || 0;
+      var raison = proche ? 'Nom proche de « ' + parent.clubLabel + ' »' : memeSport ? 'Même discipline : ' + c.sport : n ? n + ' joueur' + (n > 1 ? 's' : '') + ' déjà affilié' + (n > 1 ? 's' : '') : '';
+      return { c: c, score: proche * 10 + (memeSport ? 3 : 0) + Math.min(n, 6) * 0.4, raison: raison };
+    }).filter(function (x) { return x.score > 0; }).sort(function (a, b) { return b.score - a.score || String(a.c.name).localeCompare(String(b.c.name), 'fr'); }).slice(0, 4);
+    var carte = E('div', { class: 'cba-aff-prop' });
+    carte.appendChild(E('p', { class: 'cba-aff-t' }, v ? 'Changer de club' : 'Proposition d’affiliation'));
+    carte.appendChild(E('p', { class: 'cba-sub', style: 'margin:.1rem 0 .6rem' }, clubs.length
+      ? (v ? 'Choisissez le nouveau club de ce joueur parmi les clubs enregistrés.' : 'Ce joueur n’est rattaché à aucun club. Choisissez un club enregistré : sa fiche apparaîtra sur la page du club et la discipline se remplit seule.')
+      : 'Aucun club enregistré pour le moment. Ajoutez d’abord le club dans la section Clubs.'));
+    if (props.length) carte.appendChild(E('div', { class: 'cba-aff-sugg' }, props.map(function (x) {
+      return E('button', { type: 'button', class: 'cba-aff-club', onclick: function () { affilier(x.c); } },
+        E('strong', {}, x.c.name), E('small', {}, x.raison || [x.c.sport, x.c.city].filter(Boolean).join(' · ')), E('span', { class: 'cba-aff-go' }, 'Affilier'));
+    })));
+    if (clubs.length) {
+      var q = E('input', { class: 'cba-in', type: 'search', placeholder: 'Chercher un club enregistré (nom, discipline, ville)', 'aria-label': 'Chercher un club enregistré' });
+      var liste = E('div', { class: 'cba-pc-list', style: 'max-height:240px' });
+      var dessine = function () {
+        var t = sansAccent(q.value).trim(); liste.innerHTML = ''; var vus = 0;
+        clubs.forEach(function (c) {
+          if (c.id === v || (t && sansAccent([c.name, c.sport, c.city].join(' ')).indexOf(t) < 0)) return;
+          vus++;
+          liste.appendChild(E('div', { class: 'cba-pc-row' },
+            E('span', { class: 'cba-pc-club' }, E('span', {}, E('strong', {}, c.name), E('small', {}, [c.sport, c.city].filter(Boolean).join(' · ')))),
+            E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { affilier(c); } }, 'Affilier')));
+        });
+        if (!vus) liste.appendChild(E('p', { class: 'cba-sub', style: 'padding:.6rem .7rem;margin:0' }, 'Aucun club ne correspond. Ajoutez-le d’abord dans la section Clubs.'));
+      };
+      q.addEventListener('input', dessine); dessine();
+      carte.appendChild(E('p', { class: 'cba-lbl', style: 'margin-top:.7rem' }, 'Tous les clubs enregistrés (' + clubs.length + ')'));
+      carte.appendChild(q); carte.appendChild(liste);
+    }
+    carte.appendChild(E('div', { class: 'cba-aff-act', style: 'margin-top:.6rem' },
+      v ? E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { affOuvert.delete(parent); render(); } }, 'Garder ' + (actuel ? actuel.name : 'le club actuel'))
+        : String(parent.clubLabel || '').trim() ? E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { affOuvert.delete(parent); render(); } }, 'Fermer')
+        : E('span', { class: 'cba-sub', style: 'margin:0' }, 'Sans club (arbitre, joueur libre…) : laissez vide, ou tapez un nom dans « Nom du club affiché ».')));
+    box.appendChild(carte);
+    return box;
+  }
   function prim(parent, k, label) {
     var v = parent[k];
     var lab = E('label', { class: 'cba-lbl' }, label);
@@ -1739,16 +1818,7 @@
           return E('option', { value:o[0], selected:v === o[0] }, o[1]);
         }))];
     }
-    if (S.key === 'CASA_JOUEURS' && k === 'club') {
-      var clubs = clubsList().slice().sort(function(a,b){ return a.name.localeCompare(b.name,'fr'); });
-      if (v && !clubs.some(function(c){return c.id===v;})) clubs.unshift({id:v,name:parent.clubLabel || v});
-      return [E('label',{class:'cba-lbl'},'Club d’affiliation'), E('select',{class:'cba-in','aria-label':'Club d’affiliation', onchange:function(e){
-        var c = clubs.find(function(c){return c.id===e.target.value;});
-        parent.club = c ? c.id : ''; parent.clubLabel = c ? c.name : '';
-        if(c && c.sport) parent.sport = c.sport;
-        mark(); render();
-      }}, E('option',{value:''},'Sans club'), clubs.map(function(c){return E('option',{value:c.id,selected:c.id===v},[c.name,c.sport,c.city].filter(Boolean).join(' · '));}))];
-    }
+    if (S.key === 'CASA_JOUEURS' && k === 'club') return affiliationField(parent);
     if (typeof v === 'boolean') return E('label', { style: 'display:flex;gap:.5rem;align-items:center;margin:.7rem 0;font-weight:700' }, E('input', { type: 'checkbox', checked: v || null, onchange: function (e) { parent[k] = e.target.checked; mark(); } }), label);
     if (typeof v === 'number') return [lab, E('input', { class: 'cba-in', type: 'number', step: 'any', value: String(v), oninput: function (e) { parent[k] = e.target.value === '' ? 0 : Number(e.target.value); mark(); } })];
     var str = v == null ? '' : String(v);
