@@ -239,6 +239,8 @@ class Component extends DCLogic {
     try { const q = new URLSearchParams(location.search), ec = q.get('ecoute'); if (ec) { const t = String(q.get('t') || '').split('-').map(Number); setTimeout(() => { this.go('podcast'); this.openStudio(ec, isFinite(t[0]) && q.get('t') ? { t: t[0], fin: isFinite(t[1]) ? t[1] : null } : {}); }, 600); } } catch (e) {}
     // Lien d'une causerie (notification) : ?causerie=identifiant&club=club
     try { const q = new URLSearchParams(location.search), zid = q.get('causerie'), zc = q.get('club'); if (zid && zc && /^[0-9a-f-]{36}$/i.test(zid)) setTimeout(() => this.openCauseries({ id: zid, club: zc }), 1500); } catch (e) {}
+    // Lien du direct d'un match ou d'un plateau du Vestiaire (notification ou lien partagé aux parents) : ?plateau=identifiant&club=club
+    try { const q = new URLSearchParams(location.search), pid = q.get('plateau'), pc = q.get('club'); if (pid && pc && /^[0-9a-f-]{36}$/i.test(pid) && typeof CasaVestiaire !== 'undefined') setTimeout(() => CasaVestiaire.ouvrirPlateau(this, pid, pc.slice(0, 60)), 900); } catch (e) {}
     try { const q = new URLSearchParams(location.search), cid = q.get('compo'); if (cid && /^[0-9a-f-]{36}$/i.test(cid)) setTimeout(() => this.openLineup({ id: cid, envoi: q.get('envoi') || null }), 1200); } catch (e) {}
     // Comptes abonnés (js/comptes.js) : la session Supabase pilote l'état connecté
     if (window.CasaAuth && window.CasaAuth.on) {
