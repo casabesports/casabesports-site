@@ -3195,7 +3195,19 @@ class Component extends DCLogic {
     });
     const upd = (patch) => this.setPost(edRaw.id, patch);
     const sportOpts = ['Football', 'Basketball', 'Rugby', 'Water-polo', 'Trail', 'Handball', 'Natation', 'Tennis', 'Judo', 'Autre'].map((v) => ({ v }));
-    const edClubs = D.clubs.slice(0, 14).map((c) => { const on = edRaw.clubs.indexOf(c.id) >= 0; return { label: c.name.replace(/ Football$/, ''), bg: on ? 'var(--inv-bg)' : 'var(--surface)', fg: on ? 'var(--on-inv)' : 'var(--text)', border: on ? 'var(--ink)' : 'var(--line-2)', pick: () => upd({ clubs: on ? edRaw.clubs.filter((x) => x !== c.id) : edRaw.clubs.concat([c.id]) }) }; });
+    // La sélection concerne tous les clubs, pas seulement les premiers du catalogue.
+    const edClubQuery = s.edClubFilter && s.edClubFilter.id === edRaw.id ? s.edClubFilter.q : '';
+    const edClubNeedle = norm(edClubQuery);
+    const edClubIds = new Set((edRaw.clubs || []).map((id) => (clubById(id) || {}).id || id));
+    const edClubSorted = D.clubs.slice().sort(cbAlpha);
+    const edClubOwned = edClubSorted.filter((c) => edClubIds.has(c.id));
+    const edClubHits = edClubSorted.filter((c) => !edClubIds.has(c.id) && (!edClubNeedle || edClubNeedle.split(/\s+/).every((word) => norm(c.name + ' ' + c.city + ' ' + c.sport).includes(word))));
+    const edClubs = edClubOwned.concat(edClubHits.slice(0, 16)).map((c) => {
+      const on = edClubIds.has(c.id);
+      return { label: c.name + (c.city ? ' · ' + c.city : ''), on: on ? 'true' : 'false', bg: on ? 'var(--inv-bg)' : 'var(--surface)', fg: on ? 'var(--on-inv)' : 'var(--text)', border: on ? 'var(--ink)' : 'var(--line-2)',
+        pick: () => upd({ clubs: on ? (edRaw.clubs || []).filter((id) => ((clubById(id) || {}).id || id) !== c.id) : (edRaw.clubs || []).concat([c.id]) }) };
+    });
+    const onEdClubQuery = (e) => this.setState({ edClubFilter: { id: edRaw.id, q: e.target.value } });
     // Image de une : photos envoyées en ligne (médiathèque) d'abord, puis la photothèque Casa Besports
     const enLigne = (u) => !!u && !/^(blob:|data:)/.test(u);
     const mediaPhotos = ((RXD && RXD.media) || []).filter((m) => m.kind === 'photo' && enLigne(m.src) && m.source !== 'casa' && !libImgs.some((l) => l.src === m.src)).slice(0, 30);
@@ -4296,7 +4308,7 @@ class Component extends DCLogic {
     const V = s.view === 'disciplines' ? 'clubs' : s.view; // ancienne page Disciplines → Clubs
     const n = newsArticles.length;
     // ---------- réseau local (carte, commerces, espace club, administration) et profil membre (photo, CV, certification) ----------
-    const rsCtx = { D, V, me, isAdmin, staffRole: s.role ? staffRole : '', role: s.role, posts, clubRoleId: s.role === 'club' ? s.clubRoleId : '', canReseau, canMR, canCertif, clubId: s.clubId, wkVilles: wk.villesWk,
+    const rsCtx = { D, V, me, isAdmin, staffRole: s.role ? staffRole : '', role: s.role, posts, publishedArticles: ARTS, clubRoleId: s.role === 'club' ? s.clubRoleId : '', canReseau, canMR, canCertif, clubId: s.clubId, wkVilles: wk.villesWk,
       setPost: (id, patch, line) => this.setPost(id, patch, line), blocksOf: (b) => this.blocksOf(b), go: (v, x) => this.go(v, x) };
     const CVV = typeof CasaCV !== 'undefined' ? CasaCV.vals(this, rsCtx) : { prof: {}, cv: {}, verif: {}, adm: {}, avatar: '' };
     rsCtx.cvPending = typeof CasaCV !== 'undefined' && canCertif && s.studioTab === 'reseau' ? CasaCV.pending(this) : 0;
@@ -4867,7 +4879,7 @@ class Component extends DCLogic {
       queue, queueEmpty: queue.length === 0, queueHint: isAdmin ? 'En tant qu’administrateur principal, vous seul pouvez approuver et publier.' : 'Vos articles soumis attendent la validation de l’administrateur principal.',
       newPost: () => { if (isClubRole) { this.setState({ studioTab: 'club' }); return; } const id = 'n' + Date.now(); const at = new Date().toISOString(); const p = { id, author: me.name, authorId: window.CasaAuth && window.CasaAuth.user ? window.CasaAuth.user.id : undefined, status: 'draft', updated: 'à l’instant', updatedAt: at, type: 'article', sport: 'Football', tag: '', clubs: [], img: 'assets/hero.jpg', alt: '', premium: false, schedule: '', title: 'Nouvel article', dek: '', body: '', log: [{ who: me.name, when: 'à l’instant', at, what: 'Brouillon créé.' }] }; if (typeof CasaRedac !== 'undefined') p.versions = CasaRedac.addVersion(p, me.name, 'Brouillon créé'); this.setState({ posts: [p].concat(posts), studioTab: 'edit', editId: id, edMode: 'write', aiOutKind: null }); },
       ed, edLocked, edLockMsg: edRaw.status === 'review' ? 'En attente de validation par l’administrateur principal.' : edRaw.status === 'published' ? 'Article publié.' : edRaw.status === 'scheduled' ? 'Publication programmée.' : 'Lecture seule : article d’un autre membre.',
-      edWrite: s.edMode === 'write', edPreview: s.edMode === 'preview', edModes, sportOpts, edClubs, edImgs, toolbar,
+      edWrite: s.edMode === 'write', edPreview: s.edMode === 'preview', edModes, sportOpts, edClubs, edClubQuery, onEdClubQuery, edClubNoHits: !!edClubNeedle && !edClubHits.length && !edClubOwned.some((c) => edClubNeedle.split(/\s+/).every((word) => norm(c.name + ' ' + c.city + ' ' + c.sport).includes(word))), edImgs, toolbar,
       edTitle: (e) => upd({ title: e.target.value }), edDek: (e) => upd({ dek: e.target.value }), edSport: (e) => upd({ sport: e.target.value }), edTag: (e) => upd({ tag: e.target.value }),
       edSchedule: (e) => upd({ schedule: e.target.value }), edAlt: (e) => upd({ alt: e.target.value }), edBody: (e) => upd({ body: e.target.value }), edPremium: () => upd({ premium: !edRaw.premium }),
       shrBtn: { show: !!edRaw.id && typeof CasaPartage !== 'undefined' && (isAdmin || this.rxMine(edRaw)), open: () => CasaPartage.open(this, edRaw.id), label: typeof CasaPartage !== 'undefined' && CasaPartage.enLigne(edRaw) ? 'Partager sur mes réseaux' : 'Préparer le partage' },
