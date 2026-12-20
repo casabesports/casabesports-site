@@ -1450,6 +1450,37 @@ body:has(.mn-side) .rt-fab { display: none !important; } /* le bouton Retoucher 
   .esp-h { font-size: 1.1rem; }
   .esp-b { padding: .8rem .8rem 1rem; }
 }
+
+/* Mon espace : conserver les actions, sans encombrer le premier écran. */
+.burger.esp-menu { display: inline-flex; }
+.esp-notifications { margin: 0 0 .85rem; padding: .8rem 1rem; border: 1px solid var(--line); background: var(--surface); }
+.esp-notifications[hidden] { display: none; }
+.esp-notifications .esp-sub { margin-top: 0; }
+.esp-notifications .esp-int { flex-wrap: wrap; margin: .7rem 0 0; overflow: visible; }
+.esp-notifications .esp-chip, .esp-notif-toggle { min-height: 44px; }
+.esp-account-id { overflow-wrap: anywhere; }
+.esp-bell .esp-bell-i { animation: none; }
+.esp-bell:focus-visible, .esp-feat:focus-visible, .esp-pensee-summary:focus-visible, .esp-pensee-action:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
+.esp-pensee { background: #10283a; color: #e9efee; border-left: 3px solid #f2b33d; margin: 0 0 .8rem; }
+.esp-pensee-summary { min-height: 54px; display: flex; align-items: center; gap: .65rem; padding: .4rem .8rem; list-style: none; cursor: pointer; }
+.esp-pensee-summary::-webkit-details-marker { display: none; }
+.esp-pensee-icon, .esp-pensee-chevron { display: flex; flex: none; }
+.esp-pensee-icon, .esp-pensee-copy strong { color: #f2b33d; }
+.esp-pensee-copy { flex: 1; min-width: 0; line-height: 1.2; }
+.esp-pensee-copy strong { display: block; font-size: .96rem; }
+.esp-pensee-teaser { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: .84rem; margin-top: .12rem; }
+.esp-pensee[open] .esp-pensee-teaser { display: none; }
+.esp-pensee[open] .esp-pensee-chevron { transform: rotate(180deg); }
+.esp-pensee-body { padding: .2rem .8rem .55rem 2.85rem; }
+.esp-pensee-body p { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
+.esp-pensee-action { min-height: 44px; padding: .35rem 0; color: #f2b33d; background: none; border: 0; font: inherit; font-size: .85rem; text-decoration: underline; text-align: left; cursor: pointer; }
+.esp-quick-title { margin: 1.2rem 0 .55rem; font-size: .85rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--ink); }
+.esp-feats { grid-template-columns: repeat(3,minmax(0,1fr)); gap: .45rem; margin: 0 0 .85rem; }
+.esp-feat { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: .45rem; min-height: 96px; padding: .65rem .25rem; border: 0; background: #10283a; color: #e9efee; text-align: center; }
+.esp-feat .esp-ico { width: 40px; height: 40px; background: #1a3b4e; color: #f2b33d; }
+.esp-feat .esp-ico svg { width: 23px; height: 23px; }
+.esp-feat-t { font-size: clamp(.8rem, 3.65vw, 1.08rem); line-height: 1.08; letter-spacing: 0; text-transform: none; overflow-wrap: anywhere; }
+@media (min-width: 641px) { .esp-feats { gap: .7rem; } .esp-feat { min-height: 88px; flex-direction: row; gap: .65rem; } }
 /* ---------- Manuels et exemples de l’espace rédaction (js/manuels.js) ---------- */
 .mn-top { display: inline-flex; align-items: center; gap: .5rem; }
 .mn-topbtn { min-height: 38px; padding: 0 .8rem; border: 1.5px solid var(--ink); background: var(--surface); color: var(--ink); cursor: pointer; font-family: var(--bn-font); font-weight: 700; font-size: 13px; letter-spacing: .04em; text-transform: uppercase; display: inline-flex; align-items: center; gap: .4rem; }
@@ -5870,6 +5901,7 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
           </div>
         </sc-if>
       </span>
+      <sc-if value="{{espRegularHeader}}">
       <button type="button" class="hdr-ico hdr-share" onClick="{{partagerPage}}" aria-label="Partager cette page, un lien ou un fichier" title="Partager" style="width: 44px; height: 44px; border: 1px solid var(--line-2); border-radius: 50%; background: var(--surface); cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--text)">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"></path><path d="M7.5 7.5 12 3l4.5 4.5"></path><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"></path></svg>
       </button>
@@ -5880,11 +5912,12 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 12H6.2z"></path><path d="M9 8V6a3 3 0 0 1 6 0v2"></path></svg>
         <sc-if value="{{hasCart}}" hint-placeholder-val="{{ false }}"><span class="num" style="position: absolute; top: -4px; right: -4px; min-width: 20px; height: 20px; border-radius: 0; background: {{accent}}; color: var(--on-acc); font-size: 12px; display: flex; align-items: center; justify-content: center; padding: 0 5px">{{cartCount}}</span></sc-if>
       </button>
+      </sc-if>
       <button type="button" class="hdr-ico hide-xs" onClick="{{accountClick}}" aria-label="{{accountLabel}}" style="width: 44px; height: 44px; border: 1px solid var(--line-2); border-radius: 50%; background: {{accountBg}}; cursor: pointer; display: flex; align-items: center; justify-content: center; color: {{accountFg}}; font-family: 'League Spartan', 'Arial Black', sans-serif; font-weight: 700; font-size: 16px">
         <sc-if value="{{showInitial}}" hint-placeholder-val="{{ false }}">{{initial}}</sc-if><sc-if value="{{hasAvatar}}" hint-placeholder-val="{{ false }}"><img class="hdr-ava" src="{{avatar}}" alt=""></sc-if>
         <sc-if value="{{loggedOut}}" hint-placeholder-val="{{ true }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg></sc-if>
       </button>
-      <button type="button" class="burger hdr-ico" onClick="{{toggleMenu}}" aria-label="Menu" style="width: 44px; height: 44px; align-items: center; justify-content: center; background: var(--surface); border: 1px solid var(--line-2); border-radius: 50%; cursor: pointer; color: var(--text)">
+      <button type="button" class="burger hdr-ico {{espBurgerClass}}" onClick="{{toggleMenu}}" aria-label="Menu" style="width: 44px; height: 44px; align-items: center; justify-content: center; background: var(--surface); border: 1px solid var(--line-2); border-radius: 50%; cursor: pointer; color: var(--text)">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
       </button>
     </div>
@@ -5905,6 +5938,12 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
       <button type="button" class="mn-x" onClick="{{closeDrawer}}" aria-label="Fermer le menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
     </div>
     <nav class="mn-side-b" aria-label="Rubriques">
+      <sc-if value="{{espCompactHeader}}"><div class="mn-sg esp-menu-tools">
+        <div class="mn-gt">Raccourcis</div>
+        <button type="button" onClick="{{openSearch}}" class="mn-sl"><span class="mn-sl-t">Rechercher</span><span class="mn-sl-a" aria-hidden="true">→</span></button>
+        <button type="button" onClick="{{partagerPage}}" class="mn-sl"><span class="mn-sl-t">Partager</span><span class="mn-sl-a" aria-hidden="true">→</span></button>
+        <button type="button" onClick="{{openShopCart}}" class="mn-sl" aria-label="Boutique · {{cartAria}}"><span class="mn-sl-t">Boutique</span><sc-if value="{{hasCart}}"><span class="mn-sl-s">{{cartCount}} dans le panier</span></sc-if><span class="mn-sl-a" aria-hidden="true">→</span></button>
+      </div></sc-if>
       <div class="mn-sg mn-navs">
         <sc-for list="{{nav}}" as="n" hint-placeholder-count="5"><button type="button" onClick="{{n.go}}" class="mn-sl mn-navm"><span class="mn-sl-t">{{n.label}}</span><span class="mn-sl-a" aria-hidden="true">→</span></button></sc-for>
       </div>
@@ -11031,28 +11070,33 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
       </div>
     </sc-if>
     <sc-if value="{{loggedIn}}" hint-placeholder-val="{{ true }}">
-    <sc-if value="{{pensee.visible}}"><aside style="background:#102839;color:white;padding:1.2rem;border-left:4px solid #e7aa37;margin-bottom:1rem">
-      <strong style="color:#ffcb60">La pensée du jour</strong><p>{{pensee.texte}}</p>
-      <sc-if value="{{pensee.reglable}}"><button type="button" class="btn btn-light" onClick="{{pensee.toggle}}">{{pensee.label}}</button></sc-if>
-    </aside></sc-if>
     <div class="esp-head">
       <div class="esp-ava"><sc-if value="{{cvv.prof.hasPhoto}}" hint-placeholder-val="{{ false }}"><img src="{{cvv.prof.photo}}" alt="Votre photo de profil"></sc-if><sc-if value="{{cvv.prof.noPhoto}}" hint-placeholder-val="{{ true }}"><span aria-hidden="true">{{initial}}</span></sc-if></div>
       <div class="esp-hi">
         <div class="eb">Mon espace</div>
         <h1 class="esp-t">Bonjour {{displayName}}</h1>
-        <p class="esp-id">{{acctId}} · {{acctRole}}</p>
       </div>
-      <button type="button" class="esp-bell {{esp.bellCls}}" onClick="{{notif.toggle}}" aria-pressed="{{notif.on}}" aria-label="{{esp.bellAria}}" title="{{esp.bellAria}}">
-        <span class="esp-bell-i" aria-hidden="true"><sc-if value="{{notif.on}}" hint-placeholder-val="{{ false }}"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9 M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg></sc-if><sc-if value="{{notif.off}}" hint-placeholder-val="{{ true }}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.7 3A6 6 0 0 1 18 8a21.3 21.3 0 0 0 .6 5 M17 17H3s3-2 3-9a4.67 4.67 0 0 1 .3-1.7 M10.3 21a1.94 1.94 0 0 0 3.4 0 M2 2l20 20"></path></svg></sc-if></span>
-        <span class="esp-bell-t">{{esp.bellEtat}}</span>
+      <button type="button" class="esp-bell {{esp.bellCls}}" onClick="{{esp.toggleSettings}}" aria-expanded="{{esp.settingsExpanded}}" aria-controls="esp-notifications" aria-label="Réglages de notifications" title="Réglages de notifications">
+        <span class="esp-bell-i"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4"></path></svg></span>
       </button>
     </div>
-    <sc-if value="{{esp.bellHint}}" hint-placeholder-val="{{ false }}"><p class="esp-hint">{{notif.etat}}</p></sc-if>
-    <sc-if value="{{notif.on}}" hint-placeholder-val="{{ false }}"><div class="esp-int" role="group" aria-label="Ce qui m’intéresse"><span class="esp-int-k">Je reçois</span><sc-for list="{{alerts}}" as="al" hint-placeholder-count="2"><button type="button" class="esp-chip" aria-pressed="{{al.on}}" onClick="{{al.toggle}}">{{al.label}}</button></sc-for></div><div class="esp-int" role="group" aria-label="Nouveaux articles"><span class="esp-int-k">Nouveaux articles</span><sc-for list="{{artChoix}}" as="ac" hint-placeholder-count="3"><button type="button" class="esp-chip" aria-pressed="{{ac.on}}" onClick="{{ac.toggle}}">{{ac.label}}</button></sc-for></div></sc-if>
+    <div id="esp-notifications" class="esp-notifications" hidden="{{esp.settingsClosed}}">
+      <h2 class="esp-sub">Notifications</h2>
+      <p class="esp-p" role="status">{{notif.etat}}</p>
+      <button type="button" class="btn btn-ghost esp-notif-toggle" onClick="{{notif.toggle}}" disabled="{{notif.busy}}">{{notif.label}}</button>
+      <sc-if value="{{notif.on}}" hint-placeholder-val="{{ false }}"><div class="esp-int" role="group" aria-label="Ce qui m’intéresse"><span class="esp-int-k">Je reçois</span><sc-for list="{{alerts}}" as="al" hint-placeholder-count="2"><button type="button" class="esp-chip" aria-pressed="{{al.on}}" onClick="{{al.toggle}}">{{al.label}}</button></sc-for></div><div class="esp-int" role="group" aria-label="Nouveaux articles"><span class="esp-int-k">Nouveaux articles</span><sc-for list="{{artChoix}}" as="ac" hint-placeholder-count="3"><button type="button" class="esp-chip" aria-pressed="{{ac.on}}" onClick="{{ac.toggle}}">{{ac.label}}</button></sc-for></div></sc-if>
+    </div>
+    <sc-if value="{{pensee.visible}}" hint-placeholder-val="{{false}}"><details class="esp-pensee">
+      <summary class="esp-pensee-summary"><span class="esp-pensee-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 6C6 7 4 10 4 14v4h6v-6H6M20 6c-4 1-6 4-6 8v4h6v-6h-4"></path></svg></span><span class="esp-pensee-copy"><strong>Pensée du jour</strong><span class="esp-pensee-teaser" aria-hidden="true">{{pensee.texte}}</span></span><span class="esp-pensee-chevron"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></span></summary>
+      <div class="esp-pensee-body"><p>{{pensee.texte}}</p>
+        <sc-if value="{{pensee.reglable}}" hint-placeholder-val="{{false}}"><button type="button" class="esp-pensee-action" onClick="{{pensee.toggle}}" disabled="{{pensee.busy}}">{{pensee.label}}</button></sc-if>
+      </div>
+    </details></sc-if>
+    <h2 class="esp-quick-title">Accès rapides</h2>
     <div class="esp-feats">
-      <button type="button" class="esp-feat" onClick="{{goPrivate}}"><span class="esp-ico" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v15H4z M4 9h16 M8 3v4 M16 3v4 M8 13h3 M8 16h6"></path></svg></span><span class="esp-feat-b"><span class="esp-feat-eb">Chaque jour</span><span class="esp-feat-t">Mon quotidien</span><span class="esp-feat-s">Ma journée, agenda, listes, activité, budget sport et la victoire du jour.</span></span><span class="esp-feat-go" aria-hidden="true">Ouvrir →</span></button>
-      <button type="button" class="esp-feat" onClick="{{goTrajectoire}}"><span class="esp-ico" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8 M14 7h7v7"></path></svg></span><span class="esp-feat-b"><span class="esp-feat-eb">Suivi de l’athlète</span><span class="esp-feat-t">Ma trajectoire</span><span class="esp-feat-s">Mes matchs ou chronos, ma forme, mes objectifs et la projection de ma fin de saison.</span></span><span class="esp-feat-go" aria-hidden="true">Ouvrir →</span></button>
-      <button type="button" class="esp-feat" onClick="{{goCloud}}"><span class="esp-ico" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.2 9.1 4.5 4.5 0 0 0 7 18z M12 11v5 M9.5 13.5 12 11l2.5 2.5"></path></svg></span><span class="esp-feat-b"><span class="esp-feat-eb">Ma trajectoire · stockage</span><span class="esp-feat-t">BE+ Cloud</span><span class="esp-feat-s">Mes vidéos de matchs, entraînements, photos, CV et statistiques, rangés et partagés seulement avec qui je veux.</span></span><span class="esp-feat-go" aria-hidden="true">Ouvrir →</span></button>
+      <button type="button" class="esp-feat" onClick="{{goPrivate}}"><span class="esp-ico" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v15H4z M4 9h16 M8 3v4 M16 3v4 M8 13h3 M8 16h6"></path></svg></span><span class="esp-feat-t">Mon quotidien</span></button>
+      <button type="button" class="esp-feat" onClick="{{goTrajectoire}}"><span class="esp-ico" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8 M14 7h7v7"></path></svg></span><span class="esp-feat-t">Ma trajectoire</span></button>
+      <button type="button" class="esp-feat" onClick="{{goCloud}}"><span class="esp-ico" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.2 9.1 4.5 4.5 0 0 0 7 18z M12 11v5 M9.5 13.5 12 11l2.5 2.5"></path></svg></span><span class="esp-feat-t">Mon stockage</span></button>
     </div>
     <div class="esp-tiles">
         <sc-if value="{{isAdmin}}" hint-placeholder-val="{{ false }}"><button type="button" class="esp-tile is-dark" onClick="{{openAdmin}}"><span class="esp-ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z M9 12l2 2 4-4"></path></svg></span><span class="esp-tile-t">Administration</span><span class="esp-tile-s">Contenus, abonnés, messagerie</span></button></sc-if>
@@ -11087,6 +11131,7 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
     <details class="esp-sec" id="esp-profil">
       <summary class="esp-sum"><span class="esp-ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12a4 4 0 1 0 0-8a4 4 0 0 0 0 8z M4 21a8 8 0 0 1 16 0"></path></svg></span><span class="esp-st"><span class="esp-h">Mon profil</span><span class="esp-cur">{{esp.profil}}</span></span><span class="esp-chev" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"></path></svg></span></summary>
       <div class="esp-b">
+        <p class="esp-p esp-account-id">{{acctId}} · {{acctRole}}</p>
         <div class="esp-sub">Ma photo</div>
         <div class="esp-photo">
           <div class="pf-ava"><sc-if value="{{cvv.prof.hasPhoto}}" hint-placeholder-val="{{ false }}"><img src="{{cvv.prof.photo}}" alt="Votre photo de profil"></sc-if><sc-if value="{{cvv.prof.noPhoto}}" hint-placeholder-val="{{ true }}"><span aria-hidden="true">{{initial}}</span></sc-if></div>
