@@ -77,9 +77,24 @@ var CasaBibliotheque = (function () {
     return A.db(function (c) { return c.storage.from('bibliotheque').createSignedUrl(String(l.fichierPrive).replace(/^\/+/, ''), 3600, telecharger ? { download: nomFichier(l) } : undefined); })
       .then(function (d) { if (!d || !d.signedUrl) throw new Error('Lien de téléchargement indisponible. Réessayez.'); return d.signedUrl; }, function () { throw new Error('Le livre ne s’ouvre pas : reconnectez-vous puis réessayez. Si cela continue, écrivez-nous depuis la page Contact.'); });
   }
-  function lireProtege(l, telecharger) {
+  function lireProtege(l) {
     if (lecture) return; lecture = true;
-    ouvrirApres(lienProtege(l, telecharger)).then(function () { lecture = false; }, function (e) { lecture = false; dire(e.message); });
+    ouvrirApres(lienProtege(l, false)).then(function () { lecture = false; }, function (e) { lecture = false; dire(e.message); });
+  }
+  // Télécharger un livre acheté : le fichier est rapatrié puis enregistré sur l'appareil sous un nom lisible
+  // (ordinateur : dossier Téléchargements ; iPhone : Fichiers ; Android : Téléchargements). Sans onglet vide.
+  function telechargerProtege(l) {
+    if (lecture) return; lecture = true;
+    dire('Téléchargement du livre…');
+    lienProtege(l, true).then(function (url) {
+      return fetch(url).then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.blob(); }).then(function (b) {
+        var u = URL.createObjectURL(b), a = document.createElement('a');
+        a.href = u; a.download = nomFichier(l); a.rel = 'noopener'; a.style.display = 'none';
+        document.body.appendChild(a); a.click();
+        setTimeout(function () { try { URL.revokeObjectURL(u); a.remove(); } catch (e) {} }, 60000);
+        dire('Livre téléchargé : « ' + nomFichier(l) + ' » est sur votre appareil.');
+      }, function () { location.assign(url); }); // secours : le lien protégé force lui-même le téléchargement
+    }).then(function () { lecture = false; }, function (e) { lecture = false; dire(e.message); });
   }
 
   function acheter(l, id) {
@@ -103,7 +118,7 @@ var CasaBibliotheque = (function () {
     var essais = 6;
     (function attendre() {
       chargerAchats(true).then(function (ids) {
-        if (r.livre && ids.indexOf(r.livre) >= 0) { dire('Votre livre est prêt : « Lire » pour l’ouvrir.'); return; }
+        if (r.livre && ids.indexOf(r.livre) >= 0) { dire('Votre livre est prêt : « Lire » pour l’ouvrir, « Télécharger » pour le garder sur votre appareil.'); return; }
         if (--essais > 0) setTimeout(attendre, 3000);
         else dire('Le paiement est bien reçu. Le livre apparaîtra dans « Mes livres » d’ici quelques minutes (rechargez la page).');
       });
@@ -165,7 +180,7 @@ var CasaBibliotheque = (function () {
         gratuit: !payant && !!l.fichier, fichier: l.fichier || '',
         // Payant acheté (ou administrateur)
         mien: mien && ici, adminSeul: admin && !possede(id) && ici,
-        lire: function () { lireProtege(l, false); }, telecharger: function () { lireProtege(l, true); },
+        lire: function () { lireProtege(l); }, telecharger: function () { telechargerProtege(l); },
         // Payant pas encore acheté
         achat: payant && ici && !mien, acheter: function () { acheter(l, id); }, busy: s.bibPay === id,
         acheterLabel: s.bibPay === id ? 'Ouverture du paiement…' : 'Acheter · ' + eur(prixDe(l)),
@@ -173,7 +188,7 @@ var CasaBibliotheque = (function () {
         extrait: payant && !!l.extrait && !mien, lienExtrait: l.extrait || '',
         droits: [l.licence || (payant ? '' : 'Libre de droits'), l.source ? 'source : ' + l.source : ''].filter(Boolean).join(' · '),
         lienSource: l.lienSource || '', hasSource: !!l.lienSource,
-        aide: payant && ici && !mien ? 'Paiement sécurisé par carte. Le livre est ensuite rangé dans « Mes livres », à lire sur tous vos appareils avec votre compte.' : '',
+        aide: payant && ici && !mien ? 'Paiement sécurisé par carte. Le livre est ensuite rangé dans « Mes livres » : à lire en ligne ou à télécharger (PDF ou EPUB), sur tous vos appareils avec votre compte.' : '',
         fermer: function () { a.setState({ bibId: null }); }
       };
     }
