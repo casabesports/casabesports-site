@@ -2254,15 +2254,17 @@
     var posA = E('input', { class: 'cba-in', type: 'number', min: 0, step: '.01', value: '0', style: 'width:100%;max-width:9rem' });
     var posB = E('input', { class: 'cba-in', type: 'number', min: 0, step: '.01', style: 'width:100%;max-width:9rem' });
     var clock = E('p', { class: 'cba-sub', style: 'margin:.5rem 0' }, 'Chargement de la durée…');
-    var note = E('p', { class: 'cba-note', role: 'status' }, 'Choisissez les deux bornes de la partie à garder.');
-    var previewLimit = null, recording = false, applying = false, closed = false, out, outUrl = '';
+    var note = E('p', { class: 'cba-note', role: 'status' }, 'Choisissez le début et la fin. Pour plusieurs extraits, ajoutez chaque partie à la liste.');
+    var segments = [], previewPlaylist = [], previewIndex = 0, previewLimit = null, recording = false, applying = false, closed = false, out, outUrl = '';
     var cancelRecording, originalFocus = document.activeElement;
     var format = formatEnregistrement();
     var canRecord = !!format && typeof window.HTMLCanvasElement.prototype.captureStream === 'function' && !!(window.AudioContext || window.webkitAudioContext);
     var action = function (label, fn, primary) { return E('button', { type: 'button', class: 'cba-btn' + (primary ? ' pri' : ''), style: 'min-height:44px', onclick: fn }, label); };
     var markA = action('Marquer le début', function () { mark(posA); });
     var markB = action('Marquer la fin', function () { mark(posB); });
-    var see = action('Prévisualiser la partie', preview);
+    var more = action('Ajouter cette partie', appendPart);
+    var list = E('ol', { style: 'padding-left:1.6rem;margin:.5rem 0' });
+    var see = action('Prévisualiser la sélection', preview);
     var make = action('Créer la coupe', record, true);
     var save = typeof useFile === 'function' ? action('Utiliser dans le brouillon', apply, true) : null;
     var fileLink = E('a', { class: 'cba-btn', hidden: true, style: 'min-height:44px', download: '' }, 'Télécharger la coupe');
@@ -2272,10 +2274,10 @@
     var dlg = E('div', { class: 'cba-modal cba-keep cba-montage', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'cba-montage-title' },
       E('div', { class: 'cba-crop', style: 'max-height:calc(100dvh - 2rem);overflow:auto;width:min(760px,100%);box-sizing:border-box' },
         row(E('h2', { id: 'cba-montage-title', style: 'margin:0 auto 0 0' }, 'Couper la vidéo'), closeButton),
-        E('p', { class: 'cba-sub' }, 'Conservez une partie de la vidéo. Le montage crée un nouveau fichier sans toucher à l’original et ne publie rien.'),
+        E('p', { class: 'cba-sub' }, 'Choisissez un extrait, ou ajoutez plusieurs parties à conserver. Le montage crée un nouveau fichier sans toucher à l’original et ne publie rien.'),
         media, clock,
         row(E('label', {}, 'Début (secondes) ', posA), markA, E('label', {}, 'Fin (secondes) ', posB), markB),
-        row(see, make), note, outputPlayer, row(fileLink, save)));
+        row(more), list, row(see, make), note, outputPlayer, row(fileLink, save)));
     root.appendChild(dlg); closeButton.focus();
     media.src = src.href;
     if (!canRecord) note.textContent = 'Vous pouvez choisir et prévisualiser la partie, mais ce navigateur ne sait pas exporter la coupe. Essayez Chrome ou Edge sur ordinateur.';
@@ -2285,9 +2287,9 @@
       chrono(); buttons();
     });
     media.addEventListener('timeupdate', function () {
-      chrono(); if (previewLimit !== null && media.currentTime >= previewLimit) { media.pause(); previewLimit = null; }
+      chrono(); if (previewLimit !== null && media.currentTime >= previewLimit) previewNext();
     });
-    media.addEventListener('ended', function () { previewLimit = null; });
+    media.addEventListener('ended', function () { if (previewLimit !== null) previewNext(); });
     media.addEventListener('error', function () { show('La vidéo source ne peut pas être lue ici. Vérifiez le lien, la session et le format du fichier.'); });
     posA.addEventListener('input', changes); posB.addEventListener('input', changes);
     dlg.addEventListener('keydown', function (e) {
@@ -2306,7 +2308,8 @@
     function show(t) { if (!closed) note.textContent = t; }
     function buttons() {
       var ready = Number.isFinite(media.duration) && !!media.videoWidth, lock = recording || applying;
-      markA.disabled = markB.disabled = see.disabled = !ready || lock;
+      markA.disabled = markB.disabled = see.disabled = more.disabled = !ready || lock;
+      Array.from(list.querySelectorAll('button')).forEach(function (b) { b.disabled = lock; });
       posA.disabled = posB.disabled = lock;
       make.disabled = !ready || lock || !canRecord;
       fileLink.hidden = !out || lock;
@@ -2333,10 +2336,40 @@
       }
       return [a, b];
     }
-    function preview() {
-      var range = bounds(); if (!range) return;
-      media.pause(); media.currentTime = range[0]; previewLimit = range[1];
+    function savedParts() {
+      list.textContent = '';
+      segments.forEach(function (part, i) {
+        var label = part[0].toFixed(2) + ' s à ' + part[1].toFixed(2) + ' s';
+        var remove = action('Retirer', function () {
+          segments.splice(i, 1); changes(); savedParts();
+          var next = list.children[Math.min(i, list.children.length - 1)];
+          if (next) next.querySelector('button').focus(); else more.focus();
+        });
+        remove.setAttribute('aria-label', 'Retirer la partie de ' + label);
+        list.appendChild(E('li', {}, row(E('span', {}, label), remove)));
+      });
+      buttons();
+    }
+    function appendPart() {
+      var part = bounds(); if (!part) return;
+      if (segments.length >= 10) return show('Vous pouvez garder jusqu’à dix parties.');
+      if (segments.some(function (s) { return s[0] < part[1] && part[0] < s[1]; })) return show('Cette partie chevauche déjà une partie retenue.');
+      segments.push(part); segments.sort(function (a, b) { return a[0] - b[0]; }); changes(); savedParts();
+      show(segments.length + ' partie' + (segments.length > 1 ? 's retenues, dans l’ordre de la vidéo.' : ' retenue.'));
+    }
+    function chosenParts() {
+      if (segments.length) return segments.slice();
+      var part = bounds(); return part ? [part] : null;
+    }
+    function previewNext() {
+      if (previewIndex >= previewPlaylist.length) { media.pause(); previewLimit = null; return; }
+      var part = previewPlaylist[previewIndex++];
+      previewLimit = part[1]; media.currentTime = part[0];
       media.play().catch(function () { previewLimit = null; show('Démarrez la lecture puis réessayez l’aperçu.'); });
+    }
+    function preview() {
+      var parts = chosenParts(); if (!parts) return;
+      media.pause(); previewPlaylist = parts; previewIndex = 0; previewNext();
     }
     function close() {
       if (applying || closed) return;
@@ -2352,7 +2385,9 @@
       }).catch(function () { applying = false; buttons(); show('La coupe n’a pas été enregistrée. Téléchargez-la ou réessayez.'); });
     }
     function record() {
-      var range = bounds(); if (!range || recording || !canRecord || !isAdmin() || S.setup !== 'ok') return;
+      var parts = chosenParts(); if (!parts || recording || !canRecord || !isAdmin() || S.setup !== 'ok') return;
+      var range = parts[0], segmentIndex = 0, elapsed = 0, moving = false;
+      var totalDuration = parts.reduce(function (n, p) { return n + p[1] - p[0]; }, 0);
       recording = true; clearOutput(); buttons(); media.pause(); previewLimit = null; show('Préparation de la coupe…');
       var decoder = E('video', { playsinline: true, crossorigin: 'anonymous', preload: 'auto', style: 'position:absolute;width:1px;height:1px;opacity:0;pointer-events:none', 'aria-hidden': 'true' });
       dlg.appendChild(decoder);
@@ -2405,8 +2440,8 @@
                 ctx.drawImage(decoder, 0, 0, w, h);
                 stream = cv.captureStream(30);
                 destination.stream.getAudioTracks().forEach(function (track) { stream.addTrack(track); });
-                var duration = range[1] - range[0];
-                var videoBitrate = Math.max(180000, Math.min(2200000, Math.floor(45 * 1048576 * 8 / duration) - 96000));
+                if (parts.length > 1 && (typeof window.MediaRecorder.prototype.pause !== 'function' || typeof window.MediaRecorder.prototype.resume !== 'function')) return settle('Ce navigateur exporte une partie à la fois. Essayez Chrome ou Edge pour réunir plusieurs extraits.');
+                var videoBitrate = Math.max(180000, Math.min(2200000, Math.floor(45 * 1048576 * 8 / totalDuration) - 96000));
                 recorder = new MediaRecorder(stream, { mimeType: format, videoBitsPerSecond: videoBitrate, audioBitsPerSecond: 96000 });
                 recorder.ondataavailable = function (e) {
                   if (finished || !e.data || !e.data.size) return;
@@ -2422,14 +2457,34 @@
                   settle('Coupe prête. Vérifiez l’aperçu et le son avant de l’utiliser.', new File(chunks, 'montage-beplus.' + ext, { type: type }));
                 };
                 recorder.start(500);
-                decoder.addEventListener('ended', stop);
-                endTimeout = setTimeout(function () { settle('La lecture s’est interrompue pendant la coupe. Réessayez.'); }, duration * 1500 + 30000);
+                decoder.addEventListener('ended', nextPart);
+                endTimeout = setTimeout(function () { settle('La lecture s’est interrompue pendant la coupe. Réessayez.'); }, totalDuration * 1500 + 30000);
+                function nextPart() {
+                  if (finished || stopping || moving) return;
+                  if (segmentIndex >= parts.length - 1) { stop(); return; }
+                  moving = true; elapsed += range[1] - range[0]; range = parts[++segmentIndex]; decoder.pause(); cancelAnimationFrame(raf);
+                  var paused = function () {
+                    if (finished || stopping) return;
+                    function seekReady() {
+                      if (finished || stopping) return;
+                      decoder.play().then(function () {
+                        if (finished || stopping) return;
+                        ctx.drawImage(decoder, 0, 0, w, h);
+                        recorder.resume(); moving = false; draw();
+                      }).catch(function () { settle('Impossible de reprendre la lecture à la partie suivante.'); });
+                    }
+                    if (Math.abs(decoder.currentTime - range[0]) < .02 && !decoder.seeking) seekReady();
+                    else { decoder.addEventListener('seeked', seekReady, { once: true }); decoder.currentTime = range[0]; }
+                  };
+                  recorder.addEventListener('pause', paused, { once: true });
+                  try { recorder.pause(); } catch (_) { settle('Le navigateur ne permet pas de réunir ces parties.'); }
+                }
                 function draw() {
                   if (finished || stopping) return;
-                  if (decoder.currentTime >= range[1] || decoder.ended) { stop(); return; }
+                  if (decoder.currentTime >= range[1] || decoder.ended) { nextPart(); return; }
                   try { ctx.drawImage(decoder, 0, 0, w, h); }
                   catch (_) { settle('Le navigateur a perdu l’accès à l’image vidéo.'); return; }
-                  show('Coupe en cours : ' + Math.floor(Math.max(0, decoder.currentTime - range[0])) + ' / ' + Math.ceil(duration) + ' s. Gardez cette page ouverte.');
+                  show('Coupe en cours : ' + Math.floor(elapsed + Math.max(0, decoder.currentTime - range[0])) + ' / ' + Math.ceil(totalDuration) + ' s. Gardez cette page ouverte.');
                   raf = requestAnimationFrame(draw);
                 }
                 draw();
