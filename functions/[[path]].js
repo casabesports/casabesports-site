@@ -104,14 +104,19 @@ async function loadData(ctx, origin) {
       headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json' },
       cf: { cacheTtl: 60, cacheEverything: true }
     });
-    if (r.ok) redac = (await r.json()).filter((x) => x && x.id && x.article).map((x) => Object.assign({}, x.article, { id: x.id, publierLe: x.publie_le, redaction: true }));
+    if (r.ok) redac = (await r.json()).filter((x) => x && x.id && x.article).map((x) => Object.assign({}, x.article, { id: x.id, publierLe: x.article.at || x.publie_le, redaction: true }));
   } catch (e) {}
   const now = Date.now();
   const visible = (a) => a && a.id && !a.brouillon && !(a.publierLe && new Date(a.publierLe).getTime() > now);
   const base = merge(file.CASA_ARTICLES, online.CASA_ARTICLES);
-  const ids = new Set(base.map((a) => a && a.id));
+  const baseById = new Map(base.filter(Boolean).map((a) => [a.id, a]));
+  const redacById = new Map(redac.map((a) => [a.id, a]));
   return {
-    articles: redac.filter((a) => !ids.has(a.id)).concat(base).filter(visible),
+    articles: redac.filter((a) => !baseById.has(a.id) && a.sourceArticle !== 'actualites').concat(base.map((original) => {
+      const a = original && redacById.get(original.id);
+      if (!a) return original;
+      return Object.assign({}, original, a, { publierLe: original.publierLe || original.creeLe || a.publierLe });
+    })).filter(visible),
     videos: merge(file.CASA_VIDEOS, online.CASA_VIDEOS).filter((v) => v && v.id),
     clubs: merge(file.CASA_CLUBS, online.CASA_CLUBS).filter((c) => c && c.id),
     joueurs: (function () {
