@@ -5198,7 +5198,7 @@
   // Aide : une fiche par onglet, dans l'ordre du panneau, avec un bouton qui ouvre l'onglet concerné et une recherche
   var AIDE = [
     { t: 'Onglet Diapos', tab: 'diapos', p: [
-      'La présentation de l’application (23 diapos) et la FAQ BE+ (26 diapos), au format publication Instagram 4:5, couleurs et polices BE+. Elles s’affichent sur les pages Application et Contact et en bas de chaque page. Modifiez une diapo puis « Publier ».',
+      'La présentation de l’application (26 diapos) et la FAQ BE+ (32 diapos), au format publication Instagram 4:5, couleurs et polices BE+. Elles s’affichent sur les pages Application et Contact et en bas de chaque page. Modifiez une diapo puis « Publier ».',
       '« ＋ Nouvelle présentation » : une présentation privée pour un rendez-vous (club, association, entreprise, collectivité, athlète), remplie avec les vrais chiffres du site et les tarifs de ce public. Ajoutez vos chiffres vérifiés et vos rendez-vous, puis « Enregistrer » (supabase/diapos.sql à lancer une fois pour la retrouver sur tous vos appareils).',
       '« ▶ Présenter » en plein écran ; téléchargement en PNG, ZIP, PDF ou vidéo.'] },
     { t: 'Pour commencer', p: [

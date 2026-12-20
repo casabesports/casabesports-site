@@ -609,11 +609,11 @@
     var nomPub = (PUBLICS.filter(function (p) { return p[0] === pub; })[0] || ['', 'Votre public'])[1];
     var titre = pour ? 'BE+ × ' + pour : 'BE+ pour les ' + nomPub.toLowerCase();
     var apport = {
-      clubs: ['Fiche du club : logo, niveau, année de création, stade', 'Vestiaire gratuit : planning, présences, fil seniors et jeunes, covoiturage', 'Causeries, Casa Line Up et tableau tactique pour les coachs', 'Résultats et classements repris des sources officielles'],
+      clubs: ['Fiche du club : logo, niveau, stade, staff et bureau, partenaires qui le soutiennent', 'Vestiaire gratuit : planning, présences, fil seniors et jeunes, covoiturage', 'Causeries, Casa Line Up et Banc Tactique pour les coachs', 'Résultats et classements repris des sources officielles', 'Analyse vidéo Pro : IA sur l’appareil, suivi d’un joueur, statistiques de match'],
       associations: ['Un seul endroit pour les horaires, les présences et le covoiturage', 'Les jeunes protégés : prénom et initiale, présences visibles du club et des parents', 'Vos bénévoles deviennent correspondants, avec le badge BE+', 'Vos événements annoncés sur Le Terrain et racontés par la rédaction'],
-      entreprises: ['Votre fiche partenaire : adresse, horaires, téléphone, liens suivis', 'Votre avantage affiché aux abonnés BE+', 'Votre nom associé aux résultats d’un sport (« Présenté par »)', 'La Gazette du Cotentin et nos publications Instagram'],
-      collectivites: ['Couverture de vos événements et captation vidéo', 'Agenda et résultats sur Le Terrain', 'Interviews et contenus pour vos propres canaux', 'Mise en avant du territoire : parcours sport et patrimoine'],
-      athletes: ['Un CV sportif dans la charte BE+, certifiable par l’équipe', 'Ma trajectoire : vos matchs, vos chronos, votre forme', 'Portrait, interview et profil relié à votre club', 'Votre carte joueur dans l’album de votre club'],
+      entreprises: ['Votre fiche partenaire : adresse, horaires, téléphone, liens suivis', 'Votre espace partenaire : produits, offres, cartes cadeaux, événements, boutons Commander ou Réserver', 'Le mode caisse : la carte BE+ scannée, l’avantage abonné appliqué', 'Votre nom associé aux résultats d’un sport (« Présenté par »)', 'Votre logo sur le mur des partenaires et la page des clubs soutenus'],
+      collectivites: ['Couverture de vos événements et captation vidéo', 'Agenda et résultats sur Le Terrain', 'Interviews et contenus pour vos propres canaux', 'Les Échappées : parcours sport, nature et patrimoine, carnet de bord et billetterie des lieux'],
+      athletes: ['Un CV sportif dans la charte BE+, certifiable par l’équipe', 'Ma trajectoire : vos matchs, vos chronos, votre forme', 'Des entraînements guidés au poids du corps', 'BE+ Cloud : vos vidéos, photos et documents rangés au même endroit', 'Votre carte joueur dans l’album de votre club'],
       autre: ['Les résultats et l’actualité du sport local', 'Un espace pour chaque club', 'Des outils pour jouer, créer et progresser', 'Gratuit pour commencer, sans store']
     }[pub] || [];
     var offres = {
@@ -624,18 +624,22 @@
       athletes: ['Compte, CV et Mon quotidien : gratuits', 'BE+ Jeunes : 2,49 € par mois (moins de 26 ans)', 'BE+ : 4,99 € par mois'],
       autre: ['Le site et l’application : gratuits', 'BE+ : 4,99 € par mois']
     }[pub] || [];
+    var nouveautes = {
+      clubs: ['Le staff, le bureau et les partenaires sur la fiche du club', 'L’Analyse vidéo Pro avec IA, directement sur l’appareil', 'Le Banc Tactique : vos schémas animés, exportés en vidéo', 'Les partenaires du club annoncés à ses abonnés'],
+      associations: ['Les bénévoles, le bureau et le staff présentés sur la fiche', 'Les entreprises qui vous soutiennent, sur votre page', 'Les discussions entre membres : groupes ouverts ou à huis clos', 'Le site en français, en anglais et en italien'],
+      entreprises: ['L’espace partenaire : vos fiches publiées après relecture', 'Des boutons d’action : Commander, Réserver, Appeler, Devis', 'Le mode caisse et la carte BE+ à QR vivant', 'Un bilan chaque mois, et les demandes reçues au même endroit'],
+      collectivites: ['Les Échappées : parcours, carnet de bord et lieux à visiter', 'Le Direct BE+ pour vos événements', 'La Bibliothèque BE+ : livres numériques', 'Le site en français, en anglais et en italien'],
+      athletes: ['Des entraînements guidés et des programmes inclus dans BE+', 'BE+ Cloud : vos vidéos et documents dans Ma trajectoire', 'L’Analyse vidéo Pro avec IA, sur l’appareil', 'Vos points de jeux en cartes joueurs et en cadeaux'],
+      autre: ['Ma carte BE+ et les avantages chez les partenaires', 'Les Échappées et la Bibliothèque', 'L’Analyse vidéo Pro avec IA', 'Le site en italien et le bouton Partager']
+    }[pub] || [];
     var auj = new Date(), iso = auj.getFullYear() + '-' + String(auj.getMonth() + 1).padStart(2, '0') + '-' + String(auj.getDate()).padStart(2, '0');
     return {
       id: 'p-' + Date.now().toString(36), titre: titre, public: pub, pour: pour || '', date: iso, pied: 'CASABESPORTS.FR',
       slides: [
         { type: 'couverture', fond: 'rade', rubrique: nomPub, surtitre: 'Présentation · ' + nomPub, titre: titre, accent: pour ? pour : nomPub.split(' ')[0], texte: 'Le média du sport du Cotentin et son application, au service de votre projet.', image: 'assets/diapos/accueil.jpg', image2: 'assets/diapos/terrain.jpg' },
         { type: 'points', fond: 'brume', rubrique: 'Qui sommes-nous', surtitre: 'Casa Besports', titre: 'Le sport passe. Les histoires restent.', accent: 'histoires', texte: 'Média sportif indépendant né à Cherbourg en 2024. BE+ est notre signature : le site, l’application et l’abonnement.', points: [{ t: 'Résultats, classements et actualité des clubs de la Manche' }, { t: 'Un espace pour chaque club : le Vestiaire' }, { t: 'La Gazette du Cotentin, 31 pages chaque mois' }] },
-        { type: 'points', fond: 'rade', rubrique: nomPub, surtitre: 'Ce que BE+ vous apporte', titre: 'Pour vous, concrètement', accent: 'concrètement', points: apport.map(function (t) { return { t: t }; }), image: pub === 'entreprises' ? 'assets/diapos/partenaires.jpg' : pub === 'athletes' ? 'assets/diapos/mon-espace.jpg' : 'assets/diapos/clubs.jpg', exemple: pub === 'athletes' },
-        { type: 'points', fond: 'herbe', rubrique: nomPub, surtitre: 'Les nouveautés', titre: 'Du club à la tribune', accent: 'tribune', points: [
-          {t:'Présentez les bénévoles, le bureau et le staff sur la fiche du club.'},
-          {t:'Retrouvez les partenaires sur le mur des sponsors et sur les fiches des clubs associés.'},
-          {t:'Feuilletez les créations BE+ et agrandissez chaque photo.'}
-        ] },
+        { type: 'points', fond: 'rade', rubrique: nomPub, surtitre: 'Ce que BE+ vous apporte', titre: 'Ce que vous y gagnez', accent: 'gagnez', points: apport.map(function (t) { return { t: t }; }), image: pub === 'entreprises' ? 'assets/diapos/partenaires.jpg' : pub === 'athletes' ? 'assets/diapos/mon-espace.jpg' : 'assets/diapos/clubs.jpg', exemple: pub === 'athletes' },
+        { type: 'points', fond: 'herbe', rubrique: nomPub, surtitre: 'Les nouveautés', titre: 'Nouveau sur BE+', accent: 'Nouveau', points: nouveautes.map(function (t) { return { t: t }; }) },
         { type: 'chiffres', fond: 'brume', rubrique: 'En chiffres', surtitre: 'Aujourd’hui sur BE+', titre: 'BE+ en chiffres', accent: 'chiffres', texte: 'Chiffres calculés à partir des données publiées sur le site.', chiffres: [{ auto: 'clubs' }, { auto: 'competitions' }, { auto: 'disciplines' }, { auto: 'partenaires' }] },
         { type: 'rdv', fond: 'rade', rubrique: 'Rendez-vous', surtitre: 'Agenda', titre: 'Nos prochains rendez-vous', accent: 'rendez-vous', rdv: [{ date: iso, heure: '', lieu: '', objet: 'Premier échange' }] },
         { type: 'points', fond: 'brume', rubrique: 'Nos offres', surtitre: 'Tarifs', titre: 'Ce que nous proposons', accent: 'proposons', points: offres.map(function (t) { return { t: t }; }), texte: 'Grille en vigueur, modifiable dans l’espace admin.' },
