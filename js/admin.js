@@ -3,7 +3,7 @@
  * Ouverture : menu « Plus › Espace administrateur », bouton « Admin » de l'en-tête, ou adresse #/admin.
  *  - Messagerie : demandes reçues par le site + e-mails des adresses suivies, réponses
  *  - Contenus : toutes les sections modifiables (articles, Gazette, lieux, boutique, vidéos, culture, fonds, À propos, pages légales)
- *  - Images : envoi de photos (redimensionnées automatiquement) dans le stockage du site
+ *  - Images : bibliothèque de photos et import de vidéos publiques dans le stockage du site
  *  - Abonnés : coordonnées des inscrits, étiquettes de la rédaction (supabase/abonnes.sql)
  *  - Espace partenaires : fiches proposées par les partenaires (produits, offres, cartes cadeaux), à publier ou renvoyer (js/espace-partenaire.js)
  *  - Carnet de contacts : clubs, associations, entreprises, contacts utiles, ajoutés depuis les abonnés (supabase/carnet.sql)
@@ -2971,7 +2971,7 @@
     if (!A.listImages) return Promise.resolve();
     return A.listImages('images').then(function (d) { var h = hiddenImgs(); S.images = (d || []).filter(function (x) { return h.indexOf(x.path) < 0; }); S.loaded.img = true; render(); }, function (e) { S.loaded.img = true; render(); if (S.setup === 'ok') err(e); });
   }
-  function copy(t) { try { navigator.clipboard.writeText(t).then(function () { toast('Adresse copiée'); }, function () { prompt('Adresse de l’image :', t); }); } catch (e) { prompt('Adresse de l’image :', t); } }
+  function copy(t, label) { var title = label || 'Adresse de l’image :'; try { navigator.clipboard.writeText(t).then(function () { toast('Adresse copiée'); }, function () { prompt(title, t); }); } catch (e) { prompt(title, t); } }
   function imageGrid(onPick) {
     if (!S.loaded.img) { loadImages(); return E('p', {}, 'Chargement…'); }
     if (!S.images.length) return E('p', { style: 'color:var(--muted)' }, 'Aucune image envoyée pour l’instant.');
@@ -3011,8 +3011,124 @@
     list.forEach(function (f) { chain = chain.then(function () { return (S.cropUp !== false ? cropImage(f, { file: f, ratio: 'orig' }) : Promise.resolve(f)).then(function (x) { if (!x) return; return uploadFile(x).then(function () { ok++; }, err); }); }); });
     chain.then(function () { if (ok) toast(ok + ' photo' + (ok > 1 ? 's envoyées' : ' envoyée')); loadImages(); });
   }
+  // Bibliothèque de vidéos destinées au public, séparée des photos et des vidéos des articles.
+  var ADMIN_VIDEO_MAX = 50 * 1024 * 1024;
+  var ADMIN_VIDEO_TYPES = { mp4: 'video/mp4', mov: 'video/quicktime', webm: 'video/webm' };
+  function adminVideoState() {
+    var uid = A.user && A.user.id;
+    if (!isAdmin() || S.setup !== 'ok' || !/^[a-f0-9-]+$/i.test(uid || '') || !A.uploadArticleVideo || !A.db) return null;
+    if (!S.videoImports || S.videoImports.uid !== uid) S.videoImports = { uid: uid, folder: 'redaction/' + uid + '/videos', rows: [], status: '' };
+    return S.videoImports;
+  }
+  function adminVideoFormat(file) {
+    var ext = (/\.(mp4|mov|webm)$/i.exec(String(file && file.name || '')) || [])[1];
+    if (!ext) return null;
+    ext = ext.toLowerCase();
+    var type = String(file.type || '').toLowerCase();
+    return !type || type === 'application/octet-stream' || type === ADMIN_VIDEO_TYPES[ext] ? ext : null;
+  }
+  function refreshAdminVideos(st) {
+    if (st.loading) return;
+    st.loading = true; st.loaded = true; st.loadError = false;
+    A.db(function (c) {
+      var bucket = c.storage.from('site');
+      return bucket.list(st.folder, { limit: 100, search: 'admin-import-', sortBy: { column: 'created_at', order: 'desc' } }).then(function (r) {
+        if (r.error) return r;
+        var rows = (r.data || []).filter(function (x) { return x && x.id && /^admin-import-[a-z0-9-]+\.(mp4|mov|webm)$/i.test(x.name); }).map(function (x) {
+          var title = x.name.replace(/^admin-import-/, '').replace(/-[a-f0-9]{32}\.(mp4|mov|webm)$/i, '').replace(/-/g, ' ');
+          return { title: title, url: bucket.getPublicUrl(st.folder + '/' + x.name).data.publicUrl };
+        });
+        return { data: rows };
+      });
+    }).then(function (rows) {
+      if (adminVideoState() !== st) return;
+      st.rows = rows || [];
+    }, function () {
+      if (adminVideoState() === st) st.loadError = true;
+    }).then(function () {
+      st.loading = false;
+      if (adminVideoState() === st && S.tab === 'img') render();
+    });
+  }
+  function chooseAdminVideo(st, file) {
+    if (st.busy || adminVideoState() !== st || !file) return;
+    st.file = null; st.status = ''; st.percent = 0;
+    if (!adminVideoFormat(file)) st.status = 'Choisissez un fichier MP4, MOV ou WebM.';
+    else if (!file.size) st.status = 'Le fichier vidéo est vide.';
+    else if (file.size > ADMIN_VIDEO_MAX) st.status = 'Le fichier dépasse 50 Mio. Raccourcissez-le ou réexportez-le en MP4 (H.264), puis réessayez.';
+    else st.file = file;
+    render();
+  }
+  function sendAdminVideo(st) {
+    if (adminVideoState() !== st || st.busy || !st.file) return;
+    var file = st.file, ext = adminVideoFormat(file);
+    if (!ext || !file.size || file.size > ADMIN_VIDEO_MAX) return;
+    var bytes = new Uint8Array(16);
+    try { window.crypto.getRandomValues(bytes); }
+    catch (_) { st.status = 'Ouvrez l’administration en HTTPS pour envoyer une vidéo.'; render(); return; }
+    var id = Array.from(bytes, function (n) { return n.toString(16).padStart(2, '0'); }).join('');
+    var label = slug(file.name.replace(/\.[^.]+$/, ''));
+    var path = st.folder + '/admin-import-' + label + '-' + id + '.' + ext;
+    st.busy = true; st.percent = 0; st.status = 'Envoi en cours…'; render();
+    Promise.resolve().then(function () {
+      if (adminVideoState() !== st) throw new Error('Session terminée.');
+      return A.uploadArticleVideo(file, path, ADMIN_VIDEO_TYPES[ext], 'admin-images', function (percent) {
+        st.percent = percent;
+        var bar = document.getElementById('cba-video-import-progress');
+        if (bar && adminVideoState() === st) bar.value = percent;
+      });
+    }).then(function (url) {
+      if (adminVideoState() !== st) return;
+      st.file = null; st.result = { title: file.name, url: url };
+      st.status = 'Vidéo importée. Aucun article ni aucune page n’a été publié.';
+      refreshAdminVideos(st);
+    }, function (e) {
+      if (adminVideoState() !== st) return;
+      var code = e && e.originalResponse && e.originalResponse.getStatus && e.originalResponse.getStatus();
+      st.status = code === 413 ? 'Le stockage a refusé la taille de cette vidéo.' :
+        code === 401 || code === 403 || /row-level security|policy|unauthorized/i.test(String(e && e.message || '')) ?
+          'Envoi refusé. Vérifiez la connexion au compte administrateur.' :
+          'Envoi interrompu. Retentez l’import du même fichier pour reprendre si possible.';
+    }).then(function () {
+      st.busy = false;
+      if (adminVideoState() === st && S.tab === 'img') render();
+    });
+  }
+  function adminVideoCard(st, v) {
+    var active = st.preview === v.url;
+    return E('figure', { style: 'min-width:0;margin:0' },
+      active ? E('video', { src: v.url, controls: true, playsinline: true, preload: 'metadata', style: 'width:100%;max-height:360px;background:#10283a;display:block' }) : null,
+      E('figcaption', { style: 'overflow-wrap:anywhere' }, v.title),
+      E('div', { class: 'cba-row', style: 'flex-wrap:wrap;margin-top:.35rem' },
+        E('button', { type: 'button', class: 'cba-btn sm', 'aria-expanded': String(active), onclick: function () { st.preview = active ? '' : v.url; render(); } }, active ? 'Masquer l’aperçu' : 'Voir l’aperçu'),
+        E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { copy(v.url, 'Adresse de la vidéo :'); } }, 'Copier le lien')));
+  }
+  function videoImports() {
+    var st = adminVideoState();
+    if (!st) return null;
+    if (!st.loaded) refreshAdminVideos(st);
+    var file = E('input', { type: 'file', accept: 'video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm', style: 'display:none',
+      onchange: function (e) { var f = e.target.files && e.target.files[0]; e.target.value = ''; chooseAdminVideo(st, f); } });
+    var rows = st.rows || [], recent = st.result, seen = recent && rows.some(function (v) { return v.url === recent.url; });
+    if (recent && !seen) rows = [recent].concat(rows);
+    return E('section', { class: 'cba-card', 'aria-labelledby': 'cba-video-import-title' },
+      E('h2', { id: 'cba-video-import-title', style: 'margin:0 0 .45rem' }, 'Vidéos'),
+      E('p', { class: 'cba-sub', style: 'margin:0 0 .7rem' }, 'Importez une vidéo MP4, MOV ou WebM (50 Mio maximum). Pour une lecture sur plus d’appareils, privilégiez le MP4 (H.264).'),
+      E('p', { class: 'cba-note', id: 'cba-video-import-warning' }, 'N’importez que des vidéos destinées à être publiques : toute personne qui possède le lien peut les voir, même sans les ajouter à une page.'),
+      E('div', { class: 'cba-row', style: 'flex-wrap:wrap;margin:.6rem 0' },
+        E('button', { type: 'button', class: 'cba-btn', style: 'min-height:44px', disabled: st.busy, onclick: function () { file.click(); } }, 'Choisir une vidéo'), file,
+        st.file ? E('span', { style: 'overflow-wrap:anywhere' }, st.file.name) : null,
+        st.file ? E('button', { type: 'button', class: 'cba-btn pri', style: 'min-height:44px', disabled: st.busy,
+          'aria-describedby': 'cba-video-import-warning', onclick: function () { sendAdminVideo(st); } }, 'Importer avec un lien public') : null),
+      st.busy ? E('progress', { id: 'cba-video-import-progress', 'aria-label': 'Progression de l’import vidéo', max: 100, value: st.percent || 0 }) : null,
+      E('p', { role: 'status', style: 'margin:.5rem 0' }, st.status || ''),
+      st.loading ? E('p', {}, 'Chargement des vidéos importées…') : null,
+      st.loadError ? E('div', { class: 'cba-row' }, E('span', {}, 'Impossible de charger la liste.'), E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { refreshAdminVideos(st); render(); } }, 'Réessayer')) : null,
+      !rows.length && !st.loading && !st.loadError ? E('p', { style: 'color:var(--muted)' }, 'Aucune vidéo importée ici pour l’instant.') : null,
+      rows.length ? E('div', { class: 'cba-grid' }, rows.map(function (v) { return adminVideoCard(st, v); })) : null);
+  }
   function viewImages() {
-    return [E('h1', { class: 'cba-h' }, 'Images'), E('p', { class: 'cba-sub' }, 'Vos photos en ligne. « Rogner » crée une copie recadrée (l’originale reste). Dans « Contenus du site », chaque champ image propose aussi « Envoyer une photo », « Rogner » et « Bibliothèque ».'), upZone(), imageGrid(null)];
+    return [E('h1', { class: 'cba-h' }, 'Images'), videoImports(), E('h2', {}, 'Photos'), E('p', { class: 'cba-sub' }, 'Vos photos en ligne. « Rogner » crée une copie recadrée (l’originale reste). Dans « Contenus du site », chaque champ image propose aussi « Envoyer une photo », « Rogner » et « Bibliothèque ».'), upZone(), imageGrid(null)];
   }
   function pickImage(cb) {
     var m = E('div', { class: 'cba-modal', onclick: function (e) { if (e.target === m) m.remove(); } });
@@ -4291,7 +4407,8 @@
       'À lancer une fois : supabase/direct.sql. Guide : docs/DIRECT.md.'] },
     { t: 'Images', tab: 'img', p: [
       'Envoyez une photo depuis n’importe quel champ image (« Envoyer une photo »), ou depuis cet onglet. Elle est réduite automatiquement puis stockée en ligne ; son adresse est remplie à votre place.',
-      '« Rogner » propose les formats 16:9 (articles), 4:3, carré, 4:5, 9:16… La photo rognée est enregistrée à part : l’originale n’est jamais abîmée. « Bibliothèque » reprend une photo déjà envoyée.'] },
+      '« Rogner » propose les formats 16:9 (articles), 4:3, carré, 4:5, 9:16… La photo rognée est enregistrée à part : l’originale n’est jamais abîmée. « Bibliothèque » reprend une photo déjà envoyée.',
+      'Dans Images › Vidéos, choisissez un MP4, MOV ou WebM (50 Mio maximum), puis « Importer avec un lien public ». L’aperçu et le lien sont disponibles dans cet onglet ; aucune page n’est publiée automatiquement.'] },
     { t: 'Abonnés, offres et postes', tab: 'subs', p: [
       'Toutes les personnes inscrites, avec coordonnées et abonnement. Recherche par nom, e-mail, téléphone, club, offre ou poste ; le filtre « Doublons possibles » repère les comptes créés deux fois.',
       'Étiquettes de la rédaction : Rédacteur, Chef d’édition, Correspondant de club (rattaché à un club).',
