@@ -698,6 +698,30 @@
 #cba .be-choose{color:#ffcd71}
 @media(max-width:600px){#cba .cba-top{gap:6px;padding-inline:8px}#cba .cba-brand-t{display:none}#cba .cba-cur{font-size:12px}#cba .cba-x{padding-inline:7px}}
 @media(prefers-reduced-transparency:reduce){#cba .be-glass :is(.cba-sec,.cba-how,.cba-ed details,.cba-ab){background:#10283a}}
+
+/* Récemment consultés (bouton « Récents » de la barre du haut, pas une rubrique) */
+#cba .cba-recb{display:inline-flex;align-items:center;gap:6px;margin-left:auto}
+#cba .cba-recb.on{background:#f1f5f6;color:#10283a;border-color:#f1f5f6}
+#cba .cba-recb-i{display:inline-flex}
+@media(max-width:1099px){#cba .cba-recb{margin-left:0}}
+@media(max-width:600px){#cba .cba-recb-t{display:none}#cba .cba-recb{padding-inline:9px}}
+#cba .cba-rec-ov{position:absolute;inset:0;z-index:40;background:rgba(7,25,45,.18)}
+#cba .cba-rec{position:absolute;z-index:41;top:calc(58px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));width:min(380px,calc(100vw - 24px));max-height:min(70vh,560px);display:flex;flex-direction:column;background:#10283a;color:#f1f5f6;border:1px solid rgba(255,255,255,.14);border-top:2px solid #ffc252;border-radius:4px;box-shadow:0 18px 50px rgba(0,0,0,.35);font-family:var(--bn-font,sans-serif)}
+#cba .cba-rec-h{display:flex;align-items:center;justify-content:space-between;padding:.8rem 1rem .5rem}
+#cba .cba-rec-h strong{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#ffc252}
+#cba .cba-rec-x,#cba .cba-rec-del{border:0;background:transparent;color:inherit;cursor:pointer;min-width:36px;min-height:36px;opacity:.7;font-size:14px}
+#cba .cba-rec-x:hover,#cba .cba-rec-del:hover{opacity:1}
+#cba .cba-rec-l{overflow:auto;padding:0 .4rem .4rem}
+#cba .cba-rec-i{display:flex;align-items:center;border-radius:4px}
+#cba .cba-rec-i:hover,#cba .cba-rec-i.on{background:rgba(255,255,255,.07)}
+#cba .cba-rec-i.on{box-shadow:inset 2px 0 #ffc252}
+#cba .cba-rec-go{flex:1;min-width:0;text-align:left;border:0;background:transparent;color:inherit;cursor:pointer;padding:.55rem .6rem;display:flex;flex-direction:column;gap:2px}
+#cba .cba-rec-t{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cba .cba-rec-m{font-size:12px;opacity:.7;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#cba .cba-rec-m .cba-tag{font-size:10px}
+#cba .cba-rec-vide{margin:0;padding:.2rem 1rem 1rem;font-size:14px;opacity:.8;line-height:1.45}
+#cba .cba-rec-f{display:flex;justify-content:space-between;align-items:center;padding:.5rem 1rem .7rem;border-top:1px solid rgba(255,255,255,.1);font-size:12px;opacity:.85}
+#cba .cba-rec-clr{border:0;background:transparent;color:#ffc252;cursor:pointer;font-weight:700;font-size:12px;min-height:32px}
 `;
 
   // ---------- ouverture ----------
@@ -730,7 +754,7 @@
     if (window.CasaSite) { try { window.CasaSite.syncRoute(window.CasaSite.state, true); } catch (e) {} }
   }
   window.addEventListener('popstate', function () { if (PV) return; if (S.open && location.hash !== '#/admin') close(true); });
-  window.addEventListener('keydown', function (e) { if (PV) { if (e.key === 'Escape') endPreview(false); return; } if (S.open && e.key === 'Escape' && !document.querySelector('.cba-modal')) close(); });
+  window.addEventListener('keydown', function (e) { if (PV) { if (e.key === 'Escape') endPreview(false); return; } if (S.open && e.key === 'Escape' && S.recOpen) { S.recOpen = false; render(); return; } if (S.open && e.key === 'Escape' && !document.querySelector('.cba-modal')) close(); });
   window.addEventListener('beforeunload', function (e) { if (S.open && S.dirty) { e.preventDefault(); e.returnValue = ''; } });
   // Adresse directe #/admin (au chargement ou tapée ensuite) : ouverture dès que le rôle administrateur est confirmé.
   // Sans rôle admin après quelques secondes, le site explique quoi faire (se connecter, ou changer de compte),
@@ -773,6 +797,82 @@
   // ---------- rendu général ----------
   function unread() { return S.msgs.filter(function (m) { return m.sens !== 'envoye' && !m.lu; }).length; }
   function pendingReqs() { return S.reqs.filter(function (r) { return r.statut === 'en_attente'; }).length; }
+  // ---------- Récemment consultés (pas une rubrique : bouton « Récents » de la barre du haut) ----------
+  // Mémorise sur cet appareil les derniers endroits ouverts dans l'administration (rubrique, section, article,
+  // page de la Gazette, conversation) pour y revenir d'un toucher et continuer la tâche.
+  var RKEY = 'cba-recents', RMAX = 10, TABN = { msg: 'Messagerie', content: 'Contenus du site', sport: 'Résultats', direct: 'Direct BE+', img: 'Images', subs: 'Abonnés', cloud: 'BE+ Cloud', carnet: 'Carnet de contacts', parts: 'Fiches partenaires', clics: 'Clics boutiques', notif: 'Notifications', diapos: 'Diapos', valid: 'Demandes à valider', team: 'Équipe et accès', help: 'Aide' };
+  function recList() { try { var l = JSON.parse(localStorage.getItem(RKEY) || '[]'); return Array.isArray(l) ? l.filter(function (r) { return r && r.id && r.tab; }) : []; } catch (e) { return []; } }
+  function recSave(l) { try { localStorage.setItem(RKEY, JSON.stringify(l.slice(0, RMAX))); } catch (e) {} }
+  function secLabel(k) { var s = SECTIONS.filter(function (x) { return x.key === k; })[0]; return s ? s.label : k; }
+  // Où se trouve l'administrateur en ce moment (null = écran d'accueil d'une rubrique sans intérêt à reprendre)
+  function recHere() {
+    var t = S.tab;
+    if (t === 'help') return null;
+    if (t === 'content') {
+      if (!S.key) return null;
+      var r = { tab: t, key: S.key, id: 'content|' + S.key, titre: secLabel(S.key), ou: 'Contenus du site' };
+      if (S.key === 'CASA_ARTICLES' && S.art != null && Array.isArray(S.work) && S.work[S.art]) {
+        var a = S.work[S.art], ti = String(a.title || '').trim();
+        r.art = ti; r.id += '|a:' + (ti || '#' + S.art); r.titre = ti || 'Article sans titre'; r.ou = 'Article' + (a.brouillon ? ' en brouillon' : '');
+      } else if (S.key === 'CASA_GAZETTE' && S.gzSel != null && Array.isArray(S.work) && S.work[S.gzSel]) {
+        r.gz = S.gzSel; r.id += '|p:' + S.gzSel; r.titre = String(S.work[S.gzSel].title || '').trim() || 'Page ' + (S.gzSel + 3); r.ou = 'Gazette, page intérieure';
+      }
+      return r;
+    }
+    if (t === 'msg' && S.selP) {
+      var m = S.msgs.filter(function (x) { return cleDe(x) === S.selP; })[0];
+      if (m) return { tab: t, selP: S.selP, id: 'msg|' + S.selP, titre: (m.sens === 'envoye' ? m.destinataire : (m.nom || m.email || m.telephone)) || 'Conversation', ou: 'Messagerie' };
+    }
+    return { tab: t, id: 'tab|' + t, titre: TABN[t] || t, ou: 'Rubrique' };
+  }
+  function recNote() {
+    var h = recHere(); if (!h) return;
+    var l = recList(), top = l[0];
+    if (top && top.id === h.id && top.titre === h.titre && Date.now() - (top.at || 0) < 60000) return;
+    // Un endroit plus précis remplace l'endroit plus général qu'il contient (rubrique → section → article)
+    l = l.filter(function (r) { return r.id !== h.id && h.id.indexOf(r.id + '|') !== 0 && !(r.tab === h.tab && r.id === 'tab|' + h.tab && h.id !== r.id); });
+    h.at = Date.now(); l.unshift(h); recSave(l);
+  }
+  function recAgo(at) {
+    var s = Math.max(0, Math.round((Date.now() - at) / 1000));
+    if (s < 60) return 'à l’instant'; if (s < 3600) return 'il y a ' + Math.round(s / 60) + ' min'; if (s < 86400) return 'il y a ' + Math.round(s / 3600) + ' h';
+    var d = Math.round(s / 86400); return d === 1 ? 'hier' : d < 7 ? 'il y a ' + d + ' jours' : new Date(at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+  }
+  function recOpen(r) {
+    S.recOpen = false; S.side = false;
+    if (r.tab === 'content' && r.key) {
+      if (!window[r.key] && window[r.key] !== '') { toast('Cette section n’existe plus', true); render(); return; }
+      if (S.tab !== 'content' || S.key !== r.key) { var avant = S.key; editSection(r.key, null); if (S.key !== r.key || (avant === r.key && S.tab !== 'content')) { render(); return; } }
+      if (r.art != null && Array.isArray(S.work)) {
+        var i = -1; S.work.forEach(function (a, j) { if (i < 0 && a && String(a.title || '').trim() === r.art) i = j; });
+        if (i >= 0) { S.art = i; S.artMode = 'write'; } else toast('Article introuvable (titre changé ou supprimé) : voici la liste');
+      }
+      if (r.gz != null && Array.isArray(S.work) && S.work[r.gz]) S.gzSel = r.gz;
+      render(); if (body) body.scrollTop = 0;
+      if (r.gz != null) { var b = root && root.querySelector('#cba-gzpage'); if (b) b.scrollIntoView({ block: 'start' }); }
+      return;
+    }
+    if (S.tab !== r.tab) { setTab(r.tab); if (S.tab !== r.tab) return; }
+    if (r.tab === 'msg' && r.selP) { S.grouper = true; S.selP = r.selP; S.sel = null; S.compose = null; }
+    render();
+  }
+  function recIcon() { var sp = E('span', { class: 'cba-recb-i', 'aria-hidden': 'true' }); sp.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M3 4v4h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'; return sp; }
+  function recPanel() {
+    var l = recList(), ici = recHere();
+    var fermer = function () { S.recOpen = false; render(); };
+    return [E('div', { class: 'cba-rec-ov', 'aria-hidden': 'true', onclick: fermer }),
+      E('div', { class: 'cba-rec', role: 'dialog', 'aria-label': 'Récemment consultés' },
+        E('div', { class: 'cba-rec-h' }, E('strong', {}, 'Récemment consultés'), E('button', { type: 'button', class: 'cba-rec-x', 'aria-label': 'Fermer', onclick: fermer }, '✕')),
+        l.length ? E('div', { class: 'cba-rec-l' }, l.map(function (r) {
+          var dr = r.key && draftGet(r.key), here = ici && ici.id === r.id;
+          return E('div', { class: 'cba-rec-i' + (here ? ' on' : '') },
+            E('button', { type: 'button', class: 'cba-rec-go', onclick: function () { recOpen(r); } },
+              E('span', { class: 'cba-rec-t' }, r.titre),
+              E('span', { class: 'cba-rec-m' }, [r.ou, here ? 'vous y êtes' : recAgo(r.at || 0)].join(' · '), dr ? E('span', { class: 'cba-tag dr' }, 'brouillon') : null)),
+            E('button', { type: 'button', class: 'cba-rec-del', title: 'Retirer de la liste', 'aria-label': 'Retirer « ' + r.titre + ' » de la liste', onclick: function () { recSave(recList().filter(function (x) { return x.id !== r.id; })); render(); } }, '✕'));
+        })) : E('p', { class: 'cba-rec-vide' }, 'Rien pour l’instant. Les sections, articles, pages de la Gazette et conversations que vous ouvrez apparaîtront ici pour les reprendre en un toucher.'),
+        l.length ? E('div', { class: 'cba-rec-f' }, E('span', {}, 'Gardé sur cet appareil'), E('button', { type: 'button', class: 'cba-rec-clr', onclick: function () { recSave([]); render(); } }, 'Tout effacer')) : null)];
+  }
   function render() {
     if (S.tab !== 'subs') subPick = null;
     if (!root) return;
@@ -790,6 +890,8 @@
         E('span', { class: 'cba-burger-i', 'aria-hidden': 'true' }, E('i'), E('i'), E('i')), alerts ? E('span', { class: 'cba-dot' }, String(alerts)) : null),
       E('span', { class: 'cba-brand' }, E('img', { src: 'assets/logo-be.svg', alt: 'BE+', width: '54', height: '32' }), E('span', { class: 'cba-brand-t' }, 'Administration')),
       E('span', { class: 'cba-cur' }, cur[1]),
+      E('button', { type: 'button', class: 'cba-x cba-recb' + (S.recOpen ? ' on' : ''), title: 'Récemment consultés : reprendre une tâche', 'aria-label': 'Récemment consultés', 'aria-expanded': String(!!S.recOpen), onclick: function () { S.recOpen = !S.recOpen; S.side = false; render(); } },
+        recIcon(), E('span', { class: 'cba-recb-t' }, 'Récents')),
       E('button',{type:'button', class:'cba-x be-choose',title:'Changer le fond de toutes les rubriques',onclick:function () { choisirFond(cur[0]); }}, 'Fond'),
       E('button', { type: 'button', class: 'cba-x', onclick: function () { close(); } }, 'Voir le site ✕')));
     var side = E('aside', { class: 'cba-side' + (S.side ? ' is-open' : ''), 'aria-label': 'Rubriques de l’administration' },
@@ -813,7 +915,9 @@
     add(w, ({ msg: viewMsg, content: viewContent, sport: viewSport, direct: viewDirect, img: viewImages, subs: viewSubs, cloud: viewCloud, carnet: viewCarnet, parts: viewParts, clics: viewClics, notif: viewNotif, diapos: viewDiapos, valid: viewValid, team: viewTeam, help: viewHelp })[S.tab]());
     add(body, w); add(main, body);
     body.scrollTop = y;
+    if (S.recOpen) recPanel().forEach(function (n) { root.appendChild(n); });
     garder.forEach(function (c) { root.appendChild(c); });
+    recNote();
   }
 
   // ================= DEMANDES À VALIDER : badges BE+ et certifications de CV (supabase/badges.sql) =================
