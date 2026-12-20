@@ -2240,6 +2240,34 @@
     });
   }
   // Montage local d'un fichier direct. Ne modifie jamais la source ni les contenus publiés.
+  // Définition au ratio d'origine et débit planifié sous le plafond de 50 Mio (audio compris).
+  function montageQuality(w, h, seconds, mode) {
+    if (!Number.isFinite(w) || !Number.isFinite(h) || w < 2 || h < 2 || !Number.isFinite(seconds) || seconds <= 0) return null;
+    var total = Math.floor(43 * 1048576 * 8 / seconds), audio = total >= 400000 ? 128000 : 96000;
+    var budget = total - audio;
+    if (budget < 180000) return null;
+    var fps = 30;
+    var levels = [[3840, 2160], [2560, 1440], [1920, 1080], [1280, 720], [854, 480], [640, 360]];
+    var fit = function (cap) {
+      var scale = Math.min(1, cap[0] / Math.max(w, h), cap[1] / Math.min(w, h));
+      var cw = Math.max(2, 2 * Math.floor(w * scale / 2)), ch = Math.max(2, 2 * Math.floor(h * scale / 2));
+      return { w: cw, h: ch, pixels: cw * ch };
+    };
+    var requested = { '2160': levels[0], '1080': levels[2], '720': levels[3], '480': levels[4] }[mode];
+    var target = requested ? fit(requested) : levels.map(fit).find(function (p) {
+      return budget >= Math.max(180000, Math.floor(p.pixels * fps * .08));
+    }) || fit(levels[levels.length - 1]);
+    return { w: target.w, h: target.h, fps: fps, audio: audio,
+      video: Math.floor(Math.min(budget, Math.max(180000, target.pixels * fps * .24), 55000000)),
+      reduced: target.w !== w || target.h !== h,
+      budgeted: budget < target.pixels * fps * .15 };
+  }
+  function montageFormat() {
+    if (!window.MediaRecorder || !MediaRecorder.isTypeSupported) return '';
+    // Ne pas demander un niveau H.264 fixe et bas pour la Full HD / 4K.
+    var formats = ['video/mp4;codecs=avc1,mp4a', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
+    return formats.find(function (type) { return MediaRecorder.isTypeSupported(type); }) || '';
+  }
   function openVideoMontage(raw, useFile, options) {
     options = options || {};
     if (!isAdmin() || S.setup !== 'ok' || !root || root.querySelector('.cba-montage')) return false;
@@ -2257,8 +2285,34 @@
     var note = E('p', { class: 'cba-note', role: 'status' }, 'Choisissez le début et la fin. Pour plusieurs extraits, ajoutez chaque partie à la liste.');
     var segments = [], previewPlaylist = [], previewIndex = 0, previewLimit = null, recording = false, applying = false, closed = false, out, outUrl = '';
     var cancelRecording, originalFocus = document.activeElement;
-    var format = formatEnregistrement();
+    var format = montageFormat();
     var canRecord = !!format && typeof window.HTMLCanvasElement.prototype.captureStream === 'function' && !!(window.AudioContext || window.webkitAudioContext);
+    var quality = E('select', { class: 'cba-in', 'aria-label': 'Qualité de l’export', style: 'min-height:44px;max-width:100%' },
+      [['auto', 'Automatique · meilleure qualité'], ['2160', '4K · jusqu’à 2160p'], ['1080', 'Full HD · jusqu’à 1080p'], ['720', 'HD · jusqu’à 720p'], ['480', 'Léger · jusqu’à 480p']].map(function (o) {
+        return E('option', { value: o[0], selected: o[0] === 'auto' }, o[1]);
+      }));
+    var qualityInfo = E('p', { class: 'cba-sub', style: 'margin:.4rem 0' },
+      'La vidéo n’est jamais agrandie au-delà de sa définition d’origine. Export à 30 images/s avec son, jusqu’à 50 Mio.');
+    quality.addEventListener('change', function () {
+      var hadOutput = !!out; clearOutput(); buttons();
+      qualityDetails(media.videoWidth, media.videoHeight);
+      if (hadOutput) show('Qualité changée. Créez une nouvelle coupe pour l’appliquer.');
+    });
+    function qualityDetails(sw, sh, plan, actualFormat, bytes) {
+      var info = [];
+      if (sw && sh) info.push('Source : ' + sw + ' × ' + sh + ' px.');
+      if (plan) {
+        var details = plan.w + ' × ' + plan.h + ' px, ' + plan.fps + ' i/s, son conservé';
+        if (actualFormat) details += ', ' + (actualFormat.indexOf('video/mp4') === 0 ? 'MP4' : 'WebM');
+        if (bytes != null) details += ', ' + (bytes / 1048576).toFixed(1).replace('.', ',') + ' Mio';
+        info.push((bytes == null ? 'Export prévu : ' : 'Export : ') + details + '.');
+        if (plan.reduced) info.push('Définition réduite par le réglage choisi ou la limite de taille.');
+        if (plan.budgeted) info.push('Compression renforcée pour rester sous 50 Mio ; raccourcissez la sélection pour gagner en qualité.');
+      } else {
+        info.push('Sans agrandissement de la source. À 30 images/s, avec son. Limite de 50 Mio.');
+      }
+      qualityInfo.textContent = info.join(' ');
+    }
     var action = function (label, fn, primary) { return E('button', { type: 'button', class: 'cba-btn' + (primary ? ' pri' : ''), style: 'min-height:44px', onclick: fn }, label); };
     var markA = action('Marquer le début', function () { mark(posA); });
     var markB = action('Marquer la fin', function () { mark(posB); });
@@ -2277,14 +2331,16 @@
         E('p', { class: 'cba-sub' }, 'Choisissez un extrait, ou ajoutez plusieurs parties à conserver. Le montage crée un nouveau fichier sans toucher à l’original et ne publie rien.'),
         media, clock,
         row(E('label', {}, 'Début (secondes) ', posA), markA, E('label', {}, 'Fin (secondes) ', posB), markB),
-        row(more), list, row(see, make), note, outputPlayer, row(fileLink, save)));
+        row(more), list,
+        row(E('label', {}, 'Qualité de l’export ', quality)), qualityInfo,
+        row(see, make), note, outputPlayer, row(fileLink, save)));
     root.appendChild(dlg); closeButton.focus();
     media.src = src.href;
     if (!canRecord) note.textContent = 'Vous pouvez choisir et prévisualiser la partie, mais ce navigateur ne sait pas exporter la coupe. Essayez Chrome ou Edge sur ordinateur.';
     media.addEventListener('loadedmetadata', function () {
       if (!Number.isFinite(media.duration) || !media.videoWidth) return show('Ce fichier ne permet pas de choisir une partie.');
       posA.max = posB.max = media.duration; posB.value = String(Math.floor(media.duration * 100) / 100);
-      chrono(); buttons();
+      chrono(); buttons(); qualityDetails(media.videoWidth, media.videoHeight);
     });
     media.addEventListener('timeupdate', function () {
       chrono(); if (previewLimit !== null && media.currentTime >= previewLimit) previewNext();
@@ -2295,7 +2351,7 @@
     dlg.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') { e.stopPropagation(); close(); return; }
       if (e.key === 'Tab') {
-        var items = Array.from(dlg.querySelectorAll('button:not([disabled]):not([hidden]),input:not([disabled]),a:not([hidden]),video:not([hidden])'));
+        var items = Array.from(dlg.querySelectorAll('button:not([disabled]):not([hidden]),input:not([disabled]),select:not([disabled]),a:not([hidden]),video:not([hidden])'));
         if (!items.length) return;
         if ((e.shiftKey && document.activeElement === items[0]) || (!e.shiftKey && document.activeElement === items[items.length - 1])) {
           e.preventDefault(); items[e.shiftKey ? items.length - 1 : 0].focus();
@@ -2311,7 +2367,7 @@
       markA.disabled = markB.disabled = see.disabled = more.disabled = !ready || lock;
       Array.from(list.querySelectorAll('button')).forEach(function (b) { b.disabled = lock; });
       posA.disabled = posB.disabled = lock;
-      make.disabled = !ready || lock || !canRecord;
+      make.disabled = quality.disabled = !ready || lock || !canRecord;
       fileLink.hidden = !out || lock;
       if (save) { save.hidden = !out; save.disabled = lock; }
       closeButton.disabled = applying;
@@ -2388,6 +2444,8 @@
       var parts = chosenParts(); if (!parts || recording || !canRecord || !isAdmin() || S.setup !== 'ok') return;
       var range = parts[0], segmentIndex = 0, elapsed = 0, moving = false;
       var totalDuration = parts.reduce(function (n, p) { return n + p[1] - p[0]; }, 0);
+      var selectedQuality = quality.value;
+      if (!montageQuality(media.videoWidth, media.videoHeight, totalDuration, selectedQuality)) return show('La sélection est trop longue pour un export de 50 Mio. Gardez moins de passages.');
       recording = true; clearOutput(); buttons(); media.pause(); previewLimit = null; show('Préparation de la coupe…');
       var decoder = E('video', { playsinline: true, crossorigin: 'anonymous', preload: 'auto', style: 'position:absolute;width:1px;height:1px;opacity:0;pointer-events:none', 'aria-hidden': 'true' });
       dlg.appendChild(decoder);
@@ -2434,29 +2492,33 @@
               return decoder.play().then(function () {
                 if (finished) return;
                 clearTimeout(startTimeout);
-                var scale = Math.min(1, 960 / Math.max(decoder.videoWidth, decoder.videoHeight));
-                var w = Math.max(2, 2 * Math.floor(decoder.videoWidth * scale / 2)), h = Math.max(2, 2 * Math.floor(decoder.videoHeight * scale / 2));
+                var plan = montageQuality(decoder.videoWidth, decoder.videoHeight, totalDuration, selectedQuality);
+                if (!plan) return settle('La définition de la source est inconnue ou la sélection est trop longue.');
+                var w = plan.w, h = plan.h;
+                qualityDetails(decoder.videoWidth, decoder.videoHeight, plan, format);
                 var cv = E('canvas', { width: w, height: h }), ctx = cv.getContext('2d');
                 ctx.drawImage(decoder, 0, 0, w, h);
-                stream = cv.captureStream(30);
+                stream = cv.captureStream(plan.fps);
                 destination.stream.getAudioTracks().forEach(function (track) { stream.addTrack(track); });
                 if (parts.length > 1 && (typeof window.MediaRecorder.prototype.pause !== 'function' || typeof window.MediaRecorder.prototype.resume !== 'function')) return settle('Ce navigateur exporte une partie à la fois. Essayez Chrome ou Edge pour réunir plusieurs extraits.');
-                var videoBitrate = Math.max(180000, Math.min(2200000, Math.floor(45 * 1048576 * 8 / totalDuration) - 96000));
-                recorder = new MediaRecorder(stream, { mimeType: format, videoBitsPerSecond: videoBitrate, audioBitsPerSecond: 96000 });
+                try { recorder = new MediaRecorder(stream, { mimeType: format, videoBitsPerSecond: plan.video, audioBitsPerSecond: plan.audio }); }
+                catch (_) { return settle('Cet appareil ne sait pas encoder dans cette qualité. Essayez 1080p ou 720p, ou utilisez Chrome ou Edge sur ordinateur.'); }
                 recorder.ondataavailable = function (e) {
                   if (finished || !e.data || !e.data.size) return;
                   bytes += e.data.size;
-                  if (bytes > 50 * 1048576) { settle('La coupe dépasse 50 Mio. Choisissez une partie plus courte.'); return; }
+                  if (bytes > 50 * 1048576) { settle('L’encodage dépasse 50 Mio. Choisissez une qualité plus basse ou raccourcissez la sélection.'); return; }
                   chunks.push(e.data);
                 };
-                recorder.onerror = function () { settle('Le navigateur n’a pas pu encoder la vidéo.'); };
+                recorder.onerror = function () { settle('Le navigateur n’a pas pu encoder dans cette qualité. Choisissez une définition plus basse ou essayez sur ordinateur.'); };
                 recorder.onstop = function () {
                   if (finished) return;
                   if (!bytes) return settle('Le navigateur n’a produit aucune image. Essayez une partie plus longue.');
-                  var type = format.split(';')[0], ext = type === 'video/mp4' ? 'mp4' : 'webm';
+                  var type = (recorder.mimeType || format).split(';')[0], ext = type === 'video/mp4' ? 'mp4' : 'webm';
+                  qualityDetails(decoder.videoWidth, decoder.videoHeight, plan, type, bytes);
                   settle('Coupe prête. Vérifiez l’aperçu et le son avant de l’utiliser.', new File(chunks, 'montage-beplus.' + ext, { type: type }));
                 };
-                recorder.start(500);
+                try { recorder.start(500); }
+                catch (_) { return settle('Impossible de démarrer dans cette qualité. Choisissez une définition plus basse.'); }
                 decoder.addEventListener('ended', nextPart);
                 endTimeout = setTimeout(function () { settle('La lecture s’est interrompue pendant la coupe. Réessayez.'); }, totalDuration * 1500 + 30000);
                 function nextPart() {
