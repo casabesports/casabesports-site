@@ -2031,6 +2031,33 @@
     setTimeout(applique, 0);
     return box;
   }
+  // Une suppression groupée ne modifie que le brouillon de produits en cours.
+  var produitsRetires = new WeakMap();
+  function outilsProduits(arr, loupe, rerender) {
+    var action = null;
+    if (arr.length) {
+      action = E('button', { type: 'button', class: 'cba-btn sm dan', disabled: S.busy,
+        style: 'margin-left:auto', onclick: function () {
+          if (S.busy || S.key !== 'CASA_PRODUITS' || arr !== S.work || !arr.length) return;
+          var n = arr.length;
+          var msg = n === 1 ? 'Supprimer la seule fiche produit ?' : 'Supprimer les ' + n + ' fiches produits de la boutique ?';
+          if (!confirm(msg + '\n\nToutes les collections sont concernées, y compris les fiches masquées par la recherche. Les commandes sont conservées.\n\nLa suppression prendra effet après publication.')) return;
+          produitsRetires.set(arr, arr.splice(0));
+          delete LQ.CASA_PRODUITS;
+          rerender();
+        } }, 'Tout supprimer (' + arr.length + ')');
+    } else if (produitsRetires.has(arr)) {
+      action = E('button', { type: 'button', class: 'cba-btn sm', disabled: S.busy,
+        onclick: function () {
+          if (S.busy || arr !== S.work || arr.length || !produitsRetires.has(arr)) return;
+          produitsRetires.get(arr).forEach(function (item) { arr.push(item); });
+          produitsRetires.delete(arr);
+          rerender();
+        } }, 'Annuler la suppression');
+    }
+    return action ? E('div', { style: 'display:flex;align-items:baseline;gap:.5rem;flex-wrap:wrap;margin-bottom:.6rem' },
+      loupe || (arr.length ? null : E('span', { role: 'status' }, 'Catalogue vide. Publiez pour confirmer.')), action) : loupe;
+  }
   function listField(parent, k, label, path, top) {
     var arr = parent[k];
     var rerender = function () { mark(); render(); };
@@ -2053,6 +2080,7 @@
     });
     var addNew = function (atTop) {
       var tpl = root0 && TEMPLATES[S.key] ? clone(TEMPLATES[S.key]) : arr.length ? blank(arr[0]) : NESTED[k] ? clone(NESTED[k]) : '';
+      if (root0 && S.key === 'CASA_PRODUITS') produitsRetires.delete(arr);
       if (atTop) { arr.unshift(tpl); S.openCards[path + '[0]'] = true; } else { arr.push(tpl); S.openCards[path + '[' + (arr.length - 1) + ']'] = true; }
       rerender();
     };
@@ -2062,7 +2090,7 @@
     var loupe = root0 && !prims && arr.length >= 6 ? loupeListe(arr, items) : null;
     return E('div', { style: top ? '' : 'margin:.4rem 0' }, head,
       root0 && canAdd && S.key === 'CASA_ARTICLES' ? E('button', { type: 'button', class: 'cba-btn pri', style: 'margin-bottom:.5rem', onclick: function () { addNew(true); } }, '+ Nouvel article (en tête)') : null,
-      loupe,
+      root0 && S.key === 'CASA_PRODUITS' ? outilsProduits(arr, loupe, rerender) : loupe,
       items,
       canAdd ? E('button', { type: 'button', class: 'cba-btn sm cba-add', style: 'margin-top:.3rem', onclick: function () { addNew(false); } }, '+ Ajouter') : E('p', { style: 'color:var(--muted);font-size:13px' }, 'Liste vide.'));
   }
