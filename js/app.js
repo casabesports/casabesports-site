@@ -186,7 +186,7 @@ const CB_SIGNATURE_MAREE = new Map([
   ['pointe-hague-verson-coupe-normandie-2026', {
     title: 'Le vent tourne à Verson',
     caption: 'Les Haguais après le coup de sifflet final.',
-    lead: 'Menée, Pointe Hague a renversé le match grâce au doublé de Diallo. Collet a scellé la qualification.',
+    lead: 'Menée, Pointe Hague a renversé le match grâce au doublé de Diallo. Collet a scellé la qualification pour les 32es.',
     chapter: 'Deux buts coup sur coup',
     home: 'AS Verson', away: 'ES Pointe Hague',
     pause: 'À la pause, Tavares prépare le jeu face au vent', portrait: 'Antonio Tavares'
@@ -218,9 +218,10 @@ function cbSignatureMaree(article) {
     let end = start + 1;
     while (end < blocks.length && (blocks[end].isP || blocks[end].isQ)) end++;
     if (end === start + 1) return blocks;
-    const gallery = blocks.find((b) => b.isGallery);
-    const photo = gallery && meta.portrait && gallery.gallery.find((p) => cbNorm(p.t).includes(cbNorm(meta.portrait)));
-    return blocks.slice(0, start).concat([{ isMareePause: true, t: blocks[start].t, paras: blocks.slice(start + 1, end), photo }], blocks.slice(end));
+    const adjacent = blocks[end];
+    const photo = adjacent && adjacent.isImg && meta.portrait && cbNorm(adjacent.t).includes(cbNorm(meta.portrait)) ? adjacent : null;
+    // Ce portrait appartient au passage de la pause : ne pas le reprendre dans la galerie.
+    return blocks.slice(0, start).concat([{ isMareePause: true, t: blocks[start].t, paras: blocks.slice(start + 1, end), photo }], blocks.slice(end + (photo ? 1 : 0)));
   };
   return Object.assign({}, meta, { score: cbSignatureScore(article.body, meta), decorate });
 }
