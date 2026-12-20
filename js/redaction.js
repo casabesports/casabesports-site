@@ -806,9 +806,15 @@ var CasaRedac = (function () {
     E.rights = R.CANAUX.map(function (k) { var d = m && m.rights ? m.rights[k[0]] : '?'; var ok = d === 'libre' || d === 'credit'; return { l: k[1], icon: ok ? '✓' : d === '?' ? '?' : '✕', color: ok ? 'var(--success)' : d === '?' ? 'var(--gold-text)' : 'var(--danger)', title: k[1] + ' : ' + (R.DROITS.find(function (x) { return x[0] === d; }) || ['', 'À vérifier'])[1] }; });
     E.credit = m && m.credit ? '© ' + m.credit : 'Crédit non renseigné';
     // ----- texte : insertion au curseur, collage, photos -----
-    var zone = function () { return typeof document !== 'undefined' ? document.querySelector('textarea[aria-label="Corps de l’article"]') : null; };
-    // texte actuel : celui de la zone de saisie s'il est plus récent que l'état (frappe pas encore validée)
-    var corpsActuel = function () { var t = zone(); return t && !t.disabled ? t.value : (p.body || ''); };
+    var zone = function () {
+      var t = typeof document !== 'undefined' ? document.querySelector('textarea[aria-label="Corps de l’article"]') : null;
+      return t && t.getAttribute('data-post-id') === String(p.id) ? t : null;
+    };
+    // Toujours relire le brouillon : la saisie peut continuer pendant l’envoi des photos.
+    var corpsActuel = function () {
+      var t = zone(), act = self.posts().find(function (x) { return x.id === p.id; });
+      return t && !t.disabled ? t.value : ((act || p).body || '');
+    };
     var curseur = function (pos) { setTimeout(function () { var t = zone(); if (!t) return; try { t.focus({ preventScroll: true }); t.setSelectionRange(pos, pos); } catch (er) {} }, 40); };
     var inserer = function (snip) {
       if (locked) return;
@@ -818,20 +824,33 @@ var CasaRedac = (function () {
       upd({ body: b.slice(0, a0) + ins + b.slice(z0) }); curseur(a0 + ins.length);
     };
     E.inserer = inserer;
-    var envoyerPlusieurs = function (files) {
+    var envoyerPlusieurs = function (files, galerie) {
       if (locked) return;
       files = Array.prototype.slice.call(files || []).filter(function (f) { return f && /^image\//.test(f.type); }); if (!files.length) return;
-      var n = 0, chaine = Promise.resolve();
+      var n = 0, chaine = Promise.resolve(), photosGalerie = [];
       R.ui(self, { photoEnvoi: files.length });
       files.forEach(function (f, i) {
         chaine = chaine.then(function () {
           self.say(files.length > 1 ? 'Envoi de la photo ' + (i + 1) + ' sur ' + files.length + '…' : 'Envoi de la photo…');
-          return R.envoyerPhoto(f).then(function (url) { n++; ajouterMedia(self, url, f.name); inserer(R.bloc('![](' + url + ')')); }, function (er) { self.say(er.message || String(er)); });
+          return R.envoyerPhoto(f).then(function (url) {
+            n++; ajouterMedia(self, url, f.name);
+            if (galerie) photosGalerie.push(R.lignePhoto(url, ''));
+            else inserer(R.bloc(R.lignePhoto(url, '')));
+          }, function (er) { self.say(er.message || String(er)); });
         });
       });
-      chaine.then(function () { R.ui(self, { photoEnvoi: 0 }); if (n) self.say(n > 1 ? n + ' photos ajoutées : écrivez leur légende sous le texte' : 'Photo ajoutée : écrivez sa légende sous le texte'); });
+      chaine.then(function () {
+        R.ui(self, { photoEnvoi: 0 });
+        if (!n) return;
+        if (galerie) {
+          var corps = corpsActuel().trimEnd();
+          upd({ body: (corps ? corps + '\n\n' : '') + photosGalerie.join('\n\n') });
+          self.say(n > 1 ? n + ' photos ajoutées en fin d’article' : 'Photo ajoutée en fin d’article');
+        } else self.say(n > 1 ? n + ' photos ajoutées : écrivez leur légende sous le texte' : 'Photo ajoutée : écrivez sa légende sous le texte');
+      });
     };
-    E.onPhotos = function (e) { var l = Array.prototype.slice.call(e.target.files || []); e.target.value = ''; envoyerPlusieurs(l); };
+    E.onPhotos = function (e) { var l = Array.prototype.slice.call(e.target.files || []); e.target.value = ''; envoyerPlusieurs(l, false); };
+    E.onPhotosGalerie = function (e) { var l = Array.prototype.slice.call(e.target.files || []); e.target.value = ''; envoyerPlusieurs(l, true); };
     E.photoEnvoi = u.photoEnvoi ? 'Envoi en cours : ' + u.photoEnvoi + ' photo' + (u.photoEnvoi > 1 ? 's' : '') + '…' : ''; E.hasPhotoEnvoi = !!u.photoEnvoi;
     // image de une envoyée depuis l'appareil
     E.onUne = function (e) {
