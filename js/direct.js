@@ -8,6 +8,7 @@
  *  - Panneau latéral : la Tribune (discussion, émojis, sondage), le Fil du match, les Stats en temps réel,
  *    les Compos (avec les changements), les Infos de l'équipe Casa Besports.
  *  - La Régie (administrateur) : tout se pilote d'ici, pendant le match.
+ *  - Le Ballon du buteur : à chaque but, « Qui a marqué ? » ; un gagnant tiré au sort repart avec le ballon (supabase/ballon-buteur.sql).
  * Données : Supabase (supabase/direct.sql). Aperçu sans base : ?direct=apercu (match fictif, vidéo assets/direct/apercu/reel.mp4).
  * Branché dans js/app.js (rubrique Vidéos, lien ?direct=…) et js/admin.js (onglet « Direct BE+ »).
  */
@@ -241,7 +242,8 @@
   function etatVierge() {
     return { id: null, d: null, src: null, acces: null, evts: [], msgs: [], votes: {}, monVote: null, onglet: 'tribune', compoCote: 'dom',
       mode: 'page', fs: false, panneauFs: false, ctrl: null, adapt: null, srcUsee: '', secours: false, erreur: '', son: false, apercu: false,
-      reac: [], totalReac: 0, camp: null, regie: false, regieVue: 'match', qualiteMenu: false, emojis: false, vus: {}, infoT: null, nonLus: 0 };
+      reac: [], totalReac: 0, camp: null, regie: false, regieVue: 'match', qualiteMenu: false, emojis: false, vus: {}, infoT: null, nonLus: 0,
+      ballonRep: {}, ballonGain: {}, ballonN: {}, ballonListe: null, ballonTirage: null, balLu: false, balCle: '' };
   }
   function C() { return window.CasaAuth && window.CasaAuth.on ? window.CasaAuth : null; }
   function connecte() { var A = C(); return !!(A && A.user); }
@@ -276,6 +278,10 @@
       pubs: { campagnes: (window.CASA_PARTENAIRES || []).filter(function (x) { return x && x.real !== false && x.id; }).slice(0, 4).map(function (x) {
         return { id: x.id, nom: x.name, logo: x.logo || '', texte: x.perk || x.sector || '', lien: x.site || '', code: '' }; }), presente: null, but: null, auto_mitemps: true } };
     if (d.pubs.campagnes.length) { d.pubs.presente = d.pubs.campagnes[0].id; d.pubs.but = (d.pubs.campagnes[2] || d.pubs.campagnes[0]).id; }
+    // Ballon du buteur de l'aperçu : question ouverte sur le but de la 61’, un gagnant fictif sur le premier but
+    d.ballon = { actif: true, partenaire: d.pubs.but || null, lot: 'Le ballon du but, dédicacé par le buteur', retrait: 'En main propre au stade à la fin du match, ou chez le partenaire dans les 15 jours', duree: 90,
+      q: { id: 'qa', evt: 9, equipe: 'dom', minute: '61’', question: 'Qui vient de marquer pour Les Marées FC ?', options: ['J. Écume', 'Y. Large', 'N. Houle'], bonne: 1, fin: new Date(Date.now() + 78000).toISOString(), ouvert: true, tire: false, gagnant: null },
+      gagnants: [{ q: 'q0', pseudo: 'Nina L.', minute: '18’', joueur: 'A. Vague' }] };
     var evts = [
       [1, 'periode', null, '1’', '', '', 'Coup d’envoi ! Le Direct BE+ est lancé.'],
       [2, 'info', null, '1’', '', '', 'Bienvenue dans la tribune BE+ : réagissez, votez, commentez. Restez respectueux, on est entre passionnés.', true],
@@ -364,6 +370,7 @@
     var avant = S.d || {}; S.d = Object.assign({}, S.d, n);
     if (S.apercu) apercuDiffuser();
     if (avant.sondage && n.sondage && avant.sondage.id !== n.sondage.id) { S.votes = {}; S.monVote = null; }
+    if (n.ballon !== undefined && JSON.stringify(avant.ballon || {}) !== JSON.stringify(n.ballon || {})) ballonChange(avant.ballon, n.ballon);
     rendreTout();
   }
   function ajouterEvt(e) {
@@ -569,6 +576,21 @@
 '.cd-root .cd-emobtn{flex:0 0 auto;width:40px;height:44px;border:0;background:transparent;font-size:21px;border-radius:0;opacity:.85}.cd-root .cd-emobtn:hover{background:rgba(255,255,255,.06);opacity:1}' +
 '.cd-send{width:44px;height:44px;border-radius:0}.cd-send svg{width:18px;height:18px}' +
 '.cd-pane h4{font:800 12px/1.1 "League Spartan",sans-serif;letter-spacing:.1em}' +
+'.cd-bal{border:1px solid var(--cd-or);background:linear-gradient(135deg,rgba(242,179,61,.16),rgba(242,179,61,.03));padding:.85rem .9rem;margin-bottom:1rem;position:relative}.cd-bal.is-live{box-shadow:0 0 0 3px rgba(242,179,61,.25)}' +
+'.cd-root .cd-bal .hd{display:flex;flex-wrap:wrap;align-items:baseline;gap:.15rem .6rem;margin-bottom:.55rem}.cd-root .cd-bal .hd .k,.cd-root .cd-bal .dj .k{flex-basis:100%;font:800 10.5px/1 "League Spartan",sans-serif;text-transform:uppercase;letter-spacing:.1em;color:var(--cd-or)}.cd-root .cd-bal .hd b{font:800 17px/1.1 "League Spartan",sans-serif;text-transform:uppercase;letter-spacing:.02em}' +
+'.cd-root .cd-bal .par{display:inline-flex;align-items:center;gap:.35rem;font-size:12.5px;opacity:.8}.cd-bal .par img{height:20px;width:auto;max-width:70px;object-fit:contain;background:#fff;padding:2px}' +
+'.cd-bal .qq{margin:0 0 .5rem;font-weight:800;font-size:15px;line-height:1.3}.cd-bal .qq span{display:block;font:800 11px/1 "League Spartan",sans-serif;text-transform:uppercase;letter-spacing:.08em;opacity:.65;margin-bottom:.3rem}' +
+'.cd-balop{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;border:1px solid var(--cd-trait);background:var(--cd-nuit);padding:.62rem .75rem;margin-top:.35rem;font-size:14.5px;font-weight:700}.cd-balop:not([disabled]):hover{border-color:var(--cd-or)}.cd-balop[disabled]{cursor:default;opacity:.6}.cd-balop.is-on{opacity:1;border-color:var(--cd-or);background:rgba(242,179,61,.18)}.cd-balop i{font-style:normal;font-size:12px;color:var(--cd-or)}' +
+'.cd-bal .tm{height:5px;background:rgba(233,239,238,.15);margin-top:.65rem;overflow:hidden}.cd-bal .tm i{display:block;height:100%;background:var(--cd-or);transition:width 1s linear}.cd-root .cd-bal-t{display:block;margin-top:.45rem;font-size:12.5px;opacity:.8}.cd-bal-t b{font-variant-numeric:tabular-nums}' +
+'.cd-bal .lg{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin-top:.6rem;font-size:13px}.cd-bal .gg{margin:0 0 .3rem;font-size:14.5px;line-height:1.35}.cd-bal .moi{background:var(--cd-or);color:#10283a;padding:.55rem .7rem;font-weight:700;font-size:13.5px;margin:.4rem 0}' +
+'.cd-bal .dj{display:flex;flex-wrap:wrap;gap:.3rem .8rem;margin-top:.7rem;padding-top:.55rem;border-top:1px solid var(--cd-trait);font-size:12.5px}' +
+'.cd-bal details{margin-top:.6rem;font-size:12.5px}.cd-bal summary{cursor:pointer;opacity:.75}.cd-balreg{margin:.5rem 0 0;padding-left:1.1rem;font-size:12.5px;line-height:1.45}.cd-balreg li{margin-bottom:.3rem}' +
+'.cd-balrg{display:flex;flex-wrap:wrap;gap:.35rem}.cd-balrg span{border:1px solid var(--cd-trait);padding:.3rem .55rem;font-size:13px}.cd-balrg .is-bon{border-color:var(--cd-or);font-weight:800}.cd-balg{display:flex;justify-content:space-between;align-items:center;gap:.6rem;padding:.5rem 0;border-bottom:1px solid var(--cd-trait);font-size:13.5px}.cd-balg a{color:inherit}' +
+'.cd-balsc{position:absolute;top:58px;left:50%;transform:translateX(-50%);z-index:6;max-width:calc(100% - 28px)}.cd-bq{display:flex;align-items:center;gap:.55rem;border:0;background:var(--cd-or);color:#10283a;padding:.5rem .8rem;font:800 13px/1.1 "League Spartan",sans-serif;text-transform:uppercase;letter-spacing:.04em;box-shadow:0 10px 26px -10px rgba(0,0,0,.7);animation:cdBq 2.4s ease-in-out infinite;white-space:nowrap}.cd-root .cd-bq{color:#10283a}.cd-bq b{background:#10283a;color:#fff;padding:.25rem .45rem;font-variant-numeric:tabular-nums}.cd-bq .ic{font-size:16px}' +
+'@keyframes cdBq{50%{transform:scale(1.04)}}.cd-goal small.cd-goal-bal{position:absolute;bottom:30%;background:none;transform:none;display:block;padding:0 1rem;white-space:normal;left:0;right:0;text-align:center;font:800 clamp(12px,1.8vw,17px)/1.2 "League Spartan",sans-serif;text-transform:uppercase;letter-spacing:.05em;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.7)}' +
+'.cd-root.th-blanc .cd-bal{background:linear-gradient(135deg,#fff6e0,#fffdf7);border-color:#a8700a}.cd-root.th-blanc .cd-side .cd-bal .k{color:#a8700a}.cd-root.th-blanc .cd-balop{background:#fff;border-color:rgba(16,40,58,.18)}.cd-root.th-blanc .cd-balop.is-on{background:#fde9b8;border-color:#a8700a}.cd-root.th-blanc .cd-side .cd-balop i{color:#a8700a}.cd-root.th-blanc .cd-bal .tm{background:rgba(16,40,58,.1)}.cd-root.th-blanc .cd-bal .tm i{background:#a8700a}.cd-root.th-blanc .cd-side .cd-bal .moi{background:#10283a;color:#fff}.cd-root.th-blanc .cd-balrg .is-bon{border-color:#a8700a}' +
+'.cd-root.th-blanc .cd-side .cd-rg :is(.cd-rgcard,.cd-rghead,.cd-rgnav){color:#e9efee}.cd-root.th-blanc .cd-side .cd-rg .cd-rgcard h5{color:rgba(233,239,238,.6)}.cd-root.th-blanc .cd-side .cd-rg .cd-hint{color:rgba(233,239,238,.62)}.cd-root.th-blanc .cd-side .cd-rg .cd-b:not(.is-dan){color:#10283a}.cd-root.th-blanc .cd-side .cd-rg .cd-rghead .cd-onair{color:#fff}' +
+'@media (max-width:760px){.cd-balsc{top:46px}.cd-bq{font-size:11px;padding:.4rem .6rem;gap:.4rem}.cd-bq .ic{font-size:13px}}' +
 '@media (max-width:760px){.cd-tab{font-size:11px;letter-spacing:.07em;padding:.8rem .55rem .65rem}.cd-root .cd-react{gap:.5rem .8rem;padding:.55rem .8rem .6rem}.cd-emo{width:34px;height:34px;font-size:16px}.cd-camp{width:100%;justify-content:space-between}.cd-root .cd-camp button{padding:.38rem .65rem;font-size:11px}.cd-trh{padding:.65rem 1rem}}';
 
   // ---------------------------------------------------------------- icônes
@@ -616,6 +638,7 @@
             '<div class="cd-pub" aria-live="polite"></div>' +
             '<div class="cd-fx"></div>' +
             '<div class="cd-info"><span class="k"></span><span class="x"></span></div>' +
+            '<div class="cd-balsc"></div>' +
             '<button type="button" class="cd-unmute" data-a="son" hidden aria-label="Activer le son" title="Activer le son">' + ic('muet') + '</button>' +
             '<div class="cd-cast" hidden></div>' +
             '<div class="cd-ctrl"></div>' +
@@ -659,7 +682,7 @@
     $('.cd-bug').innerHTML = '<span class="t"><i style="background:' + esc(d.dom_couleur || '#10283a') + '"></i>' + esc(court(d, 'dom')) + '</span><span class="sc">' + d.score_dom + '-' + d.score_ext + '</span><span class="t">' + esc(court(d, 'ext')) + '<i style="background:' + esc(d.ext_couleur || '#f2b33d') + ';margin:-.45rem -.6rem -.45rem .5rem"></i></span>' +
       (d.statut !== 'a_venir' ? '<span class="ch cd-chrono">' + esc(chrono(d)) + '</span>' : '') +
       (camp(pubs().presente) ? '<span class="ps"><i>Présenté par</i> ' + (urlOk(camp(pubs().presente).logo) ? '<img src="' + esc(camp(pubs().presente).logo) + '" alt="' + esc(camp(pubs().presente).nom) + '">' : esc(camp(pubs().presente).nom)) + '</span>' : '');
-    rendrePub();
+    rendrePub(); rendreBallonScene();
     var q = S.ctrl && S.ctrl.actuel ? S.ctrl.actuel() : '';
     $('.cd-live').innerHTML = (live ? '<span class="cd-pill is-rouge">En direct</span>' : pause ? '<span class="cd-pill is-or">' + esc(d.periode || 'Pause') + '</span>' : d.statut === 'termine' ? '<span class="cd-pill">Terminé</span>' : '<span class="cd-pill">À venir</span>') +
       (q ? '<span class="cd-pill">' + esc(q) + '</span>' : '') + (S.ctrl && S.ctrl.temps_reel ? '<span class="cd-pill is-or">Temps réel</span>' : '') + (S.apercu ? '<span class="cd-pill is-or">Aperçu</span>' : '');
@@ -732,8 +755,10 @@
     var tete = '<div class="cd-trh"><span class="lv"><i></i>En direct</span><b>La Tribune</b><small>' + (S.msgs.length ? S.msgs.length + ' message' + (S.msgs.length > 1 ? 's' : '') : 'Ouverte') + '</small></div>';
     var vide = '<div class="cd-trvide"><span class="ic">' + ic('chat') + '</span><b>La tribune est ouverte</b><p>Soyez le premier à donner votre avis sur le match.</p><div class="sg">' +
       ['Allez ' + court(S.d, 'dom') + ' !', 'Allez ' + court(S.d, 'ext') + ' !', 'Quel match 🔥'].map(function (t) { return '<button type="button" data-a="sugg" data-t="' + esc(t) + '">' + esc(t) + '</button>'; }).join('') + '</div></div>';
-    p.innerHTML = vueOffre() + vueSondage() + tete + (msgs || vide);
-    if (bas || !rendreTribune._fait) p.scrollTop = p.scrollHeight;
+    p.innerHTML = vueOffre() + vueBallon() + vueSondage() + tete + (msgs || vide);
+    var bq0 = balQ();
+    if ((S.balHaut || !rendreTribune._fait) && balOuvert(bq0) && S.ballonRep[bq0.id] == null) { p.scrollTop = 0; S.balHaut = false; }
+    else if (bas || !rendreTribune._fait) p.scrollTop = p.scrollHeight;
     rendreTribune._fait = true;
   }
   function rendreSaisie() {
@@ -820,7 +845,7 @@
     return String(t || '').split('\n').map(function (l) { l = l.trim(); if (!l) return null; var m = l.match(/^(\d{1,3})[\s.\-)]+(.*)$/), cap = /\((c|cap|capitaine)\)\s*$/i.test(l); var nom = (m ? m[2] : l).replace(/\((c|cap|capitaine)\)\s*$/i, '').trim(); return { n: m ? Number(m[1]) : null, nom: nom, cap: cap || undefined }; }).filter(Boolean);
   }
   var RG_NAV = [['match', 'Match', 'M4 4h16v16H4zM4 12h16M12 4v16'], ['evt', 'Événement', 'M13 2L4 14h7l-1 8 9-12h-7z'], ['stats', 'Stats', 'M5 20V10M12 20V4M19 20v-7'], ['compo', 'Compos', 'M7 7a3 3 0 1 0 0-.1M17 7a3 3 0 1 0 0-.1M2 20a5 5 0 0 1 10 0M12 20a5 5 0 0 1 10 0'],
-    ['info', 'Info BE+', 'M4 10v4h3l6 5V5L7 10zM17 9a4 4 0 0 1 0 6'], ['sondage', 'Sondage', 'M4 5h16M4 12h10M4 19h6'], ['reglages', 'Réglages', 'M12 15a3 3 0 1 0 0-6a3 3 0 0 0 0 6zM19 12l2-1-1-3-2 .3-1.5-1.5L17 5l-3-1-1 2h-2L10 4 7 5l.5 2.3L6 8.7 4 8.4 3 11l2 1v0l-2 1 1 3 2-.3 1.5 1.5L7 19l3 1 1-2h2l1 2 3-1-.5-2.3 1.5-1.5 2 .3 1-3z'], ['pubs', 'Partenaires', 'M3 11l15-6v14L3 13zM7 12.5V18h3v-4.3M21 9v4'], ['liste', 'Tous les directs', 'M4 6h16M4 12h16M4 18h16']];
+    ['info', 'Info BE+', 'M4 10v4h3l6 5V5L7 10zM17 9a4 4 0 0 1 0 6'], ['sondage', 'Sondage', 'M4 5h16M4 12h10M4 19h6'], ['ballon', 'Ballon', 'M12 21a9 9 0 1 0 0-18a9 9 0 0 0 0 18zM12 7.5l4 2.9-1.5 4.7h-5L8 10.4zM12 3v4.5M16 10.4l4.6-1.3M14.5 15.1l2.6 4.1M9.5 15.1l-2.6 4.1M8 10.4L3.4 9.1'], ['reglages', 'Réglages', 'M12 15a3 3 0 1 0 0-6a3 3 0 0 0 0 6zM19 12l2-1-1-3-2 .3-1.5-1.5L17 5l-3-1-1 2h-2L10 4 7 5l.5 2.3L6 8.7 4 8.4 3 11l2 1v0l-2 1 1 3 2-.3 1.5 1.5L7 19l3 1 1-2h2l1 2 3-1-.5-2.3 1.5-1.5 2 .3 1-3z'], ['pubs', 'Partenaires', 'M3 11l15-6v14L3 13zM7 12.5V18h3v-4.3M21 9v4'], ['liste', 'Tous les directs', 'M4 6h16M4 12h16M4 18h16']];
   function vueRegie() {
     var d = S.d, sp = sportDe(d), vu = S.regieVue;
     var air = d.statut === 'en_direct' ? ['is-air', 'À l’antenne'] : d.statut === 'pause' ? ['is-pause', 'Pause'] : d.statut === 'termine' ? ['', 'Terminé'] : ['', 'Hors antenne'];
@@ -879,6 +904,8 @@
         '<label style="display:flex;gap:.5rem;align-items:center;margin-top:.8rem"><input type="checkbox" data-f="publie" style="width:auto"' + (d.publie ? ' checked' : '') + '> Publié (visible dans Vidéos)</label>' +
         '<div class="cd-row" style="margin-top:.8rem"><button type="button" class="cd-b is-or" data-a="reglages">Enregistrer</button><button type="button" class="cd-b" data-a="tester">Tester la source</button></div>' +
         (S.apercu ? '' : '<div class="cd-row" style="margin-top:1.4rem"><button type="button" class="cd-b is-dan" data-a="supprimer">Supprimer ce direct</button></div>');
+    } else if (vu === 'ballon') {
+      h += vueRegieBallon();
     } else if (vu === 'pubs') {
       if (!S.pubStatsLu) { S.pubStatsLu = true; chargerStatsPub().then(function () { if (S.regieVue === 'pubs') rendrePanneauForce(); }); }
       h += vuePubs();
@@ -908,8 +935,8 @@
   }
   function publierEvt(e) {
     e.direct_id = S.id;
-    if (S.apercu) { e.id = Date.now(); e.cree_le = new Date().toISOString(); ajouterEvt(e); return Promise.resolve(); }
-    return db(function (c) { return c.from('directs_evenements').insert(e).select('*'); }).then(function (r) { if (r && r[0]) ajouterEvt(r[0]); }).catch(function (er) { say(errTxt(er)); });
+    if (S.apercu) { e.id = Date.now(); e.cree_le = new Date().toISOString(); ajouterEvt(e); return Promise.resolve(e); }
+    return db(function (c) { return c.from('directs_evenements').insert(e).select('*'); }).then(function (r) { if (r && r[0]) { ajouterEvt(r[0]); return r[0]; } }).catch(function (er) { say(errTxt(er)); });
   }
   function actionRegie(a, el) {
     var d = S.d;
@@ -931,7 +958,7 @@
     if (a === 'but') {
       var cc = el.getAttribute('data-c'), ob = {}; ob['score_' + cc] = (d['score_' + cc] || 0) + 1;
       var bu = v('buteur'), pa = v('passeur');
-      return ecrire(ob).then(function () { return publierEvt({ type: 'but', equipe: cc, minute: minuteAuto(), joueur: bu || null, joueur2: pa || null }); }).then(function () { say('But publié : ' + S.d.score_dom + '-' + S.d.score_ext); });
+      return ecrire(ob).then(function () { return publierEvt({ type: 'but', equipe: cc, minute: minuteAuto(), joueur: bu || null, joueur2: pa || null }); }).then(function (ev) { say('But publié : ' + S.d.score_dom + '-' + S.d.score_ext); if (ev) setTimeout(function () { balApresBut(ev); }, 1200); });
     }
     if (a === 'evt') {
       var t = v('etype'); if (!t) return;
@@ -1255,6 +1282,202 @@
     return rpc('direct_pub_stats', { d: S.id }).then(function (r) { S.pubStats = {}; (r || []).forEach(function (x) { S.pubStats[x.pub] = { vues: Number(x.vues), clics: Number(x.clics) }; }); }).catch(function () {});
   }
 
+  // ---------------------------------------------------------------- le Ballon du buteur (jeu gratuit pendant le direct)
+  // directs.ballon = { actif, partenaire (id d'un partenaire du direct), lot, retrait, duree (s),
+  //                    q: { id, evt, equipe, minute, question, options, bonne, fin, ouvert, tire, gagnant }, gagnants: [{ q, pseudo, minute, joueur }] }
+  // À chaque but (« + BUT » avec le nom du buteur), la question « Qui a marqué ? » s'affiche ; un gagnant est tiré au sort
+  // parmi les bonnes réponses (côté serveur, supabase/ballon-buteur.sql). Gratuit : un compte gratuit suffit.
+  var BAL_LOT = 'Le ballon du but, dédicacé par le buteur', BAL_RETRAIT = 'En main propre au stade à la fin du match, ou chez le partenaire dans les 15 jours';
+  function ballon() { return (S && S.d && S.d.ballon) || {}; }
+  function balQ() { var B = ballon(); return B.actif && B.q && Array.isArray(B.q.options) ? B.q : null; }
+  function balReste(q) { return q && q.fin ? Math.max(0, Math.ceil((new Date(q.fin).getTime() - Date.now()) / 1000)) : 0; }
+  function balOuvert(q) { return !!(q && q.ouvert && !q.tire && balReste(q) > 0); }
+  function mmss(s) { return Math.floor(s / 60) + ':' + pad(s % 60); }
+  function balNorm(n) { return String(n || '').trim().toLowerCase(); }
+  function melanger(l) { l = l.slice(); for (var i = l.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = l[i]; l[i] = l[j]; l[j] = t; } return l; }
+  // Trois choix : le buteur + deux joueurs de la feuille de match (son équipe d'abord), dans le désordre
+  function balChoix(e) {
+    if (!e || !e.joueur) return null;
+    var d = S.d, noms = function (c) { var cp = (d.compo || {})[c] || {}; return (cp.titulaires || []).slice(1).concat(cp.remplacants || []).map(function (j) { return j.nom; }); };
+    var pris = {}; pris[balNorm(e.joueur)] = 1;
+    var autres = melanger(noms(e.equipe)).concat(melanger(noms(e.equipe === 'dom' ? 'ext' : 'dom'))).filter(function (n) { if (!n || pris[balNorm(n)]) return false; pris[balNorm(n)] = 1; return true; }).slice(0, 2);
+    if (autres.length < 2) return null;
+    var ops = melanger([e.joueur].concat(autres));
+    return { options: ops, bonne: ops.indexOf(e.joueur) };
+  }
+  function balLancer(e, ch) {
+    var B = JSON.parse(JSON.stringify(ballon())), duree = Number(B.duree) || 90;
+    B.q = { id: 'q' + Date.now().toString(36), evt: e.id || null, equipe: e.equipe || null, minute: e.minute || '', question: 'Qui vient de marquer' + (e.equipe ? ' pour ' + S.d[e.equipe + '_nom'] : '') + ' ?',
+      options: ch.options, bonne: ch.bonne, fin: new Date(Date.now() + duree * 1000).toISOString(), ouvert: true, tire: false, gagnant: null };
+    S.ballonN = {}; S.ballonTirage = null;
+    return ecrire({ ballon: B }).then(function () { say('Question du Ballon du buteur lancée (' + duree + ' s)'); });
+  }
+  // Appelé après « + BUT » : la question part toute seule si le jeu est actif et qu'aucun tirage n'attend
+  function balApresBut(e) {
+    var B = ballon(); if (!B.actif || !e) return;
+    if (B.q && !B.q.tire) return say('Ballon du buteur : faites d’abord le tirage de la question précédente (onglet Ballon)');
+    var ch = balChoix(e);
+    if (!ch) return say(e.joueur ? 'Ballon du buteur : ajoutez les compositions pour proposer 3 choix, ou lancez la question à la main' : 'Ballon du buteur : indiquez le buteur pour lancer la question');
+    return balLancer(e, ch);
+  }
+  function balPartenaire() { return camp(ballon().partenaire); }
+  function reglementBallon() {
+    var B = ballon(), c = balPartenaire(), duree = Number(B.duree) || 90;
+    return '<ol class="cd-balreg">' +
+      '<li><b>Organisateur.</b> Casa Besports (SASU), éditeur du site et de l’application BE+. Contact : page Contact du site.</li>' +
+      '<li><b>Gratuit, sans obligation d’achat.</b> Ouvert à toute personne qui a un compte Casa Besports, même gratuit. L’abonnement BE+ n’est pas nécessaire.</li>' +
+      '<li><b>Déroulement.</b> Pendant un match diffusé dans Le Direct BE+, à chaque but, la question « Qui a marqué ? » s’affiche pendant ' + duree + ' secondes. Une seule réponse par compte et par question, sans modification possible.</li>' +
+      '<li><b>Tirage au sort.</b> À la fin du temps, un gagnant est tiré au sort par ordinateur parmi les bonnes réponses. Une même personne gagne au plus un ballon par match. Sans bonne réponse, aucun ballon n’est attribué pour ce but.</li>' +
+      '<li><b>Le lot.</b> ' + esc(B.lot || BAL_LOT) + (c ? ', offert par ' + esc(c.nom) : '') + '. Remise : ' + esc(B.retrait || BAL_RETRAIT) + '. Le lot n’est ni échangeable ni remboursable en argent. Sans réponse du gagnant sous 7 jours, il peut être remis en jeu.</li>' +
+      '<li><b>Mineurs.</b> Participation avec l’accord d’un parent ou responsable légal, présent à la remise du lot.</li>' +
+      '<li><b>Loyauté.</b> Un seul compte par personne. Les comptes multiples ou toute tentative de fraude entraînent l’exclusion du jeu.</li>' +
+      '<li><b>Données.</b> La réponse sert seulement au tirage et à contacter le gagnant. Le prénom et l’initiale du nom du gagnant sont affichés dans le direct. Aucune photo de remise n’est publiée sans son accord.</li>' +
+      '<li><b>Incident.</b> En cas de problème technique (coupure du direct, erreur de saisie), Casa Besports peut écourter, annuler ou relancer une question.</li></ol>';
+  }
+  function vueBallon() {
+    var B = ballon(); if (!B.actif) return '';
+    var q = balQ(), c = balPartenaire(), rep = q ? S.ballonRep[q.id] : null, h = '';
+    h += '<div class="cd-bal' + (balOuvert(q) ? ' is-live' : '') + '"><div class="hd"><span class="k">À gagner pendant le direct</span><b>Le Ballon du buteur</b>' +
+      (c ? '<span class="par">offert par ' + (urlOk(c.logo) ? '<img src="' + esc(c.logo) + '" alt="">' : '') + esc(c.nom) + '</span>' : '') + '</div>';
+    if (q && !q.tire) {
+      var reste = balReste(q), duree = Number(B.duree) || 90;
+      h += '<p class="qq"><span>⚽ But' + (q.minute ? ' · ' + esc(q.minute) : '') + '</span>' + esc(q.question) + '</p>' +
+        q.options.map(function (o, i) { return '<button type="button" class="cd-balop' + (rep === i ? ' is-on' : '') + '" data-a="balrep" data-i="' + i + '"' + (balOuvert(q) && rep == null ? '' : ' disabled') + '>' + esc(o) + (rep === i ? ' <i>✓ ma réponse</i>' : '') + '</button>'; }).join('');
+      if (balOuvert(q)) h += '<div class="tm"><i class="cd-bal-bar" style="width:' + Math.min(100, reste * 100 / duree) + '%"></i></div><small class="cd-bal-t">' + (rep != null ? 'Réponse enregistrée · tirage au sort parmi les bonnes réponses dans ' : 'Encore ') + '<b>' + mmss(reste) + '</b>' + (rep != null ? '' : ' pour répondre') + '</small>' +
+        (!connecte() && !S.apercu ? '<div class="lg"><span>Un compte gratuit suffit pour jouer.</span><button type="button" class="cd-b is-or sm" data-a="connexion">Se connecter</button></div>' : '');
+      else h += '<small class="cd-bal-t">Temps écoulé · tirage au sort en cours…' + (rep != null ? ' Votre réponse est bien enregistrée.' : '') + '</small>';
+    } else if (q && q.tire) {
+      var bon = q.options[q.bonne];
+      h += S.ballonGain[q.id] ? '<p class="gg">🏆 <b>Vous</b> gagnez le ballon du but de ' + esc(bon) + (q.minute ? ' (' + esc(q.minute) + ')' : '') + '.</p>' : q.gagnant ? '<p class="gg">🏆 <b>' + esc(q.gagnant) + '</b> gagne le ballon du but de ' + esc(bon) + (q.minute ? ' (' + esc(q.minute) + ')' : '') + '.</p>' : '<p class="gg">Personne n’a trouvé ' + esc(bon) + ' cette fois. Prochaine chance au prochain but !</p>';
+      if (S.ballonGain[q.id]) h += '<div class="moi">🎉 C’est vous ! L’équipe Casa Besports vous contacte pour la remise. ' + esc(B.retrait || BAL_RETRAIT) + '.</div>';
+      h += '<small class="cd-bal-t">À chaque but, une nouvelle question et un nouveau tirage.</small>';
+    } else h += '<p class="qq" style="font-weight:600">À chaque but, la question « Qui a marqué ? » s’affiche ici pendant ' + (Number(B.duree) || 90) + ' secondes. Répondez juste : un gagnant est tiré au sort et repart avec le ballon.</p>';
+    var g = (B.gagnants || []).filter(function (x) { return !q || x.q !== q.id; });
+    if (g.length) h += '<div class="dj"><span class="k">Déjà gagnés ce match</span>' + g.map(function (x) { return '<span>⚽ ' + esc(x.minute || '') + ' · ' + esc(x.pseudo) + '</span>'; }).join('') + '</div>';
+    return h + '<details><summary>Gratuit, sans obligation d’achat · Règlement du jeu</summary>' + reglementBallon() + '</details></div>';
+  }
+  // Rappel sur l'image (visible aussi en plein écran) : un toucher ouvre la question dans la tribune
+  function rendreBallonScene() {
+    var z = root && $('.cd-balsc'); if (!z) return; var q = balQ();
+    if (!balOuvert(q)) { if (z.innerHTML) z.innerHTML = ''; return; }
+    var rep = S.ballonRep[q.id] != null, t = mmss(balReste(q));
+    var el = z.querySelector('b'); if (el && z.getAttribute('data-q') === q.id + rep) { el.textContent = t; return; }
+    z.setAttribute('data-q', q.id + rep);
+    z.innerHTML = '<button type="button" class="cd-bq" data-a="balvoir"><span class="ic">⚽</span><span>' + (rep ? 'Réponse enregistrée · tirage dans' : 'Ballon à gagner · qui a marqué ?') + '</span><b>' + t + '</b></button>';
+  }
+  function majBallonTemps() {
+    var q = balQ(); if (!q) return;
+    var ouvert = balOuvert(q), cle = q.id + ':' + ouvert;
+    if (S.balCle !== cle) { if (ouvert && S.balCle) S.balHaut = true; S.balCle = cle; if (S.onglet === 'tribune') rendreTribune(); else if (S.onglet === 'regie' && S.regieVue === 'ballon') rendrePanneau(); }
+    rendreBallonScene();
+    if (!ouvert) return;
+    var r = balReste(q), duree = Number(ballon().duree) || 90;
+    root.querySelectorAll('.cd-bal-t b').forEach(function (b) { b.textContent = mmss(r); });
+    root.querySelectorAll('.cd-bal-bar').forEach(function (b) { b.style.width = Math.min(100, r * 100 / duree) + '%'; });
+  }
+  function repondreBallon(n) {
+    var q = balQ(); if (!balOuvert(q)) return say('Temps écoulé pour cette question');
+    if (S.ballonRep[q.id] != null) return;
+    if (!S.apercu && !connecte()) { say('Connectez-vous (compte gratuit) pour participer'); return; }
+    var fin = function () { S.ballonRep[q.id] = n; ls('cd-bal-' + q.id, String(n)); rendreTribune(); rendreBallonScene(); say('Réponse enregistrée. Bonne chance !'); };
+    if (S.apercu) return fin();
+    rpc('ballon_repondre', { d: S.id, q: q.id, c: n }).then(fin).catch(function (e) { if (/déjà répondu/i.test(String(e && e.message || e))) { S.ballonRep[q.id] = -1; rendreTribune(); } say(errTxt(e)); });
+  }
+  // Le gagnant voit tout de suite que c'est lui (la base ne lui montre que sa propre ligne)
+  function verifierGain() {
+    var q = balQ(); if (!q || !q.tire || !q.gagnant || S.ballonGain[q.id] != null) return;
+    if (S.apercu) { S.ballonGain[q.id] = q.gagnant === 'Vous'; return; }
+    if (!connecte()) return;
+    S.ballonGain[q.id] = false;
+    db(function (c) { return c.from('directs_ballon_gagnants').select('id').eq('direct_id', S.id).eq('question', q.id).limit(1); })
+      .then(function (r) { if (r && r.length) { S.ballonGain[q.id] = true; bandeau('Ballon du buteur', 'Bravo, vous avez gagné le ballon ! L’équipe Casa Besports vous contacte.'); rendreTribune(); } }).catch(function () {});
+  }
+  function ballonChange(avant, apres) {
+    var a = (avant || {}).q || {}, n = (apres || {}).q || {};
+    if (n.id && n.id === a.id && n.tire && !a.tire) bandeau('Ballon du buteur', n.gagnant ? 'Gagné par ' + n.gagnant + ' · félicitations !' : 'Pas de bonne réponse : le ballon reste en jeu au prochain but.');
+    if (n.id && n.id !== a.id && balOuvert(n)) bandeau('Ballon à gagner', 'Qui a marqué ? Répondez dans la tribune pour tenter de gagner le ballon.');
+    verifierGain();
+  }
+  // ----- la régie du jeu
+  function compterBallon() {
+    var q = balQ(); if (!q) return Promise.resolve();
+    if (S.apercu) { S.ballonN = { tous: 27 + Object.keys(S.ballonRep).length, bons: 19 }; return Promise.resolve(); }
+    return rpc('ballon_participants', { d: S.id, q: q.id }).then(function (r) { var x = (r || [])[0] || {}; S.ballonN = { tous: Number(x.tous) || 0, bons: x.bons == null ? null : Number(x.bons) }; }).catch(function () {});
+  }
+  function chargerGagnants() {
+    if (S.apercu) { S.ballonListe = (ballon().gagnants || []).map(function (g, i) { return { id: i + 1, pseudo: g.pseudo, joueur: g.joueur, minute: g.minute, email: '', remis: false }; }); return Promise.resolve(); }
+    return rpc('ballon_gagnants', { d: S.id }).then(function (r) { S.ballonListe = r || []; }).catch(function (e) { S.ballonListe = []; say(errTxt(e)); });
+  }
+  function vueRegieBallon() {
+    var B = ballon(), q = balQ(), P = pubs(), optC = [['', 'Casa Besports (aucun partenaire)']].concat((P.campagnes || []).map(function (c) { return [c.id, c.nom]; }));
+    var buts = S.evts.filter(function (e) { return e.type === 'but' && e.joueur; }).slice().reverse();
+    if (!S.balLu) { S.balLu = true; Promise.all([compterBallon(), chargerGagnants()]).then(function () { if (S.regieVue === 'ballon') rendrePanneauForce(); }); }
+    var h = '<section class="cd-rgcard"><h5>Le jeu</h5><label style="display:flex;gap:.5rem;align-items:center"><input type="checkbox" data-f="bactif" style="width:auto"' + (B.actif ? ' checked' : '') + '> Faire gagner le ballon du but pendant ce match</label>' +
+      '<label>Ballon offert par (partenaire du direct, onglet Partenaires)</label><select data-f="bpart">' + opt(optC, B.partenaire || '') + '</select>' +
+      '<label>Le lot</label><input data-f="blot" maxlength="120" value="' + esc(B.lot || BAL_LOT) + '">' +
+      '<label>Remise du lot</label><input data-f="bretrait" maxlength="160" value="' + esc(B.retrait || BAL_RETRAIT) + '">' +
+      '<label>Temps pour répondre</label><select data-f="bduree">' + opt([['60', '60 secondes'], ['90', '90 secondes'], ['120', '2 minutes'], ['180', '3 minutes']], String(B.duree || 90)) + '</select>' +
+      '<div class="cd-row" style="margin-top:.7rem"><button type="button" class="cd-b is-or" data-a="balreg">Enregistrer</button></div>' +
+      '<p class="cd-hint">Jeu actif : à chaque « + BUT » avec le nom du buteur, la question « Qui a marqué ? » part toute seule avec 3 choix tirés des compositions.</p></section>';
+    h += '<section class="cd-rgcard"><h5>Question en cours</h5>';
+    if (q) {
+      var ouvert = balOuvert(q), n = S.ballonN || {};
+      h += '<p style="margin:0 0 .4rem;font-weight:700">' + esc(q.question) + (q.minute ? ' <small>(' + esc(q.minute) + ')</small>' : '') + '</p><div class="cd-balrg">' + q.options.map(function (o, i) { return '<span class="' + (i === q.bonne ? 'is-bon' : '') + '">' + (i === q.bonne ? '✓ ' : '') + esc(o) + '</span>'; }).join('') + '</div>' +
+        '<p style="margin:.5rem 0;font-size:13.5px">' + (ouvert ? '<span class="cd-onair is-air" style="margin-right:.4rem"><i></i>Ouverte</span>reste <span class="cd-bal-t"><b>' + mmss(balReste(q)) + '</b></span>' : q.tire ? '🏆 Tirage fait : ' + (q.gagnant ? '<b>' + esc(q.gagnant) + '</b>' : 'aucune bonne réponse') : 'Fermée · prête pour le tirage') +
+        ' · ' + (n.tous != null ? n.tous + ' réponse' + (n.tous > 1 ? 's' : '') + (n.bons != null ? ', dont ' + n.bons + ' bonne' + (n.bons > 1 ? 's' : '') : '') : '…') + ' <button type="button" class="cd-b sm" data-a="balcompte">Actualiser</button></p>' +
+        (S.ballonTirage && S.ballonTirage.q === q.id && S.ballonTirage.email ? '<p class="cd-hint" style="margin:.2rem 0 .5rem">Contact du gagnant (visible par la régie seulement) : <a href="mailto:' + esc(S.ballonTirage.email) + '">' + esc(S.ballonTirage.email) + '</a></p>' : '') +
+        '<div class="cd-row">' + (ouvert ? '<button type="button" class="cd-b" data-a="balclore">Clore maintenant</button>' : '') + (!q.tire ? '<button type="button" class="cd-b is-or" data-a="baltirer"' + (ouvert ? ' disabled title="Attendez la fin du temps"' : '') + '>🎲 Tirer au sort le gagnant</button>' : '') +
+        '<button type="button" class="cd-b is-dan" data-a="balretirer">Retirer</button></div>';
+    } else h += '<p class="cd-hint" style="margin:0">' + (B.actif ? 'Aucune question pour l’instant : elle partira au prochain but.' : 'Activez le jeu ci-dessus pour proposer la question à chaque but.') + '</p>';
+    h += '</section><section class="cd-rgcard"><h5>Lancer à la main</h5>' + (buts.length ? '<label>But</label><select data-f="bbut">' + opt(buts.map(function (e) { return [e.id, (e.minute ? e.minute + ' · ' : '') + e.joueur + ' (' + (S.d[e.equipe + '_court'] || S.d[e.equipe + '_nom'] || '') + ')']; }), '') + '</select>' +
+      '<label>Choix proposés (facultatif) : un par ligne, la bonne réponse en premier</label><textarea data-f="bchoix" rows="3" placeholder="Laissez vide pour 3 choix automatiques"></textarea>' +
+      '<div class="cd-row" style="margin-top:.6rem"><button type="button" class="cd-b is-or" data-a="balmain">Lancer la question</button></div>' : '<p class="cd-hint" style="margin:0">Les buts avec un buteur apparaîtront ici.</p>') + '</section>';
+    var L = S.ballonListe;
+    h += '<section class="cd-rgcard"><h5>Gagnants du match</h5>' + (!L ? '<p class="cd-hint">Chargement…</p>' : !L.length ? '<p class="cd-hint" style="margin:0">Aucun gagnant pour l’instant.</p>' : '<div class="cd-lst">' + L.map(function (g) {
+      return '<div class="cd-balg"><span><b>' + esc(g.pseudo || 'Gagnant') + '</b><br><small>' + esc((g.minute ? g.minute + ' · ' : '') + 'but de ' + (g.joueur || '')) + (g.email ? ' · <a href="mailto:' + esc(g.email) + '">' + esc(g.email) + '</a>' : '') + '</small></span><button type="button" class="cd-b sm' + (g.remis ? ' is-on' : '') + '" data-a="balremis" data-id="' + esc(g.id) + '">' + (g.remis ? '✓ Remis' : 'Marquer remis') + '</button></div>';
+    }).join('') + '</div>') + '<p class="cd-hint">Contactez le gagnant par e-mail, puis remettez le ballon (avec un parent pour un mineur). Pas de photo publiée sans son accord.</p></section>' +
+      '<section class="cd-rgcard"><h5>Règlement affiché aux spectateurs</h5><details><summary class="cd-hint" style="cursor:pointer">Lire le règlement</summary>' + reglementBallon() + '</details><p class="cd-hint">Le jeu reste gratuit : un compte gratuit suffit, jamais d’abonnement obligatoire (sinon c’est une loterie interdite). Le club doit être d’accord pour le ballon.</p></section>';
+    return h;
+  }
+  function actionBallon(a, el) {
+    var B = JSON.parse(JSON.stringify(ballon())), q = B.q;
+    if (a === 'balreg') {
+      B.actif = !!v('bactif'); B.partenaire = v('bpart') || null; B.lot = v('blot').trim() || BAL_LOT; B.retrait = v('bretrait').trim() || BAL_RETRAIT; B.duree = Number(v('bduree')) || 90;
+      return ecrire({ ballon: B }).then(function () { say(B.actif ? 'Ballon du buteur activé' : 'Ballon du buteur désactivé'); rendrePanneauForce(); });
+    }
+    if (a === 'balcompte') return Promise.all([compterBallon(), chargerGagnants()]).then(rendrePanneauForce);
+    if (a === 'balmain') {
+      if (!B.actif) return say('Activez d’abord le jeu');
+      if (q && !q.tire && !confirm('Une question n’a pas encore été tirée au sort. La remplacer ?')) return;
+      var e = S.evts.filter(function (x) { return String(x.id) === String(v('bbut')); })[0]; if (!e) return say('Choisissez un but');
+      var l = v('bchoix').split('\n').map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 4), ch;
+      if (l.length) { if (l.length < 2) return say('Au moins 2 choix'); var ops = melanger(l); ch = { options: ops, bonne: ops.indexOf(l[0]) }; }
+      else { ch = balChoix(e); if (!ch) return say('Pas assez de joueurs dans les compositions : écrivez les choix'); }
+      return balLancer(e, ch).then(rendrePanneauForce);
+    }
+    if (!q) return;
+    if (a === 'balclore') { B.q.ouvert = false; B.q.fin = new Date().toISOString(); return ecrire({ ballon: B }).then(rendrePanneauForce); }
+    if (a === 'balretirer') { if (!confirm('Retirer cette question ? Les réponses ne seront pas tirées au sort.')) return; B.q = null; return ecrire({ ballon: B }).then(rendrePanneauForce); }
+    if (a === 'baltirer') {
+      if (balOuvert(q)) return say('Attendez la fin du temps');
+      if (S.apercu) {
+        var moi = S.ballonRep[q.id] === q.bonne, pseudo = moi ? 'Vous' : ['Lena M.', 'Tom R.', 'Nina L.', 'Jules P.'][Math.floor(Math.random() * 4)];
+        B.q.ouvert = false; B.q.tire = true; B.q.gagnant = pseudo; B.gagnants = (B.gagnants || []).concat([{ q: q.id, pseudo: pseudo, minute: q.minute, joueur: q.options[q.bonne] }]);
+        S.ballonTirage = { q: q.id, email: '' }; S.balLu = false; return ecrire({ ballon: B }).then(rendrePanneauForce);
+      }
+      return rpc('ballon_tirer', { d: S.id, q: q.id }).then(function (r) {
+        var x = (r || [])[0] || {}; S.ballonTirage = { q: q.id, email: x.email || '' };
+        say(x.pseudo ? 'Gagnant : ' + x.pseudo + ' (' + x.bonnes + ' bonne' + (x.bonnes > 1 ? 's' : '') + ' réponse' + (x.bonnes > 1 ? 's' : '') + ' sur ' + x.reponses + ')' : 'Aucune bonne réponse (' + (x.reponses || 0) + ' réponse' + (x.reponses > 1 ? 's' : '') + ')');
+        return db(function (c) { return c.from('directs').select('*').eq('id', S.id).maybeSingle(); });
+      }).then(function (d) { if (d) majMatch(d); S.balLu = false; rendrePanneauForce(); }).catch(function (e) { say(errTxt(e)); });
+    }
+    if (a === 'balremis') {
+      var id = el.getAttribute('data-id'), g = (S.ballonListe || []).filter(function (x) { return String(x.id) === String(id); })[0]; if (!g) return;
+      if (S.apercu) { g.remis = !g.remis; return rendrePanneauForce(); }
+      return rpc('ballon_remis', { g: Number(id), r: !g.remis }).then(function () { g.remis = !g.remis; rendrePanneauForce(); }).catch(function (e) { say(errTxt(e)); });
+    }
+  }
+
   // ---------------------------------------------------------------- réactions, annonces
   var dernierEnvoi = 0, rafale = 0;
   function voler(e, cote) {
@@ -1273,7 +1496,7 @@
   }
   function annoncer(e) {
     if (e.type === 'but') {
-      var fx = $('.cd-stage'); var g = document.createElement('div'); g.className = 'cd-goal'; g.innerHTML = '<b>BUT !</b>' + sponsorBut(); fx.appendChild(g); setTimeout(function () { g.remove(); }, 3700);
+      var fx = $('.cd-stage'); var g = document.createElement('div'); g.className = 'cd-goal'; g.innerHTML = '<b>BUT !</b>' + sponsorBut() + (ballon().actif ? '<small class="cd-goal-bal">⚽ Le ballon est à gagner : répondez dans la tribune</small>' : ''); fx.appendChild(g); setTimeout(function () { g.remove(); }, 3700);
       for (var i = 0; i < 14; i++) setTimeout(function () { voler(['⚽', '🔥', '🎉', '👏'][Math.floor(Math.random() * 4)], e.equipe); }, i * 90);
       bandeau('But · ' + (e.minute || ''), (e.joueur || 'But') + ' (' + (S.d[e.equipe + '_nom'] || '') + ')' + (e.joueur2 ? ', passe de ' + e.joueur2 : '') + ' · ' + S.d.score_dom + '-' + S.d.score_ext);
     } else if (e.type === 'info') bandeau('Casa Besports', e.texte);
@@ -1345,7 +1568,9 @@
     if (a === 'rgvue') { if (!admin()) return; S.regieVue = b.getAttribute('data-v'); rendrePanneauForce(); majDetection(); return; }
     if (a === 'masquer') { if (!admin()) return; var id = Number(b.getAttribute('data-id')), m = S.msgs.filter(function (x) { return x.id === id; })[0]; if (!m) return; db(function (c) { return c.from('directs_messages').update({ masque: !m.masque }).eq('id', id); }).then(function () { m.masque = !m.masque; rendreTribune(); }).catch(function (er) { say(errTxt(er)); }); return; }
     if (a === 'supEvt') { if (!admin()) return; var eid = Number(b.getAttribute('data-id')); if (!confirm('Retirer cet événement du fil ?')) return; db(function (c) { return c.from('directs_evenements').delete().eq('id', eid); }).then(function () { S.evts = S.evts.filter(function (x) { return x.id !== eid; }); rendreTout(); }).catch(function (er) { say(errTxt(er)); }); return; }
-    if (admin()) { if (/^pub/.test(a)) actionPub(a, b); else actionRegie(a, b); }
+    if (a === 'balrep') return repondreBallon(Number(b.getAttribute('data-i')));
+    if (a === 'balvoir') { S.onglet = 'tribune'; S.nonLus = 0; if (S.fs) root.classList.add('is-volet'); rendreOnglets(); rendrePanneau(); rendreSaisie(); var bz = $('.cd-bal'); if (bz) { $('.cd-pane').scrollTop = 0; if (!S.fs && window.innerWidth < 900) bz.scrollIntoView({ behavior: 'smooth', block: 'center' }); } return; }
+    if (admin()) { if (/^pub/.test(a)) actionPub(a, b); else if (/^bal/.test(a)) actionBallon(a, b); else actionRegie(a, b); }
   }
 
   // ---------------------------------------------------------------- ouvrir, fermer
@@ -1361,8 +1586,9 @@
     var lancer = function () {
       if (!S) return;
       if (S.d && S.d.sondage && !S.apercu) { var mv = ls('cd-vote-' + S.d.sondage.id); if (mv != null && mv !== '') S.monVote = Number(mv); }
+      var bq = S.d && S.d.ballon && S.d.ballon.q; if (bq && !S.apercu) { var br = ls('cd-bal-' + bq.id); if (br != null && br !== '') S.ballonRep[bq.id] = Number(br); } verifierGain();
       rendreTout(); lancerLecteur(); ecouter();
-      clearInterval(tic); tic = setInterval(function () { if (!S || !S.d) return; rendrePub(); if (S.onglet === 'tribune' && pubs().offre && Date.now() % 30000 < 1000) rendreTribune(); root.querySelectorAll('.cd-chrono').forEach(function (el) { el.textContent = chrono(S.d); }); var c2 = $('.cd-chrono2'); if (c2 && S.d.statut === 'en_direct') c2.textContent = (S.d.periode ? S.d.periode + ' · ' : '') + chrono(S.d); if (Date.now() % 5000 < 1000) { majFerveur(); if (S.ctrl && S.ctrl.auDirect) rendreControles(); } }, 1000);
+      clearInterval(tic); tic = setInterval(function () { if (!S || !S.d) return; rendrePub(); majBallonTemps(); if (S.onglet === 'tribune' && pubs().offre && Date.now() % 30000 < 1000) rendreTribune(); root.querySelectorAll('.cd-chrono').forEach(function (el) { el.textContent = chrono(S.d); }); var c2 = $('.cd-chrono2'); if (c2 && S.d.statut === 'en_direct') c2.textContent = (S.d.periode ? S.d.periode + ' · ' : '') + chrono(S.d); if (Date.now() % 5000 < 1000) { majFerveur(); if (S.ctrl && S.ctrl.auDirect) rendreControles(); } }, 1000);
     };
     if (S.apercu) {
       var A = apercuDonnees(); S.d = A.d; S.src = A.src; S.evts = A.evts; S.msgs = A.msgs; S.votes = A.votes;
