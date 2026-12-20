@@ -275,6 +275,11 @@
 @media(max-width:899px){#cba .be-glass .cba-list{max-height:34vh}#cba .be-glass .cba-row>*{min-width:0;max-width:100%}}
 @media(prefers-reduced-transparency:reduce){#cba .be-glass .be-inbox>div:first-child,#cba .be-glass .cba-card{background:#10283a}}
 ` +
+    '.cba-gal-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:.6rem}' +
+    '.cba-gal-t{border:1.5px solid var(--line,#ddd);padding:.4rem;background:var(--surface,#fff)}.cba-gal-t.is-main{border-color:#c9a227}' +
+    '.cba-gal-i{position:relative;aspect-ratio:1/1;background:#f2ece0;overflow:hidden;margin-bottom:.35rem}.cba-gal-i img{width:100%;height:100%;object-fit:cover;display:block}' +
+    '.cba-gal-i span{position:absolute;left:4px;top:4px;background:#10283a;color:#fff;font-size:11px;font-weight:700;padding:2px 6px}.cba-gal-t.is-main .cba-gal-i span{background:#c9a227;color:#10283a}' +
+    '.cba-gal-t .cba-in{min-height:34px;padding:.35rem .5rem;font-size:14px}' +
     '.cba-split{display:grid;grid-template-columns:1fr;gap:1rem}' +
     '@media(min-width:900px){.cba-split{grid-template-columns:minmax(300px,380px) 1fr}}' +
     '.cba-list{display:flex;flex-direction:column;border:1.5px solid var(--line,#ddd);max-height:70vh;overflow:auto}' +
@@ -1237,7 +1242,7 @@
   // Affiche aussi les champs prévus par le modèle (ex. « Photo » des lieux) même s'ils sont encore vides
   function withFields(k, v) {
     var T = TEMPLATES[k]; if (!T || !Array.isArray(v)) return v;
-    return v.map(function (x) { if (!x || typeof x !== 'object' || Array.isArray(x)) return x; var o = Object.assign({}, x), TT = k === 'CASA_GAZETTE' ? Object.assign({ id: '' }, gzModel(o.kind || 'article')[3]) : T; Object.keys(TT).forEach(function (f) { if (!(f in o)) o[f] = clone(TT[f]); }); return o; });
+    return v.map(function (x) { if (!x || typeof x !== 'object' || Array.isArray(x)) return x; var o = Object.assign(k === 'CASA_PRODUITS' ? { disponibilite: x.disponibilite || 'disponible' } : {}, x), TT = k === 'CASA_GAZETTE' ? Object.assign({ id: '' }, gzModel(o.kind || 'article')[3]) : T; Object.keys(TT).forEach(function (f) { if (!(f in o)) o[f] = clone(TT[f]); }); return o; });
   }
   function secOf(k) { return SECTIONS.find(function (s) { return s.key === k; }) || { label: k }; }
   function mark() { draftLater(); if (!S.dirty) { S.dirty = true; dirtyUi(); } }
@@ -1663,6 +1668,11 @@
     // Partenaires : les clubs accompagnés se cochent dans la liste des clubs (« principal » est réglé dans la même liste)
     if (S.key === 'CASA_PARTENAIRES' && k === 'clubs' && !top) return clubsAccompagnesField(parent);
     if (S.key === 'CASA_PARTENAIRES' && k === 'principal' && !top) return null;
+    // Boutique : toutes les photos du vêtement (face, dos, détail, porté…) se gèrent dans un seul bloc
+    if (S.key === 'CASA_PRODUITS' && !top && parent && !Array.isArray(parent)) {
+      if (k === 'gallery') return galerieProduit(parent);
+      if ((k === 'img' || k === 'imgsByColor' || k === 'views') && 'gallery' in parent) return null;
+    }
     if (Array.isArray(v)) return listField(parent, k, label, path, top);
     if (v && typeof v === 'object') {
       var keys = Object.keys(v).filter(function (x) { return x.slice(0, 2) !== '__'; });
@@ -1671,6 +1681,56 @@
       return top ? E('div', {}, inner) : E('fieldset', {}, E('legend', {}, label), inner);
     }
     return prim(parent, k, label);
+  }
+  // Photos d'un vêtement de la boutique sous plusieurs angles.
+  // La 1re photo est la photo principale (vignette de la boutique) : img = 1re photo, gallery = toutes les photos, views = nom de chaque vue.
+  // Pièces de l'Atelier (imgsByColor) : la 1re rangée de photos suit la même liste.
+  function galerieProduit(parent) {
+    var row0 = Array.isArray(parent.imgsByColor) && Array.isArray(parent.imgsByColor[0]) && parent.imgsByColor[0].length ? parent.imgsByColor[0] : null;
+    var src = row0 || [parent.img].concat(Array.isArray(parent.gallery) ? parent.gallery : []);
+    var vues = Array.isArray(parent.views) ? parent.views : [];
+    var list = [];
+    src.forEach(function (u, i) { u = String(u || '').trim(); if (u && !list.some(function (x) { return x.u === u; })) list.push({ u: u, v: String((row0 ? vues[i] : vues[list.length]) || '') }); });
+    var box = E('div', { class: 'cba-gal' });
+    function sync() {
+      var us = list.map(function (x) { return x.u; });
+      parent.gallery = us.slice(); parent.img = us[0] || '';
+      parent.views = list.map(function (x) { return x.v; });
+      if (Array.isArray(parent.imgsByColor) && parent.imgsByColor.length) parent.imgsByColor[0] = us.slice();
+      mark();
+    }
+    function bouge(i, d) { var j = i + d; if (j < 0 || j >= list.length) return; var t = list[i]; list[i] = list[j]; list[j] = t; sync(); dessine(); }
+    var file = E('input', { type: 'file', accept: 'image/*', multiple: true, style: 'display:none', onchange: function (e) {
+      var fs = Array.prototype.slice.call(e.target.files || []); e.target.value = ''; if (!fs.length) return;
+      ajout.disabled = true; var fait = 0;
+      var suite = function (k) {
+        if (k >= fs.length) { ajout.disabled = false; ajout.textContent = '+ Ajouter des photos'; toast(fait + ' photo' + (fait > 1 ? 's' : '') + ' ajoutée' + (fait > 1 ? 's' : '') + ' : pensez à « Enregistrer et publier »'); return; }
+        ajout.textContent = 'Envoi ' + (k + 1) + ' / ' + fs.length + '…';
+        uploadFile(fs[k]).then(function (u) { list.push({ u: u, v: '' }); fait++; sync(); dessine(); }, err).then(function () { suite(k + 1); });
+      };
+      suite(0);
+    } });
+    var ajout = E('button', { type: 'button', class: 'cba-btn sm pri', onclick: function () { file.click(); } }, '+ Ajouter des photos');
+    var biblio = E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { pickImage(function (u) { if (u && !list.some(function (x) { return x.u === u; })) { list.push({ u: u, v: '' }); sync(); dessine(); } }); } }, 'Bibliothèque');
+    var grille = E('div', { class: 'cba-gal-g' });
+    function dessine() {
+      grille.textContent = '';
+      if (!list.length) { add(grille, E('p', { class: 'cba-sub', style: 'margin:.2rem 0' }, 'Aucune photo : ajoutez la face, le dos, un détail, une photo portée…')); return; }
+      list.forEach(function (x, i) {
+        add(grille, E('div', { class: 'cba-gal-t' + (i === 0 ? ' is-main' : '') },
+          E('div', { class: 'cba-gal-i' }, E('img', { src: x.u, alt: '' }), E('span', {}, i === 0 ? 'Principale' : 'Vue ' + (i + 1))),
+          E('input', { class: 'cba-in', value: x.v, placeholder: i === 0 ? 'Face' : ['Dos', 'Détail', 'Porté', 'Côté'][(i - 1) % 4], 'aria-label': 'Nom de la vue ' + (i + 1), oninput: function (e) { x.v = e.target.value.slice(0, 30); sync(); } }),
+          E('div', { class: 'cba-row', style: 'gap:.25rem;margin-top:.3rem' },
+            E('button', { type: 'button', class: 'cba-btn sm', title: 'Avancer', 'aria-label': 'Avancer la photo ' + (i + 1), disabled: i === 0 || null, onclick: function () { bouge(i, -1); } }, '←'),
+            E('button', { type: 'button', class: 'cba-btn sm', title: 'Reculer', 'aria-label': 'Reculer la photo ' + (i + 1), disabled: i === list.length - 1 || null, onclick: function () { bouge(i, 1); } }, '→'),
+            i ? E('button', { type: 'button', class: 'cba-btn sm', title: 'En faire la photo principale', onclick: function () { list.unshift(list.splice(i, 1)[0]); sync(); dessine(); } }, '★') : null,
+            E('button', { type: 'button', class: 'cba-btn sm dan', title: 'Retirer cette photo', 'aria-label': 'Retirer la photo ' + (i + 1), onclick: function () { list.splice(i, 1); sync(); dessine(); } }, '✕'))));
+      });
+    }
+    dessine();
+    return [E('label', { class: 'cba-lbl' }, 'Photos du vêtement (' + list.length + ')'),
+      E('p', { class: 'cba-sub', style: 'margin:.1rem 0 .5rem' }, 'Plusieurs angles : face, dos, détail, porté… La 1re photo est la photo principale, celle de la vignette en boutique. Vous pouvez choisir plusieurs photos d’un coup.'),
+      box.appendChild(grille) && box, E('div', { class: 'cba-row', style: 'margin-top:.5rem' }, ajout, file, biblio)];
   }
   // Clubs accompagnés par un partenaire : une case par club (« Accompagne ») et « Partenaire principal » du club.
   // Enregistré dans la fiche du partenaire : clubs = [identifiants], principal = [identifiants des clubs dont il est le partenaire principal].
@@ -1985,7 +2045,8 @@
     if (x == null) return 'Élément ' + (i + 1);
     if (typeof x !== 'object') return String(x).slice(0, 80) || '(vide)';
     if (Array.isArray(x)) return String(x[0] || '').slice(0, 80) || 'Élément ' + (i + 1);
-    return String(x.title || x.titre || x.name || x.nom || x.annee || x.label || x.id || x.t || ('Élément ' + (i + 1))).slice(0, 80);
+    var dispo = S.key === 'CASA_PRODUITS' && x.disponibilite === 'rupture' ? ' · Rupture de stock' : S.key === 'CASA_PRODUITS' && x.disponibilite === 'commande' ? ' · Sur commande' : '';
+    return String(x.title || x.titre || x.name || x.nom || x.annee || x.label || x.id || x.t || ('Élément ' + (i + 1))).slice(0, 80) + dispo;
   }
   // ================= CONVERTISSEUR VIDÉO (dans le navigateur, sans envoi à un service extérieur) =================
   // Relit la vidéo (.mov, .avi, .mkv, vidéo trop lourde…) et la réenregistre en .mp4 (ou .webm si le navigateur ne sait pas faire de .mp4),

@@ -4,7 +4,7 @@
   const css = document.createElement("style");
   css.textContent = `
 
-.px-split .bn-vitrine:has(.be-vues){min-width:0;overflow:visible!important;margin-bottom:85px}
+
 .bn-vitrine .be-photo{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;background:transparent;cursor:zoom-in}
 .bn-vitrine .be-photo img{width:100%;height:100%;object-fit:contain;display:block}
 .bn-vitrine .be-vues{position:absolute;top:calc(100% + 9px);left:0;display:flex;gap:.45rem;max-width:100%;overflow:auto;padding:2px}
@@ -168,6 +168,21 @@
   window.addEventListener("resize", () => {
     if (modal.open) fit();
   });
+
+  // Fiche vêtement : glisser du doigt sur la photo pour passer à l'angle suivant ou précédent
+  let swipe = null;
+  document.addEventListener("touchstart", (e) => {
+    const v = e.target.closest(".px-galerie .bn-vitrine");
+    swipe = v && e.touches.length === 1 && v.querySelector(".px-nav") ? { v, x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+  }, { passive: true });
+  document.addEventListener("touchend", (e) => {
+    if (!swipe) return;
+    const t = e.changedTouches[0], dx = t.clientX - swipe.x, dy = t.clientY - swipe.y, v = swipe.v;
+    swipe = null;
+    if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.3) return;
+    const b = v.querySelector(dx < 0 ? ".px-nav-next" : ".px-nav-prev");
+    if (b) b.click();
+  }, { passive: true });
 
   document.addEventListener("click", (e) => {
     const trigger = e.target.closest(".bn-vitrine .be-photo");
