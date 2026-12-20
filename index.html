@@ -13376,7 +13376,7 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
               <section class="gz-toc-sec">
                 <h3 class="gz-toc-h"><span class="gz-band">{{sec.label}}</span></h3>
                 <sc-for list="{{sec.items}}" as="tc" hint-placeholder-count="5">
-                  <button type="button" onClick="{{tc.go}}" class="gz-toc-it {{tc.cls}}"><span class="gz-toc-n">{{tc.p}}</span><span class="gz-toc-x"><span class="gz-toc-r">{{tc.rubric}}</span><span class="gz-toc-t">{{tc.title}}</span></span><sc-if value="{{tc.hasThumb}}" hint-placeholder-val="{{ true }}"><img src="{{tc.thumb}}" alt="" class="gz-toc-im"></sc-if><sc-if value="{{tc.noThumb}}" hint-placeholder-val="{{ false }}"><span class="gz-toc-im gz-toc-g" aria-hidden="true">{{tc.glyph}}</span></sc-if></button>
+                  <button type="button" onClick="{{tc.go}}" class="gz-toc-it {{tc.cls}}"><span class="gz-toc-n">{{tc.p}}</span><span class="gz-toc-x"><span class="gz-toc-r">{{tc.rubric}}</span><span class="gz-toc-t">{{tc.title}}</span></span><sc-if value="{{tc.hasThumb}}" hint-placeholder-val="{{ true }}"><img data-dc-src="{{tc.thumb}}" alt="" class="gz-toc-im"></sc-if><sc-if value="{{tc.noThumb}}" hint-placeholder-val="{{ false }}"><span class="gz-toc-im gz-toc-g" aria-hidden="true">{{tc.glyph}}</span></sc-if></button>
                 </sc-for>
               </section>
             </sc-for>
@@ -13828,6 +13828,8 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
       }
       return 'on' + ev;
     }
+    // L'URL résolue est posée au rendu, jamais comme source brute dans le gabarit.
+    if (tag === 'img' && name === 'data-dc-src') return 'src';
     if (name === 'class') return 'class';
     return name;
   }
