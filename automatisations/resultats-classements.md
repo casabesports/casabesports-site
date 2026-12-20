@@ -44,6 +44,7 @@ des équipes du Cotentin et de la Manche, à partir de sources publiques et grat
 - Ajoute la compétition dans `comps[Discipline]` avec un id court stable (ex. `r2-normandie-b`, `d1-manche`, `pnm-manche`) et un libellé lisible.
 - Relie les équipes à leur fiche club via `teamClub` (nom affiché → id club). Nouveau club du Cotentin trouvé → ajoute-le dans `clubs`.
 - Ids de match stables : `<idComp>-<AAAA-MM-JJ>-<dom>-<ext>` en minuscules sans accents.
+- Meilleurs buteurs (`buteurs[idComp]` = `[{ joueur, team, buts }]`) : seulement quand une source publie les buteurs match par match (ex. comptes rendus « résultats et buteurs » de National 1). Additionne les buts des matchs lus, ajoute aux totaux déjà présents sans compter deux fois un même match, et ne touche pas aux lignes saisies par la rédaction. Pas de source → ne rien ajouter.
 - Renseigne `source` (URL de la page lue) sur chaque match, `sources` (liste des URL utilisées) et `maj` (date ISO actuelle).
 
 ## Règles

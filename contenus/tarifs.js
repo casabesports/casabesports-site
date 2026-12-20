@@ -110,7 +110,9 @@ window.CASA_TARIFS = {
       { "t": "« Présenté par » les résultats du week-end", "d": "Un sport, pendant un mois", "prix": "120 €", "unite": "HT" },
       { "t": "Publication Instagram sponsorisée", "d": "Post ou story dans la charte BE+", "prix": "60 €", "unite": "HT" },
       { "t": "Création de votre visuel publicitaire", "d": "Encart Gazette ou bannière du site", "prix": "60 €", "unite": "HT" },
-      { "t": "Vidéo promotionnelle d’une minute", "d": "Une demi-journée de tournage et le montage", "prix": "450 €", "unite": "HT" }
+      { "t": "Vidéo promotionnelle d’une minute", "d": "Une demi-journée de tournage et le montage", "prix": "450 €", "unite": "HT" },
+      { "t": "Soirée match dans votre établissement", "d": "Le Direct BE+ sur votre écran avec l’habillage BE+, annonce sur le site et nos réseaux, votre adresse dans « Regarder ensemble »", "prix": "90 €", "unite": "HT la soirée" },
+      { "t": "Saison de soirées match", "d": "10 soirées au choix dans la saison, affiche de la saison offerte", "prix": "690 €", "unite": "HT" }
     ]
   },
   "clubs": {
@@ -120,7 +122,12 @@ window.CASA_TARIFS = {
       { "t": "Reportage d’un match", "d": "Article et 15 photos, publiés sur le site et cédés au club", "prix": "120 €", "unite": "TTC" },
       { "t": "Résumé vidéo de 2 à 3 minutes", "d": "Tournage du match et montage", "prix": "220 €", "unite": "TTC" },
       { "t": "Portrait vidéo d’une minute trente", "d": "Club, joueur, bénévole : pour les réseaux et les sponsors", "prix": "290 €", "unite": "TTC" },
-      { "t": "Pack saison", "d": "4 reportages, 1 résumé vidéo et 1 portrait (au lieu de 990 €)", "prix": "690 €", "unite": "TTC" }
+      { "t": "Pack saison", "d": "4 reportages, 1 résumé vidéo et 1 portrait (au lieu de 990 €)", "prix": "690 €", "unite": "TTC" },
+      { "t": "Interview express", "d": "Un joueur ou le coach au bord du terrain, 1 minute 30 sous-titrée", "prix": "80 €", "unite": "TTC" },
+      { "t": "Grand entretien « Masterclass »", "d": "20 minutes filmées avec un joueur, un coach ou un dirigeant, et l’article qui l’accompagne", "prix": "350 €", "unite": "TTC" },
+      { "t": "Épisode « Inside vestiaire »", "d": "Avant-match, causerie, coulisses et vie du club, tourné avec l’accord du club et des joueurs", "prix": "350 €", "unite": "TTC" },
+      { "t": "Communication du club au mois", "d": "8 visuels (résultats, affiches, annonces), 1 reportage et 1 vidéo courte pour vos réseaux", "prix": "390 €", "unite": "TTC par mois" },
+      { "t": "Recherche de sponsors", "d": "Nous trouvons et présentons des entreprises au club, et suivons le contrat. Rien à payer si rien n’est signé", "prix": "15 %", "unite": "du contrat signé" }
     ],
     "astuce": "Un commerce partenaire peut offrir Club PRO ou le pack saison à « son » club : son logo apparaît alors dans la vitrine du club."
   },
@@ -130,7 +137,8 @@ window.CASA_TARIFS = {
     "lignes": [
       { "t": "Demi-journée", "d": "Article, galerie photo, 20 photos HD cédées", "prix": "350 €", "unite": "HT" },
       { "t": "Journée", "d": "Tout la demi-journée, et un résumé vidéo de 2 minutes", "prix": "650 €", "unite": "HT" },
-      { "t": "Convention de saison", "d": "Agenda, 6 reportages, une page Gazette par mois, résultats de la commune", "prix": "dès 2 400 €", "unite": "HT par an" }
+      { "t": "Convention de saison", "d": "Agenda, 6 reportages, une page Gazette par mois, résultats de la commune", "prix": "dès 2 400 €", "unite": "HT par an" },
+      { "t": "Organisation d’un événement sportif", "d": "Conception, recherche de partenaires, communication et couverture vidéo, sur devis", "prix": "dès 1 500 €", "unite": "HT" }
     ]
   },
   "marees": {
@@ -148,7 +156,9 @@ window.CASA_TARIFS = {
     "lignes": [
       { "t": "Profil joueur", "d": "Fiche reliée à votre club, avec votre accord (et celui d’un parent pour les mineurs)", "prix": "Gratuit", "unite": "" },
       { "t": "CV Casa certifié", "d": "Votre CV dans la charte du média, relu et certifié par l’équipe", "prix": "19 €", "unite": "TTC" },
-      { "t": "Vidéo de recrutement", "d": "2 minutes de vos meilleures actions, montées à partir de vos vidéos de match", "prix": "79 €", "unite": "TTC" }
+      { "t": "Vidéo de recrutement", "d": "2 minutes de vos meilleures actions, montées à partir de vos vidéos de match", "prix": "79 €", "unite": "TTC" },
+      { "t": "Suivi médiatique au mois", "d": "Vos temps forts en vidéo, 2 contenus pour vos réseaux et votre profil tenu à jour", "prix": "129 €", "unite": "TTC par mois" },
+      { "t": "Suivi médiatique de la saison", "d": "Le suivi au mois pendant 10 mois, et le portrait vidéo de fin de saison", "prix": "890 €", "unite": "TTC" }
     ]
   }
 };

@@ -2750,6 +2750,13 @@ class Component extends DCLogic {
     const resultRows = inComp.filter((m) => m.status === 'done').sort((a, b) => (a.date > b.date ? -1 : 1));
     const agendaRows = upM.map((m) => { const d = pd(m.date); return Object.assign({}, m, { dow: d ? DOW[d.getDay()] : '—', day: d ? String(d.getDate()) : '?', mon: d ? MONTHS[d.getMonth()] : 'à conf.' }); });
     const tbl = X.tables[dCompId];
+    // Meilleurs buteurs de la saison (contenus/sport.js › buteurs, saisis dans Espace admin › Résultats ou par la tâche automatique)
+    const scorerRows = (() => {
+      const BU = Object.assign({}, ((window.CASA_SPORT_AUTO || {})[s.dSport] || {}).buteurs || {}, (window.CASA_SPORT || {}).buteurs || {});
+      const list = (BU[dCompId] || []).filter((b) => b && b.joueur && Number(b.buts) > 0).slice().sort((a, b) => Number(b.buts) - Number(a.buts) || String(a.joueur).localeCompare(String(b.joueur), 'fr'));
+      let rk = 0, prev = null;
+      return list.slice(0, 10).map((b, i) => { if (Number(b.buts) !== prev) { rk = i + 1; prev = Number(b.buts); } return { rank: String(rk), joueur: b.joueur, team: b.team ? cbNomEquipe(b.team) : '', hasTeam: !!b.team, buts: String(b.buts), podium: rk <= 3 ? 'is-top' : '', open: b.team ? openClubByTeam(b.team) : () => {} }; });
+    })();
     const tableRows = (tbl || []).map((r, i) => {
       const cid = X.teamClub[r.team];
       const followed = cid && s.follows.indexOf(cid) >= 0;
@@ -4554,7 +4561,7 @@ class Component extends DCLogic {
       ptsRule: ({ Handball: 'Victoire 3 pts · nul 2 pts · défaite 1 pt (barème de la FFHandball, pénalités déduites).', Basketball: 'Victoire 2 pts · défaite 1 pt.', Rugby: 'Victoire 4 pts · nul 2 pts · défaite 0 pt, plus les points de bonus.', 'Volley-ball': 'Points selon le score en sets (barème FFVolley).' })[s.dSport] || 'Victoire 3 pts · nul 1 pt · défaite 0 pt.',
       tabLive: s.dTab === 'live', tabResults: s.dTab === 'results', tabAgenda: s.dTab === 'agenda', tabCal: s.dTab === 'cal', tabTable: s.dTab === 'table', tabPronos: s.dTab === 'pronos',
       liveCards, noLive: liveM.length === 0, resultRows, noResults: resultRows.length === 0, agendaRows, noAgenda: agendaRows.length === 0,
-      hasTable: !!tbl, noTable: !tbl, tableRows,
+      hasTable: !!tbl, noTable: !tbl, tableRows, scorerRows, hasScorers: scorerRows.length > 0, scorerUnit: s.dSport === 'Basketball' ? 'Points' : s.dSport === 'Rugby' ? 'Essais' : 'Buts', scorerTitle: s.dSport === 'Basketball' ? 'Meilleurs marqueurs' : s.dSport === 'Rugby' ? 'Meilleurs marqueurs d’essais' : 'Meilleurs buteurs',
       calHead: ['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((l) => ({ l })), calCells, calTitle: MONTHS_L[month] + ' ' + year,
       calPrev: () => this.setState(month === 0 ? { calMonth: 11, calYear: year - 1, calDay: 1 } : { calMonth: month - 1, calYear: year, calDay: 1 }),
       calNext: () => this.setState(month === 11 ? { calMonth: 0, calYear: year + 1, calDay: 1 } : { calMonth: month + 1, calYear: year, calDay: 1 }),

@@ -458,7 +458,10 @@ html{scroll-behavior:smooth}
 .cl-pts{text-align:right;font-family:'Cormorant Garamond',Georgia,serif;font-variant-numeric:lining-nums tabular-nums;font-size:24px;font-weight:700;line-height:1;color:var(--ink)}
 .cl-r.is-top .cl-rk{color:var(--ink)}.cl-r.is-top .cl-tm button{font-weight:700;color:var(--ink)}
 .cl-r.is-last .cl-tm button,.cl-r.is-last .cl-pts{opacity:.7}
-@media (max-width:640px){.cl-r{grid-template-columns:2.2rem minmax(0,1fr) 2.2rem 2.8rem}.cl-x{display:none}.cl-tm button{font-size:18px}.cl-rk,.cl-pts{font-size:21px}}
+.cl-bu .cl-r{grid-template-columns:3.2rem minmax(0,1fr) 3.6rem}.cl-bu .cl-tm{flex-wrap:wrap;gap:.1rem .7rem}
+.cl-bu-n{font-family:'Cormorant Garamond',Georgia,serif;font-variant-numeric:lining-nums;font-size:20px;font-weight:500;line-height:1.2;color:var(--text)}.cl-bu .is-top .cl-bu-n{font-weight:700;color:var(--ink)}
+.cl-bu .cl-tm .cl-bu-t{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:15px;font-weight:400;color:var(--muted)}
+@media (max-width:640px){.cl-r{grid-template-columns:2.2rem minmax(0,1fr) 2.2rem 2.8rem}.cl-bu .cl-r{grid-template-columns:2.2rem minmax(0,1fr) 2.8rem}.cl-bu .cl-tm .cl-bu-t{font-size:14px}.cl-x{display:none}.cl-tm button{font-size:18px}.cl-rk,.cl-pts{font-size:21px}}
 /* Le Terrain : compétitions et résultats, même écriture que l'accueil */
 .lv-serif{font-family:'Cormorant Garamond',Georgia,serif!important;font-variant-numeric:lining-nums tabular-nums;font-weight:600}
 .lv-comps{margin:0 0 1.6rem}
@@ -8839,6 +8842,20 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
           <p style="font-size: 13px; color: var(--muted); margin-top: .75rem">{{ptsRule}} Les montées et descentes suivent le règlement de la ligue.</p>
         </sc-if>
         <sc-if value="{{noTable}}" hint-placeholder-val="{{ false }}"><p style="color: var(--text-2)">Compétition à élimination directe : pas de classement. Consultez les résultats et l’agenda.</p></sc-if>
+        <sc-if value="{{hasScorers}}" hint-placeholder-val="{{ false }}">
+          <div class="eb" style="margin: 2rem 0 .6rem">{{scorerTitle}}</div>
+          <div class="cl cl-bu" role="table" aria-label="{{scorerTitle}}">
+            <div class="cl-r cl-hd" role="row"><span role="columnheader">Rang</span><span role="columnheader">Joueur</span><span role="columnheader">{{scorerUnit}}</span></div>
+            <sc-for list="{{scorerRows}}" as="b" hint-placeholder-count="5">
+              <div class="cl-r {{b.podium}}" role="row">
+                <span class="cl-rk" role="cell">{{b.rank}}</span>
+                <span class="cl-tm" role="cell"><span class="cl-bu-n">{{b.joueur}}</span><sc-if value="{{b.hasTeam}}" hint-placeholder-val="{{ true }}"><button type="button" class="cl-bu-t" onClick="{{b.open}}">{{b.team}}</button></sc-if></span>
+                <span class="cl-pts" role="cell">{{b.buts}}</span>
+              </div>
+            </sc-for>
+          </div>
+          <p style="font-size: 13px; color: var(--muted); margin-top: .75rem">D’après les feuilles de match et les comptes rendus publiés.</p>
+        </sc-if>
       </sc-if>
 
       <!-- PRONOS -->
