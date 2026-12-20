@@ -1,0 +1,1 @@
+Vendor: tus-js-client 4.3.1 (MIT), official npm package. Only dist/tus.min.js (without the source-map pointer) and LICENSE are copied. Loaded on demand for authenticated Supabase Storage uploads. Package integrity: sha512-ZLeYmjrkaU1fUsKbIi8JML52uAocjEZtBx4DKjRrqzrZa0O4MYwT6db+oqePlspV+FxXJAyFBc/L5gwUi2OFsg==.
