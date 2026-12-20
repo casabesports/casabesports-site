@@ -50,7 +50,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Casa Besports">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>
   /* Mode application : installée (écran d'accueil) ou ouverte avec ?app=1 */
   (function () {
@@ -4340,7 +4340,7 @@ html[data-decor="papier"] .art-txt { font-family: 'Source Serif 4', Georgia, ser
 /* Personnaliser mon accueil, rangé en onglets */
 .pz-box { padding-bottom: 0 !important; }
 .pz-intro { margin: 0 0 .9rem; color: var(--muted); font-size: 14px; }
-.pz-tabs { display: flex; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--line); margin: 0 -1.5rem 1.1rem; padding: 0 1.5rem; position: sticky; top: -1.5rem; background: var(--surface); z-index: 2; }
+.pz-tabs { display: flex; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--line); margin: 0 -1.5rem 1.1rem; padding: 0 1.5rem; position: relative; background: var(--surface); z-index: 2; }
 .pz-tab { flex: 1 0 auto; display: inline-flex; justify-content: center; align-items: center; gap: .4rem; min-height: 48px; padding: 0 .9rem; border: 0; border-bottom: 3px solid transparent; background: transparent; color: var(--text-2); font: 700 13px/1 var(--bn-font, sans-serif); text-transform: uppercase; letter-spacing: .05em; cursor: pointer; border-radius: 0; }
 .pz-tab.on { color: var(--rade, #10283a); border-bottom-color: var(--gold, #c9a24a); }
 [data-theme="dark"] .pz-tab.on { color: #fff; }
@@ -5570,6 +5570,62 @@ img, video, canvas, svg { max-width: 100%; }
 .mn-tips .rx-ul { font-size: inherit; }
 :is(.tf-fond, .esp-hint, .vs-info, .dc-info, .dc-alerte, .tr-note) a { color: inherit; text-decoration-color: var(--sun, #f2b33d); text-underline-offset: 3px; }
 @media (max-width: 640px) { .tf-fond, .esp-hint, .mn-tips, .vs-info, .dc-info, .dc-alerte, .tr-note, .cl-locked, .pod-alerte, .bib-alerte { font-size: 18px; } }
+</style>
+<style>
+/* Fenêtres du site et de l’application installée. Le voile couvre toujours l’écran. */
+:root {
+  --be-st: env(safe-area-inset-top, 0px);
+  --be-sb: env(safe-area-inset-bottom, 0px);
+  --be-sl: env(safe-area-inset-left, 0px);
+  --be-sr: env(safe-area-inset-right, 0px);
+}
+.be-overlay, .tr-modal, .rx-modal, .dc-zoom, .be-qr,
+.cba-modal, .cz-modal, .bcl-modal, .en-modal, .tj-modal, #cbl .cbl-modal, .cbp-dem-fond {
+  box-sizing: border-box;
+  padding: calc(var(--be-st) + 12px) calc(var(--be-sr) + 12px) calc(var(--be-sb) + 12px) calc(var(--be-sl) + 12px) !important;
+}
+.be-overlay > [role="dialog"], .tr-modal-in, .rx-sheet,
+.cba-modal > div, .cz-modal > div, .en-modal > div, .tj-modal > div, #cbl .cbl-modal > div, .cbp-dem-fond > div {
+  min-width: 0;
+  max-height: 100% !important;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+}
+.be-overlay.be-cart { padding: var(--be-st) var(--be-sr) var(--be-sb) var(--be-sl) !important; }
+.be-overlay [role="dialog"] > div:first-child > :first-child, .tr-modal-h > div, .rx-side-h > h2 { min-width: 0; }
+.be-overlay [aria-label="Recherche"] { display: flex; flex-direction: column; }
+.be-overlay input[type="search"] { min-width: 0; }
+.be-overlay [aria-label="Recherche"] > div:first-child, .be-cart [role="dialog"] > div:first-child { flex: none; }
+.be-close-rail { position: sticky; top: 0; height: 0; z-index: 10; pointer-events: none; }
+.be-close { pointer-events: auto; position: absolute; top: 8px; right: 8px; display: grid; place-items: center; border-radius: 50%; width: 44px; height: 44px; background: #10283a; border: 1px solid #ffffff85; color: white; font: 24px/1 Arial,sans-serif; cursor: pointer; }
+.be-close:focus-visible { outline: 3px solid #f2b33d; }
+[role="dialog"] button[aria-label^="Fermer"], .mn-x, .cbp-x, .gz-x {
+  min-width: 44px; min-height: 44px; flex-shrink: 0; touch-action: manipulation;
+}
+.be-sheet-title, .tr-modal-h, .rx-sheet > .rx-side-h:first-child {
+  position: sticky; top: 0; z-index: 5; gap: .6rem; background: var(--surface);
+}
+.be-sheet-title, .tr-modal-h { box-shadow: 0 -2rem var(--surface); }
+body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+"] { visibility: hidden; }
+.be-overlay > [role="dialog"] { scroll-padding-top: 68px; }
+.be-partner-head { flex-wrap: wrap; }
+.be-partner-head > div { flex: 1 1 150px; }
+.be-work-close { top: calc(var(--be-st) + 14px) !important; right: calc(var(--be-sr) + 14px) !important; z-index: 5 !important; }
+.be-qr, .dc-zoom { overflow: auto; justify-content: safe center !important; }
+.be-qr > *, .dc-zoom-b { flex-shrink: 0; }
+.dc-zoom img { min-height: 0; }
+.pc-pop, .be-picker { max-height: calc(100dvh - 32px - 2 * max(var(--be-st),var(--be-sb))) !important; overflow: auto; }
+.pc-pop, .sh-pan, .pg-box, .be-picker { max-width: calc(100vw - 2 * max(var(--be-sl),var(--be-sr))); }
+@media(min-width:761px) {
+  .sh-pan { max-height: calc(100dvh - 32px - 2 * max(var(--be-st),var(--be-sb))); }
+}
+@media(max-width:760px) { .sh-pan { margin-inline: auto; } }
+@media(orientation:landscape) {
+  .gz-bar, .rx-drawer-h, .rx-full, .mn-side, #cba .cba-top, #cbp .cbp-top, .cbb-top, #cbs .cbs-top, #cbm .m-top, #cbl .cbl-top, #be-zoom header {
+    padding-right: max(16px,var(--be-sr)) !important; padding-left: max(16px,var(--be-sl)) !important;
+  }
+}
 </style>
 </head>
 <body>
@@ -12248,7 +12304,7 @@ img, video, canvas, svg { max-width: 100%; }
             <sc-if value="{{chMe.hasQr}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{chMe.openQr}}" aria-label="Afficher le QR code de ma carte en grand" style="position: absolute; right: 1.1rem; top: 3.2rem; width: 84px; height: 84px; background: #fff; padding: 0; border: 0; cursor: zoom-in"><svg viewBox="{{chMe.qrVb}}" width="84" height="84" role="img" aria-label="QR code de ma carte membre" shape-rendering="crispEdges"><rect x="-2" y="-2" width="400" height="400" fill="#fff"></rect><path d="{{chMe.qrD}}" fill="#000"></path></svg></button></sc-if>
           </div>
           <sc-if value="{{chMe.hasQr}}" hint-placeholder-val="{{ false }}"><p style="font-size: 13.5px; color: var(--text-2); margin: .8rem 0 0">Présentez votre carte BE+ chez nos partenaires : le QR change toutes les 30 secondes, une capture d’écran ne fonctionne donc pas. Le commerçant le scanne et applique votre avantage abonné. <button type="button" class="lnk" onClick="{{chMe.openQr}}" style="font-size: 13.5px">Ouvrir ma carte vivante</button></p></sc-if>
-          <sc-if value="{{chMe.qrBig}}" hint-placeholder-val="{{ false }}"><div role="dialog" aria-label="Ma carte membre" style="position: fixed; inset: 0; z-index: 70; background: #fff; color: #000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; padding: 1.5rem; text-align: center">
+          <sc-if value="{{chMe.qrBig}}" hint-placeholder-val="{{ false }}"><div class="be-qr" role="dialog" aria-modal="true" aria-label="Ma carte membre" style="position: fixed; inset: 0; z-index: 70; background: #fff; color: #000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; padding: 1.5rem; text-align: center">
             <div class="ttl" style="font-size: 28px; color: #000">{{chMe.name}}</div>
             <svg viewBox="{{chMe.qrVb}}" style="width: min(80vw, 60vh, 420px); height: auto" role="img" aria-label="QR code membre" shape-rendering="crispEdges"><path d="{{chMe.qrD}}" fill="#000"></path></svg>
             <div class="num" style="font-size: 26px; letter-spacing: .06em; color: #000">{{chMe.number}}</div>
@@ -12614,9 +12670,9 @@ img, video, canvas, svg { max-width: 100%; }
 
 <!-- ================= PANIER (tiroir) ================= -->
 <sc-if value="{{cartOpen}}" hint-placeholder-val="{{ false }}">
-  <div style="position: fixed; inset: 0; z-index: 55; background: rgba(8,15,26,.45); display: flex; justify-content: flex-end">
+  <div class="be-overlay be-cart" style="position: fixed; inset: 0; z-index: 55; background: rgba(8,15,26,.45); display: flex; justify-content: flex-end">
     <button type="button" onClick="{{closeCart}}" aria-label="Fermer le panier" style="flex: 1; background: transparent; border: 0; cursor: default"></button>
-    <div role="dialog" aria-label="Panier" style="width: 100%; max-width: 440px; background: var(--surface); height: 100%; display: flex; flex-direction: column; box-shadow: -20px 0 60px rgba(8,15,26,.25)">
+    <div role="dialog" aria-modal="true" aria-label="Panier" style="width: 100%; max-width: 440px; background: var(--surface); height: 100%; display: flex; flex-direction: column; box-shadow: -20px 0 60px rgba(8,15,26,.25)">
       <div style="display: flex; justify-content: space-between; align-items: center; padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--line)"><span class="ttl" style="font-size: 28px">Panier ({{cartCount}})</span><button type="button" onClick="{{closeCart}}" aria-label="Fermer" style="width: 44px; height: 44px; border: 0; background: var(--surface-2); border-radius: 50%; cursor: pointer; font-size: 20px; color: var(--text)">×</button></div>
       <sc-if value="{{hasCart}}" hint-placeholder-val="{{ true }}">
         <div style="padding: .75rem 1.5rem; background: var(--surface-2); font-size: 13.5px"><div style="margin-bottom: .4rem">{{shipMsg}}</div><div style="height: 5px; background: var(--line); border-radius: 0; overflow: hidden"><div style="height: 5px; width: {{shipPct}}; background: {{accent}}"></div></div></div>
@@ -12655,11 +12711,11 @@ img, video, canvas, svg { max-width: 100%; }
 
 <!-- ================= FICHE MATCH ================= -->
 <sc-if value="{{matchOpen}}" hint-placeholder-val="{{ false }}">
-  <div style="position: fixed; inset: 0; z-index: 58; background: rgba(8,15,26,.5); display: flex; justify-content: center; align-items: center; padding: 1rem">
-    <div role="dialog" aria-label="Fiche match" style="width: 100%; max-width: 620px; max-height: 92vh; overflow-y: auto; background: var(--surface); border-radius: 0; box-shadow: 0 30px 80px rgba(8,15,26,.4)">
+  <div class="be-overlay" style="position: fixed; inset: 0; z-index: 58; background: rgba(8,15,26,.5); display: flex; justify-content: center; align-items: center; padding: 1rem">
+    <div role="dialog" aria-modal="true" aria-label="Fiche match" style="width: 100%; max-width: 620px; max-height: 92vh; overflow-y: auto; background: var(--surface); border-radius: 0; box-shadow: 0 30px 80px rgba(8,15,26,.4)">
+      <div class="be-close-rail"><button type="button" onClick="{{closeMatch}}" aria-label="Fermer" class="be-close">×</button></div>
       <div class="cb-deep" style="background: var(--inv-bg); color: var(--on-inv); padding: 1.25rem 1.5rem 1.75rem; position: relative">
-        <button type="button" onClick="{{closeMatch}}" aria-label="Fermer" style="position: absolute; top: .75rem; right: .75rem; width: 44px; height: 44px; border: 0; background: var(--inv-bg-2); border-radius: 50%; cursor: pointer; font-size: 20px; color: var(--on-inv)">×</button>
-        <div class="cond" style="font-size: 13px; color: var(--gold-on-inv); margin-bottom: 1rem">{{mx.comp}} · {{mx.dateLabel}} · {{mx.time}}</div>
+        <div class="cond" style="padding-right: 44px; font-size: 13px; color: var(--gold-on-inv); margin-bottom: 1rem">{{mx.comp}} · {{mx.dateLabel}} · {{mx.time}}</div>
         <div style="display: grid; grid-template-columns: 1fr auto 1fr; gap: .75rem; align-items: center; text-align: center">
           <button type="button" onClick="{{mx.openHome}}" class="ttl lv-serif" style="font-size: 26px; text-transform: none; color: var(--on-inv); background: none; border: 0; cursor: pointer; min-height: 44px">{{mx.homeN}}</button>
           <span class="lv-serif" style="font-size: 46px; font-weight: 700; color: {{accent}}">{{mx.scoreMid}}</span>
@@ -12726,12 +12782,12 @@ img, video, canvas, svg { max-width: 100%; }
 
 <!-- ================= RECHERCHE UNIVERSELLE ================= -->
 <sc-if value="{{searchOpen}}" hint-placeholder-val="{{ false }}">
-  <div style="position: fixed; inset: 0; z-index: 60; background: rgba(8,15,26,.45); display: flex; justify-content: center; align-items: flex-start; padding: 8vh 1rem 1rem">
-    <div role="dialog" aria-label="Recherche" style="width: 100%; max-width: 720px; background: var(--surface); border-radius: 0; box-shadow: 0 30px 80px rgba(8,15,26,.4); overflow: hidden">
+  <div class="be-overlay" style="position: fixed; inset: 0; z-index: 60; background: rgba(8,15,26,.45); display: flex; justify-content: center; align-items: flex-start; padding: 8vh 1rem 1rem">
+    <div role="dialog" aria-modal="true" aria-label="Recherche" style="width: 100%; max-width: 720px; background: var(--surface); border-radius: 0; box-shadow: 0 30px 80px rgba(8,15,26,.4); overflow: hidden">
       <div style="display: flex; align-items: center; gap: .75rem; padding: 0 1rem; border-bottom: 1px solid var(--line)">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
         <input type="search" aria-label="Rechercher partout" value="{{sq}}" onChange="{{onSq}}" placeholder="Nom, prénom, rubrique, club, article…" style="flex: 1; border: 0; outline: none; font-family: inherit; font-size: 18px; min-height: 64px; color: var(--text)">
-        <button type="button" onClick="{{closeSearch}}" class="cond" style="border: 1px solid var(--line-2); background: var(--surface); border-radius: 0; min-height: 36px; padding: 0 .7rem; cursor: pointer; font-size: 13px; color: var(--text-2)">Fermer</button>
+        <button type="button" onClick="{{closeSearch}}" class="cond" style="border: 1px solid var(--line-2); background: var(--surface); border-radius: 0; min-height: 44px; padding: 0 .7rem; cursor: pointer; font-size: 13px; color: var(--text-2)">Fermer</button>
       </div>
       <div style="max-height: 60vh; overflow-y: auto; padding: .5rem">
         <sc-if value="{{noSq}}" hint-placeholder-val="{{ true }}">
@@ -12783,9 +12839,9 @@ img, video, canvas, svg { max-width: 100%; }
 
 <!-- ================= MOT DE PASSE ================= -->
 <sc-if value="{{pwOpen}}" hint-placeholder-val="{{ false }}">
-  <div style="position: fixed; inset: 0; z-index: 61; background: rgba(8,15,26,.45); display: flex; justify-content: center; align-items: center; padding: 1rem">
-    <div role="dialog" aria-label="{{pwTitle}}" style="width: 100%; max-width: 440px; max-height: calc(100dvh - 2rem); overflow-y: auto; background: var(--surface); padding: 2rem; box-shadow: 0 30px 80px rgba(8,15,26,.4)">
-      <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem"><div class="ttl" style="font-size: 28px">{{pwTitle}}</div><button type="button" onClick="{{closePw}}" aria-label="Fermer" style="width: 44px; height: 44px; flex: none; border: 0; background: var(--surface-2); border-radius: 50%; cursor: pointer; font-size: 20px; color: var(--text)">×</button></div>
+  <div class="be-overlay" style="position: fixed; inset: 0; z-index: 61; background: rgba(8,15,26,.45); display: flex; justify-content: center; align-items: center; padding: 1rem">
+    <div role="dialog" aria-modal="true" aria-label="{{pwTitle}}" style="width: 100%; max-width: 440px; max-height: calc(100dvh - 2rem); overflow-y: auto; background: var(--surface); padding: 2rem; box-shadow: 0 30px 80px rgba(8,15,26,.4)">
+      <div class="be-sheet-title" style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem"><div class="ttl" style="font-size: 28px">{{pwTitle}}</div><button type="button" onClick="{{closePw}}" aria-label="Fermer" style="width: 44px; height: 44px; flex: none; border: 0; background: var(--surface-2); border-radius: 50%; cursor: pointer; font-size: 20px; color: var(--text)">×</button></div>
       <sc-if value="{{pwNotDone}}" hint-placeholder-val="{{ true }}">
         <sc-if value="{{pwWelcome}}" hint-placeholder-val="{{ true }}"><p style="color: var(--text-2); margin: 0 0 1rem">Votre compte est prêt et vous êtes connecté. <strong>Dernière étape, facultative</strong> : un mot de passe pour vous reconnecter en un geste sur vos autres appareils et dans l’appli BE+. 8 caractères minimum. Sans mot de passe, un code par e-mail suffit toujours.</p></sc-if>
         <sc-if value="{{pwNotWelcome}}" hint-placeholder-val="{{ false }}"><p style="color: var(--text-2); margin: 0 0 1rem">Vous vous connecterez ensuite avec votre e-mail (ou votre mobile) et ce mot de passe. 8 caractères minimum.</p></sc-if>
@@ -12829,9 +12885,9 @@ img, video, canvas, svg { max-width: 100%; }
   </aside>
 </sc-if>
 <sc-if value="{{loginOpen}}" hint-placeholder-val="{{ false }}">
-  <div style="position: fixed; inset: 0; z-index: 60; background: rgba(8,15,26,.45); display: flex; justify-content: center; align-items: center; padding: 1rem">
-    <div role="dialog" aria-label="Connexion" style="width: 100%; max-width: 440px; max-height: calc(100dvh - 2rem); overflow-y: auto; background: var(--surface); border-radius: 0; padding: 2rem; box-shadow: 0 30px 80px rgba(8,15,26,.4)">
-      <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem"><div class="ttl" style="font-size: 32px">Connexion</div><button type="button" onClick="{{closeLogin}}" aria-label="Fermer" style="width: 44px; height: 44px; border: 0; background: var(--surface-2); border-radius: 50%; cursor: pointer; font-size: 20px; color: var(--text)">×</button></div>
+  <div class="be-overlay" style="position: fixed; inset: 0; z-index: 60; background: rgba(8,15,26,.45); display: flex; justify-content: center; align-items: center; padding: 1rem">
+    <div role="dialog" aria-modal="true" aria-label="Connexion" style="width: 100%; max-width: 440px; max-height: calc(100dvh - 2rem); overflow-y: auto; background: var(--surface); border-radius: 0; padding: 2rem; box-shadow: 0 30px 80px rgba(8,15,26,.4)">
+      <div class="be-sheet-title" style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem"><div class="ttl" style="font-size: 32px">Connexion</div><button type="button" onClick="{{closeLogin}}" aria-label="Fermer" style="width: 44px; height: 44px; border: 0; background: var(--surface-2); border-radius: 50%; cursor: pointer; font-size: 20px; color: var(--text)">×</button></div>
       <sc-if value="{{lienMsg}}" hint-placeholder-val="{{ false }}"><div role="alert" style="margin: 0 0 1.25rem; padding: .9rem 1rem; border-left: 4px solid var(--gold, #c9a24a); background: var(--surface-2); font-size: 15px">{{lienMsg}}</div></sc-if>
       <sc-if value="{{linkNotSent}}" hint-placeholder-val="{{ true }}">
         <div role="tablist" aria-label="Compte" style="display: flex; gap: .4rem; margin-bottom: 1.25rem">
@@ -12995,8 +13051,8 @@ img, video, canvas, svg { max-width: 100%; }
 
 <!-- Visionneuse d'œuvre -->
 <sc-if value="{{workOpen}}" hint-placeholder-val="{{ false }}">
-  <div role="dialog" aria-label="{{wo.title}}" style="position: fixed; inset: 0; z-index: 62; background: rgba(5,8,12,.94); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1.5rem; padding: 1rem; overflow-y: auto">
-    <button type="button" onClick="{{closeWork}}" aria-label="Fermer" style="position: fixed; top: 14px; right: 14px; width: 48px; height: 48px; border-radius: 50%; border: 0; background: rgba(255,255,255,.12); color: #fff; cursor: pointer; font-size: 22px; z-index: 1">×</button>
+  <div role="dialog" aria-modal="true" aria-label="{{wo.title}}" style="position: fixed; inset: 0; z-index: 62; background: rgba(5,8,12,.94); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1.5rem; padding: 1rem; overflow-y: auto">
+    <button class="be-work-close" type="button" onClick="{{closeWork}}" aria-label="Fermer" style="position: fixed; top: 14px; right: 14px; width: 48px; height: 48px; border-radius: 50%; border: 0; background: rgba(255,255,255,.12); color: #fff; cursor: pointer; font-size: 22px; z-index: 1">×</button>
     <div class="{{wo.scope}}" style="flex: 1 1 520px; max-width: 900px; display: flex; justify-content: center"><img src="{{wo.img}}" alt="{{wo.alt}}" style="max-width: 100%; max-height: 80vh; object-fit: contain; background: {{wo.bg}}; box-shadow: 0 30px 80px rgba(0,0,0,.6)"></div>
     <aside style="flex: 0 1 340px; color: #e9e2d2">
       <div class="cond" style="font-size: 12px; color: #ffffff">Salle {{wo.room}} · œuvre {{wo.pos}}</div>
@@ -13015,9 +13071,9 @@ img, video, canvas, svg { max-width: 100%; }
 
 <!-- Personnaliser mon accueil (abonnés connectés : choix gardés sur le compte) -->
 <sc-if value="{{customizeOpen}}" hint-placeholder-val="{{ false }}">
-  <div style="position: fixed; inset: 0; z-index: 61; background: var(--overlay); display: flex; justify-content: center; align-items: center; padding: 1rem">
-    <div role="dialog" aria-label="Personnaliser mon accueil" class="float-in pz-box" style="width: 100%; max-width: 620px; max-height: 90vh; overflow-y: auto; background: var(--surface); color: var(--text); border-radius: 0; padding: 1.5rem; box-shadow: 0 30px 80px -20px var(--shadow)">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: .4rem"><span class="ttl" style="font-size: 28px">Personnaliser mon accueil</span><button type="button" onClick="{{closeCustomize}}" aria-label="Fermer" style="width: 44px; height: 44px; border-radius: 0; border: 0; background: var(--surface-2); cursor: pointer; font-size: 20px; color: var(--text)">×</button></div>
+  <div class="be-overlay" style="position: fixed; inset: 0; z-index: 61; background: var(--overlay); display: flex; justify-content: center; align-items: center; padding: 1rem">
+    <div role="dialog" aria-modal="true" aria-label="Personnaliser mon accueil" class="float-in pz-box" style="width: 100%; max-width: 620px; max-height: 90vh; overflow-y: auto; background: var(--surface); color: var(--text); border-radius: 0; padding: 1.5rem; box-shadow: 0 30px 80px -20px var(--shadow)">
+      <div class="be-sheet-title" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: .4rem"><span class="ttl" style="font-size: 28px">Personnaliser mon accueil</span><button type="button" onClick="{{closeCustomize}}" aria-label="Fermer" style="width: 44px; height: 44px; border-radius: 0; border: 0; background: var(--surface-2); cursor: pointer; font-size: 20px; color: var(--text)">×</button></div>
       <sc-if value="{{hp.locked}}" hint-placeholder-val="{{ true }}">
         <p style="margin: 0 0 1rem; color: var(--text-2); font-size: 15px; line-height: 1.5">Avec votre compte Casa Besports, composez votre propre accueil : vos sports, vos clubs favoris, les rubriques que vous voulez voir, dans l’ordre que vous voulez, et les couleurs du fond. Vos choix vous suivent sur tous vos appareils.</p>
         <div style="display: flex; gap: .5rem; flex-wrap: wrap"><button type="button" class="btn btn-dark" onClick="{{hp.login}}" style="flex: 1 1 200px">Se connecter ou créer un compte</button><button type="button" class="btn btn-ghost" onClick="{{hp.offers}}" style="flex: 1 1 200px">Voir les abonnements</button></div>
@@ -13156,9 +13212,10 @@ img, video, canvas, svg { max-width: 100%; }
 
 <!-- ================= PANNEAU LIEU & HISTOIRE ================= -->
 <sc-if value="{{placeOpen}}" hint-placeholder-val="{{ false }}">
-  <div style="position: fixed; inset: 0; z-index: 57; background: rgba(8,15,26,.45); display: flex; align-items: center; justify-content: center; padding: 1rem">
-    <div role="dialog" aria-label="{{pp.name}}" class="float-in" style="width: 100%; max-width: 760px; max-height: 92vh; overflow-y: auto; background: var(--surface); border-radius: 0; box-shadow: 0 30px 80px rgba(8,15,26,.4)">
-      <div style="position: relative; aspect-ratio: 16 / 7; background: var(--surface-2)"><img src="{{pp.img}}" alt="{{pp.name}}" style="width: 100%; height: 100%; object-fit: cover"><button type="button" onClick="{{closePlace}}" aria-label="Fermer" style="position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(255,255,255,.92); cursor: pointer; font-size: 20px; color: var(--text)">×</button></div>
+  <div class="be-overlay" style="position: fixed; inset: 0; z-index: 57; background: rgba(8,15,26,.45); display: flex; align-items: center; justify-content: center; padding: 1rem">
+    <div role="dialog" aria-modal="true" aria-label="{{pp.name}}" class="float-in" style="width: 100%; max-width: 760px; max-height: 92vh; overflow-y: auto; background: var(--surface); border-radius: 0; box-shadow: 0 30px 80px rgba(8,15,26,.4)">
+      <div class="be-close-rail"><button type="button" onClick="{{closePlace}}" aria-label="Fermer" class="be-close">×</button></div>
+      <div style="position: relative; aspect-ratio: 16 / 7; background: var(--surface-2)"><img src="{{pp.img}}" alt="{{pp.name}}" style="width: 100%; height: 100%; object-fit: cover"></div>
       <div style="padding: 1.5rem 1.75rem 1.75rem">
         <div class="cond" style="font-size: 13px; color: var(--gold-text)">{{pp.where}}</div>
         <h2 class="h2" style="font-size: 2.4rem; margin: .3rem 0 1rem">{{pp.name}}</h2>
@@ -13180,13 +13237,13 @@ img, video, canvas, svg { max-width: 100%; }
 
 <!-- ================= FICHE PARTENAIRE ================= -->
 <sc-if value="{{partnerOpen}}" hint-placeholder-val="{{ false }}">
-  <div style="position: fixed; inset: 0; z-index: 57; background: rgba(8,15,26,.45); display: flex; align-items: center; justify-content: center; padding: 1rem">
-    <div role="dialog" aria-label="{{pt.name}}" class="float-in" style="width: 100%; max-width: 660px; background: var(--surface); border-radius: 0; overflow: auto; max-height: calc(100dvh - 2rem); box-shadow: 0 30px 80px rgba(8,15,26,.4)">
-      <div style="background: {{pt.color}}; color: #fdf6df; padding: 1.5rem 1.75rem; display: flex; gap: 1rem; align-items: center; position: relative">
+  <div class="be-overlay" style="position: fixed; inset: 0; z-index: 57; background: rgba(8,15,26,.45); display: flex; align-items: center; justify-content: center; padding: 1rem">
+    <div role="dialog" aria-modal="true" aria-label="{{pt.name}}" class="float-in" style="width: 100%; max-width: 660px; background: var(--surface); border-radius: 0; overflow: auto; max-height: calc(100dvh - 2rem); box-shadow: 0 30px 80px rgba(8,15,26,.4)">
+      <div class="be-close-rail"><button type="button" onClick="{{closePartner}}" aria-label="Fermer" class="be-close">×</button></div>
+      <div class="be-partner-head" style="background: {{pt.color}}; color: #fdf6df; padding: 1.5rem 1.75rem; display: flex; gap: 1rem; align-items: center; position: relative">
         <sc-if value="{{pt.hasLogo}}" hint-placeholder-val="{{ false }}"><span style="width: 120px; height: 82px; background: {{pt.logoFond}}; display: flex; align-items: center; justify-content: center; flex: none; overflow: hidden"><img src="{{pt.logo}}" alt="Logo {{pt.name}}" style="width: 100%; height: 100%; object-fit: contain"></span></sc-if>
         <sc-if value="{{pt.noLogo}}" hint-placeholder-val="{{ true }}"><span class="ttl" style="width: 72px; height: 72px; border-radius: 0; background: var(--surface); color: {{pt.color}}; display: flex; align-items: center; justify-content: center; font-size: 30px; flex: none">{{pt.mono}}</span></sc-if>
         <div style="padding-right: 2.6rem; min-width: 0"><div class="cond" style="font-size: 12px; opacity: .85">{{pt.tier}} · {{pt.sector}}</div><div class="ttl" style="font-size: 28px; color: var(--on-inv)">{{pt.name}}</div><div style="font-size: 13px; opacity: .85">{{pt.city}} · partenaire depuis {{pt.since}}</div></div>
-        <button type="button" onClick="{{closePartner}}" aria-label="Fermer" style="position: absolute; top: 10px; right: 10px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(255,255,255,.18); cursor: pointer; font-size: 20px; color: var(--on-inv)">×</button>
       </div>
       <div style="padding: 1.5rem 1.75rem">
         <p class="pt-desc" style="margin: 0 0 1rem; line-height: 1.65; color: var(--text)">{{pt.desc}}</p>
