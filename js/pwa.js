@@ -53,6 +53,7 @@
     function occupe() {
       var a = document.activeElement;
       if (a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable)) return true;
+      if (document.querySelector('.cba-montage[aria-modal="true"]')) return true;
       var b = document.body;
       return !!(b && (b.classList.contains('rt-on') || b.classList.contains('rt-drag')));   // mode « Retoucher » de l'admin
     }
