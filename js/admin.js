@@ -722,7 +722,7 @@
     if (!S.open) return;
     if (PV) endPreview(false);
     if (S.dirty && !confirm('Des modifications ne sont pas enregistrées. Quitter quand même ?')) { if (fromPop) { try { history.pushState(null, '', '#/admin'); } catch (e) {} } return; }
-    S.open = false; S.dirty = false; clearInterval(timer); versionFond++; fondActif = ''; montrerFond(null);
+    subPick = null; S.open = false; S.dirty = false; clearInterval(timer); versionFond++; fondActif = ''; montrerFond(null);
     if (root) root.remove(); if (toastEl) toastEl.remove(); root = null;
     document.documentElement.style.overflow = '';
     if (!fromPop) { if (pushed) { pushed = false; try { history.back(); } catch (e) {} } else { try { history.replaceState(null, '', '#/'); } catch (e) {} } }
@@ -774,6 +774,7 @@
   function unread() { return S.msgs.filter(function (m) { return m.sens !== 'envoye' && !m.lu; }).length; }
   function pendingReqs() { return S.reqs.filter(function (r) { return r.statut === 'en_attente'; }).length; }
   function render() {
+    if (S.tab !== 'subs') subPick = null;
     if (!root) return;
     var y = body ? body.scrollTop : 0;
     // Fenêtres ouvertes par-dessus (assistant IA, rognage) : gardées quand l'espace se redessine
@@ -3001,7 +3002,7 @@
     })));
   }
   function loadSubs() {
-    S.subsErr = null; loadOutils(); loadCarnet();
+    subPick = null; S.subsErr = null; loadOutils(); loadCarnet();
     return db(function (c) { return c.rpc('liste_abonnes'); }).then(function (d) { S.subs = d || []; S.loaded.subs = true; render(); }, function (e) {
       var m = (e && e.message) || ''; S.subsErr = /liste_abonnes|function|schema cache|PGRST202/i.test(m) && !/Réservé/.test(m) ? 'sql' : m || 'Erreur'; S.loaded.subs = true; render();
     });
@@ -3082,9 +3083,10 @@
         E('div', { class: 'cba-row' },
           u.email ? E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { S.tab = 'msg'; S.compose = { to: u.email, subject: 'Casa Besports', text: '', replyTo: null }; loadTab('msg'); } }, 'Lui écrire') : null,
           E('button', { type: 'button', class: 'cba-btn sm', title: u.appareils === 0 ? 'Cette personne n’a pas encore activé les notifications' : '', onclick: function () { versNotif([u.id], u.nom || u.email || ''); } }, 'Notifier'),
+          subProtected(u) ? null : E('button',{type:'button',class:'cba-btn sm dan',onclick:function(){subDelete([u]);}},'Supprimer'),
           u.etiquette === 'admin' ? null : E('button', { type: 'button', class: 'cba-btn sm' + (carnetDe(u) ? '' : ' pri'), onclick: function () { carnetDepuisAbonne(u); } }, carnetDe(u) ? '✓ Dans mes contacts' : '＋ Ajouter aux contacts'))),
       E('dl', { class: 'cba-kv', style: 'margin:.6rem 0' }, kv.map(function (r) { return [E('dt', {}, r[0]), E('dd', {}, r[1], r[2] || null)]; })),
-      doublon(u) ? E('p', { class: 'cba-note', style: 'margin:0 0 .6rem' }, 'Un autre compte porte le même nom. Si c’est la même personne, gardez celui qui a l’abonnement ou l’e-mail confirmé, et supprimez l’autre dans Supabase › Authentication › Users (guide : docs/COMPTES-ABONNES.md, partie « Doublons »).') : null,
+      doublon(u) ? E('p', { class: 'cba-note', style: 'margin:0 0 .6rem' }, 'Un autre compte porte le même nom. Si c’est la même personne, gardez celui qui a l’abonnement ou l’e-mail confirmé, et vérifiez les données de l’autre avant toute suppression.') : null,
       u.etiquette === 'admin' ? E('p', { style: 'color:var(--muted);margin:0' }, 'Compte administrateur : il ne se modifie pas ici.')
       : !mailOk ? E('p', { style: 'color:var(--muted);margin:0' }, 'Accès à la rédaction impossible pour l’instant : il faut une adresse e-mail confirmée (la personne se connecte une fois avec son e-mail, depuis « Mon espace »).')
       : [E('div', { class: 'cba-lbl' }, 'Accès à la rédaction'),
@@ -3099,12 +3101,95 @@
       u.etiquette === 'admin' ? null : E('button', { type: 'button', class: 'cba-btn sm', style: 'margin-top:.8rem', 'aria-expanded': String(ouvert), onclick: function () { S.subOpen = S.subOpen || {}; S.subOpen[u.id] = !ouvert; render(); } }, ouvert ? 'Masquer les offres et postes' : 'Offres et postes (BE+, Vestiaire, coach…)'),
       ouvert ? postesBloc(u) : null));
   }
+  // La sélection ne porte que sur les lignes affichées. Jamais de destinataire caché.
+  var subPick = null, subBusy = false;
+  function subProtected(u) {
+    return u.id === A.user.id || !!u.etiquette || aboActif(u) ||
+      (!Array.isArray(u.offres) && ['active','trialing','past_due','unpaid','incomplete','paused'].includes(u.statut_abonnement));
+  }
+  function subDelete(rows) {
+    if (!rows.length || subBusy || !isAdmin() || rows.some(subProtected)) return;
+    var owner = A.user.id, ids = rows.map(function(u){return u.id;});
+    var dlg = E('dialog',{class:'be-picker','aria-labelledby':'sub-delete-title'});
+    var info = E('p',{role:'alert'});
+    var input = E('input',{class:'cba-in',autocomplete:'off',spellcheck:'false','aria-label':'Saisir SUPPRIMER',oninput:function(){
+      ok.disabled = subBusy || input.value.trim() !== 'SUPPRIMER';
+    }});
+    var cancel = E('button',{type:'button',class:'cba-btn',onclick:function(){dlg.close();}},'Annuler');
+    var ok = E('button',{type:'button',class:'cba-btn dan',disabled:true,onclick:async function(){
+      if (subBusy || input.value.trim() !== 'SUPPRIMER' || !isAdmin() || !A.user || owner !== A.user.id || !dlg.open) return;
+      subBusy = cancel.disabled = ok.disabled = input.disabled = true;
+      info.textContent = 'Suppression en cours…';
+      try {
+        var count = await db(function(c){return c.rpc('admin_supprimer_abonnes',{cibles:ids});});
+        if (count !== ids.length) throw new Error('Résultat non confirmé. Actualisez la liste.');
+        dlg.close(); subPick = null;
+        S.subs = S.subs.filter(function(u){return !ids.includes(u.id);});
+        NF.ids = NF.ids.filter(function(id){return !ids.includes(id);});
+        if (S.open && A.user && owner === A.user.id) {
+          toast(count === 1 ? 'Compte supprimé' : count + ' comptes supprimés');
+          render(); loadSubs();
+        }
+      } catch(e) {
+        info.textContent = 'Suppression non confirmée. ' + (/^(Un compte possède|Un abonnement|Liste modifiée|Les comptes|Reconnectez)/.test(e.message) ? e.message : 'Actualisez la liste et vérifiez les comptes avant de réessayer.');
+        cancel.disabled = false; input.value = '';
+      } finally { subBusy = false; }
+    }},'Supprimer définitivement');
+    dlg.onclose = function(){dlg.remove();};
+    dlg.oncancel = function(e){if(subBusy)e.preventDefault();};
+    dlg.onkeydown = function(e){if(e.key==='Escape')e.stopPropagation();};
+    add(dlg,[E('h2',{id:'sub-delete-title'},rows.length===1?'Supprimer ce compte ?':'Supprimer ces '+rows.length+' comptes ?'),
+      E('p',{},'Cette action est irréversible. Les accès et les données liées aux comptes, dont les profils, les badges et les achats de livres, peuvent être perdus. Les contacts du carnet restent séparés.'),
+      E('ul',{style:'max-height:28dvh;overflow:auto;overflow-wrap:anywhere',tabindex:'0'},rows.map(function(u){
+        return E('li',{},[u.nom,u.email || u.telephone || u.numero_membre || u.id].filter(Boolean).join(' · '));
+      })), E('label',{},'Tapez SUPPRIMER pour confirmer',input),info,E('div',{class:'cba-row'},cancel,ok)]);
+    root.appendChild(dlg); dlg.showModal(); cancel.focus();
+  }
+  function subPicker(visible) {
+    var bar = E('div',{class:'cba-row',style:'position:sticky;top:0;z-index:3;background:#10283a;color:white;padding:.65rem;gap:.45rem'});
+    var counter = E('strong',{'aria-live':'polite',style:'margin-right:auto'});
+    function button(label,fn,extra) {return E('button',{type:'button',class:'cba-btn sm '+(extra||''),onclick:fn},label);}
+    function selected(){return visible.filter(function(u){return subPick.has(u.id);});}
+    var all = button('Tout sélectionner',function(){visible.forEach(function(u){subPick.add(u.id);});update();});
+    var none = button('Tout désélectionner',function(){subPick.clear();update();});
+    var notify = button('Notifier',function(){
+      var ids=selected().map(function(u){return u.id;});
+      if(ids.length){subPick=null;versNotif(ids,ids.length+' compte(s) sélectionné(s)');}
+    });
+    var del = button('Supprimer',function(){subDelete(selected());},'dan');
+    var exclude = button('Exclure les comptes protégés',function(){visible.filter(subProtected).forEach(function(u){subPick.delete(u.id);});update();});
+    var note=E('small',{style:'flex-basis:100%'});
+    var boxes=visible.map(function(u){
+      return E('input',{type:'checkbox',style:'width:20px;height:20px;flex:none;accent-color:#ffc252',onchange:function(e){
+        if(e.target.checked)subPick.add(u.id);else subPick.delete(u.id);update();
+      }});
+    });
+    function update(){
+      var chosen=selected(), protectedCount=chosen.filter(subProtected).length;
+      counter.textContent=chosen.length+' / '+visible.length+' sélectionné'+(chosen.length>1?'s':'');
+      all.disabled=chosen.length===visible.length;
+      notify.disabled=none.disabled=!chosen.length;
+      del.disabled=!chosen.length || !!protectedCount || subBusy;
+      exclude.style.display=protectedCount?'':'none';
+      note.textContent=protectedCount ? 'Suppression bloquée pour '+protectedCount+' compte(s) de l’équipe ou avec abonnement en cours.' : 'La sélection se réinitialise si vous changez de filtre ou de recherche.';
+      boxes.forEach(function(box,i){box.checked=subPick.has(visible[i].id);});
+    }
+    add(bar,[counter,all,none,notify,del,button('Annuler',function(){subPick=null;render();}),exclude,note]);
+    update();
+    return [bar,E('div',{class:'cba-abs'},visible.map(function(u,i){
+      var label=u.nom || u.email || u.telephone || u.numero_membre || 'Sans nom';
+      return E('div',{class:'cba-ab'},E('label',{class:'cba-ab-l'},boxes[i],
+        E('span',{class:'cba-ab-t'},E('strong',{},label),E('small',{},[u.nom && (u.email || u.telephone),subProtected(u)?'Suppression protégée':''].filter(Boolean).join(' · ')))));
+    }))];
+  }
   function subList() {
     var list = S.subs.filter(subMatches);
+    if (subPick) return E('div',{},subPicker(list.slice(0,300)), list.length>300 ? E('p',{},'300 premiers résultats affichés. Affinez votre recherche.') : !list.length ? E('p',{},'Aucun résultat.') : null);
     S._subSeul = list.length === 1 ? list[0].id : null; // un seul résultat : sa fiche s'ouvre d'elle-même
     var tout = S.subAll === true;
     return E('div', {}, E('div', { class: 'cba-row', style: 'justify-content:space-between;margin:.4rem 0 .6rem' },
         E('span', { style: 'color:var(--muted)' }, list.length + ' compte' + (list.length > 1 ? 's' : '') + (list.length !== S.subs.length ? ' sur ' + S.subs.length : '') + ' · touchez une ligne pour voir la fiche'),
+        list.length ? E('button',{type:'button',class:'cba-btn sm pri',onclick:function(){subPick=new Set();render();}},'Sélectionner') : null,
         list.length > 1 ? E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { S.subAll = !tout; S.subRow = {}; render(); } }, tout ? 'Tout replier' : 'Tout déplier') : null),
       list.length ? E('div', { class: 'cba-abs' }, list.slice(0, 300).map(subCard)) : E('p', {}, 'Aucun compte ne correspond.'),
       list.length > 300 ? E('p', { style: 'color:var(--muted)' }, 'Seuls les 300 premiers sont affichés : affinez la recherche.') : null);
@@ -3125,9 +3210,9 @@
     var nd = n(doublon); if (nd) chips.push(['doublons', 'Doublons possibles (' + nd + ')']);
     var holder = E('div', {}, subList());
     return head.concat(
-      E('div', { class: 'cba-row', style: 'margin-bottom:.6rem' }, chips.map(function (c) { return E('button', { type: 'button', class: 'cba-chip', 'aria-pressed': String((S.subF || 'tous') === c[0]), onclick: function () { S.subF = c[0]; render(); } }, c[1]); }),
+      E('div', { class: 'cba-row', style: 'margin-bottom:.6rem' }, chips.map(function (c) { return E('button', { type: 'button', class: 'cba-chip', 'aria-pressed': String((S.subF || 'tous') === c[0]), onclick: function () { if(subPick)subPick.clear(); S.subF = c[0]; render(); } }, c[1]); }),
         E('button', { type: 'button', class: 'cba-btn sm', style: 'margin-left:auto', onclick: function () { loadSubs(); } }, 'Actualiser')),
-      E('input', { class: 'cba-in', type: 'search', placeholder: 'Rechercher un nom, un e-mail, un téléphone, un club, une offre, un poste…', value: S.subQ || '', 'aria-label': 'Rechercher un abonné', oninput: function (e) { S.subQ = e.target.value; holder.textContent = ''; add(holder, subList()); } }),
+      E('input', { class: 'cba-in', type: 'search', placeholder: 'Rechercher un nom, un e-mail, un téléphone, un club, une offre, un poste…', value: S.subQ || '', 'aria-label': 'Rechercher un abonné', oninput: function (e) { if(subPick)subPick.clear(); S.subQ = e.target.value; holder.textContent = ''; add(holder, subList()); } }),
       holder);
   }
 
