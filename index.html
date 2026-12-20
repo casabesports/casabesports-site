@@ -1730,6 +1730,7 @@ body:has(.mn-side) .rt-fab { display: none !important; } /* le bouton Retoucher 
 .rx-legend-line .rx-ins, .rx-legend-line .rx-del { padding: 0 .3rem; border-radius: 0; }
 .rx-rights-line { display: flex; flex-wrap: wrap; gap: .35rem .7rem; align-items: center; margin: -.4rem 0 .9rem; font-size: 13px; }
 .rx-right { font-weight: 700; font-size: 12.5px; white-space: nowrap; }
+.rx-artvideo-player { flex: 0 0 100%; display: block; width: 100%; max-height: 75svh; background: #000; }
 .rx-artvideo { margin-top: 2rem; padding: 1rem 1.2rem; border: 1px solid var(--line); border-radius: 0; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; background: var(--surface); }
 
 /* ---- une ---- */
@@ -6525,7 +6526,15 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
         </div>
       </sc-if>
 
-      <sc-if value="{{art.hasVideo}}" hint-placeholder-val="{{ false }}"><div class="rx-artvideo"><span class="cond" style="color: var(--gold-text)">Vidéo</span><a class="btn btn-dark" href="{{art.videoUrl}}" target="_blank" rel="noopener">Voir la vidéo<sc-if value="{{art.hasVideoDur}}" hint-placeholder-val="{{ false }}"> · {{art.videoDur}}</sc-if></a></div></sc-if>
+      <sc-if value="{{art.hasVideo}}" hint-placeholder-val="{{ false }}">
+        <section class="rx-artvideo" aria-label="Vidéo de l’article">
+          <span class="cond" style="color: var(--gold-text)">Vidéo</span>
+          <sc-if value="{{art.inlineVideo}}" hint-placeholder-val="{{ false }}">
+            <video class="rx-artvideo-player" data-article-video-src="{{art.videoUrl}}" controls="controls" playsinline="playsinline" preload="metadata" aria-label="Lire la vidéo de l’article"></video>
+          </sc-if>
+          <a class="btn btn-ghost" href="{{art.videoUrl}}" target="_blank" rel="noopener">Ouvrir la vidéo<sc-if value="{{art.hasVideoDur}}" hint-placeholder-val="{{ false }}"> · {{art.videoDur}}</sc-if></a>
+        </section>
+      </sc-if>
       <sc-if value="{{art.hasClubs}}" hint-placeholder-val="{{ false }}">
         <div style="margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--line)">
           <div class="eb" style="margin-bottom: .75rem">Clubs cités</div>
@@ -9719,6 +9728,14 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
                   <label class="lbl">Durée de la vidéo (min:s)<input class="field" value="{{rx.ed.videoDur}}" onChange="{{rx.ed.onVideoDur}}" disabled="{{edLocked}}" placeholder="2:45" inputmode="numeric"></label>
                 </div>
                 <sc-if value="{{rx.ed.videoDurBad}}" hint-placeholder-val="{{ false }}"><div class="rx-muted" style="color: var(--danger); margin: -.4rem 0 .8rem">Durée au format minutes:secondes, par exemple 2:45.</div></sc-if>
+                <sc-if value="{{rx.ed.canUploadVideo}}" hint-placeholder-val="{{ false }}">
+                  <div class="rx-row2" style="margin-top: .5rem; align-items: start">
+                    <label class="btn btn-ghost rx-sm rx-file">Ajouter une vidéo depuis mon appareil<input type="file" accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm" onChange="{{rx.ed.onVideoFile}}" disabled="{{rx.ed.videoUploadDisabled}}" aria-label="Ajouter une vidéo depuis mon appareil"></label>
+                    <div class="rx-muted">MP4 (H.264) conseillé. MOV ou WebM acceptés. 50 Mio maximum. Le fichier est public par son lien dès l’envoi ; il apparaît dans l’article après publication.</div>
+                  </div>
+                  <sc-if value="{{rx.ed.videoPublicBlocked}}" hint-placeholder-val="{{ false }}"><p class="rx-muted">L’envoi public n’est pas disponible pour les articles réservés aux abonnés.</p></sc-if>
+                  <sc-if value="{{rx.ed.hasVideoUploadStatus}}" hint-placeholder-val="{{ false }}"><p class="rx-muted" role="status">{{rx.ed.videoUploadStatus}}</p></sc-if>
+                </sc-if>
                 <div class="lbl" style="margin-bottom: .4rem; flex-direction: row; justify-content: space-between">Corps de l’article <span style="font-weight: 600; color: var(--muted)">{{ed.words}} mots · {{ed.read}}</span></div>
                 <div style="display: flex; flex-wrap: wrap; gap: .3rem; border: 1.5px solid var(--line-2); border-bottom: 0; border-radius: 0; padding: .4rem; background: var(--surface-3)">
                   <sc-for list="{{toolbar}}" as="tb" hint-placeholder-count="6"><button type="button" onClick="{{tb.run}}" disabled="{{edLocked}}" aria-label="{{tb.aria}}" style="min-width: 40px; min-height: 36px; border-radius: 0; border: 1px solid var(--line-2); background: var(--surface); cursor: pointer; font-weight: 800; font-size: 13px; color: var(--text)">{{tb.label}}</button></sc-for>
@@ -13920,7 +13937,8 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
       var props = {};
       for (var c = 0; c < n.attrs.length; c++) {
         var nm = n.attrs[c][0], val = interp(n.attrs[c][1], ctx);
-        var pn = n.tag === 'img' && nm === 'data-gallery-src' ? 'src' : propName(n.tag, nm, n.attrs);
+        var mediaSrc = (n.tag === 'img' && nm === 'data-gallery-src') || (n.tag === 'video' && nm === 'data-article-video-src');
+        var pn = mediaSrc ? 'src' : propName(n.tag, nm, n.attrs);
         if ((pn === 'disabled' || pn === 'checked') && (val === 'false' || val === false || val == null)) continue;
         props[pn] = val;
       }

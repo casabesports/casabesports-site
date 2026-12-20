@@ -247,6 +247,47 @@
         return ready.then(function (c) { return c.storage.from('site').getPublicUrl(path).data.publicUrl; });
       });
     },
+    // Stockage Supabase : fichier neuf, 6 Mio par bloc, sans modifier les droits du bucket.
+    uploadArticleVideo: function (file, path, type, scope, progress) {
+      var origin = new URL(cfg.url), uid = A.user && A.user.id;
+      if (!uid || origin.protocol !== 'https:' || !/^[a-z0-9]+\.supabase\.co$/.test(origin.hostname)) return Promise.reject(new Error('Connexion au stockage vidéo indisponible.'));
+      var direct = origin.origin.replace(/\.supabase\.co$/, '.storage.supabase.co'), route = '/storage/v1/upload/resumable';
+      var prefix = 'redaction/' + uid + '/videos/';
+      if (!path.startsWith(prefix) || !/\.(mp4|mov|webm)$/.test(path) || !/^video\/(mp4|quicktime|webm)$/.test(type)) return Promise.reject(new Error('Format vidéo non pris en charge.'));
+      var library = window.tus && window.tus.Upload ? Promise.resolve() : window.CasaCharge(['js/vendor/tus-4.3.1/tus.min.js']);
+      return library.then(function () { return use(function (c) {
+        return new Promise(function (resolve, reject) {
+          var metadata = { bucketName: 'site', objectName: path, contentType: type, cacheControl: '31536000' };
+          var valid = function (url) {
+            try { var u = new URL(url, direct); return (u.origin === direct || u.origin === origin.origin) && !u.username && !u.password && (u.pathname === route || u.pathname.startsWith(route + '/')); }
+            catch (_) { return false; }
+          };
+          var upload = new window.tus.Upload(file, {
+            endpoint: direct + route,
+            fingerprint: function () { return Promise.resolve(JSON.stringify(['cb-article-video-1', origin.origin, uid, scope, file.name, file.size, file.lastModified, type])); },
+            metadata: metadata, chunkSize: 6 * 1024 * 1024, uploadDataDuringCreation: true,
+            retryDelays: [0, 1000, 3000, 5000, 10000, 20000], removeFingerprintOnSuccess: true,
+            onBeforeRequest: function (req) {
+              if (!valid(req.getURL()) || !A.user || A.user.id !== uid) return Promise.reject(new Error('Session vidéo interrompue.'));
+              return c.auth.getSession().then(function (res) {
+                var session = res.data && res.data.session;
+                if (res.error || !session || !session.access_token) throw new Error('Reconnectez-vous pour reprendre l’envoi.');
+                req.setHeader('authorization', 'Bearer ' + session.access_token);
+              });
+            },
+            onProgress: function (done, total) { if (progress && total) progress(Math.min(99, Math.floor(done / total * 100))); },
+            onError: reject,
+            onSuccess: function () { resolve(c.storage.from('site').getPublicUrl(metadata.objectName).data.publicUrl); }
+          });
+          upload.findPreviousUploads().then(function (all) {
+            var ext = path.slice(path.lastIndexOf('.'));
+            var prev = all.find(function (item) { var m = item.metadata; return item.uploadUrl && valid(item.uploadUrl) && m && m.bucketName === 'site' && m.contentType === type && String(m.objectName || '').startsWith(prefix) && /^[a-z0-9-]+\.(mp4|mov|webm)$/.test(String(m.objectName).slice(prefix.length)) && m.objectName.endsWith(ext); });
+            if (prev) { metadata.objectName = prev.metadata.objectName; upload.resumeFromPreviousUpload(prev); }
+            upload.start();
+          }, function () { upload.start(); }).catch(reject);
+        }).then(function (url) { return { data: url }; });
+      }); });
+    },
     listImages: function (folder) {
       return use(function (c) { return c.storage.from('site').list(folder || '', { limit: 200, sortBy: { column: 'created_at', order: 'desc' } }); }).then(function (items) {
         return ready.then(function (c) { return (items || []).filter(function (x) { return x && x.id; }).map(function (x) { var p = (folder ? folder + '/' : '') + x.name; return { name: x.name, path: p, url: c.storage.from('site').getPublicUrl(p).data.publicUrl, size: x.metadata && x.metadata.size || 0 }; }); });

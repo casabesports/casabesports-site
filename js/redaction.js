@@ -159,7 +159,7 @@ var CasaRedac = (function () {
       var url = URL.createObjectURL(file), im = new Image();
       im.onload = function () {
         URL.revokeObjectURL(url);
-        var k = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight)); if (k >= 1 && file.size < 900000) { res(file); return; }
+        var k = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight)); if (k >= 1 && file.size < 900000 && /^image\/(jpeg|png|gif|webp)$/.test(file.type)) { res(file); return; }
         var cv = document.createElement('canvas'); cv.width = Math.round(im.naturalWidth * k); cv.height = Math.round(im.naturalHeight * k);
         var ctx = cv.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height); ctx.drawImage(im, 0, 0, cv.width, cv.height);
         cv.toBlob(function (b) { res(b ? new File([b], (file.name || 'photo').replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' }) : file); }, 'image/jpeg', 0.84);
@@ -168,13 +168,35 @@ var CasaRedac = (function () {
       im.src = url;
     });
   }
+  var LIMITE_MEDIA = 50 * 1024 * 1024;
+  var TYPES_VIDEO = { mp4: 'video/mp4', mov: 'video/quicktime', webm: 'video/webm' };
+  function formatVideo(file) {
+    var m = String(file && file.name || '').toLowerCase().match(/\.(mp4|mov|webm)$/);
+    if (!m) return null;
+    var mime = String(file.type || '').toLowerCase();
+    return !mime || mime === 'application/octet-stream' || mime === TYPES_VIDEO[m[1]] ? { ext: m[1], mime: TYPES_VIDEO[m[1]] } : null;
+  }
+  function envoyerVideoArticle(file, scope, progress) {
+    var fmt = formatVideo(file), A = typeof window !== 'undefined' && window.CasaAuth;
+    if (!fmt) return Promise.reject(new Error('Choisissez une vidéo MP4, MOV ou WebM. Pour iPhone et Android, préférez MP4 (H.264).'));
+    if (!file.size || file.size > LIMITE_MEDIA) return Promise.reject(new Error(file.size ? 'Vidéo trop lourde (50 Mio maximum). Réexportez en MP4 (H.264), en 720p, ou raccourcissez-la, puis réessayez.' : 'Le fichier vidéo est vide.'));
+    if (!A || !A.on || !A.user || !A.uploadArticleVideo) return Promise.reject(new Error('Connectez-vous avec un compte administrateur pour ajouter une vidéo.'));
+    var id = window.crypto && window.crypto.randomUUID ? window.crypto.randomUUID() : Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
+    return A.uploadArticleVideo(file, 'redaction/' + A.user.id + '/videos/' + id + '.' + fmt.ext, fmt.mime, scope, progress).catch(function (e) {
+      var status = e && e.originalResponse && e.originalResponse.getStatus && e.originalResponse.getStatus();
+      if (status === 401 || status === 403 || /row-level security|policy|unauthorized/i.test(String(e && e.message || e))) throw new Error('Envoi refusé. Vérifiez la connexion au compte administrateur.');
+      if (status === 413) throw new Error('Le stockage a refusé la taille de cette vidéo. Réexportez-la sous 50 Mio.');
+      throw new Error('Envoi interrompu. Sélectionnez de nouveau le même fichier pour reprendre, si possible.');
+    });
+  }
   // Envoi d'une photo de la rédaction dans le stockage du site (dossier redaction/<compte>/, supabase/redaction-photos.sql)
   function envoyerPhoto(file) {
     var A = typeof window !== 'undefined' && window.CasaAuth;
     if (!A || !A.on || !A.uploadImage) return Promise.reject(new Error('Connectez-vous pour ajouter des photos'));
-    if (file.size > 25 * 1024 * 1024) return Promise.reject(new Error('Photo trop lourde (25 Mo maximum)'));
+    if (!file.size || file.size > LIMITE_MEDIA) return Promise.reject(new Error(file.size ? 'Photo trop lourde (50 Mio maximum avant compression).' : 'Le fichier photo est vide.'));
     var uid = A.user && A.user.id; if (!uid) return Promise.reject(new Error('Connectez-vous pour ajouter des photos'));
     return allegerPhoto(file).then(function (b) {
+      if (!b.size || b.size > LIMITE_MEDIA || !/^image\/(jpeg|png|gif|webp)$/.test(b.type)) throw new Error('Photo non lisible ou non compatible. Convertissez-la en JPEG ou PNG (notamment pour un fichier HEIC/HEIF non décodé).');
       var ext = b.type === 'image/png' ? 'png' : b.type === 'image/gif' ? 'gif' : b.type === 'image/webp' ? 'webp' : 'jpg';
       var d = new Date(), nom = norm((file.name || 'photo').replace(/\.[^.]+$/, '')).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'photo';
       var path = 'redaction/' + uid + '/' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '-' + nom + '-' + Math.random().toString(36).slice(2, 7) + '.' + ext;
@@ -802,6 +824,34 @@ var CasaRedac = (function () {
     E.onVideoUrl = function (e) { upd({ video: Object.assign({}, p.video || {}, { url: e.target.value }) }); };
     E.onVideoDur = function (e) { upd({ video: Object.assign({}, p.video || {}, { duree: e.target.value.replace(/[^0-9:]/g, '').slice(0, 8) }) }); };
     E.videoDurOk = !E.videoDur || /^\d{1,3}:[0-5]\d$/.test(E.videoDur);
+    E.canUploadVideo = isAdmin && !!(window.CasaAuth && window.CasaAuth.on);
+    var transfer = u.articleVideoUpload || {};
+    E.videoPublicBlocked = !!p.premium;
+    E.videoUploadDisabled = !!(locked || p.premium || p.status === 'published' || transfer.busy);
+    E.videoUploadStatus = transfer.post === p.id ? (transfer.message || '') : '';
+    E.hasVideoUploadStatus = !!E.videoUploadStatus;
+    E.onVideoFile = function (e) {
+      var file = e.target.files && e.target.files[0]; e.target.value = '';
+      if (!file || !E.canUploadVideo || E.videoUploadDisabled || self._rxEntrantVideo) return;
+      var current = self.posts().find(function (x) { return x.id === p.id; });
+      if (!current || current.premium || current.status === 'published') { self.say('Ouvrez une version modifiable et gratuite avant l’envoi.'); return; }
+      var originalUrl = (current.video || {}).url || '';
+      var setProgress = function (busy, message) { R.ui(self, { articleVideoUpload: { post: p.id, busy: busy, message: message } }); };
+      self._rxEntrantVideo = true;
+      setProgress(true, 'Préparation de l’envoi…');
+      var report = -1;
+      envoyerVideoArticle(file, 'article:' + p.id, function (n) {
+        if (n !== report) { report = n; setProgress(true, 'Envoi de la vidéo : ' + n + ' %'); }
+      }).then(function (url) {
+        var latest = self.posts().find(function (x) { return x.id === p.id; });
+        if (!latest || latest.premium || latest.status !== current.status || ((latest.video || {}).url || '') !== originalUrl) {
+          setProgress(false, 'Vidéo envoyée, mais pas attachée : l’article ou son lien a changé pendant l’envoi.');
+          return;
+        }
+        upd({ video: Object.assign({}, latest.video || {}, { url: url }) });
+        setProgress(false, 'Vidéo jointe à la version en rédaction. Publiez pour l’afficher dans l’article.');
+      }, function (er) { setProgress(false, er.message); }).then(function () { self._rxEntrantVideo = false; }, function () { self._rxEntrantVideo = false; });
+    };
     var m = rx.media.find(function (x) { return x.src === p.img || x.id === p.img; });
     E.rights = R.CANAUX.map(function (k) { var d = m && m.rights ? m.rights[k[0]] : '?'; var ok = d === 'libre' || d === 'credit'; return { l: k[1], icon: ok ? '✓' : d === '?' ? '?' : '✕', color: ok ? 'var(--success)' : d === '?' ? 'var(--gold-text)' : 'var(--danger)', title: k[1] + ' : ' + (R.DROITS.find(function (x) { return x[0] === d; }) || ['', 'À vérifier'])[1] }; });
     E.credit = m && m.credit ? '© ' + m.credit : 'Crédit non renseigné';

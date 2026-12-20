@@ -2403,7 +2403,22 @@ class Component extends DCLogic {
     artObj.hasPoints = artObj.points.length > 0;
     artObj.clubs = curA.clubs.map((id) => clubById(id)).filter(Boolean).map((c) => clubV(c));
     artObj.hasClubs = artObj.clubs.length > 0;
-    artObj.hasVideo = !!(curA.video && curA.video.url); artObj.videoUrl = curA.video ? curA.video.url : ''; artObj.videoDur = curA.video ? curA.video.duree || '' : ''; artObj.hasVideoDur = !!artObj.videoDur;
+    let videoUrl = '', inlineVideo = false;
+    try {
+      if (curA.video && curA.video.url) {
+        const video = new URL(curA.video.url, window.location.href);
+        if (['https:', 'http:'].includes(video.protocol) && !video.username && !video.password) {
+          videoUrl = video.href;
+          const storage = new URL((window.CASA_SUPABASE || {}).url || window.location.href);
+          inlineVideo = video.protocol === 'https:' && video.origin === storage.origin &&
+            /^\/storage\/v1\/object\/public\/site\/redaction\/[a-f0-9-]+\/videos\/[a-z0-9-]+\.(mp4|mov|webm)$/i.test(video.pathname);
+        }
+      }
+    } catch (_) {}
+    artObj.hasVideo = !!videoUrl && (!curA.premium || subscribed);
+    artObj.inlineVideo = inlineVideo && !curA.premium;
+    artObj.videoUrl = videoUrl;
+    artObj.videoDur = curA.video ? curA.video.duree || '' : ''; artObj.hasVideoDur = !!artObj.videoDur;
     const linkedA = (curA.related || []).map((id) => allA.find((a) => a.id === id)).filter(Boolean);
     const related = linkedA.concat(allA.filter((a) => a.id !== curA.id && linkedA.indexOf(a) < 0 && (a.sport === curA.sport || a.clubs.some((c) => curA.clubs.indexOf(c) >= 0)))).slice(0, 3);
     const locked = curA.premium && !subscribed;
@@ -4869,7 +4884,10 @@ class Component extends DCLogic {
       ed, edLocked, edLockMsg: edRaw.status === 'review' ? 'En attente de validation par l’administrateur principal.' : edRaw.status === 'published' ? 'Article publié.' : edRaw.status === 'scheduled' ? 'Publication programmée.' : 'Lecture seule : article d’un autre membre.',
       edWrite: s.edMode === 'write', edPreview: s.edMode === 'preview', edModes, sportOpts, edClubs, edImgs, toolbar,
       edTitle: (e) => upd({ title: e.target.value }), edDek: (e) => upd({ dek: e.target.value }), edSport: (e) => upd({ sport: e.target.value }), edTag: (e) => upd({ tag: e.target.value }),
-      edSchedule: (e) => upd({ schedule: e.target.value }), edAlt: (e) => upd({ alt: e.target.value }), edBody: (e) => upd({ body: e.target.value }), edPremium: () => upd({ premium: !edRaw.premium }),
+      edSchedule: (e) => upd({ schedule: e.target.value }), edAlt: (e) => upd({ alt: e.target.value }), edBody: (e) => upd({ body: e.target.value }), edPremium: () => {
+        if (!edRaw.premium && /\/storage\/v1\/object\/public\/site\/redaction\/[a-f0-9-]+\/videos\//i.test(String(edRaw.video && edRaw.video.url || ''))) { this.say('Retirez le lien de la vidéo publique avant de rendre l’article réservé aux abonnés.'); return; }
+        upd({ premium: !edRaw.premium });
+      },
       shrBtn: { show: !!edRaw.id && typeof CasaPartage !== 'undefined' && (isAdmin || this.rxMine(edRaw)), open: () => CasaPartage.open(this, edRaw.id), label: typeof CasaPartage !== 'undefined' && CasaPartage.enLigne(edRaw) ? 'Partager sur mes réseaux' : 'Préparer le partage' },
       edCanSave: !edLocked, edCanSubmit: !isAdmin && !edLocked && ['draft', 'corrections'].indexOf(edRaw.status) >= 0, edCanPublishDirect: isAdmin && edRaw.author === me.name && ['draft', 'corrections'].indexOf(edRaw.status) >= 0,
       edSave: () => { this.setPost(edRaw.id, {}, 'Brouillon enregistré.'); this.say(s.rxSrv === 'ok' ? 'Brouillon enregistré en ligne' : 'Brouillon enregistré'); },
