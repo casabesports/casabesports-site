@@ -10,6 +10,8 @@
  *           (domicile, extérieur) ; affiché dans la feuille de stats de la fiche match, seulement si la rédaction l'a saisi.
  * teamClub: { 'Nom d’équipe tel qu’affiché': 'idClub' }            relie une équipe à sa fiche club
  * clubs   : [{ id, name, sport, city }]                            clubs supplémentaires
+ * buteurs : facultatif, { idCompetition: [{ joueur, team, buts }] }  meilleurs buteurs de la saison (onglet Classement du Terrain),
+ *           seulement à partir d'une source réelle (feuilles de match, comptes rendus de presse) ; jamais inventé.
  */
 window.CASA_SPORT = {
   maj: '2026-12-13T22:30:00+01:00',
@@ -56,5 +58,6 @@ window.CASA_SPORT = {
     { id: 'national-1-2026-12-12-us-granville-dinan-lehon-fc', sport: 'Football', comp: 'national-1', date: '2026-12-12', time: '18:00', home: 'US Granville', away: 'Dinan Léhon FC', hs: 3, as: 1, status: 'done', venue: 'Granville', source: 'https://footamateur.ouest-france.fr/national-1-les-resultats-et-buteurs-des-matchs-des-11-et-12-decembre/' }
   ],
   teamClub: { 'US Avranches MSM': 'us-avranches', 'US Granville': 'us-granville' },
+  buteurs: {},
   clubs: [{ id: 'us-granville', name: 'US Granville', sport: 'Football', city: 'Granville' }]
 };

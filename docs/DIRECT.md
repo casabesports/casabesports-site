@@ -41,6 +41,8 @@ Rien d'autre : pas de fonction à déployer.
 - **Compos** : un joueur par ligne, « 10 Prénom Nom », « (C) » pour le capitaine, le gardien en premier, et le schéma (ex. 4-3-3) pour le dessin du terrain.
 - **Info BE+** : un message de la rédaction (bandeau sur l'image + onglet Infos). « Épingler » le garde en haut.
 - **Sondage** : une question, 2 à 6 réponses ; un vote par personne connectée.
+- **Joueur du match** (dans Sondage) : « Préparer » remplit la question avec les buteurs, passeurs et titulaires (gardez 2 à 6 noms) → « Lancer » → à la fin du match « Clore » → « Faire noter … sur 5 » ouvre la note en étoiles du joueur élu → « Clore » enregistre la moyenne. Le joueur du match et sa note restent affichés sous le score, aussi en replay. Aucune installation en plus.
+- **Regarder ensemble** (onglet Infos) : les partenaires dont la fiche a le champ « Diffusion des matchs » rempli (Espace admin › Partenaires). À remplir seulement avec l'accord de l'établissement.
 - **Partenaires** : voir la partie suivante.
 - Dans la Tribune, le bouton **Masquer** retire un message déplacé.
 

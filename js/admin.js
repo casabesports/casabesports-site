@@ -70,7 +70,7 @@
     CASA_CLUBS: { equipeClub: [], id: '', name: '', sport: 'Football', city: '', niveau: '', fondation: '', stade: '', logo: '', img: '', handi: '', handiInfos: '' },
     CASA_JOUEURS: { id: '', num: '', name: '', role: 'Attaquant', club: '', clubLabel: '', sport: '', img: '', masquer: false, statsSaisonNom: '', statsSaison: [{ k: '', v: '' }], statsPassees: [{ saison: '', k: '', v: '' }], statsSource: '', statsMaj: '' },
     CASA_ENCARTS: { id: '', partenaire: '', nom: '', img: '', site: '', texte: '', ou: 'articles', sport: '', actif: true },
-    CASA_PARTENAIRES: { id: '', name: '', mono: '', logo: '', logoFond: '#ffffff', murImage: '', sector: '', city: '', tier: 'Club', color: '#163a5f', since: 2026, perk: '', adresse: '', telephone: '', email: '', horaires: '', desc: '', site: '', app: '', clubs: [], principal: [], real: true },
+    CASA_PARTENAIRES: { id: '', name: '', mono: '', logo: '', logoFond: '#ffffff', murImage: '', sector: '', city: '', tier: 'Club', color: '#163a5f', since: 2026, perk: '', adresse: '', telephone: '', email: '', horaires: '', desc: '', site: '', app: '', diffusion: '', clubs: [], principal: [], real: true },
     CASA_ABONNEMENTS: { id: '', name: '', mois: 0, an: 0, perks: [''], casab: false, gazette: '', paper: false, famille: 0, jeunes: false, masque: false },
     CASA_OFFRES_PRO: { id: '', name: '', mois: 0, an: 0, perks: [''], clubPro: false, arPro: false, casab: false, gazette: null, paper: false },
     CASA_CLOUD_OFFRES: { id: 'cloud-', name: '', go: 0, mois: 0, an: 0, achat: 0, perks: [''], masque: false, surDevis: false },
@@ -115,6 +115,7 @@
   };
   Object.defineProperty(ENCART_SELECTS, 'partenaire', { enumerable: true, get: partenairesOpts });
   var LABELS = {
+    diffusion: 'Diffusion des matchs du Direct BE+ (ex. « Matchs du week-end sur grand écran ») : affiché dans « Regarder ensemble » du Direct. Vide = non affiché',
     logo: 'Logo (image carrée de préférence)', logoFond: 'Couleur derrière le logo (#ffffff blanc, #000000 noir…)', adresse: 'Adresse', telephone: 'Téléphone (un numéro par ligne, ex. « 07 00 00 00 00 - Prénom Nom »)', email: 'E-mail de contact', horaires: 'Horaires d’ouverture (collez-les tels quels, par exemple depuis Google : ils sont remis en ordre, ex. « Du lundi au samedi : 9h30 – 19h »)', niveau: 'Niveau / championnat (ex. Régional 2, Nationale 3)', handi: 'Handisport : pratiques proposées (une par ligne, ex. Basket fauteuil, Football adapté). Vide = aucune section', handiInfos: 'Handisport : créneaux, lieu, public accueilli, contact du référent (avec son accord)', famille: 'Famille (Handisport ou Sport adapté)', mots: 'Mots qui rangent un club sous cette discipline', appel: 'Appel aux clubs (bas de page)', liens: 'Liens utiles', disciplines: 'Disciplines', fondation: 'Année de création', alias: 'Anciens identifiants fusionnés dans cette fiche (doublons supprimés : ne pas modifier)', zone: 'Zone (département ou région)', stade: 'Stade ou salle',
     instagram: 'Instagram : adresse de la page (https://www.instagram.com/…)', youtube: 'YouTube : adresse de la chaîne (https://www.youtube.com/@…)', tiktok: 'TikTok : adresse du compte (https://www.tiktok.com/@…)', facebook: 'Facebook : adresse de la page (https://www.facebook.com/…)', x: 'X (Twitter) : adresse du compte (https://x.com/…)', linkedin: 'LinkedIn : adresse de la page (https://www.linkedin.com/company/…)',
     id: 'Identifiant (unique, sans espace ni accent)', title: 'Titre', titre: 'Titre', titleEn: 'Titre (anglais)', titreEn: 'Titre (anglais)', dek: 'Chapeau', dekEn: 'Chapeau (anglais)',
@@ -4703,7 +4704,7 @@
 
   // ---------- Résultats et classements (saisie à la main) ----------
   var SP_SPORTS = ['Football', 'Basketball', 'Rugby', 'Handball', 'Volley-ball', 'Water-polo', 'Natation', 'Judo', 'Tennis', 'Trail'];
-  function spBlank() { return { maj: null, sources: [], comps: {}, tables: {}, matches: [], teamClub: {}, clubs: [] }; }
+  function spBlank() { return { maj: null, sources: [], comps: {}, tables: {}, matches: [], teamClub: {}, clubs: [], buteurs: {} }; }
   function spLoad() {
     var v = clone(window.CASA_SPORT) || {}; var b = spBlank();
     Object.keys(b).forEach(function (k) { if (v[k] == null) v[k] = b[k]; });
@@ -4735,6 +4736,12 @@
       v.tables[k] = (v.tables[k] || []).filter(function (r) { return r.team && String(r.team).trim(); }).map(function (r) {
         return { team: String(r.team).trim(), j: spNum(r.j), g: spNum(r.g), n: spNum(r.n), p: spNum(r.p), diff: spNum(r.diff), pts: spNum(r.pts), form: String(r.form || '').toUpperCase().replace(/[^VNDP]/g, '').replace(/P/g, 'D').slice(-5) };
       }).sort(function (a, b) { return b.pts - a.pts || b.diff - a.diff; });
+    });
+    Object.keys(v.buteurs || {}).forEach(function (k) {
+      v.buteurs[k] = (v.buteurs[k] || []).filter(function (b) { return b.joueur && String(b.joueur).trim() && spNum(b.buts) > 0; })
+        .map(function (b) { return { joueur: String(b.joueur).trim(), team: String(b.team || '').trim(), buts: spNum(b.buts) }; })
+        .sort(function (a, b) { return b.buts - a.buts; });
+      if (!v.buteurs[k].length || !spCompOf(k)) delete v.buteurs[k];
     });
     spTeams(true).forEach(function (t) { var c = clubs.find(function (x) { return x.name === t; }); if (c && !v.teamClub[t]) v.teamClub[t] = c.id; });
     if (v.sources.indexOf('Saisie de la rédaction (espace administrateur)') < 0) v.sources.push('Saisie de la rédaction (espace administrateur)');
@@ -4789,7 +4796,7 @@
           E('button', { type: 'button', class: 'cba-btn sm dan', onclick: function () {
             if (!confirm('Supprimer « ' + cur.label + ' », son classement et ses matchs ?')) return;
             v.comps[cur.sport] = (v.comps[cur.sport] || []).filter(function (c) { return c.id !== cur.id; }); if (!v.comps[cur.sport].length) delete v.comps[cur.sport];
-            delete v.tables[cur.id]; v.matches = v.matches.filter(function (m) { return m.comp !== cur.id; }); S.spComp = null; spLoadKeep(); spMark(); render();
+            delete v.tables[cur.id]; if (v.buteurs) delete v.buteurs[cur.id]; v.matches = v.matches.filter(function (m) { return m.comp !== cur.id; }); S.spComp = null; spLoadKeep(); spMark(); render();
           } }, 'Supprimer la compétition'))));
 
       // classement
@@ -4805,6 +4812,22 @@
               E('td', {}, spIn(r, 'form', { label: 'Forme', ph: 'VVNDV', style: 'min-width:80px;padding:.4rem' })),
               E('td', {}, E('button', { type: 'button', class: 'cba-btn sm dan', 'aria-label': 'Retirer cette équipe', onclick: function () { rows.splice(i, 1); spMark(); render(); } }, '✕')));
           }))))));
+
+      // meilleurs buteurs (onglet Classement du Terrain)
+      v.buteurs = v.buteurs || {};
+      var bus = v.buteurs[cur.id] = v.buteurs[cur.id] || [];
+      var unite = cur.sport === 'Basketball' ? 'Points' : cur.sport === 'Rugby' ? 'Essais' : 'Buts';
+      out.push(E('div', { class: 'cba-card' }, E('strong', {}, '2 bis. Meilleurs buteurs de la saison'),
+        E('p', { class: 'cba-sub', style: 'margin:.3rem 0 .6rem;font-size:14px' }, 'Facultatif. Une ligne par joueur, d’après les feuilles de match ou les comptes rendus publiés. Le tableau s’affiche sous le classement (les 10 premiers), trié tout seul.'),
+        E('button', { type: 'button', class: 'cba-btn cba-add', style: 'margin:0 0 .6rem', onclick: function () { bus.unshift({ joueur: '', team: '', buts: 1 }); spMark(); render(); } }, '+ Ajouter un joueur'),
+        bus.length ? E('div', { style: 'overflow-x:auto' }, E('table', { class: 'cba-tbl' },
+          E('thead', {}, E('tr', {}, ['Joueur', 'Équipe', unite, ''].map(function (h) { return E('th', {}, h); }))),
+          E('tbody', {}, bus.map(function (b, i) {
+            return E('tr', {}, E('td', {}, spIn(b, 'joueur', { label: 'Joueur', ph: 'Prénom Nom', style: 'min-width:160px;padding:.4rem' })),
+              E('td', {}, spIn(b, 'team', { list: 'cba-teams', label: 'Équipe', style: 'min-width:160px;padding:.4rem' })),
+              E('td', {}, spIn(b, 'buts', { type: 'number', label: unite, style: 'min-width:60px;padding:.4rem' })),
+              E('td', {}, E('button', { type: 'button', class: 'cba-btn sm dan', 'aria-label': 'Retirer ce joueur', onclick: function () { bus.splice(i, 1); spMark(); render(); } }, '✕')));
+          })))) : null));
 
       // matchs
       var ms = v.matches.filter(function (m) { return m.comp === cur.id; }).sort(function (a, b) { return (b.date || '') > (a.date || '') ? 1 : -1; });
