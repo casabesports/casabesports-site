@@ -2328,10 +2328,10 @@
     var loupe = root0 && !prims && arr.length >= 6 ? loupeListe(arr, items) : null;
     return E('div', { style: top ? '' : 'margin:.4rem 0' }, head,
       root0 && canAdd && S.key === 'CASA_ARTICLES' ? E('button', { type: 'button', class: 'cba-btn pri', style: 'margin-bottom:.5rem', onclick: function () { addNew(true); } }, '+ Nouvel article (en tête)') : null,
-      canAdd && !prims && S.key !== 'CASA_ARTICLES' ? E('button', { type:'button', class:'cba-btn sm cba-add', style:'margin-bottom:.6rem', onclick:function(){addNew(true);} }, '+ Ajouter') : null,
+      canAdd && S.key !== 'CASA_ARTICLES' ? E('button', { type:'button', class:'cba-btn sm cba-add', style:'margin-bottom:.6rem', onclick:function(){addNew(true);} }, '+ Ajouter') : null,
       root0 && S.key === 'CASA_PRODUITS' ? outilsProduits(arr, loupe, rerender) : loupe,
       items,
-      canAdd ? (!prims && S.key !== 'CASA_ARTICLES' ? null : E('button', { type: 'button', class: 'cba-btn sm cba-add', style: 'margin-top:.3rem', onclick: function () { addNew(false); } }, '+ Ajouter')) : E('p', { style: 'color:var(--muted);font-size:13px' }, 'Liste vide.'));
+      canAdd ? (S.key !== 'CASA_ARTICLES' ? null : E('button', { type: 'button', class: 'cba-btn sm cba-add', style: 'margin-top:.3rem', onclick: function () { addNew(false); } }, '+ Ajouter')) : E('p', { style: 'color:var(--muted);font-size:13px' }, 'Liste vide.'));
   }
 
   // ================= ROGNAGE =================
@@ -3699,6 +3699,7 @@
       var num = function (r, k, l) { return E('td', {}, spIn(r, k, { type: 'number', label: l, style: 'min-width:52px;padding:.4rem' })); };
       out.push(E('div', { class: 'cba-card' }, E('strong', {}, '2. Classement'),
         E('p', { class: 'cba-sub', style: 'margin:.3rem 0 .6rem;font-size:14px' }, 'Une ligne par équipe. L’ordre se fait tout seul par points à la publication. Forme : les 5 derniers matchs, V (victoire), N (nul), D (défaite), ex. VVNDV.'),
+        E('button', { type: 'button', class: 'cba-btn cba-add', style: 'margin:0 0 .6rem', onclick: function () { rows.unshift({ team: '', j: 0, g: 0, n: 0, p: 0, diff: 0, pts: 0, form: '' }); spMark(); render(); } }, '+ Ajouter une équipe'),
         E('div', { style: 'overflow-x:auto' }, E('table', { class: 'cba-tbl' },
           E('thead', {}, E('tr', {}, ['Équipe', 'J', 'G', 'N', 'P', 'Diff.', 'Pts', 'Forme', ''].map(function (h) { return E('th', {}, h); }))),
           E('tbody', {}, rows.map(function (r, i) {
@@ -3706,13 +3707,13 @@
               num(r, 'j', 'Joués'), num(r, 'g', 'Gagnés'), num(r, 'n', 'Nuls'), num(r, 'p', 'Perdus'), num(r, 'diff', 'Différence'), num(r, 'pts', 'Points'),
               E('td', {}, spIn(r, 'form', { label: 'Forme', ph: 'VVNDV', style: 'min-width:80px;padding:.4rem' })),
               E('td', {}, E('button', { type: 'button', class: 'cba-btn sm dan', 'aria-label': 'Retirer cette équipe', onclick: function () { rows.splice(i, 1); spMark(); render(); } }, '✕')));
-          })))),
-        E('button', { type: 'button', class: 'cba-btn', style: 'margin-top:.6rem', onclick: function () { rows.push({ team: '', j: 0, g: 0, n: 0, p: 0, diff: 0, pts: 0, form: '' }); spMark(); render(); } }, '+ Ajouter une équipe')));
+          }))))));
 
       // matchs
       var ms = v.matches.filter(function (m) { return m.comp === cur.id; }).sort(function (a, b) { return (b.date || '') > (a.date || '') ? 1 : -1; });
       out.push(E('div', { class: 'cba-card' }, E('strong', {}, '3. Matchs (résultats et à venir)'),
         E('p', { class: 'cba-sub', style: 'margin:.3rem 0 .6rem;font-size:14px' }, 'Laissez les scores vides pour un match à venir, remplissez-les quand le match est joué. Pensez à retirer les matchs reportés.'),
+        E('button', { type: 'button', class: 'cba-btn cba-add', style: 'margin:0 0 .2rem', onclick: function () { v.matches.push({ id: '', sport: cur.sport, comp: cur.id, date: new Date().toISOString().slice(0, 10), time: '15:00', home: '', away: '', hs: null, as: null, status: 'up', venue: '', source: '' }); spMark(); render(); } }, '+ Ajouter un match'),
         ms.length ? ms.map(function (m) {
           return E('fieldset', { style: 'border:1px dashed var(--line,#ccc);padding:.4rem .8rem .8rem;margin:.6rem 0' },
             E('div', { class: 'cba-grid2' },
@@ -3725,8 +3726,7 @@
               E('div', {}, E('label', { class: 'cba-lbl' }, 'Lieu (facultatif)'), spIn(m, 'venue', { label: 'Lieu' })),
               E('div', {}, E('label', { class: 'cba-lbl' }, 'Source (facultatif)'), spIn(m, 'source', { label: 'Source', ph: 'adresse de la feuille de match' }))),
             E('button', { type: 'button', class: 'cba-btn sm dan', style: 'margin-top:.6rem', onclick: function () { v.matches = v.matches.filter(function (x) { return x !== m; }); spMark(); render(); } }, 'Retirer ce match'));
-        }) : E('p', { class: 'cba-sub', style: 'font-size:14px' }, 'Aucun match pour cette compétition.'),
-        E('button', { type: 'button', class: 'cba-btn', onclick: function () { v.matches.push({ id: '', sport: cur.sport, comp: cur.id, date: new Date().toISOString().slice(0, 10), time: '15:00', home: '', away: '', hs: null, as: null, status: 'up', venue: '', source: '' }); spMark(); render(); } }, '+ Ajouter un match')));
+        }) : E('p', { class: 'cba-sub', style: 'font-size:14px' }, 'Aucun match pour cette compétition.')));
       out.push(spImport(cur));
     }
     return out;

@@ -353,7 +353,7 @@ var CasaCV = (function () {
               fields: L.champs.map(function (f) { return { label: f.label, ph: f.ph, val: it[f.k] || '', isArea: f.type === 'textarea', isText: f.type !== 'textarea', wide: f.wide ? 'is-wide' : '', on: function (e) { upd(i, f.k, ev(e)); } }; }),
               remove: function () { var a = (prof(self).cv[L.id] || []).slice(); a.splice(i, 1); var o = {}; o[L.id] = a; setCv(o); },
               up: function () { if (!i) return; var a = (prof(self).cv[L.id] || []).slice(); var t = a[i - 1]; a[i - 1] = a[i]; a[i] = t; var o = {}; o[L.id] = a; setCv(o); }, canUp: i > 0 }; }),
-            addItem: function () { var a = (prof(self).cv[L.id] || []).concat([{}]); var o = {}; o[L.id] = a; setCv(o); }, full: arr.length >= 12, notFull: arr.length < 12 };
+            addItem: function () { var a = [{}].concat(prof(self).cv[L.id] || []); var o = {}; o[L.id] = a; setCv(o); }, full: arr.length >= 12, notFull: arr.length < 12 };
         });
         var r = renderModel(self, P, cv, cert, certState);
         var seg = u.seg || 'form';
