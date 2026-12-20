@@ -591,6 +591,13 @@ var CasaReseau = (function () {
       }
     };
     var counts = { draft: 0, review: 0, corrections: 0, published: 0 }; posts.forEach(function (p) { if (counts[p.status] != null) counts[p.status]++; });
+    var articleIds = new Set();
+    var news = club.id === clubId ? (c.publishedArticles || []).filter(function (a) {
+      if (!a || !a.id || articleIds.has(a.id) || !Array.isArray(a.clubs) || !a.clubs.some(function (id) { return id === club.id || (D.clubAlias || {})[id] === club.id; })) return false;
+      articleIds.add(a.id); return true;
+    }).map(function (a) {
+      return { title: a.title, tag: [a.tag, a.date].filter(Boolean).join(' · '), open: function () { c.go('article', { articleId: a.id }); } };
+    }) : [];
     return {
       club: club.name, sport: club.sport, city: club.city, id: club.id, init: club.name.replace(/^(AS|ES|FC|CS|US|UC|SC|PL)\s/, '').split(/[\s-]+/).filter(Boolean).slice(0, 2).map(function (w) { return w[0]; }).join('').toUpperCase(),
       kpis: [['draft', 'Brouillons'], ['corrections', 'À corriger'], ['review', 'En relecture'], ['published', 'Publiés']].map(function (k) { return { v: String(counts[k[0]]), l: k[1], go: function () { self.setState({ studioTab: 'clist' }); } }; }),
@@ -598,6 +605,7 @@ var CasaReseau = (function () {
       items: posts.slice().sort(function (a, b) { return String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')); }).map(function (p) { return { title: p.title, tag: p.tag || '', status: ST[p.status] || p.status, stCls: STC[p.status] || '', when: p.updated || R.fmtDate(p.updatedAt), note: p.status === 'corrections' ? p.note || '' : '', hasNote: p.status === 'corrections' && !!p.note,
         open: function () { self.setState({ studioTab: 'cedit', clubEditId: p.id }); } }; }),
       noItems: posts.length === 0, ed: ed || {}, hasEd: !!ed, fiche: fiche,
+      news: news.slice(0, 6), hasNews: news.length > 0, moreNews: news.length > 6, allNews: function () { c.go('club', { clubId: club.id, clubTab: 'articles' }); },
       tabFiche: self.state.studioTab === 'fiche', tabCharte: self.state.studioTab === 'charte', tabHome: self.state.studioTab === 'club', tabList: self.state.studioTab === 'clist', tabEdit: self.state.studioTab === 'cedit' && !!ed
     };
   }

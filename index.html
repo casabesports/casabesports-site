@@ -9472,6 +9472,13 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
             <div class="cl-kpis"><sc-for list="{{rs.club.kpis}}" as="k" hint-placeholder-count="4"><button type="button" class="cl-kpi" onClick="{{k.go}}"><span class="num">{{k.v}}</span><span class="cond">{{k.l}}</span></button></sc-for></div>
             <div class="eb" style="margin: 1.4rem 0 .6rem">Nouveau contenu</div>
             <div class="cl-models"><sc-for list="{{rs.club.modeles}}" as="m" hint-placeholder-count="6"><button type="button" class="cl-model" onClick="{{m.go}}"><strong>{{m.label}}</strong><span>{{m.sub}}</span></button></sc-for></div>
+            <sc-if value="{{rs.club.hasNews}}" hint-placeholder-val="{{ false }}">
+              <section aria-label="Articles sur votre club">
+                <h2 class="h2" style="margin: 1.4rem 0 .6rem">Articles sur votre club</h2>
+                <div class="cl-list"><sc-for list="{{rs.club.news}}" as="a" hint-placeholder-count="2"><button type="button" class="cl-item" onClick="{{a.open}}"><span class="cl-item-t"><strong>{{a.title}}</strong><span class="tr-muted">{{a.tag}}</span></span><span aria-hidden="true">→</span></button></sc-for></div>
+                <sc-if value="{{rs.club.moreNews}}" hint-placeholder-val="{{ false }}"><button type="button" class="lnk" onClick="{{rs.club.allNews}}">Tous les articles du club</button></sc-if>
+              </section>
+            </sc-if>
           </div>
         </sc-if>
         <!-- ESPACE CLUB : mes contenus -->
@@ -9839,8 +9846,10 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
                   <label class="lbl">Rubrique<input class="field" value="{{ed.tag}}" onChange="{{edTag}}" disabled="{{edLocked}}"></label>
                   <label class="lbl">Publication programmée<input class="field" type="datetime-local" value="{{ed.schedule}}" onChange="{{edSchedule}}" disabled="{{edLocked}}"></label>
                 </div>
-                <div class="lbl" style="margin-bottom: .4rem">Clubs liés</div>
-                <div style="display: flex; flex-wrap: wrap; gap: .3rem; margin-bottom: .9rem"><sc-for list="{{edClubs}}" as="ec" hint-placeholder-count="8"><button type="button" onClick="{{ec.pick}}" disabled="{{edLocked}}" style="min-height: 34px; padding: 0 .7rem; border-radius: 0; cursor: pointer; font-size: 12.5px; font-weight: 700; background: {{ec.bg}}; color: {{ec.fg}}; border: 1px solid {{ec.border}}">{{ec.label}}</button></sc-for></div>
+                <label class="lbl" style="margin-bottom: .4rem">Clubs liés<input type="search" class="field" placeholder="Rechercher par club, ville ou sport" value="{{edClubQuery}}" onInput="{{onEdClubQuery}}" disabled="{{edLocked}}"></label>
+                <p class="rx-muted" style="margin: 0 0 .45rem">Pour un compte rendu, sélectionnez les deux équipes : l’article apparaîtra sur les deux fiches club.</p>
+                <sc-if value="{{edClubNoHits}}" hint-placeholder-val="{{ false }}"><p class="rx-muted" role="status">Aucun club trouvé pour cette recherche.</p></sc-if>
+                <div style="display: flex; flex-wrap: wrap; gap: .3rem; margin-bottom: .9rem"><sc-for list="{{edClubs}}" as="ec" hint-placeholder-count="8"><button type="button" onClick="{{ec.pick}}" disabled="{{edLocked}}" aria-pressed="{{ec.on}}" style="min-height: 34px; padding: 0 .7rem; border-radius: 0; cursor: pointer; font-size: 12.5px; font-weight: 700; background: {{ec.bg}}; color: {{ec.fg}}; border: 1px solid {{ec.border}}">{{ec.label}}</button></sc-for></div>
                 <div class="lbl" style="margin-bottom: .4rem">Image de une</div>
                 <div style="display: flex; gap: .4rem; overflow-x: auto; margin-bottom: .4rem; padding-bottom: .3rem"><sc-for list="{{edImgs}}" as="ei" hint-placeholder-count="8"><button type="button" onClick="{{ei.pick}}" disabled="{{edLocked}}" aria-label="Choisir cette image" style="flex: none; width: 96px; height: 64px; padding: 0; border-radius: 0; overflow: hidden; cursor: pointer; border: 3px solid {{ei.ring}}"><img src="{{ei.src}}" alt="" style="width: 100%; height: 100%; object-fit: cover"></button></sc-for></div>
                 <div style="display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; margin-bottom: .6rem"><label class="btn btn-ghost rx-sm rx-file">Envoyer une photo de mon appareil<input type="file" accept="image/*" onChange="{{rx.ed.onUne}}" disabled="{{edLocked}}"></label><span class="rx-muted">Ou choisissez ci-dessus une photo déjà envoyée.</span></div>
