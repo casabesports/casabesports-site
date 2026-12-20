@@ -2239,6 +2239,212 @@
       if (file && opts.auto) lancer();
     });
   }
+  // Montage local d'un fichier direct. Ne modifie jamais la source ni les contenus publiés.
+  function openVideoMontage(raw, useFile, options) {
+    options = options || {};
+    if (!isAdmin() || S.setup !== 'ok' || !root || root.querySelector('.cba-montage')) return false;
+    var src;
+    try {
+      src = new URL(String(raw || ''), location.href);
+      var siteStorage = new URL((window.CASA_SUPABASE || {}).url || location.href, location.href);
+      if (src.protocol !== 'https:' || src.username || src.password ||
+          (src.origin !== location.origin && src.origin !== siteStorage.origin)) throw new Error('URL hors espace BE+');
+    } catch (e) { toast('Choisissez un fichier vidéo du stockage BE+.', true); return false; }
+    var media = E('video', { controls: true, playsinline: true, preload: 'metadata', style: 'display:block;width:100%;max-height:34vh;background:#10283a' });
+    var posA = E('input', { class: 'cba-in', type: 'number', min: 0, step: '.01', value: '0', style: 'width:100%;max-width:9rem' });
+    var posB = E('input', { class: 'cba-in', type: 'number', min: 0, step: '.01', style: 'width:100%;max-width:9rem' });
+    var clock = E('p', { class: 'cba-sub', style: 'margin:.5rem 0' }, 'Chargement de la durée…');
+    var note = E('p', { class: 'cba-note', role: 'status' }, 'Choisissez les deux bornes de la partie à garder.');
+    var previewLimit = null, recording = false, applying = false, closed = false, out, outUrl = '';
+    var cancelRecording, originalFocus = document.activeElement;
+    var format = formatEnregistrement();
+    var canRecord = !!format && typeof window.HTMLCanvasElement.prototype.captureStream === 'function' && !!(window.AudioContext || window.webkitAudioContext);
+    var action = function (label, fn, primary) { return E('button', { type: 'button', class: 'cba-btn' + (primary ? ' pri' : ''), style: 'min-height:44px', onclick: fn }, label); };
+    var markA = action('Marquer le début', function () { mark(posA); });
+    var markB = action('Marquer la fin', function () { mark(posB); });
+    var see = action('Prévisualiser la partie', preview);
+    var make = action('Créer la coupe', record, true);
+    var save = typeof useFile === 'function' ? action('Utiliser dans le brouillon', apply, true) : null;
+    var fileLink = E('a', { class: 'cba-btn', hidden: true, style: 'min-height:44px', download: '' }, 'Télécharger la coupe');
+    var closeButton = action('Fermer le montage', close);
+    var outputPlayer = E('video', { controls: true, playsinline: true, preload: 'none', hidden: true, style: 'width:100%;max-height:34vh;background:#10283a' });
+    function row() { return E.apply(null, ['div', { class: 'cba-row', style: 'flex-wrap:wrap;gap:.45rem;margin-top:.6rem' }].concat(Array.prototype.slice.call(arguments))); }
+    var dlg = E('div', { class: 'cba-modal cba-keep cba-montage', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'cba-montage-title' },
+      E('div', { class: 'cba-crop', style: 'max-height:calc(100dvh - 2rem);overflow:auto;width:min(760px,100%);box-sizing:border-box' },
+        row(E('h2', { id: 'cba-montage-title', style: 'margin:0 auto 0 0' }, 'Couper la vidéo'), closeButton),
+        E('p', { class: 'cba-sub' }, 'Conservez une partie de la vidéo. Le montage crée un nouveau fichier sans toucher à l’original et ne publie rien.'),
+        media, clock,
+        row(E('label', {}, 'Début (secondes) ', posA), markA, E('label', {}, 'Fin (secondes) ', posB), markB),
+        row(see, make), note, outputPlayer, row(fileLink, save)));
+    root.appendChild(dlg); closeButton.focus();
+    media.src = src.href;
+    if (!canRecord) note.textContent = 'Vous pouvez choisir et prévisualiser la partie, mais ce navigateur ne sait pas exporter la coupe. Essayez Chrome ou Edge sur ordinateur.';
+    media.addEventListener('loadedmetadata', function () {
+      if (!Number.isFinite(media.duration) || !media.videoWidth) return show('Ce fichier ne permet pas de choisir une partie.');
+      posA.max = posB.max = media.duration; posB.value = String(Math.floor(media.duration * 100) / 100);
+      chrono(); buttons();
+    });
+    media.addEventListener('timeupdate', function () {
+      chrono(); if (previewLimit !== null && media.currentTime >= previewLimit) { media.pause(); previewLimit = null; }
+    });
+    media.addEventListener('ended', function () { previewLimit = null; });
+    media.addEventListener('error', function () { show('La vidéo source ne peut pas être lue ici. Vérifiez le lien, la session et le format du fichier.'); });
+    posA.addEventListener('input', changes); posB.addEventListener('input', changes);
+    dlg.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { e.stopPropagation(); close(); return; }
+      if (e.key === 'Tab') {
+        var items = Array.from(dlg.querySelectorAll('button:not([disabled]):not([hidden]),input:not([disabled]),a:not([hidden]),video:not([hidden])'));
+        if (!items.length) return;
+        if ((e.shiftKey && document.activeElement === items[0]) || (!e.shiftKey && document.activeElement === items[items.length - 1])) {
+          e.preventDefault(); items[e.shiftKey ? items.length - 1 : 0].focus();
+        }
+      }
+    });
+    buttons();
+    return true;
+
+    function show(t) { if (!closed) note.textContent = t; }
+    function buttons() {
+      var ready = Number.isFinite(media.duration) && !!media.videoWidth, lock = recording || applying;
+      markA.disabled = markB.disabled = see.disabled = !ready || lock;
+      posA.disabled = posB.disabled = lock;
+      make.disabled = !ready || lock || !canRecord;
+      fileLink.hidden = !out || lock;
+      if (save) { save.hidden = !out; save.disabled = lock; }
+      closeButton.disabled = applying;
+    }
+    function chrono() { if (Number.isFinite(media.duration)) clock.textContent = 'Position : ' + media.currentTime.toFixed(2) + ' s / ' + media.duration.toFixed(2) + ' s'; }
+    function clearOutput() {
+      out = null; outputPlayer.pause(); outputPlayer.removeAttribute('src'); outputPlayer.hidden = true;
+      if (outUrl) URL.revokeObjectURL(outUrl); outUrl = '';
+      fileLink.removeAttribute('href');
+    }
+    function changes() {
+      if (previewLimit !== null) media.pause();
+      previewLimit = null;
+      if (out) { clearOutput(); show('Les bornes ont changé. Créez une nouvelle coupe.'); }
+      buttons();
+    }
+    function mark(target) { target.value = String(Math.floor(media.currentTime * 100) / 100); changes(); }
+    function bounds() {
+      var a = Number(posA.value), b = Number(posB.value);
+      if (!posA.value || !posB.value || !Number.isFinite(a) || !Number.isFinite(b) || a < 0 || b - a < .25 || b > media.duration) {
+        show('Indiquez un début et une fin valides, espacés d’au moins 0,25 seconde.'); return null;
+      }
+      return [a, b];
+    }
+    function preview() {
+      var range = bounds(); if (!range) return;
+      media.pause(); media.currentTime = range[0]; previewLimit = range[1];
+      media.play().catch(function () { previewLimit = null; show('Démarrez la lecture puis réessayez l’aperçu.'); });
+    }
+    function close() {
+      if (applying || closed) return;
+      closed = true; if (cancelRecording) cancelRecording();
+      media.pause(); media.removeAttribute('src'); clearOutput(); dlg.remove();
+      if (originalFocus && originalFocus.isConnected) originalFocus.focus();
+    }
+    function apply() {
+      if (!out || recording || applying || !isAdmin() || S.setup !== 'ok') return;
+      applying = true; buttons(); show('Enregistrement dans le brouillon…');
+      Promise.resolve().then(function () { return useFile(out); }).then(function (accepted) {
+        applying = false; if (accepted === false) { buttons(); show('Le fichier n’a pas été appliqué au brouillon.'); } else close();
+      }).catch(function () { applying = false; buttons(); show('La coupe n’a pas été enregistrée. Téléchargez-la ou réessayez.'); });
+    }
+    function record() {
+      var range = bounds(); if (!range || recording || !canRecord || !isAdmin() || S.setup !== 'ok') return;
+      recording = true; clearOutput(); buttons(); media.pause(); previewLimit = null; show('Préparation de la coupe…');
+      var decoder = E('video', { playsinline: true, crossorigin: 'anonymous', preload: 'auto', style: 'position:absolute;width:1px;height:1px;opacity:0;pointer-events:none', 'aria-hidden': 'true' });
+      dlg.appendChild(decoder);
+      var ac, stream, recorder, raf = 0, startTimeout = 0, endTimeout = 0, chunks = [], bytes = 0, finished = false, stopping = false;
+      function settle(message, file) {
+        if (finished) return;
+        finished = true; cancelRecording = null; clearTimeout(startTimeout); clearTimeout(endTimeout); cancelAnimationFrame(raf);
+        decoder.pause(); if (recorder && recorder.state !== 'inactive') try { recorder.stop(); } catch (_) {}
+        if (stream) stream.getTracks().forEach(function (t) { t.stop(); });
+        if (ac) ac.close().catch(function () {});
+        decoder.removeAttribute('src'); decoder.remove(); document.removeEventListener('visibilitychange', ensureVisible);
+        recording = false;
+        if (closed) return;
+        if (file) {
+          out = file; outUrl = URL.createObjectURL(file);
+          outputPlayer.src = outUrl; outputPlayer.hidden = false;
+          fileLink.href = outUrl; fileLink.download = file.name;
+        }
+        buttons(); show(message);
+      }
+      function ensureVisible() { if (document.hidden) settle('Gardez la page ouverte pendant la coupe, puis réessayez.'); }
+      function stop() {
+        if (!recorder || finished || stopping) return;
+        stopping = true; decoder.pause(); cancelAnimationFrame(raf); clearTimeout(endTimeout);
+        if (recorder.state !== 'inactive') recorder.stop();
+      }
+      cancelRecording = function () { settle('Montage annulé.'); };
+      document.addEventListener('visibilitychange', ensureVisible);
+      try {
+        ac = new (window.AudioContext || window.webkitAudioContext)();
+        var audioReady = ac.resume().then(function () { return true; }, function () { return false; });
+        var audio = ac.createMediaElementSource(decoder), destination = ac.createMediaStreamDestination();
+        audio.connect(destination);
+        decoder.addEventListener('error', function () { settle('Le navigateur ne permet pas de monter ce fichier (lien privé expiré, format ou accès vidéo).'); });
+        decoder.addEventListener('loadedmetadata', function () {
+          if (finished) return;
+          var started = false;
+          function begin() {
+            if (started || finished || decoder.seeking || decoder.readyState < 2) return;
+            started = true;
+            audioReady.then(function (soundReady) {
+              if (finished) return;
+              if (!soundReady || ac.state !== 'running') return settle('Le son ne peut pas être exporté par ce navigateur. Essayez Chrome ou Edge sur ordinateur.');
+              return decoder.play().then(function () {
+                if (finished) return;
+                clearTimeout(startTimeout);
+                var scale = Math.min(1, 960 / Math.max(decoder.videoWidth, decoder.videoHeight));
+                var w = Math.max(2, 2 * Math.floor(decoder.videoWidth * scale / 2)), h = Math.max(2, 2 * Math.floor(decoder.videoHeight * scale / 2));
+                var cv = E('canvas', { width: w, height: h }), ctx = cv.getContext('2d');
+                ctx.drawImage(decoder, 0, 0, w, h);
+                stream = cv.captureStream(30);
+                destination.stream.getAudioTracks().forEach(function (track) { stream.addTrack(track); });
+                var duration = range[1] - range[0];
+                var videoBitrate = Math.max(180000, Math.min(2200000, Math.floor(45 * 1048576 * 8 / duration) - 96000));
+                recorder = new MediaRecorder(stream, { mimeType: format, videoBitsPerSecond: videoBitrate, audioBitsPerSecond: 96000 });
+                recorder.ondataavailable = function (e) {
+                  if (finished || !e.data || !e.data.size) return;
+                  bytes += e.data.size;
+                  if (bytes > 50 * 1048576) { settle('La coupe dépasse 50 Mio. Choisissez une partie plus courte.'); return; }
+                  chunks.push(e.data);
+                };
+                recorder.onerror = function () { settle('Le navigateur n’a pas pu encoder la vidéo.'); };
+                recorder.onstop = function () {
+                  if (finished) return;
+                  if (!bytes) return settle('Le navigateur n’a produit aucune image. Essayez une partie plus longue.');
+                  var type = format.split(';')[0], ext = type === 'video/mp4' ? 'mp4' : 'webm';
+                  settle('Coupe prête. Vérifiez l’aperçu et le son avant de l’utiliser.', new File(chunks, 'montage-beplus.' + ext, { type: type }));
+                };
+                recorder.start(500);
+                decoder.addEventListener('ended', stop);
+                endTimeout = setTimeout(function () { settle('La lecture s’est interrompue pendant la coupe. Réessayez.'); }, duration * 1500 + 30000);
+                function draw() {
+                  if (finished || stopping) return;
+                  if (decoder.currentTime >= range[1] || decoder.ended) { stop(); return; }
+                  try { ctx.drawImage(decoder, 0, 0, w, h); }
+                  catch (_) { settle('Le navigateur a perdu l’accès à l’image vidéo.'); return; }
+                  show('Coupe en cours : ' + Math.floor(Math.max(0, decoder.currentTime - range[0])) + ' / ' + Math.ceil(duration) + ' s. Gardez cette page ouverte.');
+                  raf = requestAnimationFrame(draw);
+                }
+                draw();
+              });
+            }).catch(function () { settle('Le montage n’est pas disponible pour ce fichier dans ce navigateur. Essayez Chrome ou Edge sur ordinateur.'); });
+          }
+          decoder.addEventListener('seeked', begin);
+          decoder.addEventListener('loadeddata', begin);
+          decoder.currentTime = range[0]; begin();
+        }, { once: true });
+        startTimeout = setTimeout(function () { settle('Le montage n’a pas pu démarrer : vérifiez la connexion et réessayez.'); }, 25000);
+        decoder.src = src.href;
+      } catch (_) { settle('Ce navigateur ne permet pas d’exporter la coupe et son audio.'); }
+    }
+  }
   // ================= VIDÉOS : ajout simple (fichier envoyé ou lien YouTube / Vimeo / Facebook) =================
   // Visites sur les plans (contenus/visites.js)
   var VISITE_LABELS = {
@@ -4480,7 +4686,7 @@
   }
   var AIDE_TABS = { msg: 'Messagerie', content: 'Contenus du site', sport: 'Résultats', direct: 'Direct BE+', img: 'Images', subs: 'Abonnés', carnet: 'Carnet de contacts', parts: 'Fiches partenaires', clics: 'Clics boutiques', notif: 'Notifications', diapos: 'Diapos', valid: 'Demandes à valider', team: 'Équipe et accès' };
 
-  window.CasaAdmin = { css: function () { return CSS; }, open: open, close: close, uploadFile: uploadFile, uploadVideo: uploadVideo, ensureCss: function () { if (!document.getElementById('cba-css')) document.head.appendChild(E('style', { id: 'cba-css', text: CSS })); }, editGazette: editGazette, editSection: function (k, i) { if (!S.open) open(); editSection(k, i == null ? null : i); }, wantOpen: wantOpen, cropImage: cropImage, isOpen: function () { return S.open; },
+  window.CasaAdmin = { css: function () { return CSS; }, open: open, close: close, uploadFile: uploadFile, uploadVideo: uploadVideo, openVideoMontage: openVideoMontage, ensureCss: function () { if (!document.getElementById('cba-css')) document.head.appendChild(E('style', { id: 'cba-css', text: CSS })); }, editGazette: editGazette, editSection: function (k, i) { if (!S.open) open(); editSection(k, i == null ? null : i); }, wantOpen: wantOpen, cropImage: cropImage, isOpen: function () { return S.open; },
     // Outils prêtés à l'assistant IA de rédaction (js/redaction-ia.js)
     E: E, toast: toast, root: function () { return root || document.body; } };
 })();
