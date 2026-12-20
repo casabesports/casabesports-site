@@ -3410,6 +3410,15 @@
       var uid = st.uid;
       var folder = 'redaction/' + uid + '/videos';
       var validName = /^admin-import-[a-z0-9-]+\.(mp4|mov|webm)$/;
+      var videoName = /^[0-9]{8}-[a-z0-9-]+\.(mp4|mov|webm)$/;
+      function isLibraryPath(path) { return path.indexOf('videos/') === 0 && videoName.test(path.slice(7)); }
+      function isDraftPath(path) { return path.indexOf(folder + '/') === 0 && validName.test(path.slice(folder.length + 1)); }
+      function newDraftPath(title, ext) {
+        var bytes = new Uint8Array(16);
+        window.crypto.getRandomValues(bytes);
+        var nonce = Array.from(bytes, function (n) { return n.toString(16).padStart(2, '0'); }).join('');
+        return folder + '/admin-import-' + (slug(title).slice(0,100) || 'video') + '-' + nonce + '.' + ext;
+      }
       function current() {
         return isAdmin() && S.setup === 'ok' && S.key === 'CASA_VIDEOS' && A.user && A.user.id === uid &&
           S.videoEditorialDrafts === st && st.active === row.id && st.edit === val;
@@ -3417,18 +3426,35 @@
       function draw() { if (current()) render(); }
       function loadChoices() {
         if (!current() || val.replaceLoading) return;
-        val.replaceLoading = true; val.replaceError = false; val.replaceListed = true; draw();
+        val.replaceLoading = true; val.replaceError = false; draw();
         A.db(function (c) {
           var bucket = c.storage.from('site');
-          return bucket.list(folder, { limit: 100, search: 'admin-import-', sortBy: { column: 'created_at', order: 'desc' } }).then(function (r) {
-            if (r.error) return r;
-            return { data: (r.data || []).filter(function (x) { return x && x.id && validName.test(x.name) && folder + '/' + x.name !== row.source_path; }).map(function (x) {
-              var path = folder + '/' + x.name;
-              return { path: path, url: bucket.getPublicUrl(path).data.publicUrl,
-                title: x.name.replace(/^admin-import-/, '').replace(/-[a-f0-9]{32}\.(mp4|mov|webm)$/, '').replace(/-/g, ' ') };
-            }) };
+          function sourceList(dir, pattern, source, search) {
+            var options = { limit: 100, sortBy: { column: 'created_at', order: 'desc' } };
+            if (search) options.search = search;
+            return bucket.list(dir, options).then(function (r) {
+              if (r.error) return { error:r.error, rows:[] };
+              return { rows:(r.data || []).filter(function (x) { return x && x.id && pattern.test(x.name); }).map(function (x) {
+                var path = dir + '/' + x.name;
+                var title = x.name.replace(/^(admin-import-|[0-9]{8}-)/, '').replace(/-[a-z0-9]{2,32}\.(mp4|mov|webm)$/, '').replace(/-/g, ' ');
+                return { path:path, url:bucket.getPublicUrl(path).data.publicUrl, title:title || x.name, source:source };
+              }) };
+            }, function (e) { return { error:e, rows:[] }; });
+          }
+          return Promise.all([
+            sourceList('videos', videoName, 'Vidéos'),
+            sourceList(folder, validName, 'Images', 'admin-import-')
+          ]).then(function (groups) {
+            return { data:{ rows:groups[0].rows.concat(groups[1].rows), partial:groups.some(function (g) { return !!g.error; }) } };
           });
-        }).then(function (list) { if (current()) val.replaceChoices = list || []; }, function () { val.replaceError = true; })
+        }).then(function (out) {
+          if (!current()) return;
+          val.replaceChoices = out.rows;
+          val.replaceError = out.partial;
+          if (val.replaceChoice && !out.partial && !out.rows.some(function (x) { return x.path === val.replaceChoice.path; })) {
+            val.replaceChoice = null; val.replaceDuration = null;
+          }
+        }, function () { val.replaceError = true; })
           .then(function () { val.replaceLoading = false; draw(); });
       }
       function selectFile(file) {
@@ -3445,16 +3471,25 @@
         var now = new Date().toISOString(), expected = row.modifie_le, file = val.replaceFile;
         var duration = val.replaceDuration > 0 ? val.replaceDuration : null;
         var previous = row.source_path;
-        var next = val.replaceChoice || val.replaceUploaded;
-        if (next && (next.path === previous || next.path.indexOf(folder + '/') !== 0 || !validName.test(next.path.slice(folder.length + 1)))) return;
+        var choice = val.replaceChoice, next = val.replaceUploaded || choice;
+        if (next && (next.path === previous || (!isDraftPath(next.path) && !isLibraryPath(next.path)))) return;
         val.busy = true; val.replaceNote = 'Enregistrement du remplacement…'; draw();
-        var replacement = next ? Promise.resolve(next) : Promise.resolve().then(function () {
+        var replacement = next && isDraftPath(next.path) ? Promise.resolve(next) : Promise.resolve().then(function () {
           if (!current()) throw new Error('Brouillon fermé.');
-          var ext = adminVideoFormat(file), bytes = new Uint8Array(16);
+          if (next && isLibraryPath(next.path)) {
+            if (val.replaceCopied && val.replaceCopied.from === next.path) return val.replaceCopied;
+            var ext = next.path.split('.').pop();
+            var copyPath = newDraftPath(next.title, ext);
+            return A.db(function (c) {
+              var bucket = c.storage.from('site');
+              return bucket.copy(next.path, copyPath).then(function (r) {
+                return r.error ? r : { data: { from:next.path, path:copyPath, url:bucket.getPublicUrl(copyPath).data.publicUrl } };
+              });
+            }).then(function (media) { val.replaceCopied = media; return media; });
+          }
+          var ext = adminVideoFormat(file);
           if (!ext || !file.size || file.size > ADMIN_VIDEO_MAX || !A.uploadArticleVideo) throw new Error('Fichier invalide.');
-          window.crypto.getRandomValues(bytes);
-          var nonce = Array.from(bytes, function (n) { return n.toString(16).padStart(2, '0'); }).join('');
-          var path = folder + '/admin-import-' + slug(file.name.replace(/\.[^.]+$/, '')) + '-' + nonce + '.' + ext;
+          var path = newDraftPath(file.name.replace(/\.[^.]+$/, ''), ext);
           return A.uploadArticleVideo(file, path, ADMIN_VIDEO_TYPES[ext], 'admin-draft-replacement:' + row.id, function (pc) {
             if (!current()) return;
             val.replaceNote = 'Import : ' + pc + ' %';
@@ -3469,7 +3504,7 @@
             var marker = '/storage/v1/object/public/site/';
             var ix = pathname.indexOf(marker);
             var actual = ix < 0 ? '' : pathname.slice(ix + marker.length);
-            if (actual.indexOf(folder + '/') !== 0 || !validName.test(actual.slice(folder.length + 1))) throw new Error('Adresse du fichier invalide.');
+            if (!isDraftPath(actual)) throw new Error('Adresse du fichier invalide.');
             // Le transport avec reprise peut avoir retrouvé le nom d'une tentative précédente.
             return (val.replaceUploaded = { path: actual, url: url });
           });
@@ -3487,7 +3522,7 @@
             row.source_path = media.path; row.url = media.url; row.duree_secondes = duration; row.modifie_le = now;
             val.file = null; val.finalUrl = ''; val.linkedFile = null;
             releaseDraftReplacePreview(val);
-            val.replaceOpen = false; val.replaceFile = null; val.replaceChoice = null; val.replaceUploaded = null; val.replaceListed = false;
+            val.replaceOpen = false; val.replaceFile = null; val.replaceChoice = null; val.replaceUploaded = null; val.replaceCopied = null;
             var pending = current() && Array.isArray(S.work) && S.work.find(function (x) { return x && x.id === row.id; });
             if (pending && !(window.CASA_VIDEOS || []).some(function (x) { return x && x.id === row.id; })) {
               Object.assign(pending, { url: media.url, dur: '' });
@@ -3501,7 +3536,7 @@
       var toggle = E('button', { type: 'button', class: 'cba-btn', disabled: val.busy, 'aria-expanded': String(!!val.replaceOpen), onclick: function () {
         val.replaceOpen = !val.replaceOpen;
         if (!val.replaceOpen) releaseDraftReplacePreview(val);
-        if (val.replaceOpen && !val.replaceListed) loadChoices(); else draw();
+        if (val.replaceOpen && !val.replaceLoading) loadChoices(); else draw();
       } }, val.replaceOpen ? 'Fermer le remplacement' : 'Remplacer la vidéo');
       if (!val.replaceOpen) return toggle;
       var choices = (val.replaceChoices || []).filter(function (x) { return x.path !== row.source_path; });
@@ -3511,7 +3546,7 @@
         val.replaceChoice = choices.find(function (x) { return x.path === path; }) || null;
         val.replaceFile = null; val.replaceUploaded = null; val.replaceDuration = null; val.replaceNote = ''; draw();
       } }, E('option', { value: '' }, 'Choisir dans les vidéos importées'), choices.map(function (x) {
-        return E('option', { value: x.path, selected: !!(val.replaceChoice && val.replaceChoice.path === x.path) }, x.title);
+        return E('option', { value: x.path, selected: !!(val.replaceChoice && val.replaceChoice.path === x.path) }, x.source + ' · ' + x.title);
       }));
       var input = E('input', { type: 'file', accept: 'video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm', disabled: val.busy, 'aria-label': 'Importer une autre vidéo', onchange: function (e) {
         var file = e.target.files && e.target.files[0]; e.target.value = ''; selectFile(file);
@@ -3528,17 +3563,18 @@
       } else releaseDraftReplacePreview(val);
       return E('section', { class: 'cba-card', 'aria-label': 'Remplacer la vidéo du brouillon', style: 'margin-top:.65rem;overflow-wrap:anywhere' },
         toggle,
-        E('p', { class: 'cba-sub' }, 'Choisissez une vidéo déjà importée ou un nouveau fichier MP4, MOV ou WebM (50 Mio maximum). Le titre et le texte du brouillon restent inchangés. Le fichier précédent n’est pas supprimé.'),
+        E('p', { class: 'cba-sub' }, 'Choisissez une vidéo envoyée depuis Vidéos ou Images, ou un nouveau fichier MP4, MOV ou WebM (50 Mio maximum). Le titre, le texte et l’ancien fichier restent inchangés.'),
         E('label', {}, 'Vidéo déjà importée ', select),
+        E('button', { type:'button', class:'cba-btn sm', disabled:val.busy || val.replaceLoading, onclick:loadChoices }, 'Actualiser les imports'),
         val.replaceLoading ? E('p', { role: 'status' }, 'Chargement des vidéos importées…') :
-          val.replaceError ? E('button', { type: 'button', class: 'cba-btn sm', onclick: loadChoices }, 'Réessayer la liste') :
+          val.replaceError ? E('p', { role:'status' }, 'Une partie de la liste est indisponible. Actualisez les imports pour réessayer.') :
             !choices.length ? E('p', {}, 'Aucune autre vidéo importée disponible.') : null,
         E('label', { style: 'display:block;margin:.45rem 0' }, 'Importer un autre fichier ', input),
         val.replaceFile ? E('p', {}, val.replaceFile.name) : null,
         previewUrl ? E('video', { src: previewUrl, controls: true, playsinline: true, preload: 'metadata', style: 'max-width:100%;width:320px;max-height:300px;display:block;background:#10283a',
           onloadedmetadata: function (e) { if (current() && Number.isFinite(e.target.duration) && e.target.duration > 0) val.replaceDuration = e.target.duration; } }) : null,
         val.replaceFile && !val.replaceUploaded ? E('p', { class: 'cba-note' }, 'Le nouveau fichier sera accessible à toute personne qui possède son lien après l’import. La fiche vidéo, elle, restera en brouillon.') : null,
-        E('button', { type: 'button', class: 'cba-btn pri', disabled: val.busy || (!val.replaceChoice && !val.replaceFile), onclick: replaceSource },
+        E('button', { type: 'button', class: 'cba-btn pri', disabled: val.busy || val.replaceLoading || (!val.replaceChoice && !val.replaceFile), onclick: replaceSource },
           val.replaceFile && !val.replaceUploaded ? 'Importer avec un lien public et remplacer' : 'Confirmer le remplacement'),
         E('p', { role: 'status', 'data-cba-video-replacement-status': '' }, val.replaceNote || ''));
     }
