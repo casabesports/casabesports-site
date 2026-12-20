@@ -4234,17 +4234,20 @@ html[data-decor="papier"] .art-txt { font-family: 'Source Serif 4', Georgia, ser
 /* album à vignettes */
 .card-perks { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 13rem),1fr)); gap: .45rem; }
 .card-perks sc-for { display: contents; }
-.card-perks button { display: grid; grid-template-columns: 30px minmax(0,1fr); align-content: center; gap: .1rem .55rem; min-height: 48px; padding: .48rem; background: var(--surface-2); color: var(--text); border: 1px solid var(--line); cursor: pointer; text-align: left; overflow-wrap: anywhere; }
+.card-perks button { display: grid; grid-template-columns: 68px minmax(0,1fr); align-content: center; gap: 3px 10px; min-height: 70px; padding: 8px; background: var(--surface-2); color: var(--text); border: 1px solid var(--line); cursor: pointer; text-align: left; overflow-wrap: anywhere; }
 .card-perks button:is(:hover,:focus-visible) { border-color: var(--gold-text); }
-.card-perks .ttl { grid-row: span 2; display: grid; place-items: center; align-self: center; height: 30px; color: #fff; font-size: 14px; }
+.card-perks .perk-logo { display: flex; grid-row: span 2; align-self: center; align-items: center; justify-content: center; height: 50px; padding: 3px; }
+.card-perks .perk-logo[hidden] { display: none; }
+.card-perks img { width: 100%; height: 100%; object-fit: contain; }
+.card-perks button:not(:has(.perk-logo:not([hidden]))) { grid-template-columns: minmax(0,1fr); }
 .card-perks strong { font-size: 13px; font-weight: 800; line-height: 1.25; }
-.card-perks .cond { font-size: 11px; }
+.card-perks .cond { font-size: 10px; letter-spacing: .07em; }
 .card-perks .perk-info { grid-column: 1/-1; color: var(--text-2); font-size: 12px; line-height: 1.3; }
 .card-perks .perk-info:empty { display: none; }
 @media(max-width: 520px) {
   .card-perks { grid-template-columns: repeat(auto-fit,minmax(min(100%, 8.6rem),1fr)); }
-  .card-perks button { grid-template-columns: 22px minmax(0,1fr); column-gap: .35rem; padding: .38rem; }
-  .card-perks .ttl { height: 22px; font-size: 12px; }
+  .card-perks button { grid-template-columns: minmax(0,1fr); text-align: center; align-content: start; padding: 7px; gap: 4px; }
+  .card-perks .perk-logo { grid-row: auto; height: 48px; margin-bottom: 2px; }
 }
 .al-head { display: flex; justify-content: space-between; align-items: baseline; gap: .6rem; flex-wrap: wrap; }
 .al-cpt { font-size: 13px; color: var(--muted); }
@@ -12280,7 +12283,7 @@ img, video, canvas, svg { max-width: 100%; }
             <div class="card-perks">
               <sc-for list="{{chMe.perks}}" as="pk" hint-placeholder-count="3">
                 <button type="button" onClick="{{pk.open}}">
-                  <span class="ttl" style="background: {{pk.color}}">{{pk.mono}}</span>
+                  <sc-if value="{{pk.hasLogo}}" hint-placeholder-val="{{ false }}"><span class="perk-logo" style="background: {{pk.logoFond}}"><img src="{{pk.logo}}" data-partner="{{pk.id}}" alt="" referrerpolicy="no-referrer"></span></sc-if>
                   <strong>{{pk.name}}</strong>
                   <span class="cond" style="color: {{pk.stColor}}">{{pk.status}}</span>
                   <span class="perk-info">{{pk.perk}}</span>
