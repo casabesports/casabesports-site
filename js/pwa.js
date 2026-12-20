@@ -131,6 +131,121 @@
   window.CasaPWA.version = MAJ.version;
   window.CasaPWA.verifierMiseAJour = function () { MAJ.verifier(true); };
 
+
+  /* ---------- Tirer pour actualiser : application installée ou ouverture explicite en mode app ---------- */
+  var PARAM_ACTU = '__cb_pull';
+  var adresseActu = new URL(location.href);
+  if (adresseActu.searchParams.has(PARAM_ACTU)) {
+    adresseActu.searchParams.delete(PARAM_ACTU);
+    try { history.replaceState(history.state, '', adresseActu.href); } catch (er) {}
+  }
+  if ((installee() || adresseActu.searchParams.get('app') === '1') && ('ontouchstart' in window || navigator.maxTouchPoints > 0)) {
+    (function () {
+      var SEUIL = 82;
+      var racine = document.documentElement;
+      var geste = null, badge = null, etiquette = null, picto = null, message = '', minuterie = null, enCours = false;
+      var aReduire = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var zones = '[role="dialog"], form, input, textarea, select, [contenteditable]:not([contenteditable="false"]), '
+        + '.art-gallery-track, .leaflet-container, canvas, video, audio, iframe, [data-no-pull-refresh]';
+      // Dans l'application seulement, évite qu'un éventuel rafraîchissement natif se lance en parallèle.
+      racine.style.overscrollBehaviorY = 'contain';
+
+      function enHaut() {
+        var zone = document.scrollingElement || racine;
+        return Math.max(window.scrollY || 0, zone.scrollTop || 0) <= 1;
+      }
+      function ecritureOuDialogue() {
+        var champ = document.activeElement;
+        return /^(admin|studio|checkout|order|account)$/.test(racine.getAttribute('data-cb-view') || '')
+          || /^#\/(?:admin|studio|checkout|order|account)(?:\/|$)/.test(location.hash)
+          || !!(champ && champ.matches && (champ.matches('input,textarea,select') || champ.isContentEditable))
+          || !!document.querySelector('[aria-modal="true"], body.rt-on, body.rt-drag');
+      }
+      function zoneInterne(el) {
+        if (!el || !el.closest || el.closest(zones)) return true;
+        var corps = document.body, scroll = document.scrollingElement;
+        for (; el && el !== corps && el !== racine && el !== scroll; el = el.parentElement) {
+          var style = window.getComputedStyle(el);
+          if ((/(auto|scroll|overlay)/.test(style.overflowY) && el.scrollHeight > el.clientHeight + 1)
+            || (/(auto|scroll|overlay)/.test(style.overflowX) && el.scrollWidth > el.clientWidth + 1)) return true;
+        }
+        return false;
+      }
+      function afficher(texte, distance, signe) {
+        if (!badge) {
+          badge = document.createElement('div');
+          badge.style.cssText = 'position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top,0px));z-index:2147482000;'
+            + 'display:flex;align-items:center;gap:.45rem;pointer-events:none;box-sizing:border-box;'
+            + 'width:max-content;max-width:calc(100vw - 24px);padding:.55rem .85rem;border:1px solid #fff4;border-radius:20px;'
+            + 'background:#10283a;color:#fff;font:700 13px/1.35 system-ui,sans-serif;box-shadow:0 3px 14px #0004';
+          badge.setAttribute('role', 'status');
+          picto = document.createElement('span'); picto.setAttribute('aria-hidden', 'true');
+          etiquette = document.createElement('span');
+          badge.appendChild(picto); badge.appendChild(etiquette);
+          document.body.appendChild(badge);
+        }
+        if (minuterie) clearTimeout(minuterie);
+        badge.style.display = 'flex';
+        badge.style.transform = 'translate(-50%,' + (aReduire ? 0 : Math.round(Math.min(distance, 110) * 0.19)) + 'px)';
+        if (message !== texte) { message = texte; etiquette.textContent = texte; picto.textContent = signe; }
+      }
+      function masquer() {
+        if (badge) { badge.style.display = 'none'; etiquette.textContent = ''; message = ''; }
+      }
+      function annuler() { geste = null; if (!enCours) masquer(); }
+
+      window.addEventListener('touchstart', function (e) {
+        if (enCours) return;
+        if (e.touches.length !== 1 || !enHaut() || ecritureOuDialogue() || zoneInterne(e.target)) { annuler(); return; }
+        var t = e.touches[0];
+        // Les bords de l'écran restent réservés aux gestes de navigation de l'appareil.
+        if (t.clientX < 16 || t.clientX > window.innerWidth - 16) return;
+        geste = { x: t.clientX, y: t.clientY, id: t.identifier, axe: false, pret: false };
+      }, { passive: true, capture: true });
+      window.addEventListener('touchmove', function (e) {
+        if (!geste) return;
+        var t = e.touches[0];
+        if (e.touches.length !== 1 || !t || t.identifier !== geste.id || !enHaut() || ecritureOuDialogue()) { annuler(); return; }
+        var dx = Math.abs(t.clientX - geste.x), dy = t.clientY - geste.y;
+        if (!geste.axe) {
+          if (dx < 9 && Math.abs(dy) < 9) return;
+          if (dy < 0 || dx > dy * .72) { annuler(); return; }
+          geste.axe = true;
+        }
+        if (e.cancelable) e.preventDefault();
+        geste.pret = dy >= SEUIL;
+        if (dy < 9) { masquer(); return; }
+        afficher(geste.pret ? 'Relâchez pour actualiser' : 'Tirez pour actualiser', dy, geste.pret ? '↑' : '↓');
+      }, { passive: false, capture: true });
+      window.addEventListener('touchend', function (e) {
+        if (!geste) return;
+        var fin = Array.prototype.find.call(e.changedTouches, function (t) { return t.identifier === geste.id; });
+        var pret = fin && geste.pret && fin.clientY - geste.y >= SEUIL && e.touches.length === 0;
+        geste = null;
+        if (!pret || !enHaut() || ecritureOuDialogue()) { masquer(); return; }
+        if (navigator.onLine === false) {
+          afficher('Hors connexion', 0, '↻');
+          minuterie = setTimeout(masquer, 1800);
+          return;
+        }
+        enCours = true;
+        afficher('Actualisation…', SEUIL, '↻');
+        setTimeout(function () {
+          if (ecritureOuDialogue()) { enCours = false; masquer(); return; }
+          if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+            var url = new URL(location.href);
+            url.searchParams.set(PARAM_ACTU, '1');
+            location.replace(url.href);
+          } else location.reload();
+        }, 100);
+      }, { passive: true, capture: true });
+      window.addEventListener('touchcancel', annuler, { passive: true, capture: true });
+      window.addEventListener('pageshow', function (e) {
+        if (e.persisted) { enCours = false; annuler(); }
+      });
+    })();
+  }
+
   if ('serviceWorker' in navigator && window.isSecureContext) {
     // Clic sur une notification alors que le site est déjà ouvert : on va à la page annoncée
     navigator.serviceWorker.addEventListener('message', function (e) {

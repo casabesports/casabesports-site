@@ -59,6 +59,22 @@ self.addEventListener('fetch', (e) => {
   // la dernière copie s'affiche tout de suite et la page fraîche est quand même gardée pour la prochaine ouverture.
   // Sans réseau : la dernière copie, sinon la page « hors ligne ».
   if (req.mode === 'navigate') {
+
+    // Actualisation demandée par geste : attendre vraiment le réseau (la lecture ordinaire garde son
+    // raccourci de 1,2 s), tout en restant utilisable si la connexion a disparu.
+    if (url.searchParams.has('__cb_pull')) {
+      const propre = new URL(url.href);
+      propre.searchParams.delete('__cb_pull');
+      const ctrl = new AbortController();
+      const delai = setTimeout(() => ctrl.abort(), 7500);
+      e.respondWith(fetch(req, { cache: 'no-store', signal: ctrl.signal }).then((res) => {
+        if (res.status >= 500) throw new Error('Serveur indisponible');
+        garder(propre.href, res);
+        return res;
+      }).catch(async () => (await caches.match(propre.href) || await caches.match('/') || await caches.match('/hors-ligne.html') || Response.error()))
+        .finally(() => clearTimeout(delai)));
+      return;
+    }
     const reseau = fetch(req, { cache: 'no-cache' }).catch(() => fetch(req)).then((res) => { garder(req, res); return res; });
     e.waitUntil(reseau.catch(() => {}));
     const copie = () => caches.match(req, { ignoreSearch: true }).then((r) => r || caches.match('/'));
