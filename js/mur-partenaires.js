@@ -7,6 +7,7 @@
  *   Un logo déjà blanc sur fond transparent (champ « murImage » de l'admin) est gardé tel quel.
  * window.CasaMur.canvasBlanc(image) : la même chose sur une image déjà chargée (pour l'export en affiche, js/sponsors.js).
  * window.CasaMur.motif(liste, colonnes, rangs) : la place de chaque logo dans le motif en quinconce.
+ * Un logo venant d'un autre site qui interdit la lecture de ses pixels est relu par le site (/api/logo, functions/api/logo.js).
  * Chaque partenaire ajouté dans l'admin (Contenus du site › Partenaires) entre donc tout seul dans le motif.
  */
 (function () {
@@ -27,6 +28,14 @@
     var d;
     try { d = x.getImageData(0, 0, w, h); } catch (e) { return null; } // image d'un autre site sans autorisation
     var p = d.data, i;
+    if (garder) {
+      // « logo déjà blanc » fourni dans l'admin : gardé tel quel seulement s'il est vraiment clair sur fond transparent ;
+      // sinon (logo en couleur ou sur fond plein) il est passé en blanc comme les autres, pour rester visible sur le bleu nuit.
+      var nc = 0, sc = 0, opaques = 0;
+      for (i = 0; i < p.length; i += 16) { if (p[i + 3] > 128) { nc++; sc += lum(p[i], p[i + 1], p[i + 2]); } }
+      for (i = 0; i < p.length; i += 4) if (p[i + 3] > 200) opaques++;
+      if (!nc || sc / nc < 0.62 || opaques / (p.length / 4) > 0.92) garder = false;
+    }
     if (!garder) {
       // 1. le fond : les pixels du bord. Opaques → fond plein (on prend sa couleur) ; transparents → fond deviné
       var bord = 0, plein = 0, sr = 0, sg = 0, sb = 0;
@@ -68,6 +77,21 @@
       im.src = src;
     });
   }
+  // Logo d'un autre site : la plupart (Wix, Google, sites de commerçants…) interdisent de lire leurs pixels depuis notre adresse,
+  // ce qui empêche de passer le logo en blanc. On le relit alors depuis le site lui-même (fonction functions/api/logo.js).
+  function externe(src) { return /^https?:/i.test(src) && src.indexOf(location.origin) !== 0; }
+  function viaSite(src) { return '/api/logo?u=' + encodeURIComponent(src); }
+  // Charge l'image de façon à pouvoir lire ses pixels : directement, sinon par le site. lisible(im) dit si c'est bon.
+  function chargeLisible(src, lisible) {
+    return charge(src).then(function (im) {
+      if (im && (!lisible || lisible(im))) return im;
+      if (!externe(src)) return im;
+      return charge(viaSite(src)).then(function (im2) { return im2 || im; });
+    });
+  }
+  function pixelsLisibles(im) {
+    try { var c = document.createElement('canvas'); c.width = c.height = 1; var x = c.getContext('2d'); x.drawImage(im, 0, 0, 1, 1); x.getImageData(0, 0, 1, 1); return true; } catch (e) { return false; }
+  }
 
   // src → data URL du logo en blanc. quandPret() est appelé une fois la conversion faite (pour redessiner la page).
   function blanc(src, quandPret, garder) {
@@ -76,7 +100,7 @@
     if (cle in cache) return cache[cle];
     if (!attente[cle]) {
       attente[cle] = [];
-      charge(src).then(function (im) {
+      chargeLisible(src, pixelsLisibles).then(function (im) {
         var c = im ? canvasBlanc(im, garder) : null, url = null;
         try { url = c ? c.toDataURL('image/png') : null; } catch (e) { url = null; }
         cache[cle] = url || false; // false : pas de version blanche possible → le nom s'affiche en lettres blanches
@@ -107,5 +131,5 @@
     return out;
   }
 
-  window.CasaMur = { blanc: blanc, canvasBlanc: canvasBlanc, motif: motif };
+  window.CasaMur = { blanc: blanc, canvasBlanc: canvasBlanc, motif: motif, chargeLisible: chargeLisible, pixelsLisibles: pixelsLisibles };
 })();

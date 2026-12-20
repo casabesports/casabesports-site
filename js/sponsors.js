@@ -149,7 +149,7 @@
     var logos = {};
     return polices().then(function () {
       var CM = window.CasaMur, blanc = function (im, garder) { return im && CM ? CM.canvasBlanc(im, garder) : null; };
-    return Promise.all([chargeImage('assets/logo-be-transparent.svg').then(function (im) { logos.be = blanc(im, true); })].concat(parts.map(function (p) { return chargeImage(p.murImage || p.logo).then(function (im) { logos[p.id] = blanc(im, !!p.murImage); }); })));
+    return Promise.all([chargeImage('assets/logo-be-transparent.svg').then(function (im) { logos.be = blanc(im, true); })].concat(parts.map(function (p) { return (CM && CM.chargeLisible ? CM.chargeLisible(p.murImage || p.logo, CM.pixelsLisibles) : chargeImage(p.murImage || p.logo)).then(function (im) { logos[p.id] = blanc(im, !!p.murImage); }); })));
     }).then(function () {
       var ops = mise(parts, F, logos, mesure), nom = 'partenaires-casa-besports-' + o.format;
       if (type === 'svg') { telecharger(svgDe(ops, F), nom + '.svg'); return; }
