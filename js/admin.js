@@ -240,35 +240,35 @@
     '.cba-in{width:100%;border:1.5px solid var(--line,#ccc);background:var(--surface,#fff);color:var(--text,#111);padding:.55rem .65rem;font:inherit;min-height:40px}' +
     'textarea.cba-in{min-height:90px;resize:vertical;line-height:1.45}' +
     '.cba-lbl{display:block;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted,#666);margin:.7rem 0 .25rem}' +
-    `#cba .cba-body.be-mail{
+    `#cba .cba-body.be-glass{
  --ink:#fff;--text:#f6fafc;--text-2:#e1edf6;--muted:#c0d3de;--line:#ffffff24;--line-2:#ffffff4d;--surface:#0b213766;--surface-2:#bddff114;--danger:#ffb5af;--acc:#ffc252;--on-acc:#0b2135;--gold-text:#ffc252;color-scheme:dark;color:var(--text);
- background:radial-gradient(ellipse at 86% 20%,#427eb56b,transparent 52%),radial-gradient(ellipse at 7% 84%,#168c7566,transparent 50%),radial-gradient(ellipse at 92% 93%,#feb54448,transparent 34%),linear-gradient(180deg,#071929 0%,#102d48e8 40%,#041529a6 85%,#061521c4 100%),url(/assets/gz_foule.jpg) center bottom/cover no-repeat,#081f32
+ background:radial-gradient(ellipse at 86% 20%,#427eb56b,transparent 52%),radial-gradient(ellipse at 7% 84%,#168c7566,transparent 50%),radial-gradient(ellipse at 92% 93%,#feb54448,transparent 34%),linear-gradient(180deg,#071929 0%,#102d48e8 40%,#041529a6 85%,#061521c4 100%),var(--cba-photo,none) center bottom/cover no-repeat,#081f32
 }
-#cba .be-mail .be-inbox{align-items:start;gap:clamp(14px,1.6vw,28px);overflow-wrap:anywhere}
+#cba .be-glass .be-inbox{align-items:start;gap:clamp(14px,1.6vw,28px);overflow-wrap:anywhere}
 #cba .be-inbox>div{min-width:0}
-#cba .be-mail .be-inbox>div:first-child,#cba .be-mail .cba-card{
- background:linear-gradient(135deg,#203e56a8,#071a2bbd);border:1px solid #d5f1ff40;border-radius:20px;box-shadow:0 12px 34px #020e1e33,inset 0 1px #ffffff12;
+#cba .be-glass .be-inbox>div:first-child,#cba .be-glass .cba-card{
+ background:linear-gradient(135deg,#203e56a8,#071a2bbd);border:1px solid #d5f1ff40;border-radius:5px;box-shadow:0 12px 34px #020e1e33,inset 0 1px #ffffff12;
  backdrop-filter:blur(19px) saturate(135%);-webkit-backdrop-filter:blur(19px) saturate(135%);padding:clamp(14px,1.4vw,24px)
 }
-#cba .be-mail .cba-list{border:0;border-radius:12px;margin:1rem 0}
-#cba .be-mail .cba-it{background:#04132335;padding:.9rem 1rem}
-#cba .be-mail .cba-it:hover,#cba .be-mail .cba-chip:hover{background:#87bbeb28}
-#cba .be-mail .cba-it.on{background:#547da65c;box-shadow:inset 4px 0 #ffc252}
-#cba .be-mail .cba-it .m{line-height:1.45}
-#cba .be-mail .cba-in,#cba .be-mail .cba-btn,#cba .be-mail .cba-chip,#cba .be-mail .cba-msg{border-radius:9px}
-#cba .be-mail .cba-btn:not(.pri):not(.dan){background:#ffffff0d;color:white}
-#cba .be-mail .cba-btn.dan:hover:not([disabled]){color:#351410}
-#cba .be-mail .cba-chip[aria-pressed=true]{background:#e8f4ff;color:#10283a;border-color:transparent}
-#cba .be-mail .cba-fil-m{border-radius:12px;border-left-color:#f6b94a}
-#cba .be-mail .cba-fil-m.is-env{border-left-color:#60d4b8}
-#cba .be-mail .cba-msg{background:#d5ebff0e;color:#fff}
-#cba .be-mail .cba-in::placeholder{color:#c3d6e4;opacity:1}
-#cba .be-mail .cba-dot{position:static;min-width:9px;padding:0;background:#ffc252}
-#cba .be-mail .be-inbox .cba-ab-f{flex-wrap:wrap;overflow:visible}
-#cba .be-mail a{color:#ffcf77}
-#cba .be-mail .cba-it:focus-visible{outline:2px solid #ffc252;outline-offset:-3px}
-@media(max-width:899px){#cba .be-mail .cba-list{max-height:34vh}#cba .be-mail .cba-row>*{min-width:0;max-width:100%}}
-@media(prefers-reduced-transparency:reduce){#cba .be-mail .be-inbox>div:first-child,#cba .be-mail .cba-card{background:#10283a}}
+#cba .be-glass .cba-list{border:0;border-radius:12px;margin:1rem 0}
+#cba .be-glass .cba-it{background:#04132335;padding:.9rem 1rem}
+#cba .be-glass .cba-it:hover,#cba .be-glass .cba-chip:hover{background:#87bbeb28}
+#cba .be-glass .cba-it.on{background:#547da65c;box-shadow:inset 4px 0 #ffc252}
+#cba .be-glass .cba-it .m{line-height:1.45}
+#cba .be-glass .cba-in,#cba .be-glass .cba-btn,#cba .be-glass .cba-chip,#cba .be-glass .cba-msg{border-radius:9px}
+#cba .be-glass .cba-btn:not(.pri):not(.dan){background:#ffffff0d;color:white}
+#cba .be-glass .cba-btn.dan:hover:not([disabled]){color:#351410}
+#cba .be-glass .cba-chip[aria-pressed=true]{background:#e8f4ff;color:#10283a;border-color:transparent}
+#cba .be-glass .cba-fil-m{border-radius:12px;border-left-color:#f6b94a}
+#cba .be-glass .cba-fil-m.is-env{border-left-color:#60d4b8}
+#cba .be-glass .cba-msg{background:#d5ebff0e;color:#fff}
+#cba .be-glass .cba-in::placeholder{color:#c3d6e4;opacity:1}
+#cba .be-glass .cba-dot{position:static;min-width:9px;padding:0;background:#ffc252}
+#cba .be-glass .be-inbox .cba-ab-f{flex-wrap:wrap;overflow:visible}
+#cba .be-glass a{color:#ffcf77}
+#cba .be-glass .cba-it:focus-visible{outline:2px solid #ffc252;outline-offset:-3px}
+@media(max-width:899px){#cba .be-glass .cba-list{max-height:34vh}#cba .be-glass .cba-row>*{min-width:0;max-width:100%}}
+@media(prefers-reduced-transparency:reduce){#cba .be-glass .be-inbox>div:first-child,#cba .be-glass .cba-card{background:#10283a}}
 ` +
     '.cba-split{display:grid;grid-template-columns:1fr;gap:1rem}' +
     '@media(min-width:900px){.cba-split{grid-template-columns:minmax(300px,380px) 1fr}}' +
@@ -511,6 +511,118 @@
     '#cba .cba-artl>.cba-tools{flex-basis:100%;margin-left:0}' +
     '#cba .cba-artl>.cba-tools>.cba-btn.pri{flex:1}}';
 
+  // Un décor par onglet. Les images personnelles ne quittent pas le navigateur.
+  var decors = {
+    msg:['gz_foule','Tribunes'], content:['gz_cover','Terrain'], sport:['a_fceh','Match'],
+    direct:['gz_duel','Duel'], img:['a_photographe','Photographes'], subs:['img_11c2b62b','Supporters'],
+    cloud:['hero','Cotentin'], carnet:['a_benevoles','Bénévoles'], parts:['v_arbitre','Partenaires'],
+    clics:['ph_hoodie_signature','Boutique'], notif:['gz_scarf','Écharpe'], diapos:['a_bluesquad','Basket'],
+    valid:['gz_benevole','Bord du terrain'], team:['img_4994dc60','Équipe'], help:['v_digosville','Club']
+  };
+  var cacheFonds = new Map(), baseFonds;
+  function cleFond(tab) { return JSON.stringify([A.user && A.user.id || 'local', tab]); }
+  function stockFond(key, value) {
+    var lecture = value === undefined;
+    if (!baseFonds) baseFonds = new Promise(function (resolve, reject) {
+      var req = indexedDB.open('casa-admin-apparence', 1);
+      req.onupgradeneeded = function () { req.result.createObjectStore('fonds'); };
+      req.onsuccess = function () { resolve(req.result); };
+      req.onerror = function () { reject(req.error); };
+    });
+    return baseFonds.then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var tx = db.transaction('fonds', lecture ? 'readonly' : 'readwrite'), store = tx.objectStore('fonds');
+        var req = lecture ? store.get(key) : value === null ? store.delete(key) : store.put(value,key);
+        tx.oncomplete = function () { resolve(req.result); };
+        tx.onabort = function () { reject(tx.error); };
+      });
+    });
+  }
+  function decorURL(tab, value) {
+    if (value === 'uni') return '';
+    if (typeof value === 'string' && /^data:image\/(jpeg|png|webp);base64,[a-zA-Z0-9+/=]+$/.test(value)) return value;
+    return 'assets/' + (Object.prototype.hasOwnProperty.call(decors,value) ? decors[value] : decors[tab])[0] + '.jpg';
+  }
+  function peindreFond(el, tab, value) {
+    var url = decorURL(tab,value);
+    el.style.setProperty('--cba-photo', url ? 'url("' + url + '")' : 'none');
+  }
+  function chargerFond(el, tab) {
+    var key = cleFond(tab);
+    peindreFond(el,tab,cacheFonds.get(key));
+    if (!cacheFonds.has(key)) stockFond(key).then(function (value) {
+      if (!cacheFonds.has(key)) cacheFonds.set(key,value || null);
+      if (el === body) peindreFond(el,tab,cacheFonds.get(key));
+    }).catch(function () {});
+  }
+  function choisirFond(tab, titre) {
+    var key = cleFond(tab), pending = false;
+    var status = E('p',{role:'status'},'Ce choix reste sur ce navigateur pour votre compte.');
+    var dlg = E('dialog',{class:'be-picker cba-keep','aria-labelledby':'be-fond-titre'});
+    function fermer() { dlg.close(); dlg.remove(); }
+    dlg.oncancel = function (e) { e.preventDefault(); fermer(); };
+    dlg.onkeydown = function (e) { if (e.key === 'Escape') e.stopPropagation(); };
+    function appliquer(value) {
+      if (pending || !dlg.open || key !== cleFond(tab)) return;
+      pending = true;
+      stockFond(key,value).then(function () {
+        cacheFonds.set(key,value);
+        if (S.tab === tab && key === cleFond(tab) && body) peindreFond(body,tab,value);
+        fermer();
+      }).catch(function () { pending = false; status.textContent = 'Enregistrement impossible. Vérifiez le stockage du navigateur.'; });
+    }
+    var fichier = E('input',{type:'file',accept:'image/jpeg,image/png,image/webp',hidden:true,onchange:function () {
+      var photo = fichier.files[0]; fichier.value = '';
+      if (!photo) return;
+      if (!/^image\/(jpeg|png|webp)$/.test(photo.type) || photo.size > 12*1024*1024) {
+        status.textContent = 'Choisissez un JPEG, PNG ou WebP de 12 Mo maximum.'; return;
+      }
+      var reader = new FileReader();
+      reader.onerror = function () { status.textContent = 'Fichier illisible.'; };
+      reader.onload = function () {
+        var img = new Image();
+        img.onerror = reader.onerror;
+        img.onload = function () { appliquer(reader.result); };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(photo);
+    }});
+    function action(label,fn) { return E('button',{type:'button',class:'cba-x',onclick:fn},label); }
+    add(dlg,[E('div',{class:'cba-row',style:'justify-content:space-between'},E('strong',{id:'be-fond-titre'},'Arrière-plan · '+titre),action('Fermer',fermer)),
+      status, fichier, E('div',{class:'cba-row'},action('Importer ma photo',function () { fichier.click(); }),action('Sans photo',function () { appliquer('uni'); }),action('Fond par défaut',function () { appliquer(null); })),
+      E('div',{class:'be-picks'},Object.keys(decors).map(function (k) {
+        return E('button',{type:'button',onclick:function () { appliquer(k); }},
+          E('img',{src:decorURL(k,null),alt:''}),decors[k][1]);
+      }))]);
+    root.appendChild(dlg); dlg.showModal();
+  }
+  CSS += `
+#cba .cba-top .cba-burger .cba-dot{height:16px;min-width:16px;width:auto;line-height:16px;border-radius:3px;background:#ffc252}
+#cba .be-glass :is(.cba-btn,.cba-in,.cba-chip,.cba-msg,.cba-fil-m,.cba-list,.cba-ab,.cba-how,.cba-sec,.cba-card),#cba .be-glass .be-inbox>div:first-child,#cba .cba-top button{border-radius:4px}
+#cba .be-glass .cba-wrap .cba-card{border-radius:5px}
+#cba .be-glass .cba-sec,#cba .be-glass .cba-ed details,#cba .be-glass .cba-how,#cba .be-glass .cba-ab{background:linear-gradient(130deg,#19384fd9,#061a2cdc);border-color:#d5f1ff38;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+#cba .be-glass .cba-sec:hover{border-color:#ffc252}
+#cba .be-glass .cba-sec-go,#cba .be-glass .cba-how-b{color:#ffcb6e}
+#cba .be-glass :is(select option,select optgroup){background:#112e43;color:#fff}
+#cba .be-glass .cba-in{background:#071d30bb}
+#cba .be-glass .cba-msg,#cba .be-glass .cba-ed .inner{color:#f5fbff}
+#cba .be-glass .cba-act{background:#0b2136f5}
+#cba .be-glass .cba-ed details details{backdrop-filter:none;-webkit-backdrop-filter:none;background:#0e293d}
+#cba .be-glass .cba-ab-t small{color:var(--muted)}
+#cba .be-glass .cba-btn.pri:hover:not([disabled]){background:#ffe0a2;color:#10283a}
+#cba .be-picker{width:min(720px,94vw);max-height:88dvh;overflow:auto;background:#10283a;color:white;border:1px solid #7693a9;border-top:3px solid #ffc252;border-radius:5px;padding:20px;margin:auto}
+#cba .be-picker::backdrop{background:#041323b5;backdrop-filter:blur(6px)}
+#cba .be-picker strong{font-size:1.35rem}
+#cba .be-picker p{color:#d8e6f4;margin:12px 0}
+#cba .be-picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(117px,100%),1fr));gap:10px;margin-top:18px}
+#cba .be-picks button{background:#19384e;color:white;font:inherit;font-size:14px;padding:0 0 7px;cursor:pointer;border:1px solid #ffffff36;border-radius:3px;overflow:hidden}
+#cba .be-picks img{display:block;width:100%;height:78px;object-fit:cover;margin-bottom:8px}
+#cba .be-picks button:is(:hover,:focus-visible){border-color:#ffc252;color:#ffc252}
+#cba .be-choose{color:#ffcd71}
+@media(max-width:600px){#cba .cba-top{gap:6px;padding-inline:8px}#cba .cba-brand-t{display:none}#cba .cba-cur{font-size:12px}#cba .cba-x{padding-inline:7px}}
+@media(prefers-reduced-transparency:reduce){#cba .be-glass :is(.cba-sec,.cba-how,.cba-ed details,.cba-ab){background:#10283a}}
+`;
+
   // ---------- ouverture ----------
   function isAdmin() { return !!(window.CasaSite && window.CasaSite.state && window.CasaSite.state.role === 'admin'); }
   function open() {
@@ -601,6 +713,7 @@
         E('span', { class: 'cba-burger-i', 'aria-hidden': 'true' }, E('i'), E('i'), E('i')), alerts ? E('span', { class: 'cba-dot' }, String(alerts)) : null),
       E('span', { class: 'cba-brand' }, E('img', { src: 'assets/logo-be.svg', alt: 'BE+', width: '54', height: '32' }), E('span', { class: 'cba-brand-t' }, 'Administration')),
       E('span', { class: 'cba-cur' }, cur[1]),
+      E('button',{type:'button', class:'cba-x be-choose',title:'Changer le fond de cette rubrique',onclick:function () { choisirFond(cur[0],cur[1]); }}, 'Fond'),
       E('button', { type: 'button', class: 'cba-x', onclick: function () { close(); } }, 'Voir le site ✕')));
     var recents = recentsCasa().map(function (k) {
       var tab = tabs.find(function (t) { return 'tab:' + t[0] === k; });
@@ -628,7 +741,8 @@
     add(main, side);
     if (S.side) add(main, E('div', { class: 'cba-ov', 'aria-hidden': 'true', onclick: fermerSide }));
     add(root, main);
-    body = E('div', { class: 'cba-body' + (S.tab === 'msg' ? ' be-mail' : '') });
+    body = E('div', { class: 'cba-body be-glass' });
+    chargerFond(body,S.tab);
     var w = E('div', { class: 'cba-wrap' });
     if (S.setup === 'sql') add(w, E('div', { class: 'cba-note' }, E('strong', {}, 'Une étape à faire une seule fois. '), 'La base de l’espace administrateur n’est pas encore installée : ouvrez Supabase › SQL Editor › New query, collez le contenu du fichier supabase/administration.sql du dépôt, puis cliquez « Run ». Rechargez ensuite cette page. (Guide : docs/ESPACE-ADMIN.md)'));
     else if (S.setup === 'norole') add(w, E('div', { class: 'cba-note' }, 'Votre compte n’est pas reconnu comme administrateur par Supabase : vérifiez que votre adresse e-mail est confirmée et qu’elle figure dans la table « equipe » avec le rôle admin.'));
