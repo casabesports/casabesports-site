@@ -10,6 +10,9 @@ Les livres se gèrent dans l'espace administrateur : **Contenus du site › Bibl
   - **Gratuit** : « Lire » et « Télécharger gratuitement », pour tout le monde, sans compte.
   - **Payant, vendu par Casa Besports** : « Acheter · 4,90 € » → paiement par carte (Stripe, comme la boutique).
     Le livre arrive ensuite dans **Mes livres**, sur tous les appareils où la personne est connectée.
+    Une fois acheté, la fiche montre **« Lire »** (ouvre le livre dans un nouvel onglet) et **« Télécharger »**
+    (enregistre le PDF ou l'EPUB sur l'appareil : Téléchargements sur ordinateur et Android, app Fichiers sur iPhone),
+    autant de fois que voulu, sur chaque appareil connecté au compte. Le lien vers le fichier protégé est personnel et valable 1 heure.
   - **Payant, vendu ailleurs** : « Acheter chez l'éditeur » ouvre la page de l'éditeur ou de la librairie.
 - Sans couverture, une couverture BE+ (bleu nuit et or, titre en League Spartan) est créée toute seule.
 
