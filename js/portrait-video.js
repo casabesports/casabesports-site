@@ -135,6 +135,19 @@
       if (!players.has(video)) bind(video);
     });
   }
+  // Les liens natifs connus proposent le même lecteur ; conserver leur href en repli.
+  app.addEventListener('click', function (e) {
+    if (!query.matches || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+    var link = e.target.closest && e.target.closest('a[data-be-story-link]');
+    if (!link || link.hasAttribute('download')) return;
+    var locationBox = link.closest(link.getAttribute('data-be-story-link') === 'article' ? '.rx-artvideo' : '[data-be-story-detail-page]');
+    var player = locationBox && locationBox.querySelector('video[data-be-portrait-video]');
+    var item = player && players.get(player);
+    if (!item || !item.portrait || !item.stage.isConnected || player.src !== link.href) return;
+    e.preventDefault();
+    open(item);
+    if (player.paused) { try { var playing = player.play(); if (playing && playing.catch) playing.catch(function () {}); } catch (_) {} }
+  });
   document.addEventListener('keydown', function (e) {
     if (!expanded) return;
     var item = expanded;
