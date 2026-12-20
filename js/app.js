@@ -832,7 +832,7 @@ class Component extends DCLogic {
     if (r === 'club') { const cl = this.data().clubs.find((c) => c.id === this.state.clubRoleId) || this.data().clubs[0] || { name: 'club' }; return { name: 'Correspondant ' + cl.name, first: 'Correspondant', role: 'club', roleLabel: 'Correspondant de club · ' + cl.name }; }
     return { name: 'Visiteur', first: 'Visiteur', role: null, roleLabel: '' };
   }
-  blocksOf(body) {
+  blocksOf(body, galleryAtEnd = false) {
     const out = [];
     (body || '').split(/\n\s*\n/).forEach((chunk) => {
       const lines = chunk.split('\n').map((l) => l.trim()).filter(Boolean);
@@ -850,6 +850,28 @@ class Component extends DCLogic {
       });
     });
     out.forEach((b) => { b.cls = ''; }); const p1 = out.find((b) => b.isP); if (p1) p1.cls = 'art-p1';
+    if (galleryAtEnd) {
+      let start = out.length;
+      while (start && out[start - 1].isImg) start--;
+      if (out.length - start > 1) {
+        const count = out.length - start;
+        const gallery = out.splice(start).map((photo, i) => Object.assign({}, photo, { position: (i + 1) + ' / ' + count }));
+        const move = (event, step) => {
+          const track = event.currentTarget.closest('.art-gallery').querySelector('.art-gallery-track');
+          const width = track.clientWidth;
+          if (!width) return;
+          const active = Math.max(0, Math.min(count - 1, Math.round(track.scrollLeft / width)));
+          const next = step === 'first' ? 0 : step === 'last' ? count - 1 : (active + step + count) % count;
+          const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          track.scrollTo({ left: next * width, behavior: reduce || Math.abs(next - active) > 1 ? 'instant' : 'smooth' });
+        };
+        out.push({ isGallery: true, gallery, previous: (e) => move(e, -1), next: (e) => move(e, 1), key: (e) => {
+          const steps = { ArrowLeft: -1, ArrowRight: 1, Home: 'first', End: 'last' };
+          if (e.target !== e.currentTarget || !Object.prototype.hasOwnProperty.call(steps, e.key)) return;
+          e.preventDefault(); move(e, steps[e.key]);
+        } });
+      }
+    }
     return out;
   }
   textOf(body) { return (body || '').replace(/^!\[[^\]]*\]\([^)]*\)\s*$/gm, '').replace(/^##\s+|^>\s*|^[-•]\s+/gm, '').replace(/\*\*/g, ''); }
@@ -2201,7 +2223,7 @@ class Component extends DCLogic {
         toggleSave: () => this.toggleIn('saved', a.id, 'Ajouté à vos favoris', 'Retiré de vos favoris'),
         saveCloud: () => this.saveArticleCloud(a, pubIso),
         saveFill: saved ? 'currentColor' : 'none', saveColor: saved ? 'var(--gold-text)' : 'var(--text)', saveLabel: saved ? 'Retirer des favoris' : 'Ajouter aux favoris',
-        hasBody: !!a.body, noBody: !a.body, blocks: a.body ? this.blocksOf(a.body) : [], author: a.author || 'la rédaction',
+        hasBody: !!a.body, noBody: !a.body, blocks: a.body ? this.blocksOf(a.body, true) : [], author: a.author || 'la rédaction',
         pubLabel: pubIso ? fmtLong(pubIso) : (a.date || ''), hasPub: !!(pubIso || a.date), pubIso: pubIso || '',
         modLabel: modIso ? fmtLong(modIso) : '', hasMod: !!modIso, credit: a.credit || '', hasCredit: !!a.credit, hasCaption: !!(a.credit || a.alt),
         teaser: (String(a.body || '').split(/\n\s*\n/).map((x) => x.trim()).find((x) => x && !/^(#|>|!\[|-)/.test(x)) || a.dek || '').slice(0, 320)
@@ -3140,7 +3162,7 @@ class Component extends DCLogic {
     const edLocked = !isAdmin && (!this.rxMine(edRaw) || ['review', 'scheduled', 'published', 'rejected'].indexOf(edRaw.status) >= 0);
     const ed = Object.assign({}, edRaw, stV(edRaw), {
       titleLen: String(edRaw.title.length), titleColor: edRaw.title.length > 80 ? 'var(--danger)' : 'var(--muted)',
-      words: String(chk.words), read: Math.max(1, Math.round(chk.words / 200)) + ' min de lecture', blocks: this.blocksOf(edRaw.body),
+      words: String(chk.words), read: Math.max(1, Math.round(chk.words / 200)) + ' min de lecture', blocks: this.blocksOf(edRaw.body, true),
       score: String(chk.score), scoreW: chk.score + '%', scoreColor: chk.score >= 75 ? 'var(--success)' : chk.score >= 50 ? 'var(--gold-text)' : 'var(--danger)', checks: chk.list,
       correction: edRaw.status === 'corrections', lastNote: edRaw.note || '', log: edRaw.log.slice().reverse()
     });

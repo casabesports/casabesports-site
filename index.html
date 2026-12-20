@@ -3172,6 +3172,18 @@ html[data-decor="gazette"] .art-txt { font-family: 'Source Serif 4', Georgia, se
 html[data-decor="gazette"] .art-dek { font-family: 'Source Serif 4', Georgia, serif !important; font-style: italic; font-weight: 400 !important; }
 html[data-decor="gazette"] .art-txt h2 { hyphens: none; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 700; text-transform: none; text-align: left; border-bottom: 1px solid var(--line-2); padding-bottom: .2em; }
 html[data-decor="gazette"] .art-txt p.art-p1::first-letter { float: left; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 700; font-size: 3.6em; line-height: .82; padding: .06em .1em 0 0; color: var(--ink); }
+/* Galerie de fin d’article : une photo entière par page, sans recadrage. */
+.art-gallery { width: 100%; min-width: 0; max-width: 100%; margin: 1.5rem 0 2rem; }
+.art-gallery-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .55rem; margin-bottom: .65rem; }
+.art-gallery-hint { color: var(--text-2); font-size: .85rem; }
+.art-gallery-nav { display: flex; gap: .35rem; }
+.art-gallery-nav button { min-width: 44px; min-height: 44px; padding: 0; border: 1px solid var(--line-2); background: var(--surface); color: var(--ink); cursor: pointer; font-size: 1.25rem; }
+.art-gallery-track { display: flex; width: 100%; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; }
+.art-gallery-track:focus-visible, .art-gallery-nav button:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+.art-gallery-photo { flex: 0 0 100%; min-width: 0; margin: 0; scroll-snap-align: start; scroll-snap-stop: always; }
+.art-gallery-photo img { display: block; width: 100%; height: clamp(14rem, 67vw, 36rem); object-fit: contain; background: var(--surface-2); }
+.art-gallery-photo figcaption { display: flex; align-items: baseline; justify-content: space-between; gap: .75rem; min-height: 2.45rem; padding: .55rem .65rem; background: var(--surface); color: var(--text-2); font-size: .9rem; line-height: 1.4; overflow-wrap: anywhere; }
+.art-gallery-position { margin-left: auto; flex: none; font-variant-numeric: tabular-nums; }
 html[data-decor="gazette"] article img { filter: sepia(.28) contrast(1.03) saturate(.9); }
 html[data-decor="papier"] .art-txt { font-family: 'Source Serif 4', Georgia, serif; }
 /* Gazette : autres articles floutés dans les marges (grand écran seulement) ; au survol ils redeviennent lisibles */
@@ -6470,6 +6482,25 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
               <sc-if value="{{bk.isL}}" hint-placeholder-val="{{ false }}"><div style="display: flex; gap: .7rem; margin: 0 0 .5em"><span style="width: 7px; height: 7px; border-radius: 50%; background: {{accent}}; margin-top: .7em; flex: none"></span><span>{{bk.t}}</span></div></sc-if>
               <sc-if value="{{bk.isPub}}" hint-placeholder-val="{{ false }}"><a class="art-pub" href="{{bk.lien}}" target="{{bk.target}}" rel="sponsored noopener"><span class="art-pub-k">Publicité · Partenaire</span><span class="art-pub-c"><sc-if value="{{bk.hasImg}}" hint-placeholder-val="{{ true }}"><span class="art-pub-l" style="background: {{bk.fond}}"><img src="{{bk.img}}" alt="{{bk.nom}}" loading="lazy"></span></sc-if><span class="art-pub-x"><span class="art-pub-n">{{bk.nom}}</span><sc-if value="{{bk.hasTexte}}" hint-placeholder-val="{{ true }}"><span class="art-pub-t">{{bk.texte}}</span></sc-if></span><span class="art-pub-go">Découvrir →</span></span></a></sc-if>
               <sc-if value="{{bk.isImg}}" hint-placeholder-val="{{ false }}"><figure style="margin: 1.6rem 0"><img src="{{bk.src}}" alt="{{bk.t}}" loading="lazy" style="display: block; width: 100%; height: auto"><sc-if value="{{bk.t}}" hint-placeholder-val="{{ false }}"><figcaption style="font-size: 13.5px; color: var(--muted); padding-top: .5rem">{{bk.t}}</figcaption></sc-if></figure></sc-if>
+              <sc-if value="{{bk.isGallery}}" hint-placeholder-val="{{ false }}">
+                <section class="art-gallery" aria-label="Galerie photo">
+                  <div class="art-gallery-toolbar">
+                    <span class="art-gallery-hint">Balayez ou utilisez les flèches pour voir les photos.</span>
+                    <div class="art-gallery-nav">
+                      <button type="button" aria-label="Photo précédente" onClick="{{bk.previous}}">←</button>
+                      <button type="button" aria-label="Photo suivante" onClick="{{bk.next}}">→</button>
+                    </div>
+                  </div>
+                  <div class="art-gallery-track" role="group" aria-label="Photos de l’article" tabindex="0" onKeyDown="{{bk.key}}">
+                    <sc-for list="{{bk.gallery}}" as="ph" hint-placeholder-count="0">
+                      <figure class="art-gallery-photo">
+                        <img data-gallery-src="{{ph.src}}" alt="{{ph.t}}" loading="lazy" decoding="async">
+                        <figcaption><sc-if value="{{ph.t}}" hint-placeholder-val="{{ true }}"><span>{{ph.t}}</span></sc-if><span class="art-gallery-position">{{ph.position}}</span></figcaption>
+                      </figure>
+                    </sc-for>
+                  </div>
+                </section>
+              </sc-if>
             </sc-for>
             <div class="bn-signe"><svg class="bn-sym" viewBox="0 0 1000 1000" width="28" height="28" aria-hidden="true" focusable="false"><rect width="1000" height="1000" fill="#10283a"></rect><path transform="translate(150.0 339.1) scale(0.24382)" fill="#FFFFFF" d="M0 0H453Q566 0 662.5 31Q759 62 818.5 132.5Q878 203 878 323Q878 402 848.5 464Q819 526 770.5 565.5Q722 605 665 618Q715 624 762.5 646.5Q810 669 848.5 708.5Q887 748 909.5 806.5Q932 865 932 945Q932 1056 882.5 1140.5Q833 1225 738.5 1272.5Q644 1320 507 1320H0ZM299 1081H435Q499 1081 539.5 1061.5Q580 1042 599 1005.5Q618 969 618 918Q618 838 568.5 800.5Q519 763 430 763H299ZM299 529H420Q473 529 508.5 510Q544 491 562.5 456.5Q581 422 581 377Q581 296 535 267.5Q489 239 409 239H299Z M1034 0H1877V262H1332V531H1872V785H1332V1058H1877V1320H1034Z"></path><path transform="translate(150.0 339.1) scale(0.24382)" fill="#f2b33d" d="M2585 779V1067H2338V779H2050V534H2338V246H2585V534H2871V779Z"></path></svg><span>Par {{art.author}} · relu et validé par la rédaction</span></div>
           </sc-if>
@@ -9682,9 +9713,10 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
                 <div style="display: flex; flex-wrap: wrap; gap: .3rem; border: 1.5px solid var(--line-2); border-bottom: 0; border-radius: 0; padding: .4rem; background: var(--surface-3)">
                   <sc-for list="{{toolbar}}" as="tb" hint-placeholder-count="6"><button type="button" onClick="{{tb.run}}" disabled="{{edLocked}}" aria-label="{{tb.aria}}" style="min-width: 40px; min-height: 36px; border-radius: 0; border: 1px solid var(--line-2); background: var(--surface); cursor: pointer; font-weight: 800; font-size: 13px; color: var(--text)">{{tb.label}}</button></sc-for>
                   <label class="rx-file rx-tb-photo" aria-disabled="{{edLocked}}" style="min-height: 36px; padding: 0 .7rem; border: 1px solid var(--ink); background: var(--inv-bg); color: var(--on-inv); font-weight: 800; font-size: 13px">+ Photo<input type="file" accept="image/*" multiple="multiple" onChange="{{rx.ed.onPhotos}}" disabled="{{edLocked}}" aria-label="Ajouter une ou plusieurs photos dans le texte"></label>
+                  <label class="rx-file rx-tb-photo" aria-disabled="{{edLocked}}" style="min-height: 36px; padding: 0 .7rem; border: 1px solid var(--line-2); background: var(--surface); color: var(--ink); font-weight: 800; font-size: 13px">+ Galerie en fin d’article<input type="file" accept="image/*" multiple="multiple" onChange="{{rx.ed.onPhotosGalerie}}" disabled="{{edLocked}}" aria-label="Ajouter des photos à la galerie en fin d’article"></label>
                   <span class="rx-tb-aide" style="font-size: 12px; color: var(--muted-2); align-self: center; margin-left: .3rem">Sélectionnez un mot puis cliquez pour le transformer · ## intertitre · &gt; citation · - liste</span>
                 </div>
-                <textarea class="field studio-in rx-corps" value="{{ed.body}}" onChange="{{edBody}}" onPaste="{{rx.ed.onPaste}}" onDrop="{{rx.ed.onDrop}}" onDragOver="{{rx.ed.onDragOver}}" aria-label="Corps de l’article" disabled="{{edLocked}}" placeholder="Écrivez ou collez votre texte (Word, Google Docs, page web, notes du téléphone). Une ligne vide sépare deux paragraphes. Vous pouvez aussi coller une capture d’écran ou glisser des photos ici." style="min-height: 340px; padding: .9rem; line-height: 1.7; resize: vertical; border-radius: 0; font-size: 16px"></textarea>
+                <textarea class="field studio-in rx-corps" value="{{ed.body}}" onChange="{{edBody}}" onPaste="{{rx.ed.onPaste}}" onDrop="{{rx.ed.onDrop}}" onDragOver="{{rx.ed.onDragOver}}" aria-label="Corps de l’article" data-post-id="{{ed.id}}" disabled="{{edLocked}}" placeholder="Écrivez ou collez votre texte (Word, Google Docs, page web, notes du téléphone). Une ligne vide sépare deux paragraphes. Vous pouvez aussi coller une capture d’écran ou glisser des photos ici." style="min-height: 340px; padding: .9rem; line-height: 1.7; resize: vertical; border-radius: 0; font-size: 16px"></textarea>
                 <div class="rx-muted" style="margin: .35rem 0 0">{{rx.ed.typeHint}}<sc-if value="{{rx.ed.hasPasteMsg}}" hint-placeholder-val="{{ false }}"> <strong style="color: var(--text)">{{rx.ed.pasteMsg}}</strong></sc-if></div>
                 <sc-if value="{{rx.ed.hasPhotoEnvoi}}" hint-placeholder-val="{{ false }}"><div class="rx-muted" style="margin: .5rem 0 0; font-weight: 700; color: var(--text)">{{rx.ed.photoEnvoi}}</div></sc-if>
                 <sc-if value="{{rx.ed.hasPhotos}}" hint-placeholder-val="{{ false }}">
@@ -9713,6 +9745,25 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
                     <sc-if value="{{bk.isP}}" hint-placeholder-val="{{ true }}"><p style="line-height: 1.75; margin: 0 0 1em; color: var(--text)">{{bk.t}}</p></sc-if>
                     <sc-if value="{{bk.isH}}" hint-placeholder-val="{{ false }}"><div class="ttl" style="font-size: 1.6rem; margin: 1.2em 0 .5em">{{bk.t}}</div></sc-if>
                     <sc-if value="{{bk.isImg}}" hint-placeholder-val="{{ false }}"><figure style="margin: 1.4rem 0"><img src="{{bk.src}}" alt="{{bk.t}}" loading="lazy" style="display: block; width: 100%; height: auto"><sc-if value="{{bk.t}}" hint-placeholder-val="{{ false }}"><figcaption class="rx-muted" style="margin-top: .4rem">{{bk.t}}</figcaption></sc-if></figure></sc-if>
+                    <sc-if value="{{bk.isGallery}}" hint-placeholder-val="{{ false }}">
+                      <section class="art-gallery" aria-label="Galerie photo">
+                        <div class="art-gallery-toolbar">
+                          <span class="art-gallery-hint">Balayez ou utilisez les flèches pour voir les photos.</span>
+                          <div class="art-gallery-nav">
+                            <button type="button" aria-label="Photo précédente" onClick="{{bk.previous}}">←</button>
+                            <button type="button" aria-label="Photo suivante" onClick="{{bk.next}}">→</button>
+                          </div>
+                        </div>
+                        <div class="art-gallery-track" role="group" aria-label="Photos de l’article" tabindex="0" onKeyDown="{{bk.key}}">
+                          <sc-for list="{{bk.gallery}}" as="ph" hint-placeholder-count="0">
+                            <figure class="art-gallery-photo">
+                              <img data-gallery-src="{{ph.src}}" alt="{{ph.t}}" loading="lazy" decoding="async">
+                              <figcaption><sc-if value="{{ph.t}}" hint-placeholder-val="{{ true }}"><span>{{ph.t}}</span></sc-if><span class="art-gallery-position">{{ph.position}}</span></figcaption>
+                            </figure>
+                          </sc-for>
+                        </div>
+                      </section>
+                    </sc-if>
                     <sc-if value="{{bk.isQ}}" hint-placeholder-val="{{ false }}"><blockquote style="margin: 1.2em 0; padding-left: 1.2rem; border-left: 3px solid {{accent}}; font-family: 'League Spartan', 'Arial Black', sans-serif; font-weight: 700; letter-spacing: -.02em; font-size: 1.5rem; color: var(--ink)">{{bk.t}}</blockquote></sc-if>
                     <sc-if value="{{bk.isL}}" hint-placeholder-val="{{ false }}"><div style="display: flex; gap: .6rem; margin: 0 0 .5em; line-height: 1.6"><span style="width: 7px; height: 7px; border-radius: 50%; background: {{accent}}; margin-top: .6rem; flex: none"></span><span>{{bk.t}}</span></div></sc-if>
                   </sc-for>
@@ -13858,7 +13909,7 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
       var props = {};
       for (var c = 0; c < n.attrs.length; c++) {
         var nm = n.attrs[c][0], val = interp(n.attrs[c][1], ctx);
-        var pn = propName(n.tag, nm, n.attrs);
+        var pn = n.tag === 'img' && nm === 'data-gallery-src' ? 'src' : propName(n.tag, nm, n.attrs);
         if ((pn === 'disabled' || pn === 'checked') && (val === 'false' || val === false || val == null)) continue;
         props[pn] = val;
       }
