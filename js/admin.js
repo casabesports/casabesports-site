@@ -240,8 +240,36 @@
     '.cba-in{width:100%;border:1.5px solid var(--line,#ccc);background:var(--surface,#fff);color:var(--text,#111);padding:.55rem .65rem;font:inherit;min-height:40px}' +
     'textarea.cba-in{min-height:90px;resize:vertical;line-height:1.45}' +
     '.cba-lbl{display:block;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted,#666);margin:.7rem 0 .25rem}' +
-    '#cba .be-inbox{background:linear-gradient(125deg,#0c1d2af5,#10283ad9 55%,#2f6b4fc9),url(/assets/gz_foule.jpg) center/cover;padding:clamp(10px,2vw,24px);border-top:4px solid #f2b33d;align-items:start;color:#10283a;overflow-wrap:anywhere}' +
-    '#cba .be-inbox>div{min-width:0;background:#e9efee;padding:10px;border-radius:12px;color:#10283a;--ink:#10283a;--surface:#fff;--muted:#415567;--text:#10283a;color-scheme:light}#cba .be-inbox .cba-card{border:0;border-radius:9px;background:#fff;color:#10283a}#cba .be-inbox .cba-it.on{background:#dce9ec;box-shadow:inset 4px 0 #f2b33d;color:#10283a}' +
+    `#cba .cba-body.be-mail{
+ --ink:#fff;--text:#f6fafc;--text-2:#e1edf6;--muted:#c0d3de;--line:#ffffff24;--line-2:#ffffff4d;--surface:#0b213766;--surface-2:#bddff114;--danger:#ffb5af;--acc:#ffc252;--on-acc:#0b2135;--gold-text:#ffc252;color-scheme:dark;color:var(--text);
+ background:radial-gradient(ellipse at 86% 20%,#427eb56b,transparent 52%),radial-gradient(ellipse at 7% 84%,#168c7566,transparent 50%),radial-gradient(ellipse at 92% 93%,#feb54448,transparent 34%),linear-gradient(180deg,#071929 0%,#102d48e8 40%,#041529a6 85%,#061521c4 100%),url(/assets/gz_foule.jpg) center bottom/cover no-repeat,#081f32
+}
+#cba .be-mail .be-inbox{align-items:start;gap:clamp(14px,1.6vw,28px);overflow-wrap:anywhere}
+#cba .be-inbox>div{min-width:0}
+#cba .be-mail .be-inbox>div:first-child,#cba .be-mail .cba-card{
+ background:linear-gradient(135deg,#203e56a8,#071a2bbd);border:1px solid #d5f1ff40;border-radius:20px;box-shadow:0 12px 34px #020e1e33,inset 0 1px #ffffff12;
+ backdrop-filter:blur(19px) saturate(135%);-webkit-backdrop-filter:blur(19px) saturate(135%);padding:clamp(14px,1.4vw,24px)
+}
+#cba .be-mail .cba-list{border:0;border-radius:12px;margin:1rem 0}
+#cba .be-mail .cba-it{background:#04132335;padding:.9rem 1rem}
+#cba .be-mail .cba-it:hover,#cba .be-mail .cba-chip:hover{background:#87bbeb28}
+#cba .be-mail .cba-it.on{background:#547da65c;box-shadow:inset 4px 0 #ffc252}
+#cba .be-mail .cba-it .m{line-height:1.45}
+#cba .be-mail .cba-in,#cba .be-mail .cba-btn,#cba .be-mail .cba-chip,#cba .be-mail .cba-msg{border-radius:9px}
+#cba .be-mail .cba-btn:not(.pri):not(.dan){background:#ffffff0d;color:white}
+#cba .be-mail .cba-btn.dan:hover:not([disabled]){color:#351410}
+#cba .be-mail .cba-chip[aria-pressed=true]{background:#e8f4ff;color:#10283a;border-color:transparent}
+#cba .be-mail .cba-fil-m{border-radius:12px;border-left-color:#f6b94a}
+#cba .be-mail .cba-fil-m.is-env{border-left-color:#60d4b8}
+#cba .be-mail .cba-msg{background:#d5ebff0e;color:#fff}
+#cba .be-mail .cba-in::placeholder{color:#c3d6e4;opacity:1}
+#cba .be-mail .cba-dot{position:static;min-width:9px;padding:0;background:#ffc252}
+#cba .be-mail .be-inbox .cba-ab-f{flex-wrap:wrap;overflow:visible}
+#cba .be-mail a{color:#ffcf77}
+#cba .be-mail .cba-it:focus-visible{outline:2px solid #ffc252;outline-offset:-3px}
+@media(max-width:899px){#cba .be-mail .cba-list{max-height:34vh}#cba .be-mail .cba-row>*{min-width:0;max-width:100%}}
+@media(prefers-reduced-transparency:reduce){#cba .be-mail .be-inbox>div:first-child,#cba .be-mail .cba-card{background:#10283a}}
+` +
     '.cba-split{display:grid;grid-template-columns:1fr;gap:1rem}' +
     '@media(min-width:900px){.cba-split{grid-template-columns:minmax(300px,380px) 1fr}}' +
     '.cba-list{display:flex;flex-direction:column;border:1.5px solid var(--line,#ddd);max-height:70vh;overflow:auto}' +
@@ -600,7 +628,7 @@
     add(main, side);
     if (S.side) add(main, E('div', { class: 'cba-ov', 'aria-hidden': 'true', onclick: fermerSide }));
     add(root, main);
-    body = E('div', { class: 'cba-body' });
+    body = E('div', { class: 'cba-body' + (S.tab === 'msg' ? ' be-mail' : '') });
     var w = E('div', { class: 'cba-wrap' });
     if (S.setup === 'sql') add(w, E('div', { class: 'cba-note' }, E('strong', {}, 'Une étape à faire une seule fois. '), 'La base de l’espace administrateur n’est pas encore installée : ouvrez Supabase › SQL Editor › New query, collez le contenu du fichier supabase/administration.sql du dépôt, puis cliquez « Run ». Rechargez ensuite cette page. (Guide : docs/ESPACE-ADMIN.md)'));
     else if (S.setup === 'norole') add(w, E('div', { class: 'cba-note' }, 'Votre compte n’est pas reconnu comme administrateur par Supabase : vérifiez que votre adresse e-mail est confirmée et qu’elle figure dans la table « equipe » avec le rôle admin.'));
