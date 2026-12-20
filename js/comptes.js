@@ -229,6 +229,9 @@
     redacEnregistrer: function (row) {
       return use(function (c) { return c.from('redaction_articles').upsert(row, { onConflict: 'id' }); });
     },
+    redacCreerRevision: function (row) {
+      return use(function (c) { return c.from('redaction_articles').insert(row); });
+    },
     // Renvoie true si l'article a bien été supprimé, false si Supabase a refusé (article d'un autre, déjà publié…)
     redacSupprimer: function (id) {
       return use(function (c) { return c.from('redaction_articles').delete().eq('id', id).select('id'); }).then(function (d) { return !!(d && d.length); });

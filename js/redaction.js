@@ -214,7 +214,7 @@ var CasaRedac = (function () {
   }
 
   /* ================= versions et comparaison ================= */
-  var SNAP_KEYS = ['title', 'dek', 'body', 'img', 'alt', 'tag', 'sport', 'clubs', 'premium', 'type', 'printTitle', 'video', 'partage'];
+  var SNAP_KEYS = ['title', 'dek', 'body', 'img', 'alt', 'tag', 'sport', 'clubs', 'premium', 'type', 'printTitle', 'video', 'partage', 'related'];
   var snapOf = function (p) { var o = {}; SNAP_KEYS.forEach(function (k) { if (p[k] !== undefined) o[k] = clone(p[k]); }); return o; };
   var sameSnap = function (a, b) { return JSON.stringify(a) === JSON.stringify(b); };
   function addVersion(p, who, label, force) {
@@ -955,10 +955,12 @@ var CasaRedac = (function () {
     var srvComptes = typeof window !== 'undefined' && window.CasaAuth && window.CasaAuth.on;
     E.canPublishNoReview = !srvComptes && !isAdmin && !locked && g === 'alerte' && ['draft', 'corrections'].indexOf(p.status) >= 0;
     E.publishNoReview = function () { R.guard(self, c, rx, 'publier', p, function (lev) { self.setPost(p.id, { status: 'published', override: true }, 'Publié sans relecture par ' + self.me().name + (lev ? ' · contraintes levées : ' + lev : '') + '.'); self.say('Article publié (sans relecture)'); }); };
-    E.isOnline = !!p.online; E.onlineLabel = p.online ? 'En ligne depuis le ' + R.fmtDateTime(p.online.at) + (p.status !== 'published' ? ' · la version en ligne reste publiée pendant la modification' : '') : '';
+    E.isOnline = !!p.online || p.source === 'actualites';
+    E.onlineLabel = p.online ? 'En ligne depuis le ' + R.fmtDateTime(p.online.at) + (p.status !== 'published' ? ' · la version en ligne reste publiée pendant la modification' : '') :
+      p.source === 'actualites' ? 'Révision d’Actualités · la version en ligne ne change pas avant publication.' : '';
     E.canReopen = isAdmin && p.status === 'published';
     E.reopen = function () { self.setPost(p.id, { status: 'draft' }, 'Remis en rédaction : la version en ligne reste publiée.'); self.say('Article remis en rédaction (toujours en ligne)'); };
-    E.canUnpublish = isAdmin && !!p.online;
+    E.canUnpublish = isAdmin && !!p.online && p.source !== 'actualites';
     E.unpublish = function () { self.setPost(p.id, { online: null, status: p.status === 'published' ? 'draft' : p.status }, 'Retiré du site.'); self.say('Article retiré du site'); };
     E.canUne = isChef && !!p.online;
     E.toUne = function () { var r = R.uneAdd(rx.une, p.id, 0); if (r.err) { self.say(r.err); return; } R.put(self, { une: r.slots }); sync(self, 'PUT', '/une', { slots: r.slots }); self.say('Article placé en ouverture de la une'); };
@@ -999,7 +1001,8 @@ var CasaRedac = (function () {
   /* ================= articles : recherche avancée ================= */
   function listVals(self, c, rx, u) {
     var L = {};
-    var authors = []; c.posts.forEach(function (p) { if (authors.indexOf(p.author) < 0) authors.push(p.author); });
+    var listPosts = c.listPosts || c.posts;
+    var authors = []; listPosts.forEach(function (p) { if (authors.indexOf(p.author) < 0) authors.push(p.author); });
     L.typeOpts = [opt('', 'Tous les types')].concat(R.TYPES.map(function (t) { return opt(t[0], t[1]); }));
     L.sportOpts = [opt('', 'Toutes les disciplines')].concat(['Football', 'Basketball', 'Rugby', 'Water-polo', 'Trail', 'Handball', 'Natation', 'Tennis', 'Judo', 'Autre'].map(function (x) { return opt(x, x); }));
     L.authorOpts = [opt('', 'Tous les auteurs')].concat(authors.map(function (a) { return opt(a, a); }));
@@ -1011,10 +1014,10 @@ var CasaRedac = (function () {
     L.onType = set('type'); L.onSport = set('sport'); L.onAuthor = set('author'); L.onPeriod = set('period'); L.onSort = set('sort'); L.onOnline = set('online');
     L.reset = function () { R.ui(self, { lf: {} }); self.setState({ stQ: '', stFilter: 'all' }); };
     var now = Date.now();
-    var base = c.posts.filter(function (p) {
+    var base = listPosts.filter(function (p) {
       if (self.state.stFilter !== 'all' && p.status !== self.state.stFilter) return false;
       if (f.type && (p.type || 'article') !== f.type) return false; if (f.sport && p.sport !== f.sport) return false; if (f.author && p.author !== f.author) return false;
-      if (f.online && !p.online) return false;
+      if (f.online && !p.online && p.source !== 'actualites') return false;
       if (f.period) { var t = Date.parse(p.updatedAt || '') || 0; if (!t || now - t > (+f.period) * 864e5) return false; }
       return true;
     });
@@ -1025,7 +1028,7 @@ var CasaRedac = (function () {
     else res.sort(function (a, b) { return (Date.parse(b.it.updatedAt || '') || 0) - (Date.parse(a.it.updatedAt || '') || 0); });
     L.rows = res.map(function (x) {
       var p = x.it;
-      return { id: p.id, title: p.title, author: p.author, sport: p.sport, updated: p.updatedAt ? R.fmtDateTime(p.updatedAt) : p.updated, type: R.typeOf(p.type)[1], online: !!p.online, versions: String((p.versions || []).length), snip: x.snip, hasSnip: x.snip.length > 0 };
+      return { id: p.id, title: p.title, author: p.author, sport: p.sport, updated: p.updatedAt ? R.fmtDateTime(p.updatedAt) : p.updated, type: R.typeOf(p.type)[1], online: !!p.online || p.source === 'actualites', versions: String((p.versions || []).length), snip: x.snip, hasSnip: x.snip.length > 0 };
     });
     L.count = String(res.length) + ' article' + (res.length > 1 ? 's' : '');
     return L;

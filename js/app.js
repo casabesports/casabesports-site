@@ -802,7 +802,12 @@ class Component extends DCLogic {
     if (!ups.length && !dels.length) return;
     this._rxBusy = true; const errs = [];
     let chain = Promise.resolve();
-    ups.forEach((p) => { const row = JSON.parse(cur[p.id]); chain = chain.then(() => A.redacEnregistrer(row).then(() => { saved[p.id] = cur[p.id]; }, (e) => errs.push(e.message))); });
+    ups.forEach((p) => {
+      const row = JSON.parse(cur[p.id]);
+      // Ne pas écraser le brouillon ouvert en parallèle par un autre administrateur.
+      const send = p.source === 'actualites' && !Object.prototype.hasOwnProperty.call(saved, p.id) ? A.redacCreerRevision : A.redacEnregistrer;
+      chain = chain.then(() => send(row).then(() => { saved[p.id] = cur[p.id]; }, (e) => errs.push(e.message)));
+    });
     dels.forEach((id) => { chain = chain.then(() => A.redacSupprimer(id).then((ok) => { if (ok) delete saved[id]; else errs.push('suppression refusée'); }, (e) => errs.push(e.message))); });
     chain.then(() => {
       this._rxBusy = false; this._rxSaved = saved;
@@ -836,7 +841,7 @@ class Component extends DCLogic {
   }
   // Supprimer un article de la rédaction : l'auteur ses brouillons jamais publiés, l'administrateur tout
   rxCanDelete(p) {
-    if (!p || !p.id) return false;
+    if (!p || !p.id || (p.source === 'actualites' && p.online)) return false;
     if (this.state.role === 'admin') return true;
     return this.rxMine(p) && ['draft', 'corrections', 'rejected'].indexOf(p.status) >= 0 && !p.online;
   }
@@ -851,6 +856,31 @@ class Component extends DCLogic {
 
   // ---------- rédaction : utilitaires ----------
   posts() { return this.state.posts || (window.CB_SERVER ? [] : this.more().seedPosts); }
+  rxEditActualite(id) {
+    const s = this.state;
+    if (s.role !== 'admin') return;
+    if (!this._rxLoaded && this.rxApi()) { this.say('La rédaction se charge. Réessayez dans un instant.'); return; }
+    const posts = this.posts();
+    if (!posts.some((p) => p.id === id)) {
+      const a = this.data().articles.find((x) => x.id === id && !x.brouillon && (!x.publierLe || new Date(x.publierLe) <= new Date()));
+      if (!a) return;
+      // Les données source restent inchangées tant que la révision n’est pas republiée.
+      const fr = ((typeof window !== 'undefined' && window.CASA_ARTICLES) || []).find((x) => x && x.id === id) || a;
+      const at = new Date().toISOString(), who = this.me().name;
+      const p = {
+        id, source: 'actualites', status: 'draft', updated: 'à l’instant', updatedAt: at, schedule: '',
+        author: fr.author || a.author || 'La rédaction', title: fr.title || a.title, dek: fr.dek || '',
+        body: fr.body || '', img: fr.img || a.img || '', alt: fr.alt || a.alt || '', tag: fr.tag || '',
+        sport: fr.sport || a.sport || 'Autre', clubs: Array.isArray(fr.clubs) ? fr.clubs.slice() : [],
+        premium: !!fr.premium, type: fr.type || 'article', printTitle: fr.printTitle || '',
+        video: fr.video || null, partage: fr.partage, related: fr.related || [],
+        log: [{ who, when: 'à l’instant', at, what: 'Révision créée depuis Actualités.' }]
+      };
+      if (typeof CasaRedac !== 'undefined') p.versions = CasaRedac.addVersion(p, who, 'Révision créée depuis Actualités');
+      this.setState({ posts: [p].concat(posts) });
+    }
+    this.go('studio', { studioTab: 'edit', editId: id, edMode: 'write', reviewNote: '', aiOutKind: null, formError: '' });
+  }
   setPost(id, patch, logLine) {
     const who = this.me().name; const at = new Date().toISOString();
     const R = typeof CasaRedac !== 'undefined' ? CasaRedac : null;
@@ -858,7 +888,7 @@ class Component extends DCLogic {
       if (p.id !== id) return p;
       const n = Object.assign({}, p, patch, { updated: 'à l’instant', updatedAt: at, log: logLine ? (p.log || []).concat([{ who, when: 'à l’instant', at, what: logLine }]) : p.log });
       if (R && logLine) n.versions = R.addVersion(n, who, logLine.replace(/\.$/, ''));
-      if (R && patch.status === 'published') n.online = Object.assign(R.snapOf(n), { at });
+      if (R && patch.status === 'published') n.online = Object.assign(R.snapOf(n), n.source === 'actualites' ? { sourceArticle: 'actualites' } : {}, { at: p.online && p.online.at || at, modifieLe: at });
       return n;
     });
     this.setState({ posts });
@@ -1153,12 +1183,24 @@ class Component extends DCLogic {
     const own = this.posts(); const ids = new Set(own.map((p) => p.id)); const now = Date.now();
     const vis = (p) => p.status === 'published' || p.online || (p.status === 'scheduled' && p.schedule && new Date(p.schedule).getTime() <= now);
     // articles publiés depuis l'espace rédaction (supabase/redaction.sql), visibles par tous les visiteurs
-    const pub = own.filter(vis).concat((this.state.rxPublic || []).filter((p) => !ids.has(p.id))).map((p) => this.postToArticle(p.status === 'published' || !p.online ? p : Object.assign({}, p, p.online, { id: p.id })));
-    return pub.concat(D.articles);
+    const base = new Map(D.articles.map((a) => [a.id, a]));
+    const published = new Map();
+    own.filter(vis).concat((this.state.rxPublic || []).filter((p) => !ids.has(p.id))).forEach((p) => {
+      if (p.online && p.online.sourceArticle === 'actualites' && !base.has(p.id)) return;
+      const snapshot = p.online ? Object.assign({}, p.online, { id: p.id, author: p.online.author || p.author, online: p.online }) : p;
+      published.set(p.id, this.postToArticle(snapshot, base.get(p.id)));
+    });
+    return Array.from(published.values()).filter((a) => !base.has(a.id)).concat(D.articles.map((a) => published.get(a.id) || a));
   }
-  postToArticle(p) {
+  postToArticle(p, base) {
     const words = this.textOf(p.body).split(/\s+/).filter(Boolean).length;
-    return { id: p.id, sport: p.sport, tag: p.tag, date: '6 oct.', read: Math.max(1, Math.round(words / 200)) + ' min', premium: p.premium, img: p.img, alt: p.alt || p.title, title: p.title, dek: p.dek, clubs: p.clubs, points: this.sentences(this.textOf(p.body)).slice(0, 3), body: p.body, author: p.author, fromStudio: true, video: p.video && p.video.url ? p.video : null, related: p.related || [], date: p.online && p.online.at ? (typeof CasaRedac !== 'undefined' ? CasaRedac.fmtDate(p.online.at).replace(/ \d{4}$/, '') : '6 oct.') : '6 oct.' };
+    const at = p.online && p.online.at;
+    const out = Object.assign({}, base, { id: p.id, sport: p.sport, tag: p.tag, date: (base && base.date) || (at && typeof CasaRedac !== 'undefined' ? CasaRedac.fmtDate(at).replace(/ \d{4}$/, '') : ''), read: Math.max(1, Math.round(words / 200)) + ' min', premium: p.premium, img: p.img, alt: p.alt || p.title, title: p.title, dek: p.dek, clubs: p.clubs, points: base && base.points || this.sentences(this.textOf(p.body)).slice(0, 3), body: p.body, author: p.author, fromStudio: true, video: p.video && p.video.url ? p.video : null, related: p.related || [], publierLe: base && (base.publierLe || base.creeLe) || at, modifieLe: p.modifieLe || base && base.modifieLe });
+    if (p.partage !== undefined) out.partage = p.partage;
+    if (base && window.CasaLang && window.CasaLang.lang === 'en') {
+      ['title', 'dek', 'body', 'tag'].forEach((k) => { if (base[k + 'En']) out[k] = base[k + 'En']; });
+    }
+    return out;
   }
 
   loadTheme() { try { const t = window.localStorage.getItem('cb-theme'); return ['auto', 'light', 'dark', 'noir', 'paper'].indexOf(t) >= 0 ? t : 'light'; } catch (e) { return 'light'; } }
@@ -3209,6 +3251,9 @@ class Component extends DCLogic {
     const posts = this.posts();
     const ST = { draft: ['Brouillon', '#ebe6db', '#3f4f61'], review: ['En relecture', '#fff1d6', '#7a5208'], corrections: ['Corrections demandées', '#fde2e4', '#9b1c2b'], scheduled: ['Programmé', '#dfe8f5', '#20406e'], published: ['Publié', '#d8efe6', '#11583f'], rejected: ['Refusé', '#e6e6e6', '#555'] };
     const stV = (p) => ({ sLabel: ST[p.status][0], sBg: ST[p.status][1], sFg: ST[p.status][2] });
+    const posteIds = new Set(posts.map((p) => p.id));
+    const listPosts = isAdmin ? posts.concat(D.articles.filter((a) => !posteIds.has(a.id) && !a.brouillon && (!a.publierLe || new Date(a.publierLe) <= new Date())).map((a) =>
+      Object.assign({}, a, { status: 'published', online: true, fromActualites: true, updatedAt: a.modifieLe || a.publierLe || a.creeLe || '' }))) : posts;
     const pending = posts.filter((p) => p.status === 'review');
     const openEdit = (p, mode) => this.go('studio', { studioTab: 'edit', editId: p.id, edMode: mode || 'write', reviewNote: '', aiOutKind: null, formError: '' });
     const isClubRole = s.role === 'club';
@@ -3230,14 +3275,14 @@ class Component extends DCLogic {
     const dashList = dashSrc.map((p) => Object.assign({ title: p.title, author: p.author, updated: p.updated, open: () => openEdit(p, isAdmin && p.status === 'review' ? 'preview' : 'write') }, stV(p)));
     const activity = posts.reduce((acc, p) => acc.concat(p.log.map((l) => ({ who: l.who, what: l.what + ' — « ' + p.title + ' »', when: l.when, dot: /Approuv|publi/i.test(l.what) ? '#18705f' : /Correction|Refus/i.test(l.what) ? 'var(--danger)' : '#e8a830' }))), []).reverse().slice(0, 7);
     const stFiltersDef = [['all', 'Tous'], ['review', 'En relecture'], ['corrections', 'Corrections'], ['draft', 'Brouillons'], ['scheduled', 'Programmés'], ['published', 'Publiés']];
-    const stFilters = stFiltersDef.map(([id, label]) => Object.assign(pill(s.stFilter === id), { label, n: String(id === 'all' ? posts.length : posts.filter((p) => p.status === id).length), pick: () => this.setState({ stFilter: id }) }));
+    const stFilters = stFiltersDef.map(([id, label]) => Object.assign(pill(s.stFilter === id), { label, n: String(id === 'all' ? listPosts.length : listPosts.filter((p) => p.status === id).length), pick: () => this.setState({ stFilter: id }) }));
     const stq = norm(s.stQ);
     const stRows0 = posts.filter((p) => (s.stFilter === 'all' || p.status === s.stFilter) && (!stq || norm(p.title + ' ' + p.author).includes(stq)))
       .map((p) => Object.assign({ title: p.title, author: p.author, sport: p.sport, updated: p.updated, canReview: isAdmin && p.status === 'review', edit: () => openEdit(p, 'write'), review: () => openEdit(p, 'preview') }, stV(p)));
     const queue = pending.map((p) => ({ title: p.title, author: p.author, updated: p.updated, words: String(this.checksOf(p).words), score: String(this.checksOf(p).score), review: () => openEdit(p, 'preview'), isClub: p.source === 'club', club: p.clubName || ((clubById(p.clubId) || {}).name || '') }));
     const edRaw = posts.find((p) => p.id === s.editId) || posts[0] || { id: '', author: '', status: 'draft', updated: '', sport: 'Football', tag: '', clubs: [], img: 'assets/hero.jpg', alt: '', premium: false, schedule: '', title: 'Aucun article', dek: '', body: '', log: [] };
     const chk = this.checksOf(edRaw);
-    const edLocked = !isAdmin && (!this.rxMine(edRaw) || ['review', 'scheduled', 'published', 'rejected'].indexOf(edRaw.status) >= 0);
+    const edLocked = edRaw.status === 'published' || (!isAdmin && (!this.rxMine(edRaw) || ['review', 'scheduled', 'rejected'].indexOf(edRaw.status) >= 0));
     const ed = Object.assign({}, edRaw, stV(edRaw), {
       titleLen: String(edRaw.title.length), titleColor: edRaw.title.length > 80 ? 'var(--danger)' : 'var(--muted)',
       words: String(chk.words), read: Math.max(1, Math.round(chk.words / 200)) + ' min de lecture', blocks: this.blocksOf(edRaw.body, true),
@@ -3301,7 +3346,7 @@ class Component extends DCLogic {
     const staffRole = isAdmin ? 'admin' : (s.staffRole || 'redacteur');
     const W0 = (s.wxLive || {})[s.wxCity || 'Cherbourg'] || this.wxDemo(s.wxCity || 'Cherbourg');
     const wxText = !W0.live ? '' : (W0.days || []).slice(1, 4).map((d) => new Date(d.date + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long' }) + ' ' + d.max + '° / ' + d.min + '°, pluie ' + d.pp + ' %').join(' · ') + ' (' + (s.wxCity || 'Cherbourg') + ')';
-    const RXV = typeof CasaRedac !== 'undefined' ? CasaRedac.vals(this, { isAdmin, staffRole, canExports, clubRole: s.role === 'club', posts, ARTS, G: this.gazette(), libImgs, videos: D.videos, edRaw, upd, edLocked, checksOf: (p) => this.checksOf(p), blocksOf: (b) => this.blocksOf(b), clubById,
+    const RXV = typeof CasaRedac !== 'undefined' ? CasaRedac.vals(this, { isAdmin, staffRole, canExports, clubRole: s.role === 'club', posts, listPosts, ARTS, G: this.gazette(), libImgs, videos: D.videos, edRaw, upd, edLocked, checksOf: (p) => this.checksOf(p), blocksOf: (b) => this.blocksOf(b), clubById,
       openEditById: (id) => { const p = this.posts().find((x) => x.id === id); if (p) openEdit(p, 'write'); }, go: (v, x) => this.go(v, x), table: X.tables.r2, matches: allM, wxText }) : { ed: {}, list: { rows: [] }, badges: {}, aide: {}, dlg: {}, wf: {} };
     RXV.crumb = (studioTabs.find((t) => t[0] === s.studioTab) || ['', s.studioTab === 'edit' || s.studioTab === 'cedit' ? 'Éditeur' : 'Tableau de bord'])[1];
     // Manuels et exemples : un manuel par outil de la rédaction (js/manuels.js)
@@ -4926,7 +4971,15 @@ class Component extends DCLogic {
       stCrm: s.studioTab === 'crm' && canCrm, crm, stGuides: s.studioTab === 'guides', man: MAN,
       stDash: s.studioTab === 'dash' && !isClubRole, stList: s.studioTab === 'list' && !isClubRole, stQueue: s.studioTab === 'queue' && !isClubRole, stEdit: s.studioTab === 'edit' && !isClubRole, stMedia: s.studioTab === 'media' && !isClubRole, stTeam: s.studioTab === 'team' && !isClubRole,
       rx: RXV, stRowsEmpty: (RXV.list && RXV.list.rows || []).length === 0,
-      stRows: (RXV.list && RXV.list.rows ? RXV.list.rows : []).map((r) => { const p = posts.find((x) => x.id === r.id); return Object.assign({}, r, stV(p), { title: String(r.title || '').trim() || '(Sans titre)', canReview: isAdmin && p.status === 'review', edit: () => openEdit(p, 'write'), review: () => openEdit(p, 'preview'), canDelete: this.rxCanDelete(p), canShare: typeof CasaPartage !== 'undefined' && (isAdmin || this.rxMine(p)) && CasaPartage.enLigne(p), share: () => CasaPartage.open(this, p.id), delSure: s.rxDelSure === p.id, delLabel: s.rxDelSure === p.id ? (p.online ? 'Confirmer : supprimer et retirer du site' : 'Confirmer la suppression') : 'Supprimer', del: () => this.rxDelete(p) }); }),
+      stRows: (RXV.list && RXV.list.rows ? RXV.list.rows : []).map((r) => {
+        const p = listPosts.find((x) => x.id === r.id);
+        return Object.assign({}, r, stV(p), { title: String(r.title || '').trim() || '(Sans titre)',
+          editLabel: p.fromActualites ? 'Modifier dans Rédaction' : 'Éditer',
+          canReview: isAdmin && p.status === 'review', edit: () => p.fromActualites ? this.rxEditActualite(p.id) : openEdit(p, 'write'), review: () => openEdit(p, 'preview'),
+          canDelete: !p.fromActualites && this.rxCanDelete(p), canShare: !p.fromActualites && typeof CasaPartage !== 'undefined' && (isAdmin || this.rxMine(p)) && CasaPartage.enLigne(p),
+          share: () => CasaPartage.open(this, p.id), delSure: s.rxDelSure === p.id, delLabel: s.rxDelSure === p.id ? (p.online ? 'Confirmer : supprimer et retirer du site' : 'Confirmer la suppression') : 'Supprimer', del: () => this.rxDelete(p)
+        });
+      }),
       stFilters, stQ: s.stQ, onStQ: (e) => this.setState({ stQ: e.target.value }), goStudioList: () => this.setState({ studioTab: 'list' }),
       queue, queueEmpty: queue.length === 0, queueHint: isAdmin ? 'En tant qu’administrateur principal, vous seul pouvez approuver et publier.' : 'Vos articles soumis attendent la validation de l’administrateur principal.',
       newPost: () => { if (isClubRole) { this.setState({ studioTab: 'club' }); return; } const id = 'n' + Date.now(); const at = new Date().toISOString(); const p = { id, author: me.name, authorId: window.CasaAuth && window.CasaAuth.user ? window.CasaAuth.user.id : undefined, status: 'draft', updated: 'à l’instant', updatedAt: at, type: 'article', sport: 'Football', tag: '', clubs: [], img: 'assets/hero.jpg', alt: '', premium: false, schedule: '', title: 'Nouvel article', dek: '', body: '', log: [{ who: me.name, when: 'à l’instant', at, what: 'Brouillon créé.' }] }; if (typeof CasaRedac !== 'undefined') p.versions = CasaRedac.addVersion(p, me.name, 'Brouillon créé'); this.setState({ posts: [p].concat(posts), studioTab: 'edit', editId: id, edMode: 'write', aiOutKind: null }); },
@@ -4935,7 +4988,7 @@ class Component extends DCLogic {
       edTitle: (e) => upd({ title: e.target.value }), edDek: (e) => upd({ dek: e.target.value }), edSport: (e) => upd({ sport: e.target.value }), edTag: (e) => upd({ tag: e.target.value }),
       edSchedule: (e) => upd({ schedule: e.target.value }), edAlt: (e) => upd({ alt: e.target.value }), edBody: (e) => upd({ body: e.target.value }), edPremium: () => upd({ premium: !edRaw.premium }),
       shrBtn: { show: !!edRaw.id && typeof CasaPartage !== 'undefined' && (isAdmin || this.rxMine(edRaw)), open: () => CasaPartage.open(this, edRaw.id), label: typeof CasaPartage !== 'undefined' && CasaPartage.enLigne(edRaw) ? 'Partager sur mes réseaux' : 'Préparer le partage' },
-      edCanSave: !edLocked, edCanSubmit: !isAdmin && !edLocked && ['draft', 'corrections'].indexOf(edRaw.status) >= 0, edCanPublishDirect: isAdmin && edRaw.author === me.name && ['draft', 'corrections'].indexOf(edRaw.status) >= 0,
+      edCanSave: !edLocked, edCanSubmit: !isAdmin && !edLocked && ['draft', 'corrections'].indexOf(edRaw.status) >= 0, edCanPublishDirect: isAdmin && !!edRaw.id && ['draft', 'corrections'].indexOf(edRaw.status) >= 0,
       edSave: () => { this.setPost(edRaw.id, {}, 'Brouillon enregistré.'); this.say(s.rxSrv === 'ok' ? 'Brouillon enregistré en ligne' : 'Brouillon enregistré'); },
       edCanDelete: !!edRaw.id && this.rxCanDelete(edRaw), edDelSure: s.rxDelSure === edRaw.id, edDelete: () => this.rxDelete(edRaw),
       edDelLabel: s.rxDelSure === edRaw.id ? (edRaw.online ? 'Confirmer : supprimer et retirer du site' : 'Confirmer la suppression') : (edRaw.status === 'draft' ? 'Supprimer ce brouillon' : 'Supprimer cet article'),
