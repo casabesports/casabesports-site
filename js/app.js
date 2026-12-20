@@ -180,6 +180,50 @@ function cbResume(a) {
   });
   return out.slice(0, 5);
 }
+// Éditions Signature Marée explicitement validées. Une nouvelle édition doit
+// définir ses propres métadonnées ; aucune donnée de ce pilote ne fuit aux autres articles.
+const CB_SIGNATURE_MAREE = new Map([
+  ['pointe-hague-verson-coupe-normandie-2026', {
+    title: 'Le vent tourne à Verson',
+    caption: 'Les Haguais après le coup de sifflet final.',
+    lead: 'Menée, Pointe Hague a renversé le match grâce au doublé de Diallo. Collet a scellé la qualification.',
+    chapter: 'Deux buts coup sur coup',
+    home: 'AS Verson', away: 'ES Pointe Hague',
+    pause: 'À la pause, Tavares prépare le jeu face au vent', portrait: 'Antonio Tavares'
+  }]
+]);
+function cbExplicitAppMode() { return new URLSearchParams(location.search).get('app') === '1'; }
+function cbSignatureScore(body, meta) {
+  // Seule la ligne du résultat dans la fiche éditoriale est considérée, pas le chapô ni la mi-temps.
+  const fiche = String(body || '').split(/^##\s+La fiche du match\s*$/im)[1];
+  if (!fiche || !meta.home || !meta.away) return null;
+  const section = fiche.split(/^##\s/m)[0];
+  const rows = section.matchAll(/^\s*[-•]\s+(.+?)\s+(\d{1,2})\s*[-–—]\s*(\d{1,2})\s+(.+?)(?:\s*\(|\s*$)/gim);
+  for (const m of rows) {
+    if (cbNorm(m[1]) !== cbNorm(meta.home) || cbNorm(m[4]) !== cbNorm(meta.away)) continue;
+    return { home: meta.home, away: meta.away, value: m[2] + '–' + m[3], label: 'Score final : ' + meta.home + ' ' + m[2] + ', ' + meta.away + ' ' + m[3] };
+  }
+  return null;
+}
+function cbSignatureMaree(article) {
+  const meta = article && CB_SIGNATURE_MAREE.get(article.id);
+  if (!meta) return null;
+  // CASA_APP est aussi vrai sur le site ordinaire ; ne jamais l’utiliser pour ce choix.
+  const installed = navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+  if (!installed && !cbExplicitAppMode()) return null;
+  const decorate = (blocks) => {
+    if (!meta.pause) return blocks;
+    const start = blocks.findIndex((b) => b.isH && cbNorm(b.t) === cbNorm(meta.pause));
+    if (start < 0) return blocks;
+    let end = start + 1;
+    while (end < blocks.length && (blocks[end].isP || blocks[end].isQ)) end++;
+    if (end === start + 1) return blocks;
+    const gallery = blocks.find((b) => b.isGallery);
+    const photo = gallery && meta.portrait && gallery.gallery.find((p) => cbNorm(p.t).includes(cbNorm(meta.portrait)));
+    return blocks.slice(0, start).concat([{ isMareePause: true, t: blocks[start].t, paras: blocks.slice(start + 1, end), photo }], blocks.slice(end));
+  };
+  return Object.assign({}, meta, { score: cbSignatureScore(article.body, meta), decorate });
+}
 function cbPathOf(st) {
   const base = CB_PATHS[st.view]; if (!base) return '/';
   const k = CB_ROUTE_ID[st.view]; return '/' + base + (k && st[k] != null ? '/' + encodeURIComponent(st[k]) : '');
@@ -2142,7 +2186,7 @@ class Component extends DCLogic {
       const h = st.view === 'home' ? '#/' : cbRouteOf(st);
       // Arrivée par une adresse lisible (/actualites/…) : on la garde telle quelle dans la barre d'adresse
       if (!location.hash && location.pathname !== '/' && location.pathname.replace(/\/+$/, '') === cbPathOf(st)) return;
-      if (location.hash !== h && !(h === '#/' && !location.hash)) history[replace ? 'replaceState' : 'pushState'](null, '', (location.pathname !== '/' ? '/' : '') + h);
+      if (location.hash !== h && !(h === '#/' && !location.hash)) history[replace ? 'replaceState' : 'pushState'](null, '', (location.pathname !== '/' ? '/' + (cbExplicitAppMode() ? '?app=1' : '') : '') + h);
     } catch (e) {}
     this.setTitle(st);
   }
@@ -2375,7 +2419,13 @@ class Component extends DCLogic {
     const artObj = art(curA);
     artObj.openSport = () => this.go('discipline', { discId: curA.sport });
     // Décor de lecture choisi dans l'admin (gazette d'époque, papier clair) : appliqué à toute la page
-    const decor = s.view === 'article' && /^(gazette|papier)$/.test(curA.decor || '') ? curA.decor : '';
+    const maree = s.view === 'article' ? cbSignatureMaree(curA) : null;
+    artObj.maree = maree;
+    artObj.standardLayout = !maree;
+    artObj.mareeClass = maree ? 'art-signature-maree' : '';
+    artObj.galleryLabel = maree ? 'En images' : 'Galerie photo';
+    artObj.clubLabel = maree ? 'Les fiches clubs' : 'Clubs cités';
+    const decor = !maree && s.view === 'article' && /^(gazette|papier)$/.test(curA.decor || '') ? curA.decor : '';
     try { if ((document.documentElement.getAttribute('data-decor') || '') !== decor) { if (decor) document.documentElement.setAttribute('data-decor', decor); else document.documentElement.removeAttribute('data-decor'); } } catch (e) {}
     // Gazette : sur grand écran, d'autres articles du site apparaissent floutés dans les marges, comme sur une page de journal
     const gzAutres = decor === 'gazette' ? ARTS.filter((a) => a.id !== curA.id && !a.brouillon).slice(0, 6).map((a) => ({
@@ -2399,6 +2449,7 @@ class Component extends DCLogic {
       for (let i = 0; i < artObj.blocks.length; i++) { if (artObj.blocks[i].isP && ++nP === 3) { at = i + 1; break; } }
       artObj.blocks = artObj.blocks.slice(0, at).concat([bk], artObj.blocks.slice(at));
     }
+    if (maree) artObj.blocks = maree.decorate(artObj.blocks);
     artObj.points = cbResume(curA).map((t) => ({ t }));
     artObj.hasPoints = artObj.points.length > 0;
     artObj.clubs = curA.clubs.map((id) => clubById(id)).filter(Boolean).map((c) => clubV(c));
@@ -4404,7 +4455,7 @@ class Component extends DCLogic {
       art: artObj, gzSide, related, locked, unlocked: !locked, fontSize: fontSizes[s.fontStep],
       fontUp: () => this.setState({ fontStep: Math.min(3, s.fontStep + 1) }), fontDown: () => this.setState({ fontStep: Math.max(0, s.fontStep - 1) }),
       toggleSummary: () => this.setState({ summary: !s.summary }), summaryOpen: s.summary, summaryPressed: s.summary ? 'true' : 'false', sumBg: s.summary ? 'var(--inv-bg)' : 'var(--surface)', sumFg: s.summary ? 'var(--on-inv)' : 'var(--ink)',
-      toggleListen: () => this.ecouter(curA, locked), listening: (s.listening && !s.radioT), voixPct: s.voixPct || '0%', listenPressed: (s.listening && !s.radioT) ? 'true' : 'false', lisBg: (s.listening && !s.radioT) ? 'var(--inv-bg)' : 'var(--surface)', lisFg: (s.listening && !s.radioT) ? 'var(--on-inv)' : 'var(--ink)', listenLabel: (s.listening && !s.radioT) ? 'En écoute' : 'Écouter',
+      toggleListen: () => this.ecouter(curA, locked), listening: (s.listening && !s.radioT), voixPct: s.voixPct || '0%', listenPressed: (s.listening && !s.radioT) ? 'true' : 'false', lisBg: (s.listening && !s.radioT) ? 'var(--inv-bg)' : 'var(--surface)', lisFg: (s.listening && !s.radioT) ? 'var(--on-inv)' : 'var(--ink)', listenLabel: (s.listening && !s.radioT) ? 'En écoute' : (maree ? 'Écouter le récit' : 'Écouter'),
       reactions,
       share: () => {
         // Partage de la page affichée, avec son adresse lisible (/actualites/…)
