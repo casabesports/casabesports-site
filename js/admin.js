@@ -762,8 +762,11 @@
 #cba .be-picker::backdrop{background:#041323b5;backdrop-filter:blur(6px)}
 #cba .be-picker strong{font-size:1.35rem}
 #cba .be-picker p{color:#d8e6f4;margin:12px 0}
+#cba .be-inbox,#cba .be-inbox *,#cba .be-inbox *::before,#cba .be-inbox *::after,#cba #cb-test-prive,#cba #cb-test-prive *{border-radius:0!important}
 #cba :is(button,input,select,textarea,fieldset,details,summary,dialog,.cba-card,.cba-list,.cba-msg,.cba-fil-m,.cba-tag,.cba-note,.cba-how,.cba-ab,.cba-split>div,.cba-state,.cba-chip,.cba-badge,.cba-act,.cba-modal>div){border-radius:0!important}
-#cba .be-choose{color:#ffcd71}
+#cba .cba-top .be-choose{color:#ffcd71;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;min-width:44px;padding:0;border-radius:0!important}
+#cba .cba-top .be-choose svg{margin:0!important;pointer-events:none}
+#cba .cba-top .be-choose:is(:hover,:focus-visible,:active){background:#f2b33d;color:#10283a}
 @media(max-width:600px){#cba .cba-top{gap:6px;padding-inline:8px}#cba .cba-brand-t{display:none}#cba .cba-cur{font-size:12px}#cba .cba-x{padding-inline:7px}}
 @media(prefers-reduced-transparency:reduce){#cba .be-glass :is(.cba-sec,.cba-how,.cba-ed details,.cba-ab){background:#10283a}}
 
@@ -814,6 +817,7 @@
     if (!S.open) return;
     if (PV) endPreview(false);
     if (S.dirty && !confirm('Des modifications ne sont pas enregistrées. Quitter quand même ?')) { if (fromPop) { try { history.pushState(null, '', '#/admin'); } catch (e) {} } return; }
+    if(stopDirectTest){stopDirectTest();stopDirectTest=null;}
     subPick = null; adminPickState = null; if (adminPickObserver) adminPickObserver.disconnect(); adminPickObserver = null; S.open = false; S.dirty = false; clearInterval(timer); versionFond++; fondActif = ''; montrerFond(null);
     if (root) root.remove(); if (toastEl) toastEl.remove(); root = null;
     document.documentElement.style.overflow = '';
@@ -1011,6 +1015,7 @@
   }
 
   function render() {
+    if(stopDirectTest){stopDirectTest();stopDirectTest=null;}
     if (adminPickObserver) adminPickObserver.disconnect();
     adminPickObserver = null;
     if (S.tab !== 'subs') subPick = null;
@@ -1031,7 +1036,7 @@
       E('span', { class: 'cba-cur' }, cur[1]),
       E('button', { type: 'button', class: 'cba-x cba-recb' + (S.recOpen ? ' on' : ''), title: 'Récemment consultés : reprendre une tâche', 'aria-label': 'Récemment consultés', 'aria-expanded': String(!!S.recOpen), onclick: function () { S.recOpen = !S.recOpen; S.side = false; render(); } },
         recIcon(), E('span', { class: 'cba-recb-t' }, 'Récents')),
-      E('button',{type:'button', class:'cba-x be-choose',title:'Changer le fond de toutes les rubriques',onclick:function () { choisirFond(cur[0]); }}, 'Fond'),
+      E('button',{type:'button', class:'cba-x be-choose',title:'Changer le fond', 'aria-label':'Changer le fond de toutes les rubriques',onclick:function () { choisirFond(cur[0]); }}, maree()),
       E('button', { type: 'button', class: 'cba-x', onclick: function () { close(); } }, 'Voir le site ✕')));
     var side = E('aside', { class: 'cba-side' + (S.side ? ' is-open' : ''), 'aria-label': 'Rubriques de l’administration' },
       E('div', { class: 'cba-side-h' },
@@ -5254,8 +5259,72 @@
 
   // ================= AIDE =================
   // ---------- Le Direct BE+ (js/direct.js) : la régie s'ouvre par-dessus le site ----------
+  function maree() {
+    var icon = document.createElementNS('http://www.w3.org/2000/svg','svg');
+    icon.setAttribute('viewBox','0 0 24 24');
+    icon.setAttribute('width','22'); icon.setAttribute('height','22');
+    icon.setAttribute('aria-hidden','true');
+    icon.style.cssText='vertical-align:middle;margin-right:8px;flex:none';
+    var path = document.createElementNS(icon.namespaceURI,'path');
+    path.setAttribute('d','M2 7Q5 4 9 7T16 7T22 7 M2 12Q5 9 9 12T16 12T22 12 M2 17Q5 14 9 17T16 17T22 17');
+    path.setAttribute('stroke','currentColor'); path.setAttribute('stroke-width','2');
+    path.setAttribute('stroke-linecap','round'); path.setAttribute('fill','none');
+    icon.appendChild(path); return icon;
+  }
+  var stopDirectTest = null;
   function viewDirect() {
-    var ok = !!window.CasaDirect;
+    var ok = !!(window.CasaDirect && window.CasaDirect.adaptateurs);
+    var controller, generation=0, timerTest;
+    var input=E('input',{id:'cb-flux-test',type:'url',class:'cba-in',style:'width:100%;box-sizing:border-box;min-height:44px;margin:.5rem 0',autocomplete:'off',placeholder:'https://…/direct.m3u8'});
+    var status=E('p',{role:'status',style:'margin:.8rem 0;overflow-wrap:anywhere'});
+    var box=E('div',{style:'max-width:760px;background:#071822'});
+    function stop() {
+      generation++; clearTimeout(timerTest);
+      if(controller) { try { controller.detruire(); } catch(e) {} controller=null; }
+      box.textContent=''; status.textContent='';
+    }
+    function run() {
+      stop();
+      var token=generation, url=input.value.trim(), parsed;
+      try { parsed=new URL(url); } catch(e) {}
+      if(!parsed || parsed.protocol!=='https:' || parsed.username || parsed.password) {
+        status.textContent='Saisissez un lien vidéo HTTPS valide.'; input.focus(); return;
+      }
+      var adapter=window.CasaDirect.adaptateurs.detecter(url);
+      if(!adapter) {status.textContent='Format non reconnu. Vérifiez le lien du lecteur.';return;}
+      function report(msg) { if(token===generation){clearTimeout(timerTest);status.textContent=msg;} }
+      function fail(){report('Lecture impossible. Vérifiez le lien, les autorisations du flux et la connexion.');}
+      status.textContent='Connexion au flux…';
+      timerTest=setTimeout(function(){report('Aucune lecture détectée. Vérifiez la source ou relancez le test.');},20000);
+      try {
+        controller=adapter.monter(box,url,{pret:function(){},maj:function(){},erreur:fail});
+        var media=box.querySelector('video,iframe');
+        if(!media) {fail();return;}
+        media.style.cssText='display:block;position:static;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;max-height:52vh;border:0';
+        media.addEventListener('error',fail);
+        if(media.tagName==='VIDEO'){
+          media.controls=true;
+          media.addEventListener('playing',function(){report('Lecture en cours. Activez le son pour vérifier l’audio.');});
+          media.addEventListener('pause',function(){if(!media.error)report('Lecture en pause.');});
+          media.addEventListener('ended',function(){report('Lecture terminée.');});
+        } else report('Lecteur externe. Vérifiez l’image et le son directement dans le lecteur.');
+      } catch(e) {stop();status.textContent='Impossible de lancer le lecteur. Vérifiez le lien.';}
+    }
+    input.addEventListener('input',stop);
+    input.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();run();}});
+    var panel=E('div',{id:'cb-test-prive',style:'display:none;margin-top:1rem'},
+      E('label',{for:'cb-flux-test'},'Lien du flux vidéo'),
+      input,E('div',{class:'cba-row'},
+        E('button',{type:'button',class:'cba-btn pri',onclick:run},'Lancer le test'),
+        E('button',{type:'button',class:'cba-btn',onclick:hide},'Fermer le test')),
+      E('p',{class:'cba-sub'},'Aperçu privé. Aucun lien enregistré, aucune diffusion sur BE+.'),
+      status,box);
+    function hide(){stop();input.value='';panel.style.display='none';toggle.setAttribute('aria-expanded','false');toggle.focus();}
+    var toggle=E('button',{type:'button',class:'cba-btn',disabled:!ok,'aria-expanded':'false','aria-controls':'cb-test-prive',onclick:function(){
+      if(panel.style.display!=='none')return hide();
+      panel.style.display='block';toggle.setAttribute('aria-expanded','true');input.focus();
+    }},maree(),'Tester mon flux vidéo');
+    stopDirectTest=stop;
     return [E('h1', { class: 'cba-h' }, 'Le Direct BE+'),
       E('p', { class: 'cba-sub' }, 'Retransmettez un match en direct dans la rubrique Vidéos : lecteur haute qualité, tribune des supporters, stats, compositions, changements et infos de l’équipe, tout se pilote depuis la régie pendant la rencontre.'),
       E('div', { class: 'cba-card' },
@@ -5263,8 +5332,8 @@
         E('p', { class: 'cba-sub', style: 'font-size:14px;margin:.3rem 0 .8rem' }, 'Créez un direct (équipes, date, lien du flux vidéo), publiez-le, puis pendant le match : score, chrono, buts, cartons, changements, stats, compositions, infos et sondages.'),
         E('div', { class: 'cba-row' },
           E('button', { type: 'button', class: 'cba-btn pri', disabled: !ok, onclick: function () { close(); setTimeout(function () { window.CasaDirect.regie(); }, 50); } }, 'Ouvrir la régie'),
-          E('button', { type: 'button', class: 'cba-btn', disabled: !ok, onclick: function () { close(); setTimeout(function () { window.CasaDirect.ouvrir('apercu', { regie: true }); }, 50); } }, 'Voir l’aperçu (match fictif)'))),
-      E('div', { class: 'cba-note', style: 'margin-top:1rem' }, E('strong', {}, 'Une étape à faire une seule fois. '), 'Lancez supabase/direct.sql dans Supabase › SQL Editor › New query › coller › Run. Guide complet : docs/DIRECT.md (sources vidéo possibles, réglages OBS, coûts).')];
+          E('button', { type: 'button', class: 'cba-btn', disabled: !ok, onclick: function () { close(); setTimeout(function () { window.CasaDirect.ouvrir('apercu', { regie: true }); }, 50); } }, 'Voir l’aperçu (match fictif)'), toggle), panel),
+      E('div',{style:'display:flex;align-items:center;margin-top:1rem;font-weight:700'},maree(),ok?'Régie configurée':'Régie indisponible')];
   }
 
   // ---------- Résultats et classements (saisie à la main) ----------
@@ -5799,7 +5868,7 @@
     { t: 'Le Direct BE+', tab: 'direct', p: [
       '« Ouvrir la régie » : choisissez ou créez un direct. Dans « Réglages », remplissez les équipes, la date et collez le lien du flux (HLS .m3u8, DASH .mpd, WebRTC/WHEP, YouTube, Twitch, Facebook, Vimeo, Dailymotion, Kick, Cloudflare Stream…), puis cochez « Publié ».',
       'Pendant le match : « Match » (statut, chrono, score et buteurs), « Événement » (cartons, changements, temps forts), « Stats », « Compos », « Info BE+ » (bandeau sur l’image) et « Sondage ».',
-      'À lancer une fois : supabase/direct.sql. Guide : docs/DIRECT.md.'] },
+      '« Tester mon flux vidéo » ouvre un lecteur privé pour contrôler l’image et le son avant diffusion.'] },
     { t: 'Images', tab: 'img', p: [
       'Envoyez une photo depuis n’importe quel champ image (« Envoyer une photo »), ou depuis cet onglet. Elle est réduite automatiquement puis stockée en ligne ; son adresse est remplie à votre place.',
       '« Rogner » propose les formats 16:9 (articles), 4:3, carré, 4:5, 9:16… La photo rognée est enregistrée à part : l’originale n’est jamais abîmée. « Bibliothèque » reprend une photo déjà envoyée.',
