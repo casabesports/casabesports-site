@@ -9107,6 +9107,7 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
               <select aria-label="Votre club" class="field" style="width:100%" onChange="{{atl.pickClub}}"><sc-for list="{{atl.clubs}}" as="cl" hint-placeholder-count="4"><option value="{{cl.v}}" selected="{{cl.sel}}">{{cl.l}}</option></sc-for></select>
               <sc-if value="{{atl.isCustom}}" hint-placeholder-val="{{ false }}"><input class="field" style="width:100%;margin-top:10px" aria-label="Nom de votre club" placeholder="Nom de votre club" value="{{atl.custom}}" onInput="{{atl.onCustom}}" maxlength="36"></sc-if>
               <p class="atl-aide" aria-live="polite" style="margin-top:10px">{{atl.clubInfo}}</p>
+              <p class="atl-aide" style="margin-top:6px;font-style:italic">{{atl.accordNote}}</p>
               <div class="atl-tailles" role="group" aria-label="Motif"><sc-for list="{{atl.styles}}" as="st" hint-placeholder-count="3"><button type="button" aria-pressed="{{st.on}}" onClick="{{st.pick}}">{{st.label}}</button></sc-for></div>
             </div>
             <div class="atl-step">
