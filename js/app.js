@@ -2506,6 +2506,15 @@ class Component extends DCLogic {
       artObj.blocks = artObj.blocks.slice(0, at).concat([bk], artObj.blocks.slice(at));
     }
     if (maree) artObj.blocks = maree.decorate(artObj.blocks);
+    // Grand écran : sommaire « Dans cet article » dans la colonne de gauche (intertitres du texte)
+    artObj.chapitres = [];
+    if (Array.isArray(artObj.blocks)) artObj.blocks.forEach((b, i) => {
+      if (!b.isH && !b.isMareePause) return;
+      const anchor = 'art-ch-' + i;
+      b.anchor = anchor;
+      artObj.chapitres.push({ t: b.t, href: '#' + anchor, go: (ev) => { if (ev && ev.preventDefault) ev.preventDefault(); const el = document.getElementById(anchor); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
+    });
+    artObj.hasChapitres = artObj.chapitres.length > 1;
     artObj.points = cbResume(curA).map((t) => ({ t }));
     artObj.hasPoints = artObj.points.length > 0;
     artObj.clubs = curA.clubs.map((id) => clubById(id)).filter(Boolean).map((c) => clubV(c));
