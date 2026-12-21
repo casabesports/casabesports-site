@@ -21,3 +21,14 @@ window.CASA_SUPABASE = {
  * Pour l'activer : suivez docs/CASA-IA.md (fonction serveur « casa-ia » + clé ANTHROPIC_API_KEY), puis mettez true.
  */
 window.CASA_IA_CONNECTEE = false;
+
+/*
+ * PRÉPRODUCTION MATCH EXPRESS (PR #267) — À RETIRER AVANT TOUTE FUSION DANS MAIN.
+ * Uniquement sur l'aperçu de branche Cloudflare ci-dessous : le site parle au projet Supabase de TEST
+ * « BE+ Match Express - Test » (clé publique, faite pour être visible) et affiche le pilote dans Rédaction.
+ * Sur casabesports.fr et tout autre adresse, rien ne change.
+ */
+if (typeof location !== 'undefined' && location.hostname === 'claude-project-thread-bjcp2r.casabesports.pages.dev') {
+  window.CASA_SUPABASE = { url: 'https://ltaeexnuxvcdcllxofxm.supabase.co', anonKey: 'sb_publishable_nGMNZKe-Wn9Eb9Sz5aCsJg_BFv0pYdJ' };
+  window.CASA_MATCH_EXPRESS_MODE = 'staging';
+}
