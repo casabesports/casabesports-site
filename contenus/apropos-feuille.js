@@ -16,7 +16,7 @@
 window.CASA_FEUILLE = {
   numero: 'N° 2024-08',
   competition: 'Le sport d’ici',
-  slogan: 'Il n’y a pas de petit match.',
+  slogan: 'Ton match compte.',
   sousSlogan: 'Casa Besports raconte le sport de la Manche, du district au national, et toutes celles et ceux qui le font vivre.',
 
   entete: [
