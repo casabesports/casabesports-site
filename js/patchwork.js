@@ -278,7 +278,7 @@ window.CasaPatchwork = (function () {
     if (pw.club && !clubName(pw)) pw.club = ''; // club dont l’accord a été retiré, ou ancien nom libre
     var set = function(o){ app.setState({patch:Object.assign({},pw,o,{err:o.err||''})}); };
     var prod = (X.products||[]).find(function(p){return p.id===ID;});
-    if(!prod) return {show:false};
+    if(!prod || (window.CASA_BOUTIQUE||{}).atelierMasque===true) return {show:false};
     var prix=Number(prod.price), dos=pw.nom.trim()||pw.num ? 8:0, arriere=pw.face==='dos';
     var clubs=(app.data().clubs||[]).slice();
     var ids=new Set(clubs.map(function(c){return c.id;}));

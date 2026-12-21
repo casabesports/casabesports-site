@@ -483,7 +483,7 @@ class Component extends DCLogic {
     // Les « Créations Casa » (line: 'atelier', importées par l’administrateur depuis l’Atelier) passent par creaNorm, seulement si publiées
     const prodSrc = ((typeof window !== 'undefined' && window.CASA_PRODUITS) || []);
     const creaPub = (this.creaOnline() ? prodSrc.filter((o) => o && o.line === 'atelier') : (this._crea || [])).map((o) => this.creaNorm(o)).filter((p) => p.id && p.img && p.status === 'publie');
-    const products = prodSrc.filter((o) => o && o.id && o.name && o.line !== 'atelier').map((o) => P(Object.assign({ sizes: S, price: 0, type: 'tee', short: '', desc: '' }, o, { colors: (o.colors && o.colors.length ? o.colors : ['marine']).map(colorOf) }))).concat(creaPub);
+    const products = prodSrc.filter((o) => o && o.id && o.name && o.line !== 'atelier' && !(o.patchwork && (window.CASA_BOUTIQUE || {}).atelierMasque === true)).map((o) => P(Object.assign({ sizes: S, price: 0, type: 'tee', short: '', desc: '' }, o, { colors: (o.colors && o.colors.length ? o.colors : ['marine']).map(colorOf) }))).concat(creaPub);
     const paths = {
       tee: 'M38 22 L52 16 Q60 24 68 16 L82 22 L98 38 L86 50 L80 45 L80 104 L40 104 L40 45 L34 50 L22 38 Z',
       hoodie: 'M40 24 Q60 4 80 24 L98 40 L90 60 L82 54 L82 106 L38 106 L38 54 L30 60 L22 40 Z',
