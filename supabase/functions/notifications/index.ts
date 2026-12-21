@@ -488,7 +488,8 @@ Deno.serve(async (req) => {
 
       // Destinataires choisis : une personne ou un groupe (identifiants des comptes)
       let personnes: string[] | null = null;
-      if (!essai && Array.isArray(body.personnes)) {
+      if (!essai && body.personnes !== undefined) {
+        if (!Array.isArray(body.personnes)) return json({ error: 'Destinataires invalides' }, 400);
         personnes = [...new Set((body.personnes as unknown[]).filter((x): x is string => typeof x === 'string' && /^[0-9a-f-]{36}$/i.test(x)))];
         if (!personnes.length) return json({ error: 'Choisissez au moins une personne' }, 400);
         if (personnes.length > 20000) return json({ error: 'Trop de destinataires d’un coup' }, 400);
