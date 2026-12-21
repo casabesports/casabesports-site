@@ -21,3 +21,11 @@ window.CASA_SUPABASE = {
  * Pour l'activer : suivez docs/CASA-IA.md (fonction serveur « casa-ia » + clé ANTHROPIC_API_KEY), puis mettez true.
  */
 window.CASA_IA_CONNECTEE = false;
+
+
+/*
+ * BE+ MATCH EXPRESS (Rédaction › Articles, réservé à l'administrateur avec double authentification).
+ * Prépare des brouillons privés de brèves de match à partir de deux sources concordantes ; ne publie ni n'envoie rien.
+ * 'live' = actif ; supprimer la ligne pour masquer le panneau. Guide : docs/MATCH-EXPRESS-PRODUCTION.md
+ */
+window.CASA_MATCH_EXPRESS_MODE = 'live';

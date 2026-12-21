@@ -10049,6 +10049,7 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
 
         <!-- LISTE DES ARTICLES · recherche avancée -->
         <sc-if value="{{stList}}" hint-placeholder-val="{{ false }}">
+          <sc-if value="{{isAdmin}}" hint-placeholder-val="{{ false }}"><div data-match-express hidden></div></sc-if>
           <div class="glass rx-card">
             <div class="rx-head"><div><div class="eb">Recherche plein texte : titre, chapeau, texte, rubrique, auteur, clubs</div><h1 class="h2">Articles</h1></div>
               <label class="rx-search" style="flex: 0 1 340px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg><input aria-label="Rechercher dans les articles" value="{{stQ}}" onChange="{{onStQ}}" placeholder="Mots du titre, du texte, d’un club…"></label>
@@ -14426,6 +14427,7 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
 <script src="js/aide.js?v=__VERSION__"></script>
 <script src="js/mise-en-forme.js?v=__VERSION__"></script>
 <script src="js/redaction.js?v=__VERSION__"></script>
+<script src="js/match-express-ui.js?v=__VERSION__"></script>
 <script src="js/manuels.js?v=__VERSION__"></script>
 <script>
 // https://github.com/topojson/topojson-client v3.1.0 Copyright 2019 Mike Bostock
