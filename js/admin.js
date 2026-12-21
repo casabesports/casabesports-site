@@ -764,18 +764,18 @@
 #cba .be-picker p{color:#d8e6f4;margin:12px 0}
 #cba .be-inbox,#cba .be-inbox *,#cba .be-inbox *::before,#cba .be-inbox *::after,#cba #cb-test-prive,#cba #cb-test-prive *{border-radius:0!important}
 #cba :is(button,input,select,textarea,fieldset,details,summary,dialog,.cba-card,.cba-list,.cba-msg,.cba-fil-m,.cba-tag,.cba-note,.cba-how,.cba-ab,.cba-split>div,.cba-state,.cba-chip,.cba-badge,.cba-act,.cba-modal>div){border-radius:0!important}
-#cba .cba-top .be-choose{color:#ffcd71;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;min-width:44px;padding:0;border-radius:0!important}
-#cba .cba-top .be-choose svg{margin:0!important;pointer-events:none}
-#cba .cba-top .be-choose:is(:hover,:focus-visible,:active){background:#f2b33d;color:#10283a}
+#cba .cba-top :is(.be-choose,.cba-recb,.cba-site){color:#ffcd71;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;min-width:44px;padding:0;border-radius:0!important}
+#cba .cba-top :is(.be-choose,.cba-recb,.cba-site) svg{margin:0!important;pointer-events:none;width:22px;height:22px}
+#cba .cba-top :is(.be-choose,.cba-recb,.cba-site):is(:hover,:focus-visible,:active){background:#f2b33d;color:#10283a}
 @media(max-width:600px){#cba .cba-top{gap:6px;padding-inline:8px}#cba .cba-brand-t{display:none}#cba .cba-cur{font-size:12px}#cba .cba-x{padding-inline:7px}}
 @media(prefers-reduced-transparency:reduce){#cba .be-glass :is(.cba-sec,.cba-how,.cba-ed details,.cba-ab){background:#10283a}}
 
 /* Récemment consultés (bouton « Récents » de la barre du haut, pas une rubrique) */
 #cba .cba-recb{display:inline-flex;align-items:center;gap:6px;margin-left:auto}
-#cba .cba-recb.on{background:#f1f5f6;color:#10283a;border-color:#f1f5f6}
+#cba .cba-top .cba-recb.on{background:#f1f5f6;color:#10283a;border-color:#f1f5f6}
 #cba .cba-recb-i{display:inline-flex}
 @media(max-width:1099px){#cba .cba-recb{margin-left:0}}
-@media(max-width:600px){#cba .cba-recb-t{display:none}#cba .cba-recb{padding-inline:9px}}
+@media(max-width:600px){#cba .cba-recb{padding-inline:9px}}
 #cba .cba-rec-ov{position:absolute;inset:0;z-index:40;background:rgba(7,25,45,.18)}
 #cba .cba-rec{position:absolute;z-index:41;top:calc(58px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));width:min(380px,calc(100vw - 24px));max-height:min(70vh,560px);display:flex;flex-direction:column;background:#10283a;color:#f1f5f6;border:1px solid rgba(255,255,255,.14);border-top:2px solid #ffc252;border-radius:4px;box-shadow:0 18px 50px rgba(0,0,0,.35);font-family:var(--bn-font,sans-serif)}
 #cba .cba-rec-h{display:flex;align-items:center;justify-content:space-between;padding:.8rem 1rem .5rem}
@@ -928,6 +928,11 @@
     if (r.tab === 'msg' && r.selP) { S.grouper = true; S.selP = r.selP; S.sel = null; S.compose = null; }
     render();
   }
+  function siteIcon() {
+    var sp = E('span', { class: 'cba-recb-i', 'aria-hidden': 'true' });
+    sp.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
+    return sp;
+  }
   function recIcon() { var sp = E('span', { class: 'cba-recb-i', 'aria-hidden': 'true' }); sp.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M3 4v4h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'; return sp; }
   function recPanel() {
     var l = recList(), ici = recHere();
@@ -1035,9 +1040,9 @@
       E('span', { class: 'cba-brand' }, E('img', { src: 'assets/logo-be.svg', alt: 'BE+', width: '54', height: '32' }), E('span', { class: 'cba-brand-t' }, 'Administration')),
       E('span', { class: 'cba-cur' }, cur[1]),
       E('button', { type: 'button', class: 'cba-x cba-recb' + (S.recOpen ? ' on' : ''), title: 'Récemment consultés : reprendre une tâche', 'aria-label': 'Récemment consultés', 'aria-expanded': String(!!S.recOpen), onclick: function () { S.recOpen = !S.recOpen; S.side = false; render(); } },
-        recIcon(), E('span', { class: 'cba-recb-t' }, 'Récents')),
+        recIcon()),
       E('button',{type:'button', class:'cba-x be-choose',title:'Changer le fond', 'aria-label':'Changer le fond de toutes les rubriques',onclick:function () { choisirFond(cur[0]); }}, maree()),
-      E('button', { type: 'button', class: 'cba-x', onclick: function () { close(); } }, 'Voir le site ✕')));
+      E('button', { type: 'button', class: 'cba-x cba-site', title: 'Voir le site', 'aria-label': 'Voir le site', onclick: function () { close(); } }, siteIcon())));
     var side = E('aside', { class: 'cba-side' + (S.side ? ' is-open' : ''), 'aria-label': 'Rubriques de l’administration' },
       E('div', { class: 'cba-side-h' },
         E('span', { class: 'cba-side-tag' }, 'Administration'),
@@ -5833,7 +5838,7 @@
       '« ▶ Présenter » en plein écran ; téléchargement en PNG, ZIP, PDF ou vidéo.'] },
     { t: 'Pour commencer', p: [
       'Le panneau de gauche liste les onglets (sur téléphone, bouton ☰ en haut à gauche). Un chiffre à côté d’un onglet = quelque chose vous attend (message non lu, demande à valider…).',
-      'Pour revenir au site : « Voir le site ✕ » en haut à droite. Vous ne perdez rien : une section modifiée mais pas publiée reste gardée en brouillon sur cet appareil.',
+      'Pour revenir au site, utilisez l’icône en forme d’œil en haut à droite. Vous ne perdez rien : une section modifiée mais pas publiée reste gardée en brouillon sur cet appareil.',
       'Seul votre compte administrateur voit cet espace. Même si quelqu’un trouvait l’adresse …/#/admin, Supabase refuse toute lecture ou modification qui ne vient pas de vous.'] },
     { t: 'Messagerie', tab: 'msg', p: [
       'Toutes les demandes du site arrivent ici : contact, OlistO, newsletter, commandes, demandes d’accès. Filtres en haut (Non lus, Demandes du site, E-mails, Envoyés, Traités) et recherche par nom, e-mail ou mot.',
