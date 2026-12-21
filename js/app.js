@@ -4,6 +4,10 @@
  * Terrain, Gazette, espace rédaction, assistant Casa IA).
  * La classe Component est montée par js/dc-runtime.js ; renderVals() fournit les valeurs du gabarit.
  */
+// Image affichée quand une page, un article, une vidéo ou un produit n'a pas de photo (choix de l'administrateur, 2026-12-21)
+const IMG_DEFAUT = 'assets/image-par-defaut.jpg';
+// ancienne image de secours (tableau « Le match du port ») : traitée comme « pas de photo »
+const sansPhoto = (src) => !src || src === 'assets/hero.jpg';
 const BLOB_FILES = {"0855c8136dcdda770cb476333ba7ad46": "hero.jpg", "5cd343902a0b6d6a654108dee90d6fc3": "img_51314cdd.jpg", "66c390103494d9a28a5f34e10524881c": "img_fe51d409.jpg", "2b8b1c873d91f86dbbe51fe32be05f69": "img_2fb41bb1.jpg", "d75f806f46d28a0e206a30c27b8e58ad": "img_4994dc60.jpg", "904540d957c239c0ab657cce252abfb1": "img_11c2b62b.jpg", "38c25d93ed37833c9d08d0a1d75de3f1": "img_d9e43f35.jpg", "8d45daef1b083349dec7666774fc55ff": "img_b0f4c33c.jpg", "c6e9c6ecc949a47ccf67d70d758f0fe5": "img_4606c0a1.jpg", "2010d82cc508d4cb5ef99cb551c26649": "img_a1612881.jpg", "e6132a6993a0d040085ac66b6f46cf6e": "a_photographe.jpg", "183faa9bf4b22beda6d2cb41e6b91225": "a_benevoles.jpg", "33cc6fbd406b8554971d61a0887d4a76": "a_buteurs.jpg", "824fb1ca8687d16522c2ba8f05d66086": "a_fceh.jpg", "4f81a4491eb301c8894c5d5d2ab04ff6": "a_bluesquad.jpg", "f2d41cc7df08eba8f5272bd4fddfac50": "a_feminines.jpg", "020b8966d676cf17abcd5d5bc3a0367d": "v_digosville.jpg", "5841e4625d308992d931ba37f1195ce3": "v_arbitre.jpg", "c83c4c88d71f1d3daf3a3aab27ebcfcf": "p_rouleau.jpg", "100430acc5d688e72f589b6ca475b01d": "p_letan.jpg", "eea5f2cb98593d0a8baa19b10e57a843": "p_piedagnel.jpg", "fe4b5960100016bbbb4080d69cfbb67d": "p_mariette.jpg", "b94216cd40407eb3e572ce66447bac81": "p_cgosselin.jpg", "a2337077993c11e33ea45478e8c0355d": "p_edubois.jpg", "47cc1f566d64d7869adcd6c21cdf47bf": "lieu_gare.svg", "f46b43bf0cb05c3fde4cba8ae7d9c8d5": "lieu_gatteville.svg", "68220997b900b01cc4ef65a2529b0ff1": "lieu_jobourg.svg", "56c5699f8f042372def6ef4a6c5ca373": "lieu_mont.svg", "37f0accd200070c08850e6289a7929b2": "lieu_rade.svg", "66637b2212fc497ace187dc8cf592255": "lieu_sme.svg", "0de7edf37ab180831b6bc0716d103174": "vt_bob.svg", "fd1211c3ff3542889b121013ad1870ef": "vt_casquette.svg", "f42d1f454d139e25a1ac0ee024729688": "vt_crew_vestiaire.svg", "d9a1db651fe41d5fd589c366bef1324f": "vt_hoodie_csc.svg", "deb3fbf78d39b9e4c4113f074d7c9aca": "vt_hoodie_signature.svg", "5b6c3a1ff464e0f2d225ba053daaad40": "vt_jogger.svg", "9b36fe1ef00b3ec975a9172298a6454c": "vt_maillot_retro.svg", "c9a63220440c307d4cb0d4ede91458db": "vt_pull_marin.svg", "5b1edd96ba3ffdebc3e7aa064e7b33aa": "vt_short_isles.svg", "97e778b2f0df4c4eb062d01e0da991b4": "vt_tee_identitaire.svg", "32a264a8dac6d54d7c4f1f0be13729ef": "vt_tee_phare.svg", "826b023bd7ad50930b096cfa62539fbe": "vt_tee_rade.svg", "e4e307f2a97987e98f438ae8fb818be7": "vt_tote.svg", "e2b6c5370ceaeee61a7cce40f0298965": "vt_track_jacket.svg", "abec48f4e69f287e10674c11a8468bec": "livre_impact.svg", "91855c40cd47f028874202e72a33d389": "gz_cover.jpg", "bae1d2ac6cb6529aa1e99e023df405ff": "gz_scarf.jpg", "25fc361529644e7b5978722ef83683b6": "gz_benevole.jpg", "981e82bbbb0f7a9367c97e4c848c2fc6": "ph_hoodie_roule.jpg", "b248d9f3a2edcd1758c3805be91a57a2": "ph_crew_presquile.jpg", "3da9816218acfc421e4732cb9d2f5b52": "ph_hoodie_signature.jpg", "c00d8ac59262a5549ee606cc8fb2de8c": "ph_crew_vestiaire.jpg", "b75f47de93c1cb54bec627f5067d8110": "ph_hoodie_csc.jpg", "2c48f7132b968b70be1c7d701dc4a9d6": "ph_tee_identitaire.jpg", "7ee74118a425ec7af743cd47cb36fdc4": "ph_pull_marin.jpg", "a81051d440f01667a54fa15c341bc54f": "ph_tote.jpg", "f06f2d89c41fd9b8126e1c5385bb9dcc": "ph_tee_phare.jpg", "ca6ba71144c430d01edfdbf1e2a9af0c": "ph_tee_rade.jpg", "a48eb676f77a86afa6b51ee515273bef": "ph_maillot_retro.jpg", "131e295ddb6c101579cef305062b367b": "ph_track_jacket.jpg", "16e026e698fae2bef37b1f79d0419272": "ph_jogger.jpg", "5cf5a581ded4f4eb23159f4cd0e9c5c6": "ph_short_isles.jpg", "ca573d60402844d34a66033b90eefbf5": "ph_bob.jpg", "92b8ad3992858d32669bcfea753c86ca": "ph_casquette.jpg", "c28fddabc16efa8e58e4c93afee5990d": "dt_hoodie_roule.jpg", "1a81347b7337a4d848621af0fb067688": "dt_crew_presquile.jpg", "a7f3ab74b38b934ee0063eba2975cdd6": "dt_hoodie_signature.jpg", "c385b1324c6ffa4e23d8af37ea839381": "gz_foule.jpg", "56cc472c6c2fbb4d9666f881a2e56edf": "gz_duel.jpg", "9807b5c5369f06c7aaf95b75312f046d": "ph_kit_runes.jpg", "0db18dd911c14da925f4e895f71e4e1c": "ph_kit_runes_dos.jpg", "e615fde32424915e839a12659097f676": "dt_kit_runes.jpg", "f1953e481ef07e95680164a46c2d9f41": "ph_kit_runes_ml.jpg", "7622c7f11f14ef0c49d572d2decbbae5": "ph_short_runes.jpg", "4406cb951b6112ead68dac1d86a30e53": "ph_kit_ancre.jpg", "65c33e4e715ef5dd1201de7343556d4b": "ph_short_ancre.jpg", "89cc02d697fec04f522599802bf187d8": "ph_kit_ciel.jpg", "b04e3dcc6da7234630c60ea939f854eb": "ph_kit_nuit.jpg", "aea7ea50082d523bc83f3f6017ba816f": "ph_kit_diagonale.jpg", "6f95460a58f5dc0c53a254df010b7963": "ph_tee_viking.jpg", "aa0d7bea1efc166a337ab714b04b33e1": "ph_cap_viking.jpg", "c4379d1401d63672573652d5be3b7e4e": "ph_patch_cb.jpg", "a1ac42a493284740e4e43b170065bafb": "ia_viking.jpg", "3ffb17091f7c840777e15fe18bb3fbac": "ia_logo.jpg", "1dd9d448ba429149f6f1cde6ac32d694": "logo-casabesports.svg"};
 
 // ---------- numéro de membre : permanent, unique, avec lettre de contrôle ----------
@@ -396,7 +400,7 @@ class Component extends DCLogic {
     // Une fiche vide (ajoutée puis jamais remplie) n'apparaît pas ; la vignette YouTube sert d'image si aucune n'est choisie
     const videos = (((typeof window !== 'undefined' && window.CASA_VIDEOS) || []).filter((v) => v && typeof v === 'object' && (v.url || v.title))).map((v, i) => {
       const src = cbVideoSource(v.url);
-      return Object.assign({}, v, { id: v.id || ('video-' + (i + 1)), title: v.title || 'Vidéo', img: v.img || src.thumb || 'assets/hero.jpg', alt: v.alt || v.title || 'Vidéo', tag: v.tag || 'Vidéo', date: v.date || '', dek: v.dek || '' });
+      return Object.assign({}, v, { id: v.id || ('video-' + (i + 1)), title: v.title || 'Vidéo', img: (!sansPhoto(v.img) && v.img) || src.thumb || IMG_DEFAUT, alt: v.alt || v.title || 'Vidéo', tag: v.tag || 'Vidéo', date: v.date || '', dek: v.dek || '' });
     });
     const C = (id, name, sport, city, img) => ({ id, name, sport, city, img: img || null });
     // Clubs : contenus/clubs.js (modifiable dans l'espace administrateur)
@@ -426,9 +430,10 @@ class Component extends DCLogic {
     const extra = (typeof window !== 'undefined' && Array.isArray(window.CASA_ARTICLES) ? window.CASA_ARTICLES : [])
       // brouillon : jamais affiché ; publierLe (date ISO) : affiché à partir de cette date
       .filter((a) => a && a.id && a.title && (window.CASA_APERCU || (!a.brouillon && !(a.publierLe && new Date(a.publierLe) > new Date()))) && !articles.some((b) => b.id === a.id))
-      .map((a) => Object.assign({ sport: 'Multisport', tag: '', date: '', read: '2 min', premium: false, img: 'assets/hero.jpg', alt: a.title, dek: '', clubs: [], points: [], author: 'la rédaction' }, a,
+      .map((a) => Object.assign({ sport: 'Multisport', tag: '', date: '', read: '2 min', premium: false, img: IMG_DEFAUT, alt: a.title, dek: '', clubs: [], points: [], author: 'la rédaction' }, a,
         // version anglaise de l'article si elle existe (titleEn, dekEn, bodyEn, tagEn)
-        (window.CasaLang && window.CasaLang.lang === 'en') ? Object.assign({}, a.titleEn ? { title: a.titleEn } : {}, a.dekEn ? { dek: a.dekEn } : {}, a.bodyEn ? { body: a.bodyEn } : {}, a.tagEn ? { tag: a.tagEn } : {}) : {}));
+        (window.CasaLang && window.CasaLang.lang === 'en') ? Object.assign({}, a.titleEn ? { title: a.titleEn } : {}, a.dekEn ? { dek: a.dekEn } : {}, a.bodyEn ? { body: a.bodyEn } : {}, a.tagEn ? { tag: a.tagEn } : {}) : {},
+        sansPhoto(a.img) ? { img: IMG_DEFAUT } : {}));
     const allArts = extra.concat(articles);
     // Clubs supplémentaires : contenus/sport.js
     const SP = (typeof window !== 'undefined' && window.CASA_SPORT) || {};
@@ -531,7 +536,7 @@ class Component extends DCLogic {
     const beplus = (t) => typeof t === 'string' ? t.replace(/Casa B\+/g, 'BE+') : t;
     ((typeof window !== 'undefined' && window.CASA_ABONNEMENTS) || []).concat((typeof window !== 'undefined' && window.CASA_OFFRES_PRO) || []).forEach((f) => { if (f && f.id) subPlans[f.id] = Object.assign({ name: f.id, mois: 0, an: 0, perks: [], casab: false, gazette: null, paper: false }, f, { name: beplus(f.name || f.id), gazette: f.gazette || null, perks: (f.perks || []).filter(Boolean).map(beplus) }); });
     // Lieux (arrière-plans « Lieux de légende », lieu du jour) : contenus/lieux.js
-    const places = (typeof window !== 'undefined' && Array.isArray(window.CASA_LIEUX) && window.CASA_LIEUX.length) ? window.CASA_LIEUX.filter((p) => p && p.id).map((p) => Object.assign({}, p, { img: p.photo || p.img, isPhoto: !!p.photo })) : [{ id: 'rade', name: 'Casa Besports', short: 'Casa Besports', where: 'Cotentin', year: '', img: 'assets/hero.jpg', hook: '', desc: '', moment: '' }];
+    const places = (typeof window !== 'undefined' && Array.isArray(window.CASA_LIEUX) && window.CASA_LIEUX.length) ? window.CASA_LIEUX.filter((p) => p && p.id).map((p) => Object.assign({}, p, { img: p.photo || p.img, isPhoto: !!p.photo })) : [{ id: 'rade', name: 'Casa Besports', short: 'Casa Besports', where: 'Cotentin', year: '', img: IMG_DEFAUT, hook: '', desc: '', moment: '' }];
     // Partenaires : contenus/partenaires.js (modifiable dans l'espace administrateur)
     const partners = ((typeof window !== 'undefined' && window.CASA_PARTENAIRES) || []).filter((p) => p && p.id && p.name).map((p) => (window.CasaMiseEnForme ? window.CasaMiseEnForme.fiche(p) : p)).map((p) => Object.assign({ sector: '', city: '', tier: '', since: new Date().getFullYear(), perk: '', desc: '', real: true }, p, { mono: p.mono || (p.name || '?')[0].toUpperCase(), color: p.color || '#163a5f' }));
     const team = ((typeof window !== 'undefined' && window.CASA_EQUIPE) || []).map((m, i) => ({ id: i === 0 ? 'admin' : 'm' + i, name: m.name, mail: m.email, role: m.role === 'admin' ? 'admin' : 'writer' }));
@@ -2319,9 +2324,9 @@ class Component extends DCLogic {
     const compDe = (sp, id) => { let ix = compIdx[sp]; if (!ix) { ix = compIdx[sp] = new Map(); (X.comps[sp] || []).forEach((c) => { if (c && !ix.has(c.id)) ix.set(c.id, c); }); } return ix.get(id); };
     const ARTS = this.allArticles();
     // Valeurs de secours quand une rubrique est encore vide (aucune page de détail n'est alors accessible)
-    const EMPTY_ART = { id: '', sport: '', tag: 'Bientôt', date: '', read: '', premium: false, img: 'assets/hero.jpg', alt: 'Casa Besports', title: 'Les premiers articles arrivent', dek: 'La rédaction Casa Besports prépare ses premiers récits du sport dans le Cotentin.', clubs: [], points: [], body: '' };
-    const EMPTY_VID = { id: '', tag: '', date: '', img: 'assets/hero.jpg', alt: '', title: '', dek: '', url: '' };
-    const EMPTY_PROD = { id: '', line: 'casa', name: '', short: '', price: 0, type: 'tee', img: 'assets/hero.jpg', gallery: [], colors: [{ name: 'Marine', hex: '#0f2236' }], sizes: null, perso: null, flag: '', mark: 'CASA', pop: 0, isNew: false, desc: '' };
+    const EMPTY_ART = { id: '', sport: '', tag: 'Bientôt', date: '', read: '', premium: false, img: IMG_DEFAUT, alt: 'Casa Besports', title: 'Les premiers articles arrivent', dek: 'La rédaction Casa Besports prépare ses premiers récits du sport dans le Cotentin.', clubs: [], points: [], body: '' };
+    const EMPTY_VID = { id: '', tag: '', date: '', img: IMG_DEFAUT, alt: '', title: '', dek: '', url: '' };
+    const EMPTY_PROD = { id: '', line: 'casa', name: '', short: '', price: 0, type: 'tee', img: IMG_DEFAUT, gallery: [], colors: [{ name: 'Marine', hex: '#0f2236' }], sizes: null, perso: null, flag: '', mark: 'CASA', pop: 0, isNew: false, desc: '' };
     const showPlaces = this.props.showPlaces ?? true;
     const accent = 'var(--acc)'; // couleur d’action du thème : noir sur fond clair, blanc sur fond sombre (theme.css)
     const showBg = this.props.showBg ?? true;
@@ -2857,7 +2862,7 @@ class Component extends DCLogic {
     const BQ = window.CASA_BOUTIQUE || {};
     const shopPres = { surtitre: BQ.surtitre || '', titre: BQ.titre || '', texte: BQ.texte || '', avantages: (BQ.avantages || []).map((t) => ({ t: String(t).replace(/Casa B\+/g, 'BE+') })), note: BQ.note || '', image: BQ.image || 'assets/ph_kit_runes.jpg', imageAlt: BQ.imageAlt || '' };
     const shopPosters = [
-      ...(BQ.collections || []).map((c) => ({ line: c.nom, kick: c.accroche || '', title: c.titre || c.nom, tag: c.texte || '', img: c.image || (X.products.find((p) => p.line === c.ligne) || {}).img || 'assets/hero.jpg', credits: lineStat(c.ligne) }))
+      ...(BQ.collections || []).map((c) => ({ line: c.nom, kick: c.accroche || '', title: c.titre || c.nom, tag: c.texte || '', img: c.image || (X.products.find((p) => p.line === c.ligne) || {}).img || IMG_DEFAUT, credits: lineStat(c.ligne) }))
     ].map((d) => Object.assign({ pressed: s.shopLine === d.line ? 'true' : 'false', aria: d.title + ' : afficher la collection ' + d.line, cta: s.shopLine === d.line ? 'Collection affichée' : 'Voir la collection', pick: () => this.setState({ shopLine: s.shopLine === d.line ? 'Tout' : d.line }) }, d));
     // Vos maillots de cœur : les boutiques officielles des clubs du Cotentin (liens marqués « vient de Casa Besports »)
     const clubLogo = (id) => { const c = (window.CASA_CLUBS || []).find((x) => x && x.id === id); return c ? (c.logo || '') : ''; };
@@ -3342,7 +3347,7 @@ class Component extends DCLogic {
     const stRows0 = posts.filter((p) => (s.stFilter === 'all' || p.status === s.stFilter) && (!stq || norm(p.title + ' ' + p.author).includes(stq)))
       .map((p) => Object.assign({ title: p.title, author: p.author, sport: p.sport, updated: p.updated, canReview: isAdmin && p.status === 'review', edit: () => openEdit(p, 'write'), review: () => openEdit(p, 'preview') }, stV(p)));
     const queue = pending.map((p) => ({ title: p.title, author: p.author, updated: p.updated, words: String(this.checksOf(p).words), score: String(this.checksOf(p).score), review: () => openEdit(p, 'preview'), isClub: p.source === 'club', club: p.clubName || ((clubById(p.clubId) || {}).name || '') }));
-    const edRaw = posts.find((p) => p.id === s.editId) || posts[0] || { id: '', author: '', status: 'draft', updated: '', sport: 'Football', tag: '', clubs: [], img: 'assets/hero.jpg', alt: '', premium: false, schedule: '', title: 'Aucun article', dek: '', body: '', log: [] };
+    const edRaw = posts.find((p) => p.id === s.editId) || posts[0] || { id: '', author: '', status: 'draft', updated: '', sport: 'Football', tag: '', clubs: [], img: IMG_DEFAUT, alt: '', premium: false, schedule: '', title: 'Aucun article', dek: '', body: '', log: [] };
     const chk = this.checksOf(edRaw);
     const edLocked = edRaw.status === 'published' || (!isAdmin && (!this.rxMine(edRaw) || ['review', 'scheduled', 'rejected'].indexOf(edRaw.status) >= 0));
     const ed = Object.assign({}, edRaw, stV(edRaw), {
@@ -3423,7 +3428,7 @@ class Component extends DCLogic {
         return;
       }
       const id = 'n' + Date.now();
-      const p = { id, author: me.name, authorId: window.CasaAuth && window.CasaAuth.user ? window.CasaAuth.user.id : undefined, status: 'draft', updated: 'à l’instant', updatedAt: at, type: A.type, sport: A.sport, tag: A.tag, clubs: [], img: 'assets/hero.jpg', alt: A.alt, premium: false, schedule: '',
+      const p = { id, author: me.name, authorId: window.CasaAuth && window.CasaAuth.user ? window.CasaAuth.user.id : undefined, status: 'draft', updated: 'à l’instant', updatedAt: at, type: A.type, sport: A.sport, tag: A.tag, clubs: [], img: IMG_DEFAUT, alt: A.alt, premium: false, schedule: '',
         title: A.titre, dek: A.chapeau, body: A.corps, log: [{ who: me.name, when: 'à l’instant', at, what: 'Brouillon créé à partir de l’exemple du manuel.' }] };
       if (typeof CasaRedac !== 'undefined') p.versions = CasaRedac.addVersion(p, me.name, 'Brouillon créé (exemple du manuel)');
       this.setState({ posts: [p].concat(posts), studioTab: 'edit', editId: id, edMode: 'write', aiOutKind: null, manId: null });
@@ -4939,13 +4944,13 @@ class Component extends DCLogic {
         };
         etapes.forEach((e, i) => { e.rom = ROM[Math.min(i + 1, ROM.length - 1)]; e.cote = i % 2 ? 'abg-pl abg-droite' : 'abg-pl'; });
         piliers.forEach((p, i) => { p.rom = ROM[Math.min(i, ROM.length - 1)]; });
-        const imOuv = gvSrc ? { src: gvSrc, credit: VA.gravureCredit || '' } : imPhoto(0, A.photo || 'assets/hero.jpg');
+        const imOuv = gvSrc ? { src: gvSrc, credit: VA.gravureCredit || '' } : imPhoto(0, A.photo || IMG_DEFAUT);
         return {
           immersion, phare, gravure, gv,
           im: en ? { defiler: 'Scroll', parcours: 'The journey', raison: 'Why we exist', conviction: 'Our conviction', ensemble: 'Together', ouverture: 'Opening', manifeste: 'Manifesto', son: 'Sound' }
             : { defiler: 'Défiler', parcours: 'Le parcours', raison: 'La raison d’être', conviction: 'La conviction', ensemble: 'Ensemble', ouverture: 'Ouverture', manifeste: 'Le manifeste', son: 'Son' },
           surtitre: pick('surtitre') || 'Notre histoire', titre: pick('titre') || 'Casa Besports', soustitre: pick('soustitre') || '', intro: pick('intro') || '', hasIntro: !!pick('intro'),
-          photo: A.photo || 'assets/hero.jpg', imOuv, imFond: imPhoto(0, A.photo || 'assets/hero.jpg'), photoPlan: photoPlan(A.photo || 'assets/hero.jpg'), photoAlt: pick('photoAlt') || '',
+          photo: A.photo || IMG_DEFAUT, imOuv, imFond: imPhoto(0, A.photo || IMG_DEFAUT), photoPlan: photoPlan(A.photo || IMG_DEFAUT), photoAlt: pick('photoAlt') || '',
           manifeste, hasManifeste: manifeste.length > 0, citation: pick('citation') || '', hasQuote: !!pick('citation'), manifesteFin: pick('manifesteFin') || '', hasManifesteFin: !!pick('manifesteFin'),
           etapes, hasEtapes: etapes.length > 0, frise: en ? 'Our story, step by step' : 'Notre histoire, étape par étape',
           raisonSurtitre: pick('raisonSurtitre') || 'Notre raison d’être', raisonTitre: pick('raisonTitre') || '', piliers, hasPiliers: piliers.length > 0,
@@ -5044,7 +5049,7 @@ class Component extends DCLogic {
       }),
       stFilters, stQ: s.stQ, onStQ: (e) => this.setState({ stQ: e.target.value }), goStudioList: () => this.setState({ studioTab: 'list' }),
       queue, queueEmpty: queue.length === 0, queueHint: isAdmin ? 'En tant qu’administrateur principal, vous seul pouvez approuver et publier.' : 'Vos articles soumis attendent la validation de l’administrateur principal.',
-      newPost: () => { if (isClubRole) { this.setState({ studioTab: 'club' }); return; } const id = 'n' + Date.now(); const at = new Date().toISOString(); const p = { id, author: me.name, authorId: window.CasaAuth && window.CasaAuth.user ? window.CasaAuth.user.id : undefined, status: 'draft', updated: 'à l’instant', updatedAt: at, type: 'article', sport: 'Football', tag: '', clubs: [], img: 'assets/hero.jpg', alt: '', premium: false, schedule: '', title: 'Nouvel article', dek: '', body: '', log: [{ who: me.name, when: 'à l’instant', at, what: 'Brouillon créé.' }] }; if (typeof CasaRedac !== 'undefined') p.versions = CasaRedac.addVersion(p, me.name, 'Brouillon créé'); this.setState({ posts: [p].concat(posts), studioTab: 'edit', editId: id, edMode: 'write', aiOutKind: null }); },
+      newPost: () => { if (isClubRole) { this.setState({ studioTab: 'club' }); return; } const id = 'n' + Date.now(); const at = new Date().toISOString(); const p = { id, author: me.name, authorId: window.CasaAuth && window.CasaAuth.user ? window.CasaAuth.user.id : undefined, status: 'draft', updated: 'à l’instant', updatedAt: at, type: 'article', sport: 'Football', tag: '', clubs: [], img: IMG_DEFAUT, alt: '', premium: false, schedule: '', title: 'Nouvel article', dek: '', body: '', log: [{ who: me.name, when: 'à l’instant', at, what: 'Brouillon créé.' }] }; if (typeof CasaRedac !== 'undefined') p.versions = CasaRedac.addVersion(p, me.name, 'Brouillon créé'); this.setState({ posts: [p].concat(posts), studioTab: 'edit', editId: id, edMode: 'write', aiOutKind: null }); },
       ed, edLocked, edLockMsg: edRaw.status === 'review' ? 'En attente de validation par l’administrateur principal.' : edRaw.status === 'published' ? 'Article publié.' : edRaw.status === 'scheduled' ? 'Publication programmée.' : 'Lecture seule : article d’un autre membre.',
       edWrite: s.edMode === 'write', edPreview: s.edMode === 'preview', edModes, sportOpts, edClubs, edClubQuery, onEdClubQuery, edClubNoHits: !!edClubNeedle && !edClubHits.length && !edClubOwned.some((c) => edClubNeedle.split(/\s+/).every((word) => norm(c.name + ' ' + c.city + ' ' + c.sport).includes(word))), edImgs, toolbar,
       edTitle: (e) => upd({ title: e.target.value }), edDek: (e) => upd({ dek: e.target.value }), edSport: (e) => upd({ sport: e.target.value }), edTag: (e) => upd({ tag: e.target.value }),
