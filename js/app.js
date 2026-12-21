@@ -208,9 +208,7 @@ function cbSignatureScore(body, meta) {
 function cbSignatureMaree(article) {
   const meta = article && CB_SIGNATURE_MAREE.get(article.id);
   if (!meta) return null;
-  // CASA_APP est aussi vrai sur le site ordinaire ; ne jamais l’utiliser pour ce choix.
-  const installed = navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
-  if (!installed && !cbExplicitAppMode()) return null;
+  // Le site et l’application partagent la même édition pour cet article.
   const decorate = (blocks) => {
     if (!meta.pause) return blocks;
     const start = blocks.findIndex((b) => b.isH && cbNorm(b.t) === cbNorm(meta.pause));

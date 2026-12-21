@@ -1110,10 +1110,16 @@ button.b-card:hover { transform: none; box-shadow: none; border-color: var(--ink
 .bn-logo { display: block; height: 40px; width: auto; } /* l’image du logo, cadre noir compris : le texte fait la moitié de la hauteur */
 .bn-hdr .hdr-ico { border-radius: 0 !important; border-color: var(--line-2) !important; }
 .bn-hdr .hdr-ico:hover { border-color: var(--bn-blanc) !important; }
-.bn-hdr .hdr-staff-ico { position: relative; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 44px; width: 44px; height: 44px; padding: 0; border: 1.5px solid var(--ink); border-radius: 0; color: var(--ink); background: var(--surface); cursor: pointer; }
-.bn-hdr .hdr-staff-ico:hover { background: var(--line); }
-.bn-hdr .hdr-staff-ico:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
-.bn-hdr .hdr-staff-badge { position: absolute; top: -4px; right: -4px; min-width: 16px; height: 16px; padding: 0 3px; display: inline-flex; align-items: center; justify-content: center; background: var(--danger); color: var(--on-inv); box-shadow: 0 0 0 1px var(--surface); font-size: 10px; line-height: 1; pointer-events: none; }
+.cb-staff-ico { position: relative; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 44px; width: 44px; height: 44px; padding: 0; border: 1.5px solid var(--ink); border-radius: 0; color: var(--ink); background: var(--surface); cursor: pointer; }
+.cb-staff-ico:hover { background: var(--line); }
+.cb-staff-ico:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.cb-staff-badge { position: absolute; top: -4px; right: -4px; min-width: 16px; height: 16px; padding: 0 3px; display: inline-flex; align-items: center; justify-content: center; background: var(--danger); color: var(--on-inv); box-shadow: 0 0 0 1px var(--surface); font-size: 10px; line-height: 1; pointer-events: none; }
+.cb-staff-icon { display: block; flex: none; width: 20px; height: 20px; background: currentColor; -webkit-mask: var(--staff-symbol) center / contain no-repeat; mask: var(--staff-symbol) center / contain no-repeat; }
+.cb-staff-icon.is-admin { --staff-symbol: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%203l8%203v6c0%205-3.5%208-8%209-4.5-1-8-4-8-9V6z%20M9%2012l2%202%204-4%22%2F%3E%3C%2Fsvg%3E"); }
+.cb-staff-icon.is-redaction { --staff-symbol: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M12%2020h9%20M16.5%203.5a2.1%202.1%200%200%201%203%203L7%2019l-4%201%201-4z%22%2F%3E%3C%2Fsvg%3E"); }
+@media (forced-colors: active) { .cb-staff-icon { forced-color-adjust: none; background: ButtonText; } }
+.esp-staff { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; margin: 0 0 .85rem; }
+.esp-staff-title { margin: 0 .25rem 0 0; color: var(--ink); font-size: .85rem; font-weight: 800; }
 .bn-hdr .navb:hover { color: var(--bn-blanc) !important; }
 .bn-progress { height: 3px; background: var(--surface-2); }
 .bn-progress > div { height: 3px; background: var(--bn-blanc); transition: width .3s; }
@@ -3267,7 +3273,7 @@ html[data-decor="gazette"] .art-txt { font-family: 'Source Serif 4', Georgia, se
 html[data-decor="gazette"] .art-dek { font-family: 'Source Serif 4', Georgia, serif !important; font-style: italic; font-weight: 400 !important; }
 html[data-decor="gazette"] .art-txt h2 { hyphens: none; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 700; text-transform: none; text-align: left; border-bottom: 1px solid var(--line-2); padding-bottom: .2em; }
 html[data-decor="gazette"] .art-txt p.art-p1::first-letter { float: left; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 700; font-size: 3.6em; line-height: .82; padding: .06em .1em 0 0; color: var(--ink); }
-/* Signature Marée · édition app, ne s'applique à aucune page du site classique. */
+/* Signature Marée · même édition sur le site et dans l’application. */
 .art-signature-maree {
   --sm-navy: #10283A; --sm-deep: #0C1D2A; --sm-paper: #E9EFEE; --sm-gold: #F2B33D; --sm-green: #2F6B4F;
   --sm-ink: var(--sm-navy); --sm-muted: #3a5666; --sm-rubric: var(--sm-green);
@@ -5972,8 +5978,8 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
     </nav>
     <div style="display: flex; align-items: center; gap: .4rem">
       <sc-if value="{{isStaff}}" hint-placeholder-val="{{ false }}">
-        <sc-if value="{{isAdmin}}" hint-placeholder-val="{{ false }}"><button type="button" class="cond hidesm hdr-staff-ico" onClick="{{openAdmin}}" title="Admin" aria-label="Admin"><svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z M9 12l2 2 4-4"></path></svg></button></sc-if>
-        <button type="button" class="cond hidesm hdr-staff-ico" onClick="{{goStudio}}" title="Rédaction"><svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9 M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"></path></svg><span class="sr-only">Rédaction</span><sc-if value="{{hasPending}}" hint-placeholder-val="{{ false }}"><span class="num hdr-staff-badge">{{pendingCount}}<span class="sr-only"> à relire</span></span></sc-if></button>
+        <sc-if value="{{isAdmin}}" hint-placeholder-val="{{ false }}"><button type="button" class="cond hidesm cb-staff-ico" onClick="{{openAdmin}}" title="Admin" aria-label="Admin"><span aria-hidden="true" class="cb-staff-icon is-admin"></span></button></sc-if>
+        <button type="button" class="cond hidesm cb-staff-ico" onClick="{{goStudio}}" title="Rédaction"><span aria-hidden="true" class="cb-staff-icon is-redaction"></span><span class="sr-only">Rédaction</span><sc-if value="{{hasPending}}" hint-placeholder-val="{{ false }}"><span class="num cb-staff-badge">{{pendingCount}}<span class="sr-only"> à relire</span></span></sc-if></button>
       </sc-if>
         <button type="button" class="hdr-pro cond" onClick="{{goWork}}" aria-label="Casa PRO : accès professionnels">PRO</button>
             <span style="position: relative; display: inline-flex">
@@ -11330,10 +11336,15 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
       <button type="button" class="esp-feat" onClick="{{goTrajectoire}}"><span class="esp-ico" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8 M14 7h7v7"></path></svg></span><span class="esp-feat-t">Ma trajectoire</span></button>
       <button type="button" class="esp-feat" onClick="{{goCloud}}"><span class="esp-ico" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.2 9.1 4.5 4.5 0 0 0 7 18z M12 11v5 M9.5 13.5 12 11l2.5 2.5"></path></svg></span><span class="esp-feat-t">Mon stockage</span></button>
     </div>
+    <sc-if value="{{isStaff}}" hint-placeholder-val="{{ false }}">
+      <div class="esp-staff" role="group" aria-labelledby="esp-staff-title">
+        <h2 class="esp-staff-title" id="esp-staff-title">Outils de l’équipe</h2>
+        <sc-if value="{{isAdmin}}" hint-placeholder-val="{{ false }}"><button type="button" class="cond cb-staff-ico" onClick="{{openAdmin}}" title="Admin" aria-label="Admin"><span aria-hidden="true" class="cb-staff-icon is-admin"></span></button></sc-if>
+        <button type="button" class="cond cb-staff-ico" onClick="{{goStudio}}" title="Rédaction"><span aria-hidden="true" class="cb-staff-icon is-redaction"></span><span class="sr-only">Rédaction</span><sc-if value="{{hasPending}}" hint-placeholder-val="{{ false }}"><span class="num cb-staff-badge">{{pendingCount}}<span class="sr-only"> à relire</span></span></sc-if></button>
+      </div>
+    </sc-if>
     <div class="esp-tiles">
-        <sc-if value="{{isAdmin}}" hint-placeholder-val="{{ false }}"><button type="button" class="esp-tile is-dark" onClick="{{openAdmin}}"><span class="esp-ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z M9 12l2 2 4-4"></path></svg></span><span class="esp-tile-t">Administration</span><span class="esp-tile-s">Contenus, abonnés, messagerie</span></button></sc-if>
         <sc-if value="{{esPart.on}}" hint-placeholder-val="{{ false }}"><button type="button" class="esp-tile is-dark" onClick="{{esPart.open}}"><span class="esp-ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.5-5h15L21 9 M3 9h18v11H3z M3 9a3 3 0 0 0 6 0a3 3 0 0 0 6 0a3 3 0 0 0 6 0 M10 20v-5h4v5"></path></svg></span><span class="esp-tile-t">Partenaire</span><span class="esp-tile-s">{{esPart.nom}} · produits et offres</span></button></sc-if>
-        <sc-if value="{{isStaff}}" hint-placeholder-val="{{ false }}"><button type="button" class="esp-tile is-dark" onClick="{{goStudio}}"><span class="esp-ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9 M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"></path></svg></span><span class="esp-tile-t">Rédaction</span><span class="esp-tile-s">{{pendingCount}} article(s) à relire</span></button></sc-if>
         <button type="button" class="esp-tile" onClick="{{cvv.prof.goCv}}"><span class="esp-ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z M14 3v5h5 M9 13h7 M9 17h5"></path></svg></span><span class="esp-tile-t">Mon CV Casa</span><span class="esp-tile-s">{{cvv.prof.cvStatut}}</span></button>
     </div>
     <sc-if value="{{an.on}}" hint-placeholder-val="{{ false }}"><sc-if value="{{an.hasInvit}}" hint-placeholder-val="{{ false }}">
