@@ -1370,9 +1370,15 @@ body:has(.mn-side) .rt-fab { display: none !important; } /* le bouton Retoucher 
 .mn-side .mn-mini .mn-gt { grid-column: 1 / -1; font-size: 10px; padding-bottom: .7rem; }
 .mn-side .mn-mini .mn-sl { padding: .18rem 0; }
 .mn-side .mn-mini .mn-sl::before { display: none; }
-.mn-side .mn-mini .mn-sl-t { font-family: 'Caveat', cursive; font-style: normal; font-size: clamp(21px, 6.45vw, 27px); font-weight: 500; line-height: 1.42; letter-spacing: 0; text-transform: none; color: #f6f2e9; }
+.mn-side .mn-mini .mn-sl-t { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-size: clamp(21px, 6vw, 25px); font-weight: 500; line-height: 1.5; letter-spacing: .015em; text-transform: none; color: rgba(246, 242, 233, .9); font-feature-settings: 'liga', 'dlig'; transition: color .2s; }
 .mn-side .mn-mini .mn-sl:hover .mn-sl-t { color: var(--gold-text); }
 .mn-side .mn-mini .mn-sl-a { display: none; }
+/* Les 4 liens du bas en pictogrammes (2026-12-21) : carré d'icône or + petit libellé, sur une ligne */
+.mn-side .mn-mini { grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: .5rem; }
+.mn-side .mn-mini .mn-sl { display: flex; flex-direction: column; align-items: center; gap: .45rem; padding: .3rem 0; text-align: center; }
+.mn-side .mn-mini .mn-sl-i { width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, .07); color: #f2b33d; transition: background .2s, color .2s; }
+.mn-side .mn-mini .mn-sl .mn-sl-t { font-family: var(--bn-font); font-style: normal; font-size: 10px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; line-height: 1.2; color: rgba(246, 242, 233, .85); white-space: nowrap; }
+.mn-side .mn-mini .mn-sl:hover .mn-sl-i, .mn-side .mn-mini .mn-sl:focus-visible .mn-sl-i { background: #f2b33d; color: #10283a; }
 .mn-side .mn-mini .mn-gt.mn-gt-btn { width: 100%; background: none; border: 0; margin: 0; font-family: var(--bn-font); font-style: normal; font-size: 10px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; min-height: 36px; color: var(--gold-text); text-align: left; cursor: pointer; padding: 0 0 .5rem; }
 .mn-side .mn-mini .mn-gt-btn.mn-gt:hover, .mn-side .mn-mini .mn-gt-btn.mn-gt:focus-visible { color: #fff; }
 .mn-side .mn-annonce { margin-top: auto; padding-top: 2rem; }
@@ -1532,6 +1538,14 @@ body:has(.mn-side) .rt-fab { display: none !important; } /* le bouton Retoucher 
 .esp-feat .esp-ico svg { width: 23px; height: 23px; }
 .esp-feat-t { font-size: clamp(.8rem, 3.65vw, 1.08rem); line-height: 1.08; letter-spacing: 0; text-transform: none; overflow-wrap: anywhere; }
 @media (min-width: 641px) { .esp-feats { gap: .7rem; } .esp-feat { min-height: 88px; flex-direction: row; gap: .65rem; } }
+/* Partenaire et Mon CV en tuiles icônes, comme Mon quotidien, Ma trajectoire et Mon stockage (2026-12-21) */
+.esp-feats.n4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.esp-feats.n5 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.esp-feats.n5 > .esp-feat, .esp-feats.n5 > sc-if { grid-column: span 2; }
+.esp-feats.n5 > :nth-last-child(-n+2) { grid-column: span 3; }
+.esp-feats > sc-if { display: contents; }
+@media (max-width: 640px) { .esp-feats.n4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .esp-feats.n4 .esp-feat { min-height: 84px; } }
+@media (min-width: 900px) { .esp-feats.n5 { grid-template-columns: repeat(5, minmax(0, 1fr)); } .esp-feats.n5 > .esp-feat, .esp-feats.n5 > :nth-last-child(-n+2) { grid-column: auto; } }
 /* ---------- Manuels et exemples de l’espace rédaction (js/manuels.js) ---------- */
 .mn-top { display: inline-flex; align-items: center; gap: .5rem; }
 .mn-topbtn { min-height: 38px; padding: 0 .8rem; border: 1.5px solid var(--ink); background: var(--surface); color: var(--ink); cursor: pointer; font-family: var(--bn-font); font-weight: 700; font-size: 13px; letter-spacing: .04em; text-transform: uppercase; display: inline-flex; align-items: center; gap: .4rem; }
@@ -4548,10 +4562,11 @@ html[data-decor="papier"] .art-txt { font-family: 'Source Serif 4', Georgia, ser
   .bento-item .bn-une-car { height:auto; background:#10283a; align-self:flex-start; }
   .bento-item .bn-une-car > .bn-une { min-height:0; height:auto; background:#10283a; gap:0; transform:none; }
   .bn-une-car .bn-une > img.zimg { position:static !important; height:auto; aspect-ratio:16/9; object-fit:contain; transform:none; filter:none; }
-  .bn-une-car .bn-une-txt { position:static; width:100%; padding:14px 16px 15px; background:#10283a; border-top:3px solid #f2b33d; }
-  .bn-une-car .bn-une-t { font-size:clamp(1.2rem,5.25vw,1.55rem); line-height:1.12; text-wrap:pretty; overflow-wrap:anywhere; }
-  .bn-une-car .bn-une-t::after { content:" →"; color:#f2b33d; }
-  .bn-une-car .bn-etiq, .bn-une-car .bn-une-d, .bn-une-car .bn-une-cta { display:none; }
+  /* Même présentation que la une du site (2026-12-21) : étiquette « À la une », titre, chapô, bouton « Lire l'article » ; photo gardée entière au-dessus */
+  .bn-une-car .bn-une-txt { position:static; width:100%; padding:16px 16px 14px; gap:.6rem; background:#10283a; }
+  .bn-une-car .bn-une-t { font-size:clamp(1.18rem,5.1vw,1.38rem); font-weight:600; line-height:1.15; letter-spacing:-.01em; text-wrap:pretty; overflow-wrap:anywhere; }
+  .bn-une-car .bn-une-d { font-size:14px; line-height:1.5; color:#d5dde2; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+  .bn-une-car .bn-etiq { font-size:11px; }
   .bn-une-car .bn-une-nav { position:static; padding:0 12px 10px; gap:8px; }
   .bn-une-car .bn-une-pts { min-width:0; flex:1; }
   .bn-une-car .bn-une-pt { min-width:0; }
@@ -5840,6 +5855,79 @@ img, video, canvas, svg { max-width: 100%; }
 .cav-vis:hover .cav-play { transform: translate(-50%, -50%) scale(1.08); }
 .cav-tz { position: absolute; left: 50%; top: calc(44% + 42px); transform: translateX(-50%); padding: .3rem .55rem; background: rgba(11,29,43,.85); color: #f2b33d; font: 800 11.5px/1 'League Spartan', sans-serif; text-transform: uppercase; letter-spacing: .08em; white-space: nowrap; }
 @media (max-width: 760px) { .cav { grid-template-columns: 1fr; padding: 1.2rem 16px; margin-left: -16px; margin-right: -16px; border-left: 0; border-top: 4px solid #f2b33d; } .cav-vis { order: -1; } .cav-l { grid-template-columns: 1fr; } }
+/* ===== Page Vidéos (2026-12-21) : vidéos en haut, rangées par formats BE+, Direct et Analyse Pro côte à côte ===== */
+.vx-h { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-bottom: 1.1rem; }
+.vx-h1 { font-size: clamp(1.9rem, 4.2vw, 3.2rem); margin: 0; }
+.vx-h .lp { flex: none; }
+.vx-live { margin-bottom: 1.2rem; }
+.vx-fmts { display: flex; gap: .45rem; overflow-x: auto; scrollbar-width: none; margin: 0 0 1.2rem; padding-bottom: 2px; }
+.vx-fmts::-webkit-scrollbar { display: none; }
+.vx-chip { flex: none; display: inline-flex; align-items: baseline; gap: .4rem; min-height: 40px; padding: .62rem .9rem .5rem; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: 700 13px/1 var(--bn-font, 'League Spartan', sans-serif); text-transform: uppercase; letter-spacing: .05em; cursor: pointer; white-space: nowrap; }
+.vx-chip small { font: italic 500 14px/1 'Cormorant Garamond', Georgia, serif; text-transform: none; letter-spacing: 0; color: var(--muted); }
+.vx-chip:hover { border-color: #f2b33d; }
+.vx-chip.on { background: #10283a; border-color: #10283a; color: #fff; }
+.vx-chip.on small { color: #f2b33d; }
+.vx-chip.vide { opacity: .5; cursor: default; }
+.vx-chip.vide:hover { border-color: var(--line); }
+.vx-top { position: relative; display: block; width: 100%; aspect-ratio: 21 / 9; min-height: 240px; max-height: 440px; padding: 0; border: 0; overflow: hidden; background: #0b1d2b; color: #fff; text-align: left; cursor: pointer; margin: 0 0 2rem; }
+.vx-top img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .6s; }
+.vx-top:hover img { transform: scale(1.03); }
+.vx-top-txt { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: flex-start; gap: .55rem; padding: 4rem 1.4rem 1.3rem; background: linear-gradient(180deg, rgba(12,29,42,0) 0%, rgba(12,29,42,.6) 38%, rgba(12,29,42,.95) 100%); }
+.vx-top-t { font: 700 clamp(1.45rem, 2.8vw, 2.4rem)/1.05 var(--bn-font, 'League Spartan', sans-serif); letter-spacing: -.02em; text-wrap: balance; max-width: 34ch; }
+.vx-top-d { font-size: 14.5px; line-height: 1.5; color: #dedede; max-width: 40rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.vx-top-cta { display: inline-flex; align-items: center; gap: .4rem; background: #f2b33d; color: #10283a; padding: .55rem .8rem .45rem; font: 800 12.5px/1 var(--bn-font, sans-serif); text-transform: uppercase; letter-spacing: .06em; }
+.vx-top:hover .vx-top-cta { background: #fff; }
+.vx-rang { margin: 0 0 1.8rem; }
+.vx-rang-h { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: .7rem; border-bottom: 1px solid var(--line); padding-bottom: .5rem; }
+.vx-rang-t { margin: 0; font: 800 clamp(1.05rem, 2vw, 1.3rem)/1 var(--bn-font, 'League Spartan', sans-serif); text-transform: uppercase; letter-spacing: .02em; color: var(--ink); }
+.vx-voir { background: none; border: 0; padding: .3rem 0; cursor: pointer; font: italic 600 17px/1 'Cormorant Garamond', Georgia, serif; color: var(--gold-text); }
+.vx-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(220px, calc((100% - 3 * .9rem) / 4)); gap: .9rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin; padding-bottom: .3rem; }
+.vx-card { scroll-snap-align: start; display: flex; flex-direction: column; gap: .35rem; padding: 0; border: 0; background: none; text-align: left; color: var(--ink); cursor: pointer; min-width: 0; }
+.vx-img { position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; background: #0b1d2b; margin-bottom: .3rem; }
+.vx-img img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s; }
+.vx-card:hover .vx-img img { transform: scale(1.04); }
+.vx-play { position: absolute; left: 10px; bottom: 10px; width: 38px; height: 38px; border-radius: 50%; background: #f2b33d; color: #10283a; display: flex; align-items: center; justify-content: center; }
+.vx-dur { position: absolute; right: 8px; bottom: 8px; background: rgba(12,29,42,.85); color: #fff; padding: .25rem .4rem; font: 700 11.5px/1 var(--bn-font, sans-serif); }
+.vx-k { font: 800 11.5px/1.2 var(--bn-font, sans-serif); text-transform: uppercase; letter-spacing: .06em; color: var(--gold-text); }
+.vx-t { font: 700 17px/1.2 var(--bn-font, 'League Spartan', sans-serif); color: var(--ink); }
+.vx-vide { padding: 2rem 1.5rem; text-align: center; border: 1px solid var(--line); background: var(--surface); margin-bottom: 2rem; }
+.vx-duo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 1rem; margin-top: 2.4rem; align-items: stretch; }
+.vx-dir { background: #10283a; color: #e9efee; border-top: 4px solid #f2b33d; padding: 1.2rem 1.2rem 1.3rem; display: flex; flex-direction: column; }
+.vx-dir-h { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; }
+.vx-dir .cdv-k { font-size: clamp(1.2rem, 2.2vw, 1.5rem); }
+.vx-dir-a { display: flex; gap: .4rem; }
+.vx-dir-a .cdv-b { min-height: 34px; padding: 0 .7rem; font-size: 11.5px; }
+.vx-dir-s { margin: .55rem 0 0; color: rgba(233,239,238,.72); font-size: 14px; line-height: 1.45; }
+.vx-dir .cdv-t { margin: 1rem 0 .4rem; }
+.vx-dir-l { display: flex; flex-direction: column; }
+.vx-dir-m { display: flex; justify-content: space-between; align-items: baseline; gap: .8rem; padding: .6rem 0; border: 0; border-bottom: 1px solid rgba(233,239,238,.12); background: none; color: #e9efee; text-align: left; cursor: pointer; }
+.vx-dir-m b { font: 800 14px/1.15 var(--bn-font, sans-serif); text-transform: uppercase; }
+.vx-dir-m span { flex: none; font: italic 500 15px/1 'Cormorant Garamond', Georgia, serif; color: #f2b33d; }
+.vx-dir-m:hover b { color: #f2b33d; }
+.vx-dir-v { margin: 0; padding-top: 1rem; color: rgba(233,239,238,.6); font: italic 500 17px/1.35 'Cormorant Garamond', Georgia, serif; }
+.vx-pro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .9fr); gap: 1.1rem; align-items: center; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-top: 4px solid #f2b33d; padding: 1.2rem; scroll-margin-top: 90px; }
+.vx-pro-t { font-size: clamp(1.3rem, 2.3vw, 1.75rem); margin-bottom: .6rem; }
+.vx-pro-l { list-style: none; display: flex; flex-wrap: wrap; gap: .35rem; margin: 0 0 .9rem; padding: 0; }
+.vx-pro-l li { padding: .38rem .55rem .3rem; border: 1px solid var(--line); font: 700 12px/1 var(--bn-font, sans-serif); text-transform: uppercase; letter-spacing: .04em; color: var(--ink); }
+.vx-pro .cav-a { margin-bottom: .55rem; }
+.vx-pro .cav-b { min-height: 40px; font-size: 12.5px; padding: 0 .85rem; }
+.vx-pro .cav-s { font-size: 11px; }
+.vx-pro .cav-play { width: 46px; height: 46px; }
+.vx-pro .cav-tz { top: calc(44% + 34px); }
+@media (max-width: 960px) { .vx-duo { grid-template-columns: 1fr; } }
+@media (max-width: 760px) {
+  .vx-h1 { font-size: clamp(1.6rem, 8vw, 2.2rem); }
+  .vx-fmts { margin-left: -16px; margin-right: -16px; padding-left: 16px; padding-right: 16px; }
+  .vx-top { aspect-ratio: 16 / 10; min-height: 0; margin-left: -16px; margin-right: -16px; width: calc(100% + 32px); margin-bottom: 1.6rem; }
+  .vx-top-txt { padding: 3rem 16px 1rem; }
+  .vx-top-d { display: none; }
+  .vx-row { grid-auto-columns: 72%; margin-right: -16px; padding-right: 16px; }
+  .vx-t { font-size: 16px; }
+  .vx-duo { margin-top: 1.8rem; gap: .8rem; }
+  .vx-pro { grid-template-columns: 1fr; }
+  .vx-pro .cav-vis { order: -1; }
+  .vx-pro .cav-vis svg { max-height: 150px; object-fit: cover; }
+}
 @media (max-width: 640px) { .cdv { margin-left: -16px; margin-right: -16px; padding: 1.1rem 16px 1.2rem; } .cdv-live { aspect-ratio: 4 / 3; } .cdv-go { left: 1.1rem; right: auto; bottom: .9rem; } .cdv-etat { bottom: 3.1rem; } .cdv-teams { bottom: 4.6rem; } }
 /* Notes élégantes BE+ (2026-12-14) : les petites notes d'information ne sont plus des encadrés.
    Texte italique Cormorant Garamond, filet or fin au-dessus, sans fond ni bordure. Lisible sur photo (halo du fond), clair et sombre. */
@@ -6118,7 +6206,7 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
       </div>
       <sc-for list="{{menuGroups}}" as="mg" hint-placeholder-count="2">
         <div class="mn-sg {{mg.cls}}"><sc-if value="{{mg.go}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{mg.go}}" class="mn-gt mn-gt-btn">{{mg.titre}}</button></sc-if><sc-if value="{{mg.noGo}}" hint-placeholder-val="{{ true }}"><div class="mn-gt">{{mg.titre}}</div></sc-if>
-          <sc-for list="{{mg.items}}" as="n" hint-placeholder-count="4"><button type="button" onClick="{{n.go}}" class="mn-sl {{n.cls}}"><span class="mn-sl-t">{{n.label}}</span><span class="mn-sl-s">{{n.sub}}</span><span class="mn-sl-a" aria-hidden="true">→</span></button></sc-for>
+          <sc-for list="{{mg.items}}" as="n" hint-placeholder-count="4"><button type="button" onClick="{{n.go}}" class="mn-sl {{n.cls}}"><sc-if value="{{n.hasIco}}" hint-placeholder-val="{{ false }}"><span class="mn-sl-i" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{n.ico}}"></path></svg></span></sc-if><span class="mn-sl-t">{{n.label}}</span><span class="mn-sl-s">{{n.sub}}</span><span class="mn-sl-a" aria-hidden="true">→</span></button></sc-for>
         </div>
       </sc-for>
     </nav>
@@ -6884,60 +6972,73 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
 
 <!-- ================= VIDÉOS ================= -->
 <sc-if value="{{isVideos}}" hint-placeholder-val="{{ false }}">
-  <section class="wrap" style="padding-top: 2rem; padding-bottom: 5rem">
-    <div class="eb" style="margin-bottom: .5rem">Vidéos</div>
-    <h1 class="h1" style="font-size: clamp(2.4rem, 5vw, 4.2rem); margin-bottom: 1rem">Les vidéos du sport manchois</h1>
-    <p style="color: var(--text-2); font-size: 1.1rem; margin: 0 0 2.5rem">Highlights, interviews et reportages en images.</p>
-    <section class="cdv" aria-label="Le Direct BE+">
-      <div class="cdv-h"><span class="cdv-k"><i aria-hidden="true"></i>Le Direct BE+</span><span class="cdv-s">Les matchs retransmis en direct, en haute qualité, avec la tribune, les stats et les compos.</span>
-        <sc-if value="{{dir.isAdmin}}" hint-placeholder-val="{{ false }}"><button type="button" class="cdv-b" onClick="{{dir.regie}}">Régie du direct</button><button type="button" class="cdv-b ghost" onClick="{{dir.apercu}}">Voir l’aperçu</button></sc-if>
-      </div>
-      <sc-for list="{{dir.enDirect}}" as="m" hint-placeholder-count="0">
-        <button type="button" class="cdv-live" onClick="{{m.open}}"><img src="{{m.img}}" alt=""><span class="veil"></span><span class="cdv-pill">● En direct</span>
-          <span class="cdv-teams"><b>{{m.dom}}</b><strong>{{m.score}}</strong><b>{{m.ext}}</b></span><span class="cdv-etat">{{m.comp}} · {{m.etat}}</span><span class="cdv-go">Regarder le direct →</span></button>
-      </sc-for>
-      <sc-if value="{{dir.hasProchains}}" hint-placeholder-val="{{ false }}">
-        <div class="cdv-t">Prochains directs</div>
-        <div class="cdv-grid"><sc-for list="{{dir.prochains}}" as="m" hint-placeholder-count="0"><button type="button" class="cdv-m" onClick="{{m.open}}"><span class="q">{{m.etat}}</span><b>{{m.dom}} – {{m.ext}}</b><small>{{m.comp}}</small></button></sc-for></div>
-      </sc-if>
-      <sc-if value="{{dir.hasTermines}}" hint-placeholder-val="{{ false }}">
-        <div class="cdv-t">Derniers directs</div>
-        <div class="cdv-grid"><sc-for list="{{dir.termines}}" as="m" hint-placeholder-count="0"><button type="button" class="cdv-m" onClick="{{m.open}}"><span class="q">{{m.etat}}</span><b>{{m.dom}} {{m.score}} {{m.ext}}</b><small>{{m.comp}}</small></button></sc-for></div>
-      </sc-if>
-      <sc-if value="{{dir.vide}}" hint-placeholder-val="{{ false }}"><p class="cdv-vide">Aucun match en direct pour le moment. Les prochaines retransmissions BE+ s’afficheront ici, avec leur date.</p></sc-if>
-    </section>
-    <section class="cav" id="analyse-video" aria-label="Analyse vidéo Pro">
-      <div class="cav-txt">
-        <span class="cav-k">Pour les coachs et les clubs</span>
-        <h2 class="cav-t">Analyse vidéo <em>Pro</em></h2>
-        <p class="cav-p">Choisissez la discipline, déposez la vidéo d’un match ou d’un entraînement : le terrain et les actions s’adaptent à votre sport. La vidéo reste sur votre appareil.</p>
-        <ul class="cav-l"><li>Neuf disciplines, terrains adaptés</li><li>Ralenti, image par image, boucle A-B</li><li>Flèche, course, joueur, projecteur</li><li>Actions par joueur et sur le terrain</li><li>Séquences à revoir pour la causerie</li><li>Rapport, fiche PDF et tableur</li></ul>
-        <div class="cav-a">
-          <button type="button" class="cav-b" onClick="{{vidPro.ouvrir}}">Ouvrir l’analyse vidéo</button>
-          <sc-if value="{{vidPro.essai}}" hint-placeholder-val="{{ true }}"><button type="button" class="cav-b ghost" onClick="{{vidPro.offre}}">Voir l’offre</button></sc-if>
+  <section class="wrap vx" style="padding-top: 1.6rem; padding-bottom: 5rem">
+    <header class="vx-h">
+      <div><div class="eb" style="margin-bottom: .35rem">Vidéos</div>
+      <h1 class="h1 vx-h1">Les vidéos du sport manchois</h1></div>
+      <div class="lp {{lpVideos.cls}}" data-lp="videos"><button type="button" class="lp-b" onClick="{{lpVideos.toggle}}" aria-expanded="{{lpVideos.exp}}" aria-label="Rechercher une vidéo" title="Rechercher une vidéo"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="M15.5 15.5 21 21"></path></svg></button><sc-if value="{{lpVideos.open}}" hint-placeholder-val="{{ false }}"><input class="lp-in" type="search" value="{{lpVideos.q}}" onInput="{{lpVideos.onQ}}" onKeyDown="{{lpVideos.onKey}}" placeholder="{{lpVideos.ph}}" aria-label="Rechercher une vidéo" autocomplete="off" enterkeyhint="search"><button type="button" class="lp-x" onClick="{{lpVideos.clear}}" aria-label="Fermer la recherche">✕</button></sc-if></div>
+    </header>
+    <sc-for list="{{dir.enDirect}}" as="m" hint-placeholder-count="0">
+      <button type="button" class="cdv-live vx-live" onClick="{{m.open}}"><img src="{{m.img}}" alt=""><span class="veil"></span><span class="cdv-pill">● En direct</span>
+        <span class="cdv-teams"><b>{{m.dom}}</b><strong>{{m.score}}</strong><b>{{m.ext}}</b></span><span class="cdv-etat">{{m.comp}} · {{m.etat}}</span><span class="cdv-go">Regarder le direct →</span></button>
+    </sc-for>
+    <nav class="vx-fmts" aria-label="Formats BE+">
+      <sc-for list="{{vidFmt.chips}}" as="c" hint-placeholder-count="5"><button type="button" class="vx-chip {{c.cls}}" aria-pressed="{{c.on}}" aria-disabled="{{c.vide}}" onClick="{{c.go}}">{{c.label}}<small>{{c.n}}</small></button></sc-for>
+    </nav>
+    <sc-if value="{{videosVide}}" hint-placeholder-val="{{ false }}"><p class="lp-vide">Aucune vidéo ne correspond à « {{lpVideos.q}} ».</p></sc-if>
+    <sc-if value="{{vidFmt.hasTop}}" hint-placeholder-val="{{ true }}">
+      <button type="button" class="vx-top" onClick="{{vidFmt.top.open}}">
+        <img src="{{vidFmt.top.img}}" alt="{{vidFmt.top.alt}}">
+        <span class="vx-top-txt"><span class="bn-etiq inv">{{vidFmt.top.fmt}} · {{vidFmt.top.tag}}</span><span class="vx-top-t">{{vidFmt.top.title}}</span><sc-if value="{{vidFmt.top.dek}}" hint-placeholder-val="{{ false }}"><span class="vx-top-d">{{vidFmt.top.dek}}</span></sc-if><span class="vx-top-cta"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg> Regarder<sc-if value="{{vidFmt.top.hasDuree}}" hint-placeholder-val="{{ false }}"> · {{vidFmt.top.duree}}</sc-if></span></span>
+      </button>
+    </sc-if>
+    <sc-for list="{{vidFmt.rangs}}" as="r" hint-placeholder-count="2">
+      <section class="vx-rang" aria-label="{{r.titre}}">
+        <div class="vx-rang-h"><h2 class="vx-rang-t">{{r.titre}}</h2><sc-if value="{{r.hasVoir}}" hint-placeholder-val="{{ true }}"><button type="button" class="vx-voir" onClick="{{r.voir}}">Tout voir →</button></sc-if></div>
+        <div class="vx-row">
+          <sc-for list="{{r.items}}" as="v" hint-placeholder-count="3">
+            <button type="button" class="vx-card" onClick="{{v.open}}"><span class="vx-img"><img src="{{v.img}}" alt="{{v.alt}}" loading="lazy"><span class="vx-play"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg></span><sc-if value="{{v.hasDuree}}" hint-placeholder-val="{{ false }}"><span class="vx-dur">{{v.duree}}</span></sc-if></span><span class="vx-k">{{v.tag}} · {{v.date}}</span><span class="vx-t">{{v.title}}</span></button>
+          </sc-for>
         </div>
-        <span class="cav-s"><sc-if value="{{vidPro.pro}}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" style="margin-right:.3em;flex:none;vertical-align:-.2em"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/><path d="M12 14v4M8 20h8"/></svg></sc-if>{{vidPro.statut}}<sc-if value="{{vidPro.essai}}" hint-placeholder-val="{{ true }}"><sc-if value="{{vidPro.prix}}" hint-placeholder-val="{{ false }}"> · Offre complète : {{vidPro.prix}}</sc-if></sc-if></span>
-      </div>
+      </section>
+    </sc-for>
+    <sc-if value="{{noVideos}}" hint-placeholder-val="{{ false }}">
+      <div class="vx-vide"><div class="ttl" style="font-size: 1.2rem; margin-bottom: .4rem">Les premières vidéos arrivent bientôt</div><p style="color: var(--text-2); margin: 0">Abonnez-vous au récap du lundi pour être prévenu dès leur mise en ligne.</p></div>
+    </sc-if>
+    <div class="vx-duo">
+      <section class="vx-dir" aria-label="Le Direct BE+">
+        <div class="vx-dir-h"><span class="cdv-k"><i aria-hidden="true"></i>Le Direct BE+</span>
+          <sc-if value="{{dir.isAdmin}}" hint-placeholder-val="{{ false }}"><span class="vx-dir-a"><button type="button" class="cdv-b" onClick="{{dir.regie}}">Régie</button><button type="button" class="cdv-b ghost" onClick="{{dir.apercu}}">Aperçu</button></span></sc-if>
+        </div>
+        <p class="vx-dir-s">Les matchs en direct, avec la tribune, les stats et les compos.</p>
+        <sc-if value="{{dir.hasProchains}}" hint-placeholder-val="{{ false }}">
+          <div class="cdv-t">Prochains directs</div>
+          <div class="vx-dir-l"><sc-for list="{{dir.prochains}}" as="m" hint-placeholder-count="0"><button type="button" class="vx-dir-m" onClick="{{m.open}}"><b>{{m.dom}} – {{m.ext}}</b><span>{{m.etat}}</span></button></sc-for></div>
+        </sc-if>
+        <sc-if value="{{dir.hasTermines}}" hint-placeholder-val="{{ false }}">
+          <div class="cdv-t">Derniers directs</div>
+          <div class="vx-dir-l"><sc-for list="{{dir.termines}}" as="m" hint-placeholder-count="0"><button type="button" class="vx-dir-m" onClick="{{m.open}}"><b>{{m.dom}} {{m.score}} {{m.ext}}</b><span>{{m.comp}}</span></button></sc-for></div>
+        </sc-if>
+        <sc-if value="{{dir.vide}}" hint-placeholder-val="{{ false }}"><p class="vx-dir-v">Aucun match en direct pour le moment. Les prochaines retransmissions s’afficheront ici.</p></sc-if>
+      </section>
+      <section class="vx-pro" id="analyse-video" aria-label="Analyse vidéo Pro">
+        <div class="vx-pro-txt">
+          <span class="cav-k">Pour les coachs et les clubs</span>
+          <h2 class="cav-t vx-pro-t">Analyse vidéo <em>Pro</em></h2>
+          <ul class="vx-pro-l"><li>9 disciplines</li><li>Ralenti et dessin</li><li>Rapport PDF</li></ul>
+          <div class="cav-a">
+            <button type="button" class="cav-b" onClick="{{vidPro.ouvrir}}">Ouvrir l’analyse</button>
+            <sc-if value="{{vidPro.essai}}" hint-placeholder-val="{{ true }}"><button type="button" class="cav-b ghost" onClick="{{vidPro.offre}}">Voir l’offre</button></sc-if>
+          </div>
+          <span class="cav-s"><sc-if value="{{vidPro.pro}}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 24 24" width="1.15em" height="1.15em" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true" style="margin-right:.3em;flex:none;vertical-align:-.2em"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/><path d="M12 14v4M8 20h8"/></svg></sc-if>{{vidPro.statut}}<sc-if value="{{vidPro.essai}}" hint-placeholder-val="{{ true }}"><sc-if value="{{vidPro.prix}}" hint-placeholder-val="{{ false }}"> · Offre complète : {{vidPro.prix}}</sc-if></sc-if></span>
+        </div>
       <button type="button" class="cav-vis" onClick="{{vidPro.teaser}}" aria-label="Voir un exemple d’analyse vidéo (10 secondes)">
         <svg viewBox="0 0 320 200" aria-hidden="true"><rect x="0" y="0" width="320" height="200" fill="#0b1d2b"/><rect x="14" y="14" width="292" height="148" fill="#163a52" stroke="rgba(233,239,238,.25)"/><line x1="160" y1="14" x2="160" y2="162" stroke="rgba(233,239,238,.35)"/><circle cx="160" cy="88" r="26" fill="none" stroke="rgba(233,239,238,.35)"/><rect x="14" y="58" width="34" height="60" fill="none" stroke="rgba(233,239,238,.35)"/><rect x="272" y="58" width="34" height="60" fill="none" stroke="rgba(233,239,238,.35)"/><path d="M70 120 Q120 60 196 70" fill="none" stroke="#f2b33d" stroke-width="3" stroke-dasharray="7 6"/><path d="M190 62 l10 8 -12 4z" fill="#f2b33d"/><circle cx="70" cy="120" r="9" fill="none" stroke="#f2b33d" stroke-width="3"/><circle cx="232" cy="108" r="9" fill="none" stroke="#fff" stroke-width="2.5"/><rect x="14" y="174" width="292" height="6" fill="rgba(233,239,238,.2)"/><rect x="14" y="174" width="118" height="6" fill="#f2b33d"/><rect x="74" y="170" width="3" height="14" fill="#fff"/><rect x="190" y="170" width="3" height="14" fill="#fff"/><rect x="250" y="170" width="3" height="14" fill="#fff"/></svg>
         <span class="cav-play" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"></path></svg></span>
         <span class="cav-tz">Exemple · 10 s</span>
       </button>
-    </section>
-    <sc-if value="{{hasVideosAll}}" hint-placeholder-val="{{ false }}"><div class="lp-row"><span class="eb">Toutes les vidéos</span><div class="lp {{lpVideos.cls}}" data-lp="videos"><button type="button" class="lp-b" onClick="{{lpVideos.toggle}}" aria-expanded="{{lpVideos.exp}}" aria-label="Rechercher une vidéo" title="Rechercher une vidéo"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="M15.5 15.5 21 21"></path></svg></button><sc-if value="{{lpVideos.open}}" hint-placeholder-val="{{ false }}"><input class="lp-in" type="search" value="{{lpVideos.q}}" onInput="{{lpVideos.onQ}}" onKeyDown="{{lpVideos.onKey}}" placeholder="{{lpVideos.ph}}" aria-label="Rechercher une vidéo" autocomplete="off" enterkeyhint="search"><button type="button" class="lp-x" onClick="{{lpVideos.clear}}" aria-label="Fermer la recherche">✕</button></sc-if></div></div></sc-if>
-    <sc-if value="{{videosVide}}" hint-placeholder-val="{{ false }}"><p class="lp-vide">Aucune vidéo ne correspond à « {{lpVideos.q}} ».</p></sc-if>
-    <div class="grid3">
-      <sc-for list="{{videos}}" as="v" hint-placeholder-count="3">
-        <div class="card cb-deep" style="border: 0; background: var(--inv-bg)"><button type="button" class="hit" onClick="{{v.open}}" style="aspect-ratio: 16 / 10; position: relative; color: var(--on-inv)">
-          <img class="zimg" src="{{v.img}}" alt="{{v.alt}}" style="position: absolute; inset: 0"><div class="veilB" style="position: absolute; inset: 0"></div><sc-if value="{{v.hasDuree}}" hint-placeholder-val="{{ false }}"><span class="rx-dur" style="top: 14px; right: 14px; bottom: auto">{{v.duree}}</span></sc-if>
-          <span style="position: absolute; top: 14px; left: 14px; width: 52px; height: 52px; border-radius: 50%; background: {{accent}}; color: var(--on-acc); display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"></path></svg></span>
-          <span style="position: absolute; left: 1.1rem; right: 1.1rem; bottom: 1rem"><span class="cond" style="display: block; font-size: 13px; color: var(--gold-on-inv)">{{v.tag}} · {{v.date}}</span><span class="ttl" style="display: block; font-size: 24px; color: var(--on-inv)">{{v.title}}</span></span>
-        </button></div>
-      </sc-for>
+      </section>
     </div>
-    <sc-if value="{{noVideos}}" hint-placeholder-val="{{ false }}">
-      <div class="card" style="padding: 2rem 1.5rem; text-align: center; border: 1px solid var(--line)"><div class="ttl" style="font-size: 1.2rem; margin-bottom: .4rem">Les premières vidéos arrivent bientôt</div><p style="color: var(--text-2); margin: 0">Abonnez-vous au récap du lundi pour être prévenu dès leur mise en ligne.</p></div>
-    </sc-if>
   </section>
 </sc-if>
 
@@ -11411,14 +11512,12 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
       </div>
     </details></sc-if>
     <h2 class="esp-quick-title">Accès rapides</h2>
-    <div class="esp-feats">
+    <div class="esp-feats {{espFeatsCls}}">
       <button type="button" class="esp-feat" onClick="{{goPrivate}}"><span class="esp-ico" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v15H4z M4 9h16 M8 3v4 M16 3v4 M8 13h3 M8 16h6"></path></svg></span><span class="esp-feat-t">Mon quotidien</span></button>
       <button type="button" class="esp-feat" onClick="{{goTrajectoire}}"><span class="esp-ico" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8 M14 7h7v7"></path></svg></span><span class="esp-feat-t">Ma trajectoire</span></button>
       <button type="button" class="esp-feat" onClick="{{goCloud}}"><span class="esp-ico" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.2 9.1 4.5 4.5 0 0 0 7 18z M12 11v5 M9.5 13.5 12 11l2.5 2.5"></path></svg></span><span class="esp-feat-t">Mon stockage</span></button>
-    </div>
-    <div class="esp-tiles">
-        <sc-if value="{{esPart.on}}" hint-placeholder-val="{{ false }}"><button type="button" class="esp-tile is-dark" onClick="{{esPart.open}}"><span class="esp-ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.5-5h15L21 9 M3 9h18v11H3z M3 9a3 3 0 0 0 6 0a3 3 0 0 0 6 0a3 3 0 0 0 6 0 M10 20v-5h4v5"></path></svg></span><span class="esp-tile-t">Partenaire</span><span class="esp-tile-s">{{esPart.nom}} · produits et offres</span></button></sc-if>
-        <button type="button" class="esp-tile" onClick="{{cvv.prof.goCv}}"><span class="esp-ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z M14 3v5h5 M9 13h7 M9 17h5"></path></svg></span><span class="esp-tile-t">Mon CV Casa</span><span class="esp-tile-s">{{cvv.prof.cvStatut}}</span></button>
+      <sc-if value="{{esPart.on}}" hint-placeholder-val="{{ false }}"><button type="button" class="esp-feat" onClick="{{esPart.open}}" title="{{esPart.nom}} · produits et offres"><span class="esp-ico" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.5-5h15L21 9 M3 9h18v11H3z M3 9a3 3 0 0 0 6 0a3 3 0 0 0 6 0a3 3 0 0 0 6 0 M10 20v-5h4v5"></path></svg></span><span class="esp-feat-t">Partenaire</span></button></sc-if>
+      <button type="button" class="esp-feat" onClick="{{cvv.prof.goCv}}" title="{{cvv.prof.cvStatut}}"><span class="esp-ico" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z M14 3v5h5 M9 13h7 M9 17h5"></path></svg></span><span class="esp-feat-t">Mon CV</span></button>
     </div>
     <sc-if value="{{an.on}}" hint-placeholder-val="{{ false }}"><sc-if value="{{an.hasInvit}}" hint-placeholder-val="{{ false }}">
       <section class="esp-inv" aria-labelledby="an-inv-t">
