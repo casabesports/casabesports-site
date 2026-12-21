@@ -60,7 +60,7 @@ window.CASA_FEUILLE = {
   observations: [
     'Aucun carton. Beaucoup de cœur.',
     'Des histoires à n’en plus finir, sur tous les terrains de la Manche.',
-    'En préparation : Inside vestiaire, Banc tactique, CASAFLIX, La petite histoire locale.'
+    'À l’affiche : Inside vestiaire, Banc tactique, casaflix, La petite histoire locale.'
   ],
 
   signatureTitre: 'Signatures',
