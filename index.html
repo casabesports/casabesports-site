@@ -3391,9 +3391,19 @@ html[data-decor="papier"] .art-txt { font-family: 'Source Serif 4', Georgia, ser
   html:not([data-decor="gazette"]) .art-page .art-h1 { font-size: clamp(3.4rem, 5.2vw, 5.6rem) !important; line-height: 1.02; max-width: 22ch; }
   html:not([data-decor="gazette"]) .art-page .art-dek { font-size: 1.45rem !important; line-height: 1.5 !important; max-width: 46rem; }
   html:not([data-decor="gazette"]) .art-page .sm-title { font-size: clamp(4rem, 10cqi, 7.5rem) !important; }
-  html:not([data-decor="gazette"]) .art-page .sm-score { max-width: 1320px; }
-  html:not([data-decor="gazette"]) .art-page .sm-team { font-size: 1.35rem; }
-  html:not([data-decor="gazette"]) .art-page .sm-result { min-height: 5rem; }
+  /* Signature Marée : en-tête « Une de journal » (clair, centré, filets fins) */
+  html:not([data-decor="gazette"]) .art-page .art-tete { text-align: center; }
+  html:not([data-decor="gazette"]) .art-page .art-tete > .sm-tag { display: flex; align-items: center; justify-content: center; gap: 1.1rem; margin: .6rem 0 1.4rem; padding: 0; background: transparent; color: var(--sm-rubric); font: 700 .95rem/1 'League Spartan', 'Mulish', sans-serif; letter-spacing: .18em; }
+  html:not([data-decor="gazette"]) .art-page .art-tete > .sm-tag::before, html:not([data-decor="gazette"]) .art-page .art-tete > .sm-tag::after { content: ''; width: 4rem; height: 1px; background: var(--sm-gold); }
+  html:not([data-decor="gazette"]) .art-page .sm-title { text-align: center; margin: 0 0 1rem; }
+  html:not([data-decor="gazette"]) .art-page .art-tete > .sm-date { margin-bottom: 2rem; font-family: 'League Spartan', 'Mulish', sans-serif; font-weight: 600; letter-spacing: .16em; }
+  html:not([data-decor="gazette"]) .art-page .art-tete > .sm-score { max-width: 980px; margin: 0 auto 2.4rem; padding: .9rem 0; background: transparent; color: var(--sm-ink); border-top: 2px solid var(--sm-ink); border-bottom: 1px solid var(--sm-ink); }
+  html:not([data-decor="gazette"]) .art-page .sm-team { color: var(--sm-ink); font: 700 1.2rem/1.2 'League Spartan', 'Mulish', sans-serif; letter-spacing: .12em; }
+  html:not([data-decor="gazette"]) .art-page .sm-team:first-child { justify-content: end; text-align: right; padding-right: 2.4rem; }
+  html:not([data-decor="gazette"]) .art-page .sm-team:last-child { justify-content: start; text-align: left; padding-left: 2.4rem; }
+  html:not([data-decor="gazette"]) .art-page .sm-result { min-height: 0; padding: 0 1.4rem; background: transparent; color: var(--sm-ink); font-size: 4.4rem; border-left: 1px solid var(--sm-gold); border-right: 1px solid var(--sm-gold); }
+  html:not([data-decor="gazette"]) .art-page .sm-hero .sm-caption { text-align: left; }
+  html:not([data-decor="gazette"]) .art-page .art-tete > .sm-lead, html:not([data-decor="gazette"]) .art-page .art-tete > .art-by { margin-left: auto; margin-right: auto; }
   /* Photo de une : d'un bord à l'autre de l'écran, angles droits */
   html:not([data-decor="gazette"]) .art-page .sm-hero,
   html:not([data-decor="gazette"]) .art-page .wrap.art-une { width: 100vw; max-width: none !important; margin-left: calc(50% - 50vw); padding: 0; }
