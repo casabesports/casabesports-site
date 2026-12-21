@@ -483,26 +483,36 @@ Deno.serve(async (req) => {
         image = service.storage.from('site').getPublicUrl(body.image).data.publicUrl;
       }
       if (!/^(https:\/\/|\/)/.test(lien)) lien = '/' + lien.replace(/^\/+/, '');
-      const essai = typeof body.essai === 'string' ? body.essai : null;
-      if (essai !== null && !endpointValide(essai)) return json({ error: 'Cet appareil n’a pas activé les notifications' }, 400);
+      const aUnEssai = Object.prototype.hasOwnProperty.call(body, 'essai');
+      const aDesDestinataires = Object.prototype.hasOwnProperty.call(body, 'personnes');
+      const aUnLibelle = Object.prototype.hasOwnProperty.call(body, 'cible');
+      if ((aUnEssai && (aDesDestinataires || aUnLibelle)) || (aUnLibelle && !aDesDestinataires)) {
+        return json({ error: 'Mode d’envoi ambigu. Rien n’a été envoyé.' }, 400);
+      }
+      const essai = aUnEssai ? body.essai : null;
+      if (aUnEssai && !endpointValide(essai)) return json({ error: 'Cet appareil n’a pas activé les notifications' }, 400);
 
-      // Destinataires choisis : une personne ou un groupe (identifiants des comptes)
       let personnes: string[] | null = null;
-      if (!essai && body.personnes !== undefined) {
-        if (!Array.isArray(body.personnes)) return json({ error: 'Destinataires invalides' }, 400);
-        personnes = [...new Set((body.personnes as unknown[]).filter((x): x is string => typeof x === 'string' && /^[0-9a-f-]{36}$/i.test(x)))];
-        if (!personnes.length) return json({ error: 'Choisissez au moins une personne' }, 400);
-        if (personnes.length > 20000) return json({ error: 'Trop de destinataires d’un coup' }, 400);
+      if (aDesDestinataires) {
+        const ids = body.personnes;
+        const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
+        if (!Array.isArray(ids) || !ids.length || ids.some((id: unknown) => typeof id !== 'string' || !uuid.test(id))) {
+          return json({ error: 'Destinataires invalides. Rien n’a été envoyé.' }, 400);
+        }
+        if (ids.length > 20000) return json({ error: 'Trop de destinataires d’un coup' }, 400);
+        personnes = [...new Set((ids as string[]).map((id) => id.toLowerCase()))];
       }
       const cible = personnes ? String(body.cible ?? '').trim().slice(0, 200) || personnes.length + ' personne(s)' : null;
 
-      let liste: { endpoint: string; p256dh: string; auth: string }[] = [];
+      let liste: { endpoint: string; p256dh: string; auth: string; user_id?: string | null }[] = [];
       if (personnes) {
-        for (let i = 0; i < personnes.length; i += 150) { // par paquets, pour ne pas dépasser la longueur d'une adresse
+        const destinataires = new Set(personnes);
+        for (let i = 0; i < personnes.length; i += 150) { // limite la longueur de chaque requête
           const { data, error } = await service.from('push_abonnements').select('endpoint, p256dh, auth, user_id').in('user_id', personnes.slice(i, i + 150)).limit(5000);
           if (error) return json({ error: error.message }, 500);
-          liste = liste.concat(data ?? []);
+          liste = liste.concat((data ?? []).filter((row) => row.user_id && destinataires.has(row.user_id)));
         }
+        liste = [...new Map(liste.map((row) => [row.endpoint, row])).values()];
       } else {
         let q = service.from('push_abonnements').select('endpoint, p256dh, auth, langue');
         if (essai) q = q.eq('endpoint', essai);
@@ -511,8 +521,8 @@ Deno.serve(async (req) => {
         liste = data ?? [];
       }
       if (essai && !liste.length) return json({ error: 'Cet appareil n’est pas inscrit : touchez d’abord « Activer les notifications » sur le site.' }, 400);
-      const joignables = personnes ? new Set(liste.map((l: any) => l.user_id)).size : null;
-      if (personnes && !liste.length) return json({ error: 'Aucune des personnes choisies n’a activé les notifications sur son téléphone ou son ordinateur. Écrivez-leur plutôt un e-mail (Messagerie).' }, 400);
+      if (personnes && !liste.length) return json({ error: 'Aucune des personnes choisies n’a activé les notifications.' }, 400);
+      const joignables = personnes ? new Set(liste.map((row) => row.user_id)).size : null;
 
       const { envoyees, echecs, perimes, erreurs } = await pousser(liste, titre, texte, lien, undefined, image);
       const histo: Record<string, unknown> = { titre, texte: texte || null, lien, essai: !!essai, envoyees, echecs, retirees: perimes.length, par: await utilisateur(req) };
