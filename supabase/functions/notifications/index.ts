@@ -10,7 +10,7 @@
 //   inscrire  public  → enregistre l'appareil qui vient d'accepter les notifications
 //   retirer   public  → supprime un appareil (la personne a désactivé les notifications)
 //   etat      admin   → nombre d'appareils inscrits + 20 derniers envois
-//   envoyer   admin   → { titre, texte, lien, essai?, personnes?, cible? } : envoie à tous les appareils, au seul appareil « essai »,
+//   envoyer   admin   → { titre, texte, lien, image?, essai?, personnes?, cible? } : envoie à tous les appareils, au seul appareil « essai »,
 //                       ou seulement aux appareils des comptes listés dans « personnes » (une personne ou un groupe choisi
 //                       dans Admin › Notifications ; « cible » = le libellé gardé dans l'historique, supabase/postes-notifications.sql)
 //   lineup    connecté → { envoi } : prévient les destinataires d'une composition envoyée (Casa Lineup),
@@ -97,10 +97,10 @@ function prefsArticles(body: { articles?: unknown; suivis?: { clubs?: unknown; s
 }
 
 // Envoie un message à une liste d'appareils, retire ceux qui n'existent plus
-async function pousser(lignes: { endpoint: string; p256dh: string; auth: string }[], titre: string, texte: string, lien: string, tag?: string) {
+async function pousser(lignes: { endpoint: string; p256dh: string; auth: string }[], titre: string, texte: string, lien: string, tag?: string, image?: string) {
   const contact = Deno.env.get('NOTIF_CONTACT') || Deno.env.get('EXPEDITEUR_EMAIL') || 'contact@casabesports.fr';
   const serveur = await webpush.ApplicationServer.new({ contactInformation: 'mailto:' + contact, vapidKeys: (await cles()).keys });
-  const message = JSON.stringify({ title: titre, body: texte, url: lien, tag: tag || 'casa-' + Date.now().toString(36) });
+  const message = JSON.stringify({ title: titre, body: texte, url: lien, tag: tag || 'casa-' + Date.now().toString(36), image });
   let envoyees = 0, echecs = 0; const perimes: string[] = []; const erreurs: string[] = [];
   for (let i = 0; i < lignes.length; i += 25) { // 25 appareils à la fois
     await Promise.all(lignes.slice(i, i + 25).map(async (s) => {
@@ -466,7 +466,7 @@ Deno.serve(async (req) => {
       const appareils: Record<string, number> = {};
       (parAppareil ?? []).forEach((r) => { const k = String(r.appareil || 'Autre').replace(/ \(appli\)$/, ''); appareils[k] = (appareils[k] || 0) + 1; });
       const { data: envois } = await service.from('notifications_envoyees').select('*').order('cree_le', { ascending: false }).limit(20);
-      return json({ inscrits: count ?? 0, appareils, envois: envois ?? [] });
+      return json({ inscrits: count ?? 0, appareils, envois: envois ?? [], images: true });
     }
 
     if (action === 'envoyer') {
@@ -474,6 +474,14 @@ Deno.serve(async (req) => {
       const texte = String(body.texte ?? '').trim().slice(0, 240);
       let lien = String(body.lien ?? '').trim().slice(0, 500) || '/';
       if (!titre) return json({ error: 'Le titre est obligatoire' }, 400);
+      let image: string | undefined;
+      // L’image est un objet du stockage BE+ et non une URL fournie par le client.
+      if (body.image !== undefined) {
+        if (typeof body.image !== 'string' || !/^images\/notification-[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\.(?:jpg|png|webp)$/.test(body.image)) {
+          return json({ error: 'Image de notification invalide' }, 400);
+        }
+        image = service.storage.from('site').getPublicUrl(body.image).data.publicUrl;
+      }
       if (!/^(https:\/\/|\/)/.test(lien)) lien = '/' + lien.replace(/^\/+/, '');
       const essai = typeof body.essai === 'string' ? body.essai : null;
       if (essai !== null && !endpointValide(essai)) return json({ error: 'Cet appareil n’a pas activé les notifications' }, 400);
@@ -505,7 +513,7 @@ Deno.serve(async (req) => {
       const joignables = personnes ? new Set(liste.map((l: any) => l.user_id)).size : null;
       if (personnes && !liste.length) return json({ error: 'Aucune des personnes choisies n’a activé les notifications sur son téléphone ou son ordinateur. Écrivez-leur plutôt un e-mail (Messagerie).' }, 400);
 
-      const { envoyees, echecs, perimes, erreurs } = await pousser(liste, titre, texte, lien);
+      const { envoyees, echecs, perimes, erreurs } = await pousser(liste, titre, texte, lien, undefined, image);
       const histo: Record<string, unknown> = { titre, texte: texte || null, lien, essai: !!essai, envoyees, echecs, retirees: perimes.length, par: await utilisateur(req) };
       if (cible) histo.cible = cible;
       const ins = await service.from('notifications_envoyees').insert(histo);
