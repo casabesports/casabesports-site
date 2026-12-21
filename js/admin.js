@@ -274,6 +274,60 @@
 #cba .be-glass .cba-it:focus-visible{outline:2px solid #ffc252;outline-offset:-3px}
 @media(max-width:899px){#cba .be-glass .cba-list{max-height:34vh}#cba .be-glass .cba-row>*{min-width:0;max-width:100%}}
 @media(prefers-reduced-transparency:reduce){#cba .be-glass .be-inbox>div:first-child,#cba .be-glass .cba-card{background:#10283a}}
+/* ---- Messagerie BE+ : pastilles, bulles, marée (proposition 2026-12-21) ---- */
+#cba .be-glass .be-inbox .cba-list{gap:2px;background:none;max-height:calc(100vh - 330px);min-height:320px}
+#cba .be-glass .be-it{display:flex;gap:.8rem;align-items:flex-start;border:0;border-radius:10px;background:transparent;padding:.75rem .8rem;transition:background .15s}
+#cba .be-glass .be-it.on{background:linear-gradient(90deg,#ffc2522b,#547da633 60%);box-shadow:inset 3px 0 #ffc252}
+#cba .be-it-c{flex:1;min-width:0;display:flex;flex-direction:column;gap:.18rem}
+#cba .be-it .t{display:flex;justify-content:space-between;gap:.5rem;font-weight:700}
+#cba .be-it-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#cba .be-it-h{flex:none;font-size:12px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+#cba .be-it.nl .be-it-n{font-weight:800}#cba .be-it.nl .be-it-h{color:#ffc252}
+#cba .be-it-p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13.5px}
+#cba .be-it.nl .be-it-p{color:var(--text)}
+#cba .be-it-b{display:flex;gap:.35rem;align-items:center;flex-wrap:wrap;margin-top:.15rem}
+#cba .be-src{font-size:11px;padding:.12rem .5rem;border-radius:99px;background:#ffffff12;color:var(--muted);max-width:14em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#cba .be-st{font-size:11px;font-weight:700;padding:.12rem .55rem;border-radius:99px;border:1px solid;letter-spacing:.02em;white-space:nowrap}
+#cba .be-st.att{color:#ffcf77;border-color:#ffc25270;background:#ffc2521f}
+#cba .be-st.ok{color:#7fe3c9;border-color:#60d4b870;background:#60d4b81c}
+#cba .be-nl{margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:#ffc252;color:#0b2135;font-size:11.5px;font-weight:800;line-height:20px;text-align:center}
+#cba .be-av{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-family:'League Spartan',var(--cf),sans-serif;font-weight:700;font-size:15px;letter-spacing:.02em;color:#0b2135;box-shadow:0 0 0 2px #0b213599,0 0 0 3px #ffffff2e}
+#cba .be-av.or{background:linear-gradient(140deg,#ffe0a1,#f2b33d)}
+#cba .be-av.mer{background:linear-gradient(140deg,#b5f3e2,#3fb39a)}
+#cba .be-av.ciel{background:linear-gradient(140deg,#d6ebff,#6ea6dc)}
+#cba .be-av.corail{background:linear-gradient(140deg,#ffd6c9,#ee8f74)}
+#cba .be-av.moi{background:#0b2135;color:#ffc252;font-size:12px;box-shadow:0 0 0 1.5px #ffc252}
+#cba .be-glass .be-inbox .cba-ab-f{gap:4px;padding:4px;border-radius:12px;background:#04132366;border:1px solid #ffffff14}
+#cba .be-glass .be-inbox .cba-ab-f .cba-chip{border:0;border-radius:9px;min-height:34px;background:transparent;font-size:11.5px}
+#cba .be-glass .be-inbox .cba-ab-f .cba-chip[aria-pressed=true]{background:#ffc252;color:#0b2135}
+#cba .be-glass .be-chat{padding:0;overflow:hidden;display:flex;flex-direction:column}
+#cba .be-chat-h{display:flex;gap:.85rem;align-items:center;flex-wrap:wrap;padding:clamp(14px,1.4vw,22px);border-bottom:1px solid #ffffff1c;background:#0412227a}
+#cba .be-chat-h .be-av{width:50px;height:50px;font-size:17px}
+#cba .be-chat-q{flex:1 1 220px;min-width:0;display:flex;flex-direction:column}
+#cba .be-chat-q strong{font-family:'League Spartan',var(--cf),sans-serif;font-size:1.3rem;font-weight:700;line-height:1.2}
+#cba .be-chat-q span{font-size:13px;color:var(--muted)}
+#cba .be-glass .be-conv{margin:0;padding:clamp(14px,1.6vw,26px);gap:.9rem;max-height:calc(100vh - 380px);min-height:340px;overflow:auto;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='64' viewBox='0 0 240 64'%3E%3Cpath d='M0 32c20 0 20-12 40-12s20 12 40 12 20-12 40-12 20 12 40 12 20-12 40-12 20 12 40 12' fill='none' stroke='%23ffc252' stroke-opacity='.07' stroke-width='1.4'/%3E%3Cpath d='M0 56c20 0 20-10 40-10s20 10 40 10 20-10 40-10 20 10 40 10 20-10 40-10 20 10 40 10' fill='none' stroke='%2387bbeb' stroke-opacity='.06' stroke-width='1.2'/%3E%3C/svg%3E") 0 0/240px 64px,radial-gradient(ellipse at 100% 0,#427eb52e,transparent 60%),#05172866}
+#cba .be-jour{display:flex;justify-content:center;margin:.3rem 0}
+#cba .be-jour span{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:.25rem .8rem;border-radius:99px;background:#0b2135b3;border:1px solid #ffffff17}
+#cba .be-bl{display:flex}#cba .be-bl.moi{justify-content:flex-end}
+#cba .be-bulle{max-width:min(78%,640px);padding:.75rem .95rem .55rem;border-radius:12px 12px 12px 3px;background:linear-gradient(140deg,#2a4c69d9,#14304ad9);border:1px solid #d5f1ff2e;box-shadow:0 8px 22px #020e1e40;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#cba .be-bl.moi .be-bulle{border-radius:12px 12px 3px 12px;background:linear-gradient(140deg,#ffc25238,#c98a2a2b);border-color:#ffc25261}
+#cba .be-bulle-h{display:flex;gap:.45rem;align-items:center;flex-wrap:wrap;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+#cba .be-bl.moi .be-bulle-h{color:#ffcf77}
+#cba .be-bulle-s{font-weight:700;margin-top:.3rem}
+#cba .be-glass .be-bulle-kv{margin:.35rem 0 0;font-size:13px}
+#cba .be-glass .be-bulle .cba-msg.be-bulle-t{background:none;padding:0;margin:.4rem 0 .2rem;line-height:1.55}
+#cba .be-bulle-p{display:flex;justify-content:space-between;align-items:center;gap:.5rem;flex-wrap:wrap;margin-top:.4rem;padding-top:.4rem;border-top:1px solid #ffffff14}
+#cba .be-bulle-p time{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+#cba .be-glass .be-bulle-p .cba-btn{min-height:28px;padding:.2rem .55rem;font-size:10.5px;border:0;background:#ffffff0f}
+#cba .be-glass .be-bulle-p .cba-btn.dan{background:none;color:#ffb5af}
+#cba .be-rep{display:flex;gap:.5rem;align-items:flex-end;padding:.8rem clamp(14px,1.4vw,22px);border-top:1px solid #ffffff1c;background:#0412228c}
+#cba .be-glass .be-rep textarea.cba-in{flex:1;min-height:46px;max-height:180px;resize:none;border-radius:23px;padding:.7rem 1.1rem;line-height:1.4;background:#ffffff12;border-color:#ffffff2b}
+#cba .be-glass .be-rep textarea.cba-in:focus{border-color:#ffc252;outline:0}
+#cba .be-glass .be-rep .cba-btn{border-radius:23px;min-height:46px}
+#cba .be-glass .be-rep .cba-btn.pri{padding:0 1.4rem;box-shadow:0 6px 18px #ffc2523d}
+@media(max-width:899px){#cba .be-glass .be-inbox .cba-list{max-height:46vh;min-height:0}#cba .be-glass .be-conv{max-height:62vh;min-height:0}#cba .be-bulle{max-width:90%}#cba .be-av{width:40px;height:40px;font-size:14px}#cba .be-chat-a{width:100%}#cba .be-rep{flex-wrap:wrap}#cba .be-glass .be-rep textarea.cba-in{flex:1 1 100%}#cba .be-glass .be-rep .cba-btn{flex:1}}
 ` +
     '.cba-split{display:grid;grid-template-columns:1fr;gap:1rem}' +
     '@media(min-width:900px){.cba-split{grid-template-columns:minmax(300px,380px) 1fr}}' +
@@ -1118,6 +1172,27 @@
   }
   function grouper() { if (S.grouper == null) { try { S.grouper = localStorage.getItem('cba-msg-grouper') !== 'non'; } catch (e) { S.grouper = true; } } return S.grouper; }
   function setGrouper(v) { S.grouper = v; try { localStorage.setItem('cba-msg-grouper', v ? 'oui' : 'non'); } catch (e) {} S.sel = null; S.selP = null; render(); }
+  // ---------- Messagerie BE+ : pastilles d'initiales, heure courte ----------
+  var AV_TEINTES = ['or', 'mer', 'ciel', 'corail'];
+  function avatar(nom, envoye) {
+    var t = String(nom || '?').replace(/[^\p{L}\p{N} ]/gu, ' ').trim().split(/\s+/);
+    var ini = envoye ? 'BE+' : ((t[0] || '?').charAt(0) + (t.length > 1 ? t[t.length - 1].charAt(0) : '')).toUpperCase();
+    var h = 0; String(nom || '').split('').forEach(function (c) { h = (h * 31 + c.charCodeAt(0)) | 0; });
+    return E('span', { class: 'be-av ' + (envoye ? 'moi' : AV_TEINTES[Math.abs(h) % 4]), 'aria-hidden': 'true' }, ini);
+  }
+  function heureCourte(iso) {
+    if (!iso) return ''; var d = new Date(iso), n = new Date();
+    if (d.toDateString() === n.toDateString()) return d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+    var hier = new Date(n); hier.setDate(n.getDate() - 1);
+    if (d.toDateString() === hier.toDateString()) return 'Hier';
+    return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+  }
+  function jourDe(iso) {
+    var d = new Date(iso), n = new Date(), hier = new Date(n); hier.setDate(n.getDate() - 1);
+    if (d.toDateString() === n.toDateString()) return 'Aujourd’hui';
+    if (d.toDateString() === hier.toDateString()) return 'Hier';
+    return d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+  }
   function selectFil(f) {
     S.selP = f.cle; S.sel = null; S.compose = null; render();
     if (window.innerWidth < 900) setTimeout(function () { var c = root.querySelector('.cba-split > div:last-child'); if (c && c.scrollIntoView) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 30);
@@ -1151,12 +1226,14 @@
       liste = !S.loaded.msg ? E('div', { style: 'padding:1rem' }, 'Chargement…') : liste.length ? liste.map(function (f) {
         var derniers = f.msgs.filter(msgFilter), d = derniers[0] || f.msgs[0];
         var qui = f.nom || f.email || f.tel || 'Anonyme';
-        return E('button', { type: 'button', class: 'cba-it' + (f.cle === S.selP ? ' on' : ''), onclick: function () { selectFil(f); } },
-          E('span', { class: 't' }, f.nonLus ? E('span', { class: 'cba-dot', 'aria-label': 'non lu' }) : null, qui,
-            f.msgs.length > 1 ? E('span', { class: 'cba-nb', title: f.msgs.length + ' messages' }, String(f.msgs.length)) : null,
-            f.recus && !f.aTraiter ? E('span', { class: 'cba-tag' }, 'traité') : null),
-          E('span', { class: 'm', style: 'display:block' }, (f.nom && f.email ? f.email + ' · ' : '') + fmtDate(f.dernier)),
-          E('span', { class: 'm', style: 'display:block' }, (d.sens === 'envoye' ? 'Vous : ' : '') + (Array.isArray(d.pieces) && d.pieces.length ? '📎 ' : '') + (d.sujet || d.message || '')));
+        return E('button', { type: 'button', class: 'cba-it be-it' + (f.cle === S.selP ? ' on' : '') + (f.nonLus ? ' nl' : ''), onclick: function () { selectFil(f); } },
+          avatar(qui),
+          E('span', { class: 'be-it-c' },
+            E('span', { class: 't' }, E('span', { class: 'be-it-n' }, qui), E('span', { class: 'be-it-h' }, heureCourte(f.dernier))),
+            E('span', { class: 'm be-it-p' }, (d.sens === 'envoye' ? 'Vous : ' : '') + (Array.isArray(d.pieces) && d.pieces.length ? '📎 ' : '') + (d.sujet || d.message || '')),
+            E('span', { class: 'be-it-b' }, d.source && d.sens !== 'envoye' ? E('span', { class: 'be-src' }, d.source) : null,
+              f.recus ? E('span', { class: 'be-st ' + (f.aTraiter ? 'att' : 'ok') }, f.aTraiter ? 'À traiter' : 'Traité') : null,
+              f.nonLus ? E('span', { class: 'be-nl', title: f.nonLus + ' non lu' + (f.nonLus > 1 ? 's' : '') }, String(f.nonLus)) : null)));
       }) : E('div', { style: 'padding:1rem;color:var(--muted)' }, 'Aucun message ici.');
       right = S.compose ? viewCompose() : filSel ? viewFil(filSel) : null;
     } else {
@@ -1164,10 +1241,15 @@
       liste = !S.loaded.msg ? E('div', { style: 'padding:1rem' }, 'Chargement…') :
         list.length ? list.map(function (m) {
           var who = m.sens === 'envoye' ? 'À : ' + (m.destinataire || '—') : (m.nom || m.email || m.telephone || 'Anonyme');
-          return E('button', { type: 'button', class: 'cba-it' + (m.id === S.sel ? ' on' : ''), onclick: function () { selectMsg(m); } },
-            E('span', { class: 't' }, m.sens !== 'envoye' && !m.lu ? E('span', { class: 'cba-dot', 'aria-label': 'non lu' }) : null, who, m.traite ? E('span', { class: 'cba-tag' }, 'traité') : null),
-            E('span', { class: 'm', style: 'display:block' }, (m.source || '') + ' · ' + fmtDate(m.recu_le)),
-            E('span', { class: 'm', style: 'display:block' }, (Array.isArray(m.pieces) && m.pieces.length ? '📎 ' : '') + (m.sujet || m.message || '')));
+          var nl = m.sens !== 'envoye' && !m.lu;
+          return E('button', { type: 'button', class: 'cba-it be-it' + (m.id === S.sel ? ' on' : '') + (nl ? ' nl' : ''), onclick: function () { selectMsg(m); } },
+            avatar(m.sens === 'envoye' ? 'Vous' : who, m.sens === 'envoye'),
+            E('span', { class: 'be-it-c' },
+              E('span', { class: 't' }, E('span', { class: 'be-it-n' }, who), E('span', { class: 'be-it-h' }, heureCourte(m.recu_le))),
+              E('span', { class: 'm be-it-p' }, (Array.isArray(m.pieces) && m.pieces.length ? '📎 ' : '') + (m.sujet || m.message || '')),
+              E('span', { class: 'be-it-b' }, m.source ? E('span', { class: 'be-src' }, m.source) : null,
+                m.sens !== 'envoye' ? E('span', { class: 'be-st ' + (m.traite ? 'ok' : 'att') }, m.traite ? 'Traité' : 'À traiter') : null,
+                nl ? E('span', { class: 'be-nl', 'aria-label': 'non lu' }, '1') : null)));
         }) : E('div', { style: 'padding:1rem;color:var(--muted)' }, 'Aucun message ici.');
       right = S.compose ? viewCompose() : sel ? viewOneMsg(sel) : null;
     }
@@ -1203,47 +1285,68 @@
       viewPieces(m),
       boutonsMsg(m, false));
   }
-  // Toute la conversation avec une personne
+  // Toute la conversation avec une personne, en bulles (reçus à gauche, vos réponses à droite)
   function viewFil(f) {
     var dernierRecu = f.msgs.find(function (m) { return m.sens !== 'envoye' && m.email; });
     var qui = f.nom || f.email || f.tel || 'Anonyme';
     var aTraiter = f.msgs.filter(function (m) { return m.sens !== 'envoye' && !m.traite; });
-    return E('div', { class: 'cba-card' },
-      E('div', { class: 'cba-row', style: 'justify-content:space-between;align-items:flex-start' },
-        E('div', {}, E('strong', { style: 'font-size:1.2rem;display:block' }, qui),
-          E('span', { style: 'color:var(--muted);font-size:14px' }, [f.nom && f.email ? f.email : null, f.tel, f.msgs.length + ' message' + (f.msgs.length > 1 ? 's' : ''), Object.keys(f.sources).join(', ')].filter(Boolean).join(' · '))),
-        E('div', { class: 'cba-row' },
-          dernierRecu ? E('button', { type: 'button', class: 'cba-btn pri', onclick: function () { repondreA(dernierRecu); } }, 'Répondre') : (f.email ? E('button', { type: 'button', class: 'cba-btn pri', onclick: function () { S.compose = { to: f.email, subject: '', text: '', replyTo: null, pieces: [] }; render(); } }, 'Écrire') : null),
-          aTraiter.length > 1 ? E('button', { type: 'button', class: 'cba-btn', onclick: function () { var ids = aTraiter.map(function (m) { m.traite = true; return m.id; }); render(); db(function (c) { return c.from('messages').update({ traite: true }).in('id', ids); }).catch(err); } }, 'Tout marquer traité') : null,
-          f.email && !S.contacts.some(function (c) { return c.email === String(f.email).toLowerCase(); }) && f.recus ? E('button', { type: 'button', class: 'cba-btn', onclick: function () { addContact(f.email, f.nom); } }, 'Suivre cette adresse') : null)),
-      E('div', { class: 'cba-fil' }, f.msgs.map(function (m) {
-        var envoye = m.sens === 'envoye';
-        var info = kvDe(m).filter(function (x) { return ['Origine', 'Reçu le', 'Nom', 'E-mail', 'Destinataire', 'Sujet'].indexOf(x[0]) < 0; });
-        return E('div', { class: 'cba-fil-m' + (envoye ? ' is-env' : '') },
-          E('div', { class: 'cba-fil-h' }, E('strong', {}, envoye ? 'Vous' : (m.nom || qui)), E('span', {}, (envoye ? 'E-mail envoyé' : (m.source || 'Demande')) + ' · ' + fmtDate(m.recu_le)),
-            !envoye && !m.lu ? E('span', { class: 'cba-dot', 'aria-label': 'non lu' }) : null, m.traite && !envoye ? E('span', { class: 'cba-tag' }, 'traité') : null),
-          m.sujet ? E('div', { style: 'font-weight:800;margin-top:.35rem' }, m.sujet) : null,
-          info.length ? E('dl', { class: 'cba-kv', style: 'margin:.4rem 0 0' }, info.map(function (x) { return [E('dt', {}, x[0]), E('dd', {}, x[1])]; })) : null,
-          E('div', { class: 'cba-msg' }, m.message || '(message vide)'),
+    var chrono = f.msgs.slice().reverse(), jour = '', fil = [];
+    chrono.forEach(function (m) {
+      var j = jourDe(m.recu_le); if (j !== jour) { jour = j; fil.push(E('div', { class: 'be-jour' }, E('span', {}, j))); }
+      var envoye = m.sens === 'envoye';
+      var info = kvDe(m).filter(function (x) { return ['Origine', 'Reçu le', 'Nom', 'E-mail', 'Destinataire', 'Sujet'].indexOf(x[0]) < 0; });
+      fil.push(E('div', { class: 'be-bl' + (envoye ? ' moi' : '') },
+        E('div', { class: 'be-bulle' },
+          E('div', { class: 'be-bulle-h' }, E('span', {}, envoye ? 'E-mail envoyé' : (m.source || 'Demande')),
+            !envoye && !m.lu ? E('span', { class: 'cba-dot', 'aria-label': 'non lu' }) : null,
+            !envoye ? E('span', { class: 'be-st ' + (m.traite ? 'ok' : 'att') }, m.traite ? 'Traité' : 'À traiter') : null),
+          m.sujet ? E('div', { class: 'be-bulle-s' }, m.sujet) : null,
+          info.length ? E('dl', { class: 'cba-kv be-bulle-kv' }, info.map(function (x) { return [E('dt', {}, x[0]), E('dd', {}, x[1])]; })) : null,
+          E('div', { class: 'cba-msg be-bulle-t' }, m.message || '(message vide)'),
           viewPieces(m),
-          boutonsMsg(m, true));
-      })));
+          E('div', { class: 'be-bulle-p' }, E('time', {}, new Date(m.recu_le).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })), boutonsMsg(m, true)))));
+    });
+    S.qr = S.qr || {}; var qr = { get text() { return S.qr[f.cle] || ''; }, set text(v) { S.qr[f.cle] = v; } };
+    var envoyerVite = function () {
+      if (!qr.text.trim()) { toast('Écrivez votre réponse', true); return; }
+      S.compose = { to: dernierRecu.email, subject: 'Re : ' + (dernierRecu.sujet || 'votre message à Casa Besports'), text: qr.text.trim() + '\n\n—\nKader Allou · Casa Besports', replyTo: dernierRecu.id, pieces: [] };
+      envoyerCompose(S.compose);
+    };
+    var conv = E('div', { class: 'cba-fil be-conv' }, fil);
+    setTimeout(function () { conv.scrollTop = conv.scrollHeight; }, 0);
+    return E('div', { class: 'cba-card be-chat' },
+      E('div', { class: 'be-chat-h' },
+        avatar(qui),
+        E('div', { class: 'be-chat-q' }, E('strong', {}, qui),
+          E('span', {}, [f.nom && f.email ? f.email : null, f.tel, f.msgs.length + ' message' + (f.msgs.length > 1 ? 's' : ''), Object.keys(f.sources).join(', ')].filter(Boolean).join(' · '))),
+        E('div', { class: 'cba-row be-chat-a' },
+          aTraiter.length > 1 ? E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { var ids = aTraiter.map(function (m) { m.traite = true; return m.id; }); render(); db(function (c) { return c.from('messages').update({ traite: true }).in('id', ids); }).catch(err); } }, 'Tout marquer traité') : null,
+          f.email && !S.contacts.some(function (c) { return c.email === String(f.email).toLowerCase(); }) && f.recus ? E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { addContact(f.email, f.nom); } }, 'Suivre cette adresse') : null)),
+      conv,
+      dernierRecu ? E('div', { class: 'be-rep' },
+        E('textarea', { class: 'cba-in', rows: 1, value: qr.text, placeholder: 'Votre réponse…', 'aria-label': 'Réponse rapide à ' + qui, oninput: function (e) { qr.text = e.target.value; e.target.style.height = 'auto'; e.target.style.height = Math.min(e.target.scrollHeight, 180) + 'px'; } }),
+        E('button', { type: 'button', class: 'cba-btn', title: 'Objet, pièces jointes, signature…', onclick: function () { repondreA(dernierRecu); if (qr.text) { S.compose.text = qr.text + S.compose.text; render(); } } }, '+ Objet, fichiers'),
+        E('button', { type: 'button', class: 'cba-btn pri', disabled: S.busy || null, onclick: envoyerVite }, S.busy ? 'Envoi…' : 'Envoyer'))
+      : f.email ? E('div', { class: 'be-rep' }, E('button', { type: 'button', class: 'cba-btn pri', onclick: function () { S.compose = { to: f.email, subject: '', text: '', replyTo: null, pieces: [] }; render(); } }, 'Écrire à ' + qui)) : null);
+  }
+  // Envoi d'un message (fenêtre « Nouveau message » ou réponse rapide)
+  function envoyerCompose(C) {
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(C.to || '').trim())) { toast('Adresse e-mail du destinataire invalide', true); return; }
+    if (!C.text.trim()) { toast('Le message est vide', true); return; }
+    C.pieces = C.pieces || [];
+    S.busy = true; render();
+    // Les pièces jointes partent d'abord dans l'espace privé (dossier admin), puis Brevo les joint à l'e-mail
+    var depot = C.pieces.length ? Promise.all(C.pieces.map(function (p) { return p.piece ? Promise.resolve(p.piece) : A.uploadPiece('admin', p.file).then(function (x) { p.piece = x; return x; }); })) : Promise.resolve([]);
+    depot.then(function (pcs) { return A.sendMail(C.to.trim(), C.subject.trim() || 'Casa Besports', C.text, C.replyTo, pcs); }).then(function () {
+      S.busy = false; S.compose = null; S.qr = {}; toast('Message envoyé'); loadMsgs();
+      if (C.replyTo) db(function (c) { return c.from('messages').update({ traite: true }).eq('id', C.replyTo); }).catch(function () {});
+    }, function (e) {
+      S.busy = false; C.fallback = true; C.raison = e && !e.pasActive ? e.message : ''; render();
+    });
   }
   function viewCompose() {
     var C = S.compose; C.pieces = C.pieces || [];
-    var send = function () {
-      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(C.to.trim())) { toast('Adresse e-mail du destinataire invalide', true); return; }
-      if (!C.text.trim()) { toast('Le message est vide', true); return; }
-      S.busy = true; render();
-      // Les pièces jointes partent d'abord dans l'espace privé (dossier admin), puis Brevo les joint à l'e-mail
-      var depot = C.pieces.length ? Promise.all(C.pieces.map(function (p) { return p.piece ? Promise.resolve(p.piece) : A.uploadPiece('admin', p.file).then(function (x) { p.piece = x; return x; }); })) : Promise.resolve([]);
-      depot.then(function (pcs) { return A.sendMail(C.to.trim(), C.subject.trim() || 'Casa Besports', C.text, C.replyTo, pcs); }).then(function () {
-        S.busy = false; S.compose = null; toast('Message envoyé'); loadMsgs();
-        if (C.replyTo) db(function (c) { return c.from('messages').update({ traite: true }).eq('id', C.replyTo); }).catch(function () {});
-      }, function (e) {
-        S.busy = false; C.fallback = true; C.raison = e && !e.pasActive ? e.message : ''; render();
-      });
-    };
+    var send = function () { envoyerCompose(C); };
     var mailto = 'mailto:' + encodeURIComponent(C.to.trim()) + '?subject=' + encodeURIComponent(C.subject) + '&body=' + encodeURIComponent(C.text);
     var fichiers = E('input', { type: 'file', multiple: true, accept: A.PIECES_ACCEPT || '', style: 'position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0', onchange: function (e) {
       var L = Array.prototype.slice.call(e.target.files || []);
