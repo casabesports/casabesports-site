@@ -10,6 +10,7 @@
    - capitaine : le parcours du fondateur, ligne par ligne (uniquement des faits vérifiés)
    - remplacants : la phrase de la case « Remplaçants »
    - observations : le rapport de l'arbitre (lignes manuscrites)
+   - signatureImage : votre vraie signature en image (Espace admin › Contenus du site › À propos : la feuille de match)
    - signature : la case où le visiteur signe la feuille avec le doigt ou la souris
    ================================================================ */
 window.CASA_FEUILLE = {
@@ -65,6 +66,8 @@ window.CASA_FEUILLE = {
   signatureTitre: 'Signatures',
   signatureCasa: 'Pour Casa Besports',
   signatureCasaNom: 'K. Allou',
+  // Votre vraie signature : une image (photo ou scan sur papier blanc, PNG ou JPG). Vide = le nom écrit au stylo ci-dessus.
+  signatureImage: '',
   signatureVous: 'Votre signature',
   signatureAide: 'Signez ici avec le doigt ou la souris',
   signatureMerci: 'Vous êtes sur la feuille. Racontez-nous votre histoire.',

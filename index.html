@@ -4107,6 +4107,8 @@ html[data-decor="papier"] .art-txt { font-family: 'Source Serif 4', Georgia, ser
 .abf-boite { position: relative; min-height: 11rem; padding: .7rem .9rem; display: flex; flex-direction: column; }
 .abf-casa { border-right: 1px solid var(--abf-trait); }
 .abf-paraphe { margin-top: auto; font-size: clamp(2.6rem, 6vw, 3.8rem); font-weight: 600; line-height: 1; transform: rotate(-4deg); transform-origin: left bottom; padding: 0 0 .6rem .4rem; clip-path: inset(0 100% 0 0); transition: clip-path 1.2s ease-out .2s; }
+.abf-sig-img { display: block; margin-top: auto; max-width: min(100%, 300px); max-height: 7.5rem; object-fit: contain; object-position: left bottom; mix-blend-mode: multiply; clip-path: inset(0 100% 0 0); transition: clip-path 1.2s ease-out .2s; }
+.abf-casa.is-vu .abf-sig-img { clip-path: inset(0 0 0 0); }
 .abf-casa.is-vu .abf-paraphe { clip-path: inset(-20% -5% -20% 0); }
 .abf-toile { -webkit-user-select: none; user-select: none; position: absolute; inset: 2rem 0 0 0; width: 100%; height: calc(100% - 2rem); touch-action: none; cursor: crosshair; }
 .abf-aide { margin: auto; font: italic 500 1.15rem/1.2 'Cormorant Garamond', Georgia, serif; color: rgba(16,40,58,.5); pointer-events: none; text-align: center; padding: 0 1rem; }
@@ -4132,7 +4134,7 @@ html[data-decor="papier"] .art-txt { font-family: 'Source Serif 4', Georgia, ser
 .abf-ligne.is-vu, .abf-parcours li.is-vu, .abf-case.is-vu { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) {
   .abf-ligne, .abf-parcours li, .abf-case { opacity: 1; transform: none; transition: none; }
-  .abf-main, .abf-paraphe { clip-path: none !important; transition: none; }
+  .abf-main, .abf-paraphe, .abf-sig-img { clip-path: none !important; transition: none; }
   .abf-tampon { opacity: .9; transform: rotate(-9deg); transition: none; }
 }
 /* Téléphone */
@@ -11200,7 +11202,7 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
       <section class="abf-sec abf-sig">
         <div class="abf-sec-t"><span>{{about.fm.signatureTitre}}</span></div>
         <div class="abf-sig-in">
-          <div class="abf-boite abf-casa"><span class="abf-k">{{about.fm.signatureCasa}}</span><span class="abf-paraphe">{{about.fm.signatureCasaNom}}</span></div>
+          <div class="abf-boite abf-casa"><span class="abf-k">{{about.fm.signatureCasa}}</span><sc-if value="{{about.fm.hasSigImg}}" hint-placeholder-val="{{ false }}"><img class="abf-sig-img" src="{{about.fm.signatureImage}}" alt="Signature de {{about.fm.capitaineNom}}"></sc-if><sc-if value="{{about.fm.noSigImg}}" hint-placeholder-val="{{ true }}"><span class="abf-paraphe">{{about.fm.signatureCasaNom}}</span></sc-if></div>
           <div class="abf-boite abf-vous">
             <span class="abf-k">{{about.fm.signatureVous}}</span>
             <canvas class="abf-toile" aria-label="{{about.fm.signatureAide}}"></canvas>

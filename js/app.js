@@ -4976,7 +4976,7 @@ class Component extends DCLogic {
         const fArr = (k) => (Array.isArray(F[k]) ? F[k] : []);
         const fm = Object.assign({}, F, {
           entete: fArr('entete'), composition: fArr('composition'), capitaine: fArr('capitaine'),
-          observations: fArr('observations').map((t) => ({ t })), domicile: F.domicile || {}, visiteur: F.visiteur || {},
+          observations: fArr('observations').map((t) => ({ t })), hasSigImg: !!F.signatureImage, noSigImg: !F.signatureImage, domicile: F.domicile || {}, visiteur: F.visiteur || {},
           signer: () => { try { this.go('contact', { contactSent: false }); } catch (e) {} },
           lire: () => { try { const el = document.getElementById('abf-compo'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} }
         });
