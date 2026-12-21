@@ -1204,8 +1204,8 @@ html.cb-app .tabbar.bn-scope { left: 0 !important; right: 0 !important; bottom: 
 .bn-coll[aria-pressed="true"] .bn-coll-cta { border-bottom-color: transparent; }
 .mc { margin: 3rem 0 1rem; scroll-margin-top: 90px; }
 .mc-lead { font-size: 13px; color: var(--muted); }
-/* ===== Atelier patchwork de la boutique (js/patchwork.js) : bleu nuit / or, angles droits ===== */
-.atl { margin-bottom: 1.75rem; background: #10283a; color: #fff; }
+/* ===== Atelier maillot de club de la boutique (js/patchwork.js) : bleu nuit / or, angles droits ===== */
+.atl { scroll-margin-top:calc(110px + env(safe-area-inset-top,0px)); margin-bottom: 1.75rem; background: #10283a; color: #fff; }
 .atl-band { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 1.5rem 2.5rem; align-items: center; padding: clamp(1.4rem, 4vw, 2.6rem); }
 .atl-k { font: 700 12px/1 'League Spartan', sans-serif; letter-spacing: .18em; text-transform: uppercase; color: #f2b33d; }
 .atl-t { display: block; font: 800 clamp(2.4rem, 6vw, 4.4rem)/.9 'League Spartan', sans-serif; letter-spacing: -.04em; text-transform: uppercase; margin: .7rem 0 .8rem; }
@@ -9004,9 +9004,9 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
   </section>
   <section class="wrap" style="padding-top: 2.25rem; padding-bottom: 5rem">
     <aside style="border-left:4px solid #e7aa37;background:var(--surface);padding:1rem;margin-bottom:1.75rem">
-      <strong>Les clubs de mon parcours</strong>
-      <p>Imaginez un maillot unique à partir des tissus et des fanions de vos anciens clubs du Cotentin. Décrivez votre idée et joignez des photos pour demander un devis.</p>
-      <button type="button" class="btn btn-dark" onClick="{{proposerMaillot}}">Proposer mes maillots</button>
+      <strong>Un projet pour votre équipe ?</strong>
+      <p>Pour équiper tout votre club, précisez les couleurs, les tailles et le nombre de maillots souhaité.</p>
+      <button type="button" class="btn btn-dark" onClick="{{proposerMaillot}}">Demander un devis club</button>
     </aside>
     <!-- Les collections -->
     <div class="bn-sect"><span class="bn-etiq">Les collections</span><span style="font-size: 13px; color: var(--muted)">Choisissez une collection pour l’afficher</span></div>
@@ -9048,36 +9048,43 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
         <button type="button" class="ct-img" onClick="{{trailer.open}}" aria-label="Voir {{trailer.name}}"><span class="bn-cadre"><img src="{{trailer.img}}" alt="{{trailer.name}}"></span></button>
       </section>
     </sc-if>
-    <!-- Atelier patchwork : maillot « Couleurs de ma ville » composé par le client (js/patchwork.js, produit patchwork-ma-ville de contenus/boutique.js).
+    <!-- Atelier maillot de club : maillot « Votre club, votre maillot » composé par le client (js/patchwork.js, produit patchwork-ma-ville de contenus/boutique.js).
          Aucun logo de club : les styles avec écussons ne s’ajouteront qu’avec l’accord écrit de chaque club -->
     <sc-if value="{{atl.show}}" hint-placeholder-val="{{ false }}">
-      <section class="atl {{atl.cls}}" id="atelier-patchwork" aria-label="Atelier patchwork">
+      <section class="atl {{atl.cls}}" id="atelier-patchwork" aria-label="Maillot de club personnalisé">
         <div class="atl-band">
           <div class="atl-band-txt">
-            <span class="atl-k">Atelier patchwork · sur mesure</span>
-            <span class="atl-t">Couleurs de ma ville</span>
-            <p class="atl-sub">Vous composez votre maillot : six carreaux aux couleurs de votre choix, quatre fanions au nom des villes du Cotentin, votre nom au dos. Assemblé à la commande à Cherbourg.</p>
-            <button type="button" class="btn atl-cta" onClick="{{atl.toggle}}" aria-expanded="{{atl.open}}" aria-controls="atl-atelier"><sc-if value="{{atl.open}}" hint-placeholder-val="{{ false }}">Refermer l’atelier</sc-if><sc-if value="{{atl.ferme}}" hint-placeholder-val="{{ true }}">Composer mon maillot · {{atl.prix}}</sc-if></button>
+            <span class="atl-k">Atelier BE+ · Maillot personnalisé</span>
+            <span class="atl-t">Votre club, votre maillot</span>
+            <p class="atl-sub">Les couleurs de votre club, votre nom et votre numéro au dos. Créez un maillot rien que pour vous.</p>
+            <button type="button" class="btn atl-cta" onClick="{{atl.toggle}}" aria-expanded="{{atl.open}}" aria-controls="atl-atelier"><sc-if value="{{atl.open}}" hint-placeholder-val="{{ false }}">Refermer l’atelier</sc-if><sc-if value="{{atl.ferme}}" hint-placeholder-val="{{ true }}">Personnaliser mon maillot · {{atl.prix}}</sc-if></button>
           </div>
-          <div class="atl-stage" id="atl-atelier">
-            <svg class="atl-svg" viewBox="0 0 400 500" role="img" aria-label="Aperçu du maillot patchwork">
+          <div class="atl-stage" id="atl-atelier" style="scroll-margin-top:calc(110px + env(safe-area-inset-top,0px))">
+<svg xmlns="http://www.w3.org/2000/svg" class="atl-svg" viewBox="0 0 400 500" role="img" aria-label="Aperçu de votre maillot de club">
               <defs><clipPath id="atl-clip"><path d="M150 40 Q200 70 250 40 L330 70 L395 150 L345 195 L320 170 L320 470 Q200 485 80 470 L80 170 L55 195 L5 150 L70 70 Z"></path></clipPath>
                 <linearGradient id="atl-ombre" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".2"></stop><stop offset=".25" stop-color="#000" stop-opacity="0"></stop><stop offset=".75" stop-color="#000" stop-opacity="0"></stop><stop offset="1" stop-color="#000" stop-opacity=".22"></stop></linearGradient></defs>
               <g clip-path="url(#atl-clip)">
-                <sc-for list="{{atl.zones}}" as="z" hint-placeholder-count="6"><rect x="{{z.x}}" y="{{z.y}}" width="{{z.w}}" height="{{z.h}}" fill="{{z.fill}}" class="{{z.cls}}" onClick="{{z.pick}}"></rect></sc-for>
-                <path d="M200 0 V500 M0 160 H400 M0 320 H400" stroke="rgba(0,0,0,.3)" stroke-width="1.6" stroke-dasharray="5 4" fill="none" pointer-events="none"></path>
-                <sc-if value="{{atl.avant}}" hint-placeholder-val="{{ true }}">
-                  <sc-for list="{{atl.fanions}}" as="f" hint-placeholder-count="4"><g transform="{{f.tr}}" pointer-events="none"><rect x="-4" y="-4" width="5" height="54" fill="#f2b33d"></rect><polygon points="0,0 100,23 0,46" fill="{{f.fill}}" stroke="#f2b33d" stroke-width="1.6"></polygon><polygon points="84,19.4 100,23 84,26.6" fill="#f2b33d"></polygon><text x="5" y="26.5" font-family="League Spartan, sans-serif" font-weight="800" font-size="{{f.fs}}" fill="{{f.ink}}" letter-spacing=".4">{{f.txt}}</text></g></sc-for>
-                  <text x="262" y="112" font-family="League Spartan, sans-serif" font-weight="900" font-size="26" fill="#ffffff" stroke="#10283a" stroke-width="3" paint-order="stroke" pointer-events="none">BE<tspan fill="#f2b33d">+</tspan></text>
-                </sc-if>
+                <rect width="400" height="500" fill="{{atl.primary}}"></rect>
+                <sc-if value="{{atl.avant}}" hint-placeholder-val="{{ true }}"><path d="{{atl.pattern}}" fill="none" stroke="{{atl.trim}}" stroke-width="{{atl.patternWidth}}"></path>
+                  <path d="M80 210H320V300H80Z" fill="{{atl.primary}}"></path>
+                  <g text-anchor="middle" fill="{{atl.ink}}" font-family="League Spartan, sans-serif" font-weight="800">
+                    <text x="200" y="112" font-size="24" stroke="{{atl.primary}}" stroke-width="6" paint-order="stroke">BE<tspan fill="#f2b33d">+</tspan></text>
+                    <text x="200" y="258" font-size="{{atl.clubFont}}">{{atl.line1}}</text>
+                    <text x="200" y="281" font-size="{{atl.clubFont}}">{{atl.line2}}</text>
+                  </g></sc-if>
                 <sc-if value="{{atl.arriere}}" hint-placeholder-val="{{ false }}">
-                  <text x="200" y="150" text-anchor="middle" font-family="League Spartan, sans-serif" font-weight="800" font-size="40" letter-spacing="2" fill="#ffffff" stroke="#10283a" stroke-width="6" paint-order="stroke" opacity="{{atl.dosOp}}" pointer-events="none">{{atl.dosNom}}</text>
-                  <text x="200" y="330" text-anchor="middle" font-family="League Spartan, sans-serif" font-weight="900" font-size="150" fill="#ffffff" stroke="#10283a" stroke-width="8" paint-order="stroke" opacity="{{atl.dosOp}}" pointer-events="none">{{atl.dosNum}}</text>
+                  <g text-anchor="middle" font-family="League Spartan, sans-serif" font-weight="800" fill="{{atl.ink}}" opacity="{{atl.dosOp}}">
+                    <text x="200" y="162" font-size="{{atl.nameFont}}">{{atl.dosNom}}</text>
+                    <text x="200" y="329" font-size="152">{{atl.dosNum}}</text>
+                  </g>
                 </sc-if>
+                <path d="M78 80L121 60 M322 80L279 60" fill="none" stroke="{{atl.trim}}" stroke-width="4"></path>
+                <path d="M-5 137L70 206 M405 137L330 206 M80 455H320" fill="none" stroke="{{atl.trim}}" stroke-width="10"></path>
+                <path d="M70 70L82 170V470M330 70L318 170V470" fill="none" stroke="#000" opacity=".18" stroke-width="3"></path>
+                <path d="M150 40Q200 105 250 40" fill="none" stroke="{{atl.trim}}" stroke-width="10"></path>
                 <rect width="400" height="500" fill="url(#atl-ombre)" pointer-events="none"></rect>
               </g>
               <path d="M150 40 Q200 70 250 40 L330 70 L395 150 L345 195 L320 170 L320 470 Q200 485 80 470 L80 170 L55 195 L5 150 L70 70 Z" fill="none" stroke="rgba(0,0,0,.4)" stroke-width="2" pointer-events="none"></path>
-              <path d="M150 40 Q200 95 250 40" fill="none" stroke="#10283a" stroke-width="9" stroke-linecap="round" pointer-events="none"></path>
             </svg>
             <div class="atl-faces" role="group" aria-label="Côté du maillot"><sc-for list="{{atl.faces}}" as="fa" hint-placeholder-count="2"><button type="button" aria-pressed="{{fa.on}}" onClick="{{fa.pick}}">{{fa.label}}</button></sc-for></div>
           </div>
@@ -9085,16 +9092,16 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
         <sc-if value="{{atl.open}}" hint-placeholder-val="{{ false }}">
           <div class="atl-cfg">
             <div class="atl-step">
-              <h3 class="atl-h">1. Les carreaux</h3>
-              <p class="atl-aide">Touchez un carreau (sur le maillot ou ci-dessous), puis sa couleur.</p>
-              <div class="atl-carreaux" role="group" aria-label="Carreau à colorer"><sc-for list="{{atl.carreaux}}" as="ca" hint-placeholder-count="6"><button type="button" aria-pressed="{{ca.on}}" onClick="{{ca.pick}}" aria-label="Carreau {{ca.n}}"><i style="background: {{ca.bg}}"></i>{{ca.n}}</button></sc-for></div>
-              <div class="atl-sel">{{atl.selLabel}}</div>
-              <div class="atl-palette" role="group" aria-label="Couleur du carreau"><sc-for list="{{atl.palette}}" as="co" hint-placeholder-count="12"><button type="button" aria-pressed="{{co.on}}" onClick="{{co.pick}}" title="{{co.nom}}" aria-label="{{co.nom}}" style="background: {{co.hex}}"></button></sc-for></div>
-              <div class="atl-amb"><span>Ambiances :</span><sc-for list="{{atl.ambiances}}" as="am" hint-placeholder-count="5"><button type="button" onClick="{{am.pick}}">{{am.nom}}</button></sc-for><button type="button" onClick="{{atl.hasard}}">Au hasard</button></div>
+              <h3 class="atl-h">1. Votre club</h3>
+              <select aria-label="Votre club" class="field" style="width:100%" onChange="{{atl.pickClub}}"><sc-for list="{{atl.clubs}}" as="cl" hint-placeholder-count="4"><option value="{{cl.v}}" selected="{{cl.sel}}">{{cl.l}}</option></sc-for></select>
+              <sc-if value="{{atl.isCustom}}" hint-placeholder-val="{{ false }}"><input class="field" style="width:100%;margin-top:10px" aria-label="Nom de votre club" placeholder="Nom de votre club" value="{{atl.custom}}" onInput="{{atl.onCustom}}" maxlength="36"></sc-if>
+              <p class="atl-aide" style="margin-top:10px">Le nom du club apparaît sur la poitrine. Choisissez ses couleurs et le motif du maillot.</p>
+              <div class="atl-tailles" role="group" aria-label="Motif"><sc-for list="{{atl.styles}}" as="st" hint-placeholder-count="3"><button type="button" aria-pressed="{{st.on}}" onClick="{{st.pick}}">{{st.label}}</button></sc-for></div>
             </div>
             <div class="atl-step">
-              <h3 class="atl-h">2. Les fanions</h3>
-              <div class="atl-villes"><sc-for list="{{atl.villes}}" as="vi" hint-placeholder-count="4"><label class="atl-ville"><span>Fanion {{vi.n}}</span><select class="field" onChange="{{vi.onPick}}"><sc-for list="{{vi.opts}}" as="o" hint-placeholder-count="3"><option value="{{o.v}}" selected="{{o.sel}}">{{o.l}}</option></sc-for></select></label></sc-for></div>
+              <h3 class="atl-h">2. Vos couleurs</h3>
+              <p class="atl-aide" style="margin-top:12px">Fond · {{atl.mainLabel}}</p><div class="atl-palette" role="group" aria-label="Fond"><sc-for list="{{atl.mainColors}}" as="co" hint-placeholder-count="12"><button type="button" aria-pressed="{{co.on}}" onClick="{{co.pick}}" title="{{co.nom}}" aria-label="{{co.nom}}" style="background: {{co.hex}}"></button></sc-for></div>
+              <p class="atl-aide" style="margin-top:12px">Détails · {{atl.trimLabel}}</p><div class="atl-palette" role="group" aria-label="Détails"><sc-for list="{{atl.trimColors}}" as="co" hint-placeholder-count="12"><button type="button" aria-pressed="{{co.on}}" onClick="{{co.pick}}" title="{{co.nom}}" aria-label="{{co.nom}}" style="background: {{co.hex}}"></button></sc-for></div>
             </div>
             <div class="atl-step">
               <h3 class="atl-h">3. Au dos <small>{{atl.dosPrix}}</small></h3>

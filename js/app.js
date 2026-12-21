@@ -4600,7 +4600,7 @@ class Component extends DCLogic {
       pronoRows, pronoCount,
       matchOpen: !!mxRaw, mx, closeMatch: () => this.setState({ matchId: null }),
       // boutique
-      proposerMaillot:()=>this.go('contact',{subject:'Maillot sur mesure — les clubs de mon parcours',contactSent:false,formError:''}),
+      proposerMaillot:()=>this.go('contact',{subject:'Devis club — maillots personnalisés',contactSent:false,formError:''}),
       shopPosters, shopPres, showTrailer, trailer, crea, creaBanner, maillots, atl,
       introOn: !!s.introOn, skipIntro: () => { clearTimeout(this._introT); this.setState({ introOn: false }); },
       goShopVikings: () => this.go('shop', { shopLine: 'Collection Vikings' }),
