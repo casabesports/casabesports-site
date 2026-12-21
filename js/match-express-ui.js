@@ -5,12 +5,15 @@
   const W = [
     ['date','Date du match','date',true],['sport','Discipline','text',true,60],['competition','Compétition','text',true,100],
     ['home','Équipe à domicile','text',true,80],['away','Équipe à l’extérieur','text',true,80],
-    ['scoreA','Score final (domicile – extérieur)','text',true,15],['sourceA','Première référence du score','text',true,200],
-    ['scoreB','Score confirmé par la seconde source','text',true,15],['sourceB','Seconde référence indépendante','text',true,200]
+    ['scoreA','Score final (domicile – extérieur)','text',true,15],['sourceA','Première source du score (qui ou quoi)','text',true,200],
+    ['scoreB','Score confirmé par la seconde source','text',true,15],['sourceB','Seconde source, différente de la première','text',true,200]
   ];
   const sample = {date:'2026-12-20',sport:'Football',competition:'Coupe départementale',home:'FC des Falaises',away:'AS du Port',scoreA:'2–1',sourceA:'Feuille officielle, exemple',scoreB:'2-1',sourceB:'Correspondant présent, exemple'};
+  // Exemples affichés dans les champs : une référence est QUI ou QUOI donne le score, pas le score lui-même.
+  const hints = {sport:'Football',competition:'Coupe de Normandie',home:'AS Verson',away:'ES Pointe Hague',scoreA:'1-3',scoreB:'1-3',
+    sourceA:'Feuille de match, lien FFF…',sourceB:'Correspondant présent, club…'};
   const fields = W.map(([k,label,type,required,max]) =>
-    '<label class="lbl">'+label+'<input '+(max?'maxlength="'+max+'" ':'')+(required?'required ':'')+'class="field" type="'+type+'" name="'+k+'"></label>').join('');
+    '<label class="lbl">'+label+'<input '+(max?'maxlength="'+max+'" ':'')+(required?'required ':'')+(hints[k]?'placeholder="'+hints[k]+'" ':'')+'class="field" type="'+type+'" name="'+k+'"></label>').join('');
   const view = `<style>[data-match-express] [hidden]{display:none!important}.mx-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem}@media(max-width:850px){.mx-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:550px){.mx-fields{grid-template-columns:1fr}}.mx-article-title{font:700 clamp(1.7rem,4vw,2.7rem)/1.07 'Cormorant Garamond',Georgia,serif;margin:.3rem 0 .45rem}.mx-job{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:.55rem 0;font:500 .95rem/1.35 Mulish,system-ui,sans-serif;color:inherit;cursor:pointer;min-height:44px}.mx-job:hover{color:var(--gold,#b38f3f)}.mx-article-text{font:400 1rem/1.55 'Source Serif 4',Georgia,serif;margin:.5rem 0}</style><details class="glass rx-card" style="margin-bottom:1rem">
     <summary class="ttl" style="cursor:pointer;min-height:44px;display:list-item;padding:.45rem 0">BE+ Match Express</summary>
     <p class="rx-muted" data-mode></p>
