@@ -1,4 +1,4 @@
-/* Décor de papier et courts textes : uniquement quand un portrait est agrandi sur ordinateur. */
+/* Vidéo verticale entière, sur fond uni en plein écran. */
 .cb-pc-story-toggle { display:none; }
 .cb-pc-portrait { display:flex!important; justify-content:center; flex:0 0 100%; aspect-ratio:auto!important; min-height:var(--cb-pc-hold,0); background:transparent!important; overflow:visible!important; }
 .cb-pc-portrait .be-story-stage { position:relative; display:block; width:min(100%,24rem,calc(72vh * var(--cb-pc-ratio))); width:min(100%,24rem,calc(72svh * var(--cb-pc-ratio))); aspect-ratio:var(--cb-pc-ratio); border-radius:.6rem; overflow:hidden; background:#0c1d2a; }
@@ -7,33 +7,19 @@
 .cb-pc-portrait .cb-pc-story-toggle:not([hidden]) { position:absolute; z-index:4; display:grid; place-items:center; top:.5rem; right:.5rem; min-width:44px; min-height:44px; padding:0 .4rem; border:1px solid #e9efeead; border-radius:.3rem; background:#0c1d2adb; color:#fff; font:700 26px/1 system-ui,sans-serif; cursor:pointer; }
 .cb-pc-story-toggle:focus-visible { outline:3px solid #f2b33d; outline-offset:3px; }
 .cb-pc-portrait .be-story-stage.cb-pc-story-open {
-  --cb-pc-frame-w:min(72vw,calc(95vh * var(--cb-pc-ratio)));
-  --cb-pc-frame-w:min(72vw,calc(95dvh * var(--cb-pc-ratio)));
-  --cb-pc-rail-w:calc((100% - var(--cb-pc-frame-w)) / 2);
   position:fixed!important; z-index:2147482000; inset:0!important; margin:0; padding:0;
   box-sizing:border-box; width:100vw; height:100vh; height:100dvh;
   max-width:none; max-height:none; aspect-ratio:auto; overflow:hidden;
-  border:0; border-radius:0; background:#eee8da;
+  border:0; border-radius:0; background:#080d13;
 }
-.cb-pc-story-open::before { content:""; position:absolute; pointer-events:none; z-index:1; inset:1.55vh 1.15vw; border-top:3px double #10283a; border-bottom:3px double #10283a; }
-.cb-pc-story-open::backdrop { background:#eee8da; }
-.cb-pc-portrait .be-story-stage.cb-pc-story-open video[data-be-portrait-video] { z-index:2; inset:2.5% auto auto 50%!important; transform:translateX(-50%); width:var(--cb-pc-frame-w)!important; height:95%!important; border:1px solid #f2b33d; box-sizing:border-box; background:#0c1d2a; }
-.cb-pc-portrait .cb-pc-story-open .cb-pc-story-toggle:not([hidden]) { top:max(1.25rem,2.1vh); right:max(1.25rem,1.7vw); border-color:#10283a; border-radius:0; color:#10283a; background:#eee8da; font-size:31px; }
-.cb-pc-papers { position:absolute; inset:0; pointer-events:none; color:#10283a; }
-.cb-pc-paper { position:absolute; top:3%; bottom:3%; width:calc(var(--cb-pc-rail-w) - 1vw); overflow:hidden; }
-.cb-pc-paper-left { left:.55vw; }
-.cb-pc-paper-right { right:.55vw; }
-.cb-pc-paper svg { display:block; width:100%; height:100%; }
-.cb-pc-paper-copy { position:absolute; font-family:Georgia,serif; font-size:clamp(12px,min(2.4vmin,1.28vw),23px); line-height:1.36; }
-.cb-pc-paper-copy strong { display:block; font-size:1.46em; line-height:1.1; font-style:italic; font-weight:normal; }
-.cb-pc-paper-copy p { margin:.52em 0 0; color:inherit; }
-.cb-pc-paper-left .cb-pc-paper-copy { top:15%; left:18%; width:69%; }
-.cb-pc-paper-right .cb-pc-paper-copy { top:62%; left:11%; width:70%; }
-.cb-pc-paper-mark { position:absolute; right:14%; top:1.9%; font:italic 800 clamp(16px,2.3vw,34px)/1 Arial,sans-serif; background:#10283a; color:#e9efee; padding:.15em .38em; transform:skewX(-11deg); }
+.cb-pc-story-open::backdrop { background:#080d13; }
+.cb-pc-portrait .be-story-stage.cb-pc-story-open video[data-be-portrait-video] {
+  box-sizing:border-box; background:#080d13; border:0;
+  padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);
+}
+.cb-pc-portrait .cb-pc-story-open .cb-pc-story-toggle:not([hidden]) {
+  top:max(.75rem,env(safe-area-inset-top,0px)); right:max(.75rem,env(safe-area-inset-right,0px));
+  border-radius:0; font-size:31px;
+}
 html.cb-pc-story-lock { overflow:hidden!important; }
 html.cb-pc-story-lock #app main { z-index:2147481000!important; }
-@media (max-height:590px) {
-  .cb-pc-paper-copy { font-size:clamp(11px,2.35vh,15px); line-height:1.2; }
-  .cb-pc-paper-copy p { margin-top:.26em; }
-  .cb-pc-paper-right .cb-pc-paper-copy { top:60%; }
-}

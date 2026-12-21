@@ -1,41 +1,13 @@
-/* Le décor des coupures est réservé aux vidéos natives verticales en plein écran sur ordinateur. */
+/* Lecteur vertical sur ordinateur, sans habillage latéral. */
 (function () {
   'use strict';
   var query = window.matchMedia && window.matchMedia('(min-width: 760px) and (hover: hover) and (pointer: fine)');
   var app = document.getElementById('app');
   if (!query || !app) return;
   var items = new Map(), active = null;
-  var svgNS = 'http://www.w3.org/2000/svg';
-  var art = new URL('../assets/videos/coupures-de-la-rade.webp', document.currentScript.src).href;
-  var copy = [
-    ['L’or du geste', 'Le nombre d’or, voisin de 1,618, est une proportion. Dans le sport, il invite à regarder l’équilibre, sans dicter le bon geste.'],
-    ['L’espace juste', 'Au basket, s’écarter libère un couloir. Au football, un appel ouvre la passe. La bonne distance ne se calcule pas d’avance : elle se lit dans le jeu.']
-  ];
   function elem(tag, type, text) {
     var el = document.createElement(tag); if (type) el.className = type;
     if (text) el.textContent = text; return el;
-  }
-  function rail(side, index, viewBox) {
-    var wrap = elem('aside', 'cb-pc-paper cb-pc-paper-' + side);
-    var svg = document.createElementNS(svgNS, 'svg');
-    // Des vues disjointes du papier source : aucun élément de la maquette de lecteur n’est affiché.
-    svg.setAttribute('viewBox', viewBox); svg.setAttribute('preserveAspectRatio', 'none');
-    svg.setAttribute('aria-hidden', 'true');
-    var image = document.createElementNS(svgNS, 'image');
-    image.setAttribute('href', art); image.setAttribute('width','1672'); image.setAttribute('height','941');
-    svg.appendChild(image); wrap.appendChild(svg);
-    var words = elem('div', 'cb-pc-paper-copy');
-    words.appendChild(elem('strong', '', copy[index][0]));
-    words.appendChild(elem('p', '', copy[index][1])); wrap.appendChild(words);
-    if (side === 'right') wrap.appendChild(elem('span','cb-pc-paper-mark','BE+'));
-    return wrap;
-  }
-  function field(item) {
-    if (item.paper) return;
-    item.paper = elem('div', 'cb-pc-papers');
-    item.paper.appendChild(rail('left', 0, '26 40 565 865'));
-    item.paper.appendChild(rail('right', 1, '1078 94 545 809'));
-    item.stage.appendChild(item.paper);
   }
   function label(item, open) {
     var name = open ? 'Quitter le plein écran' : 'Plein écran';
@@ -73,7 +45,6 @@
     item.host.style.removeProperty('--cb-pc-hold');
     document.documentElement.classList.remove('cb-pc-story-lock');
     (item.inert || []).forEach(function (node) { node.inert = false; }); item.inert = [];
-    if (item.paper) { item.paper.remove(); item.paper = null; }
     label(item, false);
     if (giveFocus) focus(item);
   }
@@ -100,7 +71,6 @@
     if (!item.desktop || !item.stage.isConnected || active) return;
     active = item; item.native = false; item.top = false;
     item.host.style.setProperty('--cb-pc-hold', Math.ceil(item.stage.getBoundingClientRect().height) + 'px');
-    field(item);
     item.stage.classList.add('cb-pc-story-open');
     item.stage.setAttribute('role','dialog'); item.stage.setAttribute('aria-modal','true');
     item.stage.setAttribute('aria-label','Vidéo verticale en plein écran');

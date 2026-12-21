@@ -1,7 +1,7 @@
 /* BE+ mobile portrait reader. Enlarging and reducing never moves, clones or replays the video. */
 (function () {
   'use strict';
-  var query = window.matchMedia && window.matchMedia('(max-width:767px) and (pointer:coarse), (max-height:500px) and (pointer:coarse)');
+  var query = window.matchMedia && window.matchMedia('not all and (min-width: 760px) and (hover: hover) and (pointer: fine)');
   var app = document.getElementById('app');
   if (!app || !query) return;
   var players = new Map(), expanded = null;
