@@ -157,6 +157,7 @@
   // ---------- outils ----------
   function E(tag, props) {
     var e = document.createElement(tag); props = props || {};
+    if (props[pickDeleteKey]) e[pickDeleteKey]=props[pickDeleteKey];
     Object.keys(props).forEach(function (k) {
       var v = props[k]; if (v == null || v === false) return;
       if (k === 'class') e.className = v;
@@ -950,9 +951,72 @@
         })) : E('p', { class: 'cba-rec-vide' }, 'Rien pour l’instant. Les sections, articles, pages de la Gazette et conversations que vous ouvrez apparaîtront ici pour les reprendre en un toucher.'),
         l.length ? E('div', { class: 'cba-rec-f' }, E('span', {}, 'Gardé sur cet appareil'), E('button', { type: 'button', class: 'cba-rec-clr', onclick: function () { recSave([]); render(); } }, 'Tout effacer')) : null)];
   }
-  // Sélection locale, sans autorisation supplémentaire ni opération sur les données.
+  // Une ligne ne peut supprimer que la ressource liée par sa vue.
+  var pickDeleteKey = Symbol('suppression'), pickDeleting = false;
+  function deleteTarget(kind, item, source) {
+    if (!source) return null;
+    if (['fiche','article','gazette','classement','buteur','match'].includes(kind))
+      return {local:true, item:item, list:source};
+    return {kind:kind, value:source};
+  }
+  function protectedMedia(file) {
+    if (usedIn(file).length) return true;
+    function found(v) { var t=JSON.stringify(v)||'';return t.includes(file.url)||t.includes(file.path); }
+    return found(S.work)||found(S.sp)||found(S.videoEditorialDrafts && S.videoEditorialDrafts.rows)||
+      SECTIONS.some(function(sec){return found(draftGet(sec.key));});
+  }
+  async function removePicked(target) {
+    var x=target.value, k=target.kind;
+    if(k==='photo'||k==='vidéo importée'){
+      var st=k==='photo'?null:adminVideoState();
+      if(!x.path || !x.url || (k==='photo' ? !/^images\/[^/]+$/.test(x.path) || !S.images.includes(x)
+        : !st || !x.path.startsWith(st.folder+'/admin-import-') || x.path.slice(st.folder.length+1).includes('/'))) throw Error('Fichier non disponible');
+      if(protectedMedia(x)) return false;
+      if(st){
+        var drafts=await db(function(c){return c.from('be_video_brouillons').select('id').eq('source_path',x.path).limit(1);});
+        if(!Array.isArray(drafts)||drafts.length)return false;
+      }
+      var removed=await A.removeImage(x.path);
+      if(!Array.isArray(removed)||!removed.length) throw Error('Suppression non confirmée');
+      if(st){
+        st.rows=(st.rows||[]).filter(function(v){return v.url!==x.url;});
+        if(st.result&&st.result.url===x.url)st.result=null;
+        if(st.preview===x.url)st.preview='';
+      } else S.images=S.images.filter(function(im){return im.path!==x.path;});
+      return;
+    }
+    var table={'message':'messages','conversation':'messages','contact':'carnet_contacts','brouillon vidéo':'be_video_brouillons'}[k];
+    if(!table)throw Error('Action indisponible');
+    var records=k==='conversation'?x:[x];
+    if(k==='brouillon vidéo'&&S.videoEditorialDrafts.edit&&S.videoEditorialDrafts.edit.busy)return false;
+    var ids=records.map(function(row){return row.id;});
+    for(var i=0;i<ids.length;i+=40){
+      var batch=ids.slice(i,i+40);
+      var result=await db(function(c){
+        var q=c.from(table).delete().in('id',batch);
+        if(k==='brouillon vidéo'&&x.modifie_le)q=q.eq('modifie_le',x.modifie_le);
+        return q.select('id');
+      });
+      var gone=new Set((result||[]).map(function(row){return row.id;}));
+      function keep(row){return !gone.has(row.id);}
+      if(table==='messages'){
+        S.msgs=S.msgs.filter(keep);
+        if(gone.has(S.sel))S.sel=null;
+        if(k==='conversation')S.selP=null;
+        records.forEach(function(m){if(gone.has(m.id)&&A.removePieces&&Array.isArray(m.pieces))A.removePieces(m.pieces.map(function(p){return p.chemin;})).catch(function(){});});
+      }else if(k==='contact')S.carnet=S.carnet.filter(keep);
+      else {
+        var draftsState=S.videoEditorialDrafts;
+        draftsState.rows=draftsState.rows.filter(keep);
+        if(gone.has(draftsState.active)){draftsState.active=null;draftsState.edit=null;}
+      }
+      if(gone.size!==batch.length)throw Error('Suppression incomplète');
+    }
+  }
+
   var adminPickBar, adminPickState, adminPickObserver, adminPickSeq = 0, adminPickIds = new WeakMap();
-  function pickAttrs(attrs, kind, id, label) {
+  function pickAttrs(attrs, kind, id, label, source) {
+    var target=deleteTarget(kind,id,source); if(target)attrs[pickDeleteKey]=target;
     if (id && typeof id === 'object') {
       if (!adminPickIds.has(id)) adminPickIds.set(id, ++adminPickSeq);
       id = adminPickIds.get(id);
@@ -960,8 +1024,8 @@
     if (id === null || id === undefined || id === '') return attrs;
     return Object.assign({}, attrs, { 'data-admin-pick': kind + ':' + id, 'data-admin-pick-label': label || 'Cet élément' });
   }
-  function pickButton(node, kind, id, label) {
-    return E('div', pickAttrs({ class: 'cba-pick-wrap' }, kind, id, label), node);
+  function pickButton(node, kind, id, label, source) {
+    return E('div', pickAttrs({ class: 'cba-pick-wrap' }, kind, id, label, source), node);
   }
   function wireAdminSelection(holder, bar) {
     var scope = S.tab + '|' + (S.tab === 'content' ? (S.key || '') + '|' + (S.art == null ? '' : S.art) : S.tab === 'sport' ? (S.spComp || '') : '');
@@ -974,8 +1038,60 @@
     var all = button('Tout sélectionner', function () { rows.forEach(function (r) { state.keys.add(id(r)); }); refresh(); });
     var clear = button('Tout désélectionner', function () { state.keys.clear(); state.only = false; refresh(); });
     var only = button('Voir la sélection', function () { state.only = !state.only; refresh(); });
+    function chosenRows(){
+      var seen=new Set();
+      return rows.filter(function(r){var key=id(r);if(!state.keys.has(key)||seen.has(key))return false;seen.add(key);return true;});
+    }
+    var del=button('Supprimer',async function(){
+      if(pickDeleting||!isAdmin()||!state.active||state!==adminPickState)return;
+      var selected=chosenRows().filter(function(r){return r[pickDeleteKey];});
+      if(!selected.length)return;
+      var local=selected.filter(function(r){return r[pickDeleteKey].local;});
+      var live=selected.filter(function(r){return !r[pickDeleteKey].local;});
+      var media=live.some(function(r){return ['photo','vidéo importée'].includes(r[pickDeleteKey].kind);});
+      var msgs=live.reduce(function(n,r){var t=r[pickDeleteKey];return n+(t.kind==='conversation'?t.value.length:t.kind==='message'?1:0);},0);
+      var ignored=state.keys.size-selected.length;
+      var details=selected.slice(0,6).map(function(r){return '• '+r.getAttribute('data-admin-pick-label');}).join('\n');
+      var promptText='Supprimer '+selected.length+' élément(s) ?\n'+details+(selected.length>6?'\n…':'')+
+        (ignored?'\n'+ignored+' élément(s) non supprimables seront conservés.':'')+
+        (local.length?'\n'+local.length+' retrait(s) à enregistrer et publier.':'')+
+        (live.length?'\n'+live.length+' suppression(s) immédiates et définitives.':'')+
+        (msgs?'\n'+msgs+' message(s), pièces jointes comprises, y compris les réponses des conversations sélectionnées.':'')+
+        (media?'\nLes fichiers repérés dans des contenus seront ignorés. Les autres liens partagés pourront cesser de fonctionner.':'')+
+        (live.some(function(r){return r[pickDeleteKey].kind==='brouillon vidéo';})?'\nLe fichier source du brouillon sera conservé.':'');
+      if(!confirm(promptText))return;
+      pickDeleting=true;del.disabled=true;
+      var ok=0, failed=0, kept=0;
+      try{
+        local.forEach(function(r){
+          var t=r[pickDeleteKey], idx=t.list.indexOf(t.item);
+          if(idx<0){failed++;return;}
+          t.list.splice(idx,1);state.keys.delete(id(r));ok++;
+        });
+        if(ok){
+          if(S.tab==='sport')spMark();
+          else{S.openCards={};S.art=null;S.gzSel=null;mark();}
+        }
+        for(var i=0;i<live.length;i++){
+          if(!isAdmin()||state!==adminPickState||!S.open){failed+=live.length-i;break;}
+          var r=live[i];
+          try{
+            if(await removePicked(r[pickDeleteKey])===false){kept++;continue;}
+            state.keys.delete(id(r));ok++;
+          }catch(e){failed++;}
+        }
+      }finally{
+        pickDeleting=false;state.only=false;
+        if(S.open){
+          render();
+          toast(ok+' élément(s) retiré(s)'+(kept?' · '+kept+' protégé(s)':'')+(failed?' · '+failed+' échec(s), actualisez la liste':'')+(local.length?' · Pensez à enregistrer et publier.':''),!!failed);
+        }
+      }
+    });
+    del.classList.add('dan');
+    del.style.cssText='background:#942839;color:white;border:1px solid #ffabb4;border-radius:0';
     var finish = button('Terminer', function () { state.active = false; state.only = false; state.keys.clear(); refresh(); start.focus(); });
-    var tools = E('div', { class:'cba-selection-tools', role:'group', 'aria-label':'Sélection dans cette rubrique' }, start, counter, all, clear, only, finish);
+    var tools = E('div', { class:'cba-selection-tools', role:'group', 'aria-label':'Sélection dans cette rubrique' }, start, counter, del, all, clear, only, finish);
     bar.appendChild(tools);
     function refresh() {
       rows = Array.from(holder.querySelectorAll('[data-admin-pick]'));
@@ -987,6 +1103,8 @@
       [counter, all, clear, only, finish].forEach(function (el) { el.hidden = !state.active; });
       var count = state.keys.size, announced = count + ' / ' + shown.size + ' sélectionné' + (count > 1 ? 's' : '');
       if (counter.textContent !== announced) counter.textContent = announced;
+      del.hidden=!state.active || !rows.some(function(r){return !!r[pickDeleteKey];});
+      del.disabled=pickDeleting||!chosenRows().some(function(r){return !!r[pickDeleteKey];});
       all.disabled = count === shown.size;
       clear.disabled = only.disabled = count === 0;
       var label = state.only ? 'Voir tous les éléments' : 'Voir la sélection';
@@ -1325,7 +1443,7 @@
             E('span', { class: 'm be-it-p' }, (d.sens === 'envoye' ? 'Vous : ' : '') + (Array.isArray(d.pieces) && d.pieces.length ? '📎 ' : '') + (d.sujet || d.message || '')),
             E('span', { class: 'be-it-b' }, d.source && d.sens !== 'envoye' ? E('span', { class: 'be-src' }, d.source) : null,
               f.recus ? E('span', { class: 'be-st ' + (f.aTraiter ? 'att' : 'ok') }, f.aTraiter ? 'À traiter' : 'Traité') : null,
-              f.nonLus ? E('span', { class: 'be-nl', title: f.nonLus + ' non lu' + (f.nonLus > 1 ? 's' : '') }, String(f.nonLus)) : null))), 'conversation', f.cle, qui);
+              f.nonLus ? E('span', { class: 'be-nl', title: f.nonLus + ' non lu' + (f.nonLus > 1 ? 's' : '') }, String(f.nonLus)) : null))), 'conversation', f.cle, qui, f.msgs.slice());
       }) : E('div', { style: 'padding:1rem;color:var(--muted)' }, 'Aucun message ici.');
       right = S.compose ? viewCompose() : filSel ? viewFil(filSel) : null;
     } else {
@@ -1341,7 +1459,7 @@
               E('span', { class: 'm be-it-p' }, (Array.isArray(m.pieces) && m.pieces.length ? '📎 ' : '') + (m.sujet || m.message || '')),
               E('span', { class: 'be-it-b' }, m.source ? E('span', { class: 'be-src' }, m.source) : null,
                 m.sens !== 'envoye' ? E('span', { class: 'be-st ' + (m.traite ? 'ok' : 'att') }, m.traite ? 'Traité' : 'À traiter') : null,
-                nl ? E('span', { class: 'be-nl', 'aria-label': 'non lu' }, '1') : null))), 'message', m.id, m.sujet || who);
+                nl ? E('span', { class: 'be-nl', 'aria-label': 'non lu' }, '1') : null))), 'message', m.id, m.sujet || who, m);
         }) : E('div', { style: 'padding:1rem;color:var(--muted)' }, 'Aucun message ici.');
       right = S.compose ? viewCompose() : sel ? viewOneMsg(sel) : null;
     }
@@ -1637,7 +1755,7 @@
       var p = arr[i], over = i >= GZ_INNER;
       if (!p) { tiles.push(E('button', { type: 'button', class: 'cba-gzt free', onclick: function () { var c = root && root.querySelector('#cba-cartons'); if (c) c.scrollIntoView({ block: 'start' }); } }, E('span', { class: 'n' }, String(i + 3)), E('span', { class: 't' }, 'Page libre'), E('span', { class: 'm' }, '+ choisir un carton'))); return; }
       tiles.push(pickButton(E('button', { type: 'button', class: 'cba-gzt' + (i === sel ? ' on' : '') + (!p.title || over ? ' warn' : ''), title: !p.title ? 'Sans titre : la page n’apparaît pas dans la Gazette' : over ? 'Au-delà des ' + GZ_PAGES + ' pages' : '', onclick: function () { pick(i); } },
-        E('span', { class: 'n' }, String(i + 3)), E('span', { class: 't' }, p.title || '(sans titre)'), E('span', { class: 'm' }, (p.brouillon ? 'Brouillon · ' : '') + gzModel(p.kind)[1])), 'gazette', p, p.title || 'Page ' + (i + 3)));
+        E('span', { class: 'n' }, String(i + 3)), E('span', { class: 't' }, p.title || '(sans titre)'), E('span', { class: 'm' }, (p.brouillon ? 'Brouillon · ' : '') + gzModel(p.kind)[1])), 'gazette', p, p.title || 'Page ' + (i + 3), arr));
     })(i);
     var gzIA = window.CasaRedacIA ? function () {
       window.CasaRedacIA.ouvrir({ cible: 'gazette', onPage: function (page, info) {
@@ -3700,7 +3818,7 @@
         val.file = file; val.finalUrl = ''; val.linkedFile = null; val.note = 'Montage prêt sur cet appareil. Rien n’a été envoyé.'; render(); return true;
       });
     };
-    return E('section', pickAttrs({ class: 'cba-card' }, 'brouillon vidéo', row.id, row.titre),
+    return E('section', pickAttrs({ class: 'cba-card' }, 'brouillon vidéo', row.id, row.titre, row),
       E('div', { class: 'cba-row', style: 'justify-content:space-between;flex-wrap:wrap' },
         E('strong', {}, row.titre), E('button', { type: 'button', class: 'cba-btn sm', 'aria-expanded': String(!!val), disabled: !!(val && val.busy), onclick: open }, val ? 'Replier' : 'Ouvrir le brouillon')),
       val ? E('div', { style: 'margin-top:.7rem' },
@@ -3862,7 +3980,7 @@
       if (prims) return E('div', { class: 'cba-row', style: 'align-items:flex-start;margin:.35rem 0' }, E('div', { style: 'flex:1 1 240px;min-width:0' }, prim(arr, i, '')), tools(i));
       var p = path + '[' + i + ']';
       var attrs = { open: S.openCards[p] || null };
-      if (root0) attrs = pickAttrs(attrs, 'fiche', x, itemTitle(x, i));
+      if (root0) attrs = pickAttrs(attrs, 'fiche', x, itemTitle(x, i), arr);
       var d = E('details', attrs, E('summary', {}, E('span', { class: 'cba-sum-n' }, String(i + 1)), E('span', { class: 'cba-sum-t' }, itemTitle(x, i)), tools(i), E('span', { class: 'cba-sum-c', 'aria-hidden': 'true' }, '›')), E('div', { class: 'inner' }, field(arr, i, '', p, true)));
       d.addEventListener('toggle', function () { S.openCards[p] = d.open; });
       return d;
@@ -4053,7 +4171,7 @@
       arr.length ? E('div', { class: 'cba-list', style: 'max-height:none' }, arr.map(function (a, i) {
         var st = artStatus(a || {});
         var mv = function (d) { var j = i + d; if (j < 0 || j >= arr.length) return; var t = arr[i]; arr[i] = arr[j]; arr[j] = t; mark(); render(); };
-        return E('div', pickAttrs({ class: 'cba-it cba-artl', style: 'display:flex;gap:.7rem;align-items:center;cursor:default' }, 'article', a, a.title || 'Article ' + (i + 1)),
+        return E('div', pickAttrs({ class: 'cba-it cba-artl', style: 'display:flex;gap:.7rem;align-items:center;cursor:default' }, 'article', a, a.title || 'Article ' + (i + 1), arr),
           a.img ? E('img', { src: a.img, alt: '', style: 'width:72px;height:54px;object-fit:cover;flex:none;background:var(--surface-2,#eee)' }) : E('span', { style: 'width:72px;height:54px;flex:none;background:var(--surface-2,#eee)' }),
           E('span', { style: 'flex:1;min-width:0' }, E('span', { class: 't' }, a.title || '(sans titre)'),
             E('span', { class: 'm' }, E('b', { style: 'color:' + st[1] }, st[0]), ' · ', [fmtOf(a.format)[1], a.sport, a.date, st[2]].filter(Boolean).join(' · '))),
@@ -4353,7 +4471,7 @@
     if (!S.loaded.img) { loadImages(); return E('p', {}, 'Chargement…'); }
     if (!S.images.length) return E('p', { style: 'color:var(--muted)' }, 'Aucune image envoyée pour l’instant.');
     return E('div', { class: 'cba-grid' }, S.images.map(function (im) {
-      return E('figure', onPick ? {} : pickAttrs({}, 'photo', im.path || im.url, im.name), E('img', { src: im.url, alt: im.name, loading: 'lazy' }), E('figcaption', {}, im.name, E('div', { class: 'cba-row', style: 'margin-top:.35rem' },
+      return E('figure', onPick ? {} : pickAttrs({}, 'photo', im.path || im.url, im.name, im), E('img', { src: im.url, alt: im.name, loading: 'lazy' }), E('figcaption', {}, im.name, E('div', { class: 'cba-row', style: 'margin-top:.35rem' },
         onPick ? E('button', { type: 'button', class: 'cba-btn sm pri', onclick: function () { onPick(im.url); } }, 'Choisir') :
           [E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { copy(im.url); } }, 'Copier l’adresse'),
            E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { cropImage(im.url).then(function (x) { if (!x) return; toast('Envoi de la copie rognée…'); uploadFile(x).then(function (u) { loadImages(); copy(u); toast('Copie rognée enregistrée (l’originale est conservée)'); }, err); }); } }, 'Rogner'),
@@ -4413,7 +4531,7 @@
         if (r.error) return r;
         var rows = (r.data || []).filter(function (x) { return x && x.id && /^admin-import-[a-z0-9-]+\.(mp4|mov|webm)$/i.test(x.name); }).map(function (x) {
           var title = x.name.replace(/^admin-import-/, '').replace(/-[a-f0-9]{32}\.(mp4|mov|webm)$/i, '').replace(/-/g, ' ');
-          return { title: title, url: bucket.getPublicUrl(st.folder + '/' + x.name).data.publicUrl };
+          return { title: title, path: st.folder + '/' + x.name, url: bucket.getPublicUrl(st.folder + '/' + x.name).data.publicUrl };
         });
         return { data: rows };
       });
@@ -4456,7 +4574,7 @@
       });
     }).then(function (url) {
       if (adminVideoState() !== st) return;
-      st.file = null; st.result = { title: file.name, url: url };
+      st.file = null; st.result = { title: file.name, path: path, url: url };
       st.status = 'Vidéo importée. Aucun article ni aucune page n’a été publié.';
       refreshAdminVideos(st);
     }, function (e) {
@@ -4473,7 +4591,7 @@
   }
   function adminVideoCard(st, v) {
     var active = st.preview === v.url;
-    return E('figure', pickAttrs({ style: 'min-width:0;margin:0' }, 'vidéo importée', v.url, v.title),
+    return E('figure', pickAttrs({ style: 'min-width:0;margin:0' }, 'vidéo importée', v.url, v.title, v),
       active ? E('video', { src: v.url, controls: true, playsinline: true, preload: 'metadata', style: 'width:100%;max-height:360px;background:#10283a;display:block' }) : null,
       E('figcaption', { style: 'overflow-wrap:anywhere' }, v.title),
       E('div', { class: 'cba-row', style: 'flex-wrap:wrap;margin-top:.35rem' },
@@ -4986,7 +5104,7 @@
   function carnetCard(c) {
     var cat = catOf(c.categorie);
     var tel = c.telephone ? String(c.telephone).replace(/[^\d+]/g, '') : '';
-    return E('div', pickAttrs({ class: 'cba-card' }, 'contact', c.id, c.nom),
+    return E('div', pickAttrs({ class: 'cba-card' }, 'contact', c.id, c.nom, c),
       E('div', { class: 'cba-row', style: 'justify-content:space-between' },
         E('div', { style: 'min-width:0' },
           E('strong', { style: 'font-size:1.05rem' }, c.favori ? '★ ' : '', c.nom),
@@ -5446,7 +5564,7 @@
         E('div', { style: 'overflow-x:auto' }, E('table', { class: 'cba-tbl' },
           E('thead', {}, E('tr', {}, ['Équipe', 'J', 'G', 'N', 'P', 'Diff.', 'Pts', 'Forme', ''].map(function (h) { return E('th', {}, h); }))),
           E('tbody', {}, rows.map(function (r, i) {
-            return E('tr', pickAttrs({}, 'classement', r, r.team || 'Équipe ' + (i + 1)), E('td', {}, spIn(r, 'team', { list: 'cba-teams', label: 'Équipe', style: 'min-width:170px;padding:.4rem' })),
+            return E('tr', pickAttrs({}, 'classement', r, r.team || 'Équipe ' + (i + 1), rows), E('td', {}, spIn(r, 'team', { list: 'cba-teams', label: 'Équipe', style: 'min-width:170px;padding:.4rem' })),
               num(r, 'j', 'Joués'), num(r, 'g', 'Gagnés'), num(r, 'n', 'Nuls'), num(r, 'p', 'Perdus'), num(r, 'diff', 'Différence'), num(r, 'pts', 'Points'),
               E('td', {}, spIn(r, 'form', { label: 'Forme', ph: 'VVNDV', style: 'min-width:80px;padding:.4rem' })),
               E('td', {}, E('button', { type: 'button', class: 'cba-btn sm dan', 'aria-label': 'Retirer cette équipe', onclick: function () { rows.splice(i, 1); spMark(); render(); } }, '✕')));
@@ -5462,7 +5580,7 @@
         bus.length ? E('div', { style: 'overflow-x:auto' }, E('table', { class: 'cba-tbl' },
           E('thead', {}, E('tr', {}, ['Joueur', 'Équipe', unite, ''].map(function (h) { return E('th', {}, h); }))),
           E('tbody', {}, bus.map(function (b, i) {
-            return E('tr', pickAttrs({}, 'buteur', b, b.joueur || 'Joueur ' + (i + 1)), E('td', {}, spIn(b, 'joueur', { label: 'Joueur', ph: 'Prénom Nom', style: 'min-width:160px;padding:.4rem' })),
+            return E('tr', pickAttrs({}, 'buteur', b, b.joueur || 'Joueur ' + (i + 1), bus), E('td', {}, spIn(b, 'joueur', { label: 'Joueur', ph: 'Prénom Nom', style: 'min-width:160px;padding:.4rem' })),
               E('td', {}, spIn(b, 'team', { list: 'cba-teams', label: 'Équipe', style: 'min-width:160px;padding:.4rem' })),
               E('td', {}, spIn(b, 'buts', { type: 'number', label: unite, style: 'min-width:60px;padding:.4rem' })),
               E('td', {}, E('button', { type: 'button', class: 'cba-btn sm dan', 'aria-label': 'Retirer ce joueur', onclick: function () { bus.splice(i, 1); spMark(); render(); } }, '✕')));
@@ -5474,7 +5592,7 @@
         E('p', { class: 'cba-sub', style: 'margin:.3rem 0 .6rem;font-size:14px' }, 'Laissez les scores vides pour un match à venir, remplissez-les quand le match est joué. Pensez à retirer les matchs reportés.'),
         E('button', { type: 'button', class: 'cba-btn cba-add', style: 'margin:0 0 .2rem', onclick: function () { v.matches.push({ id: '', sport: cur.sport, comp: cur.id, date: new Date().toISOString().slice(0, 10), time: '15:00', home: '', away: '', hs: null, as: null, status: 'up', venue: '', source: '' }); spMark(); render(); } }, '+ Ajouter un match'),
         ms.length ? ms.map(function (m) {
-          return E('fieldset', pickAttrs({ style: 'border:1px dashed var(--line,#ccc);padding:.4rem .8rem .8rem;margin:.6rem 0' }, 'match', m, [m.home, m.away].filter(Boolean).join(' – ') || 'Match'),
+          return E('fieldset', pickAttrs({ style: 'border:1px dashed var(--line,#ccc);padding:.4rem .8rem .8rem;margin:.6rem 0' }, 'match', m, [m.home, m.away].filter(Boolean).join(' – ') || 'Match', v.matches),
             E('div', { class: 'cba-grid2' },
               E('div', {}, E('label', { class: 'cba-lbl' }, 'Date'), spIn(m, 'date', { type: 'date', label: 'Date' })),
               E('div', {}, E('label', { class: 'cba-lbl' }, 'Heure'), spIn(m, 'time', { type: 'time', label: 'Heure' })),
