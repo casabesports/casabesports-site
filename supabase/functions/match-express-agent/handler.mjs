@@ -18,9 +18,12 @@ const safeInput=raw=>{
   o.quoteSource={speaker:q.speaker.trim(),reference:q.reference.trim()}; // never trust client verification
  return Object.keys(o).length?o:null;
 };
+// Same facts in another key order or with another proposed id give the same fingerprint (retry = same job).
+const canonical=value=>Array.isArray(value)?value.map(canonical):value&&typeof value==='object'
+ ?Object.fromEntries(Object.keys(value).sort().map(k=>[k,canonical(value[k])])):value;
 const fingerprint=async input=>{
  const copy={...input};delete copy.id;
- const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(copy)));
+ const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(canonical(copy))));
  return Array.from(new Uint8Array(bytes), x=>x.toString(16).padStart(2,'0')).join('');
 };
 const clean=row=>row?{id:row.id,status:row.state,result:row.result??null,createdAt:row.created_at??null}:null;

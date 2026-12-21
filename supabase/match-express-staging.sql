@@ -37,6 +37,8 @@ DECLARE
   lease_id uuid := (args->>'lease')::uuid;
   is_paused boolean;
   outcome text;
+  payload jsonb;
+  twin uuid;
 BEGIN
   IF cmd = 'mode' THEN
     SELECT paused INTO STRICT is_paused FROM be_match_express.control WHERE singleton;
@@ -90,7 +92,20 @@ BEGIN
     IF cmd = 'finish' THEN
       outcome=args#>>'{result,kind}';
       IF outcome IS NULL OR outcome NOT IN ('review','blocked') OR octet_length((args->'result')::text) >= 24576 THEN RAISE EXCEPTION 'Brouillon invalide'; END IF;
-      UPDATE be_match_express.jobs SET state=outcome,result=args->'result',lease=NULL,lease_until=NULL,updated_at=now() WHERE id=job_id;
+      payload := args->'result';
+      -- One private draft per match: a later file with other notes or a corrected score is held for the owner.
+      IF outcome = 'review' THEN
+        SELECT id INTO twin FROM be_match_express.jobs
+          WHERE owner_id=job.owner_id AND id<>job_id AND state='review'
+            AND result->>'matchKey' IS NOT NULL AND result->>'matchKey' = payload->>'matchKey'
+          ORDER BY created_at LIMIT 1;
+        IF FOUND THEN
+          outcome := 'blocked';
+          payload := payload || jsonb_build_object('kind','blocked','draft',null,'duplicateOf',twin,'label',payload#>>'{draft,title}',
+            'reasons', coalesce(payload->'reasons','[]'::jsonb) || to_jsonb('Doublon : un brouillon existe déjà pour ce match. Corrige-le dans Rédaction plutôt que d’en créer un second.'::text));
+        END IF;
+      END IF;
+      UPDATE be_match_express.jobs SET state=outcome,result=payload,lease=NULL,lease_until=NULL,updated_at=now() WHERE id=job_id;
     ELSE
       outcome=CASE WHEN job.attempts >= 3 THEN 'error' ELSE 'queued' END;
       UPDATE be_match_express.jobs SET state=outcome,lease=NULL,lease_until=NULL,updated_at=now() WHERE id=job_id;

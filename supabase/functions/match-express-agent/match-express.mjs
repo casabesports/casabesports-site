@@ -54,7 +54,9 @@ export function buildMatchDraft(raw, { trustVerifiedQuote = false } = {}) {
   if (!sourceAKey || !sourceBKey) reasons.push('Deux références de source sont nécessaires.');
   else if (sourceAKey === sourceBKey) reasons.push('Les références ne représentent qu’une seule source.');
 
-  if (reasons.length) return {kind:'blocked', reasons, inputId, id:null, matchKey:null, draft:null, reviewNotes};
+  // Libellé neutre pour l'historique du propriétaire (équipes saisies, aucun fait déduit).
+  const label = normalize(home) && normalize(away) ? home + ' – ' + away : null;
+  if (reasons.length) return {kind:'blocked', reasons, inputId, id:null, matchKey:null, draft:null, reviewNotes, label};
 
   // Canonical key is independent from source order, score corrections and user-proposed identifiers.
   const key = [date,sport,competition,home,away].map(clubKey).join('_');

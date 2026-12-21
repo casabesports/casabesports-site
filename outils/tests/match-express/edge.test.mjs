@@ -37,6 +37,14 @@ test('Edge adapter denies production outright and verifies owner identity before
   const denied=await build(production);
   assert.equal((await call(denied,{action:'list'})).status,503);
   assert.equal(calls.length,0);
+  // Deux clés : la production n'ouvre qu'avec STAGE=production, un projet de test ne peut pas se dire production.
+  env.BE_MATCH_EXPRESS_STAGE='production';
+  const prod=await build(production+'/');
+  assert.equal((await call(prod,{action:'list'})).status,403);
+  const fakeProd=await build('https://test-branch2.supabase.co');
+  assert.equal((await call(fakeProd,{action:'list'})).status,503);
+  env.BE_MATCH_EXPRESS_STAGE='staging';
+  calls=[];
   const fn=await build(stage);
   assert.equal((await call(fn,{action:'list'},{origin:'https://other.invalid'})).status,403);
   assert.equal((await call(fn,{action:'list'},{authorization:'Bearer '+token('aal1',header)})).status,403);
