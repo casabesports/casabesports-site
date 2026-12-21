@@ -192,6 +192,13 @@ export async function onRequest(ctx) {
   const local = /^(localhost|127\.0\.0\.1)$/.test(url.hostname);
   const origin = String((ctx.env && ctx.env.SITE_URL) || (local ? url.origin : 'https://casabesports.fr')).replace(/\/$/, '');
   const path = url.pathname.replace(/\/+$/, '');
+  // Les anciens liens de gabarit ne sont pas des pages publiques.
+  // Rejeter le marqueur non résolu sans modifier les autres routes de l'application.
+  let decodedPath = path;
+  try { decodedPath = decodeURIComponent(path); } catch (e) {}
+  if (/^\/\{\{\s*[\w$]+(?:\.[\w$]+)*\s*\}\}$/.test(decodedPath)) {
+    return new Response('Page introuvable', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+  }
   if (path === '/sitemap.xml') return sitemap(ctx, origin);
   const pv = path.match(/^\/partage-visuel\/([^/]+)$/);
   if (pv) return shareVisual(ctx, origin, decodeURIComponent(pv[1]));
