@@ -11,9 +11,18 @@
   const sample = {date:'2026-12-20',sport:'Football',competition:'Coupe départementale',home:'FC des Falaises',away:'AS du Port',scoreA:'2–1',sourceA:'Feuille officielle, exemple',scoreB:'2-1',sourceB:'Correspondant présent, exemple'};
   const fields = W.map(([k,label,type,required,max]) =>
     '<label class="lbl">'+label+'<input '+(max?'maxlength="'+max+'" ':'')+(required?'required ':'')+'class="field" type="'+type+'" name="'+k+'"></label>').join('');
-  const view = `<style>[data-match-express] [hidden]{display:none!important}.mx-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem}@media(max-width:850px){.mx-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:550px){.mx-fields{grid-template-columns:1fr}}.mx-article-title{font:700 clamp(1.7rem,4vw,2.7rem)/1.07 'Cormorant Garamond',Georgia,serif;margin:.3rem 0 .45rem}.mx-article-text{font:400 1rem/1.55 'Source Serif 4',Georgia,serif;margin:.5rem 0}</style><details class="glass rx-card" style="margin-bottom:1rem">
+  const view = `<style>[data-match-express] [hidden]{display:none!important}.mx-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem}@media(max-width:850px){.mx-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:550px){.mx-fields{grid-template-columns:1fr}}.mx-article-title{font:700 clamp(1.7rem,4vw,2.7rem)/1.07 'Cormorant Garamond',Georgia,serif;margin:.3rem 0 .45rem}.mx-job{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:.55rem 0;font:500 .95rem/1.35 Mulish,system-ui,sans-serif;color:inherit;cursor:pointer;min-height:44px}.mx-job:hover{color:var(--gold,#b38f3f)}.mx-article-text{font:400 1rem/1.55 'Source Serif 4',Georgia,serif;margin:.5rem 0}</style><details class="glass rx-card" style="margin-bottom:1rem">
     <summary class="ttl" style="cursor:pointer;min-height:44px;display:list-item;padding:.45rem 0">BE+ Match Express</summary>
     <p class="rx-muted" data-mode></p>
+    <div data-mfa hidden role="group" aria-label="Double authentification du propriétaire" style="border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:.7rem 0;margin-bottom:.8rem">
+      <p class="rx-muted" data-mfa-text style="margin:0 0 .5rem"></p>
+      <button type="button" class="btn btn-dark" data-mfa-enroll hidden>Activer la double authentification</button>
+      <div data-mfa-qr hidden style="display:flex;flex-wrap:wrap;gap:.8rem;align-items:center;margin:.5rem 0"><img alt="QR code à scanner avec l’application d’authentification" width="160" height="160" style="background:#fff;padding:6px"><code data-mfa-secret style="overflow-wrap:anywhere;max-width:22rem"></code></div>
+      <div data-mfa-code hidden style="display:flex;flex-wrap:wrap;gap:.45rem;align-items:end">
+        <label class="lbl" style="margin:0">Code à 6 chiffres<input class="field" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" data-mfa-input style="max-width:9rem"></label>
+        <button type="button" class="btn btn-dark" data-mfa-verify>Valider</button>
+      </div>
+    </div>
     <div data-control hidden style="margin-bottom:.75rem;display:flex;flex-wrap:wrap;gap:.45rem;align-items:center">
       <button type="button" class="btn btn-ghost" data-pause disabled>Mettre en pause</button>
       <span data-state class="rx-muted" role="status"></span>
@@ -48,6 +57,7 @@
     const find = (s) => host.querySelector(s);
     const form=find('form'), feedback=find('[data-status]'), panel=find('[data-draft]'), refresh=find('[data-refresh]'), replay=find('[data-sample]'), submit=find('[type=submit]');
     const labels={queued:'Fiche enregistrée, en attente de traitement.',running:'Préparation du brouillon.',processing:'Préparation du brouillon.',review:'Brouillon prêt pour la relecture. Rien n’est publié.',blocked:'Dossier bloqué. Aucun brouillon préparé.',error:'Le traitement n’a pas abouti.',failed:'Le traitement n’a pas abouti.',paused:'Pilote en pause.'};
+    const short={queued:'En attente',running:'En préparation',processing:'En préparation',review:'À relire',blocked:'Bloqué',error:'Échec',failed:'Échec'};
     let id='', pending=false, timer=0, polls=0, paused=false, loadingList=false;
     const switcher=find('[data-pause]');
     find('[data-mode]').textContent=live?'La fiche est traitée même si tu fermes cette page. Aucun envoi ni publication.':'Aperçu de test avec dossiers fictifs. Rien n’est envoyé ni enregistré sur BE+.';
@@ -79,9 +89,9 @@
         pauseState(r.paused);
         const box=find('[data-jobs]');find('[data-history]').hidden=false;
         box.replaceChildren(...r.jobs.slice(0,30).map(job=>{
-          const b=document.createElement('button');b.type='button';b.className='btn btn-ghost';
-          const date=new Date(job.createdAt);const when=Number.isFinite(date.valueOf())?date.toLocaleString('fr-FR'):'';
-          b.textContent=(job.result?.draft?.title||when||'Dossier')+' · '+(labels[job.status]||'État inconnu');
+          const b=document.createElement('button');b.type='button';b.className='mx-job';
+          const date=new Date(job.createdAt);const when=Number.isFinite(date.valueOf())?date.toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+          b.textContent=(job.result?.draft?.title||job.result?.label||'Dossier')+' · '+(short[job.status]||'État inconnu')+(when?' · '+when:'');
           b.onclick=()=>{polls=0;run({action:'status',id:job.id});};return b;
         }));
         if(!box.childElementCount)box.textContent='Aucun dossier.';
@@ -129,7 +139,48 @@
       try{const r=await ask({action:'pause',paused:!paused});if(!r?.ok||typeof r.paused!=='boolean')throw new Error();pauseState(r.paused);void list();}
       catch{find('[data-state]').textContent='Le changement de pause n’a pas été confirmé.';switcher.disabled=false;}
     };
-    if(live){find('[data-control]').hidden=false;void list();}
+    // Double authentification du propriétaire (préproduction) : le serveur exige une session AAL2,
+    // on aide seulement à l'obtenir. Aucun code ni secret n'est conservé par cette page.
+    const mfa=find('[data-mfa]'), mfaText=find('[data-mfa-text]'), mfaEnroll=find('[data-mfa-enroll]'), mfaQr=find('[data-mfa-qr]'), mfaCode=find('[data-mfa-code]'), mfaInput=find('[data-mfa-input]');
+    let factorId='';
+    async function authClient(){const A=window.CasaAuth;const c=A&&typeof A.client==='function'?await A.client():null;return c&&c.auth&&c.auth.mfa?c:null;}
+    async function secure(){
+      const c=await authClient();
+      if(!c){mfa.hidden=false;form.hidden=true;find('[data-control]').hidden=true;mfaText.textContent='Connecte-toi avec le compte propriétaire du projet de test pour suivre les dossiers.';return false;}
+      const lvl=(await c.auth.mfa.getAuthenticatorAssuranceLevel()).data;
+      if(lvl&&lvl.currentLevel==='aal2'){mfa.hidden=true;form.hidden=false;find('[data-control]').hidden=false;submit.disabled=paused||pending;return true;}
+      const all=((await c.auth.mfa.listFactors()).data||{}).all||[];
+      const ok=all.find(f=>f.factor_type==='totp'&&f.status==='verified');
+      mfa.hidden=false;submit.disabled=true;form.hidden=true;find('[data-control]').hidden=true;
+      if(ok){factorId=ok.id;mfaEnroll.hidden=true;mfaCode.hidden=false;mfaText.textContent='Saisis le code de ton application d’authentification pour ouvrir le pilote.';}
+      else{mfaEnroll.hidden=false;mfaCode.hidden=true;mfaText.textContent='Le pilote est réservé au propriétaire avec double authentification. Active-la une fois sur ce compte de test.';}
+      return false;
+    }
+    mfaEnroll.onclick=async()=>{
+      mfaEnroll.disabled=true;
+      try{
+        const c=await authClient();
+        const all=((await c.auth.mfa.listFactors()).data||{}).all||[];
+        for(const f of all)if(f.factor_type==='totp'&&f.status!=='verified')await c.auth.mfa.unenroll({factorId:f.id});
+        const r=await c.auth.mfa.enroll({factorType:'totp',friendlyName:'BE+ Match Express'});
+        if(r.error||!r.data)throw r.error||new Error();
+        factorId=r.data.id;mfaQr.querySelector('img').src=r.data.totp.qr_code;find('[data-mfa-secret]').textContent=r.data.totp.secret;
+        mfaQr.hidden=false;mfaCode.hidden=false;mfaEnroll.hidden=true;
+        mfaText.textContent='Scanne ce QR code (ou saisis la clé) dans ton application d’authentification, puis entre le code affiché.';
+      }catch{mfaText.textContent='La double authentification n’a pas pu être activée sur ce projet de test.';}
+      finally{mfaEnroll.disabled=false;}
+    };
+    find('[data-mfa-verify]').onclick=async()=>{
+      const code=mfaInput.value.trim();
+      if(!/^\d{6}$/.test(code)){mfaText.textContent='Le code doit contenir 6 chiffres.';return;}
+      try{
+        const c=await authClient();const r=await c.auth.mfa.challengeAndVerify({factorId,code});
+        if(r.error)throw r.error;
+        mfaInput.value='';mfaQr.hidden=true;find('[data-mfa-secret]').textContent='';mfaQr.querySelector('img').removeAttribute('src');
+        if(await secure())void list();
+      }catch{mfaText.textContent='Code refusé. Attends le code suivant et réessaie.';}
+    };
+    if(live){form.hidden=true;secure().then(ok=>{if(ok)void list();}).catch(()=>{mfa.hidden=false;mfaText.textContent='Vérification de la double authentification impossible.';});}
     refresh.onclick=()=>{if(id){polls=0;run({action:'status',id});}};
     replay.onclick=()=>{form.reset();for(const [k,v] of Object.entries(sample)) form.elements[k].value=v;panel.hidden=true;feedback.textContent='Exemple fictif chargé. Dépose la fiche pour le tester.';};
   }
