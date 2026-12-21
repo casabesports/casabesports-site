@@ -43,6 +43,12 @@ comme contact technique auprès de Google et Apple.
 
 1. Sur votre téléphone, ouvrez le site (sur iPhone : **l'application installée**), page **Application**, touchez **Activer les notifications**, puis **Autoriser**.
 2. Connectez-vous avec votre compte administrateur, **Admin › Notifications**.
+   Le champ **Image (facultative)** accepte les JPG, PNG et WebP jusqu’à 6 Mo.
+   Il donne un aperçu avant l’envoi ou l’essai sur votre appareil. Seules certaines
+   plateformes affichent les images dans les notifications ; toutes gardent le titre et le texte.
+   N’utilisez qu’une image diffusable publiquement : elle est rangée dans le stockage public `site`.
+   Pour ajouter cette option à une installation existante, redéployez la fonction Edge
+   `notifications` avec sa configuration actuelle ; aucune migration SQL n’est nécessaire.
 3. Écrivez un titre, puis **M'envoyer un essai** : la notification arrive sur ce téléphone.
 4. Si tout va bien : **Envoyer à tous**.
 
