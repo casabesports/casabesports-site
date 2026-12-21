@@ -102,7 +102,7 @@ self.addEventListener('push', (e) => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch (er) { d = { body: e.data ? e.data.text() : '' }; }
   const titre = d.title || 'Casa Besports';
-  e.waitUntil(self.registration.showNotification(titre, {
+  const options = {
     body: d.body || '',
     icon: d.icon || '/assets/app/icon-192.png',
     badge: '/assets/app/badge-96.png',
@@ -111,6 +111,11 @@ self.addEventListener('push', (e) => {
     renotify: !!d.tag,
     lang: d.lang || 'fr',
     data: { url: d.url || '/' }
+  };
+  e.waitUntil(self.registration.showNotification(titre, options).catch((err) => {
+    if (!options.image) throw err;
+    delete options.image;
+    return self.registration.showNotification(titre, options);
   }));
 });
 
