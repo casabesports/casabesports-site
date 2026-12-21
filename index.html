@@ -1248,6 +1248,13 @@ html.cb-app .tabbar.bn-scope { left: 0 !important; right: 0 !important; bottom: 
 .atl-buy { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; border-top: 1px solid rgba(16,40,58,.15); padding-top: 1.1rem; }
 .atl-total { display: block; font: 800 32px 'League Spartan', sans-serif; }
 .atl-note { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 1.05rem; color: #55687a; }
+.atl-maillot { position: relative; width: min(100%, 340px); margin: 0 auto; }
+.atl-maillot .atl-svg { width: 100%; display: block; }
+.atl-dessin { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.atl-dessin.on { pointer-events: auto; touch-action: none; cursor: crosshair; }
+.atl-step-dessin { grid-column: 1 / -1; }
+.atl-sep { width: 1px; align-self: stretch; background: rgba(16,40,58,.2); margin: 0 .3rem; }
+.atl-amb button[disabled] { opacity: .4; cursor: default; }
 .atl .atl-cta { background: #f2b33d; color: #10283a; border: 2px solid #f2b33d; border-radius: 0; min-height: 48px; padding: .7rem 1.3rem; font: 800 15px 'League Spartan', sans-serif; letter-spacing: .06em; text-transform: uppercase; cursor: pointer; }
 .atl .atl-cta-nuit { background: #10283a; color: #fff; border-color: #10283a; }
 .atl-err { grid-column: 1 / -1; margin: 0; color: #b3261e; font-weight: 700; }
@@ -9238,19 +9245,19 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
         <button type="button" class="ct-img" onClick="{{trailer.open}}" aria-label="Voir {{trailer.name}}"><span class="bn-cadre"><img src="{{trailer.img}}" alt="{{trailer.name}}"></span></button>
       </section>
     </sc-if>
-    <!-- Atelier maillot de club : maillot « Votre club, votre maillot » composé par le client (js/patchwork.js, produit patchwork-ma-ville de contenus/boutique.js).
+    <!-- Atelier maillot : « Dessinez votre maillot de club idéal », base au choix + dessin à main levée (calque canvas) composé par le client (js/patchwork.js, produit patchwork-ma-ville de contenus/boutique.js).
          Aucun logo de club : les styles avec écussons ne s’ajouteront qu’avec l’accord écrit de chaque club -->
     <sc-if value="{{atl.show}}" hint-placeholder-val="{{ false }}">
-      <section class="atl {{atl.cls}}" id="atelier-patchwork" aria-label="Maillot de club personnalisé">
+      <section class="atl {{atl.cls}}" id="atelier-patchwork" aria-label="Dessinez votre maillot de club idéal">
         <div class="atl-band">
           <div class="atl-band-txt">
-            <span class="atl-k">Atelier BE+ · Maillot personnalisé</span>
-            <span class="atl-t">Votre club, votre maillot</span>
-            <p class="atl-sub">Les couleurs de votre club, votre nom et votre numéro au dos. Créez un maillot rien que pour vous.</p>
-            <button type="button" class="btn atl-cta" onClick="{{atl.toggle}}" aria-expanded="{{atl.open}}" aria-controls="atl-atelier"><sc-if value="{{atl.open}}" hint-placeholder-val="{{ false }}">Refermer l’atelier</sc-if><sc-if value="{{atl.ferme}}" hint-placeholder-val="{{ true }}">Personnaliser mon maillot · {{atl.prix}}</sc-if></button>
+            <span class="atl-k">Atelier BE+ · Dessin à main levée</span>
+            <span class="atl-t">Dessinez votre maillot de club idéal</span>
+            <p class="atl-sub">Choisissez une base, puis dessinez à la main, au doigt ou à la souris, le maillot dont vous rêvez. L’atelier Cherwood le réalise à Cherbourg.</p>
+            <button type="button" class="btn atl-cta" onClick="{{atl.toggle}}" aria-expanded="{{atl.open}}" aria-controls="atl-atelier"><sc-if value="{{atl.open}}" hint-placeholder-val="{{ false }}">Refermer l’atelier</sc-if><sc-if value="{{atl.ferme}}" hint-placeholder-val="{{ true }}">Dessiner mon maillot · {{atl.prix}}</sc-if></button>
           </div>
           <div class="atl-stage" id="atl-atelier" style="scroll-margin-top:calc(110px + env(safe-area-inset-top,0px))">
-<svg xmlns="http://www.w3.org/2000/svg" class="atl-svg" viewBox="0 0 400 500" role="img" aria-label="Aperçu de votre maillot de club">
+<div class="atl-maillot"><svg xmlns="http://www.w3.org/2000/svg" class="atl-svg" viewBox="0 0 400 500" role="img" aria-label="Aperçu de votre maillot de club">
               <defs><clipPath id="atl-clip"><path d="M150 40 Q200 70 250 40 L330 70 L395 150 L345 195 L320 170 L320 470 Q200 485 80 470 L80 170 L55 195 L5 150 L70 70 Z"></path></clipPath>
                 <linearGradient id="atl-ombre"><stop offset="0" stop-color="black" stop-opacity="0.36"></stop><stop offset="0.13" stop-color="white" stop-opacity="0.09"></stop><stop offset="0.2" stop-color="black" stop-opacity="0.37"></stop><stop offset="0.24" stop-color="black" stop-opacity="0.13"></stop><stop offset="0.31" stop-color="white" stop-opacity="0.14"></stop><stop offset="0.38" stop-color="black" stop-opacity="0.05"></stop><stop offset="0.45" stop-color="white" stop-opacity="0.08"></stop><stop offset="0.56" stop-color="white" stop-opacity="0.02"></stop><stop offset="0.63" stop-color="black" stop-opacity="0.08"></stop><stop offset="0.69" stop-color="white" stop-opacity="0.12"></stop><stop offset="0.74" stop-color="black" stop-opacity="0.06"></stop><stop offset="0.79" stop-color="black" stop-opacity="0.34"></stop><stop offset="0.8" stop-color="black" stop-opacity="0.42"></stop><stop offset="0.86" stop-color="white" stop-opacity="0.09"></stop><stop offset="1" stop-color="black" stop-opacity="0.32"></stop></linearGradient>
                 <pattern id="atl-knit" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 0L2 2L4 0" fill="none" stroke="white" opacity=".14"></path><circle cx="2" cy="3" r=".8" opacity=".18"></circle></pattern>
@@ -9287,13 +9294,21 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
               </g>
               <path d="M150 40 Q200 70 250 40 L330 70 L395 150 L345 195 L320 170 L320 470 Q200 485 80 470 L80 170 L55 195 L5 150 L70 70 Z" fill="none" stroke="rgba(0,0,0,.4)" stroke-width="2" pointer-events="none"></path>
             </svg>
+            <canvas id="atl-dessin" class="{{atl.dessinCls}}" width="800" height="1000" aria-label="Zone de dessin sur le maillot"></canvas></div>
             <div class="atl-faces" role="group" aria-label="Côté du maillot"><sc-for list="{{atl.faces}}" as="fa" hint-placeholder-count="2"><button type="button" aria-pressed="{{fa.on}}" onClick="{{fa.pick}}">{{fa.label}}</button></sc-for></div>
           </div>
         </div>
         <sc-if value="{{atl.open}}" hint-placeholder-val="{{ false }}">
           <div class="atl-cfg">
+            <div class="atl-step atl-step-dessin">
+              <h3 class="atl-h">1. Votre dessin</h3>
+              <p class="atl-aide">{{atl.dessinAide}}</p>
+              <div class="atl-tailles" role="group" aria-label="Outil"><sc-for list="{{atl.outils}}" as="ou" hint-placeholder-count="2"><button type="button" aria-pressed="{{ou.on}}" onClick="{{ou.pick}}">{{ou.label}}</button></sc-for><span class="atl-sep"></span><sc-for list="{{atl.epaisseurs}}" as="ep" hint-placeholder-count="3"><button type="button" aria-pressed="{{ep.on}}" onClick="{{ep.pick}}">{{ep.label}}</button></sc-for></div>
+              <div class="atl-palette" role="group" aria-label="Couleur du crayon" style="margin-top:10px"><sc-for list="{{atl.encres}}" as="en" hint-placeholder-count="12"><button type="button" aria-pressed="{{en.on}}" onClick="{{en.pick}}" title="{{en.nom}}" aria-label="Crayon {{en.nom}}" style="background: {{en.hex}}"></button></sc-for></div>
+              <div class="atl-amb"><button type="button" onClick="{{atl.annuler}}" disabled="{{atl.sansDessin}}">↶ Annuler le dernier trait</button><button type="button" onClick="{{atl.effacer}}" disabled="{{atl.sansDessin}}">Tout effacer sur cette face</button><button type="button" onClick="{{atl.telecharger}}">Télécharger mon dessin</button></div>
+            </div>
             <div class="atl-step">
-              <h3 class="atl-h">1. Votre club</h3>
+              <h3 class="atl-h">2. La base : nom sur la poitrine et motif</h3>
               <select aria-label="Votre club" class="field" style="width:100%" onChange="{{atl.pickClub}}"><sc-for list="{{atl.clubs}}" as="cl" hint-placeholder-count="4"><option value="{{cl.v}}" selected="{{cl.sel}}">{{cl.l}}</option></sc-for></select>
               <sc-if value="{{atl.isCustom}}" hint-placeholder-val="{{ false }}"><input class="field" style="width:100%;margin-top:10px" aria-label="Nom de votre club" placeholder="Nom de votre club" value="{{atl.custom}}" onInput="{{atl.onCustom}}" maxlength="36"></sc-if>
               <p class="atl-aide" aria-live="polite" style="margin-top:10px">{{atl.clubInfo}}</p>
@@ -9301,21 +9316,21 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
               <div class="atl-tailles" role="group" aria-label="Motif"><sc-for list="{{atl.styles}}" as="st" hint-placeholder-count="3"><button type="button" aria-pressed="{{st.on}}" onClick="{{st.pick}}">{{st.label}}</button></sc-for></div>
             </div>
             <div class="atl-step">
-              <h3 class="atl-h">2. Vos couleurs</h3>
+              <h3 class="atl-h">3. Les couleurs de base</h3>
               <p class="atl-aide" style="margin-top:12px">Fond · {{atl.mainLabel}}</p><div class="atl-palette" role="group" aria-label="Fond"><sc-for list="{{atl.mainColors}}" as="co" hint-placeholder-count="12"><button type="button" aria-pressed="{{co.on}}" onClick="{{co.pick}}" title="{{co.nom}}" aria-label="{{co.nom}}" style="background: {{co.hex}}"></button></sc-for></div>
               <p class="atl-aide" style="margin-top:12px">Détails · {{atl.trimLabel}}</p><div class="atl-palette" role="group" aria-label="Détails"><sc-for list="{{atl.trimColors}}" as="co" hint-placeholder-count="12"><button type="button" aria-pressed="{{co.on}}" onClick="{{co.pick}}" title="{{co.nom}}" aria-label="{{co.nom}}" style="background: {{co.hex}}"></button></sc-for></div>
             </div>
             <div class="atl-step">
-              <h3 class="atl-h">3. Au dos <small>{{atl.dosPrix}}</small></h3>
+              <h3 class="atl-h">4. Au dos <small>{{atl.dosPrix}}</small></h3>
               <div class="atl-dos"><input class="field" type="text" value="{{atl.nom}}" onInput="{{atl.onNom}}" placeholder="Nom (facultatif)" aria-label="Nom au dos" maxlength="12" autocomplete="off"><input class="field atl-num" type="text" inputmode="numeric" value="{{atl.num}}" onInput="{{atl.onNum}}" placeholder="N°" aria-label="Numéro au dos" maxlength="2"></div>
             </div>
             <div class="atl-step">
-              <h3 class="atl-h">4. La taille</h3>
+              <h3 class="atl-h">5. La taille</h3>
               <div class="atl-tailles" role="group" aria-label="Taille"><sc-for list="{{atl.tailles}}" as="ta" hint-placeholder-count="9"><button type="button" aria-pressed="{{ta.on}}" onClick="{{ta.pick}}">{{ta.label}}</button></sc-for></div>
             </div>
             <div class="atl-buy">
               <div><b class="atl-total">{{atl.total}}</b><span class="atl-note">Précommande · fabriqué à Cherbourg sous 3 semaines environ</span></div>
-              <button type="button" class="btn atl-cta atl-cta-nuit" onClick="{{atl.ajouter}}">Ajouter au panier</button>
+              <button type="button" class="btn atl-cta atl-cta-nuit" onClick="{{atl.ajouter}}" disabled="{{atl.envoi}}">{{atl.ajouterLabel}}</button>
             </div>
             <sc-if value="{{atl.err}}" hint-placeholder-val="{{ false }}"><p class="atl-err" role="alert">{{atl.err}}</p></sc-if>
           </div>

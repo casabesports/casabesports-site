@@ -4685,6 +4685,9 @@ class Component extends DCLogic {
         if (s.payBusy) return;
         // Paiement en ligne (Stripe) : les prix sont recalculés côté serveur. Sinon (pas encore activé), la commande part à l'équipe.
         const lignes = s.cart.map((l) => { const p = X.products.find((x) => x.id === l.id); return { id: l.id, size: l.size, qty: l.qty, perso: l.perso || '', variant: l.code || (p && p.colors[l.color] ? p.colors[l.color].name : ''), ...(l.config ? { config: l.config } : {}) }; });
+        // Maillots dessinés à la main : le dessin (déjà déposé) part à l’équipe dans la Messagerie, avec la composition
+        const dessins = s.cart.filter((l) => l.piece && l.piece.chemin);
+        if (dessins.length && window.CasaAuth && window.CasaAuth.saveLead) { try { window.CasaAuth.saveLead({ source: 'Boutique', nom: s.name.trim(), email: s.email.trim(), sujet: 'Maillot dessiné à la main', message: dessins.map((l) => '• ' + l.size + (l.perso ? ' · ' + l.perso : '') + ' · ' + l.config).join('\n'), consentement: 'non', page: 'boutique', pieces: dessins.map((l) => l.piece) }).catch(() => {}); } catch (e) {} }
         this.payOnline({ type: 'commande', lignes, livraison: s.ship, emballage: !!s.giftWrap, email: s.email.trim(), nom: s.name.trim() }, () => {
         const no = 'CB-' + String(Date.now()).slice(-6);
         this.crmCapture({ name: s.name.trim(), email: s.email, city: s.city || '', source: 'Boutique', type: 'Supporter', consent: '?', note: 'Commande ' + no + ' · ' + eur(total) });
@@ -5217,7 +5220,7 @@ class Component extends DCLogic {
     const cfg = (extra && extra.config) || '';
     const i = cart.findIndex((l) => l.id === p.id && l.color === color && l.size === size && l.perso === perso && (l.config || '') === cfg);
     if (i >= 0) cart[i] = Object.assign({}, cart[i], { qty: cart[i].qty + qty });
-    else cart.push(Object.assign({ id: p.id, color, size, qty, perso, unit: u }, cfg ? { config: cfg, code: extra.code || '' } : {}));
+    else cart.push(Object.assign({ id: p.id, color, size, qty, perso, unit: u }, cfg ? Object.assign({ config: cfg, code: extra.code || '' }, extra.piece ? { piece: extra.piece } : {}) : {}));
     this.setState({ cart, prodError: '' });
     this.say(p.name + ' ajouté au panier');
   }

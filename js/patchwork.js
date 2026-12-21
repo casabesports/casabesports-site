@@ -177,10 +177,86 @@ window.CasaPatchwork = (function () {
   var NEUTRE = 'Cotentin';
   function signes() { return (Array.isArray(window.CASA_CLUBS) ? window.CASA_CLUBS : []).filter(function (c) { return c && c.name && c.maillotAccord === true; }).map(function (c) { return String(c.name); }); }
   function clubName(p) { var n = String(p.club || '').trim().replace(/\s+/g,' '); return n === NEUTRE || signes().indexOf(n) >= 0 ? n : ''; }
-  function config(p) { return [clubName(p), styles[p.style], 'Fond ' + col(p.primary)[1], 'Détails ' + col(p.trim)[1]].join(' · '); }
+  function config(p) { return [clubName(p) || 'Sans nom de club', styles[p.style], 'Fond ' + col(p.primary)[1], 'Détails ' + col(p.trim)[1]].join(' · '); }
   function code(p) { return ('CLUB ' + p.primary + '/' + p.trim + ' ' + styles[p.style] + ' ' + clubName(p)).slice(0,60); }
+  // ---------- Dessin à main levée sur le maillot (calque <canvas id="atl-dessin"> posé sur l'aperçu) ----------
+  // Traits gardés en mémoire par face : { c: couleur, w: épaisseur, g: gomme, p: [[x, y]…] } en coordonnées 400 × 500.
+  var TEE = 'M150 40 Q200 70 250 40 L330 70 L395 150 L345 195 L320 170 L320 470 Q200 485 80 470 L80 170 L55 195 L5 150 L70 70 Z';
+  var D = { avant: [], dos: [], face: 'avant', outil: 'crayon', c: '#f2b33d', w: 6, el: null, enCours: null, app: null };
+  var EPAISSEURS = [['Fin', 3], ['Moyen', 6], ['Épais', 14]];
+  var ENCRES = [['Or', '#f2b33d'], ['Blanc', '#ffffff'], ['Noir', '#141414'], ['Bleu nuit', '#10283a'], ['Rouge', '#c8102e'], ['Bordeaux', '#7a1f2b'], ['Vert', '#0e7a3e'], ['Ciel', '#7fb6e3'], ['Marine', '#1f3f8f'], ['Jaune', '#ffd23f'], ['Orange', '#e8742a'], ['Violet', '#502375']];
+  function traits(ctx, liste, k) {
+    ctx.save(); ctx.scale(k, k); ctx.clip(new Path2D(TEE)); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    liste.forEach(function (t) {
+      ctx.globalCompositeOperation = t.g ? 'destination-out' : 'source-over';
+      ctx.strokeStyle = t.g ? '#000' : t.c; ctx.fillStyle = ctx.strokeStyle; ctx.lineWidth = t.w;
+      if (t.p.length === 1) { ctx.beginPath(); ctx.arc(t.p[0][0], t.p[0][1], t.w / 2, 0, 7); ctx.fill(); return; }
+      ctx.beginPath(); ctx.moveTo(t.p[0][0], t.p[0][1]);
+      for (var i = 1; i < t.p.length; i++) ctx.lineTo(t.p[i][0], t.p[i][1]);
+      ctx.stroke();
+    });
+    ctx.restore();
+  }
+  function redessiner() {
+    var el = D.el; if (!el) return;
+    var ctx = el.getContext('2d'); ctx.clearRect(0, 0, el.width, el.height);
+    traits(ctx, D[D.face], el.width / 400);
+  }
+  function point(e) { var r = D.el.getBoundingClientRect(); return [Math.round((e.clientX - r.left) / r.width * 4000) / 10, Math.round((e.clientY - r.top) / r.height * 5000) / 10]; }
+  function brancher() {
+    var el = document.getElementById('atl-dessin');
+    if (!el) { D.el = null; return; }
+    if (el !== D.el) {
+      D.el = el;
+      el.addEventListener('pointerdown', function (e) {
+        if (!el.classList.contains('on')) return;
+        e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch (x) {}
+        D.enCours = { c: D.c, w: D.outil === 'gomme' ? D.w * 2.5 : D.w, g: D.outil === 'gomme', p: [point(e)] };
+        D[D.face].push(D.enCours); redessiner();
+      });
+      el.addEventListener('pointermove', function (e) { if (!D.enCours) return; e.preventDefault(); D.enCours.p.push(point(e)); redessiner(); });
+      var fin = function () { if (!D.enCours) return; D.enCours = null; if (D.app) D.app.setState({ patchTraits: D.avant.length + D.dos.length }); };
+      el.addEventListener('pointerup', fin); el.addEventListener('pointercancel', fin); el.addEventListener('lostpointercapture', fin);
+    }
+    redessiner();
+  }
+  // Image envoyée avec la commande : face et dos côte à côte, avec la base choisie et le dessin
+  function imageCommande(pw, opts) {
+    var W = 400, H = 500, cv = document.createElement('canvas'); cv.width = 2 * W * 2 + 60; cv.height = H * 2 + 120;
+    var ctx = cv.getContext('2d'); ctx.fillStyle = '#f4efe6'; ctx.fillRect(0, 0, cv.width, cv.height);
+    ['avant', 'dos'].forEach(function (f, i) {
+      var calque = document.createElement('canvas'); calque.width = W * 2; calque.height = H * 2;
+      var c = calque.getContext('2d'); c.scale(2, 2); c.save(); c.clip(new Path2D(TEE));
+      c.fillStyle = opts.primary; c.fillRect(0, 0, W, H);
+      c.fillStyle = opts.ink; c.textAlign = 'center'; c.font = '800 24px "League Spartan", sans-serif';
+      if (f === 'avant') {
+        c.strokeStyle = opts.trim; c.lineWidth = opts.patternWidth; c.stroke(new Path2D(opts.pattern));
+        c.fillStyle = opts.primary; c.fillRect(80, 210, 240, 90); c.fillStyle = opts.ink;
+        c.font = '800 ' + opts.clubFont + 'px "League Spartan", sans-serif'; c.fillText(opts.line1, 200, 258); if (opts.line2) c.fillText(opts.line2, 200, 281);
+        c.font = '800 24px "League Spartan", sans-serif'; c.textAlign = 'right'; c.fillText('BE', 146, 112); c.textAlign = 'left'; c.fillStyle = '#f2b33d'; c.fillText('+', 146, 112); c.textAlign = 'center';
+      } else {
+        c.font = '800 ' + opts.nameFont + 'px "League Spartan", sans-serif'; c.fillText(opts.dosNom, 200, 162);
+        c.font = '800 152px "League Spartan", sans-serif'; c.fillText(opts.dosNum, 200, 329);
+      }
+      c.strokeStyle = opts.trim; c.lineWidth = 10; c.stroke(new Path2D('M150 40Q200 116 250 40 M80 455H320'));
+      c.restore();
+      traits(c, D[f], 1);
+      c.strokeStyle = 'rgba(0,0,0,.45)'; c.lineWidth = 2; c.stroke(new Path2D(TEE));
+      ctx.drawImage(calque, 20 + i * (W * 2 + 20), 20);
+      ctx.fillStyle = '#10283a'; ctx.font = '700 26px "League Spartan", sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(f === 'avant' ? 'FACE' : 'DOS', 20 + i * (W * 2 + 20) + W, H * 2 + 60);
+    });
+    ctx.textAlign = 'left'; ctx.font = '500 20px "Mulish", sans-serif'; ctx.fillStyle = '#55687a';
+    ctx.fillText(String(opts.legende || '').slice(0, 150), 20, H * 2 + 100);
+    return new Promise(function (ok) { cv.toBlob(function (b) { ok(b); }, 'image/png'); });
+  }
+  function telecharger(blob, nom) { try { var u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = nom; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 4000); } catch (e) {} }
+
   function vm(app,X) {
+    D.app = app;
     var pw = Object.assign({},DEF,app.state.patch||{});
+    if (D.face !== pw.face) D.face = pw.face;
+    setTimeout(brancher, 0);
     if (pw.club && !clubName(pw)) pw.club = ''; // club dont l’accord a été retiré, ou ancien nom libre
     var set = function(o){ app.setState({patch:Object.assign({},pw,o,{err:o.err||''})}); };
     var prod = (X.products||[]).find(function(p){return p.id===ID;});
@@ -192,7 +268,7 @@ window.CasaPatchwork = (function () {
     var chosen=identity(clubs,pw.club);
     var logo=pw.failedLogo===chosen.logo?'':chosen.logo;
     var names=pw.open ? Array.from(new Set(signes())).sort(function(a,b){return a.localeCompare(b,'fr');}):[];
-    var club=clubName(pw).toUpperCase()||'VOTRE CLUB';
+    var club=clubName(pw).toUpperCase();
     var split=club.split(' '), line1=club,line2='';
     if(club.length>17 && split.length>1){
       var cut=1;
@@ -204,14 +280,23 @@ window.CasaPatchwork = (function () {
     var ink=clair(col(pw.primary)[2])?'#10283a':'#ffffff';
     var backName=pw.nom.trim().toUpperCase() || (dos?'':'VOTRE NOM');
     var sizes=prod.sizes||[];
+    function exportOpts() { return { primary: col(pw.primary)[2], trim: col(pw.trim)[2], ink: ink, pattern: front, patternWidth: [5, 13, 46][pw.style], line1: clubName(pw) ? line1 : '', line2: clubName(pw) ? line2 : '', clubFont: Math.min(30, 218 / Math.max(line1.length, line2.length) * 1.24).toFixed(1), dosNom: pw.nom.trim().toUpperCase(), dosNum: pw.num, nameFont: Math.min(34, 220 / Math.max(1, backName.length) * 1.15).toFixed(1), legende: config(pw) }; }
     return {
       show: !!prod, open: pw.open, cls: pw.open ? 'is-open' : '', ferme: !pw.open, prix: prix + ' €',
       toggle: function () { set({ open: !pw.open }); if (!pw.open) setTimeout(function () { try { document.getElementById('atelier-patchwork').scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} }, 120); },
 
       avant:!arriere, arriere:arriere,
+      dessinCls: 'atl-dessin' + (pw.open ? ' on' : ''),
+      outils: [['crayon', 'Crayon'], ['gomme', 'Gomme']].map(function (o) { return { label: o[1], on: D.outil === o[0] ? 'true' : 'false', pick: function () { D.outil = o[0]; set({}); } }; }),
+      epaisseurs: EPAISSEURS.map(function (o) { return { label: o[0], on: D.w === o[1] ? 'true' : 'false', pick: function () { D.w = o[1]; set({}); } }; }),
+      encres: ENCRES.map(function (o) { return { nom: o[0], hex: o[1], on: D.c === o[1] && D.outil === 'crayon' ? 'true' : 'false', pick: function () { D.c = o[1]; D.outil = 'crayon'; set({}); } }; }),
+      annuler: function () { D[D.face].pop(); redessiner(); set({}); },
+      effacer: function () { D[D.face] = []; redessiner(); set({}); },
+      aDessin: D[D.face].length > 0, sansDessin: D[D.face].length === 0, envoi: !!pw.envoi, ajouterLabel: pw.envoi ? 'Envoi du dessin…' : 'Ajouter au panier', dessinAide: (arriere ? 'Vous dessinez au dos.' : 'Vous dessinez sur la face.') + ' Dessinez avec le doigt, la souris ou un stylet directement sur le maillot.',
+      telecharger: function () { imageCommande(pw, exportOpts()).then(function (b) { if (b) telecharger(b, 'mon-maillot-be-plus.png'); }); },
       primary:col(pw.primary)[2],trim:col(pw.trim)[2],ink:ink,pattern:front,patternWidth:[5,13,46][pw.style],
       line1:line1,line2:line2,clubFont:Math.min(30,218/Math.max(line1.length,line2.length)*1.24).toFixed(1),
-      clubs:[''].concat(names,[NEUTRE]).map(function(n){return {v:n,l:n===NEUTRE?'Sans club : COTENTIN':n||'Choisir mon club',sel:n===pw.club};}),
+      clubs:[''].concat(names,[NEUTRE]).map(function(n){return {v:n,l:n===NEUTRE?'COTENTIN (sans club)':n||'Pas de nom sur la poitrine',sel:n===pw.club};}),
       accordNote: names.length ? 'Seuls les clubs partenaires qui ont donné leur accord sont proposés. Votre club n’y est pas ? Écrivez-nous.' : 'Les maillots aux noms des clubs arrivent avec l’accord de chaque club. En attendant, composez votre maillot « Cotentin ».',
       logo:logo,hasLogo:!!logo,
       logoError:function(e){
@@ -219,7 +304,7 @@ window.CasaPatchwork = (function () {
         var current=app.state.patch||{};
         if(current.club===pw.club)app.setState({patch:Object.assign({},current,{failedLogo:logo})});
       },
-      clubInfo:!pw.club?'Choisissez votre club pour découvrir son maillot.':
+      clubInfo:!pw.club?'Facultatif : le nom d’un club partenaire, ou COTENTIN, écrit sur la poitrine.':
         (chosen.pair?'Couleurs inspirées du club, modifiables. ':'Sélectionnez vous-même les couleurs. ')+
         (logo?'Écusson à valider avant fabrication.':'Écusson indisponible. Le nom du club reste sur le maillot.'),
       pickClub:function(e){
@@ -240,12 +325,29 @@ window.CasaPatchwork = (function () {
       total:(prix+dos).toLocaleString('fr-FR')+' €',dosPrix:dos?'Flocage inclus (+8 €)':'Flocage facultatif (+8 €)',
       err:pw.err,
       ajouter:function(){
-        if(!clubName(pw))return set({err:'Choisissez votre club, ou « Sans club : COTENTIN ».'});
         if(!sizes.includes(pw.size))return set({err:'Choisissez une taille.'});
         if(prod.disponibilite==='rupture')return set({err:'Ce maillot est en rupture de stock.'});
         var perso=[pw.nom.trim().toUpperCase(),pw.num].filter(Boolean).join(' ');
-        app.addLine(prod,0,pw.size,1,perso,prix+dos,{config:config(pw)+(logo?' · Écusson à valider':' · Sans écusson'),code:code(pw)});
-        set({err:''});app.setState({cartOpen:true});
+        var base = config(pw) + (logo ? ' · Écusson à valider' : '');
+        var nbTraits = D.avant.length + D.dos.length;
+        var fini = function (suite, piece) {
+          app.addLine(prod, 0, pw.size, 1, perso, prix + dos, Object.assign({ config: base + suite, code: code(pw) }, piece ? { piece: piece } : {}));
+          set({ err: '', envoi: false }); app.setState({ cartOpen: true });
+        };
+        if (!nbTraits) return fini(' · Sans dessin');
+        if (pw.envoi) return;
+        set({ envoi: true });
+        imageCommande(pw, exportOpts()).then(function (blob) {
+          var A = window.CasaAuth;
+          if (!blob) throw new Error('image');
+          var f = new File([blob], 'maillot-dessine.png', { type: 'image/png' });
+          if (!A || !A.uploadPiece) { telecharger(blob, 'mon-maillot-be-plus.png'); return fini(' · Dessin à joindre (téléchargé)'); }
+          return A.uploadPiece('contact', f).then(function (piece) { fini(' · Dessin joint', piece); }, function () {
+            telecharger(blob, 'mon-maillot-be-plus.png');
+            app.say('Le dessin n’a pas pu être envoyé : il a été téléchargé, joignez-le depuis la page Contact.');
+            fini(' · Dessin à joindre (téléchargé)');
+          });
+        }).catch(function () { set({ envoi: false, err: 'Le dessin n’a pas pu être préparé. Réessayez.' }); });
       }
     };
   }
