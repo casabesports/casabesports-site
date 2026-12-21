@@ -1,20 +1,19 @@
-# Atelier patchwork (boutique)
+# Atelier maillot de club (boutique)
 
-Maillot « Couleurs de ma ville » composé par le client dans la boutique : 6 carreaux de couleur, 4 fanions au nom des villes du Cotentin, signature BE+, nom et numéro au dos en option (+8 €), taille.
+Depuis le 21/12/2026, l'atelier de la boutique propose le **maillot de club personnalisé** : le client choisit son club (liste de la rubrique Clubs, ou « Autre club » en texte libre), un motif (Classique, Rayures, Diagonale), une couleur de fond et une couleur de détails, son nom et son numéro au dos (+8 €), puis sa taille. Le nom du club s'écrit sur la poitrine, sans écusson.
 
-- Code : `js/patchwork.js` (couleurs, villes, ambiances), bloc « Atelier patchwork » de la page Boutique dans `index.html`.
-- Article vendu : `patchwork-ma-ville` dans `contenus/boutique.js` (prix, tailles et texte modifiables dans l'admin, Boutique). Le champ `patchwork: true` doit rester.
-- Aucun logo ni nom de club : ce style se vend sans accord. Les styles « Fanions des clubs » (écussons) et « Seconde vie » (vieux maillots recousus) ne s'ajouteront qu'avec l'accord écrit de chaque club.
+La première version (« Couleurs de ma ville » : 6 carreaux et 4 fanions de villes, PR #248) a été remplacée. L'identifiant de l'article reste `patchwork-ma-ville` pour les paniers et commandes déjà passés.
+
+- Code : `js/patchwork.js`, bloc « Atelier » de la page Boutique dans `index.html`.
+- Article : `patchwork-ma-ville` dans `contenus/boutique.js` (prix, tailles et texte modifiables dans l'admin, Boutique). Le champ `patchwork: true` doit rester.
 
 ## Lire une commande
 
 La composition arrive en clair avec la commande (Stripe, description de l'article), par exemple :
-`Carreaux : 1 Blanc, 2 Rouge, 3 Bleu nuit, 4 Jaune, 5 Vert, 6 Ciel · Fanions : Cherbourg, Valognes, Barfleur, La Hague · Flocage CASA 7`
+`AS Exemple · Rayures · Fond Marine · Détails Blanc · Flocage CASA 7`
 
-Carreaux : 1 et 2 = haut (épaules et manches, gauche puis droite quand on regarde le maillot de face), 3 et 4 = milieu, 5 et 6 = bas. Les fanions 1 à 4 sont posés sur les carreaux 3 à 6. Le dos est le reflet de la face.
+Si la fonction `paiement` n'a pas été redéployée depuis la PR #248, un code court arrive à la place : `CLUB MA/BL Rayures AS Exemple` (deux lettres par couleur : NU bleu nuit, OR or, BL blanc, RO rouge, BO bordeaux, VE vert, CI ciel, MA marine, JA jaune, OA orange, NO noir, GA gris galet).
 
-Si la fonction `paiement` n'a pas été redéployée, un code court arrive à la place : `PW BLRONUJAVECI CHE/VAL/BAR/LAH` (deux lettres par carreau : NU bleu nuit, OR or, BL blanc, RO rouge, BO bordeaux, VE vert, CI ciel, MA marine, JA jaune, OA orange, NO noir, GA gris galet ; trois lettres par ville).
+## Droits
 
-## Après fusion
-
-Redéployer la fonction Supabase `paiement` (pour la composition en clair). Prix (59 €) et délai (3 semaines environ) à confirmer avec Cherwood.
+Le nom d'un club (et à plus forte raison son écusson) peut être protégé. Avant de fabriquer et vendre en série des maillots au nom d'un club, il est prudent d'avoir son accord (courrier type : demandes/accord-clubs-maillots-patchwork.md dans les fichiers du projet).
