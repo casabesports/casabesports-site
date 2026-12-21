@@ -10,7 +10,7 @@
 //   inscrire  public  → enregistre l'appareil qui vient d'accepter les notifications
 //   retirer   public  → supprime un appareil (la personne a désactivé les notifications)
 //   etat      admin   → nombre d'appareils inscrits + 20 derniers envois
-//   envoyer   admin   → { titre, texte, lien, essai?, personnes?, cible? } : envoie à tous les appareils, au seul appareil « essai »,
+//   envoyer   admin   → { titre, texte, lien, image?, essai?, personnes?, cible? } : envoie à tous les appareils, au seul appareil « essai »,
 //                       ou seulement aux appareils des comptes listés dans « personnes » (une personne ou un groupe choisi
 //                       dans Admin › Notifications ; « cible » = le libellé gardé dans l'historique, supabase/postes-notifications.sql)
 //   lineup    connecté → { envoi } : prévient les destinataires d'une composition envoyée (Casa Lineup),
@@ -97,10 +97,10 @@ function prefsArticles(body: { articles?: unknown; suivis?: { clubs?: unknown; s
 }
 
 // Envoie un message à une liste d'appareils, retire ceux qui n'existent plus
-async function pousser(lignes: { endpoint: string; p256dh: string; auth: string }[], titre: string, texte: string, lien: string, tag?: string) {
+async function pousser(lignes: { endpoint: string; p256dh: string; auth: string }[], titre: string, texte: string, lien: string, tag?: string, image?: string) {
   const contact = Deno.env.get('NOTIF_CONTACT') || Deno.env.get('EXPEDITEUR_EMAIL') || 'contact@casabesports.fr';
   const serveur = await webpush.ApplicationServer.new({ contactInformation: 'mailto:' + contact, vapidKeys: (await cles()).keys });
-  const message = JSON.stringify({ title: titre, body: texte, url: lien, tag: tag || 'casa-' + Date.now().toString(36) });
+  const message = JSON.stringify({ title: titre, body: texte, url: lien, tag: tag || 'casa-' + Date.now().toString(36), image });
   let envoyees = 0, echecs = 0; const perimes: string[] = []; const erreurs: string[] = [];
   for (let i = 0; i < lignes.length; i += 25) { // 25 appareils à la fois
     await Promise.all(lignes.slice(i, i + 25).map(async (s) => {
@@ -466,7 +466,7 @@ Deno.serve(async (req) => {
       const appareils: Record<string, number> = {};
       (parAppareil ?? []).forEach((r) => { const k = String(r.appareil || 'Autre').replace(/ \(appli\)$/, ''); appareils[k] = (appareils[k] || 0) + 1; });
       const { data: envois } = await service.from('notifications_envoyees').select('*').order('cree_le', { ascending: false }).limit(20);
-      return json({ inscrits: count ?? 0, appareils, envois: envois ?? [] });
+      return json({ inscrits: count ?? 0, appareils, envois: envois ?? [], images: true, ciblage: true });
     }
 
     if (action === 'envoyer') {
@@ -474,26 +474,45 @@ Deno.serve(async (req) => {
       const texte = String(body.texte ?? '').trim().slice(0, 240);
       let lien = String(body.lien ?? '').trim().slice(0, 500) || '/';
       if (!titre) return json({ error: 'Le titre est obligatoire' }, 400);
+      let image: string | undefined;
+      // L’image est un objet du stockage BE+ et non une URL fournie par le client.
+      if (body.image !== undefined) {
+        if (typeof body.image !== 'string' || !/^images\/notification-[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\.(?:jpg|png|webp)$/.test(body.image)) {
+          return json({ error: 'Image de notification invalide' }, 400);
+        }
+        image = service.storage.from('site').getPublicUrl(body.image).data.publicUrl;
+      }
       if (!/^(https:\/\/|\/)/.test(lien)) lien = '/' + lien.replace(/^\/+/, '');
-      const essai = typeof body.essai === 'string' ? body.essai : null;
-      if (essai !== null && !endpointValide(essai)) return json({ error: 'Cet appareil n’a pas activé les notifications' }, 400);
+      const aUnEssai = Object.prototype.hasOwnProperty.call(body, 'essai');
+      const aDesDestinataires = Object.prototype.hasOwnProperty.call(body, 'personnes');
+      const aUnLibelle = Object.prototype.hasOwnProperty.call(body, 'cible');
+      if ((aUnEssai && (aDesDestinataires || aUnLibelle)) || (aUnLibelle && !aDesDestinataires)) {
+        return json({ error: 'Mode d’envoi ambigu. Rien n’a été envoyé.' }, 400);
+      }
+      const essai = aUnEssai ? body.essai : null;
+      if (aUnEssai && !endpointValide(essai)) return json({ error: 'Cet appareil n’a pas activé les notifications' }, 400);
 
-      // Destinataires choisis : une personne ou un groupe (identifiants des comptes)
       let personnes: string[] | null = null;
-      if (!essai && Array.isArray(body.personnes)) {
-        personnes = [...new Set((body.personnes as unknown[]).filter((x): x is string => typeof x === 'string' && /^[0-9a-f-]{36}$/i.test(x)))];
-        if (!personnes.length) return json({ error: 'Choisissez au moins une personne' }, 400);
-        if (personnes.length > 20000) return json({ error: 'Trop de destinataires d’un coup' }, 400);
+      if (aDesDestinataires) {
+        const ids = body.personnes;
+        const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
+        if (!Array.isArray(ids) || !ids.length || ids.some((id: unknown) => typeof id !== 'string' || !uuid.test(id))) {
+          return json({ error: 'Destinataires invalides. Rien n’a été envoyé.' }, 400);
+        }
+        if (ids.length > 20000) return json({ error: 'Trop de destinataires d’un coup' }, 400);
+        personnes = [...new Set((ids as string[]).map((id) => id.toLowerCase()))];
       }
       const cible = personnes ? String(body.cible ?? '').trim().slice(0, 200) || personnes.length + ' personne(s)' : null;
 
-      let liste: { endpoint: string; p256dh: string; auth: string }[] = [];
+      let liste: { endpoint: string; p256dh: string; auth: string; user_id?: string | null }[] = [];
       if (personnes) {
-        for (let i = 0; i < personnes.length; i += 150) { // par paquets, pour ne pas dépasser la longueur d'une adresse
+        const destinataires = new Set(personnes);
+        for (let i = 0; i < personnes.length; i += 150) { // limite la longueur de chaque requête
           const { data, error } = await service.from('push_abonnements').select('endpoint, p256dh, auth, user_id').in('user_id', personnes.slice(i, i + 150)).limit(5000);
           if (error) return json({ error: error.message }, 500);
-          liste = liste.concat(data ?? []);
+          liste = liste.concat((data ?? []).filter((row) => row.user_id && destinataires.has(row.user_id)));
         }
+        liste = [...new Map(liste.map((row) => [row.endpoint, row])).values()];
       } else {
         let q = service.from('push_abonnements').select('endpoint, p256dh, auth, langue');
         if (essai) q = q.eq('endpoint', essai);
@@ -502,10 +521,10 @@ Deno.serve(async (req) => {
         liste = data ?? [];
       }
       if (essai && !liste.length) return json({ error: 'Cet appareil n’est pas inscrit : touchez d’abord « Activer les notifications » sur le site.' }, 400);
-      const joignables = personnes ? new Set(liste.map((l: any) => l.user_id)).size : null;
-      if (personnes && !liste.length) return json({ error: 'Aucune des personnes choisies n’a activé les notifications sur son téléphone ou son ordinateur. Écrivez-leur plutôt un e-mail (Messagerie).' }, 400);
+      if (personnes && !liste.length) return json({ error: 'Aucune des personnes choisies n’a activé les notifications.' }, 400);
+      const joignables = personnes ? new Set(liste.map((row) => row.user_id)).size : null;
 
-      const { envoyees, echecs, perimes, erreurs } = await pousser(liste, titre, texte, lien);
+      const { envoyees, echecs, perimes, erreurs } = await pousser(liste, titre, texte, lien, undefined, image);
       const histo: Record<string, unknown> = { titre, texte: texte || null, lien, essai: !!essai, envoyees, echecs, retirees: perimes.length, par: await utilisateur(req) };
       if (cible) histo.cible = cible;
       const ins = await service.from('notifications_envoyees').insert(histo);
