@@ -5305,6 +5305,7 @@
     if (!t) { toast('Écrivez un titre', true); return; }
     var cible = essai ? null : cibleNotif();
     if (cible && !cible.ids.length) { toast(NF.mode === 'groupe' ? 'Choisissez un groupe' : 'Ajoutez au moins une personne', true); return; }
+    if (cible && S.notif && S.notif.ciblage === false) { toast('L’envoi ciblé est indisponible sur cette version. Rien n’a été envoyé.', true); return; }
     if (!essai) {
       var n = (S.notif && S.notif.inscrits) || 0;
       var qui = cible ? cible.ids.length + ' personne' + (cible.ids.length > 1 ? 's' : '') + ' (' + cible.libelle + ')' : 'tous les appareils inscrits (' + n + ')';
@@ -5414,8 +5415,9 @@
         ] : null,
         E('label', { class: 'cba-lbl' }, 'Aperçu'), apercu,
         destinatairesBloc(),
+        cible && d.ciblage === false ? E('p', { class: 'cba-note', role: 'status' }, 'L’envoi ciblé est temporairement indisponible. L’essai sur cet appareil reste possible.') : null,
         E('div', { class: 'cba-row', style: 'margin-top:1rem' },
-          E('button', { type: 'button', class: 'cba-btn pri', disabled: S.busy || NF.lectureImage || !n || !NF.titre.trim() || (cible && !cible.ids.length) ? true : null, onclick: function () { envoyerNotif(null); } }, S.busy ? 'Envoi…' : cible ? 'Envoyer à ' + cible.ids.length + ' personne' + (cible.ids.length > 1 ? 's' : '') : 'Envoyer à tous (' + n + ')'),
+          E('button', { type: 'button', class: 'cba-btn pri', disabled: S.busy || NF.lectureImage || !n || !NF.titre.trim() || (cible && (!cible.ids.length || d.ciblage === false)) ? true : null, onclick: function () { envoyerNotif(null); } }, S.busy ? 'Envoi…' : cible ? 'Envoyer à ' + cible.ids.length + ' personne' + (cible.ids.length > 1 ? 's' : '') : 'Envoyer à tous (' + n + ')'),
           E('button', { type: 'button', class: 'cba-btn', disabled: S.busy || NF.lectureImage || !moi || !NF.titre.trim() ? true : null, title: moi ? '' : 'Activez d’abord les notifications sur cet appareil', onclick: function () { envoyerNotif(moi); } }, 'M’envoyer un essai')),
         moi ? null : E('p', { style: 'font-size:13px;color:var(--muted,#666);margin:.6rem 0 0' }, 'Pour recevoir un essai sur cet appareil : fermez l’espace admin, page Application › « Activer les notifications », ou la cloche de Mon espace.')),
       E('h2', { style: 'margin:1.6rem 0 .5rem' }, 'Derniers envois'),
