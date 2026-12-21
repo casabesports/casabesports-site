@@ -276,6 +276,8 @@ class Component extends DCLogic {
     };
   }
   componentDidMount() {
+    // Amorcer le chargement asynchrone des voix avant le premier appui sur Écouter.
+    try { window.speechSynthesis?.getVoices(); } catch (_) {}
     try { window.CasaSite = this; } catch (e) {} // accès console / tests : CasaSite.go('shop')
     try { this._onPwa = () => this.setState({ pwaTick: Date.now() }); window.addEventListener('casa-pwa', this._onPwa); } catch (e) {} // application installable (js/pwa.js)
     try { this._onNotif = () => this.setState({ notifEtat: window.CasaNotif ? window.CasaNotif.dernier() : null }); window.addEventListener('casa-notif', this._onNotif); } catch (e) {} // notifications (js/notifications.js)
@@ -2054,12 +2056,23 @@ class Component extends DCLogic {
     // découpé en morceaux : certains navigateurs coupent les textes longs
     const morceaux = texte.match(/[^.!?…\n]+[.!?…]*\s*/g) || [texte];
     const total = texte.length || 1; let lu = 0;
-    const voix = (S.getVoices() || []).filter((v) => /^fr/i.test(v.lang));
-    const v = voix.find((x) => /fr-FR/i.test(x.lang) && /google|natural|premium|enhanced|amelie|thomas|audrey/i.test(x.name)) || voix.find((x) => /fr-FR/i.test(x.lang)) || voix[0];
+    // La liste des voix peut être initialement vide sur mobile.
+    const choisir = () => {
+      const voices = (S.getVoices() || []).filter(x => /^fr(?:[-_]|$)/i.test(x.lang));
+      const score = x => {
+        const name = x.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        return (/\b(audrey|amelie|aurelie|denise|hortense|virginie|julie|lea|charline|caroline|celine|female)\b/i.test(name) ? 100 : 0)
+          + (/^fr[-_]FR$/i.test(x.lang) ? 30 : 0)
+          + (/premium|natural|enhanced|amelioree|superieure/i.test(name) ? 12 : 0)
+          + (/audrey/i.test(name) ? 5 : 0) + (x.default ? 1 : 0);
+      };
+      return voices.sort((a,b) => score(b) - score(a))[0];
+    };
+    const v = choisir();
     S.cancel();
     this._voix = (this._voix || 0) + 1; const tour = this._voix;
     morceaux.forEach((m, i) => {
-      const u = new SpeechSynthesisUtterance(m); u.lang = 'fr-FR'; if (v) u.voice = v; u.rate = 1;
+      const u = new SpeechSynthesisUtterance(m); u.lang = v ? v.lang : 'fr-FR'; if (v) u.voice = v; u.rate = radioT ? 1 : 0.96;
       u.onstart = () => { if (tour === this._voix) this.setState({ voixPct: Math.round(lu / total * 100) + '%' }); };
       u.onend = () => { lu += m.length; if (tour !== this._voix) return; if (i === morceaux.length - 1) this.setState({ listening: false, voixPct: '0%', radioT: '' }); else this.setState({ voixPct: Math.round(lu / total * 100) + '%' }); };
       u.onerror = () => { if (tour === this._voix && i === morceaux.length - 1) this.setState({ listening: false, radioT: '' }); };
@@ -2142,6 +2155,8 @@ class Component extends DCLogic {
     if (view === 'video' && (extra || {}).videoId === 'analyse') { view = 'videos'; extra = {}; setTimeout(() => { try { const el = document.getElementById('analyse-video'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} }, 350); }
     // Produit introuvable (retiré de la boutique, ancien lien) : on ouvre la boutique plutôt qu’une fiche vide à 0 €
     if (view === 'product' && !this.prodExists((extra || {}).productId)) { view = 'shop'; extra = {}; }
+    // Le maillot patchwork se compose dans l’Atelier patchwork de la boutique (js/patchwork.js), pas sur une fiche produit
+    if (view === 'product' && window.CasaPatchwork && (extra || {}).productId === window.CasaPatchwork.ID) { this.openPatchwork(); return; }
     if (this.state.listening && !this.state.radioT) this.stopVoix();
     if (view === 'admin') {
       if (this.state.role === 'admin' && window.CasaAdmin) { window.CasaAdmin.open(); return; }
@@ -2750,6 +2765,13 @@ class Component extends DCLogic {
     const resultRows = inComp.filter((m) => m.status === 'done').sort((a, b) => (a.date > b.date ? -1 : 1));
     const agendaRows = upM.map((m) => { const d = pd(m.date); return Object.assign({}, m, { dow: d ? DOW[d.getDay()] : '—', day: d ? String(d.getDate()) : '?', mon: d ? MONTHS[d.getMonth()] : 'à conf.' }); });
     const tbl = X.tables[dCompId];
+    // Meilleurs buteurs de la saison (contenus/sport.js › buteurs, saisis dans Espace admin › Résultats ou par la tâche automatique)
+    const scorerRows = (() => {
+      const BU = Object.assign({}, ((window.CASA_SPORT_AUTO || {})[s.dSport] || {}).buteurs || {}, (window.CASA_SPORT || {}).buteurs || {});
+      const list = (BU[dCompId] || []).filter((b) => b && b.joueur && Number(b.buts) > 0).slice().sort((a, b) => Number(b.buts) - Number(a.buts) || String(a.joueur).localeCompare(String(b.joueur), 'fr'));
+      let rk = 0, prev = null;
+      return list.slice(0, 10).map((b, i) => { if (Number(b.buts) !== prev) { rk = i + 1; prev = Number(b.buts); } return { rank: String(rk), joueur: b.joueur, team: b.team ? cbNomEquipe(b.team) : '', hasTeam: !!b.team, buts: String(b.buts), podium: rk <= 3 ? 'is-top' : '', open: b.team ? openClubByTeam(b.team) : () => {} }; });
+    })();
     const tableRows = (tbl || []).map((r, i) => {
       const cid = X.teamClub[r.team];
       const followed = cid && s.follows.indexOf(cid) >= 0;
@@ -2796,7 +2818,11 @@ class Component extends DCLogic {
       const c = p.colors[0];
       const mp = X.markPos[p.type] || [60, 9];
       const dark = ['#0f2236', '#1f3b33'].indexOf(c.hex) >= 0;
+      // Phrase courte coupée au milieu d’un mot (pièces de l’Atelier) : on s’arrête au dernier mot entier
+      const sh = String(p.short || '').trim(), dsc = String(p.desc || '').trim();
+      const short = sh && dsc.length > sh.length && dsc.indexOf(sh) === 0 && /\S/.test(dsc.charAt(sh.length)) ? sh.replace(/\s+\S*$/, '').replace(/[\s,;:·—-]+$/, '') + '…' : sh;
       return Object.assign({}, p, {
+        short,
         tint: tints[p.line], color: c.hex, path: X.paths[p.type], isPoster: p.type === 'poster', notPoster: p.type !== 'poster', hasImg: !!p.img, isIcon: !p.img && p.type !== 'poster',
         mark: mp[0] ? p.mark : '', markY: String(mp[0]), markSize: String(p.mark.length > 9 ? 6 : mp[1]), markColor: dark ? '#ffffff' : '#0f2236',
         line: lineName[p.line], badgeBg: p.line === 'cherwood' ? '#1f3b33' : p.line === 'goodies' ? '#8a5a0e' : p.line === 'vikings' || p.line === 'atelier' ? '#14171c' : '#080f1a', badgeFg: '#ffffff',
@@ -2804,7 +2830,7 @@ class Component extends DCLogic {
         hasFlag: !!dispo(p) || (!!p.flag && !(p.line === 'atelier' && /^concept$/i.test(p.flag))),
         flag: dispo(p) || p.flag,
         open: () => this.go('product', { productId: p.id, color: 0, size: null, qty: 1, persoName: '', persoNum: '', sizeGuide: false, prodImg: 0 }),
-        quickLabel: p.disponibilite === 'rupture' ? 'Indisponible' : p.sizes ? 'Choisir' : 'Ajouter au panier',
+        quickLabel: p.disponibilite === 'rupture' ? 'Indisponible' : p.patchwork ? 'Composer mon maillot' : p.sizes ? 'Choisir' : 'Ajouter au panier',
         quickAdd: () => { if (p.sizes) { this.go('product', { productId: p.id, color: 0, size: null, qty: 1, persoName: '', persoNum: '' }); return; } this.addLine(p, 0, null, 1, ''); }
       });
     };
@@ -2848,6 +2874,8 @@ class Component extends DCLogic {
     // Créations Casa : le bandeau de la collection et la gestion des articles venus de l’Atelier
     const openPr = (id) => this.go('product', { productId: id, color: 0, size: null, qty: 1, persoName: '', persoNum: '', sizeGuide: false, prodImg: 0 });
     const creaSorted = creaProducts.slice().reverse();
+    // Atelier patchwork : maillot « Couleurs de ma ville » composé par le client (js/patchwork.js)
+    const atl = window.CasaPatchwork ? window.CasaPatchwork.vm(this, X) : { show: false };
     const creaBanner = { show: hasCrea && (shopLineEff === 'Tout' || shopLineEff === 'Créations Casa'), sub: (() => { const ps = creaProducts.map((p) => p.price); const lo = Math.min.apply(null, ps.concat([1e9])), hi = Math.max.apply(null, ps.concat([0])); return creaProducts.length + (creaProducts.length > 1 ? ' pièces dessinées' : ' pièce dessinée') + ' dans l’Atelier Casa Besports, ' + (lo === hi ? 'à ' + eur0(lo) : 'de ' + eur0(lo) + ' à ' + eur0(hi)) + '.'; })(),
       cta: shopLineEff === 'Créations Casa' ? 'Voir toute la boutique' : 'Voir les créations', go: () => this.setState({ shopLine: shopLineEff === 'Créations Casa' ? 'Tout' : 'Créations Casa' }),
       items: creaSorted.slice(0, 3).map((p) => ({ img: p.img, price: eur0(p.price), aria: p.name + ', ' + eur0(p.price), open: () => openPr(p.id) })) };
@@ -2895,11 +2923,21 @@ class Component extends DCLogic {
       }));
       prod.attendTaille = !prod.pointures.length;
     }
-    const gal = (curPr.imgsByColor && curPr.imgsByColor[ci] && curPr.imgsByColor[ci].length ? curPr.imgsByColor[ci] : curPr.gallery) || [];
-    const gIdx = Math.min(s.prodImg || 0, Math.max(0, gal.length - 1));
-    if (gal.length) prod.img = gal[gIdx];
+    // Photos du vêtement sous plusieurs angles : la photo principale d’abord, puis la galerie (sans doublon)
+    const galSrc = curPr.imgsByColor && curPr.imgsByColor[ci] && curPr.imgsByColor[ci].length ? curPr.imgsByColor[ci] : [curPr.img].concat(curPr.gallery || []);
+    const gal = galSrc.filter((u, i, a) => typeof u === 'string' && u.trim() && a.indexOf(u) === i);
+    const gIdx = s.prodImgFor === curPr.id + ':' + ci ? Math.min(s.prodImg || 0, Math.max(0, gal.length - 1)) : 0;
+    if (gal.length) { prod.img = gal[gIdx]; prod.hasImg = true; prod.isIcon = false; }
     prod.hasGallery = gal.length > 1;
-    prod.gallery = gal.map((src, i) => ({ src, aria: (curPr.views && curPr.views[i]) || (i === 0 ? 'Vue d’ensemble' : 'Vue de détail'), pressed: i === gIdx ? 'true' : 'false', ring: i === gIdx ? 'var(--acc)' : '#ffffff', pick: () => this.setState({ prodImg: i }) }));
+    const vueNom = (i) => String((curPr.views && curPr.views[i]) || '').trim() || (gal.length > 1 ? 'Vue ' + (i + 1) : 'Vue d’ensemble');
+    prod.gallery = gal.map((src, i) => ({ src, aria: vueNom(i), pressed: i === gIdx ? 'true' : 'false', ring: i === gIdx ? 'var(--ink)' : 'transparent', pick: () => this.setState({ prodImg: i, prodImgFor: curPr.id + ':' + ci }) }));
+    prod.vueLabel = (gIdx + 1) + ' / ' + gal.length + (curPr.views && String(curPr.views[gIdx] || '').trim() ? ' · ' + String(curPr.views[gIdx]).trim() : '');
+    prod.prevImg = () => this.setState({ prodImg: (gIdx - 1 + gal.length) % gal.length, prodImgFor: curPr.id + ':' + ci });
+    prod.nextImg = () => this.setState({ prodImg: (gIdx + 1) % gal.length, prodImgFor: curPr.id + ':' + ci });
+    // La collection est déjà écrite au-dessus du nom : pas de pastille en double sur la photo, chapô = phrase courte
+    prod.chapo = String(curPr.short || '').trim(); prod.hasChapo = !!prod.chapo && String(curPr.desc || '').trim().indexOf(prod.chapo) !== 0;
+    prod.stockNote = curPr.disponibilite === 'rupture' ? 'Rupture de stock : nous attendons la prochaine livraison. Revenez bientôt.' : curPr.disponibilite === 'commande' ? 'Sur commande uniquement : cet article est commandé spécialement pour vous, le délai de livraison est donc plus long.' : '';
+    prod.hasStockNote = !!prod.stockNote;
     prod.hasOverlay = curPr.perso === 'text' && gIdx === 0; prod.ovTop = '47%'; prod.overlayText = (s.persoName.trim() || 'CHERBOURGEOIS').toUpperCase().slice(0, 14);
     if (curPr.perso === 'text') { prod.mark = ''; }
     prod.hasBackPreview = curPr.perso === 'num' && !!s.persoName.trim(); prod.backText = s.persoName.toUpperCase().slice(0, 14) + (s.persoNum ? ' · ' + s.persoNum : '');
@@ -2918,8 +2956,8 @@ class Component extends DCLogic {
     prod.cartLabel = prod.rupture ? 'Rupture de stock' : (curPr.disponibilite==='commande'?'Commander sur demande':'Ajouter au panier')+' · '+eur((unit+persoFee)*s.qty);
     const cartLines = s.cart.map((l, idx) => {
       const p = X.products.find((x) => x.id === l.id); if (!p) return null;
-      return { hasImg: !!p.img, img: p.img, isIcon: !p.img, name: p.name, variant: [dispo(p),p.colors[l.color].name, l.size, l.perso].filter(Boolean).join(' · '), qty: String(l.qty), total: eur(l.unit * l.qty), tint: tints[p.line], color: p.colors[l.color].hex, path: X.paths[p.type] || X.paths.gift,
-        open: () => this.go('product', { productId: p.id, color: l.color, size: l.size, qty: 1 }),
+      return { hasImg: !!p.img, img: p.img, isIcon: !p.img, name: p.name, variant: [dispo(p), l.config || p.colors[l.color].name, l.size, l.perso].filter(Boolean).join(' · '), qty: String(l.qty), total: eur(l.unit * l.qty), tint: tints[p.line], color: p.colors[l.color].hex, path: X.paths[p.type] || X.paths.gift,
+        open: () => (p.patchwork ? this.openPatchwork() : this.go('product', { productId: p.id, color: l.color, size: l.size, qty: 1 })),
         inc: () => this.setState({ cart: s.cart.map((x, i) => i === idx ? Object.assign({}, x, { qty: x.qty + 1 }) : x) }),
         dec: () => this.setState({ cart: s.cart.map((x, i) => i === idx ? Object.assign({}, x, { qty: x.qty - 1 }) : x).filter((x) => x.qty > 0) }),
         remove: () => { this.setState({ cart: s.cart.filter((x, i) => i !== idx) }); this.say('Article retiré'); } };
@@ -4554,7 +4592,7 @@ class Component extends DCLogic {
       ptsRule: ({ Handball: 'Victoire 3 pts · nul 2 pts · défaite 1 pt (barème de la FFHandball, pénalités déduites).', Basketball: 'Victoire 2 pts · défaite 1 pt.', Rugby: 'Victoire 4 pts · nul 2 pts · défaite 0 pt, plus les points de bonus.', 'Volley-ball': 'Points selon le score en sets (barème FFVolley).' })[s.dSport] || 'Victoire 3 pts · nul 1 pt · défaite 0 pt.',
       tabLive: s.dTab === 'live', tabResults: s.dTab === 'results', tabAgenda: s.dTab === 'agenda', tabCal: s.dTab === 'cal', tabTable: s.dTab === 'table', tabPronos: s.dTab === 'pronos',
       liveCards, noLive: liveM.length === 0, resultRows, noResults: resultRows.length === 0, agendaRows, noAgenda: agendaRows.length === 0,
-      hasTable: !!tbl, noTable: !tbl, tableRows,
+      hasTable: !!tbl, noTable: !tbl, tableRows, scorerRows, hasScorers: scorerRows.length > 0, scorerUnit: s.dSport === 'Basketball' ? 'Points' : s.dSport === 'Rugby' ? 'Essais' : 'Buts', scorerTitle: s.dSport === 'Basketball' ? 'Meilleurs marqueurs' : s.dSport === 'Rugby' ? 'Meilleurs marqueurs d’essais' : 'Meilleurs buteurs',
       calHead: ['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((l) => ({ l })), calCells, calTitle: MONTHS_L[month] + ' ' + year,
       calPrev: () => this.setState(month === 0 ? { calMonth: 11, calYear: year - 1, calDay: 1 } : { calMonth: month - 1, calYear: year, calDay: 1 }),
       calNext: () => this.setState(month === 11 ? { calMonth: 0, calYear: year + 1, calDay: 1 } : { calMonth: month + 1, calYear: year, calDay: 1 }),
@@ -4562,8 +4600,8 @@ class Component extends DCLogic {
       pronoRows, pronoCount,
       matchOpen: !!mxRaw, mx, closeMatch: () => this.setState({ matchId: null }),
       // boutique
-      proposerMaillot:()=>this.go('contact',{subject:'Maillot sur mesure — les clubs de mon parcours',contactSent:false,formError:''}),
-      shopPosters, shopPres, showTrailer, trailer, crea, creaBanner, maillots,
+      proposerMaillot:()=>this.go('contact',{subject:'Devis club — maillots personnalisés',contactSent:false,formError:''}),
+      shopPosters, shopPres, showTrailer, trailer, crea, creaBanner, maillots, atl,
       introOn: !!s.introOn, skipIntro: () => { clearTimeout(this._introT); this.setState({ introOn: false }); },
       goShopVikings: () => this.go('shop', { shopLine: 'Collection Vikings' }),
       freeShip: FREE + ' €', shopLines, shopSort: s.shopSort, onShopSort: (e) => this.setState({ shopSort: e.target.value }), showCherwoodBanner: s.shopLine === 'Cherwood × Casa' || s.shopLine === 'Tout',
@@ -4596,7 +4634,7 @@ class Component extends DCLogic {
         if (!s.cart.length) { this.setState({ formError: 'Votre panier est vide.' }); return; }
         if (s.payBusy) return;
         // Paiement en ligne (Stripe) : les prix sont recalculés côté serveur. Sinon (pas encore activé), la commande part à l'équipe.
-        const lignes = s.cart.map((l) => { const p = X.products.find((x) => x.id === l.id); return { id: l.id, size: l.size, qty: l.qty, perso: l.perso || '', variant: p && p.colors[l.color] ? p.colors[l.color].name : '' }; });
+        const lignes = s.cart.map((l) => { const p = X.products.find((x) => x.id === l.id); return { id: l.id, size: l.size, qty: l.qty, perso: l.perso || '', variant: l.code || (p && p.colors[l.color] ? p.colors[l.color].name : ''), ...(l.config ? { config: l.config } : {}) }; });
         this.payOnline({ type: 'commande', lignes, livraison: s.ship, emballage: !!s.giftWrap, email: s.email.trim(), nom: s.name.trim() }, () => {
         const no = 'CB-' + String(Date.now()).slice(-6);
         this.crmCapture({ name: s.name.trim(), email: s.email, city: s.city || '', source: 'Boutique', type: 'Supporter', consent: '?', note: 'Commande ' + no + ' · ' + eur(total) });
@@ -5060,7 +5098,7 @@ class Component extends DCLogic {
       .then(([img, gallery, rows]) => Object.assign(p, { img, gallery, imgsByColor: rows }));
   }
   creaNorm(p) {
-    const s = (v, n) => String(v == null ? '' : v).slice(0, n); const ok = (u) => (typeof u === 'string' && /^(data:image\/(jpeg|png|webp);base64,|\/media\/boutique\/|https:\/\/)/.test(u) ? u : '');
+    const s = (v, n) => String(v == null ? '' : v).slice(0, n); const ok = (u) => (typeof u === 'string' && /^(data:image\/(jpeg|png|webp);base64,|\/media\/boutique\/|https:\/\/|assets\/[\w./-]+$)/.test(u) ? u : '');
     const rows = (Array.isArray(p.imgsByColor) && p.imgsByColor.length ? p.imgsByColor : [Array.isArray(p.gallery) && p.gallery.length ? p.gallery : [p.img]]).map((r) => (Array.isArray(r) ? r : [r]).map(ok).filter(Boolean)).filter((r) => r.length);
     const colors = (Array.isArray(p.colors) ? p.colors : []).map((c) => ({ name: s(c && c.name, 40) || 'Coloris', hex: /^#[0-9a-fA-F]{6}$/.test(String(c && c.hex)) ? c.hex : '#ffffff' })); while (colors.length < rows.length) colors.push({ name: 'Coloris', hex: '#ffffff' });
     return { disponibilite: p.disponibilite || 'disponible', id: s(p.id, 80), line: 'atelier', name: s(p.name, 80) || 'Création Casa', short: s(p.short, 80), desc: s(p.desc, 700), price: Math.max(1, Math.round((+p.price || 0) * 100) / 100), type: s(p.type, 12) || 'tee', supportName: s(p.supportName, 40), technique: s(p.technique, 120),
@@ -5115,13 +5153,21 @@ class Component extends DCLogic {
     this.creaDo('readwrite', (st) => st.delete(id)).then(() => this.creaDo('readonly', (st) => st.getAll())).then((list) => { this.setCreated(list || []); this.say('Article supprimé de cet appareil'); });
   }
 
-  addLine(p, color, size, qty, perso, unit) {
+  // Ouvre l’Atelier patchwork dans la boutique et y descend
+  openPatchwork() {
+    const patch = Object.assign({}, this.state.patch || {}, { open: true });
+    if (this.state.view !== 'shop') this.go('shop', { shopLine: 'Tout', patch }); else this.setState({ patch, cartOpen: false });
+    setTimeout(() => { try { const el = document.getElementById('atelier-patchwork'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} }, 400);
+  }
+  addLine(p, color, size, qty, perso, unit, extra) {
     if (p.disponibilite === 'rupture') {this.say('Ce produit est en rupture de stock.');return;}
     const u = unit ?? (p.priceBySize ? p.priceBySize[Math.max(0, p.sizes.indexOf(size))] : p.price);
     const cart = this.state.cart.slice();
-    const i = cart.findIndex((l) => l.id === p.id && l.color === color && l.size === size && l.perso === perso);
+    // extra (Atelier patchwork, js/patchwork.js) : { config: composition lisible, code: code court envoyé au paiement }
+    const cfg = (extra && extra.config) || '';
+    const i = cart.findIndex((l) => l.id === p.id && l.color === color && l.size === size && l.perso === perso && (l.config || '') === cfg);
     if (i >= 0) cart[i] = Object.assign({}, cart[i], { qty: cart[i].qty + qty });
-    else cart.push({ id: p.id, color, size, qty, perso, unit: u });
+    else cart.push(Object.assign({ id: p.id, color, size, qty, perso, unit: u }, cfg ? { config: cfg, code: extra.code || '' } : {}));
     this.setState({ cart, prodError: '' });
     this.say(p.name + ' ajouté au panier');
   }

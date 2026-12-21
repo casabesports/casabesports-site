@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="atl-svg" viewBox="-90 -40 580 580" role="img" aria-label="Aperçu de votre maillot de club">
+              <rect x="-90" y="-40" width="580" height="580" fill="#efe9de"/><defs><clipPath id="atl-clip"><path d="M150 40 Q200 70 250 40 L330 70 L395 150 L345 195 L320 170 L320 470 Q200 485 80 470 L80 170 L55 195 L5 150 L70 70 Z"></path></clipPath>
+                <linearGradient id="atl-ombre" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".2"></stop><stop offset=".25" stop-color="#000" stop-opacity="0"></stop><stop offset=".75" stop-color="#000" stop-opacity="0"></stop><stop offset="1" stop-color="#000" stop-opacity=".22"></stop></linearGradient></defs>
+              <g clip-path="url(#atl-clip)">
+                <rect width="400" height="500" fill="#1f3f8f"></rect>
+                <path d="M80 127H320 M80 163H320 M80 199H320 M80 322H320 M80 358H320 M80 394H320 M80 430H320 M80 466H320" fill="none" stroke="#fff" stroke-width="13"></path>
+                  <path d="M80 210H320V300H80Z" fill="#1f3f8f"></path>
+                  <g text-anchor="middle" fill="#fff" font-family="League Spartan, sans-serif" font-weight="800">
+                    <text x="200" y="112" font-size="24" stroke="#1f3f8f" stroke-width="6" paint-order="stroke">BE<tspan fill="#f2b33d">+</tspan></text>
+                    <text x="200" y="258" font-size="27">VOTRE CLUB</text>
+                    <text x="200" y="281" font-size="27"></text>
+                  </g>
+                
+                <path d="M78 80L121 60 M322 80L279 60" fill="none" stroke="#fff" stroke-width="4"></path>
+                <path d="M-5 137L70 206 M405 137L330 206 M80 455H320" fill="none" stroke="#fff" stroke-width="10"></path>
+                <path d="M70 70L82 170V470M330 70L318 170V470" fill="none" stroke="#000" opacity=".18" stroke-width="3"></path>
+                <path d="M150 40Q200 105 250 40" fill="none" stroke="#fff" stroke-width="10"></path>
+                <rect width="400" height="500" fill="url(#atl-ombre)" pointer-events="none"></rect>
+              </g>
+              <path d="M150 40 Q200 70 250 40 L330 70 L395 150 L345 195 L320 170 L320 470 Q200 485 80 470 L80 170 L55 195 L5 150 L70 70 Z" fill="none" stroke="rgba(0,0,0,.4)" stroke-width="2" pointer-events="none"></path>
+            </svg>

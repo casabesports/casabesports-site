@@ -8,6 +8,7 @@
  * adresse · telephone : un numéro par ligne, avec le nom après un tiret (« 07 00 00 00 00 - Prénom Nom ») · horaires : une ligne par jour (« Lundi : fermé »)
  * clubs : identifiants des clubs que le partenaire accompagne (section Clubs), ex. ["as-cherbourg"] · principal : ceux dont il est le partenaire principal
  *   (cochés dans l’admin › Partenaires › Clubs accompagnés ; affichés dans le filtre « Voir par club » et dans le bandeau « Ils soutiennent le club » de chaque club)
+ * diffusion : facultatif, le partenaire diffuse les matchs du Direct BE+ (ex. « Matchs du week-end sur grand écran ») ; affiché dans « Regarder ensemble » du Direct. Seulement avec son accord.
  * email : adresse de contact du partenaire (affichée sur sa fiche ; pour OlistO, les demandes du formulaire lui sont aussi transmises)
  * Modifiable depuis l’espace administrateur (Contenus du site). Une version modifiée en ligne passe avant ce fichier.
  */

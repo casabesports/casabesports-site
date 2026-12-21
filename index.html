@@ -458,7 +458,10 @@ html{scroll-behavior:smooth}
 .cl-pts{text-align:right;font-family:'Cormorant Garamond',Georgia,serif;font-variant-numeric:lining-nums tabular-nums;font-size:24px;font-weight:700;line-height:1;color:var(--ink)}
 .cl-r.is-top .cl-rk{color:var(--ink)}.cl-r.is-top .cl-tm button{font-weight:700;color:var(--ink)}
 .cl-r.is-last .cl-tm button,.cl-r.is-last .cl-pts{opacity:.7}
-@media (max-width:640px){.cl-r{grid-template-columns:2.2rem minmax(0,1fr) 2.2rem 2.8rem}.cl-x{display:none}.cl-tm button{font-size:18px}.cl-rk,.cl-pts{font-size:21px}}
+.cl-bu .cl-r{grid-template-columns:3.2rem minmax(0,1fr) 3.6rem}.cl-bu .cl-tm{flex-wrap:wrap;gap:.1rem .7rem}
+.cl-bu-n{font-family:'Cormorant Garamond',Georgia,serif;font-variant-numeric:lining-nums;font-size:20px;font-weight:500;line-height:1.2;color:var(--text)}.cl-bu .is-top .cl-bu-n{font-weight:700;color:var(--ink)}
+.cl-bu .cl-tm .cl-bu-t{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:15px;font-weight:400;color:var(--muted)}
+@media (max-width:640px){.cl-r{grid-template-columns:2.2rem minmax(0,1fr) 2.2rem 2.8rem}.cl-bu .cl-r{grid-template-columns:2.2rem minmax(0,1fr) 2.8rem}.cl-bu .cl-tm .cl-bu-t{font-size:14px}.cl-x{display:none}.cl-tm button{font-size:18px}.cl-rk,.cl-pts{font-size:21px}}
 /* Le Terrain : compétitions et résultats, même écriture que l'accueil */
 .lv-serif{font-family:'Cormorant Garamond',Georgia,serif!important;font-variant-numeric:lining-nums tabular-nums;font-weight:600}
 .lv-comps{margin:0 0 1.6rem}
@@ -1201,6 +1204,44 @@ html.cb-app .tabbar.bn-scope { left: 0 !important; right: 0 !important; bottom: 
 .bn-coll[aria-pressed="true"] .bn-coll-cta { border-bottom-color: transparent; }
 .mc { margin: 3rem 0 1rem; scroll-margin-top: 90px; }
 .mc-lead { font-size: 13px; color: var(--muted); }
+/* ===== Atelier maillot de club de la boutique (js/patchwork.js) : bleu nuit / or, angles droits ===== */
+.atl { scroll-margin-top:calc(110px + env(safe-area-inset-top,0px)); margin-bottom: 1.75rem; background: #10283a; color: #fff; }
+.atl-band { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 1.5rem 2.5rem; align-items: center; padding: clamp(1.4rem, 4vw, 2.6rem); }
+.atl-k { font: 700 12px/1 'League Spartan', sans-serif; letter-spacing: .18em; text-transform: uppercase; color: #f2b33d; }
+.atl-t { display: block; font: 800 clamp(2.4rem, 6vw, 4.4rem)/.9 'League Spartan', sans-serif; letter-spacing: -.04em; text-transform: uppercase; margin: .7rem 0 .8rem; }
+.atl-sub { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 1.25rem; line-height: 1.4; color: #dfe6ec; margin: 0 0 1.2rem; max-width: 34rem; }
+.atl-stage { position: relative; background: radial-gradient(circle at 50% 40%, #22405a, #0b1b28); padding: 1rem 1rem 3.2rem; display: flex; justify-content: center; }
+.atl-svg { width: min(100%, 340px); height: auto; filter: drop-shadow(0 16px 20px rgba(0,0,0,.45)); }
+.atl-svg rect.atl-z { cursor: pointer; }
+.atl-svg rect.atl-z.on { stroke: #f2b33d; stroke-width: 6; }
+.atl-faces { position: absolute; bottom: .9rem; left: 50%; transform: translateX(-50%); display: flex; gap: .4rem; }
+.atl-faces button { font: 700 13px 'League Spartan', sans-serif; color: #fff; background: transparent; border: 1px solid rgba(255,255,255,.45); padding: .45rem .9rem; min-height: 36px; cursor: pointer; }
+.atl-faces button[aria-pressed="true"] { background: #f2b33d; border-color: #f2b33d; color: #10283a; }
+.atl-cfg { background: #f4efe6; color: #10283a; padding: clamp(1.2rem, 3vw, 2rem); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.4rem 2.2rem; }
+.atl-h { font: 800 14px 'League Spartan', sans-serif; letter-spacing: .12em; text-transform: uppercase; margin: 0 0 .6rem; }
+.atl-h small { font: 600 12px 'Mulish', sans-serif; letter-spacing: 0; text-transform: none; color: #55687a; margin-left: .4rem; }
+.atl-aide { margin: 0 0 .6rem; font-size: 14px; color: #55687a; }
+.atl-carreaux, .atl-palette, .atl-tailles, .atl-amb { display: flex; flex-wrap: wrap; gap: .45rem; }
+.atl-carreaux button { display: inline-flex; align-items: center; gap: .4rem; min-height: 40px; padding: .3rem .7rem .3rem .35rem; background: #fff; border: 1.5px solid rgba(16,40,58,.2); font: 700 14px 'League Spartan', sans-serif; color: #10283a; cursor: pointer; }
+.atl-carreaux i { width: 26px; height: 26px; border: 1px solid rgba(0,0,0,.2); display: inline-block; }
+.atl-carreaux button[aria-pressed="true"], .atl-tailles button[aria-pressed="true"] { border-color: #10283a; box-shadow: inset 0 0 0 1.5px #10283a; }
+.atl-sel { margin: .7rem 0 .45rem; font: 600 13px 'Mulish', sans-serif; color: #55687a; }
+.atl-palette button { width: 38px; height: 38px; border: 1.5px solid rgba(16,40,58,.25); cursor: pointer; padding: 0; }
+.atl-palette button[aria-pressed="true"] { outline: 3px solid #f2b33d; outline-offset: 2px; }
+.atl-amb { margin-top: .8rem; align-items: center; font-size: 13px; color: #55687a; }
+.atl-amb button { background: transparent; border: none; border-bottom: 1px solid #f2b33d; padding: .25rem .1rem; font: 600 13px 'Mulish', sans-serif; color: #10283a; cursor: pointer; min-height: 32px; }
+.atl-villes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
+.atl-ville span { display: block; font: 700 12px 'League Spartan', sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #55687a; margin-bottom: .25rem; }
+.atl-ville select, .atl-dos input { width: 100%; border-radius: 0; }
+.atl-dos { display: flex; gap: .6rem; } .atl-dos .atl-num { max-width: 6rem; }
+.atl-tailles button { min-height: 40px; min-width: 48px; padding: .3rem .7rem; background: #fff; border: 1.5px solid rgba(16,40,58,.2); font: 700 14px 'League Spartan', sans-serif; color: #10283a; cursor: pointer; }
+.atl-buy { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; border-top: 1px solid rgba(16,40,58,.15); padding-top: 1.1rem; }
+.atl-total { display: block; font: 800 32px 'League Spartan', sans-serif; }
+.atl-note { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 1.05rem; color: #55687a; }
+.atl .atl-cta { background: #f2b33d; color: #10283a; border: 2px solid #f2b33d; border-radius: 0; min-height: 48px; padding: .7rem 1.3rem; font: 800 15px 'League Spartan', sans-serif; letter-spacing: .06em; text-transform: uppercase; cursor: pointer; }
+.atl .atl-cta-nuit { background: #10283a; color: #fff; border-color: #10283a; }
+.atl-err { grid-column: 1 / -1; margin: 0; color: #b3261e; font-weight: 700; }
+@media (max-width: 760px) { .atl-band, .atl-cfg { grid-template-columns: minmax(0, 1fr); } .atl.is-open .atl-sub, .atl.is-open .atl-t { display: none; } .atl.is-open .atl-band { gap: 1rem; } .atl-band-txt { order: 2; } .atl-palette button { width: 40px; height: 40px; } }
 .mc-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .9rem; }
 .mc-card { display: grid; grid-template-columns: 64px 1fr; grid-template-rows: 1fr auto; gap: .35rem 1rem; align-items: center; padding: 1rem; border: 1px solid var(--line); background: var(--surface); color: var(--text); text-decoration: none; transition: border-color .2s ease; min-width: 0; }
 .mc-card:hover, .mc-card:focus-visible { border-color: var(--ink); }
@@ -1762,6 +1803,24 @@ body:has(.mn-side) .rt-fab { display: none !important; } /* le bouton Retoucher 
 .rx-rights-line { display: flex; flex-wrap: wrap; gap: .35rem .7rem; align-items: center; margin: -.4rem 0 .9rem; font-size: 13px; }
 .rx-right { font-weight: 700; font-size: 12.5px; white-space: nowrap; }
 .rx-artvideo-player { flex: 0 0 100%; display: block; width: 100%; max-height: 75svh; background: #000; }
+/* Vidéos verticales mobiles : le décor de la page reste visible en mode réduit. */
+.be-story-stage, .be-story-host-article { display: contents; }
+.be-story-toggle { display: none; }
+.be-story-host.is-be-story-portrait { display: flex; flex: 0 0 100%; justify-content: center; aspect-ratio: auto !important; background: transparent !important; overflow: visible !important; }
+.is-be-story-portrait .be-story-stage { position: relative; display: block; width: min(100%, 20rem, calc(67vh * var(--be-story-ratio))); width: min(100%, 20rem, calc(67svh * var(--be-story-ratio))); aspect-ratio: var(--be-story-ratio); border-radius: .7rem; overflow: hidden; background: #080d13; }
+.is-be-story-portrait .be-story-stage video[data-be-portrait-video] { position: absolute !important; inset: 0; width: 100% !important; height: 100% !important; max-height: none !important; display: block; object-fit: contain !important; background: #080d13 !important; }
+.is-be-story-portrait .be-story-toggle:not([hidden]) { position: absolute; z-index: 2; display: grid; place-items: center; top: .45rem; right: .45rem; width: 44px; height: 44px; padding: 0; color: #fff; background: #101923d9; border: 1px solid #ffffff79; border-radius: 50%; cursor: pointer; touch-action: manipulation; }
+.be-story-toggle:focus-visible { outline: 2px solid #f2b33d; outline-offset: 2px; }
+.be-story-toggle .be-story-min { display: none; }
+.be-story-toggle[aria-expanded=true] .be-story-min { display: block; }
+.be-story-toggle[aria-expanded=true] .be-story-max { display: none; }
+.is-be-story-portrait .be-story-stage.is-be-story-expanded { position: fixed !important; z-index: 2147482000; inset: 0 !important; box-sizing: border-box; margin: 0; padding: 0; border: 0; border-radius: 0; width: 100vw; max-width: none; height: 100vh; height: 100dvh; max-height: none; aspect-ratio: auto; overflow: hidden; overscroll-behavior: contain; background: #080d13; }
+.be-story-stage.is-be-story-expanded::backdrop { background: #080d13; }
+.is-be-story-expanded video[data-be-portrait-video] { box-sizing: border-box; padding: env(safe-area-inset-top, 0) env(safe-area-inset-right, 0) env(safe-area-inset-bottom, 0) env(safe-area-inset-left, 0); }
+.is-be-story-portrait .is-be-story-expanded .be-story-toggle:not([hidden]) { top: max(.6rem, env(safe-area-inset-top, 0px)); right: max(.6rem, env(safe-area-inset-right, 0px)); }
+html.be-story-lock { overflow: hidden !important; }
+body.be-story-fallback #app main { z-index: 2147481000 !important; }
+
 .rx-artvideo { margin-top: 2rem; padding: 1rem 1.2rem; border: 1px solid var(--line); border-radius: 0; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; background: var(--surface); }
 
 /* ---- une ---- */
@@ -3711,6 +3770,26 @@ html[data-decor="papier"] .art-txt { font-family: 'Source Serif 4', Georgia, ser
 /* Fiche produit en deux colonnes façon boutique premium : visuel collant, onglets, bouton or BE+ */
 @media (min-width: 900px) { .px-split > .bn-vitrine { position: sticky; top: 90px; } }
 .px-chapo { color: var(--text-2); line-height: 1.6; margin: 0 0 1.5rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+/* Fiche vêtement : galerie sous plusieurs angles, choix de couleur et de taille compacts */
+.px-galerie { flex: 1 1 440px; max-width: 620px; min-width: 0; }
+@media (min-width: 900px) { .px-split > .px-galerie { position: sticky; top: 90px; } }
+.px-galerie .bn-vitrine { touch-action: pan-y; }
+.px-nav { position: absolute; top: 50%; transform: translateY(-50%); z-index: 2; width: 44px; height: 44px; border: 0; background: rgba(255,255,255,.86); color: #10283a; font-size: 28px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 14px rgba(8,15,26,.18); }
+.px-nav-prev { left: 10px; } .px-nav-next { right: 10px; }
+.px-nav:hover, .px-nav:focus-visible { background: #fff; }
+.px-compte { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 2; background: rgba(16,40,58,.82); color: #fff; font-size: 12px; font-weight: 700; letter-spacing: .04em; padding: .3rem .65rem; white-space: nowrap; pointer-events: none; }
+.px-vues { display: flex; gap: .5rem; margin-top: .6rem; overflow-x: auto; scrollbar-width: thin; padding-bottom: 2px; }
+.px-vues button { flex: 0 0 auto; width: 72px; height: 72px; padding: 0; border: 2px solid transparent; background: var(--surface); cursor: pointer; overflow: hidden; }
+.px-vues button[aria-pressed="false"] img { opacity: .72; }
+.px-vues button:hover img { opacity: 1; }
+.px-vues img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.px-lbl { margin-bottom: .45rem; }
+.px-choix { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: 1.1rem; }
+.px-coul { width: 34px; height: 34px; border-radius: 50%; cursor: pointer; border: 2px solid; box-shadow: inset 0 0 0 2px var(--surface); padding: 0; }
+.px-taille { min-width: 46px; min-height: 42px; padding: 0 .7rem; border-radius: 0; cursor: pointer; font-size: 15px; border: 1.5px solid; }
+.px-aide { margin: 0 0 1rem; font-size: 14px; color: var(--muted); }
+.px-stock { margin: 0 0 1.1rem; padding: .7rem .9rem; background: rgba(242,179,61,.14); border-left: 4px solid #f2b33d; font-weight: 700; line-height: 1.45; }
+@media (max-width: 640px) { .px-vues button { width: 58px; height: 58px; } .px-nav { width: 38px; height: 38px; font-size: 24px; } }
 .px-ajout { background: #F2B33D; color: #10283A; border: 2px solid #F2B33D; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; }
 .px-ajout:hover, .px-ajout:focus-visible { background: #10283A; color: #fff; border-color: #10283A; }
 .px-tabs { display: flex; gap: 1.4rem; border-bottom: 1px solid var(--line); margin: .5rem 0 1rem; overflow-x: auto; }
@@ -4391,6 +4470,22 @@ html[data-decor="papier"] .art-txt { font-family: 'Source Serif 4', Georgia, ser
 .bn-une-pt { appearance: none; width: 22px; height: 3px; padding: 0; border: 0; background: rgba(255,255,255,.35); cursor: pointer; transition: background .2s, width .2s; }
 .bn-une-pt[aria-pressed="true"] { background: #F2B33D; width: 36px; }
 .bn-une-fl { appearance: none; width: 42px; height: 42px; display: grid; place-items: center; border: 1px solid rgba(255,255,255,.4); background: rgba(12,29,42,.55); color: #fff; cursor: pointer; border-radius: 50%; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+
+/* Une mobile : conserver toute la photo, y compris les visages en bord de cadre. */
+@media (max-width: 760px) {
+  .bento-item .bn-une-car { height:auto; background:#10283a; align-self:flex-start; }
+  .bento-item .bn-une-car > .bn-une { min-height:0; height:auto; background:#10283a; gap:0; transform:none; }
+  .bn-une-car .bn-une > img.zimg { position:static !important; height:auto; aspect-ratio:16/9; object-fit:contain; transform:none; filter:none; }
+  .bn-une-car .bn-une-txt { position:static; width:100%; padding:14px 16px 15px; background:#10283a; border-top:3px solid #f2b33d; }
+  .bn-une-car .bn-une-t { font-size:clamp(1.2rem,5.25vw,1.55rem); line-height:1.12; text-wrap:pretty; overflow-wrap:anywhere; }
+  .bn-une-car .bn-une-t::after { content:" →"; color:#f2b33d; }
+  .bn-une-car .bn-etiq, .bn-une-car .bn-une-d, .bn-une-car .bn-une-cta { display:none; }
+  .bn-une-car .bn-une-nav { position:static; padding:0 12px 10px; gap:8px; }
+  .bn-une-car .bn-une-pts { min-width:0; flex:1; }
+  .bn-une-car .bn-une-pt { min-width:0; }
+  .bn-une-car .bn-une-fl { flex:none; }
+}
+
 .bn-une-fl:hover, .bn-une-fl:focus-visible { background: #F2B33D; color: #10283A; border-color: #F2B33D; }
 .bn-une:hover .bn-une-cta, .bn-une:focus-visible .bn-une-cta { background: #fff; }
 .ess { width: 100%; }
@@ -5750,6 +5845,7 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
   }
 }
 </style>
+<link rel="stylesheet" href="js/portrait-video-pc.css?v=__VERSION__">
 </head>
 <body>
 <noscript>Casa Besports nécessite JavaScript pour fonctionner.</noscript>
@@ -6662,9 +6758,12 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
         <section class="rx-artvideo" aria-label="Vidéo de l’article">
           <span class="cond" style="color: var(--gold-text)">Vidéo</span>
           <sc-if value="{{art.inlineVideo}}" hint-placeholder-val="{{ false }}">
-            <video class="rx-artvideo-player" data-article-video-src="{{art.videoUrl}}" controls="controls" playsinline="playsinline" preload="metadata" aria-label="Lire la vidéo de l’article"></video>
+            <div class="be-story-host be-story-host-article" data-be-story-host=""><div class="be-story-stage" data-be-story-stage="">
+              <video data-be-portrait-video="article" class="rx-artvideo-player" data-article-video-src="{{art.videoUrl}}" controls="controls" playsinline="playsinline" preload="metadata" aria-label="Lire la vidéo de l’article"></video>
+              <button type="button" class="be-story-toggle" data-be-story-toggle="" aria-label="Agrandir le lecteur vidéo" aria-expanded="false" hidden="hidden"><svg class="be-story-max" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"></path></svg><svg class="be-story-min" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg></button>
+            </div></div>
           </sc-if>
-          <a class="btn btn-ghost" href="{{art.videoUrl}}" target="_blank" rel="noopener">Ouvrir la vidéo<sc-if value="{{art.hasVideoDur}}" hint-placeholder-val="{{ false }}"> · {{art.videoDur}}</sc-if></a>
+          <a class="btn btn-ghost" data-be-story-link="article" href="{{art.videoUrl}}" target="_blank" rel="noopener">Ouvrir la vidéo<sc-if value="{{art.hasVideoDur}}" hint-placeholder-val="{{ false }}"> · {{art.videoDur}}</sc-if></a>
         </section>
       </sc-if>
       <sc-if value="{{art.hasClubs}}" hint-placeholder-val="{{ false }}">
@@ -6755,13 +6854,16 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
 
 <!-- ================= VIDÉO ================= -->
 <sc-if value="{{isVideo}}" hint-placeholder-val="{{ false }}">
-  <section class="wrap" style="padding-top: 1.5rem; padding-bottom: 5rem">
-    <div class="cb-deep" style="position: relative; aspect-ratio: 16 / 9; background: #000; border-radius: 0; overflow: hidden">
+  <section class="wrap" data-be-story-detail-page="" style="padding-top: 1.5rem; padding-bottom: 5rem">
+    <div class="cb-deep be-story-host" data-be-story-host="" style="position: relative; aspect-ratio: 16 / 9; background: #000; border-radius: 0; overflow: hidden">
       <sc-if value="{{vidIsEmbed}}" hint-placeholder-val="{{ false }}">
         <iframe src="{{vidEmbed}}" title="{{vid.title}}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen; web-share" allowfullscreen="true" referrerpolicy="strict-origin-when-cross-origin" style="position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block"></iframe>
       </sc-if>
       <sc-if value="{{vidIsFile}}" hint-placeholder-val="{{ false }}">
-        <video src="{{vid.url}}" poster="{{vid.img}}" controls="true" playsinline="true" preload="metadata" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: #000; object-fit: contain"></video>
+        <div class="be-story-stage" data-be-story-stage="">
+          <video data-be-portrait-video="detail" src="{{vid.url}}" poster="{{vid.img}}" controls="true" playsinline="true" preload="metadata" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block; background: #000; object-fit: contain"></video>
+          <button type="button" class="be-story-toggle" data-be-story-toggle="" aria-label="Agrandir le lecteur vidéo" aria-expanded="false" hidden="hidden"><svg class="be-story-max" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"></path></svg><svg class="be-story-min" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg></button>
+        </div>
       </sc-if>
       <sc-if value="{{vidIsLink}}" hint-placeholder-val="{{ false }}">
         <a href="{{vid.url}}" target="_blank" rel="noopener" aria-label="{{vidOpenLabel}}" style="position: absolute; inset: 0; display: block; color: var(--on-acc)">
@@ -6780,7 +6882,7 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
         <div class="cond" style="font-size: 14px; color: var(--gold-text); margin-bottom: .5rem">{{vid.tag}} · <span style="color: var(--muted)">{{vid.date}}</span></div>
         <h1 class="h1 bn-casse" style="font-size: clamp(2rem, 4vw, 3.2rem); margin-bottom: 1rem">{{vid.title}}</h1>
         <p style="color: var(--text-2); line-height: 1.65; margin: 0 0 1.5rem; font-size: 1.05rem">{{vid.dek}}</p>
-        <div style="display: flex; gap: .6rem; flex-wrap: wrap"><sc-if value="{{vidHasOpen}}" hint-placeholder-val="{{ false }}"><a class="btn btn-dark" href="{{vid.url}}" target="_blank" rel="noopener">{{vidOpenLabel}}</a></sc-if><button type="button" class="btn btn-ghost" onClick="{{share}}">Partager</button></div>
+        <div style="display: flex; gap: .6rem; flex-wrap: wrap"><sc-if value="{{vidHasOpen}}" hint-placeholder-val="{{ false }}"><a class="btn btn-dark" data-be-story-link="detail" href="{{vid.url}}" target="_blank" rel="noopener">{{vidOpenLabel}}</a></sc-if><button type="button" class="btn btn-ghost" onClick="{{share}}">Partager</button></div>
       </div>
       <div style="flex: 0 1 360px; width: 100%">
         <div class="eb" style="margin-bottom: .75rem">À suivre</div>
@@ -8839,6 +8941,20 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
           <p style="font-size: 13px; color: var(--muted); margin-top: .75rem">{{ptsRule}} Les montées et descentes suivent le règlement de la ligue.</p>
         </sc-if>
         <sc-if value="{{noTable}}" hint-placeholder-val="{{ false }}"><p style="color: var(--text-2)">Compétition à élimination directe : pas de classement. Consultez les résultats et l’agenda.</p></sc-if>
+        <sc-if value="{{hasScorers}}" hint-placeholder-val="{{ false }}">
+          <div class="eb" style="margin: 2rem 0 .6rem">{{scorerTitle}}</div>
+          <div class="cl cl-bu" role="table" aria-label="{{scorerTitle}}">
+            <div class="cl-r cl-hd" role="row"><span role="columnheader">Rang</span><span role="columnheader">Joueur</span><span role="columnheader">{{scorerUnit}}</span></div>
+            <sc-for list="{{scorerRows}}" as="b" hint-placeholder-count="5">
+              <div class="cl-r {{b.podium}}" role="row">
+                <span class="cl-rk" role="cell">{{b.rank}}</span>
+                <span class="cl-tm" role="cell"><span class="cl-bu-n">{{b.joueur}}</span><sc-if value="{{b.hasTeam}}" hint-placeholder-val="{{ true }}"><button type="button" class="cl-bu-t" onClick="{{b.open}}">{{b.team}}</button></sc-if></span>
+                <span class="cl-pts" role="cell">{{b.buts}}</span>
+              </div>
+            </sc-for>
+          </div>
+          <p style="font-size: 13px; color: var(--muted); margin-top: .75rem">D’après les feuilles de match et les comptes rendus publiés.</p>
+        </sc-if>
       </sc-if>
 
       <!-- PRONOS -->
@@ -8888,9 +9004,9 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
   </section>
   <section class="wrap" style="padding-top: 2.25rem; padding-bottom: 5rem">
     <aside style="border-left:4px solid #e7aa37;background:var(--surface);padding:1rem;margin-bottom:1.75rem">
-      <strong>Les clubs de mon parcours</strong>
-      <p>Imaginez un maillot unique à partir des tissus et des fanions de vos anciens clubs du Cotentin. Décrivez votre idée et joignez des photos pour demander un devis.</p>
-      <button type="button" class="btn btn-dark" onClick="{{proposerMaillot}}">Proposer mes maillots</button>
+      <strong>Un projet pour votre équipe ?</strong>
+      <p>Pour équiper tout votre club, précisez les couleurs, les tailles et le nombre de maillots souhaité.</p>
+      <button type="button" class="btn btn-dark" onClick="{{proposerMaillot}}">Demander un devis club</button>
     </aside>
     <!-- Les collections -->
     <div class="bn-sect"><span class="bn-etiq">Les collections</span><span style="font-size: 13px; color: var(--muted)">Choisissez une collection pour l’afficher</span></div>
@@ -8930,6 +9046,78 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
           <p class="ct-note">Bientôt épuisé · numéro de série à l’intérieur du col · floqué à votre nom par l’atelier Cherwood</p>
         </div>
         <button type="button" class="ct-img" onClick="{{trailer.open}}" aria-label="Voir {{trailer.name}}"><span class="bn-cadre"><img src="{{trailer.img}}" alt="{{trailer.name}}"></span></button>
+      </section>
+    </sc-if>
+    <!-- Atelier maillot de club : maillot « Votre club, votre maillot » composé par le client (js/patchwork.js, produit patchwork-ma-ville de contenus/boutique.js).
+         Aucun logo de club : les styles avec écussons ne s’ajouteront qu’avec l’accord écrit de chaque club -->
+    <sc-if value="{{atl.show}}" hint-placeholder-val="{{ false }}">
+      <section class="atl {{atl.cls}}" id="atelier-patchwork" aria-label="Maillot de club personnalisé">
+        <div class="atl-band">
+          <div class="atl-band-txt">
+            <span class="atl-k">Atelier BE+ · Maillot personnalisé</span>
+            <span class="atl-t">Votre club, votre maillot</span>
+            <p class="atl-sub">Les couleurs de votre club, votre nom et votre numéro au dos. Créez un maillot rien que pour vous.</p>
+            <button type="button" class="btn atl-cta" onClick="{{atl.toggle}}" aria-expanded="{{atl.open}}" aria-controls="atl-atelier"><sc-if value="{{atl.open}}" hint-placeholder-val="{{ false }}">Refermer l’atelier</sc-if><sc-if value="{{atl.ferme}}" hint-placeholder-val="{{ true }}">Personnaliser mon maillot · {{atl.prix}}</sc-if></button>
+          </div>
+          <div class="atl-stage" id="atl-atelier" style="scroll-margin-top:calc(110px + env(safe-area-inset-top,0px))">
+<svg xmlns="http://www.w3.org/2000/svg" class="atl-svg" viewBox="0 0 400 500" role="img" aria-label="Aperçu de votre maillot de club">
+              <defs><clipPath id="atl-clip"><path d="M150 40 Q200 70 250 40 L330 70 L395 150 L345 195 L320 170 L320 470 Q200 485 80 470 L80 170 L55 195 L5 150 L70 70 Z"></path></clipPath>
+                <linearGradient id="atl-ombre" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".2"></stop><stop offset=".25" stop-color="#000" stop-opacity="0"></stop><stop offset=".75" stop-color="#000" stop-opacity="0"></stop><stop offset="1" stop-color="#000" stop-opacity=".22"></stop></linearGradient></defs>
+              <g clip-path="url(#atl-clip)">
+                <rect width="400" height="500" fill="{{atl.primary}}"></rect>
+                <sc-if value="{{atl.avant}}" hint-placeholder-val="{{ true }}"><path d="{{atl.pattern}}" fill="none" stroke="{{atl.trim}}" stroke-width="{{atl.patternWidth}}"></path>
+                  <path d="M80 210H320V300H80Z" fill="{{atl.primary}}"></path>
+                  <g text-anchor="middle" fill="{{atl.ink}}" font-family="League Spartan, sans-serif" font-weight="800">
+                    <text x="200" y="112" font-size="24" stroke="{{atl.primary}}" stroke-width="6" paint-order="stroke">BE<tspan fill="#f2b33d">+</tspan></text>
+                    <text x="200" y="258" font-size="{{atl.clubFont}}">{{atl.line1}}</text>
+                    <text x="200" y="281" font-size="{{atl.clubFont}}">{{atl.line2}}</text>
+                  </g></sc-if>
+                <sc-if value="{{atl.arriere}}" hint-placeholder-val="{{ false }}">
+                  <g text-anchor="middle" font-family="League Spartan, sans-serif" font-weight="800" fill="{{atl.ink}}" opacity="{{atl.dosOp}}">
+                    <text x="200" y="162" font-size="{{atl.nameFont}}">{{atl.dosNom}}</text>
+                    <text x="200" y="329" font-size="152">{{atl.dosNum}}</text>
+                  </g>
+                </sc-if>
+                <path d="M78 80L121 60 M322 80L279 60" fill="none" stroke="{{atl.trim}}" stroke-width="4"></path>
+                <path d="M-5 137L70 206 M405 137L330 206 M80 455H320" fill="none" stroke="{{atl.trim}}" stroke-width="10"></path>
+                <path d="M70 70L82 170V470M330 70L318 170V470" fill="none" stroke="#000" opacity=".18" stroke-width="3"></path>
+                <path d="M150 40Q200 105 250 40" fill="none" stroke="{{atl.trim}}" stroke-width="10"></path>
+                <rect width="400" height="500" fill="url(#atl-ombre)" pointer-events="none"></rect>
+              </g>
+              <path d="M150 40 Q200 70 250 40 L330 70 L395 150 L345 195 L320 170 L320 470 Q200 485 80 470 L80 170 L55 195 L5 150 L70 70 Z" fill="none" stroke="rgba(0,0,0,.4)" stroke-width="2" pointer-events="none"></path>
+            </svg>
+            <div class="atl-faces" role="group" aria-label="Côté du maillot"><sc-for list="{{atl.faces}}" as="fa" hint-placeholder-count="2"><button type="button" aria-pressed="{{fa.on}}" onClick="{{fa.pick}}">{{fa.label}}</button></sc-for></div>
+          </div>
+        </div>
+        <sc-if value="{{atl.open}}" hint-placeholder-val="{{ false }}">
+          <div class="atl-cfg">
+            <div class="atl-step">
+              <h3 class="atl-h">1. Votre club</h3>
+              <select aria-label="Votre club" class="field" style="width:100%" onChange="{{atl.pickClub}}"><sc-for list="{{atl.clubs}}" as="cl" hint-placeholder-count="4"><option value="{{cl.v}}" selected="{{cl.sel}}">{{cl.l}}</option></sc-for></select>
+              <sc-if value="{{atl.isCustom}}" hint-placeholder-val="{{ false }}"><input class="field" style="width:100%;margin-top:10px" aria-label="Nom de votre club" placeholder="Nom de votre club" value="{{atl.custom}}" onInput="{{atl.onCustom}}" maxlength="36"></sc-if>
+              <p class="atl-aide" style="margin-top:10px">Le nom du club apparaît sur la poitrine. Choisissez ses couleurs et le motif du maillot.</p>
+              <div class="atl-tailles" role="group" aria-label="Motif"><sc-for list="{{atl.styles}}" as="st" hint-placeholder-count="3"><button type="button" aria-pressed="{{st.on}}" onClick="{{st.pick}}">{{st.label}}</button></sc-for></div>
+            </div>
+            <div class="atl-step">
+              <h3 class="atl-h">2. Vos couleurs</h3>
+              <p class="atl-aide" style="margin-top:12px">Fond · {{atl.mainLabel}}</p><div class="atl-palette" role="group" aria-label="Fond"><sc-for list="{{atl.mainColors}}" as="co" hint-placeholder-count="12"><button type="button" aria-pressed="{{co.on}}" onClick="{{co.pick}}" title="{{co.nom}}" aria-label="{{co.nom}}" style="background: {{co.hex}}"></button></sc-for></div>
+              <p class="atl-aide" style="margin-top:12px">Détails · {{atl.trimLabel}}</p><div class="atl-palette" role="group" aria-label="Détails"><sc-for list="{{atl.trimColors}}" as="co" hint-placeholder-count="12"><button type="button" aria-pressed="{{co.on}}" onClick="{{co.pick}}" title="{{co.nom}}" aria-label="{{co.nom}}" style="background: {{co.hex}}"></button></sc-for></div>
+            </div>
+            <div class="atl-step">
+              <h3 class="atl-h">3. Au dos <small>{{atl.dosPrix}}</small></h3>
+              <div class="atl-dos"><input class="field" type="text" value="{{atl.nom}}" onInput="{{atl.onNom}}" placeholder="Nom (facultatif)" aria-label="Nom au dos" maxlength="12" autocomplete="off"><input class="field atl-num" type="text" inputmode="numeric" value="{{atl.num}}" onInput="{{atl.onNum}}" placeholder="N°" aria-label="Numéro au dos" maxlength="2"></div>
+            </div>
+            <div class="atl-step">
+              <h3 class="atl-h">4. La taille</h3>
+              <div class="atl-tailles" role="group" aria-label="Taille"><sc-for list="{{atl.tailles}}" as="ta" hint-placeholder-count="9"><button type="button" aria-pressed="{{ta.on}}" onClick="{{ta.pick}}">{{ta.label}}</button></sc-for></div>
+            </div>
+            <div class="atl-buy">
+              <div><b class="atl-total">{{atl.total}}</b><span class="atl-note">Précommande · fabriqué à Cherbourg sous 3 semaines environ</span></div>
+              <button type="button" class="btn atl-cta atl-cta-nuit" onClick="{{atl.ajouter}}">Ajouter au panier</button>
+            </div>
+            <sc-if value="{{atl.err}}" hint-placeholder-val="{{ false }}"><p class="atl-err" role="alert">{{atl.err}}</p></sc-if>
+          </div>
+        </sc-if>
       </section>
     </sc-if>
     <!-- Créations Casa : les pièces dessinées dans l’Atelier (Studio Boutique) -->
@@ -9022,42 +9210,44 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
 <!-- ================= PRODUIT ================= -->
 <sc-if value="{{isProduct}}" hint-placeholder-val="{{ false }}">
   <section class="wrap px-split" style="padding-top: 1.5rem; padding-bottom: 4rem; display: flex; flex-wrap: wrap; gap: 3rem; align-items: flex-start">
-    <div class="cb-scope-light bn-vitrine" style="flex: 1 1 440px; aspect-ratio: 1 / 1; max-width: 620px; background: {{prod.tint}}; border-radius: 0; display: flex; align-items: center; justify-content: center; position: relative">
+    <div class="px-galerie">
+    <div class="cb-scope-light bn-vitrine" style="width: 100%; aspect-ratio: 1 / 1; background: {{prod.tint}}; border-radius: 0; display: flex; align-items: center; justify-content: center; position: relative">
       <sc-if value="{{prod.isPoster}}" hint-placeholder-val="{{ false }}"><img src="assets/hero.jpg" alt="Affiche du tableau du port" style="width: 56%; aspect-ratio: 2 / 3; object-fit: cover; box-shadow: 0 24px 50px rgba(8,15,26,.4); border: 10px solid var(--surface)"></sc-if>
       <sc-if value="{{prod.hasImg}}" hint-placeholder-val="{{ false }}"><button class="be-photo" type="button" aria-label="Agrandir {{prod.name}}" aria-haspopup="dialog"><img src="{{prod.img}}" alt="{{prod.name}}"><span>Agrandir</span></button></sc-if><sc-if value="{{prod.isIcon}}" hint-placeholder-val="{{ true }}"><svg viewBox="0 0 120 120" width="68%" height="68%" aria-hidden="true"><path d="{{prod.path}}" fill="{{prod.color}}" stroke="#080f1a" stroke-opacity=".18" stroke-width="1.2" fill-rule="evenodd"></path><text x="60" y="{{prod.markY}}" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="700" font-size="{{prod.markSize}}" fill="{{prod.markColor}}">{{prod.mark}}</text><text x="60" y="{{prod.persoY}}" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="700" font-size="7" fill="{{prod.markColor}}">{{prod.persoText}}</text></svg></sc-if>
-      <span class="cond" style="position: absolute; top: 14px; left: 14px; font-size: 12px; background: {{prod.badgeBg}}; color: {{prod.badgeFg}}; padding: .35rem .6rem">{{prod.line}}</span>
       <sc-if value="{{prod.hasOverlay}}" hint-placeholder-val="{{ false }}"><span class="cond" style="position: absolute; left: 50%; top: {{prod.ovTop}}; transform: translate(-50%, -50%); font-size: clamp(18px, 2.6vw, 34px); letter-spacing: .14em; color: var(--text); white-space: nowrap; pointer-events: none">{{prod.overlayText}}</span></sc-if>
       <sc-if value="{{prod.hasBackPreview}}" hint-placeholder-val="{{ false }}"><span class="cond" style="position: absolute; right: 14px; bottom: 14px; font-size: 14px; background: var(--inv-bg); color: var(--on-inv); padding: .5rem .75rem; border-radius: 0">Dos : {{prod.backText}}</span></sc-if>
-      <sc-if value="{{prod.hasGallery}}" hint-placeholder-val="{{ false }}"><div class="be-vues"><sc-for list="{{prod.gallery}}" as="gi" hint-placeholder-count="2"><button type="button" onClick="{{gi.pick}}" aria-label="{{gi.aria}}" aria-pressed="{{gi.pressed}}" style="width: 68px; height: 68px; padding: 0; border-radius: 0; overflow: hidden; cursor: pointer; border: 3px solid {{gi.ring}}; box-shadow: 0 6px 16px rgba(0,0,0,.25)"><img src="{{gi.src}}" alt="" style="width: 100%; height: 100%; object-fit: cover"></button></sc-for></div></sc-if>
+      <sc-if value="{{prod.hasGallery}}" hint-placeholder-val="{{ false }}"><button type="button" class="px-nav px-nav-prev" onClick="{{prod.prevImg}}" aria-label="Photo précédente">‹</button><button type="button" class="px-nav px-nav-next" onClick="{{prod.nextImg}}" aria-label="Photo suivante">›</button><span class="px-compte" aria-live="polite">{{prod.vueLabel}}</span></sc-if>
+    </div>
+      <sc-if value="{{prod.hasGallery}}" hint-placeholder-val="{{ false }}"><div class="px-vues" role="group" aria-label="Photos du vêtement"><sc-for list="{{prod.gallery}}" as="gi" hint-placeholder-count="3"><button type="button" onClick="{{gi.pick}}" aria-label="{{gi.aria}}" aria-pressed="{{gi.pressed}}" title="{{gi.aria}}" style="border-color: {{gi.ring}}"><img src="{{gi.src}}" alt="" loading="lazy"></button></sc-for></div></sc-if>
     </div>
     <div style="flex: 1 1 380px">
       <div class="eb" style="margin-bottom: .4rem">{{prod.lineLong}}</div>
       <h1 class="h1" style="font-size: clamp(2.2rem, 4vw, 3.4rem); margin-bottom: .75rem">{{prod.name}}</h1>
       <div style="display: flex; align-items: baseline; gap: .75rem; margin-bottom: 1.25rem"><span class="num" style="font-size: 34px; color: var(--ink)">{{prod.priceLabel}}</span><sc-if value="{{subscribed}}" hint-placeholder-val="{{ false }}"><span class="cond" style="font-size: 14px; color: var(--success)">−10 % abonné appliqué au panier</span></sc-if></div>
-      <sc-if value="{{prod.stockLabel}}" hint-placeholder-val="{{ false }}"><p role="status" style="font-weight:800;border-left:4px solid #f2b33d;padding-left:12px">{{prod.stockLabel}}</p></sc-if>
-      <p class="px-chapo">{{prod.desc}}</p>
+      <sc-if value="{{prod.hasStockNote}}" hint-placeholder-val="{{ false }}"><p role="status" class="px-stock">{{prod.stockNote}}</p></sc-if>
+      <sc-if value="{{prod.hasChapo}}" hint-placeholder-val="{{ false }}"><p class="px-chapo">{{prod.chapo}}</p></sc-if>
 
       <sc-if value="{{prod.hasColors}}" hint-placeholder-val="{{ true }}">
-        <div class="lbl" style="margin-bottom: .5rem">Couleur : <span style="color: var(--text)">{{prod.colorName}}</span></div>
-        <div style="display: flex; gap: .5rem; margin-bottom: 1.25rem; flex-wrap: wrap">
+        <div class="lbl px-lbl">Couleur : <span style="color: var(--text)">{{prod.colorName}}</span></div>
+        <div class="px-choix">
           <sc-for list="{{prod.colors}}" as="c" hint-placeholder-count="3">
-            <button type="button" onClick="{{c.pick}}" aria-label="{{c.name}}" aria-pressed="{{c.pressed}}" style="width: 44px; height: 44px; border-radius: 50%; cursor: pointer; background: {{c.hex}}; border: 3px solid {{c.ring}}; box-shadow: inset 0 0 0 2px var(--surface)"></button>
+            <button type="button" onClick="{{c.pick}}" aria-label="{{c.name}}" aria-pressed="{{c.pressed}}" class="px-coul" title="{{c.name}}" style="background: {{c.hex}}; border-color: {{c.ring}}"></button>
           </sc-for>
         </div>
       </sc-if>
       <sc-if value="{{prod.hasSizes}}" hint-placeholder-val="{{ true }}">
-        <div class="lbl" style="margin-bottom: .5rem; flex-direction: row; justify-content: space-between">Taille <button type="button" onClick="{{toggleSizeGuide}}" style="background: none; border: 0; cursor: pointer; color: var(--gold-text); font-weight: 700; text-decoration: underline; min-height: 32px">Guide des tailles</button></div>
-        <div style="display: flex; gap: .4rem; margin-bottom: 1rem; flex-wrap: wrap">
+        <div class="lbl px-lbl" style="flex-direction: row; justify-content: space-between; align-items: center">Taille <button type="button" onClick="{{toggleSizeGuide}}" style="background: none; border: 0; cursor: pointer; color: var(--gold-text); font-weight: 700; text-decoration: underline; min-height: 32px">Guide des tailles</button></div>
+        <div class="px-choix">
           <sc-for list="{{prod.sizes}}" as="s" hint-placeholder-count="5">
-            <button type="button" onClick="{{s.pick}}" aria-pressed="{{s.pressed}}" class="num" style="min-width: 52px; min-height: 48px; border-radius: 0; cursor: pointer; font-size: 17px; background: {{s.bg}}; color: {{s.fg}}; border: 1.5px solid {{s.border}}">{{s.l}}</button>
+            <button type="button" onClick="{{s.pick}}" aria-pressed="{{s.pressed}}" class="num px-taille" style="background: {{s.bg}}; color: {{s.fg}}; border-color: {{s.border}}">{{s.l}}</button>
           </sc-for>
         </div>
         <sc-if value="{{prod.duo}}" hint-placeholder-val="{{ false }}">
-          <div class="lbl" style="margin-bottom:.5rem">Pointure</div>
-          <sc-if value="{{prod.attendTaille}}" hint-placeholder-val="{{ false }}"><p>Choisissez d’abord votre taille.</p></sc-if>
-        <div style="display: flex; gap: .4rem; margin-bottom: 1rem; flex-wrap: wrap">
+          <div class="lbl px-lbl">Pointure</div>
+          <sc-if value="{{prod.attendTaille}}" hint-placeholder-val="{{ false }}"><p class="px-aide">Choisissez d’abord votre taille.</p></sc-if>
+        <div class="px-choix">
           <sc-for list="{{prod.pointures}}" as="s" hint-placeholder-count="5">
-            <button type="button" onClick="{{s.pick}}" aria-pressed="{{s.pressed}}" class="num" style="min-width: 52px; min-height: 48px; border-radius: 0; cursor: pointer; font-size: 17px; background: {{s.bg}}; color: {{s.fg}}; border: 1.5px solid {{s.border}}">{{s.l}}</button>
+            <button type="button" onClick="{{s.pick}}" aria-pressed="{{s.pressed}}" class="num px-taille" style="background: {{s.bg}}; color: {{s.fg}}; border-color: {{s.border}}">{{s.l}}</button>
           </sc-for>
         </div>
         </sc-if>
@@ -14157,6 +14347,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 <script src="js/annuaire.js?v=__VERSION__"></script>
 <script src="js/offres.js?v=__VERSION__"></script>
 <script src="js/mur-partenaires.js?v=__VERSION__"></script>
+<script src="js/patchwork.js?v=__VERSION__"></script>
 <script src="js/profil.js?v=__VERSION__"></script>
 <script src="js/visuels.js?v=__VERSION__"></script>
 <script src="js/config.js?v=__VERSION__"></script>
@@ -14218,6 +14409,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 <script src="js/badge.js?v=__VERSION__"></script>
 <script src="js/trophees.js?v=__VERSION__"></script>
 <script src="js/app.js?v=__VERSION__"></script>
+<script src="js/portrait-video.js?v=__VERSION__"></script>
+<script src="js/portrait-video-pc.js?v=__VERSION__"></script>
 <script src="js/apropos-navire.js?v=__VERSION__"></script>
 <script src="js/apropos-immersion.js?v=__VERSION__"></script>
 <script src="js/apropos-gravure.js?v=__VERSION__"></script>

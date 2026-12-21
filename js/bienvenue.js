@@ -381,9 +381,11 @@
       if (!d.actif || vu() >= d.version) return;
       // Arrivée par un lien direct (QR code d'une affiche partenaire, offre annoncée) : la personne vient pour ça, pas pour découvrir l'appli
       try { var q2 = new URLSearchParams(location.search); if (q2.has('contact') || q2.has('offre')) return; } catch (e) {}
+      if (window.CB_LIEN_DIRECT) return;
     }
     auto = setInterval(function () {
       if (Date.now() - debut > 10 * 60 * 1000) { clearInterval(auto); return; }   // au bout de 10 min sans occasion, on laisse tomber pour cette fois
+      if (!force && window.CB_LIEN_DIRECT) { clearInterval(auto); return; }   // arrivée par le QR code d'un partenaire (adresse déjà nettoyée)
       if (!force) { var d = donnees(); if (!d.actif || vu() >= d.version) { clearInterval(auto); return; } }
       if (voieLibre()) { clearInterval(auto); setTimeout(function () { if (voieLibre()) ouvrir(0); else surveiller(force); }, 600); }
     }, 800);

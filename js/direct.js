@@ -414,6 +414,10 @@
 '.cd-unmute{position:absolute;left:10px;bottom:10px;z-index:7;width:34px;height:34px;border-radius:50%;border:0;background:rgba(5,16,26,.72);color:#fff;display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 0 0 2px var(--cd-or);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}.cd-unmute svg{width:17px;height:17px}.cd-stage:hover .cd-unmute,.cd-stage.is-ui .cd-unmute{opacity:0;pointer-events:none}' +
 '.cd-cast{position:absolute;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;background:rgba(5,16,26,.96);text-align:center;padding:1rem}.cd-cast svg{width:44px;height:44px;color:var(--cd-or)}.cd-cast b{font:800 15px/1.2 "League Spartan",sans-serif;text-transform:uppercase;letter-spacing:.05em}.cd-cast small{color:rgba(233,239,238,.7);font-size:13px}' +
 '.cd-board{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:1rem;padding:1.1rem 1rem;margin-top:1rem;background:var(--cd-nuit2);border-top:3px solid var(--cd-or)}' +
+'.cd-ens{display:flex;gap:.8rem;align-items:flex-start}.cd-ens img{width:52px;height:52px;object-fit:contain;flex:none;padding:4px}.cd-ens p{margin:.2rem 0}.cd-ens small{color:rgba(233,239,238,.65);font-size:12.5px}.cd-ens a{text-decoration:none}' +
+'.cd-hdm{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.3rem .7rem;padding-top:.7rem;border-top:1px solid var(--cd-trait);text-align:center}.cd-hdm .k{font:800 11.5px/1 "League Spartan",sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--cd-or)}.cd-hdm b{font:800 15px/1.2 "League Spartan",sans-serif;text-transform:uppercase}.cd-hdm small{font-size:12.5px;color:rgba(233,239,238,.7)}' +
+'.cd-hdm .st i{font-style:normal;opacity:.3;font-size:15px}.cd-hdm .st i.on{color:var(--cd-or);opacity:1}.cd-hdm .st i.mi{opacity:1}.cd-hdm .st i.mi{background:linear-gradient(90deg,var(--cd-or) 50%,rgba(233,239,238,.28) 50%);-webkit-background-clip:text;background-clip:text;color:transparent}' +
+'.cd-stars{display:flex;gap:.3rem}.cd-stars button{background:transparent;border:1px solid var(--cd-trait);width:44px;height:44px;font-size:24px;line-height:1;padding:0}.cd-stars button:not(.is-on){opacity:.4}.cd-stars button.is-on{color:var(--cd-or);border-color:var(--cd-or)}.cd-stars button:not([disabled]):hover{border-color:var(--cd-or)}.cd-stars button[disabled]{cursor:default}' +
 '.cd-team{display:flex;align-items:center;gap:.8rem;min-width:0}.cd-team.ext{flex-direction:row-reverse;text-align:right}.cd-team .c{display:none}.cd-team b{font:800 clamp(1rem,2.2vw,1.45rem)/1.2 "League Spartan",sans-serif;text-transform:uppercase;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-top:.1em}.cd-team small{display:block;font-size:12.5px;color:rgba(233,239,238,.65);margin-top:.3rem;line-height:1.35}' +
 '.cd-crest{flex:0 0 auto;width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:800 15px/1 "League Spartan",sans-serif;color:#fff;border:2px solid var(--cd-or);overflow:hidden;background:#000}.cd-crest img{width:100%;height:100%;object-fit:contain;background:#fff}' +
 '.cd-score{text-align:center}.cd-score b{display:block;font:900 clamp(2rem,5vw,3.2rem)/1 "League Spartan",sans-serif;letter-spacing:.06em;font-variant-numeric:tabular-nums}.cd-score span{display:inline-block;margin-top:.35rem;font:800 12px/1 "League Spartan",sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--cd-or)}' +
@@ -672,7 +676,9 @@
     $('.cd-board').innerHTML =
       '<div class="cd-team dom">' + crest(d, 'dom') + '<div style="min-width:0"><b class="l">' + esc(d.dom_nom) + '</b><b class="c">' + esc(court(d, 'dom')) + '</b><small>' + (buteurs('dom') ? '⚽ ' + buteurs('dom') : '&nbsp;') + '</small></div></div>' +
       '<div class="cd-score"><b>' + (d.statut === 'a_venir' ? 'VS' : d.score_dom + ' – ' + d.score_ext) + '</b><span class="cd-chrono2">' + esc(d.statut === 'en_direct' ? (d.periode ? d.periode + ' · ' : '') + chrono(d) : d.statut === 'pause' ? (d.periode || 'Pause') : d.statut === 'termine' ? 'Terminé' : chrono(d) || 'À venir') + '</span></div>' +
-      '<div class="cd-team ext">' + crest(d, 'ext') + '<div style="min-width:0"><b class="l">' + esc(d.ext_nom) + '</b><b class="c">' + esc(court(d, 'ext')) + '</b><small>' + (buteurs('ext') ? '⚽ ' + buteurs('ext') : '&nbsp;') + '</small></div></div>';
+      '<div class="cd-team ext">' + crest(d, 'ext') + '<div style="min-width:0"><b class="l">' + esc(d.ext_nom) + '</b><b class="c">' + esc(court(d, 'ext')) + '</b><small>' + (buteurs('ext') ? '⚽ ' + buteurs('ext') : '&nbsp;') + '</small></div></div>' +
+      (function () { var j = joueurDuMatch(); if (!j) return '';
+        return '<div class="cd-hdm"><span class="k">Joueur du match</span><b>' + esc(j.nom) + '</b>' + (j.votes ? '<span class="st" aria-label="' + virgule(j.moyenne) + ' sur 5">' + etoiles(j.moyenne) + '</span><small>' + virgule(j.moyenne) + ' / 5 · ' + j.votes + ' note' + (j.votes > 1 ? 's' : '') + (j.enCours ? ' · vote en cours' : '') + '</small>' : '<small>' + (j.pc ? 'élu par ' + j.pc + ' % du public' : 'élu par le public') + '</small>') + '</div>'; })();
   }
   // Couleurs d'équipe lisibles sur le fond bleu nuit, et toujours différentes entre les deux camps
   function couleurCamp(c) {
@@ -714,8 +720,34 @@
     p.innerHTML = S.onglet === 'fil' ? vueFil() : S.onglet === 'stats' ? vueStats() : S.onglet === 'compo' ? vueCompo() : vueInfos();
   }
   function couleurPseudo(n) { var h = 0; String(n || '').split('').forEach(function (c) { h = (h * 31 + c.charCodeAt(0)) >>> 0; }); return ['#2f6b4f', '#3a5a8c', '#7a4f8f', '#b5532f', '#2a7f8f', '#8a6d1f'][h % 6]; }
+  // Joueur du match élu par le public (sondage type « hdm ») puis noté sur 5 étoiles (sondage type « note »).
+  // Tout passe par le sondage existant (table directs_votes, aucune installation en plus) ; à la clôture de la note,
+  // la régie enregistre { moyenne, votes } dans le sondage du match, qui reste affiché après le coup de sifflet final.
+  function noteEnDirect(sd) {
+    var n = 0, t = 0; for (var i = 0; i < 5; i++) { var k = S.votes[i] || 0; n += k; t += k * (i + 1); }
+    return { moyenne: n ? Math.round(t * 10 / n) / 10 : 0, votes: n };
+  }
+  function elu(sd) {
+    if (!sd || sd.type !== 'hdm' || !Array.isArray(sd.options)) return null;
+    var best = -1, nb = 0, tot = 0; sd.options.forEach(function (o, i) { var k = S.votes[i] || 0; tot += k; if (k > nb) { nb = k; best = i; } });
+    return best < 0 ? null : { nom: sd.options[best], votes: nb, pc: tot ? Math.round(nb * 100 / tot) : 0 };
+  }
+  function joueurDuMatch() {
+    var sd = S.d && S.d.sondage; if (!sd) return null;
+    if (sd.type === 'note' && sd.joueur) { var r = sd.resultat || noteEnDirect(sd); return { nom: sd.joueur, moyenne: r.moyenne, votes: r.votes, enCours: !!sd.ouvert }; }
+    if (sd.type === 'hdm' && !sd.ouvert) { var e = elu(sd); return e ? { nom: e.nom, moyenne: 0, votes: 0, pc: e.pc, enCours: false } : null; }
+    return null;
+  }
+  function etoiles(m) { var h = ''; for (var i = 1; i <= 5; i++) h += '<i class="' + (m >= i - .25 ? 'on' : m >= i - .75 ? 'mi' : '') + '">★</i>'; return h; }
+  function virgule(x) { return String(x).replace('.', ','); }
   function vueSondage() {
     var sd = S.d.sondage; if (!sd || !sd.question || !Array.isArray(sd.options)) return '';
+    if (sd.type === 'note') {
+      var r = sd.resultat || noteEnDirect(sd), mine = S.monVote;
+      return '<div class="cd-poll cd-note"><h4>⭐ Joueur du match · ' + (sd.ouvert ? 'notez sa prestation' : 'note du public') + '</h4><p><b>' + esc(sd.joueur) + '</b>' + (sd.hdm && sd.hdm.pc ? ' <small>élu par ' + sd.hdm.pc + ' % des votants</small>' : '') + '</p>' +
+        '<div class="cd-stars" role="group" aria-label="Note sur 5">' + [1, 2, 3, 4, 5].map(function (k) { return '<button type="button" data-a="voter" data-i="' + (k - 1) + '" aria-label="' + k + ' sur 5" class="' + (mine != null && k <= mine + 1 ? 'is-on' : '') + '"' + (sd.ouvert ? '' : ' disabled') + '>★</button>'; }).join('') + '</div>' +
+        '<small style="display:block;margin-top:.45rem;opacity:.75;font-size:12.5px">' + (r.votes ? 'Moyenne ' + virgule(r.moyenne) + ' / 5 · ' + r.votes + ' note' + (r.votes > 1 ? 's' : '') : 'Soyez le premier à noter') + (mine != null ? ' · votre note : ' + (mine + 1) + ' / 5' : '') + '</small></div>';
+    }
     var tot = 0; sd.options.forEach(function (o, i) { tot += S.votes[i] || 0; });
     return '<div class="cd-poll"><h4>📊 Votre avis ' + (sd.ouvert ? '· sondage en direct' : '· sondage clos') + '</h4><p>' + esc(sd.question) + '</p>' +
       sd.options.map(function (o, i) { var n = S.votes[i] || 0, pc = tot ? Math.round(n * 100 / tot) : 0; return '<button type="button" class="cd-opt' + (S.monVote === i ? ' is-on' : '') + '" data-a="voter" data-i="' + i + '"' + (sd.ouvert ? '' : ' disabled') + '><i style="width:' + pc + '%"></i><span><span>' + esc(o) + '</span><b>' + pc + '%</b></span></button>'; }).join('') +
@@ -800,6 +832,20 @@
       ((cp.remplacants || []).length ? '<h4 style="margin-top:1.1rem">Remplaçants</h4>' + cp.remplacants.map(li).join('') : '') +
       (cp.coach ? '<p class="cd-hint" style="margin-top:.9rem">Entraîneur : <b style="color:#fff">' + esc(cp.coach) + '</b></p>' : '');
   }
+  // « Regarder ensemble » : les partenaires (bars, restaurants…) qui diffusent les matchs du Direct BE+.
+  // Champ « diffusion » de la fiche partenaire (Espace admin › Partenaires) : vide = pas affiché. Rien n'est ajouté sans leur accord.
+  function lieuxEnsemble() {
+    return (window.CASA_PARTENAIRES || []).filter(function (x) { return x && x.real !== false && x.name && String(x.diffusion || '').trim(); });
+  }
+  function vueEnsemble() {
+    var l = lieuxEnsemble(); if (!l.length) return '';
+    return '<h4 style="margin-top:1.2rem">Regarder ensemble</h4>' + l.map(function (x) {
+      var adr = String(x.adresse || '').split('\n')[0].trim();
+      var carte = adr ? 'https://www.openstreetmap.org/search?query=' + encodeURIComponent(adr) : '';
+      return '<div class="cd-card cd-ens">' + (x.logo ? '<img src="' + esc(x.logo) + '" alt="" style="background:' + esc(x.logoFond || '#fff') + '">' : '') + '<div><b>' + esc(x.name) + '</b><p>' + esc(x.diffusion) + '</p>' + (adr ? '<small>' + esc(adr) + '</small>' : '') +
+        '<div class="cd-row" style="margin-top:.45rem">' + (carte ? '<a class="cd-b sm" href="' + esc(carte) + '" target="_blank" rel="noopener">Itinéraire</a>' : '') + (x.id ? '<button type="button" class="cd-b sm" data-a="fichepart" data-id="' + esc(x.id) + '">Voir la fiche</button>' : '') + '</div></div></div>';
+    }).join('');
+  }
   function vueInfos() {
     var d = S.d, infos = S.evts.filter(function (e) { return e.type === 'info'; }).slice().reverse();
     infos.sort(function (a, b) { return (b.epingle ? 1 : 0) - (a.epingle ? 1 : 0); });
@@ -809,6 +855,7 @@
         (d.competition ? '<dt>Compétition</dt><dd>' + esc(d.competition) + '</dd>' : '') + '<dt>Discipline</dt><dd>' + esc(sportDe(d).label) + '</dd>' +
         (d.lieu ? '<dt>Lieu</dt><dd>' + esc(d.lieu) + '</dd>' : '') + (d.debut_prevu ? '<dt>Coup d’envoi</dt><dd>' + esc(quand(d.debut_prevu)) + '</dd>' : '') +
         (src ? '<dt>Diffusion</dt><dd>' + esc(src) + '</dd>' : '') + '</dl>' +
+      vueEnsemble() +
       '<h4 style="margin-top:1.2rem">Bien regarder le direct</h4><div class="cd-card"><p>⤢ <b>Plein écran</b> : la tribune et les stats restent accessibles avec le bouton du volet.<br>▣ <b>Coin d’écran</b> : le match continue dans un coin pendant que vous naviguez sur le site.<br>⧉ <b>Image dans l’image</b> : le match reste à l’écran même quand vous ouvrez une autre application (selon le téléphone).<br>HD <b>Qualité</b> : « Auto » démarre au maximum et s’adapte à votre connexion.<br>📺 <b>Sur la TV</b> : le bouton TV envoie le match sur un Chromecast, une TV Android/Google TV (depuis Chrome) ou une Apple TV / TV AirPlay (depuis l’iPhone, l’iPad ou le Mac). La tribune reste sur votre téléphone.</p></div>';
   }
 
@@ -864,7 +911,12 @@
     } else if (vu === 'sondage') {
       var sd = d.sondage || {};
       h += '<section class="cd-rgcard"><h5>Sondage en direct</h5><label>Question</label><input data-f="squestion" value="' + esc(sd.question || '') + '" placeholder="Le joueur du match ?"><label>Réponses (une par ligne, 2 à 6)</label><textarea data-f="soptions" style="min-height:90px">' + esc((sd.options || []).join('\n')) + '</textarea>' +
-        '<div class="cd-row" style="margin-top:.7rem"><button type="button" class="cd-b is-or" data-a="sondage" data-c="lancer">Lancer un nouveau sondage</button>' + (sd.id ? '<button type="button" class="cd-b" data-a="sondage" data-c="' + (sd.ouvert ? 'clore' : 'rouvrir') + '">' + (sd.ouvert ? 'Clore' : 'Rouvrir') + '</button><button type="button" class="cd-b is-dan" data-a="sondage" data-c="retirer">Retirer</button>' : '') + '</div>';
+        '<input type="hidden" data-f="stype" value=""><div class="cd-row" style="margin-top:.7rem"><button type="button" class="cd-b is-or" data-a="sondage" data-c="lancer">Lancer un nouveau sondage</button>' + (sd.id ? '<button type="button" class="cd-b" data-a="sondage" data-c="' + (sd.ouvert ? 'clore' : 'rouvrir') + '">' + (sd.ouvert ? 'Clore' : 'Rouvrir') + '</button><button type="button" class="cd-b is-dan" data-a="sondage" data-c="retirer">Retirer</button>' : '') + '</div>';
+      var el = elu(sd), jm = joueurDuMatch();
+      h += '<h5 style="margin-top:1.1rem">Joueur du match (vote du public)</h5><p class="cd-hint">1. « Préparer » remplit la question avec les buteurs, passeurs et titulaires : gardez 2 à 6 noms puis « Lancer ». 2. À la fin du match, « Clore ». 3. « Faire noter » ouvre la note sur 5 étoiles du joueur élu. 4. « Clore » enregistre la moyenne, affichée sous le score, même en replay.</p>' +
+        '<div class="cd-row"><button type="button" class="cd-b" data-a="sondage" data-c="hdm-prep">Préparer « Joueur du match »</button>' +
+        (sd.type === 'hdm' && !sd.ouvert && el ? '<button type="button" class="cd-b is-or" data-a="sondage" data-c="note">Faire noter ' + esc(el.nom) + ' sur 5</button>' : '') + '</div>' +
+        (jm ? '<p class="cd-hint" style="margin-top:.5rem">Affiché : ' + esc(jm.nom) + (jm.votes ? ' · ' + virgule(jm.moyenne) + ' / 5 (' + jm.votes + ' notes)' : '') + '</p>' : '') + '</section>';
     } else if (vu === 'reglages') {
       var s = S.src || {};
       h += '<h4>Le match</h4><label>Titre (facultatif)</label><input data-f="titre" value="' + esc(d.titre) + '"><div class="cd-row"><div><label>Discipline</label><select data-f="sport">' + opt(Object.keys(SPORTS).map(function (k) { return [k, SPORTS[k].label]; }), d.sport) + '</select></div><div><label>Coup d’envoi</label><input type="datetime-local" data-f="debut" value="' + esc(d.debut_prevu ? new Date(new Date(d.debut_prevu).getTime() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16) : '') + '"></div></div>' +
@@ -955,7 +1007,21 @@
     }
     if (a === 'sondage') {
       var c3 = el.getAttribute('data-c'), sd = d.sondage || {};
-      if (c3 === 'lancer') { var q = v('squestion').trim(), ops = v('soptions').split('\n').map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 6); if (!q || ops.length < 2) return say('Une question et au moins 2 réponses'); S.votes = {}; S.monVote = null; return ecrire({ sondage: { id: 's' + Date.now().toString(36), question: q, options: ops, ouvert: true } }).then(function () { say('Sondage lancé'); }); }
+      if (c3 === 'hdm-prep') {
+        var noms = [], aj = function (n) { n = String(n || '').replace(/^\d+\s+/, '').replace(/\s*\(C\)$/, '').trim(); if (n && noms.indexOf(n) < 0) noms.push(n); };
+        S.evts.filter(function (e) { return e.type === 'but'; }).forEach(function (e) { aj(e.joueur); aj(e.joueur2); });
+        ['dom', 'ext'].forEach(function (c) { ((d.compo && d.compo[c] && d.compo[c].titulaires) || []).forEach(function (j) { aj(j.nom); }); });
+        var qf = root.querySelector('[data-f="squestion"]'), of = root.querySelector('[data-f="soptions"]'), tf = root.querySelector('[data-f="stype"]');
+        if (qf) qf.value = 'Qui est le joueur du match ?'; if (of) of.value = noms.slice(0, 6).join('\n'); if (tf) tf.value = 'hdm';
+        return say(noms.length ? 'Vérifiez les noms (6 au plus), puis « Lancer »' : 'Écrivez 2 à 6 noms, puis « Lancer »');
+      }
+      if (c3 === 'note') {
+        var e1 = elu(sd); if (!e1) return say('Aucun vote pour le joueur du match');
+        S.votes = {}; S.monVote = null;
+        return ecrire({ sondage: { id: 's' + Date.now().toString(36), type: 'note', joueur: e1.nom, hdm: { votes: e1.votes, pc: e1.pc }, question: 'Notez la prestation de ' + e1.nom, options: ['1', '2', '3', '4', '5'], ouvert: true } }).then(function () { say('Note sur 5 ouverte'); rendrePanneauForce(); });
+      }
+      if (c3 === 'clore' && sd.type === 'note') return ecrire({ sondage: Object.assign({}, sd, { ouvert: false, resultat: noteEnDirect(sd) }) }).then(function () { say('Note enregistrée'); rendrePanneauForce(); });
+      if (c3 === 'lancer') { var q = v('squestion').trim(), ops = v('soptions').split('\n').map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 6); if (!q || ops.length < 2) return say('Une question et au moins 2 réponses'); S.votes = {}; S.monVote = null; var sty = v('stype') === 'hdm' || /joueur du match/i.test(q) ? 'hdm' : undefined; return ecrire({ sondage: Object.assign({ id: 's' + Date.now().toString(36), question: q, options: ops, ouvert: true }, sty ? { type: sty } : {}) }).then(function () { say('Sondage lancé'); }); }
       if (c3 === 'retirer') return ecrire({ sondage: null });
       return ecrire({ sondage: Object.assign({}, sd, { ouvert: c3 === 'rouvrir' }) });
     }
@@ -1334,6 +1400,7 @@
     if (a === 'emo') { var inp = $('.cd-input input'); if (inp) { inp.value += b.getAttribute('data-e'); inp.focus(); } return; }
     if (a === 'connexion') { modeMini(true); if (ctxApp.connect) ctxApp.connect(); return; }
     if (a === 'offres') { modeMini(true); if (ctxApp.offres) ctxApp.offres(); return; }
+    if (a === 'fichepart') { modeMini(true); if (app && app.go) app.go('partners', { partnerId: b.getAttribute('data-id') }); return; }
     if (a === 'partager') {
       var url = (typeof cbSiteUrl === 'function' ? cbSiteUrl() : location.origin + '/') + '?direct=' + encodeURIComponent(S.id), d = S.d;
       var titre = d.dom_nom + ' – ' + d.ext_nom + ' en direct sur BE+';

@@ -34,16 +34,19 @@ La Gazette numérique seule et la formule Papier + Numérique ne sont plus vendu
 - **Club PRO + Analyse vidéo : 27,90 € par mois ou 279 € par an.**
 - Analyse vidéo Pro seule : 19,90 € par mois ou 199 € par an (inchangé).
 - Couverture : reportage 120 €, résumé vidéo 220 €, portrait vidéo 290 €, pack saison 690 €.
+- Ajouts du 2026-12-20 (repris des premiers essais Casa, prix proposés à confirmer) : interview express 80 €, grand entretien « Masterclass » 350 €, épisode « Inside vestiaire » 350 €, communication du club 390 € par mois, recherche de sponsors 15 % du contrat signé (rien si rien n'est signé).
 
 ### Commerces et entreprises (HT, engagement d'un an)
 - Partenaire Club 39 € par mois, Or 99 €, Platinum 249 €. Tarif fondateur : −30 % la première année pour les 10 premiers.
 - À la carte : page Gazette 150 €, demi-page 90 €, « Présenté par » 120 € le mois, post Instagram 60 €, visuel 60 €, vidéo d'une minute 450 €.
+- Soirée match dans l'établissement (Direct BE+ à l'écran, habillage, annonce, « Regarder ensemble ») : 90 € HT la soirée, 690 € HT les 10 soirées (ajout du 2026-12-20).
 - Les partenaires actuels (OlistO, Le Narval, Driver50) gardent les conditions convenues avec eux.
 
 ### Collectivités, Trophées BE+, sportifs
 - Événement : demi-journée 350 € HT, journée 650 € HT, convention de saison dès 2 400 € HT par an.
+- Organisation d'un événement sportif : dès 1 500 € HT sur devis (ajout du 2026-12-20).
 - Trophées BE+ : parrain d'un trophée 300 € HT, partenaire principal 1 500 € HT, entrée 8 € TTC (gratuite pour les abonnés BE+ à l'année).
-- Sportifs : profil gratuit, CV certifié 19 €, vidéo de recrutement 79 €.
+- Sportifs : profil gratuit, CV certifié 19 €, vidéo de recrutement 79 €, suivi médiatique 129 € par mois ou 890 € la saison (ajout du 2026-12-20).
 
 ## 3. Pourquoi ces prix (temps de travail et matériel)
 

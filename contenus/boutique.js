@@ -18,6 +18,12 @@
  * }
  */
 window.CASA_PRODUITS = [
+  // Atelier maillot de club (js/patchwork.js) : le client compose son maillot dans la boutique ; patchwork: true est obligatoire.
+  // Style sans logo de club : vendable sans accord. Prix et délai à confirmer avec Cherwood.
+  { id: 'patchwork-ma-ville', line: 'casa', name: 'Maillot de club personnalisé', short: 'Votre club devant, votre nom et votre numéro au dos', price: 59, type: 'tee',
+    img: 'assets/boutique/maillot-club.svg', colors: ['marine'], sizes: ['6 ans', '8 ans', '10 ans', '12 ans', 'S', 'M', 'L', 'XL', 'XXL'], perso: 'num',
+    flag: 'Personnalisable', isNew: true, patchwork: true,
+    desc: 'Composez votre maillot de supporter avec le nom de votre club, deux couleurs et un motif. Flocage au dos en option (+8 €).' }
 ];
 
 /* ---------- Présentation de la boutique (bandeau et affiches des collections) ----------
