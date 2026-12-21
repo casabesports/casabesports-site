@@ -5216,7 +5216,39 @@
 
   // ================= NOTIFICATIONS (supabase/notifications.sql + fonction « notifications », docs/NOTIFICATIONS.md) =================
   // mode : 'tous' (tous les appareils inscrits), 'personnes' (choisies une à une) ou 'groupe' (un groupe ciblé)
-  var NF = { titre: '', texte: '', lien: '/', art: '', mode: 'tous', ids: [], groupe: '', q: '', libelle: '' };
+  var NF = { titre: '', texte: '', lien: '/', art: '', mode: 'tous', ids: [], groupe: '', q: '', libelle: '', image: null, lectureImage: false };
+  var NOTIF_IMAGE_TYPE = /^image\/(jpeg|png|webp)$/;
+  function retirerImageNotif() {
+    if (NF.image) URL.revokeObjectURL(NF.image.apercu);
+    NF.image = null;
+  }
+  function choisirImageNotif(file) {
+    if (S.busy || NF.lectureImage || !file) return;
+    if (!NOTIF_IMAGE_TYPE.test(file.type) || !file.size || file.size > 6 * 1024 * 1024) {
+      toast('Choisissez une image JPG, PNG ou WebP de 6 Mo maximum.', true); return;
+    }
+    var apercu = URL.createObjectURL(file), image = new Image();
+    NF.lectureImage = true; render();
+    image.onload = function () {
+      retirerImageNotif(); NF.image = { fichier: file, apercu: apercu, chemin: '' };
+      NF.lectureImage = false; render();
+    };
+    image.onerror = function () {
+      URL.revokeObjectURL(apercu); NF.lectureImage = false; render();
+      toast('Impossible de lire cette image.', true);
+    };
+    image.src = apercu;
+  }
+  function cheminImageNotif(image) {
+    if (!image) return Promise.resolve(undefined);
+    if (image.chemin) return Promise.resolve(image.chemin);
+    if (!A.uploadImage) return Promise.reject(new Error('Stockage non configuré'));
+    return resize(image.fichier).then(function (blob) {
+      var ext = blob.type === 'image/png' ? 'png' : blob.type === 'image/webp' ? 'webp' : 'jpg';
+      var chemin = 'images/notification-' + crypto.randomUUID() + '.' + ext;
+      return A.uploadImage(blob, chemin, { nouveau: true }).then(function () { image.chemin = chemin; return chemin; });
+    });
+  }
   // Les groupes possibles, calculés depuis la liste des abonnés (onglet Abonnés)
   function groupesNotif() {
     var g = [], subs = S.subs || [];
@@ -5268,6 +5300,7 @@
     if (!S.loaded.subs) loadSubs(); // pour choisir les destinataires
   }
   function envoyerNotif(essai) {
+    if (S.busy || NF.lectureImage) return;
     var t = NF.titre.trim();
     if (!t) { toast('Écrivez un titre', true); return; }
     var cible = essai ? null : cibleNotif();
@@ -5277,13 +5310,19 @@
       var qui = cible ? cible.ids.length + ' personne' + (cible.ids.length > 1 ? 's' : '') + ' (' + cible.libelle + ')' : 'tous les appareils inscrits (' + n + ')';
       if (!confirm('Envoyer « ' + t + ' » à ' + qui + ' maintenant ?\nUne notification envoyée ne peut pas être reprise.')) return;
     }
+    if (NF.image && (!S.notif || !S.notif.images)) { toast('Les images ne sont pas encore activées sur le serveur.', true); return; }
+    var envoi = { action: 'envoyer', titre: t, texte: NF.texte.trim(), lien: NF.lien.trim() || '/', essai: essai || undefined, personnes: cible ? cible.ids : undefined, cible: cible ? cible.libelle.slice(0, 200) : undefined };
+    var image = NF.image;
     S.busy = true; render();
-    appelNotif({ action: 'envoyer', titre: t, texte: NF.texte.trim(), lien: NF.lien.trim() || '/', essai: essai || undefined, personnes: cible ? cible.ids : undefined, cible: cible ? cible.libelle.slice(0, 200) : undefined }).then(function (r) {
+    cheminImageNotif(image).then(function (chemin) {
+      if (chemin) envoi.image = chemin;
+      return appelNotif(envoi);
+    }).then(function (r) {
       S.busy = false;
       var msg = (essai ? 'Essai envoyé à cet appareil' : 'Notification envoyée à ' + r.envoyees + ' appareil' + (r.envoyees > 1 ? 's' : '') + (cible && r.personnes != null ? ' (' + r.personnes + ' personne' + (r.personnes > 1 ? 's' : '') + ' joignable' + (r.personnes > 1 ? 's' : '') + ')' : '')) + (r.echecs ? ' · ' + r.echecs + ' échec(s)' : '') + (r.retirees ? ' · ' + r.retirees + ' appareil(s) désinscrit(s) retiré(s)' : '');
       toast(msg, !!r.echecs && !r.envoyees);
       if (r.erreurs && r.erreurs.length) console.warn('Notifications : ', r.erreurs);
-      if (!essai) { NF.titre = ''; NF.texte = ''; NF.lien = '/'; NF.art = ''; NF.mode = 'tous'; NF.ids = []; NF.groupe = ''; NF.q = ''; }
+      if (!essai) { retirerImageNotif(); NF.titre = ''; NF.texte = ''; NF.lien = '/'; NF.art = ''; NF.mode = 'tous'; NF.ids = []; NF.groupe = ''; NF.q = ''; }
       loadNotif();
     }, function (e) { S.busy = false; render(); err(e); });
   }
@@ -5345,7 +5384,8 @@
     var lim = function (v, max) { return E('span', { class: 'cba-count' }, v.length + ' / ' + max); };
     var apercu = E('div', { style: 'display:flex;gap:.7rem;align-items:flex-start;background:#1f1f1f;color:#fff;padding:.8rem .9rem;max-width:420px;font-family:system-ui,sans-serif;margin-top:.4rem' },
       E('img', { src: 'assets/app/icon-192.png', alt: '', style: 'width:38px;height:38px;flex:none' }),
-      E('div', { style: 'min-width:0' }, E('div', { style: 'font-weight:700;font-size:14px' }, NF.titre || 'Titre de la notification'), E('div', { style: 'font-size:13px;opacity:.85;line-height:1.4;margin-top:.15rem' }, NF.texte || 'Le texte apparaît ici.'), E('div', { style: 'font-size:11px;opacity:.6;margin-top:.3rem' }, 'Casa Besports · ' + location.host)));
+      E('div', { style: 'min-width:0' }, E('div', { style: 'font-weight:700;font-size:14px' }, NF.titre || 'Titre de la notification'), E('div', { style: 'font-size:13px;opacity:.85;line-height:1.4;margin-top:.15rem' }, NF.texte || 'Le texte apparaît ici.'), E('div', { style: 'font-size:11px;opacity:.6;margin-top:.3rem' }, 'Casa Besports · ' + location.host),
+        NF.image ? E('img', { src: NF.image.apercu, alt: 'Image de la notification', style: 'display:block;width:100%;max-height:180px;object-fit:contain;object-position:left center;margin-top:.55rem' }) : null));
     var maj = function () { render(); var el = root && root.querySelector('[data-nf="' + maj.k + '"]'); if (el) { el.focus(); try { el.setSelectionRange(el.value.length, el.value.length); } catch (x) {} } };
     var champ = function (k, tag, max, extra) {
       return E(tag, Object.assign({ class: 'cba-in', 'data-nf': k, value: NF[k], maxlength: max ? String(max) : null, oninput: function (e) { NF[k] = e.target.value; maj.k = k; maj(); } }, extra || {}));
@@ -5366,11 +5406,17 @@
         E('label', { class: 'cba-lbl' }, 'Titre', lim(NF.titre, 80)), champ('titre', 'input', 80, { placeholder: 'Ex. : Victoire de l’AS Cherbourg 3-1 !' }),
         E('label', { class: 'cba-lbl' }, 'Texte (facultatif)', lim(NF.texte, 160)), champ('texte', 'textarea', 160, { style: 'min-height:80px', placeholder: 'Une phrase courte. Au-delà de 2 lignes, le téléphone coupe le texte.' }),
         E('label', { class: 'cba-lbl' }, 'Page ouverte au toucher'), champ('lien', 'input', 500, { placeholder: '/ (accueil), /#/article/…, ou une adresse https://…' }),
+        d.images ? [
+          E('label', { class: 'cba-lbl', for: 'cba-notif-image' }, 'Image (facultative)'),
+          E('input', { id: 'cba-notif-image', class: 'cba-in', type: 'file', accept: 'image/jpeg,image/png,image/webp', disabled: S.busy || NF.lectureImage ? true : null, onchange: function (ev) { choisirImageNotif(ev.target.files && ev.target.files[0]); } }),
+          NF.image ? E('div', { class: 'cba-row', style: 'margin-top:.45rem' }, E('span', {}, NF.image.fichier.name), E('button', { type: 'button', class: 'cba-btn sm', disabled: S.busy || NF.lectureImage ? true : null, onclick: function () { retirerImageNotif(); render(); } }, 'Retirer l’image')) : null,
+          E('p', { style: 'font-size:13px;color:var(--muted,#666);margin:.35rem 0 0' }, NF.lectureImage ? 'Vérification de l’image…' : 'JPG, PNG ou WebP, 6 Mo maximum. Le titre et le texte restent visibles si l’appareil n’affiche pas l’image. Choisissez une image diffusable publiquement.')
+        ] : null,
         E('label', { class: 'cba-lbl' }, 'Aperçu'), apercu,
         destinatairesBloc(),
         E('div', { class: 'cba-row', style: 'margin-top:1rem' },
-          E('button', { type: 'button', class: 'cba-btn pri', disabled: S.busy || !n || !NF.titre.trim() || (cible && !cible.ids.length) ? true : null, onclick: function () { envoyerNotif(null); } }, S.busy ? 'Envoi…' : cible ? 'Envoyer à ' + cible.ids.length + ' personne' + (cible.ids.length > 1 ? 's' : '') : 'Envoyer à tous (' + n + ')'),
-          E('button', { type: 'button', class: 'cba-btn', disabled: S.busy || !moi || !NF.titre.trim() ? true : null, title: moi ? '' : 'Activez d’abord les notifications sur cet appareil', onclick: function () { envoyerNotif(moi); } }, 'M’envoyer un essai')),
+          E('button', { type: 'button', class: 'cba-btn pri', disabled: S.busy || NF.lectureImage || !n || !NF.titre.trim() || (cible && !cible.ids.length) ? true : null, onclick: function () { envoyerNotif(null); } }, S.busy ? 'Envoi…' : cible ? 'Envoyer à ' + cible.ids.length + ' personne' + (cible.ids.length > 1 ? 's' : '') : 'Envoyer à tous (' + n + ')'),
+          E('button', { type: 'button', class: 'cba-btn', disabled: S.busy || NF.lectureImage || !moi || !NF.titre.trim() ? true : null, title: moi ? '' : 'Activez d’abord les notifications sur cet appareil', onclick: function () { envoyerNotif(moi); } }, 'M’envoyer un essai')),
         moi ? null : E('p', { style: 'font-size:13px;color:var(--muted,#666);margin:.6rem 0 0' }, 'Pour recevoir un essai sur cet appareil : fermez l’espace admin, page Application › « Activer les notifications », ou la cloche de Mon espace.')),
       E('h2', { style: 'margin:1.6rem 0 .5rem' }, 'Derniers envois'),
       (d.envois || []).length ? E('table', { class: 'cba-tbl' }, E('tbody', {}, d.envois.map(function (x) {
