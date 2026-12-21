@@ -4,7 +4,8 @@ import { createMatchExpress } from './handler.mjs';
 // This endpoint independently verifies owner JWTs with Supabase Auth; workers have a separate credential.
 const env=(key:string)=>Deno.env.get(key) || '';
 const root=env('SUPABASE_URL').replace(/\/$/,'');
-const allowedProject=env('BE_MATCH_EXPRESS_STAGING_URL').replace(/\/$/,'');
+// Projet autorisé, déclaré à part : la fonction ne sert que le projet nommé ici.
+const allowedProject=(env('BE_MATCH_EXPRESS_PROJECT_URL')||env('BE_MATCH_EXPRESS_STAGING_URL')).replace(/\/$/,'');
 const anon=env('SUPABASE_ANON_KEY');
 const service=env('SUPABASE_SERVICE_ROLE_KEY');
 const owner=env('BE_MATCH_EXPRESS_OWNER_UID').toLowerCase();
@@ -12,7 +13,11 @@ const cron=env('BE_MATCH_EXPRESS_WORKER_SECRET');
 const origin=env('BE_MATCH_EXPRESS_PREVIEW_ORIGIN');
 const uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 const productionUrl='https://kexofvitykxrjknnlyvf.supabase.co';
-const configured=env('BE_MATCH_EXPRESS_STAGE')==='staging' && root!==productionUrl && root===allowedProject && /^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(root)
+// Deux clés pour la production : l'adresse du projet ET BE_MATCH_EXPRESS_STAGE=production.
+// Un projet de test ne peut pas se déclarer « production », et la production ne tourne pas en mode « staging ».
+const stage=env('BE_MATCH_EXPRESS_STAGE');
+const stageOk=root===productionUrl ? stage==='production' : stage==='staging';
+const configured=stageOk && root===allowedProject && /^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(root)
   && uuid.test(owner) && !!anon && !!service && cron.length>=32 && !!origin;
 async function rpc(cmd:string,args:Record<string,unknown>){
  const r=await fetch(root+'/rest/v1/rpc/be_match_express_queue',{method:'POST',

@@ -149,14 +149,14 @@
     async function authClient(){const A=window.CasaAuth;const c=A&&typeof A.client==='function'?await A.client():null;return c&&c.auth&&c.auth.mfa?c:null;}
     async function secure(){
       const c=await authClient();
-      if(!c){mfa.hidden=false;form.hidden=true;find('[data-control]').hidden=true;mfaText.textContent='Connecte-toi avec le compte propriétaire du projet de test pour suivre les dossiers.';return false;}
+      if(!c){mfa.hidden=false;form.hidden=true;find('[data-control]').hidden=true;mfaText.textContent='Connecte-toi avec le compte propriétaire pour suivre les dossiers.';return false;}
       const lvl=(await c.auth.mfa.getAuthenticatorAssuranceLevel()).data;
       if(lvl&&lvl.currentLevel==='aal2'){mfa.hidden=true;form.hidden=false;find('[data-control]').hidden=false;submit.disabled=paused||pending;return true;}
       const all=((await c.auth.mfa.listFactors()).data||{}).all||[];
       const ok=all.find(f=>f.factor_type==='totp'&&f.status==='verified');
       mfa.hidden=false;submit.disabled=true;form.hidden=true;find('[data-control]').hidden=true;
-      if(ok){factorId=ok.id;mfaEnroll.hidden=true;mfaCode.hidden=false;mfaText.textContent='Saisis le code de ton application d’authentification pour ouvrir le pilote.';}
-      else{mfaEnroll.hidden=false;mfaCode.hidden=true;mfaText.textContent='Le pilote est réservé au propriétaire avec double authentification. Active-la une fois sur ce compte de test.';}
+      if(ok){factorId=ok.id;mfaEnroll.hidden=true;mfaCode.hidden=false;mfaText.textContent='Saisis le code de ton application d’authentification pour ouvrir Match Express.';}
+      else{mfaEnroll.hidden=false;mfaCode.hidden=true;mfaText.textContent='Match Express est réservé au propriétaire avec double authentification. Active-la une fois sur ce compte.';}
       return false;
     }
     mfaEnroll.onclick=async()=>{
@@ -170,7 +170,7 @@
         factorId=r.data.id;mfaQr.querySelector('img').src=r.data.totp.qr_code;find('[data-mfa-secret]').textContent=r.data.totp.secret;
         mfaQr.hidden=false;mfaCode.hidden=false;mfaEnroll.hidden=true;
         mfaText.textContent='Scanne ce QR code (ou saisis la clé) dans ton application d’authentification, puis entre le code affiché.';
-      }catch{mfaText.textContent='La double authentification n’a pas pu être activée sur ce projet de test.';}
+      }catch{mfaText.textContent='La double authentification n’a pas pu être activée.';}
       finally{mfaEnroll.disabled=false;}
     };
     find('[data-mfa-verify]').onclick=async()=>{
@@ -188,6 +188,6 @@
     replay.onclick=()=>{form.reset();for(const [k,v] of Object.entries(sample)) form.elements[k].value=v;panel.hidden=true;feedback.textContent='Exemple fictif chargé. Dépose la fiche pour le tester.';};
   }
   const scan=()=>document.querySelectorAll('[data-match-express]:not([data-match-express-ready])').forEach(mount);
-  function start(){const env=window.CASA_MATCH_EXPRESS_MODE;if(!['preview','staging'].includes(env))return;live=env==='staging';scan();new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});}
+  function start(){const env=window.CASA_MATCH_EXPRESS_MODE;if(!['preview','staging','live'].includes(env))return;live=env!=='preview';scan();new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();
