@@ -172,11 +172,16 @@ window.CasaPatchwork = (function () {
   var col = function (code) { return PALETTE.find(function (p) { return p[0] === code; }) || PALETTE[0]; };
   var clair = function (hex) { var n = parseInt(hex.slice(1), 16); var r = n >> 16, g = (n >> 8) & 255, b = n & 255; return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.62; };
 
-  function clubName(p) { return (p.club === '*' ? p.custom : p.club).trim().replace(/\s+/g,' '); }
+  // Accord des clubs (décision du 21/12/2026) : seuls les clubs cochés « Accord écrit pour le maillot BE+ »
+  // dans Admin › Clubs (champ maillotAccord) sont proposés. Plus de nom de club libre. « Cotentin » = maillot sans club.
+  var NEUTRE = 'Cotentin';
+  function signes() { return (Array.isArray(window.CASA_CLUBS) ? window.CASA_CLUBS : []).filter(function (c) { return c && c.name && c.maillotAccord === true; }).map(function (c) { return String(c.name); }); }
+  function clubName(p) { var n = String(p.club || '').trim().replace(/\s+/g,' '); return n === NEUTRE || signes().indexOf(n) >= 0 ? n : ''; }
   function config(p) { return [clubName(p), styles[p.style], 'Fond ' + col(p.primary)[1], 'Détails ' + col(p.trim)[1]].join(' · '); }
   function code(p) { return ('CLUB ' + p.primary + '/' + p.trim + ' ' + styles[p.style] + ' ' + clubName(p)).slice(0,60); }
   function vm(app,X) {
     var pw = Object.assign({},DEF,app.state.patch||{});
+    if (pw.club && !clubName(pw)) pw.club = ''; // club dont l’accord a été retiré, ou ancien nom libre
     var set = function(o){ app.setState({patch:Object.assign({},pw,o,{err:o.err||''})}); };
     var prod = (X.products||[]).find(function(p){return p.id===ID;});
     if(!prod) return {show:false};
@@ -186,7 +191,7 @@ window.CasaPatchwork = (function () {
     backup.forEach(function(c){if(!ids.has(c.id))clubs.push(c);});
     var chosen=identity(clubs,pw.club);
     var logo=pw.failedLogo===chosen.logo?'':chosen.logo;
-    var names=pw.open ? Array.from(new Set(clubs.map(function(c){return c.name;}).filter(Boolean))).sort(function(a,b){return a.localeCompare(b,'fr');}):[];
+    var names=pw.open ? Array.from(new Set(signes())).sort(function(a,b){return a.localeCompare(b,'fr');}):[];
     var club=clubName(pw).toUpperCase()||'VOTRE CLUB';
     var split=club.split(' '), line1=club,line2='';
     if(club.length>17 && split.length>1){
@@ -206,7 +211,8 @@ window.CasaPatchwork = (function () {
       avant:!arriere, arriere:arriere,
       primary:col(pw.primary)[2],trim:col(pw.trim)[2],ink:ink,pattern:front,patternWidth:[5,13,46][pw.style],
       line1:line1,line2:line2,clubFont:Math.min(30,218/Math.max(line1.length,line2.length)*1.24).toFixed(1),
-      clubs:[''].concat(names,['*']).map(function(n){return {v:n,l:n==='*'?'Autre club':n||'Choisir mon club',sel:n===pw.club};}),
+      clubs:[''].concat(names,[NEUTRE]).map(function(n){return {v:n,l:n===NEUTRE?'Sans club : COTENTIN':n||'Choisir mon club',sel:n===pw.club};}),
+      accordNote: names.length ? 'Seuls les clubs partenaires qui ont donné leur accord sont proposés. Votre club n’y est pas ? Écrivez-nous.' : 'Les maillots aux noms des clubs arrivent avec l’accord de chaque club. En attendant, composez votre maillot « Cotentin ».',
       logo:logo,hasLogo:!!logo,
       logoError:function(e){
         if(!logo || e.target.getAttribute('href')!==logo)return;
@@ -220,7 +226,7 @@ window.CasaPatchwork = (function () {
         var club=e.target.value, pair=identity(clubs,club).pair||'MABL';
         set({club:club,face:'avant',primary:pair.slice(0,2),trim:pair.slice(2),failedLogo:''});
       },
-      isCustom:pw.club==='*', custom:pw.custom, onCustom:function(e){set({custom:e.target.value.slice(0,36),face:'avant'});},
+      isCustom:false, custom:pw.custom, onCustom:function(e){set({custom:e.target.value.slice(0,36),face:'avant'});},
       styles:styles.map(function(n,i){return {label:n,on:pw.style===i?'true':'false',pick:function(){set({style:i,face:'avant'});}};}),
       mainColors:palette('primary'),trimColors:palette('trim'),
       mainLabel:col(pw.primary)[1],trimLabel:col(pw.trim)[1],
@@ -234,7 +240,7 @@ window.CasaPatchwork = (function () {
       total:(prix+dos).toLocaleString('fr-FR')+' €',dosPrix:dos?'Flocage inclus (+8 €)':'Flocage facultatif (+8 €)',
       err:pw.err,
       ajouter:function(){
-        if(!clubName(pw))return set({err:'Indiquez le nom de votre club.'});
+        if(!clubName(pw))return set({err:'Choisissez votre club, ou « Sans club : COTENTIN ».'});
         if(!sizes.includes(pw.size))return set({err:'Choisissez une taille.'});
         if(prod.disponibilite==='rupture')return set({err:'Ce maillot est en rupture de stock.'});
         var perso=[pw.nom.trim().toUpperCase(),pw.num].filter(Boolean).join(' ');
