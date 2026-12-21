@@ -2310,7 +2310,8 @@ class Component extends DCLogic {
   renderVals() {
     const s = this.state;
     const D = this.data();
-    const libImgs = [['5cd343902a0b6d6a654108dee90d6fc3', 'ES Pointe-Hague'], ['38c25d93ed37833c9d08d0a1d75de3f1', 'Les Redoutables'], ['183faa9bf4b22beda6d2cb41e6b91225', 'Bénévoles TIC'], ['824fb1ca8687d16522c2ba8f05d66086', 'FCEH'], ['f2d41cc7df08eba8f5272bd4fddfac50', 'Féminines ASC'], ['4f81a4491eb301c8894c5d5d2ab04ff6', 'Blue Squad'], ['33cc6fbd406b8554971d61a0887d4a76', 'Duel des buteurs'], ['e6132a6993a0d040085ac66b6f46cf6e', 'AS Cherbourg'], ['2b8b1c873d91f86dbbe51fe32be05f69', 'Trail'], ['d75f806f46d28a0e206a30c27b8e58ad', 'Marine nationale'], ['0855c8136dcdda770cb476333ba7ad46', 'Le match du port'], ['66c390103494d9a28a5f34e10524881c', 'RCMN']].map(([id, label]) => ({ id, src: (window.ASSET_DATA[BLOB_FILES[id]] || ('assets/' + (BLOB_FILES[id] || id))), label }));
+    // Médiathèque : plus d'images d'exemple proposées par défaut (choix de l'administrateur, 2026-12-21) ; seules les photos ajoutées restent
+    const libImgs = [];
     const RXD = typeof CasaRedac !== 'undefined' ? CasaRedac.data(this, { libImgs, videos: D.videos }) : null;
     const X = this.more();
     // Compétition d'un match retrouvée par index (au lieu de parcourir la liste à chaque match et à chaque tri)
