@@ -4967,8 +4967,19 @@ class Component extends DCLogic {
         const appel = arr('appel');
         // Présentation choisie dans Espace admin › Visites À propos et Culture : « immersion » (par défaut, plein écran BE+) ou « phare » (le plan)
         // « modeApropos » (nouveau réglage) l'emporte sur l'ancien « affichage » : 'gravure' (par défaut), 'immersion' ou 'phare'
-        const pres = VA.modeApropos || VA.affichage || 'gravure';
-        const gravure = pres === 'gravure', phare = pres === 'phare', immersion = !gravure && !phare;
+        let pres = VA.modeApropos || VA.affichage || 'gravure';
+        // Essai d'une présentation sans toucher au réglage : adresse avec ?apropos=feuille (ou gravure, immersion, phare)
+        try { const q = (window.location.search.match(/[?&]apropos=(feuille|gravure|immersion|phare)/) || [])[1]; if (q) pres = q; } catch (e) {}
+        const feuille = pres === 'feuille', gravure = pres === 'gravure', phare = pres === 'phare', immersion = !gravure && !phare && !feuille;
+        // « La feuille de match » (contenus/apropos-feuille.js) : la page lue comme la feuille d'une rencontre, sans photo
+        const F = window.CASA_FEUILLE || {};
+        const fArr = (k) => (Array.isArray(F[k]) ? F[k] : []);
+        const fm = Object.assign({}, F, {
+          entete: fArr('entete'), composition: fArr('composition'), capitaine: fArr('capitaine'),
+          observations: fArr('observations').map((t) => ({ t })), domicile: F.domicile || {}, visiteur: F.visiteur || {},
+          signer: () => { try { this.go('contact', { contactSent: false }); } catch (e) {} },
+          lire: () => { try { const el = document.getElementById('abf-compo'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} }
+        });
         // La gravure de la cité face à la mer : image principale de l'À propos (ouverture de la Chronique et de l'Immersion)
         const gvSrc = VA.gravureImage || '';
         const ROM = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
@@ -4983,7 +4994,7 @@ class Component extends DCLogic {
         piliers.forEach((p, i) => { p.rom = ROM[Math.min(i, ROM.length - 1)]; });
         const imOuv = gvSrc ? { src: gvSrc, credit: VA.gravureCredit || '' } : imPhoto(0, A.photo || IMG_DEFAUT);
         return {
-          immersion, phare, gravure, gv,
+          immersion, phare, gravure, gv, feuille, fm,
           im: en ? { defiler: 'Scroll', parcours: 'The journey', raison: 'Why we exist', conviction: 'Our conviction', ensemble: 'Together', ouverture: 'Opening', manifeste: 'Manifesto', son: 'Sound' }
             : { defiler: 'Défiler', parcours: 'Le parcours', raison: 'La raison d’être', conviction: 'La conviction', ensemble: 'Ensemble', ouverture: 'Ouverture', manifeste: 'Le manifeste', son: 'Son' },
           surtitre: pick('surtitre') || 'Notre histoire', titre: pick('titre') || 'Casa Besports', soustitre: pick('soustitre') || '', intro: pick('intro') || '', hasIntro: !!pick('intro'),

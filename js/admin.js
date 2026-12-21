@@ -3464,7 +3464,7 @@
   var VISITE_SELECTS = {
     genre: [['Musée', 'Musée'], ['Patrimoine', 'Patrimoine'], ['Spectacle', 'Spectacle']],
     affichage: [['immersion', 'Immersion BE+ (plein écran bleu nuit et or)'], ['phare', 'Le phare (visite sur le plan)']],
-    modeApropos: [['gravure', 'La Chronique (autour de la gravure de la cité)'], ['immersion', 'Immersion BE+ (plein écran bleu nuit et or)'], ['phare', 'Le phare (visite sur le plan)']],
+    modeApropos: [['feuille', 'La feuille de match (sans photo, signature du visiteur)'], ['gravure', 'La Chronique (autour de la gravure de la cité)'], ['immersion', 'Immersion BE+ (plein écran bleu nuit et or)'], ['phare', 'Le phare (visite sur le plan)']],
     cadre: [['', 'Automatique'], ['suspendue', 'Cadre suspendu à un clou'], ['tableau', 'Tableau doré'], ['affiche', 'Tirage à coins en laiton']],
     ouvre: [['', 'Rien (pas de bouton)'], ['expo', 'L’exposition'], ['parcours', 'Les Escales du Cotentin'], ['concours', 'Le concours photo'], ['oeuvre', 'L’œuvre du jour'], ['lieux', 'Les lieux de culture']]
   };

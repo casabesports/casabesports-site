@@ -1,7 +1,8 @@
 /* ================================================================
    « À PROPOS » (visite du phare au défilement) ET PAGE « CULTURE » (titre et lieux de culture)
    Modifiable ici ou dans Espace admin › Contenus du site › Visites À propos et Culture.
-   - modeApropos (présentation de l'À propos) : 'gravure' = « La Chronique » autour de la gravure de la cité face à la mer (page de livre,
+   - modeApropos (présentation de l'À propos) : 'feuille' = « La feuille de match » (contenus/apropos-feuille.js, sans photo) ;
+     'gravure' = « La Chronique » autour de la gravure de la cité face à la mer (page de livre,
      planches, loupe, trois tours du rempart) ; 'immersion' = plein écran bleu nuit et or (photos en duotone) ;
      'phare' = la visite sur le plan du phare (réglages ci-dessous).
    - gravureImage : l'image principale de l'À propos (ouverture de la Chronique et de l'Immersion).
@@ -22,7 +23,7 @@
    ================================================================ */
 window.CASA_VISITES = {
   apropos: {
-    modeApropos: 'gravure',
+    modeApropos: 'feuille',
     gravureImage: 'assets/apropos/gravure-cite.jpg',
     gravureLegende: 'La cité fortifiée face à la mer, gravure ancienne',
     gravureLegendeEn: 'The fortified town facing the sea, old engraving',
