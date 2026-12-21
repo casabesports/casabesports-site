@@ -674,6 +674,8 @@ var CasaRedac = (function () {
       if (srv.fil) rx.fil = srv.fil;
       if (srv.aiLog) rx.aiLog = srv.aiLog;
     }
+    // anciennes images d'exemple de la médiathèque (ids « lib: ») : retirées même si elles avaient été enregistrées
+    rx.media = (rx.media || []).filter(function (m) { return !(m && typeof m.id === 'string' && m.id.indexOf('lib:') === 0); });
     s.rx = rx;
     return rx;
   };
