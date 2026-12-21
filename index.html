@@ -1373,6 +1373,12 @@ body:has(.mn-side) .rt-fab { display: none !important; } /* le bouton Retoucher 
 .mn-side .mn-mini .mn-sl-t { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-size: clamp(21px, 6vw, 25px); font-weight: 500; line-height: 1.5; letter-spacing: .015em; text-transform: none; color: rgba(246, 242, 233, .9); font-feature-settings: 'liga', 'dlig'; transition: color .2s; }
 .mn-side .mn-mini .mn-sl:hover .mn-sl-t { color: var(--gold-text); }
 .mn-side .mn-mini .mn-sl-a { display: none; }
+/* Les 4 liens du bas en pictogrammes (2026-12-21) : carré d'icône or + petit libellé, sur une ligne */
+.mn-side .mn-mini { grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: .5rem; }
+.mn-side .mn-mini .mn-sl { display: flex; flex-direction: column; align-items: center; gap: .45rem; padding: .3rem 0; text-align: center; }
+.mn-side .mn-mini .mn-sl-i { width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, .07); color: #f2b33d; transition: background .2s, color .2s; }
+.mn-side .mn-mini .mn-sl .mn-sl-t { font-family: var(--bn-font); font-style: normal; font-size: 10px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; line-height: 1.2; color: rgba(246, 242, 233, .85); white-space: nowrap; }
+.mn-side .mn-mini .mn-sl:hover .mn-sl-i, .mn-side .mn-mini .mn-sl:focus-visible .mn-sl-i { background: #f2b33d; color: #10283a; }
 .mn-side .mn-mini .mn-gt.mn-gt-btn { width: 100%; background: none; border: 0; margin: 0; font-family: var(--bn-font); font-style: normal; font-size: 10px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; min-height: 36px; color: var(--gold-text); text-align: left; cursor: pointer; padding: 0 0 .5rem; }
 .mn-side .mn-mini .mn-gt-btn.mn-gt:hover, .mn-side .mn-mini .mn-gt-btn.mn-gt:focus-visible { color: #fff; }
 .mn-side .mn-annonce { margin-top: auto; padding-top: 2rem; }
@@ -6200,7 +6206,7 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
       </div>
       <sc-for list="{{menuGroups}}" as="mg" hint-placeholder-count="2">
         <div class="mn-sg {{mg.cls}}"><sc-if value="{{mg.go}}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{mg.go}}" class="mn-gt mn-gt-btn">{{mg.titre}}</button></sc-if><sc-if value="{{mg.noGo}}" hint-placeholder-val="{{ true }}"><div class="mn-gt">{{mg.titre}}</div></sc-if>
-          <sc-for list="{{mg.items}}" as="n" hint-placeholder-count="4"><button type="button" onClick="{{n.go}}" class="mn-sl {{n.cls}}"><span class="mn-sl-t">{{n.label}}</span><span class="mn-sl-s">{{n.sub}}</span><span class="mn-sl-a" aria-hidden="true">→</span></button></sc-for>
+          <sc-for list="{{mg.items}}" as="n" hint-placeholder-count="4"><button type="button" onClick="{{n.go}}" class="mn-sl {{n.cls}}"><sc-if value="{{n.hasIco}}" hint-placeholder-val="{{ false }}"><span class="mn-sl-i" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{n.ico}}"></path></svg></span></sc-if><span class="mn-sl-t">{{n.label}}</span><span class="mn-sl-s">{{n.sub}}</span><span class="mn-sl-a" aria-hidden="true">→</span></button></sc-for>
         </div>
       </sc-for>
     </nav>

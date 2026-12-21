@@ -2455,7 +2455,9 @@ class Component extends DCLogic {
     // Mon badge BE+ (Espace rédaction), Trombinoscope (Espace rédaction et pied de page)
     const menuGroups = [
       { titre: 'À voir, à lire, à jouer', cls: 'mn-main', items: mapGo([['Le podcast', 'podcast', 'Émissions et réactions d’après-match'], ['Banc Tactique', 'ar:banc', 'Le tableau blanc du coach : schémas animés et exportés en vidéo'], ['Les Échappées', 'culture', 'Sport, nature et patrimoine du Cotentin'], ['Bibliothèque', 'bibliotheque', 'Livres numériques gratuits ou à acheter'], ['Ma carte', 'carte', 'Carte membre, QR code et avantages partenaires'], ['Jeux', 'jeux', 'Le quiz du bus, La Grille BE+']]) },
-      { titre: 'Casa Besports', cls: 'mn-mini', items: mapGo([['Offres', 'offers', 'Les abonnements BE+'], ['Partenaires', 'partners', 'Commerces et marques partenaires'], ['À propos', 'about', 'Notre histoire'], ['Contact', 'contact', 'Écrire à la rédaction']]) }
+      { titre: 'Casa Besports', cls: 'mn-mini', items: mapGo([['Offres', 'offers', 'Les abonnements BE+'], ['Partenaires', 'partners', 'Commerces et marques partenaires'], ['À propos', 'about', 'Notre histoire'], ['Contact', 'contact', 'Écrire à la rédaction']])
+        // Pictogrammes des 4 liens du bas (2026-12-21) : offre (étiquette), partenaires (boutique), à propos (i), contact (enveloppe)
+        .map((n, i) => Object.assign(n, { hasIco: true, ico: ['M3 12V4h8l10 10-8 8z M7.5 8.5h.01', 'M3 9l1.5-5h15L21 9 M3 9h18v11H3z M3 9a3 3 0 0 0 6 0a3 3 0 0 0 6 0a3 3 0 0 0 6 0 M10 20v-5h4v5', 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z M12 11v6 M12 7.5v.01', 'M3 5h18v14H3z M3 6l9 7 9-7'][i] })) }
     ];
     // « Toutes les rubriques » (bloc facultatif de l'accueil) reste le plan complet du site
     const planGroups = [
