@@ -66,7 +66,7 @@
     CASA_BIBLIOTHEQUE: { id: '', titre: '', auteur: '', genre: '', resume: '', pourquoi: '', img: '', format: 'PDF', pages: '', annee: '', acces: 'gratuit', prix: 0, fichier: '', fichierPrive: '', lienAchat: '', extrait: '', source: '', licence: '', lienSource: '', droitsVerifies: false, actif: true },
     CASA_QUIZ: { id: '', sport: '', question: '', bonne: '', faux1: '', faux2: '', faux3: '', explication: '', actif: true },
     CASA_RECOMPENSES: { id: '', titre: '', type: 'carte-cadeau', partenaire: '', valeur: '', description: '', conditions: '', img: '', cout: 10000, stock: 0, actif: false },
-    CASA_VIDEOS: { url: '', title: '', dek: '', tag: '', date: '', dur: '', img: '', alt: '', id: '' },
+    CASA_VIDEOS: { url: '', title: '', dek: '', format: '', tag: '', date: '', dur: '', img: '', alt: '', id: '' },
     CASA_CLUBS: { maillotAccord: false, maillotAccordLe: '', equipeClub: [], id: '', name: '', sport: 'Football', city: '', niveau: '', fondation: '', stade: '', logo: '', img: '', handi: '', handiInfos: '' },
     CASA_JOUEURS: { id: '', num: '', name: '', role: 'Attaquant', club: '', clubLabel: '', sport: '', img: '', masquer: false, statsSaisonNom: '', statsSaison: [{ k: '', v: '' }], statsPassees: [{ saison: '', k: '', v: '' }], statsSource: '', statsMaj: '' },
     CASA_ENCARTS: { id: '', partenaire: '', nom: '', img: '', site: '', texte: '', ou: 'articles', sport: '', actif: true },
@@ -2321,6 +2321,10 @@
     }
     if (S.key === 'CASA_BIBLIOTHEQUE' && (k === 'fichier' || k === 'fichierPrive')) return [lab, livreField(parent, k, k === 'fichierPrive')];
     if (k === 'audio') return [lab, audioField(parent, k)];
+    if (S.key === 'CASA_VIDEOS' && k === 'format') {
+      var fo = [['', 'Automatique (d’après le titre)']].concat((window.CB_VIDEO_FORMATS || []).map(function (f) { return [f.id, f.id]; })); if (str && !fo.some(function (o) { return o[0] === str; })) fo.push([str, str]);
+      return [lab, E('select', { class: 'cba-in', onchange: function (e) { parent[k] = e.target.value; mark(); } }, fo.map(function (o) { return E('option', { value: o[0], selected: o[0] === str || null }, o[1]); }))];
+    }
     if (S.key === 'CASA_VIDEOS' && k === 'url') return [lab, videoUrlField(parent, k)];
     if ((S.key === 'CASA_PODCAST' || S.key === 'CASA_LIVRES_AUDIO') && (k === 'video' || k === 'fondVideo')) return [lab, audioField(parent, k, 'video')];
     if (S.key === 'CASA_PODCAST' && k === 'fond') return [lab, fondStudioField(parent, k)];
@@ -3528,7 +3532,7 @@
   }
   var VIDEO_LABELS = {
     url: 'La vidéo : fichier envoyé ou lien YouTube, Vimeo, Facebook…', title: 'Titre de la vidéo', dek: 'Résumé en une phrase (facultatif)',
-    tag: 'Rubrique ou discipline (ex. Football, Interview)', date: 'Date affichée (ex. 29 novembre)', dur: 'Durée (ex. 2:35, facultatif)',
+    format: 'Format BE+ (rangée de la page Vidéos ; « Automatique » = d’après le titre)', tag: 'Discipline (ex. Football, Handball)', date: 'Date affichée (ex. 29 novembre)', dur: 'Durée (ex. 2:35, facultatif)',
     img: 'Vignette (facultatif : celle de YouTube est prise automatiquement)', alt: 'Description de la vignette (facultatif)',
     id: 'Identifiant (laissez vide : rempli automatiquement)'
   };

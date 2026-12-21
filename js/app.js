@@ -101,6 +101,27 @@ function cbNomEquipe0(n) {
     return w.charAt(0).toUpperCase() + w.slice(1);
   });
 }
+// Formats vidéo BE+ (page Vidéos, classement par catégories ; champ « format » d'une vidéo dans l'admin).
+// mots : si aucun format n'est choisi dans l'admin, la vidéo est rangée d'après son titre ou sa rubrique.
+const CB_VIDEO_FORMATS = [
+  { id: 'Inside vestiaire', court: 'Inside', mots: /vestiaire|causerie|inside|coulisse/i },
+  { id: 'Interviews', court: 'Interviews', mots: /interview|entretien|parole|raconte|«/i },
+  { id: 'Masterclass', court: 'Masterclass', mots: /masterclass|expliqu|leçon|conseil|technique/i },
+  { id: 'Banc tactique', court: 'Banc tactique', mots: /tactique|bloc bas|pressing|schéma/i },
+  { id: 'Résumés', court: 'Résumés', mots: /résumé|resume|highlight|buts? du|temps forts/i },
+  { id: 'Portraits', court: 'Portraits', mots: /portrait|parcours|destin/i },
+  { id: 'Reportages', court: 'Reportages', mots: /reportage|immersion|documentaire/i },
+  { id: 'La petite histoire locale', court: 'Petite histoire', mots: /histoire|archive|mémoire|il y a \d+ ans/i },
+  { id: 'CASAFLIX', court: 'CASAFLIX', mots: /casaflix|série|episode|épisode/i }
+];
+try { window.CB_VIDEO_FORMATS = CB_VIDEO_FORMATS; } catch (e) {}
+function cbVideoFormat(v) {
+  const f = String((v && v.format) || '').trim();
+  if (f) { const m = CB_VIDEO_FORMATS.find((x) => x.id.toLowerCase() === f.toLowerCase() || x.court.toLowerCase() === f.toLowerCase()); return m ? m.id : f; }
+  const txt = [v && v.tag, v && v.title, v && v.dek].join(' ');
+  const g = CB_VIDEO_FORMATS.find((x) => x.mots.test(String((v && v.tag) || ''))) || CB_VIDEO_FORMATS.find((x) => x.mots.test(txt));
+  return g ? g.id : 'Autres vidéos';
+}
 const CB_TITLES = { home: '', recap: 'Le récap du lundi', vestiaire: 'Le Vestiaire', jeux: 'Jeux', bibliotheque: 'La Bibliothèque', podcast: 'Le podcast', trophees: 'Les Trophées BE+', news: 'Actualités', live: 'Le Terrain', videos: 'Vidéos', disciplines: 'Clubs et disciplines', handisport: 'Handisport et sport adapté', clubs: 'Clubs', players: 'Joueurs', map: 'Autour de moi', offers: 'Abonnements', shop: 'Boutique', culture: 'Les Échappées', clubhouse: 'Club House', carte: 'Ma carte membre', meteo: 'Météo', partners: 'Partenaires', olisto: 'OlistO', about: 'À propos', work: 'Travailler avec Casa Besports', contact: 'Contact', legal: 'Informations légales', account: 'Mon espace', private: 'Mon quotidien', verifier: 'Vérification', app: 'Application', cv: 'Mon CV' };
 // Ma carte : utiliser l’icône du Café du Théâtre si son image de partage est indisponible.
 const cbCafeIcon = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAADw0lEQVR4nO2bTU8TQRjH/0tL62IrdAsqW5GUEtGERg9KjNGEcBE9GD3JVc5+B/0CevUzaLzgycDBRNSDKRdiMZg2EpJdKZbXVrcsKXgoFfal7Uy3u510+0v2sDs7+zwz88z/mX3jrl67+RzAM7iUjmY70Gxc3wFejuOa7UNTaUeA2yPAa6XycCTYKD8sI2X/QtkrUtfzAnQREOnlMTkmIj7UQ23MblJSDu+/ykhJeeI6HlG8OM5xGOc4oNZ2oa8LTx+NINLXZWMz6kc448fYlV5s5VTIG0rN9nAcpQhO34+B93vs8r9hPLw9ACHoIzqXWARjYtD0olJWQUGln3uNRAzzmoHh/R7Eh0L4uLhesy6xCA5HAoZjL958h5RVSC9hK9P3hjAaPdal4UiAqAM6SiJIsmlJy3lI2QJhXfs3/UDwfi9RvQ4SoeA4GMI8JgYwdlkgqmv3Fj7jQzyqzUrKXpGoLnEaTMl/DMemJgYxNTFIVL/MZk5FWs5j5rNkyNuj0W7cvX4eYi9PdU0z0nIeJG3zki4Ef20oSMt5xESjFtAgBH0QRgQAwOsPq/+Px8QAnkxGLV27jKIWkVjeBEnbqNLgzBcJWzm1Xr80jEa7q+7Xi6IW8epdCgphZqJaCcrZAl6+/YE78T7cGAkhRJhrzeB9Hpy0LYYrh30pnEvprdJ5ilpE8ucOZhMZbOZUkLaLeAqUKahFzC2sYW5hDQCqTonNo2iJiQE8uCUeNfqYWrbnFjKYX/xtOponc7+cVTTn0LSJ+l5AT9pEHPUklrcAAI/HB3QllW0nV3Yxm8hUPE/eKBBfqxrUEVAvSyu7hmMnbetXpJ++ZalGsl4ceyBCKkplyvPebpr6QKSabaf8aj8SsyqC1qhsOxT0N2zNUQ3HRNCMaraFYCe28w50AKsRoF8o2QWzEdAf5rG0mrPdB2ZF0KmBYWgKmPnhoilg5ocTvjEUAfWUW4eZCDApdXcElBpvv2+OZYF+4ZRTpqhwbArwfmNf17LdYlOANs1xNcobA8Mi2GIRYN4YF4kgCznfDMeeCJmv9Djicrtg9mbIqYhoiyCrabAFRZBNmBFB8zotFAErGf2rrFq4XATLX3DYDUO3w815JNYWQVbeDRrd4FpLBFmFmQiop7wRMBsBjr0YYTUNkpQ3AobSoFmZi6eAUzArgqWVoKsiQNvYgnrgiFVmI2Bv/7C1IuBcT2fV8vVt7ecw3act/dBGjGMdcCmi/dGqsH+g2z/U7A+e9dvuE2Dxv0Ea5pM7mE/u1F1uFwyJYHP4B7Pa2xCqREwqAAAAAElFTkSuQmCC';
@@ -2545,6 +2566,20 @@ class Component extends DCLogic {
     // ---------- vidéos ----------
     const lpVideos = this.loupe('videos', 'Titre, club, joueur…');
     const videos = D.videos.filter((v) => lpVideos.match([v.title, v.club, v.sport, v.cat, v.tag, v.desc, v.excerpt])).map(vidV);
+    // Classement par formats BE+ : une vidéo « à la une » (la plus récente du filtre), puis une rangée par format
+    const vfSel = s.vidFormat || '';
+    const vfAll = videos.map((v) => Object.assign(v, { format: cbVideoFormat(v) }));
+    const vfCount = (id) => vfAll.filter((v) => v.format === id).length;
+    const vfIds = CB_VIDEO_FORMATS.map((f) => f.id).concat(vfAll.some((v) => !CB_VIDEO_FORMATS.some((f) => f.id === v.format)) ? Array.from(new Set(vfAll.map((v) => v.format).filter((id) => !CB_VIDEO_FORMATS.some((f) => f.id === id)))) : []);
+    const vfShown = vfSel ? vfAll.filter((v) => v.format === vfSel) : vfAll;
+    const vfTop = vfShown[0] || null;
+    const vidFmt = {
+      chips: [{ label: 'Tout', n: String(vfAll.length), on: !vfSel, vide: false, cls: !vfSel ? 'on' : '', go: () => this.setState({ vidFormat: '' }) }]
+        .concat(vfIds.map((id) => { const n = vfCount(id); const f = CB_VIDEO_FORMATS.find((x) => x.id === id); return { label: f ? f.court : id, n: n ? String(n) : 'bientôt', on: vfSel === id, vide: !n, cls: (vfSel === id ? 'on' : '') + (n ? '' : ' vide'), go: () => { if (n) this.setState({ vidFormat: vfSel === id ? '' : id }); } }; })),
+      top: vfTop ? Object.assign({}, vfTop, { fmt: vfTop.format }) : { title: '', img: '', alt: '', tag: '', date: '', dek: '', fmt: '', open: () => {} }, hasTop: !!vfTop,
+      rangs: (vfSel ? [vfSel] : vfIds).map((id) => { const items = vfAll.filter((v) => v.format === id && v !== vfTop); return { titre: id, n: items.length, items, voir: () => this.setState({ vidFormat: id }), hasVoir: !vfSel && vfCount(id) > 4 }; }).filter((r) => r.items.length),
+      filtre: vfSel, hasFiltre: !!vfSel, effacer: () => this.setState({ vidFormat: '' })
+    };
     const curV = D.videos.find((v) => v.id === s.videoId) || D.videos[0] || EMPTY_VID;
     const curVS = cbVideoSource(curV.url);
 
@@ -4561,7 +4596,7 @@ class Component extends DCLogic {
       toggleRemind: () => { this.toggleIn('reminders', 'm-cfa-avranches', 'Rappel activé : on vous prévient avant le coup d’envoi', 'Rappel retiré'); },
       remindLabel: s.reminders.indexOf('m-cfa-avranches') >= 0 ? 'Rappel activé ✓' : 'Me le rappeler', remindBg: s.reminders.indexOf('m-cfa-avranches') >= 0 ? 'var(--inv-bg)' : 'var(--surface)', remindFg: s.reminders.indexOf('m-cfa-avranches') >= 0 ? 'var(--on-inv)' : 'var(--ink)',
       hasFeed: feed.length > 0, feed,
-      homeArticles: homeOrder.slice(0, 3), homeProducts, videos, lpVideos, hasVideosAll: D.videos.length > 3, videosVide: lpVideos.active && !videos.length, noVideos: !D.videos.length, cityDots,
+      homeArticles: homeOrder.slice(0, 3), homeProducts, videos, vidFmt, lpVideos, hasVideosAll: D.videos.length > 3, videosVide: lpVideos.active && !videos.length, noVideos: !D.videos.length, cityDots,
       q: s.q, onQ: (e) => this.setState({ q: e.target.value }), chips, newsArticles, newsEmpty: n === 0, countLabel: n + (n > 1 ? ' articles' : ' article'),
       resetNews: () => this.setState({ q: '', cat: 'Tous', premiumOnly: false, savedOnly: false }),
       togglePremiumOnly: () => this.setState({ premiumOnly: !s.premiumOnly }), premiumPressed: s.premiumOnly ? 'true' : 'false', premBg: s.premiumOnly ? 'var(--inv-bg)' : 'var(--surface)', premFg: s.premiumOnly ? 'var(--on-inv)' : 'var(--ink)',
@@ -4998,7 +5033,7 @@ class Component extends DCLogic {
         return { expo: vers('expo'), parcours: vers('parcours'), lieux: vers('lieux'), concours: vers('concours'), oeuvre: () => { const CU = this.culture(); if (CU.flat.length) this.setState({ workIdx: new Date().getDate() % CU.flat.length }); } }; })(), cuf, workOpen: !!woRaw, wo, closeWork: () => this.setState({ workIdx: null }), oeuvre, cultureHome, goCulture: () => this.go('culture'),
       hdrY: s.hdrY, showToTop: s.scrolled, toTop: () => { try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {} },
       bg, bgModes, bgColorOpts, teintes, teinteLibre, place, places, placeOpacity, placeOpen: s.placeOpen, pp, togglePlace: () => this.setState({ placeOpen: !s.placeOpen, placeIdx: X.places.indexOf(placeRaw) }), closePlace: () => this.setState({ placeOpen: false }),
-      esPart,
+      esPart, espFeatsCls: esPart.on ? 'n5' : 'n4',
       partners, partnerTiers, pboard: pBoard, partnerOpen: !!ptRaw, pt, closePartner: () => this.setState({ partnerId: null }),
       aiOpen: s.aiOpen, aiClosed: !s.aiOpen, aiAria: s.aiOpen ? 'Fermer Casa IA' : 'Ouvrir Casa IA, l’assistant', toggleAi: () => this.setState({ aiOpen: !s.aiOpen }),
       aiMode: (typeof window !== 'undefined' && window.CASA_IA_CONNECTEE && s.loggedIn) ? 'Mode connecté · sport du monde entier, sources citées' : 'Sport local à international · répond et agit sur le site',
