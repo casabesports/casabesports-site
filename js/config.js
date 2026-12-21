@@ -22,13 +22,10 @@ window.CASA_SUPABASE = {
  */
 window.CASA_IA_CONNECTEE = false;
 
+
 /*
- * PRÉPRODUCTION MATCH EXPRESS (PR #267) — À RETIRER AVANT TOUTE FUSION DANS MAIN.
- * Uniquement sur l'aperçu de branche Cloudflare ci-dessous : le site parle au projet Supabase de TEST
- * « BE+ Match Express - Test » (clé publique, faite pour être visible) et affiche le pilote dans Rédaction.
- * Sur casabesports.fr et tout autre adresse, rien ne change.
+ * BE+ MATCH EXPRESS (Rédaction › Articles, réservé à l'administrateur avec double authentification).
+ * Prépare des brouillons privés de brèves de match à partir de deux sources concordantes ; ne publie ni n'envoie rien.
+ * 'live' = actif ; supprimer la ligne pour masquer le panneau. Guide : docs/MATCH-EXPRESS-PRODUCTION.md
  */
-if (typeof location !== 'undefined' && location.hostname === 'claude-project-thread-bjcp2r.casabesports.pages.dev') {
-  window.CASA_SUPABASE = { url: 'https://ltaeexnuxvcdcllxofxm.supabase.co', anonKey: 'sb_publishable_nGMNZKe-Wn9Eb9Sz5aCsJg_BFv0pYdJ' };
-  window.CASA_MATCH_EXPRESS_MODE = 'staging';
-}
+window.CASA_MATCH_EXPRESS_MODE = 'live';
