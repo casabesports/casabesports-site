@@ -16,6 +16,8 @@
 var CasaCloud = (function () {
   'use strict';
   var GO = 1073741824, MO = 1048576;
+  // Version anglaise : dates, nombres et unités (GB, MB) suivent la langue du site ; les textes passent par contenus/anglais.js
+  var EN = !!(window.CasaLang && window.CasaLang.lang === 'en'), LOC = EN ? 'en-GB' : 'fr-FR', U = EN ? ['GB', 'MB', 'KB'] : ['Go', 'Mo', 'ko'];
   var CAT = [['match', 'Match complet'], ['entrainement', 'Entraînement'], ['compilation', 'Compilation'], ['sequence', 'Séquence de performance'], ['analyse', 'Analyse vidéo'], ['photo', 'Photo'], ['stats', 'Statistiques'], ['pdf', 'Document PDF'], ['cv', 'CV sportif'], ['programme', 'Programme d’entraînement'], ['rapport', 'Rapport de progression'], ['article', 'Article (presse, BE+)'], ['lien', 'Lien (vidéo en ligne, page…)'], ['autre', 'Autre']];
   var VIS = [
     ['prive', 'Privé', 'Vous seul.'],
@@ -25,8 +27,10 @@ var CasaCloud = (function () {
     ['lien', 'Lien temporaire', 'Toute personne qui a le lien, jusqu’à sa date de fin. Vous pouvez le retirer à tout moment.'],
     ['public', 'Profil sportif public', 'Les membres BE+ qui consultent votre profil sportif.']
   ];
-  var LIB_CAT = {}; CAT.forEach(function (c) { LIB_CAT[c[0]] = c[1]; });
-  var LIB_VIS = {}; VIS.forEach(function (v) { LIB_VIS[v[0]] = v[1]; });
+  // T() : traduit un libellé composé (version anglaise) ; sans effet en français
+  function T(s) { return window.CasaLang && window.CasaLang.t ? window.CasaLang.t(s) : s; }
+  var LIB_CAT = {}; CAT.forEach(function (c) { LIB_CAT[c[0]] = T(c[1]); });
+  var LIB_VIS = {}; VIS.forEach(function (v) { LIB_VIS[v[0]] = T(v[1]); });
   var TKEY = 'cb-cloud-transferts';
   var st = null;          // fenêtre ouverte
   var file = [];          // transferts en cours (partagés entre la fenêtre et enregistrer())
@@ -47,8 +51,8 @@ var CasaCloud = (function () {
   function appel(body) { return A().appel('cloud', body); }
   function rpc(n, p) { return db(function (c) { return c.rpc(n, p || {}); }); }
   function say(t) { if (st && st.ctx && st.ctx.say) st.ctx.say(t); else if (window.CasaCloudSay) window.CasaCloudSay(t); }
-  function taille(o) { o = Number(o) || 0; if (o >= GO) return (o / GO).toLocaleString('fr-FR', { maximumFractionDigits: o >= 100 * GO ? 0 : 1 }) + ' Go'; if (o >= MO) return Math.round(o / MO) + ' Mo'; return Math.max(1, Math.round(o / 1024)) + ' ko'; }
-  function dateFr(s, long) { if (!s) return ''; var d = new Date(String(s).length === 10 ? s + 'T12:00:00' : s); if (isNaN(d)) return ''; return d.toLocaleDateString('fr-FR', long ? { day: 'numeric', month: 'long', year: 'numeric' } : { day: 'numeric', month: 'short', year: 'numeric' }); }
+  function taille(o) { o = Number(o) || 0; if (o >= GO) return (o / GO).toLocaleString(LOC, { maximumFractionDigits: o >= 100 * GO ? 0 : 1 }) + ' ' + U[0]; if (o >= MO) return Math.round(o / MO) + ' ' + U[1]; return Math.max(1, Math.round(o / 1024)) + ' ' + U[2]; }
+  function dateFr(s, long) { if (!s) return ''; var d = new Date(String(s).length === 10 ? s + 'T12:00:00' : s); if (isNaN(d)) return ''; return d.toLocaleDateString(LOC, long ? { day: 'numeric', month: 'long', year: 'numeric' } : { day: 'numeric', month: 'short', year: 'numeric' }); }
   function duree(s) { s = Math.round(Number(s) || 0); if (!s) return ''; var h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = s % 60; return (h ? h + ' h ' + (m < 10 ? '0' : '') + m : m + ':' + (x < 10 ? '0' : '') + x); }
   function saisonDe(s) { var d = s ? new Date(String(s).length === 10 ? s + 'T12:00:00' : s) : new Date(); if (isNaN(d)) d = new Date(); var y = d.getFullYear(); return d.getMonth() >= 6 ? y + '-' + (y + 1) : (y - 1) + '-' + y; }
   function norm(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
@@ -342,12 +346,12 @@ var CasaCloud = (function () {
       var prix = o.surDevis ? null : Number(o[per] || 0), dispo = o.surDevis || prix > 0;
       var deja = q > 0 && Number(o.go) * GO <= q && !o.surDevis;
       return el('div', { class: 'bcl-offre' + (dispo ? '' : ' is-off') },
-        el('b', { class: 'bcl-go' }, o.surDevis ? 'Club' : (o.go >= 1000 ? (o.go / 1000) + ' To' : o.go + ' Go')),
+        el('b', { class: 'bcl-go' }, o.surDevis ? 'Club' : (o.go >= 1000 ? (o.go / 1000) + (EN ? ' TB' : ' To') : o.go + ' ' + U[0])),
         el('span', { class: 'bcl-on' }, o.name),
-        el('span', { class: 'bcl-prix' }, o.surDevis ? 'Sur devis' : prix > 0 ? prix.toLocaleString('fr-FR', { minimumFractionDigits: 2 }) + ' €' + (per === 'mois' ? ' / mois' : per === 'an' ? ' / an' : ' une fois') : 'Non proposé ainsi'),
+        el('span', { class: 'bcl-prix' }, o.surDevis ? 'Sur devis' : prix > 0 ? prix.toLocaleString(LOC, { minimumFractionDigits: 2 }) + ' €' + (per === 'mois' ? ' / mois' : per === 'an' ? ' / an' : ' une fois') : 'Non proposé ainsi'),
         el('ul', null, (o.perks || []).filter(Boolean).map(function (p) { return el('li', null, p); })),
         o.surDevis ? el('button', { type: 'button', class: 'bcl-btn', onclick: function () { fermer(); if (window.CasaCloudContact) window.CasaCloudContact('Pack club BE+ Cloud'); } }, 'Demander un devis')
-          : dispo ? el('button', { type: 'button', class: 'bcl-btn' + (deja ? '' : ' pri'), onclick: function (ev) { payer(o, per, ev.currentTarget); } }, deja ? 'Déjà inclus' : q > 0 ? 'Passer à ' + o.go + ' Go' : 'Choisir') : null);
+          : dispo ? el('button', { type: 'button', class: 'bcl-btn' + (deja ? '' : ' pri'), onclick: function (ev) { payer(o, per, ev.currentTarget); } }, deja ? 'Déjà inclus' : q > 0 ? 'Passer à ' + o.go + ' ' + U[0] : 'Choisir') : null);
     })));
     add(w, el('p', { class: 'bcl-muted' }, 'Paiement sécurisé par Stripe. L’abonnement se gère ou se résilie à tout moment dans Mon espace. En changeant de capacité, pensez à résilier l’ancienne formule. Vos fichiers restent à vous : en cas d’arrêt, vous pouvez tout télécharger.'));
     return w;
@@ -636,8 +640,8 @@ var CasaCloud = (function () {
     var corps = el('div', { class: 'bcl-form bcl-det' },
       el('div', { class: 'bcl-dh' }, el('h2', null, f.nom), el('button', { type: 'button', class: 'bcl-x2', 'aria-label': 'Fermer', onclick: fermerModal }, '✕')),
       lecteur,
-      el('p', { class: 'bcl-muted' }, [LIB_CAT[f.categorie], f.url ? domaine(f.url) : taille(f.taille), f.duree_s ? duree(f.duree_s) : '', f.largeur ? f.largeur + '×' + f.hauteur : '', 'ajouté le ' + dateFr(f.cree_le)].filter(Boolean).join(' · ')),
-      (f.tags_auto || []).length || (f.tags || []).length ? el('div', { class: 'bcl-tags' }, (f.tags || []).map(function (t) { return el('i', null, t); }), (f.tags_auto || []).map(function (t) { return el('i', { class: 'auto', title: 'Étiquette automatique' }, t); })) : null,
+      el('p', { class: 'bcl-muted' }, [LIB_CAT[f.categorie], f.url ? domaine(f.url) : taille(f.taille), f.duree_s ? duree(f.duree_s) : '', f.largeur ? f.largeur + '×' + f.hauteur : '', T('ajouté le ' + dateFr(f.cree_le))].filter(Boolean).join(' · ')),
+      (f.tags_auto || []).length || (f.tags || []).length ? el('div', { class: 'bcl-tags' }, (f.tags || []).map(function (t) { return el('i', null, t); }), (f.tags_auto || []).map(function (t) { return el('i', { class: 'auto', title: 'Étiquette automatique' }, T(t)); })) : null,
       el('div', { class: 'bcl-actions' },
         f.url ? el('a', { class: 'bcl-btn pri', href: f.url, target: '_blank', rel: 'noopener noreferrer' }, f.categorie === 'article' ? 'Lire l’article ↗' : 'Ouvrir le lien ↗')
           : el('button', { type: 'button', class: 'bcl-btn', onclick: function () { charger(true); } }, '⬇ Télécharger'),
@@ -648,7 +652,7 @@ var CasaCloud = (function () {
         !proprio ? el('button', { type: 'button', class: 'bcl-btn dan', onclick: function () { signaler(f); } }, 'Signaler') : null));
     if (proprio && !f.supprime_le && f.statut === 'pret') {
       var form = champsClassement(f);
-      add(corps, el('details', { class: 'bcl-dt', open: true }, el('summary', null, 'Classement'), form.el,
+      add(corps, el('details', { class: 'bcl-dt', open: true }, el('summary', null, EN ? 'Filing' : 'Classement'), form.el,
         el('button', { type: 'button', class: 'bcl-btn pri', onclick: function () { var v = form.lire(); majFiche(f, v).then(function (n) { f = n; say('Classement enregistré.'); dessiner(); }, function (e) { say(messageErreur(e)); }); } }, 'Enregistrer')));
       var resume = el('summary', null, 'Partage et confidentialité · ' + LIB_VIS[f.visibilite]);
       add(corps, el('details', { class: 'bcl-dt', open: f.visibilite !== 'prive' }, resume, partage(f, function (v) { resume.textContent = 'Partage et confidentialité · ' + LIB_VIS[v]; })));
@@ -720,7 +724,7 @@ var CasaCloud = (function () {
           (n || []).forEach(function (x) { st.noms[x.user_id] = x.nom; });
           liste.innerHTML = '';
           if (!p.length) add(liste, el('li', { class: 'bcl-muted' }, 'Personne pour l’instant.'));
-          p.forEach(function (x) { add(liste, el('li', null, (st.noms[x.pour] || 'Membre') + ' · ' + (x.role === 'recruteur' ? 'recruteur vérifié' : 'accès nominatif') + (x.fin ? ' · jusqu’au ' + dateFr(x.fin) : '') + ' ',
+          p.forEach(function (x) { add(liste, el('li', null, (st.noms[x.pour] || 'Membre') + ' · ' + T(x.role === 'recruteur' ? 'recruteur vérifié' : 'accès nominatif') + (x.fin ? ' · ' + T('jusqu’au ' + dateFr(x.fin)) : '') + ' ',
             el('button', { type: 'button', class: 'bcl-lnk', onclick: function () { db(function (c) { return c.from('cloud_partages').delete().eq('id', x.id); }).then(charger); } }, 'Retirer'))); });
         });
       });
@@ -761,7 +765,7 @@ var CasaCloud = (function () {
       db(function (c) { return c.from('cloud_liens').select('*').eq('fichier_id', f.id).order('cree_le', { ascending: false }); }).then(function (l) {
         liste.innerHTML = '';
         (l || []).forEach(function (x) { var vivant = !x.revoque && new Date(x.fin) > new Date() && (!x.max_vues || x.vues < x.max_vues);
-          add(liste, el('li', null, (vivant ? 'Actif' : 'Terminé') + ' · jusqu’au ' + new Date(x.fin).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + ' · ' + x.vues + (x.max_vues ? '/' + x.max_vues : '') + ' ouverture(s) ',
+          add(liste, el('li', null, T(vivant ? 'Actif' : 'Terminé') + ' · ' + T('jusqu’au ' + new Date(x.fin).toLocaleString(LOC, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })) + ' · ' + x.vues + (x.max_vues ? '/' + x.max_vues : '') + (EN ? ' opening(s) ' : ' ouverture(s) '),
             vivant ? el('button', { type: 'button', class: 'bcl-lnk', onclick: function () { db(function (c) { return c.from('cloud_liens').update({ revoque: true }).eq('token', x.token); }).then(charger); } }, 'Retirer') : null)); });
       });
     }
@@ -772,7 +776,7 @@ var CasaCloud = (function () {
           charger();
           var copie = function () { return navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(r.url) : Promise.reject(); };
           if (navigator.share) navigator.share({ title: f.nom, url: r.url }).catch(function () { copie().then(function () { say('Lien copié.'); }, function () { prompt('Copiez ce lien :', r.url); }); });
-          else copie().then(function () { say('Lien copié : il marche jusqu’au ' + new Date(r.fin).toLocaleString('fr-FR') + '.'); }, function () { prompt('Copiez ce lien :', r.url); });
+          else copie().then(function () { say('Lien copié : il marche jusqu’au ' + new Date(r.fin).toLocaleString(LOC) + '.'); }, function () { prompt('Copiez ce lien :', r.url); });
         }, function (e) { say(messageErreur(e)); });
       } }, 'Créer un lien')), liste);
     return w;
@@ -796,7 +800,7 @@ var CasaCloud = (function () {
     var e = st.etat || {}, w = el('div', { class: 'bcl-stack' });
     var p = e.quota ? Math.min(100, e.utilise / e.quota * 100) : 0;
     add(w, el('section', { class: 'bcl-hero' }, el('span', { class: 'bcl-k' }, 'Espace utilisé'),
-      el('h1', null, taille(e.utilise) + ' sur ' + (e.quota ? taille(e.quota) : '0 Go')),
+      el('h1', null, taille(e.utilise) + (EN ? ' of ' : ' sur ') + (e.quota ? taille(e.quota) : '0 ' + U[0])),
       el('i', { class: 'bcl-pb big' }, el('u', { style: 'width:' + p.toFixed(1) + '%' })),
       el('p', null, e.quota ? (e.nb || 0) + ' fichier(s) · ' + taille(Math.max(0, e.quota - e.utilise)) + ' libres' + (e.corbeille ? ' · ' + e.corbeille + ' dans la corbeille (comptés)' : '') : 'Votre espace n’est pas ouvert.')));
     var parType = {}; st.fichiers.forEach(function (f) { parType[f.categorie] = (parType[f.categorie] || 0) + f.taille + f.miniature_taille; });
@@ -806,7 +810,7 @@ var CasaCloud = (function () {
     if (gros.length) add(w, el('div', { class: 'bcl-card' }, el('h3', null, 'Les fichiers les plus volumineux'), el('ul', { class: 'bcl-ul' }, gros.map(function (f) { return el('li', null, el('button', { type: 'button', class: 'bcl-lnk', onclick: function () { detail(f); } }, f.nom), ' · ' + taille(f.taille) + (f.supprime_le ? ' (corbeille)' : '')); }))));
     add(w, el('div', { class: 'bcl-card' }, el('h3', null, 'Mes accès'), (e.acces || []).length ? el('ul', { class: 'bcl-ul' }, e.acces.map(function (a) {
       var src = { abonnement: 'Abonnement', achat: 'Achat', admin: 'Offert par BE+', promo: 'Code promo', essai: 'Essai gratuit', club: 'Pack club' }[a.source] || a.source;
-      return el('li', null, src + ' · ' + taille(a.quota) + (a.fin ? (a.valide ? ' · jusqu’au ' : ' · terminé le ') + dateFr(a.fin) : '') + (a.valide ? '' : a.statut !== 'actif' ? ' · ' + a.statut : ' · inactif'));
+      return el('li', null, T(src) + ' · ' + taille(a.quota) + (a.fin ? ' · ' + T((a.valide ? 'jusqu’au ' : 'terminé le ') + dateFr(a.fin)) : '') + (a.valide ? '' : ' · ' + T(a.statut !== 'actif' ? a.statut : 'inactif')));
     })) : el('p', { class: 'bcl-muted' }, 'Aucun accès pour le moment.'), el('p', { class: 'bcl-muted' }, 'Votre capacité est la plus grande de vos accès en cours. Gérer ou résilier un abonnement : Mon espace › Abonnement.')));
     add(w, el('h2', { class: 'bcl-h2' }, 'Augmenter ma capacité'));
     add(w, offres());
@@ -826,7 +830,7 @@ var CasaCloud = (function () {
       j.innerHTML = ''; var noms = {}; st.fichiers.forEach(function (f) { noms[f.id] = f.nom; });
       var A2 = { depot: 'Dépôt', ouverture: 'Ouvert par une personne autorisée', telechargement: 'Téléchargé', lien: 'Lien temporaire créé', 'lien-ouvert': 'Ouvert par lien temporaire', partage: 'Partage modifié', suppression: 'Effacé', export: 'Export de mes données', admin: 'Action de l’équipe BE+', essai: 'Essai ouvert', code: 'Code utilisé' };
       if (!l || !l.length) add(j, el('li', { class: 'bcl-muted' }, 'Rien pour l’instant.'));
-      (l || []).forEach(function (x) { add(j, el('li', null, el('b', null, new Date(x.le).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })), ' ' + (A2[x.action] || x.action) + (x.fichier_id && noms[x.fichier_id] ? ' · ' + noms[x.fichier_id] : '') + (x.par && x.par !== moi() && st.noms[x.par] ? ' · ' + st.noms[x.par] : '') + (x.detail && x.action !== 'admin' ? ' · ' + x.detail : ''))); });
+      (l || []).forEach(function (x) { add(j, el('li', null, el('b', null, new Date(x.le).toLocaleString(LOC, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })), ' ' + T(A2[x.action] || x.action) + (x.fichier_id && noms[x.fichier_id] ? ' · ' + noms[x.fichier_id] : '') + (x.par && x.par !== moi() && st.noms[x.par] ? ' · ' + st.noms[x.par] : '') + (x.detail && x.action !== 'admin' ? ' · ' + T(x.action === 'partage' ? x.detail.replace(/[a-z]+/g, function (k) { return LIB_VIS[k] || k; }) : x.detail) : ''))); });
     }, function () { j.innerHTML = ''; });
     add(w, el('details', { class: 'bcl-card bcl-dt' }, el('summary', null, 'Journal des accès'), j));
     // mes données
@@ -928,7 +932,7 @@ var CasaCloud = (function () {
     }) : Promise.reject(new Error('Service indisponible.'));
     p.then(function (r) {
       w.innerHTML = '';
-      add(w, el('h1', { class: 'bcl-h1' }, r.nom), el('p', { class: 'bcl-muted' }, [LIB_CAT[r.categorie], taille(r.taille), r.date_evt ? dateFr(r.date_evt, true) : '', 'lien valable jusqu’au ' + new Date(r.fin).toLocaleString('fr-FR')].filter(Boolean).join(' · ')));
+      add(w, el('h1', { class: 'bcl-h1' }, r.nom), el('p', { class: 'bcl-muted' }, [LIB_CAT[r.categorie], taille(r.taille), r.date_evt ? dateFr(r.date_evt, true) : '', 'lien valable jusqu’au ' + new Date(r.fin).toLocaleString(LOC)].filter(Boolean).join(' · ')));
       if (r.description) add(w, el('p', null, r.description));
       var l = el('div', { class: 'bcl-lect' });
       if (r.externe) {
