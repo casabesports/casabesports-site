@@ -4147,9 +4147,9 @@
             m.remove();
             var t = (window.CasaRedac && window.CasaRedac.TYPES || []).some(function (x) { return x[0] === p.type; }) ? p.type : 'article';
             // photos provisoires (blob:, restées sur l'appareil du rédacteur) : inutilisables pour les visiteurs, on les écarte
-            var enLigne = function (u) { return !!u && !/^(blob:|data:)/.test(u) && u !== 'assets/hero.jpg'; };
+            var enLigne = function (u) { return !!u && !/^(blob:|data:)/.test(u) && u !== 'assets/hero.jpg' && u !== 'assets/image-par-defaut.jpg'; };
             var corps = String(p.body || '').split('\n').filter(function (l) { var m = l.trim().match(/^!\[[^\]]*\]\(([^)\s]+)\)$/); return !m || enLigne(m[1]); }).join('\n');
-            if (corps !== String(p.body || '') || (p.img && !enLigne(p.img) && p.img !== 'assets/hero.jpg')) toast('Certaines photos de cet article étaient restées sur le téléphone du rédacteur : ajoutez-les à nouveau', true);
+            if (corps !== String(p.body || '') || (p.img && !enLigne(p.img) && p.img !== 'assets/hero.jpg' && p.img !== 'assets/image-par-defaut.jpg')) toast('Certaines photos de cet article étaient restées sur le téléphone du rédacteur : ajoutez-les à nouveau', true);
             done(newArticle(t === 'breve' || t === 'portrait' || t === 'tribune' || t === 'compte-rendu' ? t : 'article', { title: p.title || '', dek: p.dek || '', body: corps, img: enLigne(p.img) ? p.img : '', alt: p.alt || '', sport: p.sport || 'Football', tag: p.tag || '', clubs: (p.clubs || []).slice(), premium: !!p.premium, author: p.author || 'La rédaction', read: readTime(corps), credit: p.credit || '' }));
           } }, E('span', { class: 't' }, p.title), E('span', { class: 'm' }, [p.status === 'published' ? 'Publié' : p.status === 'review' ? 'En relecture' : 'Brouillon', p.author, p.updated].filter(Boolean).join(' · ')));
         }))] : null);

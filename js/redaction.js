@@ -390,7 +390,7 @@ var CasaRedac = (function () {
     var el = function (kind, ref, x, y, w, h, tpl, extra) { return Object.assign({ id: nid('el'), kind: kind, ref: ref, x: x, y: y, w: w, h: h, tpl: tpl, title: '', corps: 9.5 }, extra || {}); };
     (G && G.pages || []).forEach(function (p, i) {
       var els = []; var ref = 'gz:' + i;
-      if (p.kind === 'cover') els = [el('photo', p.img ? 'img:' + p.img : 'img:assets/hero.jpg', 0, 0, 6, 6, 'g-photo-l'), el('article', ref, 0, 6, 6, 2, 'g-ouv', { title: 'Pointe-Hague face à Goliath' })];
+      if (p.kind === 'cover') els = [el('photo', p.img ? 'img:' + p.img : 'img:assets/image-par-defaut.jpg', 0, 0, 6, 6, 'g-photo-l'), el('article', ref, 0, 6, 6, 2, 'g-ouv', { title: 'Pointe-Hague face à Goliath' })];
       else if (p.kind === 'toc') els = [el('fixe', 'sommaire', 0, 0, 3, 8, 'g-fixe'), el('photo', 'img:assets/img_51314cdd.jpg', 3, 0, 3, 4, 'g-photo'), el('fixe', 'ours', 3, 6, 3, 2, 'g-fixe')];
       else if (p.kind === 'agenda') els = [el('fixe', 'agenda', 0, 0, 4, 8, 'g-fixe'), el('fixe', 'meteo', 4, 0, 2, 3, 'g-fixe'), el('fixe', 'classement-r2', 4, 3, 2, 5, 'g-fixe')];
       else if (p.kind === 'quiz') els = [el('fixe', 'quiz', 0, 0, 6, 5, 'g-fixe'), el('fixe', 'abonnement', 0, 5, 6, 3, 'g-fixe')];
@@ -1555,7 +1555,7 @@ var CasaRedac = (function () {
         stLabel: st[0], stBg: st[1], stFg: st[2], open: open, toggle: function () { R.ui(self, { filOpen: open ? null : it.id }); }, toggleLabel: open ? 'Refermer' : 'Lire', isNew: it.status === 'nouveau', isIgnored: it.status === 'ignore',
         take: function () {
           var id = 'f' + Date.now(); var who = self.me().name;
-          var p = { id: id, author: who, status: 'draft', updated: 'à l’instant', updatedAt: new Date().toISOString(), sport: it.sport || 'Autre', tag: it.tag || 'Fil', clubs: [], img: it.photo && it.photo.src ? it.photo.src : 'assets/hero.jpg', alt: it.photo && it.photo.alt ? it.photo.alt : '', premium: false, schedule: '', type: 'article', title: it.title, dek: it.dek || '', body: (it.body || '') + '\n\n*Source : ' + it.from + (it.credit ? ' · ' + it.credit : '') + '*', log: [{ who: who, when: 'à l’instant', at: new Date().toISOString(), what: 'Repris du Fil : ' + it.from + '.' }] };
+          var p = { id: id, author: who, status: 'draft', updated: 'à l’instant', updatedAt: new Date().toISOString(), sport: it.sport || 'Autre', tag: it.tag || 'Fil', clubs: [], img: it.photo && it.photo.src ? it.photo.src : 'assets/image-par-defaut.jpg', alt: it.photo && it.photo.alt ? it.photo.alt : '', premium: false, schedule: '', type: 'article', title: it.title, dek: it.dek || '', body: (it.body || '') + '\n\n*Source : ' + it.from + (it.credit ? ' · ' + it.credit : '') + '*', log: [{ who: who, when: 'à l’instant', at: new Date().toISOString(), what: 'Repris du Fil : ' + it.from + '.' }] };
           if (it.photo && it.photo.src && !rx.media.some(function (m) { return m.src === it.photo.src; })) R.put(self, { media: [{ id: nid('m'), src: it.photo.src, kind: 'photo', caption: it.photo.alt || it.title, credit: it.photo.credit || it.from, tags: ['Fil'], rights: Object.assign(R.allRights('?'), it.photo.rights || {}), duree: '', source: 'fil', at: new Date().toISOString(), edited: true }].concat(R.data(self).media) });
           p.versions = R.addVersion(p, who, 'Repris du Fil');
           self.setState({ posts: [p].concat(self.posts()) }); setStatus(it, 'repris');
