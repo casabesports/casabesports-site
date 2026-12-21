@@ -92,3 +92,24 @@ Important : on ne retransmet que des matchs pour lesquels on a l'accord (club, l
 - Les lecteurs YouTube, Twitch, Facebook… gardent leurs propres boutons ; le choix de qualité et l'image dans l'image se font alors dans leur lecteur.
 
 Fichiers : `js/direct.js` (lecteur, tribune, régie), `supabase/direct.sql` (base), `assets/direct/apercu/` (vidéo de synthèse de l'aperçu), `js/vendor/hls-1.7.3` et `js/vendor/dashjs-4.7.4` (lecteurs, téléchargés seulement quand on en a besoin).
+
+## 6. Le Ballon du buteur (jeu gratuit pendant le direct)
+
+À chaque but, la question « Qui a marqué ? » s'affiche dans la tribune (et en rappel sur l'image) avec 3 choix. Un gagnant est tiré au sort parmi les bonnes réponses et repart avec le ballon du but, offert par un partenaire.
+
+**À faire une fois** : Supabase › SQL Editor › New query › coller tout `supabase/ballon-buteur.sql` › Run (« Success » attendu). À lancer après `direct.sql`.
+
+**Pendant le match (régie › onglet Ballon)** :
+1. Cochez « Faire gagner le ballon du but », choisissez le partenaire qui offre le ballon (il doit d'abord être ajouté dans l'onglet Partenaires), le lot, la remise et le temps pour répondre (90 s conseillé). Enregistrer.
+2. Publiez les compositions (onglet Compos) : les 2 mauvais choix sont pris dedans.
+3. Au but : écrivez le buteur puis « + BUT ». La question part toute seule. Sinon : « Lancer à la main », avec vos propres choix si besoin.
+4. À la fin du temps : « 🎲 Tirer au sort le gagnant ». Le prénom et l'initiale du gagnant s'affichent chez tout le monde, et le gagnant voit « C'est vous ! ». Son e-mail n'apparaît que dans la régie.
+5. Remettez le ballon, puis « Marquer remis » dans « Gagnants du match ».
+
+**Règles à respecter** (le règlement s'affiche sous la question) :
+- Gratuit : un compte gratuit suffit. Ne jamais réserver le jeu aux abonnés, sinon c'est une loterie interdite.
+- Une réponse par compte et par question. Une personne gagne au plus un ballon par match.
+- Mineurs : avec l'accord d'un parent, présent à la remise.
+- Accord du club pour le ballon et la dédicace. Pas de photo de remise publiée sans l'accord du gagnant.
+
+Aperçu sans base : `?direct=apercu` (question ouverte sur le but de la 61’).
