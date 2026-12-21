@@ -3304,7 +3304,7 @@ html[data-decor="gazette"] .art-txt p.art-p1::first-letter { float: left; font-f
 .art-signature-maree .sm-hero { margin: 0; }
 .art-signature-maree .sm-hero img { display: block; width: 100%; height: auto; }
 .art-signature-maree .sm-caption { margin: .45rem 0 .7rem; color: var(--sm-muted); font: italic 600 1.15rem/1.3 'Cormorant Garamond',Georgia,serif; }
-.art-signature-maree .sm-lead { margin: 0 0 .6rem; font: 400 clamp(1.16rem,3vw,1.56rem)/1.4 'Source Serif 4',Georgia,serif; }
+.art-signature-maree .sm-lead { margin: 0 0 .6rem; font-family: 'Source Serif 4',Georgia,serif; font-weight: 400; line-height: 1.4; }
 .art-signature-maree .sm-listen { order: -1; color: #fff !important; background: var(--sm-deep) !important; }
 .art-signature-maree .sm-story-head { margin: .5rem 0 .85rem; padding-top: .9rem; border-top: 2px solid var(--sm-ink); }
 .art-signature-maree .sm-kicker { color: var(--sm-rubric); font: 800 .79rem/1.35 system-ui,sans-serif; letter-spacing: .035em; text-transform: uppercase; }
@@ -6648,7 +6648,7 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
           <img src="{{art.img}}" alt="{{art.alt}}" decoding="async">
           <figcaption class="sm-caption">{{art.maree.caption}}<sc-if value="{{art.hasCredit}}" hint-placeholder-val="{{ false }}"> · Photo : {{art.credit}}</sc-if></figcaption>
         </figure>
-        <p class="sm-lead">{{art.maree.lead}}</p>
+        <p class="sm-lead" style="font-size: {{fontSize}}">{{art.maree.lead}}</p>
         <p class="art-by">Par <strong>{{art.author}}</strong><sc-if value="{{art.hasMod}}" hint-placeholder-val="{{ false }}"> · Mis à jour le {{art.modLabel}}</sc-if></p>
       </sc-if>
 
