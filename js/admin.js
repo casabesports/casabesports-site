@@ -116,6 +116,7 @@
   };
   Object.defineProperty(ENCART_SELECTS, 'partenaire', { enumerable: true, get: partenairesOpts });
   var LABELS = {
+    atelierMasque: 'Masquer l’atelier « Dessinez votre maillot de club idéal » dans la boutique',
     maillotAccord: 'Accord écrit pour le maillot BE+ (boutique) : cochez seulement quand le club a signé', maillotAccordLe: 'Date de l’accord pour le maillot BE+',
     diffusion: 'Diffusion des matchs du Direct BE+ (ex. « Matchs du week-end sur grand écran ») : affiché dans « Regarder ensemble » du Direct. Vide = non affiché',
     logo: 'Logo (image carrée de préférence)', logoFond: 'Couleur derrière le logo (#ffffff blanc, #000000 noir…)', adresse: 'Adresse', telephone: 'Téléphone (un numéro par ligne, ex. « 07 00 00 00 00 - Prénom Nom »)', email: 'E-mail de contact', horaires: 'Horaires d’ouverture (collez-les tels quels, par exemple depuis Google : ils sont remis en ordre, ex. « Du lundi au samedi : 9h30 – 19h »)', niveau: 'Niveau / championnat (ex. Régional 2, Nationale 3)', handi: 'Handisport : pratiques proposées (une par ligne, ex. Basket fauteuil, Football adapté). Vide = aucune section', handiInfos: 'Handisport : créneaux, lieu, public accueilli, contact du référent (avec son accord)', famille: 'Famille (Handisport ou Sport adapté)', mots: 'Mots qui rangent un club sous cette discipline', appel: 'Appel aux clubs (bas de page)', liens: 'Liens utiles', disciplines: 'Disciplines', fondation: 'Année de création', alias: 'Anciens identifiants fusionnés dans cette fiche (doublons supprimés : ne pas modifier)', zone: 'Zone (département ou région)', stade: 'Stade ou salle',
@@ -1661,6 +1662,7 @@
   }
   // Affiche aussi les champs prévus par le modèle (ex. « Photo » des lieux) même s'ils sont encore vides
   function withFields(k, v) {
+    if (k === 'CASA_BOUTIQUE' && v && typeof v === 'object' && !Array.isArray(v) && !('atelierMasque' in v)) return Object.assign({ atelierMasque: false }, v);
     var T = TEMPLATES[k]; if (!T || !Array.isArray(v)) return v;
     return v.map(function (x) { if (!x || typeof x !== 'object' || Array.isArray(x)) return x; var o = Object.assign(k === 'CASA_PRODUITS' ? { disponibilite: x.disponibilite || 'disponible' } : {}, x), TT = k === 'CASA_GAZETTE' ? Object.assign({ id: '' }, gzModel(o.kind || 'article')[3]) : T; Object.keys(TT).forEach(function (f) { if (!(f in o)) o[f] = clone(TT[f]); }); return o; });
   }

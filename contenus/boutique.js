@@ -32,6 +32,7 @@ window.CASA_PRODUITS = [
  * collections[].ligne : clé des produits de cette collection (champ « line » des produits).
  */
 window.CASA_BOUTIQUE = {
+  atelierMasque: false, // true = l'atelier « Dessinez votre maillot de club idéal » est masqué dans la boutique
   surtitre: 'Casa Besports · la boutique officielle',
   titre: 'Portez le sport du Cotentin',
   texte: 'Collection Casa Besports et capsule Cherwood × Casa Besports, dessinée, floquée et brodée à Cherbourg.',
