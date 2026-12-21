@@ -7,6 +7,166 @@ window.CasaPatchwork = (function () {
     ['JA', 'Jaune', '#ffd23f'], ['OA', 'Orange', '#e8742a'], ['NO', 'Noir', '#141414'], ['GA', 'Gris galet', '#9aa3a8']
   ];
 
+  // Teintes indicatives des écussons BE+ et liens publics de secours.
+  var marks = {
+  "as-verson": [
+    "BLNO",
+    "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQv-RP8zUbqezChESeYLSMXTDOHl3eb8_W3vBnVyHAmD4NHvXazXMLE9MQ&s=10"
+  ],
+  "esph": [
+    "MABL",
+    "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTaoc66WpOJBECXxuO7G3DwLly_fPdaSZDtnDg1MvMScOYnKucwL-Z0XmI&s=10"
+  ],
+  "as-cherbourg": [
+    "MAJA",
+    "https://upload.wikimedia.org/wikipedia/fr/f/f7/Logo_AS_Cherbourg_%282023%29.png"
+  ],
+  "as-tourlaville": [
+    "NOVE",
+    "https://neqfijlevavpkwaiouql.supabase.co/storage/v1/object/public/medias/clubs/1792164665575-sans-titre-1.png"
+  ],
+  "a2c": [
+    "CIJA",
+    "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRSCxBytdt4Rni9izxYrBGKKj1I887E-WkC41HS8DnCVmCQY0GZYKTF3UW5&s=10"
+  ],
+  "fceh": [
+    "ROBL",
+    "https://www.fceh.fr/wp-content/uploads/2022/12/fceh.png"
+  ],
+  "redoutables": [
+    "NURO",
+    "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQOTV4-2kII80ft832gEWfyi5uF9i5dxSLAhutNUIZcPg5Pw_ZnlgO3PjNd&s=10"
+  ],
+  "marais-basket": [
+    "MABL",
+    "https://kexofvitykxrjknnlyvf.supabase.co/storage/v1/object/public/site/images/20261214-cbb-logo-16-ilx2.png"
+  ],
+  "bc-hague": [
+    "CIJA",
+    "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQZDNcyKk1yQSBIWDvK5Szia-vP-pL77rFVbfEXCy6a4g&s=10"
+  ],
+  "bayeux-fc": [
+    "MAJA",
+    "https://thumb.wikimedia.org/wikipedia/fr/thumb/5/53/Logo_Bayeux_FC_-_2024.svg/1920px-Logo_Bayeux_FC_-_2024.svg.png"
+  ],
+  "cs-barfleur": [
+    "VEJA",
+    "https://s1.static-footeo.com/uploads/csb-barfleur/logo__saebsl.png"
+  ],
+  "cs-carentan": [
+    "ROBL",
+    "https://pbs.twimg.com/profile_images/1509891801439682560/KNbQEnuG_400x400.jpg"
+  ],
+  "fc-digosville": [
+    "VIBL",
+    "https://s3.static-footeo.com/uploads/fcdigosville/logo__sdfrhk.png"
+  ],
+  "fc-saint-lo": [
+    "MABL",
+    "https://thumb.wikimedia.org/wikipedia/fr/thumb/8/81/Logo_FC_Saint-L%C3%B4_Manche_-_2024.svg/1920px-Logo_FC_Saint-L%C3%B4_Manche_-_2024.svg.png"
+  ],
+  "flers": [
+    "GARO",
+    "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQEX_P2kL85sFkg2JGJdXcscglJDS1q2XV4vUVSRLMnlw&s=10"
+  ],
+  "gazelec": [
+    "MAJA",
+    "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSkYJiR5xQ01EQhCr-4bCuTaN185A2cptsqR0sBFU-CgFjPa-PjCCQo5VyS&s=10"
+  ],
+  "valognaise": [
+    "NOVI",
+    "https://lavalognaisebasket.kalisport.com/public/5208/upload/theme/kal-theme-logo-header_2.png"
+  ],
+  "pl-octeville": [
+    "VERO",
+    "https://kexofvitykxrjknnlyvf.supabase.co/storage/v1/object/public/site/images/20261220-img-3938-sxcq.png"
+  ],
+  "pl-tourlaville": [
+    "VEBL",
+    "https://pltourlavillebasket.kalisport.com/public/3127/upload/images/clubs/logo-pl-tourlaville-basket.png"
+  ],
+  "sc-douve": [
+    "ROJA",
+    "https://s1.static-footeo.com/uploads/s-c-u-douve-divette/logo__t1wiax.png"
+  ],
+  "uc-briquebec": [
+    "BONO",
+    "https://ucbricquebec.fr/wp-content/uploads/2022/12/Fanion-UCB-a-utiliser-en-priorite.png"
+  ],
+  "us-avranches": [
+    "MABL",
+    "https://kexofvitykxrjknnlyvf.supabase.co/storage/v1/object/public/site/images/20261220-img-3939-jy4s.jpg"
+  ],
+  "us-cote-isles": [
+    "ROBL",
+    "https://usci2000.fr/public/3018/upload/theme/kal-theme-logo-footer_1.png"
+  ],
+  "as-greville": [
+    "ROBL",
+    "https://s1.static-footeo.com/uploads/as-greville-hague/logo__saeaoa.png"
+  ],
+  "rcch": [
+    "MAJA",
+    "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQx9ra2tfkcuwpJLYYpFgJTkpxLoQdzTcJhR8wET1Nq7g&s"
+  ],
+  "tennis-club-de-la-hague": [
+    "NUCI",
+    "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTm6JsQ33lFMxNk4DXuy7yuUl4PayT4bQdRTKLA23xXv4lZNzb_L3182TQ&s=10"
+  ],
+  "les-vikings-de-cherbourg": [
+    "NUOR",
+    "https://kexofvitykxrjknnlyvf.supabase.co/storage/v1/object/public/site/images/20261218-cropped-android-chrome-512x512-1-8tng.png"
+  ],
+  "agneaux-fc": [
+    "NUBL",
+    "https://www.wikimanche.fr/images/thumb/9/9b/Agneauxfc-logo1.jpeg/200px-Agneauxfc-logo1.jpeg"
+  ],
+  "hb-club-2838": [
+    "ROBL",
+    "https://s2.static-footeo.com/uploads/asqfoot/logo__sae7xp.png"
+  ],
+  "hb-club-2844": [
+    "MABL",
+    "https://clt-tourlaville.com/wp-content/uploads/2023/04/Logo-CLT-Nouveau.png"
+  ],
+  "hb-club-2905": [
+    "CIBL",
+    "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ1zCPpM-O3xF4o5r2ZklrkaaNwl7GX7fbOG_Cmbc7OWA&s=10"
+  ],
+  "hb-club-2827": [
+    "VIBL",
+    "https://backend.jscherbourg.fr/storage/clubs/from_drupal/jscherbourglogoprincipal-copie.png"
+  ],
+  "af-virois": [
+    "NUBL",
+    "https://thumb.wikimedia.org/wikipedia/fr/thumb/4/4f/Logo_AF_Virois_-_2023.svg/1280px-Logo_AF_Virois_-_2023.svg.png"
+  ],
+  "as-jullouville-sart": [
+    "BLMA",
+    "https://s2.static-footeo.com/uploads/asjullouvillesartilly/logo__saec45.png"
+  ],
+  "as-ptt-caen": [
+    "NOJA",
+    "https://thumb.wikimedia.org/wikipedia/fr/thumb/a/a4/Logo_ASPTT_Caen_Football_-_2016.svg/960px-Logo_ASPTT_Caen_Football_-_2016.svg.png"
+  ],
+  "us-ducev-isigny": [
+    "MACI",
+    "https://clubshop.macron.com/media/macron/club/resized/250/DUCEY_LOGO.png"
+  ],
+  "lac-lions-athletic-club": [
+    "NOOR",
+    "https://kexofvitykxrjknnlyvf.supabase.co/storage/v1/object/public/site/images/20261219-lion-geometrique-au-monogramme-discret-q4wn.png"
+  ]
+};
+  PALETTE.push(['VI','Violet','#502375']);
+  var backup=[{"id":"as-verson","name":"AS Verson"},{"id":"esph","name":"ES Pointe Hague"},{"id":"as-cherbourg","name":"AS Cherbourg Football"},{"id":"as-tourlaville","name":"AS Tourlaville Football"},{"id":"a2c","name":"A2C"},{"id":"fceh","name":"FCEH"},{"id":"redoutables","name":"Les Redoutables"},{"id":"marais-basket","name":"Cherbourg Basketball"},{"id":"bc-hague","name":"Basket Club de la Hague"},{"id":"bayeux-fc","name":"Bayeux FC"},{"id":"cs-barfleur","name":"CS Barfleur"},{"id":"cs-carentan","name":"CS Carentan Football"},{"id":"fc-digosville","name":"FC Digosville"},{"id":"fc-saint-lo","name":"FC Saint-Lô Manche"},{"id":"flers","name":"Flers FC"},{"id":"gazelec","name":"Gazélec FC"},{"id":"valognaise","name":"La Valognaise Basket"},{"id":"pl-octeville","name":"PL Octeville"},{"id":"pl-tourlaville","name":"PL Tourlaville Basket"},{"id":"sc-douve","name":"SC Douve Divette"},{"id":"uc-briquebec","name":"UC Briquebec"},{"id":"us-avranches","name":"US Avranches MSM"},{"id":"us-cote-isles","name":"US Côte des Isles"},{"id":"as-greville","name":"AS Gréville-Hague"},{"id":"rcch","name":"RCCH"},{"id":"tennis-club-de-la-hague","name":"Tennis Club de La Hague"},{"id":"les-vikings-de-cherbourg","name":"Les vikings de Cherbourg"},{"id":"agneaux-fc","name":"Agneaux FC"},{"id":"hb-club-2838","name":"AS Querqueville"},{"id":"hb-club-2844","name":"CL Tourlaville"},{"id":"hb-club-2905","name":"CMS Oissel"},{"id":"hb-club-2827","name":"JS Cherbourg"},{"id":"af-virois","name":"AF Virois"},{"id":"as-jullouville-sart","name":"AS Jullouville Sart"},{"id":"as-ptt-caen","name":"AS PTT Caen"},{"id":"us-ducev-isigny","name":"US Ducey Isigny"},{"id":"lac-lions-athletic-club","name":"LAC Lions Athletic Club"}];
+  function identity(clubs,name) {
+    var c=clubs.find(function(row){return row.name===name;})||{};
+    var item=marks[c.id]||[];
+    var url=String(c.logo||'').trim();
+    if(!/^https:\/\//i.test(url) && !/^\/[^/]/.test(url)) url=item[1]||'';
+    return {pair:item[0]||'',logo:url};
+  }
   var styles = ['Classique','Rayures','Diagonale'];
   var DEF = {open:false, club:'', custom:'', primary:'MA', trim:'BL', style:1, face:'avant', nom:'', num:'', size:null, err:''};
   var col = function (code) { return PALETTE.find(function (p) { return p[0] === code; }) || PALETTE[0]; };
@@ -21,7 +181,12 @@ window.CasaPatchwork = (function () {
     var prod = (X.products||[]).find(function(p){return p.id===ID;});
     if(!prod) return {show:false};
     var prix=Number(prod.price), dos=pw.nom.trim()||pw.num ? 8:0, arriere=pw.face==='dos';
-    var names=pw.open ? Array.from(new Set(app.data().clubs.map(function(c){return c.name;}).filter(Boolean))).sort(function(a,b){return a.localeCompare(b,'fr');}):[];
+    var clubs=(app.data().clubs||[]).slice();
+    var ids=new Set(clubs.map(function(c){return c.id;}));
+    backup.forEach(function(c){if(!ids.has(c.id))clubs.push(c);});
+    var chosen=identity(clubs,pw.club);
+    var logo=pw.failedLogo===chosen.logo?'':chosen.logo;
+    var names=pw.open ? Array.from(new Set(clubs.map(function(c){return c.name;}).filter(Boolean))).sort(function(a,b){return a.localeCompare(b,'fr');}):[];
     var club=clubName(pw).toUpperCase()||'VOTRE CLUB';
     var split=club.split(' '), line1=club,line2='';
     if(club.length>17 && split.length>1){
@@ -30,7 +195,7 @@ window.CasaPatchwork = (function () {
       line1=split.slice(0,cut).join(' ');line2=split.slice(cut).join(' ');
     }
     function palette(key){return PALETTE.map(function(p){return {nom:p[1],hex:p[2],on:pw[key]===p[0]?'true':'false',pick:function(){var change={};change[key]=p[0];set(change);}};});}
-    var front = pw.style===1?'M80 127H320 M80 163H320 M80 199H320 M80 322H320 M80 358H320 M80 394H320 M80 430H320 M80 466H320':pw.style===2?'M325 90L75 395':'M80 178H320';
+    var front = pw.style===1?'M80 151H320 M80 187H320 M80 322H320 M80 358H320 M80 394H320 M80 430H320 M80 466H320':pw.style===2?'M325 90L75 395':'M80 178H320';
     var ink=clair(col(pw.primary)[2])?'#10283a':'#ffffff';
     var backName=pw.nom.trim().toUpperCase() || (dos?'':'VOTRE NOM');
     var sizes=prod.sizes||[];
@@ -42,7 +207,19 @@ window.CasaPatchwork = (function () {
       primary:col(pw.primary)[2],trim:col(pw.trim)[2],ink:ink,pattern:front,patternWidth:[5,13,46][pw.style],
       line1:line1,line2:line2,clubFont:Math.min(30,218/Math.max(line1.length,line2.length)*1.24).toFixed(1),
       clubs:[''].concat(names,['*']).map(function(n){return {v:n,l:n==='*'?'Autre club':n||'Choisir mon club',sel:n===pw.club};}),
-      pickClub:function(e){var club=e.target.value;set({club:club,face:'avant'});},
+      logo:logo,hasLogo:!!logo,
+      logoError:function(e){
+        if(!logo || e.target.getAttribute('href')!==logo)return;
+        var current=app.state.patch||{};
+        if(current.club===pw.club)app.setState({patch:Object.assign({},current,{failedLogo:logo})});
+      },
+      clubInfo:!pw.club?'Choisissez votre club pour découvrir son maillot.':
+        (chosen.pair?'Couleurs inspirées du club, modifiables. ':'Sélectionnez vous-même les couleurs. ')+
+        (logo?'Écusson à valider avant fabrication.':'Écusson indisponible. Le nom du club reste sur le maillot.'),
+      pickClub:function(e){
+        var club=e.target.value, pair=identity(clubs,club).pair||'MABL';
+        set({club:club,face:'avant',primary:pair.slice(0,2),trim:pair.slice(2),failedLogo:''});
+      },
       isCustom:pw.club==='*', custom:pw.custom, onCustom:function(e){set({custom:e.target.value.slice(0,36),face:'avant'});},
       styles:styles.map(function(n,i){return {label:n,on:pw.style===i?'true':'false',pick:function(){set({style:i,face:'avant'});}};}),
       mainColors:palette('primary'),trimColors:palette('trim'),
@@ -61,7 +238,7 @@ window.CasaPatchwork = (function () {
         if(!sizes.includes(pw.size))return set({err:'Choisissez une taille.'});
         if(prod.disponibilite==='rupture')return set({err:'Ce maillot est en rupture de stock.'});
         var perso=[pw.nom.trim().toUpperCase(),pw.num].filter(Boolean).join(' ');
-        app.addLine(prod,0,pw.size,1,perso,prix+dos,{config:config(pw),code:code(pw)});
+        app.addLine(prod,0,pw.size,1,perso,prix+dos,{config:config(pw)+(logo?' · Écusson à valider':' · Sans écusson'),code:code(pw)});
         set({err:''});app.setState({cartOpen:true});
       }
     };

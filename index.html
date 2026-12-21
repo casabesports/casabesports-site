@@ -9062,16 +9062,23 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
           <div class="atl-stage" id="atl-atelier" style="scroll-margin-top:calc(110px + env(safe-area-inset-top,0px))">
 <svg xmlns="http://www.w3.org/2000/svg" class="atl-svg" viewBox="0 0 400 500" role="img" aria-label="Aperçu de votre maillot de club">
               <defs><clipPath id="atl-clip"><path d="M150 40 Q200 70 250 40 L330 70 L395 150 L345 195 L320 170 L320 470 Q200 485 80 470 L80 170 L55 195 L5 150 L70 70 Z"></path></clipPath>
-                <linearGradient id="atl-ombre" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".2"></stop><stop offset=".25" stop-color="#000" stop-opacity="0"></stop><stop offset=".75" stop-color="#000" stop-opacity="0"></stop><stop offset="1" stop-color="#000" stop-opacity=".22"></stop></linearGradient></defs>
+                <linearGradient id="atl-ombre"><stop offset="0" stop-color="black" stop-opacity="0.36"></stop><stop offset="0.13" stop-color="white" stop-opacity="0.09"></stop><stop offset="0.2" stop-color="black" stop-opacity="0.37"></stop><stop offset="0.24" stop-color="black" stop-opacity="0.13"></stop><stop offset="0.31" stop-color="white" stop-opacity="0.14"></stop><stop offset="0.38" stop-color="black" stop-opacity="0.05"></stop><stop offset="0.45" stop-color="white" stop-opacity="0.08"></stop><stop offset="0.56" stop-color="white" stop-opacity="0.02"></stop><stop offset="0.63" stop-color="black" stop-opacity="0.08"></stop><stop offset="0.69" stop-color="white" stop-opacity="0.12"></stop><stop offset="0.74" stop-color="black" stop-opacity="0.06"></stop><stop offset="0.79" stop-color="black" stop-opacity="0.34"></stop><stop offset="0.8" stop-color="black" stop-opacity="0.42"></stop><stop offset="0.86" stop-color="white" stop-opacity="0.09"></stop><stop offset="1" stop-color="black" stop-opacity="0.32"></stop></linearGradient>
+                <pattern id="atl-knit" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 0L2 2L4 0" fill="none" stroke="white" opacity=".14"></path><circle cx="2" cy="3" r=".8" opacity=".18"></circle></pattern>
+                <linearGradient id="atl-fold" x2="0" y2="1"><stop stop-color="black" stop-opacity=".24"></stop><stop offset="1" stop-color="black" stop-opacity="0"></stop></linearGradient></defs>
               <g clip-path="url(#atl-clip)">
                 <rect width="400" height="500" fill="{{atl.primary}}"></rect>
                 <sc-if value="{{atl.avant}}" hint-placeholder-val="{{ true }}"><path d="{{atl.pattern}}" fill="none" stroke="{{atl.trim}}" stroke-width="{{atl.patternWidth}}"></path>
                   <path d="M80 210H320V300H80Z" fill="{{atl.primary}}"></path>
                   <g text-anchor="middle" fill="{{atl.ink}}" font-family="League Spartan, sans-serif" font-weight="800">
-                    <text x="200" y="112" font-size="24" stroke="{{atl.primary}}" stroke-width="6" paint-order="stroke">BE<tspan fill="#f2b33d">+</tspan></text>
+                    <text x="139" y="112" font-size="24" stroke="{{atl.primary}}" stroke-width="6" paint-order="stroke">BE<tspan fill="#f2b33d">+</tspan></text>
                     <text x="200" y="258" font-size="{{atl.clubFont}}">{{atl.line1}}</text>
                     <text x="200" y="281" font-size="{{atl.clubFont}}">{{atl.line2}}</text>
-                  </g></sc-if>
+                  </g>
+                  <sc-if value="{{atl.hasLogo}}" hint-placeholder-val="{{ false }}">
+                    <circle cx="260" cy="106" r="26" fill="#fff" stroke="{{atl.trim}}" stroke-width="2"></circle>
+                    <clipPath id="atl-round"><circle cx="260" cy="106" r="25"></circle></clipPath>
+                    <image href="{{atl.logo}}" onError="{{atl.logoError}}" x="235" y="81" width="50" height="50" clip-path="url(#atl-round)" preserveAspectRatio="xMidYMid meet"></image>
+                  </sc-if></sc-if>
                 <sc-if value="{{atl.arriere}}" hint-placeholder-val="{{ false }}">
                   <g text-anchor="middle" font-family="League Spartan, sans-serif" font-weight="800" fill="{{atl.ink}}" opacity="{{atl.dosOp}}">
                     <text x="200" y="162" font-size="{{atl.nameFont}}">{{atl.dosNom}}</text>
@@ -9081,7 +9088,11 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
                 <path d="M78 80L121 60 M322 80L279 60" fill="none" stroke="{{atl.trim}}" stroke-width="4"></path>
                 <path d="M-5 137L70 206 M405 137L330 206 M80 455H320" fill="none" stroke="{{atl.trim}}" stroke-width="10"></path>
                 <path d="M70 70L82 170V470M330 70L318 170V470" fill="none" stroke="#000" opacity=".18" stroke-width="3"></path>
-                <path d="M150 40Q200 105 250 40" fill="none" stroke="{{atl.trim}}" stroke-width="10"></path>
+                <path d="M150 40Q200 116 250 40" fill="none" stroke="{{atl.trim}}" stroke-width="10"></path>
+                <path d="M150 40Q200 111 250 40Z" fill="#101825" opacity=".84"></path>
+                <path d="M80 170L148 213L81 189Z M320 170L239 225L319 186Z M80 403L219 441L80 424Z M320 393L207 431L320 417Z M70 70L25 158L81 170Z M330 70L375 158L319 170Z" fill="url(#atl-fold)"></path>
+                <path d="M78 464Q200 479 322 464 M74 70L86 170V467 M326 70L314 170V467 M145 42Q200 127 255 42 M10 137L65 187 M390 137L335 187" stroke="#fff" stroke-opacity=".5" stroke-dasharray="2 2" fill="none"></path>
+                <rect width="400" height="500" fill="url(#atl-knit)" pointer-events="none"></rect>
                 <rect width="400" height="500" fill="url(#atl-ombre)" pointer-events="none"></rect>
               </g>
               <path d="M150 40 Q200 70 250 40 L330 70 L395 150 L345 195 L320 170 L320 470 Q200 485 80 470 L80 170 L55 195 L5 150 L70 70 Z" fill="none" stroke="rgba(0,0,0,.4)" stroke-width="2" pointer-events="none"></path>
@@ -9095,7 +9106,7 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
               <h3 class="atl-h">1. Votre club</h3>
               <select aria-label="Votre club" class="field" style="width:100%" onChange="{{atl.pickClub}}"><sc-for list="{{atl.clubs}}" as="cl" hint-placeholder-count="4"><option value="{{cl.v}}" selected="{{cl.sel}}">{{cl.l}}</option></sc-for></select>
               <sc-if value="{{atl.isCustom}}" hint-placeholder-val="{{ false }}"><input class="field" style="width:100%;margin-top:10px" aria-label="Nom de votre club" placeholder="Nom de votre club" value="{{atl.custom}}" onInput="{{atl.onCustom}}" maxlength="36"></sc-if>
-              <p class="atl-aide" style="margin-top:10px">Le nom du club apparaît sur la poitrine. Choisissez ses couleurs et le motif du maillot.</p>
+              <p class="atl-aide" aria-live="polite" style="margin-top:10px">{{atl.clubInfo}}</p>
               <div class="atl-tailles" role="group" aria-label="Motif"><sc-for list="{{atl.styles}}" as="st" hint-placeholder-count="3"><button type="button" aria-pressed="{{st.on}}" onClick="{{st.pick}}">{{st.label}}</button></sc-for></div>
             </div>
             <div class="atl-step">
