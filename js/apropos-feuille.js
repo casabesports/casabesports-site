@@ -15,6 +15,7 @@
   function maj() {
     if (!root || !root.isConnected) return;
     var h = vh();
+    manuscrit();
     tous('.abf-case, .abf-ligne, .abf-parcours li, .abf-main, .abf-casa, .abf-tampon').forEach(function (el, i) {
       if (el.classList.contains('is-vu')) return;
       if (calme || el.getBoundingClientRect().top < h * 0.88) {
@@ -24,6 +25,27 @@
         setTimeout(function () { el.classList.add('is-vu'); }, calme ? 0 : d);
       }
     });
+  }
+  // Écriture à la main : on découpe en mots, chacun reçoit un petit penché, un décalage et une pression d'encre (toujours les mêmes, pas de hasard)
+  function manuscrit() {
+    tous('.abf-ecrit, .abf-main, .abf-mot, .abf-contre, .abf-sec-t em').forEach(function (el, n) {
+      var txt = el.textContent;
+      if (el.getAttribute('data-main') === txt || !txt.trim()) return;
+      var mots = txt.split(/(\s+)/), frag = document.createDocumentFragment(), k = n * 7 + 3;
+      mots.forEach(function (m) {
+        if (!m) return;
+        if (/^\s+$/.test(m)) { frag.appendChild(document.createTextNode(' ')); return; }
+        k = (k * 9301 + 49297) % 233280; var a = k / 233280;
+        k = (k * 9301 + 49297) % 233280; var b = k / 233280;
+        var s = document.createElement('span'); s.className = 'abf-mo'; s.textContent = m;
+        s.style.setProperty('--r', ((a - .5) * 3.2).toFixed(2) + 'deg');
+        s.style.setProperty('--y', ((b - .5) * 3).toFixed(1) + 'px');
+        s.style.setProperty('--o', (0.82 + a * 0.18).toFixed(2));
+        frag.appendChild(s);
+      });
+      el.textContent = ''; el.appendChild(frag); el.setAttribute('data-main', txt);
+    });
+    tous('.abf-main').forEach(function (el, i) { el.style.setProperty('--i', (i % 2 ? 1 : 0)); });
   }
   function tick() { if (frame) return; frame = requestAnimationFrame(function () { frame = 0; try { maj(); } catch (e) { if (window.console) console.warn('apropos-feuille', e); } }); }
 
