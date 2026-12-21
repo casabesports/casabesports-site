@@ -466,7 +466,7 @@ Deno.serve(async (req) => {
       const appareils: Record<string, number> = {};
       (parAppareil ?? []).forEach((r) => { const k = String(r.appareil || 'Autre').replace(/ \(appli\)$/, ''); appareils[k] = (appareils[k] || 0) + 1; });
       const { data: envois } = await service.from('notifications_envoyees').select('*').order('cree_le', { ascending: false }).limit(20);
-      return json({ inscrits: count ?? 0, appareils, envois: envois ?? [], images: true });
+      return json({ inscrits: count ?? 0, appareils, envois: envois ?? [], images: true, ciblage: true });
     }
 
     if (action === 'envoyer') {
