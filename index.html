@@ -1408,7 +1408,7 @@ body:has(.mn-side) .rt-fab { display: none !important; } /* le bouton Retoucher 
 .mn-side .mn-mini .mn-sl:hover .mn-sl-t { color: var(--gold-text); }
 .mn-side .mn-mini .mn-sl-a { display: none; }
 /* Les 4 liens du bas en pictogrammes (2026-12-21) : carré d'icône or + petit libellé, sur une ligne */
-.mn-side .mn-mini { grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: .5rem; }
+.mn-side .mn-mini { grid-template-columns: repeat(5, minmax(0, 1fr)); column-gap: .35rem; }
 .mn-side .mn-mini .mn-sl { display: flex; flex-direction: column; align-items: center; gap: .45rem; padding: .3rem 0; text-align: center; }
 .mn-side .mn-mini .mn-sl-i { width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, .07); color: #f2b33d; transition: background .2s, color .2s; }
 .mn-side .mn-mini .mn-sl .mn-sl-t { font-family: var(--bn-font); font-style: normal; font-size: 10px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; line-height: 1.2; color: rgba(246, 242, 233, .85); white-space: nowrap; }
@@ -5194,6 +5194,80 @@ img, video, canvas, svg { max-width: 100%; }
   .po-img img { max-height: 58vh; }
 }
 
+/* ===== Vos avis sur BE+ (#/avis) : notes, commentaires, photo facultative — bleu nuit, or, League Spartan ===== */
+.av { --av-nuit: var(--rade, #10283a); --av-or: var(--sun, #f2b33d); }
+.av-hero { background: var(--av-nuit); color: #f8f3e8; border-bottom: 4px solid var(--av-or); }
+.av-hero .wrap { padding-top: 2.2rem; padding-bottom: 2.4rem; display: flex; flex-wrap: wrap; gap: 1.6rem 3rem; align-items: flex-end; justify-content: space-between; }
+.av-k { display: block; font: 800 12.5px/1 var(--bn-font, sans-serif); text-transform: uppercase; letter-spacing: .12em; color: var(--av-or); }
+.av-h1 { font: 800 clamp(2.3rem, 5.2vw, 4rem)/.95 var(--bn-font, sans-serif); text-transform: uppercase; letter-spacing: -.01em; margin: .5rem 0 .7rem; color: #fff; }
+.av-intro { margin: 0; max-width: 560px; font-size: 1.02rem; line-height: 1.55; color: #c7d3dc; }
+.av-score { display: flex; align-items: center; gap: 1rem; }
+.av-moy { font: 800 clamp(3.2rem, 7vw, 4.6rem)/.9 var(--bn-font, sans-serif); color: #fff; }
+.av-moy small { font-size: .32em; color: #c7d3dc; font-weight: 700; }
+.av-moy-et { display: block; color: var(--av-or); font-size: 1.45rem; letter-spacing: .08em; }
+.av-moy-n { display: block; margin-top: .2rem; font: 700 12px/1.2 var(--bn-font, sans-serif); text-transform: uppercase; letter-spacing: .08em; color: #c7d3dc; }
+.av-corps { padding-top: 1.6rem; padding-bottom: 5rem; display: grid; grid-template-columns: minmax(0, 330px) minmax(0, 1fr); gap: 2rem; align-items: start; }
+.av-col { position: sticky; top: 96px; display: flex; flex-direction: column; gap: 1.2rem; }
+.av-boite { background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--av-or); padding: 1.2rem; }
+.av-boite h2 { font: 800 1.25rem/1.05 var(--bn-font, sans-serif); text-transform: uppercase; margin: .5rem 0 .5rem; color: var(--ink); }
+.av-boite p { margin: 0 0 .9rem; line-height: 1.5; color: var(--text-2); font-size: 14.5px; }
+.av-rep { display: flex; flex-direction: column; gap: .3rem; }
+.av-rep-l { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr) 2rem; gap: .6rem; align-items: center; width: 100%; min-height: 34px; padding: .1rem .2rem; border: 0; background: none; color: var(--text); cursor: pointer; font: 700 13px/1 var(--bn-font, sans-serif); text-align: left; }
+.av-rep-l.is-on { background: rgba(242, 179, 61, .16); }
+.av-rep-b { display: block; height: 8px; background: var(--line); overflow: hidden; }
+.av-rep-b i { display: block; height: 100%; background: var(--av-or); }
+.av-rep-k { color: var(--muted); text-align: right; }
+.av-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: .6rem 1.2rem; border: 1.5px solid var(--av-nuit); background: var(--av-nuit); color: #fff; font: 800 14px/1 var(--bn-font, sans-serif); text-transform: uppercase; letter-spacing: .04em; cursor: pointer; border-radius: 0; box-shadow: inset 0 -3px 0 var(--av-or); text-decoration: none; }
+.av-btn:disabled { opacity: .6; cursor: progress; }
+.av-btn-2 { background: transparent; color: var(--ink); border-color: var(--line-2); box-shadow: none; }
+.av-btn.is-full { width: 100%; }
+.av-barre { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; margin-bottom: 1rem; }
+.av-chip { display: inline-flex; align-items: center; min-height: 38px; padding: .35rem .8rem; border: 1px solid var(--line-2); background: var(--surface); color: var(--text); font: 700 12.5px/1 var(--bn-font, sans-serif); text-transform: uppercase; letter-spacing: .03em; cursor: pointer; border-radius: 0; }
+.av-chip[aria-pressed="true"] { background: var(--av-nuit); border-color: var(--av-nuit); color: #fff; box-shadow: inset 0 -3px 0 var(--av-or); }
+.av-liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1rem; }
+.av-carte { background: var(--surface); border: 1px solid var(--line); padding: 1.1rem 1.2rem; }
+.av-tete { display: flex; gap: .85rem; align-items: center; margin-bottom: .6rem; }
+.av-ph { flex: 0 0 56px; width: 56px; height: 56px; border-radius: 50%; object-fit: cover; display: block; border: 2px solid var(--av-or); background: var(--av-nuit); }
+.av-ini { flex: 0 0 56px; width: 56px; height: 56px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--av-nuit); color: var(--av-or); font: 800 18px/1 var(--bn-font, sans-serif); }
+.av-qui { min-width: 0; }
+.av-nom { display: block; font: 800 15.5px/1.15 var(--bn-font, sans-serif); color: var(--ink); }
+.av-ville { display: block; font-size: 13px; color: var(--muted); }
+.av-et { color: #c98a12; font-size: 1.1rem; letter-spacing: .08em; }
+.av-date { margin-left: .5rem; font-size: 12.5px; color: var(--muted); }
+.av-titre { margin: .1rem 0 .35rem; font: 800 1.05rem/1.2 var(--bn-font, sans-serif); color: var(--ink); }
+.av-texte { margin: 0; line-height: 1.6; color: var(--text); white-space: pre-line; overflow-wrap: anywhere; }
+.av-reponse { margin: .8rem 0 0; padding: .6rem .8rem; border-left: 3px solid var(--av-or); background: rgba(242, 179, 61, .08); font-size: 14px; line-height: 1.5; color: var(--text-2); }
+.av-reponse strong { display: block; font: 800 11.5px/1.2 var(--bn-font, sans-serif); text-transform: uppercase; letter-spacing: .08em; color: var(--gold-text); margin-bottom: .2rem; }
+.av-st { display: inline-block; margin: .1rem 0 .6rem; padding: .25rem .5rem; font: 800 11.5px/1 var(--bn-font, sans-serif); text-transform: uppercase; letter-spacing: .05em; background: var(--av-or); color: #10283a; }
+.av-st.av-st-publie { background: #1f7a4d; color: #fff; }
+.av-st.av-st-masque { background: #6b7280; color: #fff; }
+.av-form { scroll-margin-top: 96px; }
+.av-stars { display: flex; gap: .2rem; margin: .3rem 0 .2rem; }
+.av-star { width: 46px; height: 46px; border: 0; background: none; padding: 0; cursor: pointer; font-size: 34px; line-height: 1; color: var(--line-2); transition: transform .15s; }
+.av-star.is-on { color: #e0a21f; }
+.av-star:hover, .av-star:focus-visible { transform: scale(1.12); }
+.av-note-mot { margin: 0 0 .9rem; font: 700 13px/1.2 var(--bn-font, sans-serif); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.av-champ { display: flex; flex-direction: column; gap: .3rem; margin-bottom: .8rem; font: 700 12.5px/1.2 var(--bn-font, sans-serif); text-transform: uppercase; letter-spacing: .05em; color: var(--text-2); }
+.av-champ input, .av-champ textarea { width: 100%; box-sizing: border-box; min-height: 44px; padding: .55rem .7rem; border: 1px solid var(--line-2); background: var(--bg, #fff); color: var(--text); font-family: inherit; font-size: 15px; font-weight: 500; line-height: 1.4; text-transform: none; letter-spacing: 0; border-radius: 0; }
+.av-champ textarea { min-height: 120px; resize: vertical; }
+.av-champ small { font-family: inherit; font-size: 12px; font-weight: 500; line-height: 1.35; text-transform: none; letter-spacing: 0; color: var(--muted); }
+.av-photo { display: flex; align-items: center; gap: .8rem; margin: .2rem 0 1rem; }
+.av-file { position: relative; overflow: hidden; }
+.av-file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.av-lien { border: 0; background: none; padding: .3rem 0; color: var(--text-2); text-decoration: underline; cursor: pointer; font: inherit; font-size: 13.5px; }
+.av-acts { display: flex; flex-wrap: wrap; gap: .6rem; }
+.av-legal { margin: .8rem 0 0 !important; font-size: 12.5px !important; color: var(--muted) !important; }
+.av-vide { padding: 2rem 1.4rem; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--av-or); }
+.av-vide h2 { font: 800 clamp(1.4rem, 3vw, 2rem)/1 var(--bn-font, sans-serif); text-transform: uppercase; margin: .6rem 0 .5rem; color: var(--ink); }
+.av-vide p { margin: 0; line-height: 1.55; color: var(--text-2); }
+@media (max-width: 860px) {
+  .av-corps { grid-template-columns: 1fr; }
+  .av-col { position: static; }
+}
+@media (max-width: 560px) {
+  .av-acts .av-btn { flex: 1 1 100%; }
+  .av-carte { padding: 1rem; }
+}
 /* ===== Bibliothèque BE+ (#/bibliotheque) : livres numériques — couleurs BE+ (bleu nuit, or), police League Spartan ===== */
 .bib { --bib-nuit: var(--rade, #10283a); --bib-or: var(--sun, #f2b33d); }
 .bib-hero { background: var(--bib-nuit); color: #f8f3e8; border-bottom: 4px solid var(--bib-or); }
@@ -7832,6 +7906,151 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
       <div class="pod-box"><span class="pod-k">Au micro</span><p class="pod-dek">Joueur, coach, staff ou supporter ? Proposez votre réaction d’après-match à la rédaction.</p><button type="button" class="btn btn-dark" onClick="{{podcast.envoyer}}">Proposer ma réaction</button></div>
     </div>
   </section>
+</sc-if>
+
+<!-- ================= VOS AVIS SUR BE+ : notes, commentaires et photo facultative (js/avis.js, supabase/avis.sql) ================= -->
+<sc-if value="{{isAvis}}" hint-placeholder-val="{{ false }}">
+  <div class="av">
+    <section class="av-hero">
+      <div class="wrap">
+        <div>
+          <div class="av-k">Vos avis</div>
+          <h1 class="av-h1">Ce que vous pensez de BE+</h1>
+          <p class="av-intro">Une note, quelques mots, et votre photo si vous le souhaitez. Chaque avis est relu par la rédaction avant d’être publié.</p>
+        </div>
+        <sc-if value="{{av.has}}" hint-placeholder-val="{{ false }}">
+          <div class="av-score" aria-label="Note moyenne : {{av.moyenne}} sur 5">
+            <span class="av-moy">{{av.moyenne}}<small> / 5</small></span>
+            <span><span class="av-moy-et" aria-hidden="true">{{av.etoilesMoy}}</span><span class="av-moy-n">{{av.nbLabel}}</span></span>
+          </div>
+        </sc-if>
+      </div>
+    </section>
+    <section class="wrap av-corps">
+      <div class="av-col">
+        <!-- Formulaire : donner ou modifier mon avis -->
+        <sc-if value="{{av.form.on}}" hint-placeholder-val="{{ false }}">
+          <div id="av-form" class="av-boite av-form">
+            <span class="av-k">BE+</span>
+            <h2>{{av.form.titreForm}}</h2>
+            <div class="av-stars" role="radiogroup" aria-label="Votre note">
+              <sc-for list="{{av.form.etoiles}}" as="e" hint-placeholder-count="5"><button type="button" role="radio" class="av-star {{e.on}}" aria-checked="{{e.sel}}" aria-label="{{e.aria}}" onClick="{{e.pick}}">★</button></sc-for>
+            </div>
+            <p class="av-note-mot">{{av.form.noteMot}}</p>
+            <label class="av-champ">Titre (facultatif)<input type="text" maxlength="90" value="{{av.form.titre}}" onChange="{{av.form.onTitre}}" placeholder="En un mot : génial, utile, à améliorer…"></label>
+            <label class="av-champ">Votre commentaire<textarea maxlength="1200" value="{{av.form.commentaire}}" onChange="{{av.form.onCommentaire}}" placeholder="Ce que vous aimez, ce qui manque, la rubrique que vous utilisez le plus…"></textarea></label>
+            <label class="av-champ">Nom affiché<input type="text" maxlength="60" value="{{av.form.nom}}" onChange="{{av.form.onNom}}" placeholder="Votre prénom, par exemple « Léa M. »"><small>Votre e-mail et votre numéro ne sont jamais affichés.</small></label>
+            <label class="av-champ">Ville ou club (facultatif)<input type="text" maxlength="80" value="{{av.form.ville}}" onChange="{{av.form.onVille}}" placeholder="Cherbourg, US Valognes…"></label>
+            <div class="av-champ" style="margin-bottom: 0">Votre photo (facultatif)</div>
+            <div class="av-photo">
+              <sc-if value="{{av.form.hasPhoto}}" hint-placeholder-val="{{ false }}"><img class="av-ph" src="{{av.form.photo}}" alt="Votre photo" width="56" height="56"></sc-if>
+              <sc-if value="{{av.form.noPhoto}}" hint-placeholder-val="{{ true }}"><span class="av-ini" aria-hidden="true">{{av.form.ini}}</span></sc-if>
+              <div>
+                <label class="av-btn av-btn-2 av-file">{{av.form.photoLabel}}<input type="file" accept="image/*" onChange="{{av.form.onPhoto}}" aria-label="Choisir ma photo"></label>
+                <sc-if value="{{av.form.hasPhoto}}" hint-placeholder-val="{{ false }}"><br><button type="button" class="av-lien" onClick="{{av.form.sansPhoto}}">Publier sans photo</button></sc-if>
+              </div>
+            </div>
+            <div class="av-acts">
+              <button type="button" class="av-btn" onClick="{{av.form.envoyer}}" disabled="{{av.form.busy}}">{{av.form.envoyerLabel}}</button>
+              <button type="button" class="av-btn av-btn-2" onClick="{{av.form.annuler}}">Annuler</button>
+            </div>
+            <p class="av-legal">Sans photo, vos initiales s’affichent. Vous pouvez modifier ou retirer votre avis à tout moment.</p>
+          </div>
+        </sc-if>
+        <!-- Mon avis déjà envoyé -->
+        <sc-if value="{{av.aMien}}" hint-placeholder-val="{{ false }}">
+          <div class="av-boite">
+            <span class="av-k">Mon avis</span>
+            <div class="av-tete" style="margin-top: .7rem">
+              <sc-if value="{{av.mien.hasPhoto}}" hint-placeholder-val="{{ false }}"><img class="av-ph" src="{{av.mien.photo}}" alt="" width="56" height="56"></sc-if>
+              <sc-if value="{{av.mien.noPhoto}}" hint-placeholder-val="{{ true }}"><span class="av-ini" aria-hidden="true">{{av.mien.ini}}</span></sc-if>
+              <div class="av-qui"><span class="av-nom">{{av.mien.nom}}</span><span class="av-et" aria-hidden="true">{{av.mien.etoiles}}</span></div>
+            </div>
+            <span class="av-st {{av.mien.statutCls}}">{{av.mien.statut}}</span>
+            <sc-if value="{{av.mien.hasTitre}}" hint-placeholder-val="{{ false }}"><p class="av-titre">{{av.mien.titre}}</p></sc-if>
+            <p class="av-texte">{{av.mien.texte}}</p>
+            <sc-if value="{{av.mien.hasReponse}}" hint-placeholder-val="{{ false }}"><p class="av-reponse"><strong>Réponse de la rédaction BE+</strong>{{av.mien.reponse}}</p></sc-if>
+            <div class="av-acts" style="margin-top: 1rem">
+              <button type="button" class="av-btn" onClick="{{av.ecrire}}">Modifier</button>
+              <button type="button" class="av-btn av-btn-2" onClick="{{av.retirer}}">Retirer</button>
+            </div>
+          </div>
+        </sc-if>
+        <!-- Pas encore d'avis -->
+        <sc-if value="{{av.pasMien}}" hint-placeholder-val="{{ false }}">
+          <div class="av-boite">
+            <span class="av-k">À vous</span>
+            <h2>Donnez votre avis</h2>
+            <p>Notez BE+ de 1 à 5 étoiles et dites-nous ce que vous en pensez. Votre photo est facultative.</p>
+            <button type="button" class="av-btn is-full" onClick="{{av.ecrire}}">Donner mon avis</button>
+          </div>
+        </sc-if>
+        <sc-if value="{{av.deconnecte}}" hint-placeholder-val="{{ true }}">
+          <div class="av-boite">
+            <span class="av-k">À vous</span>
+            <h2>Donnez votre avis</h2>
+            <p>Connectez-vous (ou créez votre compte en un instant) pour noter BE+ et laisser un commentaire.</p>
+            <button type="button" class="av-btn is-full" onClick="{{av.seConnecter}}">Me connecter pour donner mon avis</button>
+          </div>
+        </sc-if>
+        <!-- Répartition des notes -->
+        <sc-if value="{{av.has}}" hint-placeholder-val="{{ false }}">
+          <div class="av-boite">
+            <span class="av-k">Répartition des notes</span>
+            <div class="av-rep" style="margin-top: .7rem">
+              <sc-for list="{{av.repart}}" as="r" hint-placeholder-count="5"><button type="button" class="av-rep-l {{r.cls}}" aria-pressed="{{r.sel}}" onClick="{{r.pick}}" aria-label="Voir les avis à {{r.n}} étoiles ({{r.k}})"><span>{{r.label}}</span><span class="av-rep-b"><i style="{{r.w}}"></i></span><span class="av-rep-k">{{r.k}}</span></button></sc-for>
+            </div>
+          </div>
+        </sc-if>
+        <sc-if value="{{av.admin}}" hint-placeholder-val="{{ false }}"><button type="button" class="av-btn av-btn-2 is-full" onClick="{{av.moderer}}">Administrateur : relire les avis</button></sc-if>
+      </div>
+      <div>
+        <sc-if value="{{av.has}}" hint-placeholder-val="{{ false }}">
+          <div class="av-barre">
+            <button type="button" class="av-chip" aria-pressed="{{av.triRecent}}" onClick="{{av.parRecent}}">Les plus récents</button>
+            <button type="button" class="av-chip" aria-pressed="{{av.triNote}}" onClick="{{av.parNote}}">Les mieux notés</button>
+            <button type="button" class="av-chip" aria-pressed="{{av.avecPhoto}}" onClick="{{av.basculerPhoto}}">Avec photo</button>
+            <sc-if value="{{av.filtreOn}}" hint-placeholder-val="{{ false }}"><button type="button" class="av-lien" onClick="{{av.toutVoir}}">Tout voir</button></sc-if>
+          </div>
+          <sc-if value="{{av.hasListe}}" hint-placeholder-val="{{ false }}">
+            <ul class="av-liste">
+              <sc-for list="{{av.liste}}" as="x" hint-placeholder-count="3">
+                <li class="av-carte">
+                  <div class="av-tete">
+                    <sc-if value="{{x.hasPhoto}}" hint-placeholder-val="{{ false }}"><img class="av-ph" src="{{x.photo}}" alt="Photo de {{x.nom}}" width="56" height="56" loading="lazy"></sc-if>
+                    <sc-if value="{{x.noPhoto}}" hint-placeholder-val="{{ true }}"><span class="av-ini" aria-hidden="true">{{x.ini}}</span></sc-if>
+                    <div class="av-qui">
+                      <span class="av-nom">{{x.nom}}</span>
+                      <sc-if value="{{x.hasVille}}" hint-placeholder-val="{{ false }}"><span class="av-ville">{{x.ville}}</span></sc-if>
+                      <span class="av-et" aria-label="{{x.noteLabel}}">{{x.etoiles}}</span><span class="av-date">{{x.date}}</span>
+                    </div>
+                  </div>
+                  <sc-if value="{{x.hasTitre}}" hint-placeholder-val="{{ false }}"><p class="av-titre">{{x.titre}}</p></sc-if>
+                  <p class="av-texte">{{x.texte}}</p>
+                  <sc-if value="{{x.hasReponse}}" hint-placeholder-val="{{ false }}"><p class="av-reponse"><strong>Réponse de la rédaction BE+</strong>{{x.reponse}}</p></sc-if>
+                </li>
+              </sc-for>
+            </ul>
+          </sc-if>
+          <sc-if value="{{av.vide}}" hint-placeholder-val="{{ false }}"><p class="rs-vide">Aucun avis ne correspond à ce choix.</p></sc-if>
+        </sc-if>
+        <sc-if value="{{av.none}}" hint-placeholder-val="{{ true }}">
+          <div class="av-vide">
+            <span class="av-k">Bientôt</span>
+            <h2>Les premiers avis arrivent</h2>
+            <p>Soyez parmi les premiers à noter BE+ : vos retours nous aident à améliorer le site et l’application.</p>
+          </div>
+        </sc-if>
+        <sc-if value="{{av.sql}}" hint-placeholder-val="{{ false }}">
+          <div class="av-vide">
+            <span class="av-k">Bientôt</span>
+            <h2>Les avis ouvrent très bientôt</h2>
+            <p>Revenez dans quelques jours pour noter BE+ et laisser votre commentaire.</p>
+          </div>
+        </sc-if>
+      </div>
+    </section>
+  </div>
 </sc-if>
 
 <!-- ================= BIBLIOTHÈQUE BE+ : livres numériques gratuits ou payants (js/bibliotheque.js, contenus/bibliotheque.js) ================= -->
@@ -14846,6 +15065,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 <script src="js/reseau.js?v=__VERSION__"></script>
 <script src="js/jeux.js?v=__VERSION__"></script>
 <script src="js/bibliotheque.js?v=__VERSION__"></script>
+<script src="js/avis.js?v=__VERSION__"></script>
 <script src="js/vestiaire.js?v=__VERSION__"></script>
 <script src="js/discussions.js?v=__VERSION__"></script>
 <script src="js/direct.js?v=__VERSION__"></script>
