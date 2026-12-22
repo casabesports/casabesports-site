@@ -4646,7 +4646,7 @@ class Component extends DCLogic {
       accent, heroOpacity: showBg ? Math.min(1, k * 2.2) : 0, sectionOpacity: showBg ? k * 0.45 : 0, progressW: progress + '%',
       nav, moreNav, menuGroups, rubriques, menuOpen: s.menuOpen, menuWrapCls: s.menuOpen ? 'is-menu' : '', toggleMenu: () => this.setState({ menuOpen: !s.menuOpen, themeMenuOpen: false, moreOpen: false }),
       moreOpen: s.moreOpen, moreExp: s.moreOpen ? 'true' : 'false', toggleMore: () => this.setState({ moreOpen: !s.moreOpen }),
-      espCompactHeader: V === 'account' && s.loggedIn, espRegularHeader: V !== 'account' || !s.loggedIn, espBurgerClass: V === 'account' && s.loggedIn ? 'esp-menu' : '',
+      espBurgerClass: V === 'account' && s.loggedIn ? 'esp-menu' : '',
       drawerOpen: !!(s.menuOpen || s.moreOpen), closeDrawer: () => this.setState({ menuOpen: false, moreOpen: false }),
       gateways,
       // Le Direct BE+ (js/direct.js) : bandeau des matchs en direct en haut de la rubrique Vidéos

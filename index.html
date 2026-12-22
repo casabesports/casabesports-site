@@ -6340,7 +6340,10 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
   /* Écran d’ouverture : animation complète une fois par session (comme avant), puis retrait dès que l’appli est prête */
   (function () {
     var b = document.getElementById('cb-boot'); if (!b) return;
-    var t0 = Date.now(), court = false, pret = false, fini = false;
+    var t0 = Date.now(), court = false, pret = false, fini = false, maj = '';
+    try { maj = sessionStorage.getItem('cb-boot-maj') || ''; sessionStorage.removeItem('cb-boot-maj'); } catch (e) {}
+    /* Recharge automatique de mise à jour faite hors de l’écran d’ouverture : on ne rejoue pas la présentation */
+    if (maj === 'sans') { if (b.parentNode) b.parentNode.removeChild(b); window.CasaBoot = { pret: function () {}, passer: function () {} }; return; }
     try {
       court = !!sessionStorage.getItem('cb-intro') || !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
       sessionStorage.setItem('cb-intro', '1');
@@ -6449,7 +6452,6 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
           </div>
         </sc-if>
       </span>
-      <sc-if value="{{espRegularHeader}}">
       <button type="button" class="hdr-ico hdr-share" onClick="{{partagerPage}}" aria-label="Partager cette page, un lien ou un fichier" title="Partager" style="width: 44px; height: 44px; border: 1px solid var(--line-2); border-radius: 50%; background: var(--surface); cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--text)">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"></path><path d="M7.5 7.5 12 3l4.5 4.5"></path><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"></path></svg>
       </button>
@@ -6460,7 +6462,6 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 12H6.2z"></path><path d="M9 8V6a3 3 0 0 1 6 0v2"></path></svg>
         <sc-if value="{{hasCart}}" hint-placeholder-val="{{ false }}"><span class="num" style="position: absolute; top: -4px; right: -4px; min-width: 20px; height: 20px; border-radius: 0; background: {{accent}}; color: var(--on-acc); font-size: 12px; display: flex; align-items: center; justify-content: center; padding: 0 5px">{{cartCount}}</span></sc-if>
       </button>
-      </sc-if>
       <button type="button" class="hdr-ico hide-xs" onClick="{{accountClick}}" aria-label="{{accountLabel}}" style="width: 44px; height: 44px; border: 1px solid var(--line-2); border-radius: 50%; background: {{accountBg}}; cursor: pointer; display: flex; align-items: center; justify-content: center; color: {{accountFg}}; font-family: 'League Spartan', 'Arial Black', sans-serif; font-weight: 700; font-size: 16px">
         <sc-if value="{{showInitial}}" hint-placeholder-val="{{ false }}">{{initial}}</sc-if><sc-if value="{{hasAvatar}}" hint-placeholder-val="{{ false }}"><img class="hdr-ava" src="{{avatar}}" alt=""></sc-if>
         <sc-if value="{{loggedOut}}" hint-placeholder-val="{{ true }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg></sc-if>
@@ -6486,12 +6487,6 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
       <button type="button" class="mn-x" onClick="{{closeDrawer}}" aria-label="Fermer le menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
     </div>
     <nav class="mn-side-b" aria-label="Rubriques">
-      <sc-if value="{{espCompactHeader}}"><div class="mn-sg esp-menu-tools">
-        <div class="mn-gt">Raccourcis</div>
-        <button type="button" onClick="{{openSearch}}" class="mn-sl"><span class="mn-sl-t">Rechercher</span><span class="mn-sl-a" aria-hidden="true">→</span></button>
-        <button type="button" onClick="{{partagerPage}}" class="mn-sl"><span class="mn-sl-t">Partager</span><span class="mn-sl-a" aria-hidden="true">→</span></button>
-        <button type="button" onClick="{{openShopCart}}" class="mn-sl" aria-label="Boutique · {{cartAria}}"><span class="mn-sl-t">Boutique</span><sc-if value="{{hasCart}}"><span class="mn-sl-s">{{cartCount}} dans le panier</span></sc-if><span class="mn-sl-a" aria-hidden="true">→</span></button>
-      </div></sc-if>
       <div class="mn-sg mn-navs">
         <sc-for list="{{nav}}" as="n" hint-placeholder-count="5"><button type="button" onClick="{{n.go}}" class="mn-sl mn-navm"><span class="mn-sl-t">{{n.label}}</span><span class="mn-sl-a" aria-hidden="true">→</span></button></sc-for>
       </div>
