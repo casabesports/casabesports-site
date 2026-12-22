@@ -1571,6 +1571,68 @@ class Component extends DCLogic {
     const email = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(P.email || '').trim()) ? String(P.email).trim() : '';
     return { email, tel, nom, telHref: tel ? 'tel:' + tel.replace(/[^0-9+]/g, '').replace(/^0/, '+33') : '', mailHref: email ? 'mailto:' + email : '' };
   }
+  // Prise de rendez-vous OlistO : lien externe (Calendly, Bookings…) s'il est renseigné dans l'admin, sinon choix d'un jour et d'un horaire.
+  // La demande part par e-mail au conseiller (fonction « contact-olisto ») avec le rendez-vous à ajouter à son agenda (.ics + liens Google / Outlook).
+  olistoRdv(P) {
+    const s = this.state, pad = (n) => String(n).padStart(2, '0');
+    const ext = cbPartnerLink(P.rdv, 'olisto', 'rendez-vous');
+    const duree = Math.max(15, Math.min(240, parseInt(P.rdvDuree, 10) || 45));
+    const heures = String(P.rdvCreneaux || '09:00, 10:00, 11:00, 14:00, 15:00, 16:00, 17:00, 18:00').split(/[,;\s]+/).map((h) => { const m = /^(\d{1,2})[:hH](\d{2})?$/.exec(h.trim()); return m && +m[1] < 24 ? pad(+m[1]) + ':' + (m[2] || '00') : ''; }).filter(Boolean);
+    const JS = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'], MS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+    const cle = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+    const maintenant = new Date(), jours = [];
+    // Jours fériés (fixes + lundi de Pâques, Ascension, lundi de Pentecôte) : pas de rendez-vous
+    const paques = (a) => { const f = Math.floor, b = a % 19, c = f(a / 100), d = a % 100, e = f(c / 4), g = c % 4, h = f((c + 8) / 25), i = f((c - h + 1) / 3), k = (19 * b + c - e - i + 15) % 30, l = f(d / 4), m = d % 4, n = (32 + 2 * g + 2 * l - k - m) % 7, o = f((b + 11 * k + 22 * n) / 451), mo = f((k + n - 7 * o + 114) / 31), j = ((k + n - 7 * o + 114) % 31) + 1; return new Date(a, mo - 1, j); };
+    const ferie = (d) => { const md = pad(d.getMonth() + 1) + '-' + pad(d.getDate()); if (['01-01', '05-01', '05-08', '07-14', '08-15', '11-01', '11-11', '12-25'].indexOf(md) >= 0) return true; const p0 = paques(d.getFullYear()).getTime(), x = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() - p0) / 864e5); return x === 1 || x === 39 || x === 50; };
+    for (let i = 0; jours.length < 12 && i < 40; i++) { const d = new Date(maintenant.getFullYear(), maintenant.getMonth(), maintenant.getDate() + i); if (d.getDay() !== 0 && !ferie(d)) jours.push(d); }
+    const jSel = jours.some((d) => cle(d) === s.olRdvJ) ? s.olRdvJ : '';
+    const libJour = (d) => JS[d.getDay()] + ' ' + d.getDate() + ' ' + MS[d.getMonth()];
+    const debutDe = (j, h) => { const [a, m, d] = j.split('-').map(Number), [hh, mm] = h.split(':').map(Number); return new Date(a, m - 1, d, hh, mm); };
+    const libres = (j) => heures.filter((h) => debutDe(j, h).getTime() > Date.now() + 2 * 3600e3);
+    const hSel = jSel && libres(jSel).indexOf(s.olRdvH) >= 0 ? s.olRdvH : '';
+    const debut = jSel && hSel ? debutDe(jSel, hSel) : null, fin = debut ? new Date(debut.getTime() + duree * 60e3) : null;
+    const utc = (d) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+    const quand = debut ? libJour(debut).replace(/^(\S+)/, (x) => ({ 'lun.': 'lundi', 'mar.': 'mardi', 'mer.': 'mercredi', 'jeu.': 'jeudi', 'ven.': 'vendredi', 'sam.': 'samedi' })[x] || x) + ' à ' + hSel.replace(':', ' h ') : '';
+    const motifs = ['Projet immobilier', 'Regroupement de crédits', 'Assurance emprunteur', 'Autre projet'];
+    const motif = motifs.indexOf(s.olRdvMotif) >= 0 ? s.olRdvMotif : motifs[0];
+    const titre = 'Rendez-vous OlistO : ' + motif;
+    const liens = (qui) => {
+      if (!debut) return { google: '', outlook: '' };
+      const det = qui + ' · ' + motif + ' · pris depuis Casa Besports';
+      return { google: 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(titre) + '&dates=' + utc(debut) + '/' + utc(fin) + '&details=' + encodeURIComponent(det),
+        outlook: 'https://outlook.office.com/calendar/0/deeplink/compose?subject=' + encodeURIComponent(titre) + '&startdt=' + encodeURIComponent(debut.toISOString()) + '&enddt=' + encodeURIComponent(fin.toISOString()) + '&body=' + encodeURIComponent(det) };
+    };
+    const set = (k) => (e) => this.setState({ [k]: e.target.value, olRdvErr: '' });
+    const L = liens('Conseiller OlistO');
+    return {
+      ext, hasExt: !!ext, noExt: !ext, duree: String(duree),
+      jours: jours.map((d) => { const k = cle(d), n = libres(k).length; return { k, lib: libJour(d), on: k === jSel, off: !n, cls: 'ol-rdv-j' + (k === jSel ? ' on' : '') + (n ? '' : ' off'), pick: () => { if (n) this.setState({ olRdvJ: k, olRdvH: '', olRdvErr: '' }); } }; }),
+      hasJour: !!jSel, heures: jSel ? libres(jSel).map((h) => ({ h: h.replace(':', ' h '), cls: 'ol-rdv-h' + (h === hSel ? ' on' : ''), pick: () => this.setState({ olRdvH: h, olRdvErr: '' }) })) : [],
+      motifs: motifs.map((m) => ({ m, cls: 'ol-rdv-m' + (m === motif ? ' on' : ''), pick: () => this.setState({ olRdvMotif: m }) })),
+      hasCreneau: !!debut, quand, nom: s.olRdvNom || '', email: s.olRdvMail || '', tel: s.olRdvTel || '', note: s.olRdvNote || '',
+      onNom: set('olRdvNom'), onMail: set('olRdvMail'), onTel: set('olRdvTel'), onNote: set('olRdvNote'),
+      err: s.olRdvErr || '', hasErr: !!s.olRdvErr, envoi: s.olRdvEtat === 'envoi', ok: s.olRdvEtat === 'ok', ko: s.olRdvEtat === 'ko', form: s.olRdvEtat !== 'ok',
+      okQuand: s.olRdvFait || '', google: L.google, outlook: L.outlook,
+      ics: () => { if (!debut) return; const txt = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Casa Besports//Rendez-vous OlistO//FR', 'METHOD:PUBLISH', 'BEGIN:VEVENT', 'UID:olisto-' + utc(debut) + '-' + Date.now() + '@casabesports', 'DTSTAMP:' + utc(new Date()), 'DTSTART:' + utc(debut), 'DTEND:' + utc(fin), 'SUMMARY:' + titre, 'DESCRIPTION:Avec un conseiller OlistO (demande envoyée depuis Casa Besports)', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/calendar' })); a.download = 'rendez-vous-olisto.ics'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); },
+      envoyer: () => {
+        const nom = (s.olRdvNom || '').trim(), email = (s.olRdvMail || '').trim(), tel = (s.olRdvTel || '').trim();
+        if (!debut) { this.setState({ olRdvErr: 'Choisissez un jour et un horaire.' }); return; }
+        if (!nom || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { this.setState({ olRdvErr: 'Nom et e-mail valide sont requis.' }); return; }
+        const K = liens(nom + (tel ? ' · ' + tel : '') + ' · ' + email);
+        const message = 'Demande de rendez-vous le ' + quand + ' (' + duree + ' min).\nMotif : ' + motif + (s.olRdvNote ? '\nPrécisions : ' + String(s.olRdvNote).trim() : '')
+          + '\n\nAjouter à mon agenda :\n- Outlook : ' + K.outlook + '\n- Google Agenda : ' + K.google + '\n(le fichier rendez-vous.ics joint fonctionne aussi avec tous les agendas)'
+          + '\n\nConfirmez le rendez-vous en répondant à cet e-mail.';
+        const A = window.CasaAuth;
+        this.setState({ olRdvEtat: 'envoi', olRdvErr: '' });
+        const fini = (etat) => this.setState({ olRdvEtat: etat, olRdvFait: quand });
+        if (!A || !A.appel) fini('ko');
+        else A.appel('contact-olisto', { nom, email, telephone: tel, sujet: 'Rendez-vous le ' + quand + ' · ' + motif, message, rdv: { debut: debut.toISOString(), fin: fin.toISOString(), titre: titre + ' · ' + nom } }).then(() => fini('ok'), () => fini('ko'));
+        this.crmCapture({ name: nom, email, phone: tel, source: 'Formulaire OlistO', type: 'Supporter', consent: '?', subject: 'Rendez-vous OlistO le ' + quand, profile: 'Autre', message, note: 'Rendez-vous demandé le ' + quand + ' · ' + motif });
+      },
+      mailHref: this.partnerContact(P).email ? 'mailto:' + this.partnerContact(P).email + '?subject=' + encodeURIComponent('Rendez-vous le ' + quand + ' · ' + motif) : '',
+      autre: () => this.setState({ olRdvEtat: '', olRdvJ: '', olRdvH: '' })
+    };
+  }
   // Demande faite depuis la page OlistO : transmise aussi par e-mail au contact OlistO (fonction Supabase « contact-olisto »)
   forwardOlisto(d) {
     const A = window.CasaAuth;
@@ -4356,7 +4418,14 @@ class Component extends DCLogic {
     const olP = (X.partners || []).find((p) => p.id === 'olisto') || {};
     const olSite = cbPartnerLink(olP.site, 'olisto', 'site'), olApp = cbPartnerLink(olP.app, 'olisto', 'application');
     const olK = this.partnerContact(olP);
-    const ol = { siteHref: olSite, appHref: olApp, hasSite: !!olSite, hasApp: !!olApp, hasContact: !!(olK.email || olK.tel), nom: olK.nom, email: olK.email, tel: olK.tel, hasMail: !!olK.email, hasTel: !!olK.tel, mailHref: olK.email ? olK.mailHref + '?subject=' + encodeURIComponent('Mon projet (vu sur Casa Besports)') : '', telHref: olK.telHref, m: String(s.olM ?? 180000), d: String(s.olD ?? 20), t: String(s.olT ?? 3.5), a: String(s.olA ?? 0.25), r: String(s.olR ?? 3600), c: String(s.olC ?? 150),
+    // Application OlistO : le bouton « Installer » ouvre le bon magasin selon le téléphone (App Store / Google Play)
+    // (si la fiche en ligne de l'admin n'a pas encore ces champs, on garde les liens officiels publiés sur olisto.fr)
+    const olIos = cbPartnerLink(olP.appIos !== undefined ? olP.appIos : 'https://apps.apple.com/fr/app/id6825355046', 'olisto', 'application-ios'), olAnd = cbPartnerLink(olP.appAndroid !== undefined ? olP.appAndroid : 'https://play.google.com/store/apps/details?id=fr.olisto.app', 'olisto', 'application-android');
+    const olUa = (typeof navigator !== 'undefined' && navigator.userAgent) || '';
+    const olIsIos = /iPhone|iPad|iPod/.test(olUa) || (/Macintosh/.test(olUa) && typeof navigator !== 'undefined' && navigator.maxTouchPoints > 1), olIsAnd = /Android/i.test(olUa);
+    const olInstall = (olIsIos && olIos) || (olIsAnd && olAnd) || olApp || (olIsAnd ? '' : olIos) || olAnd || olIos;
+    const olRdv = this.olistoRdv(olP);
+    const ol = { siteHref: olSite, appHref: olInstall, hasSite: !!olSite, hasApp: !!olInstall, iosHref: olIos, andHref: olAnd, hasIos: !!olIos, hasAnd: !!olAnd, hasStores: !!(olIos || olAnd), rdv: olRdv, hasContact: !!(olK.email || olK.tel), nom: olK.nom, email: olK.email, tel: olK.tel, hasMail: !!olK.email, hasTel: !!olK.tel, mailHref: olK.email ? olK.mailHref + '?subject=' + encodeURIComponent('Mon projet (vu sur Casa Besports)') : '', telHref: olK.telHref, m: String(s.olM ?? 180000), d: String(s.olD ?? 20), t: String(s.olT ?? 3.5), a: String(s.olA ?? 0.25), r: String(s.olR ?? 3600), c: String(s.olC ?? 150),
       onM: setOl('olM'), onD: setOl('olD'), onT: setOl('olT'), onA: setOl('olA'), onR: setOl('olR'), onC: setOl('olC'),
       monthly: e0(monthly), ins: e0(insM), interest: e0(base * nM - oM), debt: (Math.round(debtPct * 10) / 10).toString().replace('.', ',') + ' %',
       debtW: Math.min(100, debtPct / 50 * 100) + '%', debtColor: debtPct <= 33 ? 'var(--success)' : debtPct <= 35 ? 'var(--gold-text)' : 'var(--danger)',

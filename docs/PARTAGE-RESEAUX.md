@@ -40,3 +40,17 @@ le menu de partage. Le « lien pour la bio » est à coller dans le profil.
 
 Chaque lien porte `utm_source` (facebook, linkedin, instagram…) et `utm_campaign=partage-redaction` : les visites venues
 des réseaux sont reconnaissables dans les statistiques du site.
+
+## Page OlistO : application et prise de rendez-vous (2026-12-22)
+
+- **Installer l'application OlistO** : le bouton ouvre l'App Store sur iPhone et Google Play sur Android
+  (liens officiels repris de olisto.fr). Modifiables dans l'admin › Partenaires › OlistO (champs « Application sur iPhone » et « Application sur Android »).
+- **Prendre rendez-vous** : le visiteur choisit un jour (hors dimanches et jours fériés), un horaire et son projet.
+  La demande part par e-mail à k.allou@olisto.fr avec un fichier `rendez-vous.ics` joint (un clic = ajouté à l'agenda)
+  et deux liens « Ajouter à Outlook » / « Ajouter à Google Agenda ». Le visiteur peut aussi l'ajouter à son agenda.
+  Horaires et durée : admin › Partenaires › OlistO (« Horaires de rendez-vous proposés », « Durée »).
+  Si vous utilisez un outil de réservation en ligne (Calendly, Outlook Bookings, Google Agenda), collez son lien dans
+  « Lien de prise de rendez-vous en ligne » : la page affichera alors ce lien à la place.
+- **À faire une fois** pour la pièce jointe .ics : Supabase › Edge Functions › `contact-olisto` › remplacer le code par
+  le nouveau `supabase/functions/contact-olisto/index.ts` puis Deploy. Sans ce redéploiement, l'e-mail arrive quand même
+  (avec la date et les liens Outlook / Google), seulement sans le fichier joint.
