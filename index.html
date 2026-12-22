@@ -1697,19 +1697,39 @@ body:has(.mn-side) .rt-fab { display: none !important; } /* le bouton Retoucher 
 }
 .ol-form-note { border: 1.5px solid #163a5f; background: var(--surface); padding: 1rem 1.1rem; margin-bottom: 1rem; }
 .ol-contact-t { flex: 1 1 300px; min-width: 0; }
-.ol-rdv { display: flex; flex-wrap: wrap; gap: 1.25rem; align-items: stretch; }
-.ol-rdv-g { flex: 1 1 520px; min-width: 0; border: 1.5px solid var(--ink); background: var(--surface); padding: 1.3rem 1.4rem 1.4rem; }
-.ol-rdv-app { flex: 0 1 320px; background: #163a5f; color: #fff; padding: 1.3rem 1.3rem 1.4rem; align-self: flex-start; }
-.ol-rdv-k { font-family: 'League Spartan', sans-serif; font-weight: 700; font-size: 14px; color: var(--ink); margin: 1rem 0 .5rem; }
-.ol-rdv-l { display: flex; flex-wrap: wrap; gap: .4rem; }
-.ol-rdv-j, .ol-rdv-h, .ol-rdv-m { min-height: 44px; padding: .45rem .8rem; border: 1.5px solid var(--line); background: var(--surface); color: var(--text); font: inherit; font-size: 14px; cursor: pointer; border-radius: 0; }
-.ol-rdv-j:hover, .ol-rdv-h:hover, .ol-rdv-m:hover { border-color: var(--ink); }
-.ol-rdv-j.on, .ol-rdv-h.on, .ol-rdv-m.on { background: #163a5f; border-color: #163a5f; color: #fff; }
-.ol-rdv-j.off, .ol-rdv-j:disabled { opacity: .4; cursor: not-allowed; }
-.ol-rdv-f { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: .6rem; margin-top: .8rem; }
-.ol-rdv-ok { border-left: 4px solid var(--success); padding: .4rem 0 .2rem 1rem; margin-top: .6rem; }
-.ol-store { flex: 1 1 0; text-align: center; padding: .55rem .6rem; border: 1px solid rgba(255,255,255,.45); color: #fff; font-size: 13.5px; text-decoration: none; }
-.ol-store:hover { background: rgba(255,255,255,.12); }
+.ol-rdv { max-width: 960px; margin: 0 auto; }
+.ol-rdv-g { background: var(--surface); border-top: 3px solid #c9a24a; box-shadow: 0 24px 60px -32px rgba(13,34,56,.45); padding: clamp(1.4rem, 4vw, 2.6rem) clamp(1.2rem, 4vw, 3rem) clamp(1.6rem, 4vw, 2.6rem); }
+.ol-rdv-sur { font-family: 'League Spartan', sans-serif; font-weight: 600; font-size: 11.5px; letter-spacing: .22em; text-transform: uppercase; color: #c9a24a; margin-bottom: .5rem; }
+.ol-rdv-titre { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 500; font-style: italic; font-size: clamp(2.1rem, 4.4vw, 3.1rem); line-height: 1; color: var(--ink); margin: 0 0 .7rem; text-transform: none; letter-spacing: 0; }
+.ol-rdv-intro { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.2rem; line-height: 1.5; color: var(--text-2); margin: 0 0 .4rem; max-width: 40rem; }
+.ol-rdv-k { display: flex; align-items: baseline; gap: .6rem; font-family: 'League Spartan', sans-serif; font-weight: 600; font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--ink); margin: 1.8rem 0 .8rem; }
+.ol-rdv-k::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+.ol-rdv-k em { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.25rem; letter-spacing: 0; text-transform: none; color: #c9a24a; }
+.ol-rdv-l { display: flex; flex-wrap: wrap; gap: .5rem; }
+.ol-rdv-j { width: 74px; display: flex; flex-direction: column; align-items: center; gap: .15rem; padding: .6rem 0 .55rem; border: 1px solid var(--line); background: transparent; color: var(--text); font: inherit; cursor: pointer; border-radius: 0; transition: border-color .2s, background .2s, color .2s; }
+.ol-rdv-wd, .ol-rdv-mo { font-family: 'League Spartan', sans-serif; font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.ol-rdv-num { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 2rem; line-height: 1.05; font-weight: 500; font-variant-numeric: lining-nums; margin: .1rem 0 .2rem; }
+.ol-rdv-j:hover { border-color: #c9a24a; }
+.ol-rdv-j.on { background: #0d2238; border-color: #0d2238; color: #fff; box-shadow: inset 0 -3px 0 #c9a24a; }
+.ol-rdv-j.on .ol-rdv-wd, .ol-rdv-j.on .ol-rdv-mo { color: #c9a24a; }
+.ol-rdv-j.off, .ol-rdv-j:disabled { opacity: .35; cursor: not-allowed; }
+.ol-rdv-h, .ol-rdv-m { min-height: 44px; padding: .45rem 1rem; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--text); font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.25rem; font-variant-numeric: lining-nums; cursor: pointer; border-radius: 0; transition: border-color .2s, color .2s; }
+.ol-rdv-m { font-size: 1.15rem; font-style: italic; }
+.ol-rdv-h:hover, .ol-rdv-m:hover { border-bottom-color: #c9a24a; }
+.ol-rdv-h.on, .ol-rdv-m.on { color: #0d2238; border-bottom: 2px solid #c9a24a; font-weight: 600; }
+.ol-rdv-f { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 1rem 1.4rem; margin-top: 1.2rem; }
+.ol-rdv-f .lbl { font-family: 'League Spartan', sans-serif; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.ol-rdv-f .field { border: 0; border-bottom: 1px solid var(--line-2); background: transparent; border-radius: 0; padding-left: 0; font-size: 1rem; text-transform: none; letter-spacing: 0; }
+.ol-rdv-f .field:focus { outline: none; border-bottom: 2px solid #c9a24a; box-shadow: none; }
+
+.ol-rdv-recap { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-size: 1.3rem; color: var(--text-2); margin: 2rem 0 .8rem; font-variant-numeric: lining-nums; }
+.ol-rdv-recap strong { font-weight: 600; color: var(--ink); white-space: nowrap; }
+.ol-rdv-lien { background: none; border: 0; padding: .3rem 0; cursor: pointer; font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-size: 1.25rem; color: var(--ink); text-decoration: none; border-bottom: 1px solid #c9a24a; border-radius: 0; }
+.ol-rdv-lien:hover { color: #c9a24a; }
+.ol-rdv-lien.discret { border-bottom-color: var(--line); color: var(--muted); }
+.ol-rdv-ok { border-left: 2px solid #c9a24a; padding: .4rem 0 .2rem 1.2rem; margin-top: 1rem; }
+.ol-rdv-ok .ttl { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-weight: 500; text-transform: none; font-size: 1.9rem !important; }
+@media (max-width: 520px) { .ol-rdv-j { width: calc((100% - 1.5rem) / 4); } .ol-rdv-h { padding: .4rem .7rem; } }
 .ol-contact-b { display: flex; flex-wrap: wrap; gap: .5rem; }
 .ol-contact-b .btn { text-transform: none; display: inline-flex; align-items: center; gap: .5rem; min-height: 48px; }
 @media (max-width: 520px) { .ol-contact-b, .ol-contact-b .btn { width: 100%; justify-content: center; } }
@@ -13352,7 +13372,7 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
         <div style="display: flex; align-items: baseline; gap: .8rem; flex-wrap: wrap; margin-bottom: .6rem"><span style="font-family: 'Mulish', sans-serif; font-weight: 900; font-size: clamp(3rem, 7vw, 4.6rem); letter-spacing: -.03em; line-height: .9">OlistO</span><span class="cond" style="font-size: 16px; color: #c9d6e3">× Casa Besports</span></div>
         <h1 class="h1" style="color: #fff; font-size: clamp(2rem, 4vw, 3rem); margin-bottom: .8rem">Votre projet immobilier, <em class="bn-em" style="background: #ffffff; color: #163a5f">bien accompagné</em></h1>
         <p style="font-size: 1.08rem; line-height: 1.6; color: #dbe5ee; margin: 0 0 1.4rem; max-width: 38rem">Réseau de courtage en crédit immobilier, regroupement de crédits et assurance emprunteur. Un interlocuteur compare les offres des banques et des assureurs pour vous.</p>
-        <div style="display: flex; gap: .6rem; flex-wrap: wrap"><button type="button" class="btn btn-gold" onClick="{{ol.callback}}">Être rappelé par un conseiller</button><a class="btn" href="#ol-simu" style="background: rgba(255,255,255,.12); color: #fff; border: 1.5px solid rgba(255,255,255,.4)">Simuler ma mensualité</a><sc-if value="{{ol.hasSite}}" hint-placeholder-val="{{ false }}"><a class="btn" href="{{ol.siteHref}}" target="_blank" rel="noopener" style="background: rgba(255,255,255,.12); color: #fff; border: 1.5px solid rgba(255,255,255,.4)">Site OlistO ↗</a></sc-if><sc-if value="{{ol.hasApp}}" hint-placeholder-val="{{ false }}"><a class="btn" href="{{ol.appHref}}" target="_blank" rel="noopener" style="background: rgba(255,255,255,.12); color: #fff; border: 1.5px solid rgba(255,255,255,.4)">Installer l’application OlistO ↗</a></sc-if><a class="btn" href="#ol-rdv" style="background: rgba(255,255,255,.12); color: #fff; border: 1.5px solid rgba(255,255,255,.4)">Prendre rendez-vous</a></div>
+        <div style="display: flex; gap: .6rem; flex-wrap: wrap"><button type="button" class="btn btn-gold" onClick="{{ol.callback}}">Être rappelé par un conseiller</button><a class="btn" href="#ol-simu" style="background: rgba(255,255,255,.12); color: #fff; border: 1.5px solid rgba(255,255,255,.4)">Simuler ma mensualité</a><sc-if value="{{ol.hasSite}}" hint-placeholder-val="{{ false }}"><a class="btn" href="{{ol.siteHref}}" target="_blank" rel="noopener" style="background: rgba(255,255,255,.12); color: #fff; border: 1.5px solid rgba(255,255,255,.4)">Site OlistO ↗</a></sc-if><a class="btn" href="#ol-rdv" style="background: rgba(255,255,255,.12); color: #fff; border: 1.5px solid rgba(255,255,255,.4)">Prendre rendez-vous</a></div>
       </div>
       <div style="flex: 0 1 320px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.2); border-radius: 0; padding: 1.2rem 1.3rem">
         <div class="cond" style="font-size: 12px; color: #ffffff; margin-bottom: .4rem">Avantage membres Casa</div>
@@ -13377,23 +13397,23 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
   <section id="ol-rdv" class="wrap" style="padding-top: 2.5rem">
     <div class="ol-rdv">
       <div class="ol-rdv-g">
-        <div class="cond" style="font-size: 12px; color: var(--muted); margin-bottom: .3rem">Rendez-vous avec un conseiller</div>
-        <h2 class="h2" style="font-size: clamp(1.7rem, 3.2vw, 2.4rem); margin: 0 0 .4rem">Prendre rendez-vous</h2>
+        <div class="ol-rdv-sur">Rendez-vous avec un conseiller OlistO</div>
+        <h2 class="ol-rdv-titre">Prendre rendez-vous</h2>
         <sc-if value="{{ol.rdv.hasExt}}" hint-placeholder-val="{{ false }}">
           <p style="margin: 0 0 1rem; color: var(--text-2); line-height: 1.55">Choisissez directement un créneau libre dans l’agenda du conseiller OlistO.</p>
           <a class="btn btn-dark" href="{{ol.rdv.ext}}" target="_blank" rel="noopener" style="min-height: 48px">Choisir mon créneau ↗</a>
         </sc-if>
         <sc-if value="{{ol.rdv.noExt}}" hint-placeholder-val="{{ true }}">
           <sc-if value="{{ol.rdv.form}}" hint-placeholder-val="{{ true }}">
-            <p style="margin: 0 0 1rem; color: var(--text-2); line-height: 1.55">Choisissez un jour puis un horaire ({{ol.rdv.duree}} min). Le conseiller reçoit votre demande avec le rendez-vous à ajouter à son agenda, et vous la confirme par e-mail.</p>
-            <div class="ol-rdv-k">1. Le jour</div>
-            <div class="ol-rdv-l"><sc-for list="{{ol.rdv.jours}}" as="rj" hint-placeholder-count="12"><button type="button" class="{{rj.cls}}" onClick="{{rj.pick}}" disabled="{{rj.off}}">{{rj.lib}}</button></sc-for></div>
+            <p class="ol-rdv-intro">Choisissez un jour puis un horaire, pour un entretien de {{ol.rdv.duree}} minutes. Le conseiller vous confirme le rendez-vous par e-mail.</p>
+            <div class="ol-rdv-k"><em>I.</em> Le jour</div>
+            <div class="ol-rdv-l"><sc-for list="{{ol.rdv.jours}}" as="rj" hint-placeholder-count="12"><button type="button" class="{{rj.cls}}" onClick="{{rj.pick}}" disabled="{{rj.off}}" aria-label="{{rj.lib}}"><span class="ol-rdv-wd">{{rj.wd}}</span><span class="ol-rdv-num">{{rj.num}}</span><span class="ol-rdv-mo">{{rj.mo}}</span></button></sc-for></div>
             <sc-if value="{{ol.rdv.hasJour}}" hint-placeholder-val="{{ false }}">
-              <div class="ol-rdv-k">2. L’horaire</div>
+              <div class="ol-rdv-k"><em>II.</em> L’horaire</div>
               <div class="ol-rdv-l"><sc-for list="{{ol.rdv.heures}}" as="rh" hint-placeholder-count="6"><button type="button" class="{{rh.cls}}" onClick="{{rh.pick}}">{{rh.h}}</button></sc-for></div>
             </sc-if>
             <sc-if value="{{ol.rdv.hasCreneau}}" hint-placeholder-val="{{ false }}">
-              <div class="ol-rdv-k">3. Votre projet et vos coordonnées</div>
+              <div class="ol-rdv-k"><em>III.</em> Votre projet et vos coordonnées</div>
               <div class="ol-rdv-l"><sc-for list="{{ol.rdv.motifs}}" as="rm" hint-placeholder-count="4"><button type="button" class="{{rm.cls}}" onClick="{{rm.pick}}">{{rm.m}}</button></sc-for></div>
               <div class="ol-rdv-f">
                 <label class="lbl">Nom et prénom<input class="field" type="text" autocomplete="name" value="{{ol.rdv.nom}}" onInput="{{ol.rdv.onNom}}"></label>
@@ -13402,36 +13422,25 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
                 <label class="lbl">Précisions (facultatif)<input class="field" type="text" value="{{ol.rdv.note}}" onInput="{{ol.rdv.onNote}}"></label>
               </div>
               <sc-if value="{{ol.rdv.hasErr}}" hint-placeholder-val="{{ false }}"><p style="margin: .6rem 0 0; color: var(--danger); font-size: 14px">{{ol.rdv.err}}</p></sc-if>
-              <button type="button" class="btn btn-gold" onClick="{{ol.rdv.envoyer}}" disabled="{{ol.rdv.envoi}}" style="margin-top: 1rem; min-height: 48px">Demander le rendez-vous du {{ol.rdv.quand}}</button>
+              <div class="ol-rdv-recap">Votre rendez-vous : <strong>{{ol.rdv.quand}}</strong></div>
+              <button type="button" class="btn btn-gold" onClick="{{ol.rdv.envoyer}}" disabled="{{ol.rdv.envoi}}" style="min-height: 52px; padding: 0 1.8rem">Demander ce rendez-vous</button>
               <sc-if value="{{ol.rdv.ko}}" hint-placeholder-val="{{ false }}"><p style="margin: .7rem 0 0; font-size: 14px; color: var(--text-2)">L’envoi automatique n’a pas abouti. <a href="{{ol.rdv.mailHref}}">Envoyez la demande par e-mail</a> ou appelez le conseiller.</p></sc-if>
             </sc-if>
           </sc-if>
           <sc-if value="{{ol.rdv.ok}}" hint-placeholder-val="{{ false }}">
             <div class="ol-rdv-ok">
               <div class="ttl" style="font-size: 22px; margin-bottom: .3rem">Demande envoyée ✓</div>
-              <p style="margin: 0 0 .9rem; color: var(--text-2); line-height: 1.55">Rendez-vous demandé le {{ol.rdv.okQuand}}. Le conseiller OlistO vous le confirme par e-mail. Ajoutez-le dès maintenant à votre agenda :</p>
-              <div style="display: flex; flex-wrap: wrap; gap: .5rem">
-                <button type="button" class="btn btn-dark" onClick="{{ol.rdv.ics}}">Agenda du téléphone (.ics)</button>
-                <a class="btn btn-ghost" href="{{ol.rdv.google}}" target="_blank" rel="noopener">Google Agenda ↗</a>
-                <a class="btn btn-ghost" href="{{ol.rdv.outlook}}" target="_blank" rel="noopener">Outlook ↗</a>
-                <button type="button" class="btn btn-ghost" onClick="{{ol.rdv.autre}}">Autre rendez-vous</button>
+              <p class="ol-rdv-intro" style="margin: 0 0 1rem">Rendez-vous demandé le {{ol.rdv.okQuand}}. Le conseiller OlistO vous le confirme par e-mail. Ajoutez-le dès maintenant à votre agenda :</p>
+              <div style="display: flex; flex-wrap: wrap; gap: .4rem 1.6rem">
+                <button type="button" class="ol-rdv-lien" onClick="{{ol.rdv.ics}}">Agenda du téléphone</button>
+                <a class="ol-rdv-lien" href="{{ol.rdv.google}}" target="_blank" rel="noopener">Google Agenda ↗</a>
+                <a class="ol-rdv-lien" href="{{ol.rdv.outlook}}" target="_blank" rel="noopener">Outlook ↗</a>
+                <button type="button" class="ol-rdv-lien discret" onClick="{{ol.rdv.autre}}">Autre rendez-vous</button>
               </div>
             </div>
           </sc-if>
         </sc-if>
       </div>
-      <sc-if value="{{ol.hasStores}}" hint-placeholder-val="{{ true }}">
-        <div class="ol-rdv-app cb-deep">
-          <div class="cond" style="font-size: 12px; color: #c9d6e3; margin-bottom: .3rem">L’application OlistO</div>
-          <div class="ttl" style="font-size: 24px; color: #fff; margin-bottom: .4rem">Suivez votre projet dans la poche</div>
-          <p style="margin: 0 0 1rem; font-size: 14px; color: #dbe5ee; line-height: 1.5">Sur iPhone et Android. Le bouton ouvre le bon magasin d’applications selon votre téléphone.</p>
-          <a class="btn btn-gold" href="{{ol.appHref}}" target="_blank" rel="noopener" style="width: 100%; justify-content: center; min-height: 48px">Installer l’application</a>
-          <div style="display: flex; gap: .5rem; margin-top: .6rem; flex-wrap: wrap">
-            <sc-if value="{{ol.hasIos}}" hint-placeholder-val="{{ true }}"><a class="ol-store" href="{{ol.iosHref}}" target="_blank" rel="noopener">App Store ↗</a></sc-if>
-            <sc-if value="{{ol.hasAnd}}" hint-placeholder-val="{{ true }}"><a class="ol-store" href="{{ol.andHref}}" target="_blank" rel="noopener">Google Play ↗</a></sc-if>
-          </div>
-        </div>
-      </sc-if>
     </div>
   </section>
 

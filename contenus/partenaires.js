@@ -9,7 +9,6 @@
  * clubs : identifiants des clubs que le partenaire accompagne (section Clubs), ex. ["as-cherbourg"] · principal : ceux dont il est le partenaire principal
  *   (cochés dans l’admin › Partenaires › Clubs accompagnés ; affichés dans le filtre « Voir par club » et dans le bandeau « Ils soutiennent le club » de chaque club)
  * diffusion : facultatif, le partenaire diffuse les matchs du Direct BE+ (ex. « Matchs du week-end sur grand écran ») ; affiché dans « Regarder ensemble » du Direct. Seulement avec son accord.
- * appIos / appAndroid : liens App Store et Google Play de l’application du partenaire (le bouton « Installer l’application » choisit le bon selon le téléphone)
  * rdv : lien de prise de rendez-vous en ligne (Calendly, Outlook Bookings, Google Agenda…), facultatif. Vide = prise de rendez-vous intégrée (OlistO)
  * rdvCreneaux / rdvDuree : horaires proposés (ex. « 09:00, 10:00, 14:00 ») et durée du rendez-vous en minutes, pour la prise de rendez-vous intégrée
  * email : adresse de contact du partenaire (affichée sur sa fiche ; pour OlistO, les demandes du formulaire lui sont aussi transmises)
@@ -31,8 +30,6 @@ window.CASA_PARTENAIRES = [
     "email": "k.allou@olisto.fr",
     "site": "https://olisto.fr/",
     "app": "",
-    "appIos": "https://apps.apple.com/fr/app/id6825355046",
-    "appAndroid": "https://play.google.com/store/apps/details?id=fr.olisto.app",
     "rdv": "",
     "rdvCreneaux": "09:00, 10:00, 11:00, 14:00, 15:00, 16:00, 17:00, 18:00",
     "rdvDuree": 45,

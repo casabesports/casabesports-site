@@ -1592,7 +1592,7 @@ class Component extends DCLogic {
     const hSel = jSel && libres(jSel).indexOf(s.olRdvH) >= 0 ? s.olRdvH : '';
     const debut = jSel && hSel ? debutDe(jSel, hSel) : null, fin = debut ? new Date(debut.getTime() + duree * 60e3) : null;
     const utc = (d) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
-    const quand = debut ? libJour(debut).replace(/^(\S+)/, (x) => ({ 'lun.': 'lundi', 'mar.': 'mardi', 'mer.': 'mercredi', 'jeu.': 'jeudi', 'ven.': 'vendredi', 'sam.': 'samedi' })[x] || x) + ' à ' + hSel.replace(':', ' h ') : '';
+    const quand = debut ? libJour(debut).replace(/^(\S+)/, (x) => ({ 'lun.': 'lundi', 'mar.': 'mardi', 'mer.': 'mercredi', 'jeu.': 'jeudi', 'ven.': 'vendredi', 'sam.': 'samedi' })[x] || x) + ' à ' + hSel.replace(/^0/, '').replace(':00', ' h').replace(':', ' h ') : '';
     const motifs = ['Projet immobilier', 'Regroupement de crédits', 'Assurance emprunteur', 'Autre projet'];
     const motif = motifs.indexOf(s.olRdvMotif) >= 0 ? s.olRdvMotif : motifs[0];
     const titre = 'Rendez-vous OlistO : ' + motif;
@@ -1606,8 +1606,8 @@ class Component extends DCLogic {
     const L = liens('Conseiller OlistO');
     return {
       ext, hasExt: !!ext, noExt: !ext, duree: String(duree),
-      jours: jours.map((d) => { const k = cle(d), n = libres(k).length; return { k, lib: libJour(d), on: k === jSel, off: !n, cls: 'ol-rdv-j' + (k === jSel ? ' on' : '') + (n ? '' : ' off'), pick: () => { if (n) this.setState({ olRdvJ: k, olRdvH: '', olRdvErr: '' }); } }; }),
-      hasJour: !!jSel, heures: jSel ? libres(jSel).map((h) => ({ h: h.replace(':', ' h '), cls: 'ol-rdv-h' + (h === hSel ? ' on' : ''), pick: () => this.setState({ olRdvH: h, olRdvErr: '' }) })) : [],
+      jours: jours.map((d) => { const k = cle(d), n = libres(k).length; return { k, lib: libJour(d), wd: JS[d.getDay()].replace('.', ''), num: String(d.getDate()), mo: MS[d.getMonth()].replace('.', ''), on: k === jSel, off: !n, cls: 'ol-rdv-j' + (k === jSel ? ' on' : '') + (n ? '' : ' off'), pick: () => { if (n) this.setState({ olRdvJ: k, olRdvH: '', olRdvErr: '' }); } }; }),
+      hasJour: !!jSel, heures: jSel ? libres(jSel).map((h) => ({ h: h.replace(/^0/, '').replace(':00', ' h').replace(':', ' h '), cls: 'ol-rdv-h' + (h === hSel ? ' on' : ''), pick: () => this.setState({ olRdvH: h, olRdvErr: '' }) })) : [],
       motifs: motifs.map((m) => ({ m, cls: 'ol-rdv-m' + (m === motif ? ' on' : ''), pick: () => this.setState({ olRdvMotif: m }) })),
       hasCreneau: !!debut, quand, nom: s.olRdvNom || '', email: s.olRdvMail || '', tel: s.olRdvTel || '', note: s.olRdvNote || '',
       onNom: set('olRdvNom'), onMail: set('olRdvMail'), onTel: set('olRdvTel'), onNote: set('olRdvNote'),
@@ -4416,16 +4416,10 @@ class Component extends DCLogic {
     const e0 = (n) => Math.round(n).toLocaleString('fr-FR') + ' €';
     const setOl = (k) => (e) => this.setState({ [k]: e.target.value });
     const olP = (X.partners || []).find((p) => p.id === 'olisto') || {};
-    const olSite = cbPartnerLink(olP.site, 'olisto', 'site'), olApp = cbPartnerLink(olP.app, 'olisto', 'application');
+    const olSite = cbPartnerLink(olP.site, 'olisto', 'site');
     const olK = this.partnerContact(olP);
-    // Application OlistO : le bouton « Installer » ouvre le bon magasin selon le téléphone (App Store / Google Play)
-    // (si la fiche en ligne de l'admin n'a pas encore ces champs, on garde les liens officiels publiés sur olisto.fr)
-    const olIos = cbPartnerLink(olP.appIos !== undefined ? olP.appIos : 'https://apps.apple.com/fr/app/id6825355046', 'olisto', 'application-ios'), olAnd = cbPartnerLink(olP.appAndroid !== undefined ? olP.appAndroid : 'https://play.google.com/store/apps/details?id=fr.olisto.app', 'olisto', 'application-android');
-    const olUa = (typeof navigator !== 'undefined' && navigator.userAgent) || '';
-    const olIsIos = /iPhone|iPad|iPod/.test(olUa) || (/Macintosh/.test(olUa) && typeof navigator !== 'undefined' && navigator.maxTouchPoints > 1), olIsAnd = /Android/i.test(olUa);
-    const olInstall = (olIsIos && olIos) || (olIsAnd && olAnd) || olApp || (olIsAnd ? '' : olIos) || olAnd || olIos;
     const olRdv = this.olistoRdv(olP);
-    const ol = { siteHref: olSite, appHref: olInstall, hasSite: !!olSite, hasApp: !!olInstall, iosHref: olIos, andHref: olAnd, hasIos: !!olIos, hasAnd: !!olAnd, hasStores: !!(olIos || olAnd), rdv: olRdv, hasContact: !!(olK.email || olK.tel), nom: olK.nom, email: olK.email, tel: olK.tel, hasMail: !!olK.email, hasTel: !!olK.tel, mailHref: olK.email ? olK.mailHref + '?subject=' + encodeURIComponent('Mon projet (vu sur Casa Besports)') : '', telHref: olK.telHref, m: String(s.olM ?? 180000), d: String(s.olD ?? 20), t: String(s.olT ?? 3.5), a: String(s.olA ?? 0.25), r: String(s.olR ?? 3600), c: String(s.olC ?? 150),
+    const ol = { siteHref: olSite, hasSite: !!olSite, rdv: olRdv, hasContact: !!(olK.email || olK.tel), nom: olK.nom, email: olK.email, tel: olK.tel, hasMail: !!olK.email, hasTel: !!olK.tel, mailHref: olK.email ? olK.mailHref + '?subject=' + encodeURIComponent('Mon projet (vu sur Casa Besports)') : '', telHref: olK.telHref, m: String(s.olM ?? 180000), d: String(s.olD ?? 20), t: String(s.olT ?? 3.5), a: String(s.olA ?? 0.25), r: String(s.olR ?? 3600), c: String(s.olC ?? 150),
       onM: setOl('olM'), onD: setOl('olD'), onT: setOl('olT'), onA: setOl('olA'), onR: setOl('olR'), onC: setOl('olC'),
       monthly: e0(monthly), ins: e0(insM), interest: e0(base * nM - oM), debt: (Math.round(debtPct * 10) / 10).toString().replace('.', ',') + ' %',
       debtW: Math.min(100, debtPct / 50 * 100) + '%', debtColor: debtPct <= 33 ? 'var(--success)' : debtPct <= 35 ? 'var(--gold-text)' : 'var(--danger)',
