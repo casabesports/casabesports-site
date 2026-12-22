@@ -57,3 +57,7 @@ Un écran dédié viendra avec BE+ Détection.
 Écosystème BE+ › Sondages › « Créer les 4 sondages partenaires » prépare 4 brouillons (A2I, KINSEMY Agency, KINSEMI, CCCIBW).
 Relisez, puis « Ouvrir ». Dans le sondage : copier le lien, télécharger le QR code. Pour une notification : Espace admin ›
 Notifications, collez le lien terminé par `?src=notification`.
+
+## 7. Espaces partenaires (A2I, CCCIBW, KINSEMY Agency, KINSEMI)
+
+Pages `#/espace/<id>` reliées à chaque module partenaire : voir [ESPACES-PARTENAIRES-ECO.md](ESPACES-PARTENAIRES-ECO.md) (script `supabase/espaces-partenaires-eco.sql`).
