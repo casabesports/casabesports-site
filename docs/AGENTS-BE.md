@@ -14,7 +14,11 @@ Les agents tournent **dans votre base Supabase**, jour et nuit, même navigateur
 Les alertes arrivent comme les autres alertes administrateur (notification sur votre téléphone, notifications activées dans Mon espace).
 Chaque agent se renomme (tapez le nom, puis Entrée), se met en pause, change d'heures de passage ou se lance tout de suite.
 
-Les deux tâches Claude (« Rédaction quotidienne », « Résultats et classements ») sont rappelées en bas de l'onglet ; elles se gèrent sur claude.ai › Code › Tâches planifiées (voir `docs/AUTOMATISATIONS.md`).
+Les tâches Claude sont rappelées en bas de l'onglet et se gèrent sur claude.ai › Code › Tâches planifiées (voir `docs/AUTOMATISATIONS.md`) :
+- « Rédaction quotidienne » et « Résultats et classements » ;
+- **César** (développement de BE+, chaque lundi vers 7 h 40 ; consignes `automatisations/cesar-developpement.md`) ;
+- **Prospection et médias** (opportunités commerciales et publicité gratuite, mardi et vendredi vers 8 h 20 ; consignes `automatisations/prospection.md`). Il prépare les e-mails, n'envoie jamais rien.
+Leurs rapports vont dans les fichiers privés du projet Claude (dossier `agents/`), jamais dans ce dépôt public.
 
 ## Mise en place (une seule fois)
 1. Supabase › SQL Editor › New query : collez `supabase/agents-beplus.sql`, puis « Run ». (Il faut que `alertes-beplus.sql` ait déjà été lancé.)
