@@ -25,6 +25,8 @@
 //                       qui vient d'être publiée, une seule fois (supabase/annonces-partenaires.sql)
 //   discussion connecté → { message } : prévient les membres d'une conversation du Club House selon le choix de chacun
 //                       (tout, seulement si on le cite, rien). Tables : supabase/discussions-plus.sql
+//   detection connecté → {} : envoie les avis BE+ Détection que la personne vient de créer (convocation, résultat, demande
+//                       d'un recruteur), une seule fois, avec l'affiche de l'événement en image. Tables : supabase/detection.sql
 //   plateau   connecté → { fait, club } : direct d'un match ou d'un plateau du Vestiaire (coup d'envoi, but, fin, petit mot) :
 //                       prévient les parents qui ont touché « Me prévenir ». Le prénom du buteur (jeunes) n'est donné
 //                       qu'à son parent. Tables : supabase/vestiaire-direct.sql
@@ -316,6 +318,26 @@ Deno.serve(async (req) => {
       const { data: appareils } = await service.from('push_abonnements').select('endpoint, p256dh, auth').in('user_id', cibles.slice(0, 1000)).limit(5000);
       const r = await pousser(appareils ?? [], titre, texte, '/?discussion=' + g.id, 'dc-' + g.id);
       return json({ ok: true, envoyees: r.envoyees });
+    }
+
+    // ----- BE+ Détection : convocations, résultats, demandes de recruteurs (supabase/detection.sql) -----
+    // Seuls les avis écrits par la personne qui appelle, dans l'heure, et pas encore envoyés : impossible de pousser autre chose.
+    if (action === 'detection') {
+      const moi = await utilisateur(req);
+      if (!moi) return json({ error: 'Connexion requise' }, 401);
+      const depuis = new Date(Date.now() - 3600_000).toISOString();
+      const { data: avis, error } = await service.from('be_det_avis').select('id, user_id, titre, texte, image').eq('par', moi).eq('pousse', false).gte('cree_le', depuis).limit(500);
+      if (error) return json({ error: 'BE+ Détection pas encore installé (supabase/detection.sql).' }, 501);
+      if (!avis?.length) return json({ ok: true, envoyees: 0 });
+      await service.from('be_det_avis').update({ pousse: true }).in('id', avis.map((a) => a.id));
+      let envoyees = 0;
+      for (const a of avis) {
+        const { data: appareils } = await service.from('push_abonnements').select('endpoint, p256dh, auth').eq('user_id', a.user_id).limit(20);
+        if (!appareils?.length) continue;
+        const r = await pousser(appareils, String(a.titre).slice(0, 80), String(a.texte || '').slice(0, 180), '/#/detection', 'det-' + a.id, a.image || undefined);
+        envoyees += r.envoyees;
+      }
+      return json({ ok: true, envoyees });
     }
 
     // ----- Recherche de personnes : une demande d'ajout (ou un ajout direct) vient d'être faite, on prévient la personne -----

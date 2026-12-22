@@ -489,7 +489,7 @@ var CasaEspaces = (typeof window !== 'undefined' && window.CasaEspaces) || (func
         el('li', null, 'Je choisis la visibilité « recruteurs habilités ».'), el('li', null, 'Un recruteur intéressé me propose un entretien ou un essai, que j’accepte ou non.')),
       el('div', { class: 'esp-row' },
         pot && window.CasaSite && window.CasaSite.openTrajectoire ? el('button', { type: 'button', class: 'esp-btn', onclick: function () { fermer(); window.CasaSite.openTrajectoire(); } }, 'Préparer mon profil POTENTIEL') : el('span', { class: 'esp-m' }, 'POTENTIEL ouvre bientôt dans Ma trajectoire.'),
-        det ? el('span', { class: 'esp-m' }, 'Les détections à distance sont annoncées dans BE+ Détection.') : null));
+        det ? el('button', { type: 'button', class: 'esp-btn esp-btn2', onclick: function () { fermer(); location.hash = '#/detection'; } }, 'Voir les détections BE+') : null));
   }
 
   // ---------------------------------------------------------------- mes demandes
