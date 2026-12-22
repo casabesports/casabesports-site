@@ -625,7 +625,7 @@
     var meta = info.user.user_metadata || {}, tab = 'global';
     // Compatibilité avec les anciens fonds, sans déplacer ni écraser les photos.
     if (!meta.be_fond_global) {
-      tab = ['msg','content','sport','direct','img','subs','cloud','carnet','parts','clics','notif','diapos','valid','team','help'].find(function(t){
+      tab = ['msg','content','sport','direct','img','subs','cloud','carnet','avis','parts','clics','notif','diapos','valid','team','help'].find(function(t){
         return /^[a-f0-9-]{36}\.webp$/.test(meta['be_fond_'+t]);
       }) || 'global';
     }
@@ -814,8 +814,9 @@
     try { document.title = 'Administration · Casa Besports'; } catch (e) {}
     if (A.myRole) A.myRole().then(function (r) { S.setup = r === 'admin' ? 'ok' : 'norole'; render(); }, function () { S.setup = 'sql'; render(); });
     loadTab(S.tab); if (S.tab !== 'valid') { loadValid(); loadCadeaux(); }
+    if (S.tab !== 'avis') loadAvis();
     if (S.tab !== 'parts' && window.CasaEspacePartenaire) window.CasaEspacePartenaire.adminCharger(partsAide()).catch(function () {});
-    timer = setInterval(function () { if (S.tab === 'msg' && !S.compose) loadMsgs(true); }, 60000);
+    timer = setInterval(function () { if (S.tab === 'msg' && !S.compose && !S.panneau) loadMsgs(true); }, 60000);
   }
   function close(fromPop) {
     if (!S.open) return;
@@ -851,11 +852,12 @@
   fromHash();
 
   function loadTab(t) {
-    if (t === 'msg') { loadMsgs(); loadContacts(); if (window.CasaAgents) window.CasaAgents.charger(agCtx(), true); }
+    if (t === 'msg') { loadMsgs(); loadContacts(); if (window.CasaEnvoiGroupe) window.CasaEnvoiGroupe.chargerPerso(ctxGroupe()); if (window.CasaAgents) window.CasaAgents.charger(agCtx(), true); }
     else if (t === 'agents' && window.CasaAgents) window.CasaAgents.charger(agCtx(), true);
     else if (t === 'team') loadTeam();
     else if (t === 'subs') loadSubs();
     else if (t === 'carnet') loadCarnet();
+    else if (t === 'avis') loadAvis();
     else if (t === 'parts' && window.CasaEspacePartenaire) window.CasaEspacePartenaire.adminCharger(partsAide());
     else if (t === 'clics') loadClics();
     else if (t === 'notif') loadNotif();
@@ -880,7 +882,7 @@
   // ---------- Récemment consultés (pas une rubrique : bouton « Récents » de la barre du haut) ----------
   // Mémorise sur cet appareil les derniers endroits ouverts dans l'administration (rubrique, section, article,
   // page de la Gazette, conversation) pour y revenir d'un toucher et continuer la tâche.
-  var RKEY = 'cba-recents', RMAX = 10, TABN = { msg: 'Messagerie', content: 'Contenus du site', sport: 'Résultats', direct: 'Direct BE+', img: 'Images', subs: 'Abonnés', cloud: 'BE+ Cloud', carnet: 'Carnet de contacts', parts: 'Fiches partenaires', clics: 'Clics boutiques', notif: 'Notifications', agents: 'Agents BE+', diapos: 'Diapos', valid: 'Demandes à valider', team: 'Équipe et accès', help: 'Aide' };
+  var RKEY = 'cba-recents', RMAX = 10, TABN = { msg: 'Messagerie', content: 'Contenus du site', sport: 'Résultats', direct: 'Direct BE+', img: 'Images', subs: 'Abonnés', cloud: 'BE+ Cloud', carnet: 'Carnet de contacts', avis: 'Avis sur BE+', parts: 'Fiches partenaires', clics: 'Clics boutiques', notif: 'Notifications', agents: 'Agents BE+', diapos: 'Diapos', valid: 'Demandes à valider', team: 'Équipe et accès', help: 'Aide' };
   function recList() { try { var l = JSON.parse(localStorage.getItem(RKEY) || '[]'); return Array.isArray(l) ? l.filter(function (r) { return r && r.id && r.tab; }) : []; } catch (e) { return []; } }
   function recSave(l) { try { localStorage.setItem(RKEY, JSON.stringify(l.slice(0, RMAX))); } catch (e) {} }
   function secLabel(k) { var s = SECTIONS.filter(function (x) { return x.key === k; })[0]; return s ? s.label : k; }
@@ -1154,7 +1156,7 @@
     // Fenêtres ouvertes par-dessus (assistant IA, rognage) : gardées quand l'espace se redessine
     var garder = Array.prototype.slice.call(root.children).filter(function (c) { return c.classList && c.classList.contains('cba-keep'); });
     root.textContent = '';
-    var tabs = [['msg', 'Messagerie', unread()], ['content', 'Contenus du site', 0], ['sport', 'Résultats', 0], ['direct', 'Direct BE+', 0], ['img', 'Images', 0], ['subs', 'Abonnés', 0], ['cloud', 'BE+ Cloud', 0], ['carnet', 'Carnet de contacts', 0], ['parts', 'Fiches partenaires', window.CasaEspacePartenaire ? window.CasaEspacePartenaire.adminEnAttente() : 0], ['clics', 'Clics boutiques', 0], ['notif', 'Notifications', 0], ['agents', 'Agents BE+', 0], ['diapos', 'Diapos', 0], ['valid', 'Demandes à valider', pendingVal()], ['team', 'Équipe et accès', pendingReqs()], ['help', 'Aide', 0]];
+    var tabs = [['msg', 'Messagerie', unread()], ['content', 'Contenus du site', 0], ['sport', 'Résultats', 0], ['direct', 'Direct BE+', 0], ['img', 'Images', 0], ['subs', 'Abonnés', 0], ['cloud', 'BE+ Cloud', 0], ['carnet', 'Carnet de contacts', 0], ['avis', 'Avis sur BE+', avisEnAttente()], ['parts', 'Fiches partenaires', window.CasaEspacePartenaire ? window.CasaEspacePartenaire.adminEnAttente() : 0], ['clics', 'Clics boutiques', 0], ['notif', 'Notifications', 0], ['agents', 'Agents BE+', 0], ['diapos', 'Diapos', 0], ['valid', 'Demandes à valider', pendingVal()], ['team', 'Équipe et accès', pendingReqs()], ['help', 'Aide', 0]];
     // Onglets en panneau latéral gauche (même style que le menu « Plus » du site) : toujours visible sur grand écran, tiroir sur téléphone
     var cur = tabs.filter(function (t) { return t[0] === S.tab; })[0] || tabs[0];
     var alerts = tabs.reduce(function (n, t) { return n + (t[2] || 0); }, 0);
@@ -1188,7 +1190,7 @@
     var w = E('div', { class: 'cba-wrap' });
     if (S.setup === 'sql') add(w, E('div', { class: 'cba-note' }, E('strong', {}, 'Une étape à faire une seule fois. '), 'La base de l’espace administrateur n’est pas encore installée : ouvrez Supabase › SQL Editor › New query, collez le contenu du fichier supabase/administration.sql du dépôt, puis cliquez « Run ». Rechargez ensuite cette page. (Guide : docs/ESPACE-ADMIN.md)'));
     else if (S.setup === 'norole') add(w, E('div', { class: 'cba-note' }, 'Votre compte n’est pas reconnu comme administrateur par Supabase : vérifiez que votre adresse e-mail est confirmée et qu’elle figure dans la table « equipe » avec le rôle admin.'));
-    add(w, ({ msg: viewMsg, content: viewContent, sport: viewSport, direct: viewDirect, img: viewImages, subs: viewSubs, cloud: viewCloud, carnet: viewCarnet, parts: viewParts, clics: viewClics, notif: viewNotif, agents: viewAgents, diapos: viewDiapos, valid: viewValid, team: viewTeam, help: viewHelp })[S.tab]());
+    add(w, ({ msg: viewMsg, content: viewContent, sport: viewSport, direct: viewDirect, img: viewImages, subs: viewSubs, cloud: viewCloud, carnet: viewCarnet, avis: viewAvis, parts: viewParts, clics: viewClics, notif: viewNotif, agents: viewAgents, diapos: viewDiapos, valid: viewValid, team: viewTeam, help: viewHelp })[S.tab]());
     add(body, w); add(pane, [adminPickBar, body]); add(main, pane);
     wireAdminSelection(w, adminPickBar);
     body.scrollTop = y;
@@ -1356,7 +1358,7 @@
     return true;
   }
   function selectMsg(m) {
-    S.sel = m.id; S.compose = null; render();
+    S.sel = m.id; S.compose = null; S.panneau = null; render();
     if (m.sens !== 'envoye' && !m.lu) {
       m.lu = true; render();
       db(function (c) { return c.from('messages').update({ lu: true }).eq('id', m.id); }).catch(function () {});
@@ -1411,7 +1413,7 @@
     return d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
   }
   function selectFil(f) {
-    S.selP = f.cle; S.sel = null; S.compose = null; render();
+    S.selP = f.cle; S.sel = null; S.compose = null; S.panneau = null; render();
     if (window.innerWidth < 900) setTimeout(function () { var c = root.querySelector('.cba-split > div:last-child'); if (c && c.scrollIntoView) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 30);
     var ids = f.msgs.filter(function (m) { return m.sens !== 'envoye' && !m.lu; }).map(function (m) { m.lu = true; return m.id; });
     if (ids.length) { render(); db(function (c) { return c.from('messages').update({ lu: true }).in('id', ids); }).catch(function () {}); }
@@ -1470,6 +1472,7 @@
         }) : E('div', { style: 'padding:1rem;color:var(--muted)' }, 'Aucun message ici.');
       right = S.compose ? viewCompose() : sel ? viewOneMsg(sel) : null;
     }
+    if (S.panneau && window.CasaEnvoiGroupe) right = S.panneau === 'modeles' ? window.CasaEnvoiGroupe.vueModeles(ctxGroupe()) : window.CasaEnvoiGroupe.vueGroupe(ctxGroupe());
     var left = E('div', {},
       E('div', { class: 'cba-row cba-ab-f', style: 'margin-bottom:.6rem' }, chips.map(function (c) { return E('button', { type: 'button', class: 'cba-chip', 'aria-pressed': String(S.mf === c[0]), onclick: function () { S.mf = c[0]; render(); } }, c[1]); })),
       E('div', { class: 'cba-row', style: 'margin-bottom:.6rem;font-size:14px' }, E('span', { style: 'color:var(--muted)' }, 'Affichage :'),
@@ -1478,11 +1481,26 @@
       E('input', { class: 'cba-in', type: 'search', placeholder: 'Rechercher un nom, un e-mail, un mot…', value: S.q, oninput: function (e) { S.q = e.target.value; var p = e.target.selectionStart; render(); var i = root.querySelector('input[type=search]'); if (i) { i.focus(); try { i.setSelectionRange(p, p); } catch (x) {} } }, style: 'margin-bottom:.6rem' }),
       E('div', { class: 'cba-list' }, liste),
       E('div', { class: 'cba-row', style: 'margin-top:.6rem' },
-        E('button', { type: 'button', class: 'cba-btn pri', onclick: function () { S.compose = { to: '', subject: '', text: '', replyTo: null, pieces: [] }; S.sel = null; S.selP = null; render(); } }, 'Écrire un message'),
+        E('button', { type: 'button', class: 'cba-btn pri', onclick: function () { S.compose = { to: '', subject: '', text: '', replyTo: null, pieces: [] }; S.sel = null; S.selP = null; S.panneau = null; render(); } }, 'Écrire un message'),
+        window.CasaEnvoiGroupe ? E('button', { type: 'button', class: 'cba-btn', onclick: function () { ouvrirPanneau('groupe'); } }, '📣 Écrire à tous les abonnés') : null,
+        window.CasaEnvoiGroupe ? E('button', { type: 'button', class: 'cba-btn', onclick: function () { ouvrirPanneau('modeles'); } }, '📑 Modèles') : null,
         E('button', { type: 'button', class: 'cba-btn', onclick: function () { loadMsgs(); toast('Messagerie actualisée'); } }, 'Actualiser')));
     right = right || E('div', { class: 'cba-card' }, E('p', { class: 'cba-sub', style: 'margin:0' }, par ? 'Choisissez une personne dans la liste : tous ses messages et vos réponses sont rassemblés, du plus récent au plus ancien.' : 'Choisissez un message dans la liste. Les nouvelles demandes du site (contact, OlistO, newsletter, commandes, demandes d’accès) et les e-mails des adresses suivies arrivent ici.'));
     return [E('h1', { class: 'cba-h' }, 'Messagerie'), E('p', { class: 'cba-sub' }, 'Demandes reçues par le site et e-mails des adresses que vous suivez.' + (par ? ' Les messages d’une même personne sont regroupés.' : '')),
       E('div', { class: 'cba-split be-inbox' }, left, E('div', {style:'min-width:0'}, right, viewContacts()))];
+  }
+  // « Écrire à tous les abonnés » et « Modèles » (js/envoi-groupe.js, supabase/envois-groupes.sql)
+  function ctxGroupe() {
+    return { E: E, db: db, toast: toast, err: err, render: render, A: A,
+      fermer: function () { S.panneau = null; render(); },
+      groupe: function () { S.panneau = 'groupe'; render(); },
+      ecrire: function (sujet, texte) { S.panneau = null; S.sel = null; S.selP = null; S.compose = { to: '', subject: sujet || '', text: texte || '', replyTo: null, pieces: [] }; render(); },
+      apres: function () { loadMsgs(); } };
+  }
+  function ouvrirPanneau(p) {
+    S.panneau = p; S.compose = null; S.sel = null; S.selP = null;
+    window.CasaEnvoiGroupe.charger(ctxGroupe()); render();
+    if (window.innerWidth < 900) setTimeout(function () { var c = root && root.querySelector('.be-inbox > div:last-child'); if (c && c.scrollIntoView) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60);
   }
   function repondreA(m) { S.compose = { to: m.email, subject: 'Re : ' + (m.sujet || 'votre message à Casa Besports'), text: '\n\n—\nKader Allou · Casa Besports', replyTo: m.id, pieces: [] }; render(); }
   function boutonsMsg(m, court) {
@@ -1581,6 +1599,11 @@
       E('strong', { style: 'font-size:1.15rem' }, C.replyTo ? 'Répondre' : 'Nouveau message'),
       E('label', { class: 'cba-lbl' }, 'À'), E('input', { class: 'cba-in', type: 'email', value: C.to, oninput: function (e) { C.to = e.target.value; }, list: 'cba-contacts' }),
       E('datalist', { id: 'cba-contacts' }, S.contacts.map(function (c) { return E('option', { value: c.email }, c.nom || ''); })),
+      window.CasaEnvoiGroupe ? [E('label', { class: 'cba-lbl' }, 'Modèle'), window.CasaEnvoiGroupe.choixModele(ctxGroupe(), function (m) {
+        if ((C.subject || C.text.trim()) && !confirm('Remplacer l’objet et le message actuels par le modèle « ' + m.titre + ' » ?')) return;
+        var u = { nom: '', email: C.to };
+        C.subject = window.CasaEnvoiGroupe.personnaliser(m.sujet, u); C.text = window.CasaEnvoiGroupe.personnaliser(m.texte, u); render();
+      })] : null,
       E('label', { class: 'cba-lbl' }, 'Objet'), E('input', { class: 'cba-in', value: C.subject, oninput: function (e) { C.subject = e.target.value; } }),
       E('label', { class: 'cba-lbl' }, 'Message'), E('textarea', { class: 'cba-in', style: 'min-height:220px', value: C.text, oninput: function (e) { C.text = e.target.value; } }),
       E('div', { class: 'cba-row', style: 'margin-top:.6rem' },
@@ -1593,7 +1616,8 @@
         E('a', { href: mailto, onclick: function () { db(function (c) { return c.from('messages').insert({ source: 'E-mail', sens: 'envoye', destinataire: C.to.trim(), sujet: C.subject, message: C.text, reponse_a: C.replyTo, lu: true, traite: true }); }).then(function () { loadMsgs(); }, function () {}); } }, 'ouvrir dans ma messagerie'), C.pieces.length ? ' (pensez à y joindre vos fichiers à la main).' : '.') : null,
       E('div', { class: 'cba-row', style: 'margin-top:.8rem' },
         E('button', { type: 'button', class: 'cba-btn pri', disabled: S.busy || null, onclick: send }, S.busy ? (C.pieces.length ? 'Envoi des fichiers…' : 'Envoi…') : 'Envoyer'),
-        E('button', { type: 'button', class: 'cba-btn', onclick: function () { S.compose = null; render(); } }, 'Annuler')));
+        E('button', { type: 'button', class: 'cba-btn', onclick: function () { S.compose = null; render(); } }, 'Annuler')),
+      window.CasaEnvoiGroupe ? window.CasaEnvoiGroupe.blocEnregistrer(ctxGroupe(), function () { return C.subject; }, function () { return C.text; }) : null);
   }
   function addContact(email, nom) {
     email = String(email || '').trim().toLowerCase();
@@ -5198,6 +5222,80 @@
       holder);
   }
 
+  // ================= AVIS SUR BE+ (supabase/avis.sql, js/avis.js) =================
+  // Notes et commentaires des membres : rien n'est publié sans l'administrateur, qui peut répondre publiquement.
+  function avisSql(e) { return /avis_be|does not exist|PGRST20[25]|42P01|schema cache/i.test(String((e && (e.message || e.code)) || '')); }
+  function loadAvis() {
+    return db(function (c) { return c.from('avis_be').select('*').order('modifie_le', { ascending: false }).limit(2000); }).then(function (d) { S.avis = d || []; S.avisErr = null; S.loaded.avis = true; render(); },
+      function (e) { S.avis = []; S.avisErr = avisSql(e) ? 'sql' : ((e && e.message) || 'Erreur'); S.loaded.avis = true; render(); });
+  }
+  function avisEnAttente() { return (S.avis || []).filter(function (a) { return a.statut === 'en_attente'; }).length; }
+  function avisMaj(a, champs, msg) {
+    db(function (c) { return c.from('avis_be').update(champs).eq('id', a.id).select('id'); }).then(function () { toast(msg); loadAvis(); if (window.CasaAvis) window.CasaAvis.recharger(); }, err);
+  }
+  function avisEtoiles(n) { var t = ''; for (var i = 1; i <= 5; i++) t += n >= i ? '★' : '☆'; return t; }
+  function avisCard(a) {
+    var ST = { en_attente: ['À valider', '#f2b33d', '#10283a'], publie: ['En ligne', '#1f7a4d', '#fff'], masque: ['Masqué', '#6b7280', '#fff'] }[a.statut] || [a.statut, '#999', '#fff'];
+    var ini = String(a.nom || '?').replace(/\./g, ' ').trim().split(/\s+/).map(function (x) { return x.charAt(0); }).join('').slice(0, 2).toUpperCase();
+    var repOuverte = S.avisRep === a.id;
+    var rep = E('textarea', { class: 'cba-in', rows: '3', maxlength: '800', placeholder: 'Merci pour votre message ! …', 'aria-label': 'Réponse publique de BE+' });
+    rep.value = a.reponse || '';
+    return E('div', pickAttrs({ class: 'cba-card' }, 'avis', a.id, a.nom, a),
+      E('div', { class: 'cba-row', style: 'justify-content:space-between;align-items:flex-start' },
+        E('div', { class: 'cba-row', style: 'align-items:flex-start;min-width:0;flex:1 1 260px' },
+          a.photo ? E('img', { src: a.photo, alt: 'Photo de ' + a.nom, width: '52', height: '52', style: 'width:52px;height:52px;border-radius:50%;object-fit:cover;flex:0 0 52px' })
+            : E('span', { 'aria-hidden': 'true', style: 'width:52px;height:52px;border-radius:50%;background:#10283a;color:#f2b33d;display:inline-flex;align-items:center;justify-content:center;font-weight:800;flex:0 0 52px' }, ini),
+          E('div', { style: 'min-width:0' },
+            E('strong', { style: 'font-size:1.05rem' }, a.nom), a.ville ? E('span', { style: 'color:var(--muted)' }, ' · ' + a.ville) : null,
+            E('span', { class: 'cba-tag', style: 'background:' + ST[1] + ';color:' + ST[2] }, ST[0]),
+            E('div', { style: 'color:#c98a12;font-size:1.15rem;letter-spacing:.08em', 'aria-label': a.note + ' sur 5' }, avisEtoiles(a.note)),
+            a.titre ? E('div', { style: 'font-weight:700;margin-top:.15rem' }, a.titre) : null)),
+        E('div', { class: 'cba-row' },
+          a.statut !== 'publie' ? E('button', { type: 'button', class: 'cba-btn sm pri', onclick: function () { avisMaj(a, { statut: 'publie' }, 'Avis publié'); } }, '✓ Publier') : null,
+          a.statut !== 'masque' ? E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { avisMaj(a, { statut: 'masque' }, 'Avis masqué'); } }, 'Masquer') : null,
+          E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { S.avisRep = repOuverte ? null : a.id; render(); } }, a.reponse ? 'Modifier la réponse' : 'Répondre'),
+          E('button', { type: 'button', class: 'cba-btn sm', onclick: function () {
+            if (!confirm('Supprimer définitivement l’avis de ' + a.nom + ' ?')) return;
+            db(function (c) { return c.from('avis_be').delete().eq('id', a.id); }).then(function () { toast('Avis supprimé'); loadAvis(); if (window.CasaAvis) window.CasaAvis.recharger(); }, err);
+          } }, 'Supprimer'))),
+      E('div', { class: 'cba-msg', style: 'white-space:pre-wrap;margin-top:.5rem' }, a.commentaire),
+      a.reponse && !repOuverte ? E('div', { style: 'margin-top:.5rem;padding:.5rem .7rem;border-left:3px solid #f2b33d;background:rgba(242,179,61,.08)' }, E('strong', {}, 'Réponse de BE+ : '), a.reponse) : null,
+      repOuverte ? E('div', { style: 'margin-top:.6rem' }, rep,
+        E('div', { class: 'cba-row', style: 'margin-top:.4rem' },
+          E('button', { type: 'button', class: 'cba-btn sm pri', onclick: function () { S.avisRep = null; avisMaj(a, { reponse: rep.value.trim() || null }, rep.value.trim() ? 'Réponse enregistrée' : 'Réponse retirée'); } }, 'Enregistrer la réponse'),
+          E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { S.avisRep = null; render(); } }, 'Annuler'),
+          E('span', { style: 'font-size:12px;color:var(--muted)' }, 'Visible sous l’avis, signée « La rédaction BE+ ».'))) : null,
+      E('div', { style: 'font-size:12px;color:var(--muted);margin-top:.4rem' }, 'Reçu le ' + dateFr(a.cree_le) + (a.modifie_le && String(a.modifie_le).slice(0, 10) !== String(a.cree_le).slice(0, 10) ? ' · modifié le ' + dateFr(a.modifie_le) : '') + (a.photo ? ' · avec sa photo' : '')));
+  }
+  function viewAvis() {
+    var head = [E('h1', { class: 'cba-h' }, 'Avis sur BE+'),
+      E('p', { class: 'cba-sub' }, 'Les notes, commentaires et photos que les membres laissent sur la page « Vos avis » (menu Plus › Avis). Rien n’est en ligne avant que vous touchiez « ✓ Publier ». Vous pouvez répondre publiquement à chaque avis.')];
+    if (!S.loaded.avis) return head.concat(E('p', {}, 'Chargement…'));
+    if (S.avisErr === 'sql') return head.concat(E('div', { class: 'cba-card' },
+      E('strong', {}, 'Une étape à faire une seule fois (2 minutes)'),
+      E('ol', { style: 'line-height:1.8;margin:.5rem 0 .8rem;padding-left:1.2rem' },
+        E('li', {}, 'Ouvrez supabase.com, connectez-vous et ouvrez le projet Casa Besports.'),
+        E('li', {}, 'Dans le menu de gauche, cliquez « SQL Editor », puis « New query ».'),
+        E('li', {}, 'Sur GitHub, ouvrez le fichier supabase/avis.sql du dépôt, cliquez l’icône « Copy raw file », puis collez tout dans Supabase.'),
+        E('li', {}, 'Cliquez « Run » (en bas à droite). Le message « Success. No rows returned » s’affiche : c’est bon.'),
+        E('li', {}, 'Revenez ici et cliquez « Actualiser ».')),
+      E('button', { type: 'button', class: 'cba-btn pri', onclick: function () { S.loaded.avis = false; render(); loadAvis(); } }, 'Actualiser')));
+    if (S.avisErr) return head.concat(E('div', { class: 'cba-note' }, 'Les avis n’ont pas pu être chargés : ' + S.avisErr), E('button', { type: 'button', class: 'cba-btn', onclick: function () { S.loaded.avis = false; render(); loadAvis(); } }, 'Réessayer'));
+    var tous = S.avis || [];
+    var pub = tous.filter(function (a) { return a.statut === 'publie'; });
+    var moy = pub.length ? (pub.reduce(function (t, a) { return t + a.note; }, 0) / pub.length).toFixed(1).replace('.', ',') : '–';
+    var f = S.avisF || (avisEnAttente() ? 'en_attente' : 'tous');
+    var chips = [['tous', 'Tous (' + tous.length + ')'], ['en_attente', 'À valider (' + avisEnAttente() + ')'], ['publie', 'En ligne (' + pub.length + ')'], ['masque', 'Masqués (' + tous.filter(function (a) { return a.statut === 'masque'; }).length + ')']];
+    var l = tous.filter(function (a) { return f === 'tous' || a.statut === f; });
+    return head.concat(
+      E('div', { class: 'cba-row', style: 'margin-bottom:.7rem' },
+        E('span', { class: 'cba-card', style: 'margin:0;padding:.55rem .9rem' }, E('strong', {}, 'Note moyenne en ligne : ' + moy + ' / 5'), ' · ' + pub.length + ' avis publié' + (pub.length > 1 ? 's' : '')),
+        E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { close(); setTimeout(function () { if (window.CasaSite) window.CasaSite.go('avis'); }, 60); } }, 'Voir la page publique'),
+        E('button', { type: 'button', class: 'cba-btn sm', style: 'margin-left:auto', onclick: function () { loadAvis(); } }, 'Actualiser')),
+      E('div', { class: 'cba-row', style: 'margin-bottom:.6rem' }, chips.map(function (c) { return E('button', { type: 'button', class: 'cba-chip', 'aria-pressed': String(f === c[0]), onclick: function () { S.avisF = c[0]; render(); } }, c[1]); })),
+      l.length ? l.map(avisCard) : E('div', { class: 'cba-card' }, tous.length ? 'Aucun avis dans cette liste.' : 'Pas encore d’avis. Ils arriveront ici dès qu’un membre en donnera un sur la page « Vos avis ».'));
+  }
+
   // ================= CLICS VERS LES BOUTIQUES DES CLUBS =================
   // Le relevé à montrer aux clubs : combien de visiteurs Casa Besports a envoyés vers leur boutique (supabase/clics.sql)
   function loadClics() {
@@ -6029,7 +6127,10 @@
       'Toutes les demandes du site arrivent ici : contact, OlistO, newsletter, commandes, demandes d’accès. Filtres en haut (Non lus, Demandes du site, E-mails, Envoyés, Traités) et recherche par nom, e-mail ou mot.',
       '« Par personne » regroupe les messages d’une même personne en un seul fil avec vos réponses ; « Un par un » remet la liste détaillée. « Nouveau message » pour écrire à quelqu’un, « 📎 Joindre un fichier » pour ajouter des pièces jointes.',
       '« Répondre » envoie l’e-mail directement depuis le site (Brevo, expéditeur kader.allou.pro@outlook.fr). Si l’envoi échoue, le site propose d’ouvrir votre messagerie habituelle avec le texte déjà rempli.',
-      'Recevoir ici les e-mails des adresses que vous suivez demande un réglage du domaine casabesports.fr : à faire quand le domaine sera branché (docs/ESPACE-ADMIN.md, partie 5).'] },
+      'Recevoir ici les e-mails des adresses que vous suivez demande un réglage du domaine casabesports.fr : à faire quand le domaine sera branché (docs/ESPACE-ADMIN.md, partie 5).',
+      '« 📣 Écrire à tous les abonnés » envoie un même e-mail à tous les comptes à l’adresse confirmée, ou à un groupe (abonnés BE+ payants, comptes gratuits, l’équipe, les correspondants). Chacun reçoit son propre e-mail, {prenom} est remplacé par son prénom. « M’envoyer un essai » vous l’envoie d’abord ; rien ne part aux abonnés sans votre confirmation. La formule gratuite de Brevo est limitée à 300 e-mails par jour.',
+      '« 📑 Modèles » : des e-mails prêts à l’emploi classés par thème (bienvenue, abonnement, Gazette, matchs, événements, partenaires, boutique, vie du site, vœux). Complétez les passages [entre crochets]. « Enregistrer ce texte comme modèle » range vos propres textes dans le thème de votre choix. La liste « Modèle » existe aussi dans « Écrire un message ».',
+      '« Ne plus écrire à… » : ajoutez l’adresse de toute personne qui répond STOP ; elle est retirée des envois groupés. Mise en place une seule fois : supabase/envois-groupes.sql puis la fonction « envoyer-email-groupe » (docs/ENVOI-GROUPE.md).'] },
     { t: 'Contenus du site', tab: 'content', p: [
       'Choisissez une section (Articles, Clubs, Joueurs, Partenaires, Abonnements, Boutique, Vidéos, Podcast, Gazette, Fonds de page, Pages légales…) puis « Modifier ». Chaque élément se déplie en cliquant sur son titre : ↑ ↓ pour l’ordre, « Dupliquer », « Supprimer », « + Ajouter ».',
       '« Aperçu sur le site » montre la page telle que les visiteurs la verront, sans rien publier (« Revenir à l’édition » pour continuer). « Enregistrer le brouillon » garde votre travail sur cet appareil, sans le publier ; « Enregistrer et publier » le met en ligne pour tout le monde.',
@@ -6080,6 +6181,12 @@
       'Pour y mettre un abonné : onglet Abonnés, fiche de la personne, « ＋ Ajouter aux contacts », choisissez la catégorie, complétez la structure, la fonction et vos notes, puis « Ajouter au carnet ». Pour quelqu’un qui n’est pas inscrit : « ＋ Nouveau contact ».',
       'Filtrez par catégorie, cherchez par nom, structure, ville ou note, marquez vos contacts prioritaires (★), écrivez ou appelez en un clic, et exportez la liste en tableur.',
       'À lancer une fois : supabase/carnet.sql.'] },
+    { t: 'Avis sur BE+', tab: 'avis', p: [
+      'Les avis des membres sur BE+ : une note de 1 à 5 étoiles, un titre, un commentaire et, si la personne le souhaite, sa photo. Un seul avis par compte. Page publique : menu Plus › Avis (adresse du site suivie de #/avis).',
+      'Rien n’est en ligne sans vous : chaque avis arrive « À valider ». « ✓ Publier » le met en ligne, « Masquer » le retire de la page sans l’effacer, « Supprimer » l’efface pour de bon.',
+      '« Répondre » ajoute une réponse publique signée « La rédaction BE+ » sous l’avis publié. Si l’auteur modifie son avis, il repasse « À valider ».',
+      'Vous ne pouvez pas changer le texte ni la note d’un membre : seulement publier, masquer, répondre ou supprimer.',
+      'À lancer une fois : supabase/avis.sql (guide docs/AVIS.md).'] },
     { t: 'Fiches partenaires', tab: 'parts', p: [
       'Vos partenaires (Le Narval, Driver50, OlistO…) proposent eux-mêmes leurs produits, offres, cartes cadeaux et événements depuis leur espace (adresse du site suivie de #/espace-partenaire, ou Mon espace › Mon espace partenaire).',
       'Pour ouvrir un accès : la personne crée son compte sur le site, puis « Accès des partenaires » : choisissez le partenaire, tapez son nom, touchez son compte, « Donner l’accès ». Plusieurs personnes peuvent gérer le même partenaire.',
@@ -6136,9 +6243,9 @@
       E('input', { class: 'cba-in', type: 'search', placeholder: 'Chercher dans l’aide (vidéo, notification, abonné, photo…)', 'aria-label': 'Chercher dans l’aide', value: S.helpQ || '', style: 'margin:.2rem 0 1rem;max-width:520px', oninput: function (e) { S.helpQ = e.target.value; draw(); } }),
       list];
   }
-  var AIDE_TABS = { msg: 'Messagerie', content: 'Contenus du site', sport: 'Résultats', direct: 'Direct BE+', img: 'Images', subs: 'Abonnés', carnet: 'Carnet de contacts', parts: 'Fiches partenaires', clics: 'Clics boutiques', notif: 'Notifications', agents: 'Agents BE+', diapos: 'Diapos', valid: 'Demandes à valider', team: 'Équipe et accès' };
+  var AIDE_TABS = { msg: 'Messagerie', content: 'Contenus du site', sport: 'Résultats', direct: 'Direct BE+', img: 'Images', subs: 'Abonnés', carnet: 'Carnet de contacts', avis: 'Avis sur BE+', parts: 'Fiches partenaires', clics: 'Clics boutiques', notif: 'Notifications', agents: 'Agents BE+', diapos: 'Diapos', valid: 'Demandes à valider', team: 'Équipe et accès' };
 
-  window.CasaAdmin = { css: function () { return CSS; }, open: open, close: close, uploadFile: uploadFile, uploadVideo: uploadVideo, openVideoMontage: openVideoMontage, ensureCss: function () { if (!document.getElementById('cba-css')) document.head.appendChild(E('style', { id: 'cba-css', text: CSS })); }, editGazette: editGazette, editSection: function (k, i) { if (!S.open) open(); editSection(k, i == null ? null : i); }, wantOpen: wantOpen, cropImage: cropImage, isOpen: function () { return S.open; },
+  window.CasaAdmin = { css: function () { return CSS; }, open: open, close: close, uploadFile: uploadFile, uploadVideo: uploadVideo, openVideoMontage: openVideoMontage, ensureCss: function () { if (!document.getElementById('cba-css')) document.head.appendChild(E('style', { id: 'cba-css', text: CSS })); }, editGazette: editGazette, editSection: function (k, i) { if (!S.open) open(); editSection(k, i == null ? null : i); }, wantOpen: wantOpen, cropImage: cropImage, isOpen: function () { return S.open; }, ouvrirOnglet: function (t) { if (!S.open) open(); setTab(t); },
     // Outils prêtés à l'assistant IA de rédaction (js/redaction-ia.js)
     E: E, toast: toast, root: function () { return root || document.body; } };
 })();
