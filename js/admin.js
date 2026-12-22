@@ -851,7 +851,8 @@
   fromHash();
 
   function loadTab(t) {
-    if (t === 'msg') { loadMsgs(); loadContacts(); }
+    if (t === 'msg') { loadMsgs(); loadContacts(); if (window.CasaAgents) window.CasaAgents.charger(agCtx(), true); }
+    else if (t === 'agents' && window.CasaAgents) window.CasaAgents.charger(agCtx(), true);
     else if (t === 'team') loadTeam();
     else if (t === 'subs') loadSubs();
     else if (t === 'carnet') loadCarnet();
@@ -862,6 +863,9 @@
     else if (t === 'valid') { loadValid(); loadCadeaux(); }
     render();
   }
+  // Agents BE+ et réponses automatiques (js/agents.js, supabase/agents-beplus.sql)
+  function agCtx() { return { E: E, toast: toast, db: db, render: render }; }
+  function viewAgents() { return window.CasaAgents ? window.CasaAgents.vue(agCtx()) : [E('h1', { class: 'cba-h' }, 'Agents BE+'), E('p', {}, 'Module indisponible : rechargez la page.')]; }
   function setTab(t) {
     if (S.dirty && (S.tab === 'content' || S.tab === 'sport') && t !== S.tab && !confirm('Des modifications ne sont pas enregistrées. Changer d’onglet quand même ?')) return;
     if (t !== 'content') { S.key = null; S.work = null; }
@@ -876,7 +880,7 @@
   // ---------- Récemment consultés (pas une rubrique : bouton « Récents » de la barre du haut) ----------
   // Mémorise sur cet appareil les derniers endroits ouverts dans l'administration (rubrique, section, article,
   // page de la Gazette, conversation) pour y revenir d'un toucher et continuer la tâche.
-  var RKEY = 'cba-recents', RMAX = 10, TABN = { msg: 'Messagerie', content: 'Contenus du site', sport: 'Résultats', direct: 'Direct BE+', img: 'Images', subs: 'Abonnés', cloud: 'BE+ Cloud', carnet: 'Carnet de contacts', parts: 'Fiches partenaires', clics: 'Clics boutiques', notif: 'Notifications', diapos: 'Diapos', valid: 'Demandes à valider', team: 'Équipe et accès', help: 'Aide' };
+  var RKEY = 'cba-recents', RMAX = 10, TABN = { msg: 'Messagerie', content: 'Contenus du site', sport: 'Résultats', direct: 'Direct BE+', img: 'Images', subs: 'Abonnés', cloud: 'BE+ Cloud', carnet: 'Carnet de contacts', parts: 'Fiches partenaires', clics: 'Clics boutiques', notif: 'Notifications', agents: 'Agents BE+', diapos: 'Diapos', valid: 'Demandes à valider', team: 'Équipe et accès', help: 'Aide' };
   function recList() { try { var l = JSON.parse(localStorage.getItem(RKEY) || '[]'); return Array.isArray(l) ? l.filter(function (r) { return r && r.id && r.tab; }) : []; } catch (e) { return []; } }
   function recSave(l) { try { localStorage.setItem(RKEY, JSON.stringify(l.slice(0, RMAX))); } catch (e) {} }
   function secLabel(k) { var s = SECTIONS.filter(function (x) { return x.key === k; })[0]; return s ? s.label : k; }
@@ -1150,7 +1154,7 @@
     // Fenêtres ouvertes par-dessus (assistant IA, rognage) : gardées quand l'espace se redessine
     var garder = Array.prototype.slice.call(root.children).filter(function (c) { return c.classList && c.classList.contains('cba-keep'); });
     root.textContent = '';
-    var tabs = [['msg', 'Messagerie', unread()], ['content', 'Contenus du site', 0], ['sport', 'Résultats', 0], ['direct', 'Direct BE+', 0], ['img', 'Images', 0], ['subs', 'Abonnés', 0], ['cloud', 'BE+ Cloud', 0], ['carnet', 'Carnet de contacts', 0], ['parts', 'Fiches partenaires', window.CasaEspacePartenaire ? window.CasaEspacePartenaire.adminEnAttente() : 0], ['clics', 'Clics boutiques', 0], ['notif', 'Notifications', 0], ['diapos', 'Diapos', 0], ['valid', 'Demandes à valider', pendingVal()], ['team', 'Équipe et accès', pendingReqs()], ['help', 'Aide', 0]];
+    var tabs = [['msg', 'Messagerie', unread()], ['content', 'Contenus du site', 0], ['sport', 'Résultats', 0], ['direct', 'Direct BE+', 0], ['img', 'Images', 0], ['subs', 'Abonnés', 0], ['cloud', 'BE+ Cloud', 0], ['carnet', 'Carnet de contacts', 0], ['parts', 'Fiches partenaires', window.CasaEspacePartenaire ? window.CasaEspacePartenaire.adminEnAttente() : 0], ['clics', 'Clics boutiques', 0], ['notif', 'Notifications', 0], ['agents', 'Agents BE+', 0], ['diapos', 'Diapos', 0], ['valid', 'Demandes à valider', pendingVal()], ['team', 'Équipe et accès', pendingReqs()], ['help', 'Aide', 0]];
     // Onglets en panneau latéral gauche (même style que le menu « Plus » du site) : toujours visible sur grand écran, tiroir sur téléphone
     var cur = tabs.filter(function (t) { return t[0] === S.tab; })[0] || tabs[0];
     var alerts = tabs.reduce(function (n, t) { return n + (t[2] || 0); }, 0);
@@ -1184,7 +1188,7 @@
     var w = E('div', { class: 'cba-wrap' });
     if (S.setup === 'sql') add(w, E('div', { class: 'cba-note' }, E('strong', {}, 'Une étape à faire une seule fois. '), 'La base de l’espace administrateur n’est pas encore installée : ouvrez Supabase › SQL Editor › New query, collez le contenu du fichier supabase/administration.sql du dépôt, puis cliquez « Run ». Rechargez ensuite cette page. (Guide : docs/ESPACE-ADMIN.md)'));
     else if (S.setup === 'norole') add(w, E('div', { class: 'cba-note' }, 'Votre compte n’est pas reconnu comme administrateur par Supabase : vérifiez que votre adresse e-mail est confirmée et qu’elle figure dans la table « equipe » avec le rôle admin.'));
-    add(w, ({ msg: viewMsg, content: viewContent, sport: viewSport, direct: viewDirect, img: viewImages, subs: viewSubs, cloud: viewCloud, carnet: viewCarnet, parts: viewParts, clics: viewClics, notif: viewNotif, diapos: viewDiapos, valid: viewValid, team: viewTeam, help: viewHelp })[S.tab]());
+    add(w, ({ msg: viewMsg, content: viewContent, sport: viewSport, direct: viewDirect, img: viewImages, subs: viewSubs, cloud: viewCloud, carnet: viewCarnet, parts: viewParts, clics: viewClics, notif: viewNotif, agents: viewAgents, diapos: viewDiapos, valid: viewValid, team: viewTeam, help: viewHelp })[S.tab]());
     add(body, w); add(pane, [adminPickBar, body]); add(main, pane);
     wireAdminSelection(w, adminPickBar);
     body.scrollTop = y;
@@ -1538,6 +1542,13 @@
       conv,
       dernierRecu ? E('div', { class: 'be-rep' },
         E('textarea', { class: 'cba-in', rows: 1, value: qr.text, placeholder: 'Votre réponse…', 'aria-label': 'Réponse rapide à ' + qui, oninput: function (e) { qr.text = e.target.value; e.target.style.height = 'auto'; e.target.style.height = Math.min(e.target.scrollHeight, 180) + 'px'; } }),
+        (function () {
+          var sg = window.CasaAgents && window.CasaAgents.suggestion(dernierRecu);
+          if (!sg) return null;
+          return E('button', { type: 'button', class: 'cba-btn', title: 'Réponse préparée par le Standardiste (modèle « ' + sg.theme + ' »). Relisez-la avant d’envoyer.' + (sg.envoye ? ' Déjà envoyée automatiquement.' : ''), onclick: function () {
+            qr.text = sg.texte; render(); setTimeout(function () { var t = document.querySelector('#cba .be-rep textarea'); if (t) { t.parentNode.style.flexWrap = 'wrap'; t.style.flex = '1 1 100%'; t.style.borderRadius = '14px'; t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 180) + 'px'; t.focus(); } }, 0); toast('Réponse « ' + sg.theme + ' » prête : relisez-la puis Envoyer');
+          } }, '⚡ Réponse suggérée');
+        })(),
         E('button', { type: 'button', class: 'cba-btn', title: 'Objet, pièces jointes, signature…', onclick: function () { repondreA(dernierRecu); if (qr.text) { S.compose.text = qr.text + S.compose.text; render(); } } }, '+ Objet, fichiers'),
         E('button', { type: 'button', class: 'cba-btn pri', disabled: S.busy || null, onclick: envoyerVite }, S.busy ? 'Envoi…' : 'Envoyer'))
       : f.email ? E('div', { class: 'be-rep' }, E('button', { type: 'button', class: 'cba-btn pri', onclick: function () { S.compose = { to: f.email, subject: '', text: '', replyTo: null, pieces: [] }; render(); } }, 'Écrire à ' + qui)) : null);
@@ -6080,6 +6091,10 @@
     { t: 'Notifications', tab: 'notif', p: [
       'Écrivez un titre et une phrase courte (ou partez d’un article), choisissez la page qui s’ouvre au toucher, puis les destinataires : tout le monde, une ou plusieurs personnes (tapez leur nom), ou un groupe (abonnés BE+, une formule, la rédaction, un club, ses coachs…).',
       'Faites d’abord « M’envoyer un essai », puis « Envoyer ». Seules les personnes qui ont touché « Activer les notifications » (page Application ou Mon espace) les reçoivent ; sur iPhone, uniquement dans l’application installée.'] },
+    { t: 'Agents BE+', tab: 'agents', p: [
+      'Vos agents travaillent jour et nuit dans Supabase, sans IA payante : le Standardiste prépare une réponse à chaque message reçu, le Veilleur signale ce qui attend depuis plus de 24 h, le Bilan du matin résume les dernières 24 h, le Gardien surveille les signalements. Les alertes arrivent sur votre téléphone (notifications activées).',
+      'Donnez à chaque agent le nom que vous voulez (« Renommer »), choisissez ses heures de passage, mettez-le en pause ou « Lancer maintenant ». Dans la Messagerie, « ⚡ Réponse suggérée » remplit la réponse : relisez-la, puis Envoyer.',
+      'Aucun e-mail ne part tout seul tant que vous n’allumez pas « Envoi automatique » sur le Standardiste ET « Envoyer tout seul » sur un modèle (une seule réponse par adresse et par 24 h). Mise en place une seule fois : supabase/agents-beplus.sql ; pour l’envoi automatique, redéployer aussi la fonction « notifications ».'] },
     { t: 'Demandes à valider', tab: 'valid', p: [
       'Les badges BE+ envoyés par les correspondants et les demandes de certification des CV. Ouvrez, vérifiez, puis validez ou refusez : rien n’est publié sans vous. Les badges validés apparaissent dans le Trombinoscope (lien en bas de chaque page).'] },
     { t: 'Cadeaux BE+ des jeux (10 000 points)', tab: 'content', sec: 'CASA_RECOMPENSES', btn: 'Ouvrir le catalogue des cadeaux', p: [
@@ -6121,7 +6136,7 @@
       E('input', { class: 'cba-in', type: 'search', placeholder: 'Chercher dans l’aide (vidéo, notification, abonné, photo…)', 'aria-label': 'Chercher dans l’aide', value: S.helpQ || '', style: 'margin:.2rem 0 1rem;max-width:520px', oninput: function (e) { S.helpQ = e.target.value; draw(); } }),
       list];
   }
-  var AIDE_TABS = { msg: 'Messagerie', content: 'Contenus du site', sport: 'Résultats', direct: 'Direct BE+', img: 'Images', subs: 'Abonnés', carnet: 'Carnet de contacts', parts: 'Fiches partenaires', clics: 'Clics boutiques', notif: 'Notifications', diapos: 'Diapos', valid: 'Demandes à valider', team: 'Équipe et accès' };
+  var AIDE_TABS = { msg: 'Messagerie', content: 'Contenus du site', sport: 'Résultats', direct: 'Direct BE+', img: 'Images', subs: 'Abonnés', carnet: 'Carnet de contacts', parts: 'Fiches partenaires', clics: 'Clics boutiques', notif: 'Notifications', agents: 'Agents BE+', diapos: 'Diapos', valid: 'Demandes à valider', team: 'Équipe et accès' };
 
   window.CasaAdmin = { css: function () { return CSS; }, open: open, close: close, uploadFile: uploadFile, uploadVideo: uploadVideo, openVideoMontage: openVideoMontage, ensureCss: function () { if (!document.getElementById('cba-css')) document.head.appendChild(E('style', { id: 'cba-css', text: CSS })); }, editGazette: editGazette, editSection: function (k, i) { if (!S.open) open(); editSection(k, i == null ? null : i); }, wantOpen: wantOpen, cropImage: cropImage, isOpen: function () { return S.open; },
     // Outils prêtés à l'assistant IA de rédaction (js/redaction-ia.js)
