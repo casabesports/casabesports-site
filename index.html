@@ -14949,7 +14949,7 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
 <script>
   /* Chargement à la demande : la 3D (réalité augmentée) et la carte de Normandie ne sont téléchargées
      que lorsqu'on ouvre ces fonctions, pour que le site s'affiche plus vite. */
-  window.CASA_LIBS = { analyse: ['js/analyse-video.js?v=__VERSION__', 'js/analyse-ia.js?v=__VERSION__'], teaser: ['js/teaser-analyse.js?v=__VERSION__'], ar: ['js/three.min.js', 'js/ar-main.js?v=__VERSION__', 'js/realite-augmentee.js?v=__VERSION__', 'js/match-be.js?v=__VERSION__', 'js/match-sports.js?v=__VERSION__', 'js/causeries-tableau.js?v=__VERSION__', 'js/banc-tactique.js?v=__VERSION__', 'contenus/postes.js?v=__VERSION__', 'js/postes.js?v=__VERSION__', 'js/je-fais-quoi.js?v=__VERSION__'], carte: ['js/leaflet.js?v=__VERSION__', 'js/carte-normandie.js?v=__VERSION__'], parcours: ['js/leaflet.js?v=__VERSION__', 'js/parcours.js?v=__VERSION__', 'js/carnet.js?v=__VERSION__'], lineup: ['contenus/droits.js?v=__VERSION__', 'js/lineup.js?v=__VERSION__'], studio: ['js/studio.js?v=__VERSION__'], causeries: ['js/causeries-tableau.js?v=__VERSION__', 'js/causeries.js?v=__VERSION__'], trajectoire: ['js/entrainements.js?v=__VERSION__', 'js/ecosysteme.js?v=__VERSION__', 'js/trajectoire.js?v=__VERSION__'], eco: ['js/ecosysteme.js?v=__VERSION__'], cloud: ['js/cloud.js?v=__VERSION__'], cloudAdmin: ['js/cloud.js?v=__VERSION__', 'js/cloud-admin.js?v=__VERSION__'], sponsors: ['js/sponsors.js?v=__VERSION__'], diapos: ['js/diapos.js?v=__VERSION__'] };
+  window.CASA_LIBS = { analyse: ['js/analyse-video.js?v=__VERSION__', 'js/analyse-ia.js?v=__VERSION__'], teaser: ['js/teaser-analyse.js?v=__VERSION__'], ar: ['js/three.min.js', 'js/ar-main.js?v=__VERSION__', 'js/realite-augmentee.js?v=__VERSION__', 'js/match-be.js?v=__VERSION__', 'js/match-sports.js?v=__VERSION__', 'js/causeries-tableau.js?v=__VERSION__', 'js/banc-tactique.js?v=__VERSION__', 'contenus/postes.js?v=__VERSION__', 'js/postes.js?v=__VERSION__', 'js/je-fais-quoi.js?v=__VERSION__'], carte: ['js/leaflet.js?v=__VERSION__', 'js/carte-normandie.js?v=__VERSION__'], parcours: ['js/leaflet.js?v=__VERSION__', 'js/parcours.js?v=__VERSION__', 'js/carnet.js?v=__VERSION__'], lineup: ['contenus/droits.js?v=__VERSION__', 'js/lineup.js?v=__VERSION__'], studio: ['js/studio.js?v=__VERSION__'], causeries: ['js/causeries-tableau.js?v=__VERSION__', 'js/causeries.js?v=__VERSION__'], trajectoire: ['js/entrainements.js?v=__VERSION__', 'js/ecosysteme.js?v=__VERSION__', 'js/trajectoire.js?v=__VERSION__'], eco: ['js/ecosysteme.js?v=__VERSION__', 'js/kinsemi.js?v=__VERSION__'], cloud: ['js/cloud.js?v=__VERSION__'], cloudAdmin: ['js/cloud.js?v=__VERSION__', 'js/cloud-admin.js?v=__VERSION__'], sponsors: ['js/sponsors.js?v=__VERSION__'], diapos: ['js/diapos.js?v=__VERSION__'] };
   window.CasaCharge = (function () {
     var done = {};
     function one(src) {
@@ -14977,6 +14977,18 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
       if (document.readyState === 'complete') go(); else window.addEventListener('load', function () { setTimeout(go, 300); });
     }
     sondage(); window.addEventListener('hashchange', sondage);
+  })();
+  /* Espace RSE et financement du sport, partenaire KINSEMI (js/kinsemi.js) : #/rse ouvre l'espace (catalogue des projets,
+     mon entreprise, mon club, mes accès offerts). Visible selon l'état du module « kinsemi » (admin seul à l'état Projet). */
+  (function () {
+    function rse() {
+      if (/^#\/espace\/kinsemi/.test(location.hash || '')) { window.addEventListener('load', function () { window.CasaCharge(window.CASA_LIBS.eco).catch(function () {}); }); if (document.readyState === 'complete') window.CasaCharge(window.CASA_LIBS.eco).catch(function () {}); return; }   // rubrique « Financer un projet » de la page partenaire
+      var m = String(location.hash || '').match(/^#\/rse(?:\/([a-z]+))?/);
+      if (!m || document.querySelector('.eco-sd.rse')) return;
+      var go = function () { window.CasaCharge(window.CASA_LIBS.eco).then(function () { if (window.CasaKinsemi) window.CasaKinsemi.ouvrir(m[1]); }).catch(function () {}); };
+      if (document.readyState === 'complete') go(); else window.addEventListener('load', function () { setTimeout(go, 300); });
+    }
+    rse(); window.addEventListener('hashchange', rse);
   })();
   /* Raccourcis de l'application : ?ar=lineup ouvre directement la compo en réalité augmentée */
   window.addEventListener('load', function () {

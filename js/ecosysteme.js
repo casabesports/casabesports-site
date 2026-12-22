@@ -50,7 +50,7 @@ var CasaEco = (typeof window !== 'undefined' && window.CasaEco) || (function () 
     for (var i = 2; i < arguments.length; i++) add(e, arguments[i]);
     return e;
   }
-  function add(e, c) { if (c == null || c === false) return; if (Array.isArray(c)) { c.forEach(function (x) { add(e, x); }); return; } e.appendChild(typeof c === 'object' ? c : document.createTextNode(String(c))); }
+  function add(e, c) { if (arguments.length > 2) { for (var i = 1; i < arguments.length; i++) add(e, arguments[i]); return; } if (c == null || c === false) return; if (Array.isArray(c)) { c.forEach(function (x) { add(e, x); }); return; } e.appendChild(typeof c === 'object' ? c : document.createTextNode(String(c))); }
   function A() { return window.CasaAuth && window.CasaAuth.on ? window.CasaAuth : null; }
   function moi() { var a = A(); return a && a.user ? a.user.id : null; }
   function db(fn) { var a = A(); return a ? a.db(fn) : Promise.reject(new Error('Comptes non configurés')); }
@@ -488,6 +488,9 @@ var CasaEco = (typeof window !== 'undefined' && window.CasaEco) || (function () 
       ctx.render();
     }, function (e) { ad.err = estSql(e) ? 'sql' : msg(e); ctx.render(); });
   }
+  // Extensions : un autre fichier ajoute un onglet à l'administration Écosystème en poussant { id, label, vue(ctx, infos) }
+  // dans window.CasaEcoOnglets (chargé avant ou après ce fichier). Évite de grossir ce fichier pour chaque partenaire.
+  var EXT = (typeof window !== 'undefined' && (window.CasaEcoOnglets = window.CasaEcoOnglets || [])) || [];
   function adEnAttente() { return (ad.roles || []).filter(function (r) { return r.statut === 'demande'; }).length; }
   function adVue(ctx) {
     var E = ctx.E;
@@ -504,10 +507,12 @@ var CasaEco = (typeof window !== 'undefined' && window.CasaEco) || (function () 
       E('p', { class: 'cba-sub' }, 'Tous les modules démarrent à l’état « Projet » : rien n’apparaît pour le public tant que vous ne l’ouvrez pas.'),
       E('button', { type: 'button', class: 'cba-btn pri', onclick: function () { ad.charge = false; ctx.render(); } }, 'Actualiser')));
     if (ad.err) return tete.concat(E('div', { class: 'cba-note' }, ad.err), E('button', { type: 'button', class: 'cba-btn', onclick: function () { ad.charge = false; ctx.render(); } }, 'Réessayer'));
-    var onglets = [['bord', 'Tableau de bord'], ['modules', 'Modules'], ['roles', 'Rôles et accès' + (adEnAttente() ? ' (' + adEnAttente() + ')' : '')], ['orgs', 'Organisations'], ['sondages', 'Sondages'], ['registre', 'Registre'], ['journal', 'Journal']];
+    var onglets = [['bord', 'Tableau de bord'], ['modules', 'Modules'], ['roles', 'Rôles et accès' + (adEnAttente() ? ' (' + adEnAttente() + ')' : '')], ['orgs', 'Organisations'], ['sondages', 'Sondages'], ['registre', 'Registre'], ['journal', 'Journal']]
+      .concat(EXT.filter(function (x) { return x && x.id && x.vue; }).map(function (x) { return [x.id, typeof x.label === 'function' ? x.label() : x.label]; }));   // onglets ajoutés par d'autres fichiers (js/kinsemi.js…)
     var nav = E('div', { class: 'eco-ad-nav', role: 'tablist' }, onglets.map(function (o) { return E('button', { type: 'button', role: 'tab', 'aria-selected': ad.vue === o[0] ? 'true' : 'false', class: 'cba-btn sm' + (ad.vue === o[0] ? ' pri' : ''), onclick: function () { ad.vue = o[0]; ad.edit = null; ad.resultats = null; ad.choix = {}; ctx.render(); } }, o[1]); }),
       E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { ad.charge = false; ctx.render(); } }, '↻ Actualiser'));
-    var corps = ({ bord: adBord, modules: adModules, roles: adRoles, orgs: adOrgs, sondages: adSondages, registre: adRegistre, journal: adJournal })[ad.vue](ctx);
+    var ext = EXT.filter(function (x) { return x && x.id === ad.vue; })[0];
+    var corps = ext ? ext.vue(ctx, { orgs: ad.orgs, modules: ad.modules, recharger: function () { ad.charge = false; ctx.render(); } }) : ({ bord: adBord, modules: adModules, roles: adRoles, orgs: adOrgs, sondages: adSondages, registre: adRegistre, journal: adJournal })[ad.vue](ctx);
     return tete.concat(nav, corps);
   }
   function save(ctx, p, ok) { return ctx.db(p).then(function (r) { if (ok) ctx.toast(ok); ad.charge = false; adCharger(ctx); charger(true); return r; }, function (e) { ctx.toast(msg(e)); throw e; }); }
