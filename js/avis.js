@@ -108,7 +108,7 @@ var CasaAvis = (function () {
     }).then(function (d) {
       envoi = false; mien = (d && d[0]) || mien; brouillon = null;
       app.setState({ avForm: false });
-      dire('Merci ! Votre avis est bien reçu. Il sera en ligne dès que la rédaction l’aura relu.');
+      dire('Merci ! Votre avis est bien reçu.');
     }, function (e) {
       envoi = false; rafraichir();
       if (estSql(e)) { sql = true; dire('Les avis ne sont pas encore ouverts. Revenez très bientôt !'); return; }
@@ -148,7 +148,7 @@ var CasaAvis = (function () {
     var b = brouillon || { note: 0, titre: '', commentaire: '', nom: '', ville: '', photo: '' };
     var formOn = !!s.avForm && !!s.loggedIn && !!brouillon;
     var NOTES = ['', 'Décevant', 'Peut mieux faire', 'Correct', 'Très bien', 'Excellent'];
-    var statutMien = mien ? ({ en_attente: 'En relecture par la rédaction', publie: 'En ligne', masque: 'Non publié (voir avec la rédaction)' })[mien.statut] || '' : '';
+    var statutMien = mien ? ({ en_attente: 'Bientôt en ligne', publie: 'En ligne', masque: 'Non publié (voir avec la rédaction)' })[mien.statut] || '' : '';
 
     return {
       sql: sql, ok: !sql,
