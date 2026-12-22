@@ -299,6 +299,9 @@ var CasaEco = (typeof window !== 'undefined' && window.CasaEco) || (function () 
     add(wrap, liste(ctx, p.evaluations, 'Historique des évaluations', 'Tests physiques, détections, évaluations de club. Indiquez la source : seul BE+ peut marquer un résultat comme vérifié.',
       [['intitule', 'Test ou évaluation'], ['date', 'Date', 'date'], ['resultat', 'Résultat'], ['par', 'Réalisé par (club, préparateur…)']],
       function (x) { return [el('b', null, x.intitule), x.resultat ? ' · ' + x.resultat : '', el('span', { class: 'tj-muted eco-d' }, ' ' + [dateFr(x.date), x.par].filter(Boolean).join(' · ')), ' ', badge('declare')]; }));
+    // Détections et essais (js/detection.js) : seulement si l'administrateur a ouvert BE+ Détection
+    if (visible('detection') && window.CasaOuvrirDetection) add(wrap, boite('Détections et essais', 'Inscrivez-vous aux détections sur place ou à distance ; votre profil POTENTIEL sert de dossier. Suivez vos convocations, vos résultats et les demandes des recruteurs.',
+      el('div', { class: 'tj-row' }, etiquette('detection'), el('button', { type: 'button', class: 'tj-btn tj-btn-s', onclick: function () { window.CasaOuvrirDetection(); } }, 'Ouvrir BE+ Détection'))));
     // Vidéos et analyse
     add(wrap, boite('Vidéos et analyse', 'Vos highlights et analyses restent dans votre BE+ Cloud. Partagez-les avec un recruteur vérifié depuis le Cloud (accord parental obligatoire pour les mineurs).',
       el('div', { class: 'tj-row' }, ctx.cloud ? el('button', { type: 'button', class: 'tj-btn tj-btn-s', onclick: function () { ctx.cloud({}); } }, 'Ouvrir BE+ Cloud') : null,
@@ -560,7 +563,9 @@ var CasaEco = (typeof window !== 'undefined' && window.CasaEco) || (function () 
           E('button', { type: 'button', class: 'cba-btn sm', onclick: function () {
             var reg = Object.assign({}, m.reglages || {}); if (o.sondage) reg.sondage = o.sondage; else delete reg.sondage;
             save(ctx, function (c) { return c.from('be_modules').update({ description: txt(o.description, 1000), reglages: reg }).eq('id', m.id).select('id'); }, 'Enregistré');
-          } }, 'Enregistrer'));
+          } }, 'Enregistrer'),
+          // BE+ Détection a son propre espace de travail (js/detection.js, supabase/detection.sql)
+          m.id === 'detection' && window.CasaOuvrirDetection ? E('button', { type: 'button', class: 'cba-btn sm pri', style: 'margin-left:.4rem', onclick: function () { window.CasaOuvrirDetection(); } }, 'Ouvrir l’espace Détection') : null);
       })];
   }
 

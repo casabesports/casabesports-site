@@ -1026,5 +1026,5 @@ var CasaCauseries = (function () {
     document.head.appendChild(s);
   }
 
-  return { exemple: exemple, open: open, fermer: fermer, _st: function () { return st; }, _pdf: pdfDe, _autorise: autorise };
+  return { exemple: exemple, open: open, fermer: fermer, _st: function () { return st; }, _pdf: pdfDe, _autorise: autorise, css: css };
 })();
