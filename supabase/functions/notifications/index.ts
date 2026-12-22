@@ -158,6 +158,55 @@ Deno.serve(async (req) => {
       const { envoyees, echecs } = await pousser(cibles, titre, texte, admin ? '/#/admin' : '/?pensee=1', admin ? crypto.randomUUID() : 'pensee-be');
       return json({ envoyees, echecs });
     }
+    // ----- Le Standardiste (supabase/agents-beplus.sql) : réponse automatique par e-mail -----
+    // Lancée par la base seulement si le modèle ET l'interrupteur général « envoi automatique » sont activés.
+    // Tout est revérifié ici : le texte vient du modèle enregistré par l'administrateur, jamais du visiteur.
+    if (action === 'reponse-auto') {
+      const recu = req.headers.get('x-beplus-hook') || '';
+      const { data: reg } = await service.from('be_hook_reglages').select('secret').eq('id', 1).maybeSingle();
+      const secrets = [reg?.secret, Deno.env.get('BEPLUS_HOOK_SECRET')].filter((x): x is string => !!x && x.length >= 32);
+      if (!recu || !secrets.includes(recu)) return json({ error: 'Accès refusé' }, 403);
+      const { data: m } = await service.from('messages').select('id, nom, email, sujet, sens, suggestion').eq('id', Number(body.message_id) || 0).maybeSingle();
+      if (!m || m.sens !== 'recu' || !m.suggestion?.auto || !m.suggestion?.modele || m.suggestion?.envoye_le) return json({ ignore: 'rien à envoyer' });
+      const email = String(m.email || '').trim();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json({ ignore: 'adresse invalide' });
+      const [{ data: agent }, { data: modele }] = await Promise.all([
+        service.from('be_agents').select('actif, reglages').eq('id', 'standardiste').maybeSingle(),
+        service.from('be_reponses_auto').select('sujet, texte, actif, envoi_auto').eq('id', m.suggestion.modele).maybeSingle(),
+      ]);
+      if (!agent?.actif || agent?.reglages?.envoi_auto !== true || !modele?.actif || !modele?.envoi_auto) return json({ ignore: 'envoi automatique désactivé' });
+      const depuis = new Date(Date.now() - 86400000).toISOString();
+      const { count } = await service.from('messages').select('id', { count: 'exact', head: true })
+        .eq('sens', 'envoye').eq('source', 'Réponse automatique').ilike('destinataire', email).gte('recu_le', depuis);
+      if (count) return json({ ignore: 'déjà répondu dans les dernières 24 h' });
+      const key = Deno.env.get('BREVO_API_KEY'), from = Deno.env.get('EXPEDITEUR_EMAIL');
+      if (!key || !from) return json({ error: 'Envoi non configuré (BREVO_API_KEY, EXPEDITEUR_EMAIL)' }, 501);
+      const prenom = String(m.nom || '').trim().split(/\s+/)[0] || '';
+      const texte = String(modele.texte).replaceAll('{prenom}', prenom).replace('Bonjour ,', 'Bonjour,')
+        + '\n\n—\nKader Allou · Casa Besports\n\nCeci est une réponse automatique : votre message a bien été reçu et sera lu personnellement.';
+      const replyTo = Deno.env.get('REPONSE_EMAIL');
+      const r = await fetch('https://api.brevo.com/v3/smtp/email', {
+        method: 'POST',
+        headers: { 'api-key': key, 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          sender: { email: from, name: Deno.env.get('EXPEDITEUR_NOM') || 'Casa Besports' },
+          to: [{ email }], subject: String(modele.sujet).slice(0, 200), textContent: texte.slice(0, 50000),
+          headers: { 'Auto-Submitted': 'auto-replied' },
+          ...(replyTo ? { replyTo: { email: replyTo } } : {}),
+        }),
+      });
+      if (!r.ok) {
+        await service.from('be_agents_journal').insert({ agent: 'standardiste', resume: 'Réponse automatique refusée par Brevo pour ' + email });
+        return json({ error: 'Brevo a refusé l’envoi' }, 502);
+      }
+      await Promise.all([
+        service.from('messages').insert({ source: 'Réponse automatique', sens: 'envoye', destinataire: email, sujet: modele.sujet, message: texte, reponse_a: m.id, lu: true, traite: true }),
+        service.from('messages').update({ suggestion: { ...m.suggestion, envoye_le: new Date().toISOString() } }).eq('id', m.id),
+        service.from('be_agents_journal').insert({ agent: 'standardiste', resume: 'Réponse automatique « ' + String(m.suggestion.theme || '') + ' » envoyée à ' + email }),
+      ]);
+      return json({ ok: true });
+    }
+
     if (action === 'cle') return json({ cle: (await cles()).publique });
 
     if (action === 'inscrire') {
