@@ -248,6 +248,8 @@ var CasaEco = (typeof window !== 'undefined' && window.CasaEco) || (function () 
     add(wrap, boite('Recommandations', 'Écrites par des entraîneurs habilités par BE+. Vous ne voyez jamais les notes privées des recruteurs.',
       (cr.recos || []).length ? el('ul', { class: 'tj-list' }, cr.recos.map(function (r) { return el('li', { class: 'tj-li' }, el('div', null, el('p', { class: 'eco-reco' }, '« ' + txt(r.contenu && r.contenu.texte, 1500) + ' »'), el('span', { class: 'tj-muted' }, [r.contenu && r.contenu.signature, dateFr(r.cree_le)].filter(Boolean).join(' · ')))); }))
         : el('p', { class: 'tj-muted' }, 'Aucune recommandation pour l’instant.')));
+    // Image et carrière : KINSEMY Agency et prestataires référencés (js/prestations.js)
+    add(wrap, window.CasaPresta ? window.CasaPresta.bloc(ctx, 'carriere') : null);
     add(wrap, confidentialite(ctx));
     add(wrap, accompagnement(ctx, 'carriere'));
     return wrap;
@@ -307,6 +309,7 @@ var CasaEco = (typeof window !== 'undefined' && window.CasaEco) || (function () 
     add(wrap, boite('Recommandations d’entraîneurs', 'Les observations des recruteurs restent confidentielles : vous ne les voyez pas, personne d’autre non plus.',
       (cr.recos || []).length ? el('ul', { class: 'tj-list' }, cr.recos.map(function (r) { return el('li', { class: 'tj-li' }, el('div', null, el('p', { class: 'eco-reco' }, '« ' + txt(r.contenu && r.contenu.texte, 1500) + ' »'), el('span', { class: 'tj-muted' }, [r.contenu && r.contenu.signature, dateFr(r.cree_le)].filter(Boolean).join(' · ')), ' ', badge('verifie'))); }))
         : el('p', { class: 'tj-muted' }, 'Aucune recommandation pour l’instant.')));
+    add(wrap, window.CasaPresta ? window.CasaPresta.bloc(ctx, 'potentiel') : null);
     add(wrap, confidentialite(ctx));
     add(wrap, accompagnement(ctx, 'potentiel'));
     return wrap;
@@ -505,9 +508,10 @@ var CasaEco = (typeof window !== 'undefined' && window.CasaEco) || (function () 
       E('button', { type: 'button', class: 'cba-btn pri', onclick: function () { ad.charge = false; ctx.render(); } }, 'Actualiser')));
     if (ad.err) return tete.concat(E('div', { class: 'cba-note' }, ad.err), E('button', { type: 'button', class: 'cba-btn', onclick: function () { ad.charge = false; ctx.render(); } }, 'Réessayer'));
     var onglets = [['bord', 'Tableau de bord'], ['modules', 'Modules'], ['roles', 'Rôles et accès' + (adEnAttente() ? ' (' + adEnAttente() + ')' : '')], ['orgs', 'Organisations'], ['sondages', 'Sondages'], ['registre', 'Registre'], ['journal', 'Journal']];
+    if (window.CasaPresta) onglets.splice(5, 0, ['presta', 'Prestations']);   // KINSEMY Agency + indépendants (js/prestations.js)
     var nav = E('div', { class: 'eco-ad-nav', role: 'tablist' }, onglets.map(function (o) { return E('button', { type: 'button', role: 'tab', 'aria-selected': ad.vue === o[0] ? 'true' : 'false', class: 'cba-btn sm' + (ad.vue === o[0] ? ' pri' : ''), onclick: function () { ad.vue = o[0]; ad.edit = null; ad.resultats = null; ad.choix = {}; ctx.render(); } }, o[1]); }),
       E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { ad.charge = false; ctx.render(); } }, '↻ Actualiser'));
-    var corps = ({ bord: adBord, modules: adModules, roles: adRoles, orgs: adOrgs, sondages: adSondages, registre: adRegistre, journal: adJournal })[ad.vue](ctx);
+    var corps = ({ bord: adBord, modules: adModules, roles: adRoles, orgs: adOrgs, sondages: adSondages, registre: adRegistre, journal: adJournal, presta: function (c) { return window.CasaPresta.adVue(c); } })[ad.vue](ctx);
     return tete.concat(nav, corps);
   }
   function save(ctx, p, ok) { return ctx.db(p).then(function (r) { if (ok) ctx.toast(ok); ad.charge = false; adCharger(ctx); charger(true); return r; }, function (e) { ctx.toast(msg(e)); throw e; }); }
@@ -861,7 +865,7 @@ var CasaEco = (typeof window !== 'undefined' && window.CasaEco) || (function () 
   return {
     charger: charger, ouvert: ouvert, visible: visible, etiquette: etiquette, ETATS: ETATS,
     surChargement: function (f) { etat.ecouteurs.push(f); },
-    vueCarriere: vueCarriere, vuePotentiel: vuePotentiel,
+    vueCarriere: vueCarriere, vuePotentiel: vuePotentiel, carriere: function () { return cr; },
     ouvrirSondage: ouvrirSondage, lienSondage: lienSondage,
     adVue: adVue, adCharger: function (ctx) { ad.charge = false; adCharger(ctx); }, adEnAttente: adEnAttente,
     _etat: etat
