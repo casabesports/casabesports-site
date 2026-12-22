@@ -256,6 +256,8 @@ var CasaTrajectoire = (function () {
     document.addEventListener('keydown', st.onKey); document.body.style.overflow = 'hidden';
     document.body.appendChild(root); draw();
     lireCompte().then(function () { if (st) draw(); });
+    // Écosystème BE+ (js/ecosysteme.js) : onglets POTENTIEL et BE+ Carrière selon l'état des modules réglé par l'admin
+    if (window.CasaEco) window.CasaEco.charger().then(function () { if (st && st.root === root) draw(); });
   }
   function cleDisc(nom) { var n = String(nom || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); return ORDRE.find(function (k) { var dn = DISC[k].nom.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); return dn === n || n.indexOf(dn.split(' ')[0]) === 0; }) || (/water/.test(n) ? 'waterpolo' : /volley/.test(n) ? 'volley' : /trail|course/.test(n) ? 'course' : /velo|cycl/.test(n) ? 'cyclisme' : /ping|table/.test(n) ? 'tennistable' : null); }
   function fermer() {
@@ -268,6 +270,11 @@ var CasaTrajectoire = (function () {
   function draw() {
     if (!st) return; var r = st.root, p = st.d.profil, d = D(); r.innerHTML = '';
     var onglets = !d ? [] : [['bord', 'Tableau de bord'], [d.type === 'perf' ? 'perfs' : 'matchs', d.type === 'perf' ? 'Mes performances' : 'Mes matchs'], ['entr', 'Entraînements'], ['forme', 'Forme et charge'], ['objectifs', 'Objectifs'], ['chrono', 'Chronologie'], ['cloud', 'BE+ Cloud'], ['profil', 'Mon profil']];
+    // POTENTIEL juste après le tableau de bord (mis en avant), BE+ Carrière avant BE+ Cloud : seulement si l'admin les a ouverts
+    var E2 = window.CasaEco;
+    if (d && E2 && E2.visible('potentiel')) onglets.splice(1, 0, ['potentiel', 'POTENTIEL']);
+    if (d && E2 && E2.visible('carriere')) onglets.splice(onglets.length - 2, 0, ['carriere', 'BE+ Carrière']);
+    if ((st.vue === 'potentiel' || st.vue === 'carriere') && !onglets.some(function (o) { return o[0] === st.vue; })) st.vue = 'bord';
     add(r, el('header', { class: 'tj-top' },
       el('div', { class: 'tj-brand' }, el('span', { class: 'tj-k' }, 'BE+ · Suivi de l’athlète'), el('b', null, 'Ma trajectoire')),
       el('span', { class: 'tj-sync', 'aria-live': 'polite' }, st.synchro || ''),
@@ -281,7 +288,44 @@ var CasaTrajectoire = (function () {
     else if (st.vue === 'forme') add(wrap, vueForme());
     else if (st.vue === 'objectifs') add(wrap, vueObjectifs());
     else if (st.vue === 'chrono') add(wrap, vueChrono());
+    else if (st.vue === 'potentiel' || st.vue === 'carriere') add(wrap, window.CasaEco[st.vue === 'potentiel' ? 'vuePotentiel' : 'vueCarriere'](ecoCtx()));
     else add(wrap, d.type === 'perf' ? bordPerf() : bordMatchs());
+  }
+
+  // ---------------------------------------------------------------- Écosystème BE+ : contexte donné à POTENTIEL et BE+ Carrière (js/ecosysteme.js)
+  function ecoCtx() {
+    var p = st.d.profil, d = D();
+    return { say: say, modal: modal, fermerModal: fermerModal, nom: p.nom,
+      redraw: function () { if (!st) return; var m = st.root.querySelector('.tj-main'), y = m ? m.scrollTop : 0; draw(); m = st.root.querySelector('.tj-main'); if (m) m.scrollTop = y; },
+      trajectoire: { discipline: d ? d.nom : '', poste: p.poste || '', club: p.club || '' },
+      cloud: st.ctx.cloud, analyse: st.ctx.analyse || null, ouvrirCV: st.ctx.ouvrirCV || null,
+      estimations: estimations };
+  }
+  // Indicateurs de progression ESTIMÉS : uniquement à partir des matchs et performances saisis, comparés à soi-même
+  function estimations() {
+    var d = D(), out = []; if (!d) return out;
+    if (d.type === 'perf') {
+      uniq(st.d.perfs.map(function (x) { return x.epreuve; })).slice(0, 3).forEach(function (nom) {
+        var mesure = MESURE.test(nom), ps = tri(st.d.perfs.filter(function (x) { return x.epreuve === nom && x.val != null; }));
+        if (ps.length < 2) return;
+        var a = ps[0].val, b = ps[ps.length - 1].val, best = ps.reduce(function (m, x) { return mesure ? Math.max(m, x.val) : Math.min(m, x.val); }, a);
+        var gain = mesure ? b - a : a - b;
+        out.push({ l: nom + ' : progression', v: (gain >= 0 ? '+' : '−') + ecrireValeur(Math.abs(gain), mesure), d: ps.length + ' performances · record ' + ecrireValeur(best, mesure) });
+      });
+      return out;
+    }
+    var ms = tri(st.d.matchs.slice()); if (ms.length < 2) return out;
+    var k = d.principal, lib = (d.champs.filter(function (c) { return c.k === k; })[0] || {}).l || k;
+    var moitie = Math.floor(ms.length / 2), m1 = ms.slice(0, moitie), m2 = ms.slice(moitie);
+    var moy = function (l, f) { var v = l.map(f).filter(function (x) { return x != null && isFinite(x); }); return v.length ? v.reduce(function (s, x) { return s + x; }, 0) / v.length : null; };
+    var a = moy(m1, function (m) { return num(m.s && m.s[k]); }), b = moy(m2, function (m) { return num(m.s && m.s[k]); });
+    out.push({ l: lib + ' par match', v: fmt(b, 2), d: 'contre ' + fmt(a, 2) + ' sur vos ' + m1.length + ' premiers matchs' });
+    var n1 = moy(m1, function (m) { return m.note ? num(m.note) : null; }), n2 = moy(m2, function (m) { return m.note ? num(m.note) : null; });
+    if (n1 != null && n2 != null) out.push({ l: 'Note ressentie', v: fmt(n2, 1) + ' / 10', d: 'contre ' + fmt(n1, 1) + ' en début de période' });
+    var t1 = moy(m1, function (m) { return m.min ? num(m.min) : null; }), t2 = moy(m2, function (m) { return m.min ? num(m.min) : null; });
+    if (t1 != null && t2 != null) out.push({ l: 'Temps de jeu moyen', v: fmt(t2, 0) + ' min', d: 'contre ' + fmt(t1, 0) + ' min' });
+    out.push({ l: 'Matchs saisis', v: String(ms.length), d: 'base de calcul' });
+    return out;
   }
 
   // ---------------------------------------------------------------- entraînements au poids du corps (js/entrainements.js)

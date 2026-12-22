@@ -854,6 +854,7 @@
   function loadTab(t) {
     if (t === 'msg') { loadMsgs(); loadContacts(); if (window.CasaEnvoiGroupe) window.CasaEnvoiGroupe.chargerPerso(ctxGroupe()); if (window.CasaAgents) window.CasaAgents.charger(agCtx(), true); }
     else if (t === 'agents' && window.CasaAgents) window.CasaAgents.charger(agCtx(), true);
+    else if (t === 'eco' && window.CasaEco) window.CasaEco.adCharger(agCtx());
     else if (t === 'team') loadTeam();
     else if (t === 'subs') loadSubs();
     else if (t === 'carnet') loadCarnet();
@@ -867,6 +868,13 @@
   }
   // Agents BE+ et réponses automatiques (js/agents.js, supabase/agents-beplus.sql)
   function agCtx() { return { E: E, toast: toast, db: db, render: render }; }
+  // Écosystème BE+ : modules, rôles, organisations, sondages, registre (js/ecosysteme.js, supabase/ecosysteme.sql), chargé à la demande
+  var ecoLoad = false;
+  function viewEco() {
+    if (window.CasaEco) return window.CasaEco.adVue(agCtx());
+    if (!ecoLoad && window.CasaCharge && window.CASA_LIBS && window.CASA_LIBS.eco) { ecoLoad = true; window.CasaCharge(window.CASA_LIBS.eco).then(function () { ecoLoad = false; render(); }, function () { ecoLoad = false; toast('Le module Écosystème n’a pas pu se charger.'); }); }
+    return [E('h1', { class: 'cba-h' }, 'Écosystème BE+'), E('p', {}, 'Chargement…')];
+  }
   function viewAgents() { return window.CasaAgents ? window.CasaAgents.vue(agCtx()) : [E('h1', { class: 'cba-h' }, 'Agents BE+'), E('p', {}, 'Module indisponible : rechargez la page.')]; }
   function setTab(t) {
     if (S.dirty && (S.tab === 'content' || S.tab === 'sport') && t !== S.tab && !confirm('Des modifications ne sont pas enregistrées. Changer d’onglet quand même ?')) return;
@@ -882,7 +890,7 @@
   // ---------- Récemment consultés (pas une rubrique : bouton « Récents » de la barre du haut) ----------
   // Mémorise sur cet appareil les derniers endroits ouverts dans l'administration (rubrique, section, article,
   // page de la Gazette, conversation) pour y revenir d'un toucher et continuer la tâche.
-  var RKEY = 'cba-recents', RMAX = 10, TABN = { msg: 'Messagerie', content: 'Contenus du site', sport: 'Résultats', direct: 'Direct BE+', img: 'Images', subs: 'Abonnés', cloud: 'BE+ Cloud', carnet: 'Carnet de contacts', avis: 'Avis sur BE+', parts: 'Fiches partenaires', clics: 'Clics boutiques', notif: 'Notifications', agents: 'Agents BE+', diapos: 'Diapos', valid: 'Demandes à valider', team: 'Équipe et accès', help: 'Aide' };
+  var RKEY = 'cba-recents', RMAX = 10, TABN = { msg: 'Messagerie', content: 'Contenus du site', sport: 'Résultats', direct: 'Direct BE+', img: 'Images', subs: 'Abonnés', cloud: 'BE+ Cloud', carnet: 'Carnet de contacts', avis: 'Avis sur BE+', parts: 'Fiches partenaires', clics: 'Clics boutiques', notif: 'Notifications', agents: 'Agents BE+', eco: 'Écosystème BE+', diapos: 'Diapos', valid: 'Demandes à valider', team: 'Équipe et accès', help: 'Aide' };
   function recList() { try { var l = JSON.parse(localStorage.getItem(RKEY) || '[]'); return Array.isArray(l) ? l.filter(function (r) { return r && r.id && r.tab; }) : []; } catch (e) { return []; } }
   function recSave(l) { try { localStorage.setItem(RKEY, JSON.stringify(l.slice(0, RMAX))); } catch (e) {} }
   function secLabel(k) { var s = SECTIONS.filter(function (x) { return x.key === k; })[0]; return s ? s.label : k; }
@@ -1156,7 +1164,7 @@
     // Fenêtres ouvertes par-dessus (assistant IA, rognage) : gardées quand l'espace se redessine
     var garder = Array.prototype.slice.call(root.children).filter(function (c) { return c.classList && c.classList.contains('cba-keep'); });
     root.textContent = '';
-    var tabs = [['msg', 'Messagerie', unread()], ['content', 'Contenus du site', 0], ['sport', 'Résultats', 0], ['direct', 'Direct BE+', 0], ['img', 'Images', 0], ['subs', 'Abonnés', 0], ['cloud', 'BE+ Cloud', 0], ['carnet', 'Carnet de contacts', 0], ['avis', 'Avis sur BE+', avisEnAttente()], ['parts', 'Fiches partenaires', window.CasaEspacePartenaire ? window.CasaEspacePartenaire.adminEnAttente() : 0], ['clics', 'Clics boutiques', 0], ['notif', 'Notifications', 0], ['agents', 'Agents BE+', 0], ['diapos', 'Diapos', 0], ['valid', 'Demandes à valider', pendingVal()], ['team', 'Équipe et accès', pendingReqs()], ['help', 'Aide', 0]];
+    var tabs = [['msg', 'Messagerie', unread()], ['content', 'Contenus du site', 0], ['sport', 'Résultats', 0], ['direct', 'Direct BE+', 0], ['img', 'Images', 0], ['subs', 'Abonnés', 0], ['cloud', 'BE+ Cloud', 0], ['carnet', 'Carnet de contacts', 0], ['avis', 'Avis sur BE+', avisEnAttente()], ['parts', 'Fiches partenaires', window.CasaEspacePartenaire ? window.CasaEspacePartenaire.adminEnAttente() : 0], ['clics', 'Clics boutiques', 0], ['notif', 'Notifications', 0], ['agents', 'Agents BE+', 0], ['eco', 'Écosystème BE+', window.CasaEco ? window.CasaEco.adEnAttente() : 0], ['diapos', 'Diapos', 0], ['valid', 'Demandes à valider', pendingVal()], ['team', 'Équipe et accès', pendingReqs()], ['help', 'Aide', 0]];
     // Onglets en panneau latéral gauche (même style que le menu « Plus » du site) : toujours visible sur grand écran, tiroir sur téléphone
     var cur = tabs.filter(function (t) { return t[0] === S.tab; })[0] || tabs[0];
     var alerts = tabs.reduce(function (n, t) { return n + (t[2] || 0); }, 0);
@@ -1190,7 +1198,7 @@
     var w = E('div', { class: 'cba-wrap' });
     if (S.setup === 'sql') add(w, E('div', { class: 'cba-note' }, E('strong', {}, 'Une étape à faire une seule fois. '), 'La base de l’espace administrateur n’est pas encore installée : ouvrez Supabase › SQL Editor › New query, collez le contenu du fichier supabase/administration.sql du dépôt, puis cliquez « Run ». Rechargez ensuite cette page. (Guide : docs/ESPACE-ADMIN.md)'));
     else if (S.setup === 'norole') add(w, E('div', { class: 'cba-note' }, 'Votre compte n’est pas reconnu comme administrateur par Supabase : vérifiez que votre adresse e-mail est confirmée et qu’elle figure dans la table « equipe » avec le rôle admin.'));
-    add(w, ({ msg: viewMsg, content: viewContent, sport: viewSport, direct: viewDirect, img: viewImages, subs: viewSubs, cloud: viewCloud, carnet: viewCarnet, avis: viewAvis, parts: viewParts, clics: viewClics, notif: viewNotif, agents: viewAgents, diapos: viewDiapos, valid: viewValid, team: viewTeam, help: viewHelp })[S.tab]());
+    add(w, ({ msg: viewMsg, content: viewContent, sport: viewSport, direct: viewDirect, img: viewImages, subs: viewSubs, cloud: viewCloud, carnet: viewCarnet, avis: viewAvis, parts: viewParts, clics: viewClics, notif: viewNotif, agents: viewAgents, eco: viewEco, diapos: viewDiapos, valid: viewValid, team: viewTeam, help: viewHelp })[S.tab]());
     add(body, w); add(pane, [adminPickBar, body]); add(main, pane);
     wireAdminSelection(w, adminPickBar);
     body.scrollTop = y;
@@ -6202,6 +6210,10 @@
       'Vos agents travaillent jour et nuit dans Supabase, sans IA payante : Gabriel prépare une réponse à chaque message reçu, Raphaël signale ce qui attend depuis plus de 24 h, Metatron résume les dernières 24 h, Michaël surveille les signalements. Les alertes arrivent sur votre téléphone (notifications activées).',
       'Donnez à chaque agent le nom que vous voulez (« Renommer »), choisissez ses heures de passage, mettez-le en pause ou « Lancer maintenant ». Dans la Messagerie, « ⚡ Réponse suggérée » remplit la réponse : relisez-la, puis Envoyer.',
       'Aucun e-mail ne part tout seul tant que vous n’allumez pas « Envoi automatique » sur Gabriel ET « Envoyer tout seul » sur un modèle (une seule réponse par adresse et par 24 h). Mise en place une seule fois : supabase/agents-beplus.sql ; pour l’envoi automatique, redéployer aussi la fonction « notifications ».'] },
+    { t: 'Écosystème BE+', tab: 'eco', p: [
+      'Le pilotage de BE+ Carrière, POTENTIEL, BE+ Détection, BE+ Network, BE+ Business et des offres partenaires (A2I, KINSEMY Agency, KINSEMI, CCCIBW). « Modules » : choisissez l’état de chaque module (Projet = vous seul, Expérimentation = vous + testeurs, Liste d’attente = « bientôt » avec inscription, Disponible, Suspendu). Rien ne s’affiche pour le public tant qu’un module n’est pas « Disponible » ou « Liste d’attente ».',
+      '« Rôles et accès » : un seul compte par personne, avec des rôles cumulables (recruteur, scout, agent, sponsor, institution, prestataire, testeur…). Les rôles professionnels ne s’activent qu’après votre vérification. « Organisations » : un espace par partenaire, ses collaborateurs et leurs permissions, et vos conditions commerciales (visibles de vous seul).',
+      '« Sondages » : questionnaires de 3 minutes avec lien public et QR code, liste d’attente et lettres d’intention non engageantes ; « Créer les 4 sondages partenaires » prépare des brouillons. « Registre » : chaque mise en relation générée par BE+, avec montants, rémunération due, échéances et justificatifs. Mise en place : lancer une fois supabase/ecosysteme.sql (guide docs/ECOSYSTEME.md).'] },
     { t: 'Demandes à valider', tab: 'valid', p: [
       'Les badges BE+ envoyés par les correspondants et les demandes de certification des CV. Ouvrez, vérifiez, puis validez ou refusez : rien n’est publié sans vous. Les badges validés apparaissent dans le Trombinoscope (lien en bas de chaque page).'] },
     { t: 'Cadeaux BE+ des jeux (10 000 points)', tab: 'content', sec: 'CASA_RECOMPENSES', btn: 'Ouvrir le catalogue des cadeaux', p: [
@@ -6243,7 +6255,7 @@
       E('input', { class: 'cba-in', type: 'search', placeholder: 'Chercher dans l’aide (vidéo, notification, abonné, photo…)', 'aria-label': 'Chercher dans l’aide', value: S.helpQ || '', style: 'margin:.2rem 0 1rem;max-width:520px', oninput: function (e) { S.helpQ = e.target.value; draw(); } }),
       list];
   }
-  var AIDE_TABS = { msg: 'Messagerie', content: 'Contenus du site', sport: 'Résultats', direct: 'Direct BE+', img: 'Images', subs: 'Abonnés', carnet: 'Carnet de contacts', avis: 'Avis sur BE+', parts: 'Fiches partenaires', clics: 'Clics boutiques', notif: 'Notifications', agents: 'Agents BE+', diapos: 'Diapos', valid: 'Demandes à valider', team: 'Équipe et accès' };
+  var AIDE_TABS = { msg: 'Messagerie', content: 'Contenus du site', sport: 'Résultats', direct: 'Direct BE+', img: 'Images', subs: 'Abonnés', carnet: 'Carnet de contacts', avis: 'Avis sur BE+', parts: 'Fiches partenaires', clics: 'Clics boutiques', notif: 'Notifications', agents: 'Agents BE+', eco: 'Écosystème BE+', diapos: 'Diapos', valid: 'Demandes à valider', team: 'Équipe et accès' };
 
   window.CasaAdmin = { css: function () { return CSS; }, open: open, close: close, uploadFile: uploadFile, uploadVideo: uploadVideo, openVideoMontage: openVideoMontage, ensureCss: function () { if (!document.getElementById('cba-css')) document.head.appendChild(E('style', { id: 'cba-css', text: CSS })); }, editGazette: editGazette, editSection: function (k, i) { if (!S.open) open(); editSection(k, i == null ? null : i); }, wantOpen: wantOpen, cropImage: cropImage, isOpen: function () { return S.open; }, ouvrirOnglet: function (t) { if (!S.open) open(); setTab(t); },
     // Outils prêtés à l'assistant IA de rédaction (js/redaction-ia.js)
