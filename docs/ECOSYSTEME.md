@@ -61,3 +61,4 @@ Notifications, collez le lien terminé par `?src=notification`.
 ## 7. Modules partenaires
 
 - **KINSEMI · RSE et financement du sport** : `supabase/kinsemi.sql` (à lancer après ce script), espace `#/rse`, onglet « RSE · KINSEMI » ici. Guide : [docs/KINSEMI-RSE.md](KINSEMI-RSE.md).
+- **Espaces partenaires A2I, CCCIBW, KINSEMY Agency, KINSEMI** : pages `#/espace/<id>` reliées à chaque module partenaire, script `supabase/espaces-partenaires-eco.sql`. Guide : [ESPACES-PARTENAIRES-ECO.md](ESPACES-PARTENAIRES-ECO.md).

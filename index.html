@@ -14949,7 +14949,7 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
 <script>
   /* Chargement à la demande : la 3D (réalité augmentée) et la carte de Normandie ne sont téléchargées
      que lorsqu'on ouvre ces fonctions, pour que le site s'affiche plus vite. */
-  window.CASA_LIBS = { analyse: ['js/analyse-video.js?v=__VERSION__', 'js/analyse-ia.js?v=__VERSION__'], teaser: ['js/teaser-analyse.js?v=__VERSION__'], ar: ['js/three.min.js', 'js/ar-main.js?v=__VERSION__', 'js/realite-augmentee.js?v=__VERSION__', 'js/match-be.js?v=__VERSION__', 'js/match-sports.js?v=__VERSION__', 'js/causeries-tableau.js?v=__VERSION__', 'js/banc-tactique.js?v=__VERSION__', 'contenus/postes.js?v=__VERSION__', 'js/postes.js?v=__VERSION__', 'js/je-fais-quoi.js?v=__VERSION__'], carte: ['js/leaflet.js?v=__VERSION__', 'js/carte-normandie.js?v=__VERSION__'], parcours: ['js/leaflet.js?v=__VERSION__', 'js/parcours.js?v=__VERSION__', 'js/carnet.js?v=__VERSION__'], lineup: ['contenus/droits.js?v=__VERSION__', 'js/lineup.js?v=__VERSION__'], studio: ['js/studio.js?v=__VERSION__'], causeries: ['js/causeries-tableau.js?v=__VERSION__', 'js/causeries.js?v=__VERSION__'], trajectoire: ['js/entrainements.js?v=__VERSION__', 'js/ecosysteme.js?v=__VERSION__', 'js/prestations.js?v=__VERSION__', 'js/trajectoire.js?v=__VERSION__'], eco: ['js/ecosysteme.js?v=__VERSION__', 'js/prestations.js?v=__VERSION__', 'js/kinsemi.js?v=__VERSION__'], network: ['js/ecosysteme.js?v=__VERSION__', 'js/network.js?v=__VERSION__'], detection: ['js/ecosysteme.js?v=__VERSION__', 'js/detection.js?v=__VERSION__'], cloud: ['js/cloud.js?v=__VERSION__'], cloudAdmin: ['js/cloud.js?v=__VERSION__', 'js/cloud-admin.js?v=__VERSION__'], sponsors: ['js/sponsors.js?v=__VERSION__'], diapos: ['js/diapos.js?v=__VERSION__'] };
+  window.CASA_LIBS = { analyse: ['js/analyse-video.js?v=__VERSION__', 'js/analyse-ia.js?v=__VERSION__'], teaser: ['js/teaser-analyse.js?v=__VERSION__'], ar: ['js/three.min.js', 'js/ar-main.js?v=__VERSION__', 'js/realite-augmentee.js?v=__VERSION__', 'js/match-be.js?v=__VERSION__', 'js/match-sports.js?v=__VERSION__', 'js/causeries-tableau.js?v=__VERSION__', 'js/banc-tactique.js?v=__VERSION__', 'contenus/postes.js?v=__VERSION__', 'js/postes.js?v=__VERSION__', 'js/je-fais-quoi.js?v=__VERSION__'], carte: ['js/leaflet.js?v=__VERSION__', 'js/carte-normandie.js?v=__VERSION__'], parcours: ['js/leaflet.js?v=__VERSION__', 'js/parcours.js?v=__VERSION__', 'js/carnet.js?v=__VERSION__'], lineup: ['contenus/droits.js?v=__VERSION__', 'js/lineup.js?v=__VERSION__'], studio: ['js/studio.js?v=__VERSION__'], causeries: ['js/causeries-tableau.js?v=__VERSION__', 'js/causeries.js?v=__VERSION__'], trajectoire: ['js/entrainements.js?v=__VERSION__', 'js/ecosysteme.js?v=__VERSION__', 'js/prestations.js?v=__VERSION__', 'js/trajectoire.js?v=__VERSION__'], eco: ['js/ecosysteme.js?v=__VERSION__', 'js/prestations.js?v=__VERSION__', 'js/kinsemi.js?v=__VERSION__'], espaces: ['js/ecosysteme.js?v=__VERSION__', 'contenus/espaces-partenaires.js?v=__VERSION__', 'js/espaces-partenaires.js?v=__VERSION__', 'js/prestations.js?v=__VERSION__', 'js/kinsemi.js?v=__VERSION__'], network: ['js/ecosysteme.js?v=__VERSION__', 'js/network.js?v=__VERSION__'], detection: ['js/ecosysteme.js?v=__VERSION__', 'js/detection.js?v=__VERSION__'], cloud: ['js/cloud.js?v=__VERSION__'], cloudAdmin: ['js/cloud.js?v=__VERSION__', 'js/cloud-admin.js?v=__VERSION__'], sponsors: ['js/sponsors.js?v=__VERSION__'], diapos: ['js/diapos.js?v=__VERSION__'] };
   window.CasaCharge = (function () {
     var done = {};
     function one(src) {
@@ -15003,6 +15003,16 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
       if (document.readyState === 'complete') setTimeout(go, 600); else window.addEventListener('load', function () { setTimeout(go, 900); });
     }
     detection(); window.addEventListener('hashchange', detection);
+  })();
+  /* Espaces partenaires de l'écosystème BE+ (js/espaces-partenaires.js) : #/espaces et #/espace/<id> (a2i, cccibw, kinsemy, kinsemi…).
+     Visibles seulement si le module du même nom est ouvert (Projet = admin seul). */
+  (function () {
+    function espace() {
+      if (!/^#\/espaces?(\/|\?|$)/i.test(String(location.hash || ''))) return;
+      var go = function () { window.CasaCharge(window.CASA_LIBS.espaces).then(function () { if (window.CasaEspaces) window.CasaEspaces.route(); }).catch(function () {}); };
+      if (document.readyState === 'complete') go(); else window.addEventListener('load', function () { setTimeout(go, 300); });
+    }
+    espace(); window.addEventListener('hashchange', espace);
   })();
   /* Espace RSE et financement du sport, partenaire KINSEMI (js/kinsemi.js) : #/rse ouvre l'espace (catalogue des projets,
      mon entreprise, mon club, mes accès offerts). Visible selon l'état du module « kinsemi » (admin seul à l'état Projet). */

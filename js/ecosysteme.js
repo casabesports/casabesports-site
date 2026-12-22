@@ -581,6 +581,7 @@ var CasaEco = (typeof window !== 'undefined' && window.CasaEco) || (function () 
               save(ctx, function (c) { return c.from('be_modules').update({ etat: v, maj_le: new Date().toISOString() }).eq('id', m.id).select('id'); }, m.nom + ' : ' + ETATS[v]);
             } }, Object.keys(ETATS).map(function (k) { var op = E('option', { value: k }, ETATS[k]); if (k === m.etat) op.selected = true; return op; }))),
           E('p', { class: 'cba-sub', style: 'margin:.3rem 0' }, ETATS_AIDE[m.etat]),
+          m.famille === 'partenaire' ? E('p', { style: 'margin:.1rem 0 .4rem' }, E('a', { href: '#/espace/' + m.id, class: 'cba-btn sm' }, 'Ouvrir et gérer l’espace ' + (m.partenaire || m.nom))) : null,
           E('textarea', { class: 'cba-in', rows: 2, maxlength: 1000, oninput: function (e) { o.description = e.target.value; } }, o.description),
           E('label', { class: 'eco-ad-l' }, 'Sondage relié (affiché quand le module est en liste d’attente)',
             E('select', { class: 'cba-in', onchange: function (e) { o.sondage = e.target.value; } }, E('option', { value: '' }, 'Aucun'), ad.sondages.map(function (s) { var op = E('option', { value: s.id }, s.titre); if (s.id === o.sondage) op.selected = true; return op; }))),
