@@ -191,6 +191,11 @@ var CasaEco = (typeof window !== 'undefined' && window.CasaEco) || (function () 
   }
 
   // ---------------------------------------------------------------- BE+ Carrière (onglet de Ma trajectoire)
+  // BE+ Network (js/network.js, chargé à la demande) : opportunités, annuaire, mises en relation
+  function ouvrirNetwork(o) {
+    if (window.CasaNetwork) { window.CasaNetwork.ouvrir(o); return; }
+    if (window.CasaCharge && window.CASA_LIBS && window.CASA_LIBS.network) window.CasaCharge(window.CASA_LIBS.network).then(function () { if (window.CasaNetwork) window.CasaNetwork.ouvrir(o); }).catch(function () {});
+  }
   function vueCarriere(ctx) {
     if (!cr) cr = lireLocal();
     if (!etat.modules) return el('p', { class: 'tj-muted' }, 'Chargement…');
@@ -205,7 +210,8 @@ var CasaEco = (typeof window !== 'undefined' && window.CasaEco) || (function () 
       lab('Mon activité principale', sel(cr, 'activite', ACTIVITES, 'Choisir')),
       el('div', { class: 'tj-row' }, el('button', { type: 'button', class: 'tj-btn tj-btn-s', onclick: function () { sauver(ctx.say); ctx.say('Activité enregistrée'); ctx.redraw(); } }, 'Enregistrer'),
         el('button', { type: 'button', class: 'tj-btn tj-btn-s eco-btn2', onclick: function () { dossierPdf(ctx); } }, 'Dossier de présentation (PDF)'),
-        ctx.ouvrirCV ? el('button', { type: 'button', class: 'tj-btn tj-btn-s eco-btn2', onclick: ctx.ouvrirCV }, 'Mon CV BE+') : null),
+        ctx.ouvrirCV ? el('button', { type: 'button', class: 'tj-btn tj-btn-s eco-btn2', onclick: ctx.ouvrirCV }, 'Mon CV BE+') : null,
+        visible('network') ? el('button', { type: 'button', class: 'tj-btn tj-btn-s eco-btn2', onclick: function () { ouvrirNetwork({ vue: 'opps' }); } }, 'Opportunités · BE+ Network') : null),
       infoSql(ctx)));
     // Indicateurs
     var vues = (cr.vues || []).reduce(function (s, v) { return s + (v.vues || 0); }, 0);
@@ -248,8 +254,7 @@ var CasaEco = (typeof window !== 'undefined' && window.CasaEco) || (function () 
     add(wrap, boite('Recommandations', 'Écrites par des entraîneurs habilités par BE+. Vous ne voyez jamais les notes privées des recruteurs.',
       (cr.recos || []).length ? el('ul', { class: 'tj-list' }, cr.recos.map(function (r) { return el('li', { class: 'tj-li' }, el('div', null, el('p', { class: 'eco-reco' }, '« ' + txt(r.contenu && r.contenu.texte, 1500) + ' »'), el('span', { class: 'tj-muted' }, [r.contenu && r.contenu.signature, dateFr(r.cree_le)].filter(Boolean).join(' · ')))); }))
         : el('p', { class: 'tj-muted' }, 'Aucune recommandation pour l’instant.')));
-    // Image et carrière : KINSEMY Agency et prestataires référencés (js/prestations.js)
-    add(wrap, window.CasaPresta ? window.CasaPresta.bloc(ctx, 'carriere') : null);
+    add(wrap, window.CasaPresta ? window.CasaPresta.bloc(ctx, 'carriere') : null);   // Image et carrière (js/prestations.js)
     add(wrap, confidentialite(ctx));
     add(wrap, accompagnement(ctx, 'carriere'));
     return wrap;
@@ -301,6 +306,9 @@ var CasaEco = (typeof window !== 'undefined' && window.CasaEco) || (function () 
     add(wrap, liste(ctx, p.evaluations, 'Historique des évaluations', 'Tests physiques, détections, évaluations de club. Indiquez la source : seul BE+ peut marquer un résultat comme vérifié.',
       [['intitule', 'Test ou évaluation'], ['date', 'Date', 'date'], ['resultat', 'Résultat'], ['par', 'Réalisé par (club, préparateur…)']],
       function (x) { return [el('b', null, x.intitule), x.resultat ? ' · ' + x.resultat : '', el('span', { class: 'tj-muted eco-d' }, ' ' + [dateFr(x.date), x.par].filter(Boolean).join(' · ')), ' ', badge('declare')]; }));
+    // Détections et essais (js/detection.js) : seulement si l'administrateur a ouvert BE+ Détection
+    if (visible('detection') && window.CasaOuvrirDetection) add(wrap, boite('Détections et essais', 'Inscrivez-vous aux détections sur place ou à distance ; votre profil POTENTIEL sert de dossier. Suivez vos convocations, vos résultats et les demandes des recruteurs.',
+      el('div', { class: 'tj-row' }, etiquette('detection'), el('button', { type: 'button', class: 'tj-btn tj-btn-s', onclick: function () { window.CasaOuvrirDetection(); } }, 'Ouvrir BE+ Détection'))));
     // Vidéos et analyse
     add(wrap, boite('Vidéos et analyse', 'Vos highlights et analyses restent dans votre BE+ Cloud. Partagez-les avec un recruteur vérifié depuis le Cloud (accord parental obligatoire pour les mineurs).',
       el('div', { class: 'tj-row' }, ctx.cloud ? el('button', { type: 'button', class: 'tj-btn tj-btn-s', onclick: function () { ctx.cloud({}); } }, 'Ouvrir BE+ Cloud') : null,
@@ -309,7 +317,7 @@ var CasaEco = (typeof window !== 'undefined' && window.CasaEco) || (function () 
     add(wrap, boite('Recommandations d’entraîneurs', 'Les observations des recruteurs restent confidentielles : vous ne les voyez pas, personne d’autre non plus.',
       (cr.recos || []).length ? el('ul', { class: 'tj-list' }, cr.recos.map(function (r) { return el('li', { class: 'tj-li' }, el('div', null, el('p', { class: 'eco-reco' }, '« ' + txt(r.contenu && r.contenu.texte, 1500) + ' »'), el('span', { class: 'tj-muted' }, [r.contenu && r.contenu.signature, dateFr(r.cree_le)].filter(Boolean).join(' · ')), ' ', badge('verifie'))); }))
         : el('p', { class: 'tj-muted' }, 'Aucune recommandation pour l’instant.')));
-    add(wrap, window.CasaPresta ? window.CasaPresta.bloc(ctx, 'potentiel') : null);
+    add(wrap, window.CasaPresta ? window.CasaPresta.bloc(ctx, 'potentiel') : null);   // Image et carrière (js/prestations.js)
     add(wrap, confidentialite(ctx));
     add(wrap, accompagnement(ctx, 'potentiel'));
     return wrap;
@@ -507,12 +515,22 @@ var CasaEco = (typeof window !== 'undefined' && window.CasaEco) || (function () 
       E('p', { class: 'cba-sub' }, 'Tous les modules démarrent à l’état « Projet » : rien n’apparaît pour le public tant que vous ne l’ouvrez pas.'),
       E('button', { type: 'button', class: 'cba-btn pri', onclick: function () { ad.charge = false; ctx.render(); } }, 'Actualiser')));
     if (ad.err) return tete.concat(E('div', { class: 'cba-note' }, ad.err), E('button', { type: 'button', class: 'cba-btn', onclick: function () { ad.charge = false; ctx.render(); } }, 'Réessayer'));
-    var onglets = [['bord', 'Tableau de bord'], ['modules', 'Modules'], ['roles', 'Rôles et accès' + (adEnAttente() ? ' (' + adEnAttente() + ')' : '')], ['orgs', 'Organisations'], ['sondages', 'Sondages'], ['registre', 'Registre'], ['journal', 'Journal']];
-    if (window.CasaPresta) onglets.splice(5, 0, ['presta', 'Prestations']);   // KINSEMY Agency + indépendants (js/prestations.js)
+    var nNet = window.CasaNetwork ? window.CasaNetwork.adEnAttente() : 0;
+    var onglets = [['bord', 'Tableau de bord'], ['modules', 'Modules'], ['roles', 'Rôles et accès' + (adEnAttente() ? ' (' + adEnAttente() + ')' : '')], ['orgs', 'Organisations'], ['sondages', 'Sondages'], ['network', 'BE+ Network' + (nNet ? ' (' + nNet + ')' : '')], ['registre', 'Registre'], ['journal', 'Journal']];
+    if (window.CasaPresta) onglets.splice(onglets.length - 2, 0, ['presta', 'Prestations']);   // KINSEMY Agency + indépendants (js/prestations.js)
     var nav = E('div', { class: 'eco-ad-nav', role: 'tablist' }, onglets.map(function (o) { return E('button', { type: 'button', role: 'tab', 'aria-selected': ad.vue === o[0] ? 'true' : 'false', class: 'cba-btn sm' + (ad.vue === o[0] ? ' pri' : ''), onclick: function () { ad.vue = o[0]; ad.edit = null; ad.resultats = null; ad.choix = {}; ctx.render(); } }, o[1]); }),
       E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { ad.charge = false; ctx.render(); } }, '↻ Actualiser'));
-    var corps = ({ bord: adBord, modules: adModules, roles: adRoles, orgs: adOrgs, sondages: adSondages, registre: adRegistre, journal: adJournal, presta: function (c) { return window.CasaPresta.adVue(c); } })[ad.vue](ctx);
+    var corps = ({ bord: adBord, modules: adModules, roles: adRoles, orgs: adOrgs, sondages: adSondages, network: adNetwork, registre: adRegistre, journal: adJournal, presta: function (c) { return window.CasaPresta.adVue(c); } })[ad.vue](ctx);
     return tete.concat(nav, corps);
+  }
+  // BE+ Network : volet d'administration dans js/network.js (chargé à la demande, fichier séparé)
+  var netLoad = false;
+  function adNetwork(ctx) {
+    if (window.CasaNetwork) return window.CasaNetwork.adVue(ctx);
+    if (!netLoad && window.CasaCharge && window.CASA_LIBS && window.CASA_LIBS.network) {
+      netLoad = true; window.CasaCharge(window.CASA_LIBS.network).then(function () { netLoad = false; ctx.render(); }, function () { netLoad = false; ctx.toast('BE+ Network n’a pas pu se charger.'); });
+    }
+    return [ctx.E('p', {}, 'Chargement de BE+ Network…')];
   }
   function save(ctx, p, ok) { return ctx.db(p).then(function (r) { if (ok) ctx.toast(ok); ad.charge = false; adCharger(ctx); charger(true); return r; }, function (e) { ctx.toast(msg(e)); throw e; }); }
   function tuile(E, l, v, s) { return E('div', { class: 'eco-ad-tuile' }, E('span', {}, l), E('b', {}, String(v)), s ? E('small', {}, s) : null); }
@@ -564,7 +582,9 @@ var CasaEco = (typeof window !== 'undefined' && window.CasaEco) || (function () 
           E('button', { type: 'button', class: 'cba-btn sm', onclick: function () {
             var reg = Object.assign({}, m.reglages || {}); if (o.sondage) reg.sondage = o.sondage; else delete reg.sondage;
             save(ctx, function (c) { return c.from('be_modules').update({ description: txt(o.description, 1000), reglages: reg }).eq('id', m.id).select('id'); }, 'Enregistré');
-          } }, 'Enregistrer'));
+          } }, 'Enregistrer'),
+          // BE+ Détection a son propre espace de travail (js/detection.js, supabase/detection.sql)
+          m.id === 'detection' && window.CasaOuvrirDetection ? E('button', { type: 'button', class: 'cba-btn sm pri', style: 'margin-left:.4rem', onclick: function () { window.CasaOuvrirDetection(); } }, 'Ouvrir l’espace Détection') : null);
       })];
   }
 
@@ -866,7 +886,7 @@ var CasaEco = (typeof window !== 'undefined' && window.CasaEco) || (function () 
     charger: charger, ouvert: ouvert, visible: visible, etiquette: etiquette, ETATS: ETATS,
     surChargement: function (f) { etat.ecouteurs.push(f); },
     vueCarriere: vueCarriere, vuePotentiel: vuePotentiel, carriere: function () { return cr; },
-    ouvrirSondage: ouvrirSondage, lienSondage: lienSondage,
+    ouvrirSondage: ouvrirSondage, lienSondage: lienSondage, ouvrirNetwork: ouvrirNetwork,
     adVue: adVue, adCharger: function (ctx) { ad.charge = false; adCharger(ctx); }, adEnAttente: adEnAttente,
     _etat: etat
   };
