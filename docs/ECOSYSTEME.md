@@ -57,3 +57,7 @@ Un écran dédié viendra avec BE+ Détection.
 Écosystème BE+ › Sondages › « Créer les 4 sondages partenaires » prépare 4 brouillons (A2I, KINSEMY Agency, KINSEMI, CCCIBW).
 Relisez, puis « Ouvrir ». Dans le sondage : copier le lien, télécharger le QR code. Pour une notification : Espace admin ›
 Notifications, collez le lien terminé par `?src=notification`.
+
+## 7. Modules partenaires
+
+- **KINSEMI · RSE et financement du sport** : `supabase/kinsemi.sql` (à lancer après ce script), espace `#/rse`, onglet « RSE · KINSEMI » ici. Guide : [docs/KINSEMI-RSE.md](KINSEMI-RSE.md).
