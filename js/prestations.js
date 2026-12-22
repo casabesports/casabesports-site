@@ -38,7 +38,11 @@ var CasaPresta = (typeof window !== 'undefined' && window.CasaPresta) || (functi
     for (var i = 2; i < arguments.length; i++) add(e, arguments[i]);
     return e;
   }
-  function add(e, c) { if (c == null || c === false) return; if (Array.isArray(c)) { c.forEach(function (x) { add(e, x); }); return; } e.appendChild(typeof c === 'object' ? c : document.createTextNode(String(c))); }
+  // add(parent, enfant1, enfant2, …) : accepte plusieurs enfants (et des tableaux) ; null et false sont ignorés
+  function add(e, c) {
+    if (arguments.length > 2) { for (var i = 1; i < arguments.length; i++) add(e, arguments[i]); return; }
+    if (c == null || c === false) return; if (Array.isArray(c)) { c.forEach(function (x) { add(e, x); }); return; } e.appendChild(typeof c === 'object' ? c : document.createTextNode(String(c)));
+  }
   function A() { return window.CasaAuth && window.CasaAuth.on ? window.CasaAuth : null; }
   function moi() { var a = A(); return a && a.user ? a.user.id : null; }
   function db(fn) { var a = A(); return a ? a.db(fn) : Promise.reject(new Error('Comptes non configurés')); }
