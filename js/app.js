@@ -2044,6 +2044,7 @@ class Component extends DCLogic {
     window.CasaTrajectoire.open({ cle: this.profileKey(), nom, discipline: o.discipline || '', club: o.club || '', photo: o.photo || prof.photo || '', say: (m) => this.say(m),
       be: this.pcPlus(), offres: () => this.go('offers', { offerTab: 'BE+' }),
       cloud: (x) => this.openCloud(x || {}), chargerCloud: () => (window.CasaCloud ? Promise.resolve(window.CasaCloud) : window.CasaCharge(window.CASA_LIBS.cloud).then(() => window.CasaCloud)),
+      analyse: () => { window.CasaTrajectoire.fermer(); this.openAnalyse(); }, ouvrirCV: () => { window.CasaTrajectoire.fermer(); this.go('cv'); },
       envoyer: (texte, p) => {
         const email = (s.email || (window.CasaAuth && window.CasaAuth.user && window.CasaAuth.user.email) || '').trim();
         if (!email) { this.setState({ loginOpen: true, linkSent: false }); return Promise.resolve(false); }

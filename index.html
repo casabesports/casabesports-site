@@ -14949,7 +14949,7 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
 <script>
   /* Chargement à la demande : la 3D (réalité augmentée) et la carte de Normandie ne sont téléchargées
      que lorsqu'on ouvre ces fonctions, pour que le site s'affiche plus vite. */
-  window.CASA_LIBS = { analyse: ['js/analyse-video.js?v=__VERSION__', 'js/analyse-ia.js?v=__VERSION__'], teaser: ['js/teaser-analyse.js?v=__VERSION__'], ar: ['js/three.min.js', 'js/ar-main.js?v=__VERSION__', 'js/realite-augmentee.js?v=__VERSION__', 'js/match-be.js?v=__VERSION__', 'js/match-sports.js?v=__VERSION__', 'js/causeries-tableau.js?v=__VERSION__', 'js/banc-tactique.js?v=__VERSION__', 'contenus/postes.js?v=__VERSION__', 'js/postes.js?v=__VERSION__', 'js/je-fais-quoi.js?v=__VERSION__'], carte: ['js/leaflet.js?v=__VERSION__', 'js/carte-normandie.js?v=__VERSION__'], parcours: ['js/leaflet.js?v=__VERSION__', 'js/parcours.js?v=__VERSION__', 'js/carnet.js?v=__VERSION__'], lineup: ['contenus/droits.js?v=__VERSION__', 'js/lineup.js?v=__VERSION__'], studio: ['js/studio.js?v=__VERSION__'], causeries: ['js/causeries-tableau.js?v=__VERSION__', 'js/causeries.js?v=__VERSION__'], trajectoire: ['js/entrainements.js?v=__VERSION__', 'js/trajectoire.js?v=__VERSION__'], cloud: ['js/cloud.js?v=__VERSION__'], cloudAdmin: ['js/cloud.js?v=__VERSION__', 'js/cloud-admin.js?v=__VERSION__'], sponsors: ['js/sponsors.js?v=__VERSION__'], diapos: ['js/diapos.js?v=__VERSION__'] };
+  window.CASA_LIBS = { analyse: ['js/analyse-video.js?v=__VERSION__', 'js/analyse-ia.js?v=__VERSION__'], teaser: ['js/teaser-analyse.js?v=__VERSION__'], ar: ['js/three.min.js', 'js/ar-main.js?v=__VERSION__', 'js/realite-augmentee.js?v=__VERSION__', 'js/match-be.js?v=__VERSION__', 'js/match-sports.js?v=__VERSION__', 'js/causeries-tableau.js?v=__VERSION__', 'js/banc-tactique.js?v=__VERSION__', 'contenus/postes.js?v=__VERSION__', 'js/postes.js?v=__VERSION__', 'js/je-fais-quoi.js?v=__VERSION__'], carte: ['js/leaflet.js?v=__VERSION__', 'js/carte-normandie.js?v=__VERSION__'], parcours: ['js/leaflet.js?v=__VERSION__', 'js/parcours.js?v=__VERSION__', 'js/carnet.js?v=__VERSION__'], lineup: ['contenus/droits.js?v=__VERSION__', 'js/lineup.js?v=__VERSION__'], studio: ['js/studio.js?v=__VERSION__'], causeries: ['js/causeries-tableau.js?v=__VERSION__', 'js/causeries.js?v=__VERSION__'], trajectoire: ['js/entrainements.js?v=__VERSION__', 'js/ecosysteme.js?v=__VERSION__', 'js/trajectoire.js?v=__VERSION__'], eco: ['js/ecosysteme.js?v=__VERSION__'], cloud: ['js/cloud.js?v=__VERSION__'], cloudAdmin: ['js/cloud.js?v=__VERSION__', 'js/cloud-admin.js?v=__VERSION__'], sponsors: ['js/sponsors.js?v=__VERSION__'], diapos: ['js/diapos.js?v=__VERSION__'] };
   window.CasaCharge = (function () {
     var done = {};
     function one(src) {
@@ -14966,6 +14966,18 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
 <script>
   window.CASA_ARTIFACT = false; window.CASA_WEATHER = true;
   window.CASA_APP_URL = location.origin + "/?app=1";
+  /* Sondages BE+ (js/ecosysteme.js) : #/sondage/<id>?src=qr ouvre le questionnaire, avec ou sans compte.
+     L'adresse est lue tout de suite (l'appli ramène ensuite les adresses inconnues vers l'accueil). */
+  (function () {
+    function sondage() {
+      var m = String(location.hash || '').match(/^#\/sondage\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?:\?src=([a-z]+))?/i);
+      if (!m) return;
+      var id = m[1], src = m[2] || 'lien';
+      var go = function () { window.CasaCharge(window.CASA_LIBS.eco).then(function () { if (window.CasaEco) window.CasaEco.charger().then(function () { window.CasaEco.ouvrirSondage(id, src); }); }).catch(function () {}); };
+      if (document.readyState === 'complete') go(); else window.addEventListener('load', function () { setTimeout(go, 300); });
+    }
+    sondage(); window.addEventListener('hashchange', sondage);
+  })();
   /* Raccourcis de l'application : ?ar=lineup ouvre directement la compo en réalité augmentée */
   window.addEventListener('load', function () {
     var q = new URLSearchParams(location.search);
