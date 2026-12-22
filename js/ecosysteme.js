@@ -254,6 +254,7 @@ var CasaEco = (typeof window !== 'undefined' && window.CasaEco) || (function () 
     add(wrap, boite('Recommandations', 'Écrites par des entraîneurs habilités par BE+. Vous ne voyez jamais les notes privées des recruteurs.',
       (cr.recos || []).length ? el('ul', { class: 'tj-list' }, cr.recos.map(function (r) { return el('li', { class: 'tj-li' }, el('div', null, el('p', { class: 'eco-reco' }, '« ' + txt(r.contenu && r.contenu.texte, 1500) + ' »'), el('span', { class: 'tj-muted' }, [r.contenu && r.contenu.signature, dateFr(r.cree_le)].filter(Boolean).join(' · ')))); }))
         : el('p', { class: 'tj-muted' }, 'Aucune recommandation pour l’instant.')));
+    add(wrap, window.CasaPresta ? window.CasaPresta.bloc(ctx, 'carriere') : null);   // Image et carrière (js/prestations.js)
     add(wrap, confidentialite(ctx));
     add(wrap, accompagnement(ctx, 'carriere'));
     return wrap;
@@ -316,6 +317,7 @@ var CasaEco = (typeof window !== 'undefined' && window.CasaEco) || (function () 
     add(wrap, boite('Recommandations d’entraîneurs', 'Les observations des recruteurs restent confidentielles : vous ne les voyez pas, personne d’autre non plus.',
       (cr.recos || []).length ? el('ul', { class: 'tj-list' }, cr.recos.map(function (r) { return el('li', { class: 'tj-li' }, el('div', null, el('p', { class: 'eco-reco' }, '« ' + txt(r.contenu && r.contenu.texte, 1500) + ' »'), el('span', { class: 'tj-muted' }, [r.contenu && r.contenu.signature, dateFr(r.cree_le)].filter(Boolean).join(' · ')), ' ', badge('verifie'))); }))
         : el('p', { class: 'tj-muted' }, 'Aucune recommandation pour l’instant.')));
+    add(wrap, window.CasaPresta ? window.CasaPresta.bloc(ctx, 'potentiel') : null);   // Image et carrière (js/prestations.js)
     add(wrap, confidentialite(ctx));
     add(wrap, accompagnement(ctx, 'potentiel'));
     return wrap;
@@ -519,10 +521,11 @@ var CasaEco = (typeof window !== 'undefined' && window.CasaEco) || (function () 
     var nNet = window.CasaNetwork ? window.CasaNetwork.adEnAttente() : 0;
     var onglets = [['bord', 'Tableau de bord'], ['modules', 'Modules'], ['roles', 'Rôles et accès' + (adEnAttente() ? ' (' + adEnAttente() + ')' : '')], ['orgs', 'Organisations'], ['sondages', 'Sondages'], ['network', 'BE+ Network' + (nNet ? ' (' + nNet + ')' : '')], ['registre', 'Registre'], ['journal', 'Journal']]
       .concat(EXT.filter(function (x) { return x && x.id && x.vue; }).map(function (x) { return [x.id, typeof x.label === 'function' ? x.label() : x.label]; }));   // onglets ajoutés par d'autres fichiers (js/kinsemi.js…)
+    if (window.CasaPresta) onglets.splice(onglets.length - 2, 0, ['presta', 'Prestations']);   // KINSEMY Agency + indépendants (js/prestations.js)
     var nav = E('div', { class: 'eco-ad-nav', role: 'tablist' }, onglets.map(function (o) { return E('button', { type: 'button', role: 'tab', 'aria-selected': ad.vue === o[0] ? 'true' : 'false', class: 'cba-btn sm' + (ad.vue === o[0] ? ' pri' : ''), onclick: function () { ad.vue = o[0]; ad.edit = null; ad.resultats = null; ad.choix = {}; ctx.render(); } }, o[1]); }),
       E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { ad.charge = false; ctx.render(); } }, '↻ Actualiser'));
     var ext = EXT.filter(function (x) { return x && x.id === ad.vue; })[0];
-    var corps = ext ? ext.vue(ctx, { orgs: ad.orgs, modules: ad.modules, recharger: function () { ad.charge = false; ctx.render(); } }) : ({ bord: adBord, modules: adModules, roles: adRoles, orgs: adOrgs, sondages: adSondages, network: adNetwork, registre: adRegistre, journal: adJournal })[ad.vue](ctx);
+    var corps = ext ? ext.vue(ctx, { orgs: ad.orgs, modules: ad.modules, recharger: function () { ad.charge = false; ctx.render(); } }) : ({ bord: adBord, modules: adModules, roles: adRoles, orgs: adOrgs, sondages: adSondages, network: adNetwork, registre: adRegistre, journal: adJournal, presta: function (c) { return window.CasaPresta.adVue(c); } })[ad.vue](ctx);
     return tete.concat(nav, corps);
   }
   // BE+ Network : volet d'administration dans js/network.js (chargé à la demande, fichier séparé)
@@ -887,7 +890,7 @@ var CasaEco = (typeof window !== 'undefined' && window.CasaEco) || (function () 
   return {
     charger: charger, ouvert: ouvert, visible: visible, etiquette: etiquette, ETATS: ETATS,
     surChargement: function (f) { etat.ecouteurs.push(f); },
-    vueCarriere: vueCarriere, vuePotentiel: vuePotentiel,
+    vueCarriere: vueCarriere, vuePotentiel: vuePotentiel, carriere: function () { return cr; },
     ouvrirSondage: ouvrirSondage, lienSondage: lienSondage, ouvrirNetwork: ouvrirNetwork,
     adVue: adVue, adCharger: function (ctx) { ad.charge = false; adCharger(ctx); }, adEnAttente: adEnAttente,
     _etat: etat
