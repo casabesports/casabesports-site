@@ -12,7 +12,9 @@ var CasaAgents = (function () {
   var st = { loaded: false, err: '', agents: [], modeles: [], journal: [], ouvert: {}, essai: '', brouillons: {}, nomsClaude: null };
   var CLAUDE = [
     { id: 'redaction', nom: 'Rédaction quotidienne', quand: 'Chaque jour vers 6 h 45', mission: 'Transforme vos photos et notes déposées dans redaction/a-traiter en articles (ou pages de Gazette) en brouillon. Le dimanche, compose « Le magazine de la semaine ».' },
-    { id: 'resultats', nom: 'Résultats et classements', quand: 'Chaque jour vers 7 h 15 et 22 h 15', mission: 'Récupère classements, résultats et calendriers sur les sites officiels gratuits (handball, volley, football N1) et met le site à jour.' }
+    { id: 'resultats', nom: 'Résultats et classements', quand: 'Chaque jour vers 7 h 15 et 22 h 15', mission: 'Récupère classements, résultats et calendriers sur les sites officiels gratuits (handball, volley, football N1) et met le site à jour.' },
+    { id: 'cesar', nom: 'César', quand: 'Chaque lundi vers 7 h 40', mission: 'Chargé du développement de BE+ : vérifie la santé du site (erreurs, pages, images), liste ce qui vous attend (PR, étapes Supabase) et propose 3 améliorations. Peut ouvrir une PR de petits correctifs, jamais fusionnée sans vous. Rapport dans les fichiers du projet, dossier agents/cesar.' },
+    { id: 'prospection', nom: 'Prospection et médias', quand: 'Chaque mardi et vendredi vers 8 h 20', mission: 'Cherche des opportunités commerciales (commerces, clubs, communes, événements, appels à projets) et des offres de publicité gratuite, prépare les e-mails et SMS de premier contact et les relances. N’envoie jamais rien : c’est vous qui envoyez. Liste dans les fichiers du projet, dossier agents/prospection.' }
   ];
   var HEURES = [];
   for (var h = 6; h < 30; h++) HEURES.push(h % 24);
@@ -207,7 +209,7 @@ var CasaAgents = (function () {
       st.modeles.map(function (r) { return carteModele(ctx, r); }),
       st.nouveau ? carteModele(ctx, {}) : E('button', { type: 'button', class: 'cba-btn pri', onclick: function () { st.nouveau = true; ctx.render(); } }, '+ Nouveau modèle'),
       E('h2', { class: 'be-ag-s' }, 'Agents Claude'),
-      E('p', { class: 'cba-sub' }, 'Ces deux agents écrivent sur le site avec votre abonnement Claude (aucun coût en plus). Mise en pause, heure et lancement immédiat : claude.ai › Code › Tâches planifiées. Le nom ci-dessous est celui que vous voyez ici.'),
+      E('p', { class: 'cba-sub' }, 'Ces agents travaillent avec votre abonnement Claude (aucun coût en plus). Mise en pause, heure et lancement immédiat : claude.ai › Code › Tâches planifiées. Le nom ci-dessous est celui que vous voyez ici.'),
       E('div', { class: 'be-ag-grille' }, CLAUDE.map(function (c) {
         var cle = 'c:' + c.id, v = st.brouillons[cle] != null ? st.brouillons[cle] : (noms[c.id] || c.nom);
         return E('div', { class: 'cba-card be-ag on' },
