@@ -1,8 +1,8 @@
 /*!
  * Casa Besports — Agents BE+ (onglet « Agents BE+ » de l'espace administrateur) et réponses suggérées de la Messagerie.
  * Les agents tournent dans Supabase (supabase/agents-beplus.sql), jour et nuit, sans IA payante :
- *  - le Standardiste prépare une réponse à chaque message reçu (modèles par sujet) ;
- *  - le Veilleur, le Bilan du matin et le Gardien préviennent l'administrateur sur son téléphone.
+ *  - Gabriel prépare une réponse à chaque message reçu (modèles par sujet) ;
+ *  - Raphaël, Metatron et Michaël préviennent l'administrateur sur son téléphone.
  * L'administrateur choisit le nom de chaque agent. Aucun e-mail ne part tout seul sans son accord explicite.
  * Utilisé par js/admin.js : CasaAgents.vue(ctx), CasaAgents.charger(ctx), CasaAgents.suggestion(message).
  */
@@ -47,7 +47,7 @@ var CasaAgents = (function () {
     var prenom = String(nom || '').trim().split(/\s+/)[0] || '';
     return String(r.texte).split('{prenom}').join(prenom).replace('Bonjour ,', 'Bonjour,');
   }
-  // Réponse proposée pour un message de la Messagerie : celle préparée par le Standardiste, sinon calculée ici
+  // Réponse proposée pour un message de la Messagerie : celle préparée par Gabriel, sinon calculée ici
   function suggestion(m) {
     if (!m) return null;
     if (m.suggestion && m.suggestion.texte) return { theme: m.suggestion.theme, sujet: m.suggestion.sujet, texte: m.suggestion.texte, envoye: !!m.suggestion.envoye_le };
@@ -151,8 +151,8 @@ var CasaAgents = (function () {
       champ('texte', 'Texte de la réponse', '{prenom} est remplacé par le prénom de la personne. Votre signature est ajoutée à l’envoi.', true),
       E('div', { class: 'cba-row be-ag-opts' },
         E('label', {}, E('input', { type: 'checkbox', checked: w.actif || null, onchange: function (e) { w.actif = e.target.checked; } }), ' Actif'),
-        E('label', { title: 'Ne part tout seul que si l’envoi automatique est aussi activé sur le Standardiste' }, E('input', { type: 'checkbox', checked: w.envoi_auto || null, onchange: function (e) {
-          if (e.target.checked && !confirm('Ce modèle partira par e-mail sans que vous le relisiez (si l’envoi automatique du Standardiste est allumé). Continuer ?')) { e.target.checked = false; return; }
+        E('label', { title: 'Ne part tout seul que si l’envoi automatique est aussi activé sur Gabriel' }, E('input', { type: 'checkbox', checked: w.envoi_auto || null, onchange: function (e) {
+          if (e.target.checked && !confirm('Ce modèle partira par e-mail sans que vous le relisiez (si l’envoi automatique de Gabriel est allumé). Continuer ?')) { e.target.checked = false; return; }
           w.envoi_auto = e.target.checked;
         } }), ' Envoyer tout seul'),
         E('label', {}, 'Priorité ', E('input', { class: 'cba-in be-ag-ord', type: 'number', min: '1', max: '999', value: String(w.ordre), oninput: function (e) { w.ordre = e.target.value; } }))),
@@ -170,7 +170,7 @@ var CasaAgents = (function () {
     var maj = function () {
       sortie.textContent = '';
       var r = st.essai.trim() ? modelePour('', st.essai) : null;
-      if (!st.essai.trim()) sortie.textContent = 'Collez un message pour voir quelle réponse le Standardiste préparerait.';
+      if (!st.essai.trim()) sortie.textContent = 'Collez un message pour voir quelle réponse Gabriel préparerait.';
       else if (!r) sortie.textContent = 'Aucun modèle ne correspond (activez une réponse par défaut).';
       else { sortie.appendChild(E('strong', {}, 'Modèle choisi : ' + r.theme)); sortie.appendChild(E('div', { class: 'cba-msg' }, remplir(r, 'Camille'))); }
     };
@@ -184,7 +184,7 @@ var CasaAgents = (function () {
     var E = ctx.E;
     var tete = [E('h1', { class: 'cba-h' }, 'Agents BE+'),
       E('p', { class: 'cba-sub' }, 'Vos agents veillent sur BE+ jour et nuit, directement dans votre base Supabase, sans IA payante et sans coût en plus. Donnez à chacun le nom que vous voulez, choisissez ses heures de passage ou mettez-le en pause.'),
-      E('div', { class: 'cba-note' }, E('strong', {}, 'Aucun e-mail ne part tout seul. '), 'Le Standardiste prépare les réponses, vous les relisez et les envoyez depuis la Messagerie. L’envoi automatique reste coupé tant que vous ne l’allumez pas vous-même, modèle par modèle.')];
+      E('div', { class: 'cba-note' }, E('strong', {}, 'Aucun e-mail ne part tout seul. '), 'Gabriel prépare les réponses, vous les relisez et les envoyez depuis la Messagerie. L’envoi automatique reste coupé tant que vous ne l’allumez pas vous-même, modèle par modèle.')];
     if (!st.loaded) { charger(ctx); return tete.concat(E('p', {}, 'Chargement…')); }
     if (st.err === 'sql') return tete.concat(E('div', { class: 'cba-card' },
       E('strong', {}, 'Une étape à faire une seule fois (2 minutes)'),
@@ -202,7 +202,7 @@ var CasaAgents = (function () {
       E('h2', { class: 'be-ag-s' }, 'Vos agents'),
       E('div', { class: 'be-ag-grille' }, st.agents.map(function (a) { return carteAgent(ctx, a); })),
       E('h2', { class: 'be-ag-s' }, 'Réponses automatiques'),
-      E('p', { class: 'cba-sub' }, 'Le Standardiste lit l’objet et le message, puis prend le premier modèle dont un mot apparaît (par ordre de priorité). Sinon, il prépare la réponse par défaut.'),
+      E('p', { class: 'cba-sub' }, 'Gabriel lit l’objet et le message, puis prend le premier modèle dont un mot apparaît (par ordre de priorité). Sinon, il prépare la réponse par défaut.'),
       essai(ctx),
       st.modeles.map(function (r) { return carteModele(ctx, r); }),
       st.nouveau ? carteModele(ctx, {}) : E('button', { type: 'button', class: 'cba-btn pri', onclick: function () { st.nouveau = true; ctx.render(); } }, '+ Nouveau modèle'),
@@ -237,7 +237,7 @@ var CasaAgents = (function () {
     '#cba .be-ag-pastille{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#ffc252;color:#0b2135;font:800 18px "League Spartan",system-ui,sans-serif}' +
     '#cba .be-ag:not(.on) .be-ag-pastille{background:#87bbeb55;color:inherit}' +
     '#cba .be-ag-t{flex:1;display:flex;flex-direction:column;gap:.2rem;min-width:0}#cba .be-ag-t small{font-size:11px;opacity:.65}' +
-    '#cba .be-ag-nom{width:100%;min-width:0;font-weight:800;font-size:1.05rem;min-height:40px}' +
+    '#cba .be-ag-nom{width:100%;min-width:0;font-family:"League Spartan",system-ui,sans-serif;letter-spacing:.01em;font-weight:800;font-size:1.05rem;min-height:40px}' +
     '#cba .be-ag-sw{display:flex;flex-direction:column;align-items:center;gap:.1rem;font-size:11px;font-weight:700;cursor:pointer}' +
     '#cba .be-ag-sw input{width:20px;height:20px;accent-color:#ffc252}' +
     '#cba .be-ag-m{margin:0;line-height:1.5;opacity:.92}' +
@@ -265,7 +265,7 @@ var CasaAgents = (function () {
     '#cba .be-ag-essai-r{font-size:13px;line-height:1.5;display:flex;flex-direction:column;gap:.4rem}' +
     '#cba .be-ag-jl{display:grid;grid-template-columns:120px 150px 1fr;gap:.6rem;padding:.4rem 0;border-bottom:1px solid #87bbeb33;font-size:13px}' +
     '#cba .be-ag-jl:last-child{border-bottom:0}' +
-    '#cba .be-ag-jl time{opacity:.75}' +
+    '#cba .be-ag-jl time{opacity:.75}#cba .be-ag-jl strong{font-family:"League Spartan",system-ui,sans-serif}' +
     '@media(max-width:640px){#cba .be-ag-grille{grid-template-columns:1fr}#cba .be-ag-jl{grid-template-columns:1fr;gap:.1rem}}';
   function styles() {
     if (document.getElementById('be-agents-css')) return;

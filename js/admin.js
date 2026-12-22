@@ -1545,7 +1545,7 @@
         (function () {
           var sg = window.CasaAgents && window.CasaAgents.suggestion(dernierRecu);
           if (!sg) return null;
-          return E('button', { type: 'button', class: 'cba-btn', title: 'Réponse préparée par le Standardiste (modèle « ' + sg.theme + ' »). Relisez-la avant d’envoyer.' + (sg.envoye ? ' Déjà envoyée automatiquement.' : ''), onclick: function () {
+          return E('button', { type: 'button', class: 'cba-btn', title: 'Réponse préparée par Gabriel (modèle « ' + sg.theme + ' »). Relisez-la avant d’envoyer.' + (sg.envoye ? ' Déjà envoyée automatiquement.' : ''), onclick: function () {
             qr.text = sg.texte; render(); setTimeout(function () { var t = document.querySelector('#cba .be-rep textarea'); if (t) { t.parentNode.style.flexWrap = 'wrap'; t.style.flex = '1 1 100%'; t.style.borderRadius = '14px'; t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 180) + 'px'; t.focus(); } }, 0); toast('Réponse « ' + sg.theme + ' » prête : relisez-la puis Envoyer');
           } }, '⚡ Réponse suggérée');
         })(),
@@ -6092,9 +6092,9 @@
       'Écrivez un titre et une phrase courte (ou partez d’un article), choisissez la page qui s’ouvre au toucher, puis les destinataires : tout le monde, une ou plusieurs personnes (tapez leur nom), ou un groupe (abonnés BE+, une formule, la rédaction, un club, ses coachs…).',
       'Faites d’abord « M’envoyer un essai », puis « Envoyer ». Seules les personnes qui ont touché « Activer les notifications » (page Application ou Mon espace) les reçoivent ; sur iPhone, uniquement dans l’application installée.'] },
     { t: 'Agents BE+', tab: 'agents', p: [
-      'Vos agents travaillent jour et nuit dans Supabase, sans IA payante : le Standardiste prépare une réponse à chaque message reçu, le Veilleur signale ce qui attend depuis plus de 24 h, le Bilan du matin résume les dernières 24 h, le Gardien surveille les signalements. Les alertes arrivent sur votre téléphone (notifications activées).',
+      'Vos agents travaillent jour et nuit dans Supabase, sans IA payante : Gabriel prépare une réponse à chaque message reçu, Raphaël signale ce qui attend depuis plus de 24 h, Metatron résume les dernières 24 h, Michaël surveille les signalements. Les alertes arrivent sur votre téléphone (notifications activées).',
       'Donnez à chaque agent le nom que vous voulez (« Renommer »), choisissez ses heures de passage, mettez-le en pause ou « Lancer maintenant ». Dans la Messagerie, « ⚡ Réponse suggérée » remplit la réponse : relisez-la, puis Envoyer.',
-      'Aucun e-mail ne part tout seul tant que vous n’allumez pas « Envoi automatique » sur le Standardiste ET « Envoyer tout seul » sur un modèle (une seule réponse par adresse et par 24 h). Mise en place une seule fois : supabase/agents-beplus.sql ; pour l’envoi automatique, redéployer aussi la fonction « notifications ».'] },
+      'Aucun e-mail ne part tout seul tant que vous n’allumez pas « Envoi automatique » sur Gabriel ET « Envoyer tout seul » sur un modèle (une seule réponse par adresse et par 24 h). Mise en place une seule fois : supabase/agents-beplus.sql ; pour l’envoi automatique, redéployer aussi la fonction « notifications ».'] },
     { t: 'Demandes à valider', tab: 'valid', p: [
       'Les badges BE+ envoyés par les correspondants et les demandes de certification des CV. Ouvrez, vérifiez, puis validez ou refusez : rien n’est publié sans vous. Les badges validés apparaissent dans le Trombinoscope (lien en bas de chaque page).'] },
     { t: 'Cadeaux BE+ des jeux (10 000 points)', tab: 'content', sec: 'CASA_RECOMPENSES', btn: 'Ouvrir le catalogue des cadeaux', p: [

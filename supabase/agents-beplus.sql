@@ -5,7 +5,7 @@
 -- « notifications » (Verify JWT désactivé), comme d'habitude.
 --
 -- Tout tourne dans votre base Supabase, jour et nuit, sans IA payante et sans coût supplémentaire.
--- Par défaut AUCUN e-mail ne part tout seul : le Standardiste prépare une réponse, vous la relisez et l'envoyez.
+-- Par défaut AUCUN e-mail ne part tout seul : Gabriel prépare une réponse, vous la relisez et l'envoyez.
 -- Pour tout arrêter d'un coup : SELECT cron.unschedule('be-agents');
 begin;
 create extension if not exists pg_cron;
@@ -31,16 +31,16 @@ create policy admin_gere_agents on public.be_agents for all to authenticated
  using (public.est_admin()) with check (public.est_admin());
 
 insert into public.be_agents (id, nom, mission, actif, heures, reglages, ordre) values
- ('standardiste', 'Le Standardiste',
+ ('standardiste', 'Gabriel',
   'Lit chaque message reçu dès son arrivée, reconnaît le sujet et prépare la réponse du bon modèle. Vous la relisez et l’envoyez d’un clic dans la Messagerie. Envoi tout seul possible, modèle par modèle, seulement si vous l’activez.',
   true, '{}', '{"envoi_auto": false}', 1),
- ('veilleur', 'Le Veilleur',
+ ('veilleur', 'Raphaël',
   'Repère les messages encore « À traiter » depuis plus de 24 h, les fiches partenaires et les demandes d’accès en attente, et vous prévient sur votre téléphone.',
   true, '{9,18}', '{}', 2),
- ('bilan', 'Le Bilan du matin',
+ ('bilan', 'Metatron',
   'Chaque matin, vous envoie le résumé des dernières 24 h : messages reçus, nouveaux inscrits, commandes, signalements.',
   true, '{8}', '{}', 3),
- ('gardien', 'Le Gardien',
+ ('gardien', 'Michaël',
   'Surveille les signalements des Discussions et de BE+ Cloud restés ouverts et vous alerte tant qu’ils ne sont pas traités.',
   true, '{10,14,18,22}', '{}', 4)
 on conflict (id) do update set mission = excluded.mission, ordre = excluded.ordre;
@@ -138,7 +138,7 @@ Merci pour votre message, il est bien arrivé. Je le lis avec attention et je vo
 Sportivement,', 999)
 on conflict (theme) do nothing;
 
--- Réponse préparée par le Standardiste, rangée avec le message
+-- Réponse préparée par Gabriel, rangée avec le message
 alter table public.messages add column if not exists suggestion jsonb;
 
 -- ---------- Journal des agents (ce qu'ils ont fait, gardé 90 jours) ----------
@@ -159,7 +159,7 @@ grant select, insert on public.be_agents_journal to service_role;
 grant select, update on public.be_agents to service_role;
 grant select on public.be_reponses_auto to service_role;
 
--- ---------- Le Standardiste : choisit le modèle qui correspond au message ----------
+-- ---------- Gabriel : choisit le modèle qui correspond au message ----------
 create or replace function public.be_modele_pour(p_source text, p_texte text) returns public.be_reponses_auto
  language plpgsql stable security definer set search_path='' as $$
 declare r public.be_reponses_auto; t text := lower(coalesce(p_texte, '')); m text;
