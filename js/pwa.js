@@ -57,8 +57,16 @@
       var b = document.body;
       return !!(b && (b.classList.contains('rt-on') || b.classList.contains('rt-drag')));   // mode « Retoucher » de l'admin
     }
-    function recharger() {
-      try { sessionStorage.setItem(CLE, String(Date.now())); } catch (er) {}
+    // L'écran d'ouverture BE+ (#cb-boot) est-il encore affiché ?
+    function ecranOuverture() {
+      var b = document.getElementById('cb-boot');
+      return !!(b && !b.classList.contains('part'));
+    }
+    // avecEcran = true : la recharge a lieu sous l'écran d'ouverture, la nouvelle page le prolonge (logo fixe).
+    // Sinon, la nouvelle page s'ouvre directement, sans rejouer l'écran de présentation
+    // (avant : l'écran d'ouverture passait, revenait soudainement à la recharge, puis repassait).
+    function recharger(avecEcran) {
+      try { sessionStorage.setItem(CLE, String(Date.now())); sessionStorage.setItem('cb-boot-maj', avecEcran ? 'court' : 'sans'); } catch (er) {}
       location.reload();
     }
     // Garde-fou : au plus une recharge automatique toutes les 2 minutes (évite de tourner en boucle
@@ -78,7 +86,7 @@
       ok.style.cssText = 'border:0;background:#fff;color:#0b0b0b;font:700 13px/1 inherit;padding:.6rem .85rem;cursor:pointer;white-space:nowrap';
       var non = document.createElement('button'); non.type = 'button'; non.textContent = '×'; non.setAttribute('aria-label', 'Plus tard');
       non.style.cssText = 'border:0;background:transparent;color:#fff;font:400 22px/1 inherit;padding:0 .3rem;cursor:pointer';
-      ok.onclick = function () { recharger(); };
+      ok.onclick = function () { recharger(false); };
       non.onclick = function () { if (bandeau) bandeau.remove(); bandeau = null; };
       bandeau.appendChild(t); bandeau.appendChild(ok); bandeau.appendChild(non);
       document.body.appendChild(bandeau);
@@ -86,8 +94,9 @@
     // Une nouvelle version est prête : recharge discrète si l'on vient d'ouvrir l'appli, sinon bandeau
     function prete() {
       if (enAttente) return; enAttente = true;
-      var recent = Date.now() - reveil < 15000;
-      if (recent && !occupe() && !dejaRecharge()) recharger();
+      // Recharge discrète seulement si l'écran d'ouverture est encore là (on ne voit rien) ou si l'appli est en arrière-plan ;
+      // sinon petit bandeau, et la mise à jour se fait quand on quitte l'appli ou après 2 min sans y toucher.
+      if ((ecranOuverture() || document.visibilityState === 'hidden') && !occupe() && !dejaRecharge()) recharger(ecranOuverture());
       else afficherBandeau();
     }
     // Vérifie version.json (fonctionne même là où le service worker est absent ou capricieux, ex. certains iPhone)
@@ -113,10 +122,12 @@
     // Une nouvelle version attend (bandeau affiché) : on l'installe sans rien demander dès que possible,
     // c'est-à-dire au retour sur l'appli ou dès que la personne n'est plus en train d'écrire.
     function appliquerSiLibre() {
-      if (enAttente && !occupe() && !dejaRecharge()) recharger();
+      if (enAttente && !occupe() && !dejaRecharge()) recharger(false);
     }
     document.addEventListener('visibilitychange', function () {
-      if (document.visibilityState === 'visible') { reveil = Date.now(); appliquerSiLibre(); verifier(); }
+      // On applique la mise à jour en attente au moment où l'on quitte l'appli (invisible), plus au retour sous les yeux
+      if (document.visibilityState === 'hidden') appliquerSiLibre();
+      else { reveil = Date.now(); verifier(); }
     });
     window.addEventListener('focus', function () { reveil = Date.now(); verifier(); });
     window.addEventListener('online', function () { verifier(); });
