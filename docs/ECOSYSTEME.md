@@ -58,6 +58,7 @@ Un écran dédié viendra avec BE+ Détection.
 Relisez, puis « Ouvrir ». Dans le sondage : copier le lien, télécharger le QR code. Pour une notification : Espace admin ›
 Notifications, collez le lien terminé par `?src=notification`.
 
-## 7. Espaces partenaires (A2I, CCCIBW, KINSEMY Agency, KINSEMI)
+## 7. Modules partenaires
 
-Pages `#/espace/<id>` reliées à chaque module partenaire : voir [ESPACES-PARTENAIRES-ECO.md](ESPACES-PARTENAIRES-ECO.md) (script `supabase/espaces-partenaires-eco.sql`).
+- **KINSEMI · RSE et financement du sport** : `supabase/kinsemi.sql` (à lancer après ce script), espace `#/rse`, onglet « RSE · KINSEMI » ici. Guide : [docs/KINSEMI-RSE.md](KINSEMI-RSE.md).
+- **Espaces partenaires A2I, CCCIBW, KINSEMY Agency, KINSEMI** : pages `#/espace/<id>` reliées à chaque module partenaire, script `supabase/espaces-partenaires-eco.sql`. Guide : [ESPACES-PARTENAIRES-ECO.md](ESPACES-PARTENAIRES-ECO.md).
