@@ -81,6 +81,29 @@ Un article avec `title`, `excerpt`, `discipline`, `badge`, `club`, `heroImage`, 
 ### Sans JSON
 L'import lit aussi un Word (.docx), un PDF, une page web enregistrée (.html), du Markdown, un tableur (il en tire un graphique et un tableau) ou des photos.
 
+## 2 bis. Polices et charte visuelle BE+ (pour tout visuel : graphique, tableau, carte de chiffres, infographie)
+
+**Polices BE+, et uniquement celles-ci :**
+- **League Spartan** : titres, chiffres, étiquettes, noms d'équipes, scores, pied de carte. Graisse 700 à 800 pour les titres et les grands chiffres, 600 pour les étiquettes. Surtitres en capitales espacées (ex. « DATA / FOOTBALL »).
+- **Mulish** : texte courant et listes longues (ex. noms des joueurs), graisse 400 à 500.
+- **Cormorant Garamond italique** (graisse 500) : sous-titres et petites notes sous un titre.
+- **Interdit** : Lato, Arial, Helvetica, Inter, Roboto, DejaVu ou toute « police de substitution ». Les trois polices BE+ sont gratuites sur Google Fonts (fonts.google.com) : télécharge-les et utilise-les vraiment dans ton code de dessin. Vérifie qu'elles sont bien chargées avant d'exporter l'image.
+- **Si tu ne peux pas charger ces polices**, ne dessine pas d'image : donne les **chiffres** dans `graphiques` et `tableaux` (format de la partie 2). Le site les dessine lui-même avec ses polices et les rend interactifs. C'est la solution à préférer de toute façon pour les graphiques et les tableaux.
+
+**Couleurs BE+ :**
+- Fond de carte sombre : `#101923`. Panneaux : `#203040`. Filets : `#26364a`.
+- Texte blanc `#ffffff`, texte secondaire `#c9d3de`, discret `#8a9bb0`.
+- Couleurs de données, toujours dans cet ordre : turquoise `#37d5b0` (le club mis en avant, victoires), bleu `#62a8ff`, jaune `#f4c95d`, rouge `#ff6b78` (défaites, buts encaissés), violet `#a88af9`.
+- Bleu nuit de la marque `#10283a` et or `#f2b33d` pour les visuels sur fond clair.
+
+**Mise en page d'une carte de chiffres :**
+- une bande fine de 6 px aux cinq couleurs en haut ;
+- puis « BE+ » + surtitre + numéro de la carte ;
+- puis le titre (League Spartan), le sous-titre (Cormorant Garamond italique) et un filet ;
+- le contenu ;
+- en pied de carte, « CLUB / COMPÉTITION » à gauche et la saison à droite.
+- Largeur 1200 px, export PNG en ×2 (2400 px) pour la netteté. Angles droits, pas de coins arrondis.
+
 ## 3. Boutique : articles de l'Atelier (Boutique › Articles de l'Atelier › Importer)
 
 ```json
@@ -148,6 +171,7 @@ premium (seulement si réservé aux abonnés)
 
 1. Le JSON s'ouvre sans erreur (guillemets droits " " autour des clés, pas de virgule finale).
 2. Chaque `graphique:N` et chaque `tableau:N` existe dans les listes, et chaque tableau a sa ligne d'en-tête.
-3. Aucun chiffre, aucune citation ni aucun nom n'est inventé. Les doutes sont dans `editorialNotes`.
-4. Titre de 80 signes au plus et chapeau de 2 à 3 phrases.
-5. Rappelle à l'utilisateur d'importer d'abord **en brouillon** et de relire l'aperçu avant de publier.
+3. Les visuels utilisent seulement League Spartan, Mulish et Cormorant Garamond, jamais une police de substitution.
+4. Aucun chiffre, aucune citation ni aucun nom n'est inventé. Les doutes sont dans `editorialNotes`.
+5. Titre de 80 signes au plus et chapeau de 2 à 3 phrases.
+6. Rappelle à l'utilisateur d'importer d'abord **en brouillon** et de relire l'aperçu avant de publier.
