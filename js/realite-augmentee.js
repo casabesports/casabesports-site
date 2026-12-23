@@ -55,6 +55,105 @@
   // nombre pseudo-aléatoire reproductible (le même stade donne le même public)
   function rng(seed) { var s = seed >>> 0 || 1; return function () { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return ((s >>> 0) % 100000) / 100000; }; }
 
+  // Ma compo AR, style « verre dépoli » : panneaux clairs translucides, noir / blanc / gris, typographie fine, coins arrondis, onglets en pilule
+  function verreCss(SP) {
+    var V = '#cbar.cbar-lineup.cbar-verre', G = 'background:rgba(255,255,255,.58);-webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2);border:1px solid rgba(255,255,255,.85);box-shadow:0 8px 28px rgba(30,34,40,.10),inset 0 1px 0 rgba(255,255,255,.9)';
+    var F = 'font-family:Mulish,system-ui,sans-serif';
+    return V + '{background:radial-gradient(120% 80% at 20% 0%,#ffffff 0%,#eceef0 45%,#d9dcdf 100%);color:#16181b;' + F + '}' +
+      V + ' .cbar-top{' + G + ';margin:.5rem .6rem 0;border-radius:22px!important;border-bottom:1px solid rgba(255,255,255,.85)}' +
+      V + ' .cbar-title{color:#111;font:300 22px/1.05 ' + SP + ';letter-spacing:.02em;text-transform:none;text-shadow:none}' +
+      V + ' .cbar-sub{color:#6b7076}' + V + ' .cbar-sub b{color:#111;font-weight:600}' + V + ' .cbar-sub span{color:#8a8f95!important}' +
+      V + ' .cbar-close{background:#111;color:#fff;border:0;border-radius:50%!important;width:40px;height:40px;box-shadow:0 4px 12px rgba(0,0,0,.18)}' +
+      V + ' .cbar-stage{background:transparent;margin:.5rem .6rem 0;border-radius:24px!important;overflow:hidden;box-shadow:0 10px 30px rgba(30,34,40,.14)}' +
+      V + ' .cbar-dock{' + G + ';margin:.5rem .6rem 0;padding:.4rem;gap:.35rem;border-radius:22px!important}' +
+      V + ' .cbar-tool{background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.9);border-radius:16px!important;color:#2a2d31;font:500 9.5px/1.1 ' + SP + ';letter-spacing:.08em;text-transform:uppercase;box-shadow:0 2px 8px rgba(30,34,40,.06)}' +
+      V + ' .cbar-tool::before{display:none}' + V + ' .cbar-tool i{color:#111;filter:none}' +
+      V + ' .cbar-tool:hover,' + V + ' .cbar-tool:focus-within{background:#fff;border-color:#fff}' +
+      V + ' .cbar-tool[aria-pressed=true]{background:#111;border-color:#111;color:#fff;box-shadow:0 6px 16px rgba(0,0,0,.22)}' + V + ' .cbar-tool[aria-pressed=true] i{color:#fff}' +
+      V + ' .cbar-panel{' + G + ';background-image:none;margin:.5rem .6rem .6rem;border-radius:24px!important;color:#16181b;padding:0 1rem 1rem}' +
+      V + ' .cbar-tabs{background:rgba(236,238,240,.92);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:0;margin:.7rem 0 .9rem;padding:.3rem;border-radius:999px!important;gap:.2rem;box-shadow:inset 0 1px 3px rgba(0,0,0,.06)}' +
+      V + ' .cbar-tab{color:#5d6268;font:400 12.5px ' + SP + ';letter-spacing:.03em;text-transform:none;border:0!important;border-radius:999px!important;min-height:38px;padding:0 .6rem;text-shadow:none}' +
+      V + ' .cbar-tab b{border:0;background:rgba(0,0,0,.07);color:#5d6268;border-radius:50%!important;font-weight:500}' +
+      V + ' .cbar-tab[aria-selected=true]{background:#111;color:#fff;text-shadow:none;box-shadow:0 4px 12px rgba(0,0,0,.2)}' + V + ' .cbar-tab[aria-selected=true] b{background:#fff;color:#111;border:0;box-shadow:none}' +
+      V + ' .cbar-lbl{color:#111;font:500 11px ' + SP + ';letter-spacing:.14em}' + V + ' .cbar-lbl::before{content:none}' + V + ' .cbar-lbl::after{background:linear-gradient(90deg,rgba(0,0,0,.14),rgba(0,0,0,0))}' +
+      V + ' .cbar-field>span{color:#7a7f85;font:500 10px ' + SP + ';letter-spacing:.14em}' + V + ' .cbar-note{color:#4d5258}' + V + ' .cbar-note b,' + V + ' .cbar-note b[style]{color:#111!important}' +
+      V + ' select,' + V + ' input{background-color:rgba(255,255,255,.85);color:#16181b;border:1px solid rgba(0,0,0,.08);border-radius:14px!important;box-shadow:0 1px 3px rgba(0,0,0,.04)}' +
+      V + ' select{background-image:linear-gradient(45deg,transparent 50%,#111 50%),linear-gradient(135deg,#111 50%,transparent 50%)}' + V + ' select option{background:#fff;color:#111}' + V + ' input::placeholder{color:#9a9fa5}' +
+      V + ' select:focus-visible,' + V + ' input:focus-visible{outline:2px solid #111;box-shadow:none}' +
+      V + ' .cbar-btn{background:rgba(255,255,255,.8);color:#16181b;border:1px solid rgba(0,0,0,.08);border-radius:999px!important;font:500 12px ' + SP + ';letter-spacing:.06em;box-shadow:0 2px 6px rgba(0,0,0,.05)}' +
+      V + ' .cbar-btn:hover,' + V + ' .cbar-btn:focus-visible{background:#fff;border-color:rgba(0,0,0,.18)}' +
+      V + ' .cbar-primary,' + V + ' .cbar-primary:hover,' + V + ' .cbar-btn[aria-pressed=true]{background:#111;color:#fff;border-color:#111;box-shadow:0 6px 16px rgba(0,0,0,.2)}' +
+      V + ' .cbar-grid .cbar-btn{border-radius:50%!important}' +
+      V + ' .cbar-brief{background:linear-gradient(135deg,#4a4d52,#2b2d31);color:#fff;border:0;border-radius:20px!important;box-shadow:0 10px 24px rgba(0,0,0,.18);padding:.9rem 1rem}' +
+      V + ' .cbar-brief i{color:rgba(255,255,255,.7);font-weight:400;letter-spacing:.16em}' + V + ' .cbar-brief b{font-weight:500;color:#fff}' + V + ' .cbar-brief span{color:rgba(255,255,255,.75)}' +
+      V + ' .cbar-grid{border-top:1px solid rgba(0,0,0,.08)}' + V + ' .cbar-grid label{border-bottom:1px solid rgba(0,0,0,.06);color:#16181b}' +
+      V + ' .cbar-num{border:0;background:#111;color:#fff;box-shadow:none;border-radius:50%!important;font-weight:500}' + V + ' .cbar-pos{color:#7a7f85}' +
+      V + ' .cbar-steps{border-top:1px solid rgba(0,0,0,.08)}' + V + ' .cbar-step{border-bottom:1px solid rgba(0,0,0,.06)}' + V + ' .cbar-link,' + V + ' .cbar-sheet a{color:#111}' +
+      V + ' .cbar-hint{' + G + ';color:#16181b;border-radius:999px!important;letter-spacing:0}' +
+      V + ' .cbar-toast{background:#111;color:#fff;border:0;border-radius:999px!important;box-shadow:0 8px 20px rgba(0,0,0,.25)}' +
+      V + ' .cbar-sheet,' + V + ' .cbar-shot{background:rgba(236,238,240,.9);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);color:#16181b}' +
+      V + ' .cbar-sheet .cbar-btn,' + V + ' .cbar-shot .cbar-btn{background:#fff;color:#111;border-color:rgba(0,0,0,.1)}' + V + ' .cbar-sheet .cbar-primary,' + V + ' .cbar-shot .cbar-primary{background:#111;color:#fff}' +
+      V + ' .cbar-keys div{background:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.9);border-top:1px solid rgba(255,255,255,.9);border-radius:16px!important;color:#16181b}' + V + ' .cbar-keys b{color:#111}' +
+      V + ' details.cbar-more>summary{color:#111}' + V + ' .cbar-framed{background:transparent}' +
+      V + ' .cbar-drawbar{' + G + ';border-radius:999px!important}' + V + ' .cbar-swatch{border-radius:50%!important}' + V + ' .cbar-swatch[aria-pressed=true]{box-shadow:0 0 0 2px #111}' +
+      '#cbar.cbar-full.cbar-verre .cbar-stage{margin:0;border-radius:0!important;box-shadow:none}' +
+      '#cbar.cbar-full.cbar-lineup.cbar-verre .cbar-dock{' + G + ';border-radius:999px!important;margin:0 auto;padding:.4rem .6rem}' +
+      '@media (max-width:700px){' + V + ' .cbar-dock{border-radius:20px!important}' + V + ' .cbar-tool{border-radius:14px!important}' + '#cbar.cbar-full.cbar-lineup.cbar-verre .cbar-dock{border-radius:22px!important}}' +
+      '@media (max-width:560px){' + V + ' .cbar-tabs{border-radius:18px!important}' + V + ' .cbar-tab{font-size:11.5px;letter-spacing:0}}';
+  }
+  // variante « blanc technique » (posée sur le verre) : blanc mat, angles droits, cases séparées par des traits fins, léger relief, accents noirs
+  function blancCss(SP) {
+    var B = '#cbar.cbar-lineup.cbar-verre.cbar-blanc', LN = '1px solid #cfd4da', P = 'background:#f8f9fa;-webkit-backdrop-filter:none;backdrop-filter:none;border:' + LN + ';box-shadow:0 1px 0 #fff inset,0 10px 24px rgba(40,52,66,.10)';
+    return B + '{background:linear-gradient(180deg,#eef1f4,#dfe4ea)}' + B + ' *{border-radius:0!important}' +
+      B + ' .cbar-grid .cbar-btn,' + B + ' .cbar-num,' + B + ' .cbar-close,' + B + ' .cbar-tab b,' + B + ' .cbar-swatch{border-radius:0!important}' +
+      B + ' .cbar-top{' + P + ';margin:.5rem .6rem 0}' + B + ' .cbar-title{font-weight:300;letter-spacing:.04em}' +
+      B + ' .cbar-close{background:#f8f9fa;color:#111;border:' + LN + ';box-shadow:0 1px 0 #fff inset,0 2px 6px rgba(40,52,66,.12)}' +
+      B + ' .cbar-stage{border:' + LN + ';box-shadow:0 10px 24px rgba(40,52,66,.12)}' +
+      B + ' .cbar-dock{' + P + ';padding:0;gap:0;display:grid!important;grid-template-columns:repeat(auto-fit,minmax(100px,1fr))}' +
+      B + ' .cbar-tool{background:transparent;border:0;border-right:' + LN + ';border-bottom:' + LN + ';box-shadow:none;color:#2a2f35;font-weight:400;min-height:70px;margin:0 -1px -1px 0}' +
+      B + ' .cbar-tool i{color:#30363d}' + B + ' .cbar-tool:hover,' + B + ' .cbar-tool:focus-within{background:#fff}' +
+      B + ' .cbar-tool[aria-pressed=true]{background:#14171a;color:#fff;box-shadow:none}' +
+      B + ' .cbar-panel{' + P + ';margin:.5rem .6rem .6rem;background-image:linear-gradient(#e7eaee 1px,transparent 1px),linear-gradient(90deg,#e7eaee 1px,transparent 1px);background-size:28px 28px}' +
+      B + ' .cbar-tabs{background:#f8f9fa;border:' + LN + ';padding:0;gap:0;box-shadow:none}' +
+      B + ' .cbar-tab{border-right:' + LN + '!important;min-height:44px;color:#5d646c}' + B + ' .cbar-tab:last-child{border-right:0!important}' +
+      B + ' .cbar-tab b{background:transparent;border:1px solid currentColor}' +
+      B + ' .cbar-tab[aria-selected=true]{background:#14171a;color:#fff;box-shadow:none}' + B + ' .cbar-tab[aria-selected=true] b{background:#fff;color:#14171a;border-color:#fff}' +
+      B + ' .cbar-brief{background:#14171a;box-shadow:0 10px 24px rgba(20,23,26,.22)}' +
+      B + ' select,' + B + ' input{background-color:#fff;border:' + LN + ';box-shadow:0 1px 2px rgba(40,52,66,.08) inset}' +
+      B + ' .cbar-btn{background:#f8f9fa;border:' + LN + ';box-shadow:0 1px 0 #fff inset,0 2px 4px rgba(40,52,66,.08)}' +
+      B + ' .cbar-primary,' + B + ' .cbar-primary:hover,' + B + ' .cbar-btn[aria-pressed=true]{background:#14171a;color:#fff;border-color:#14171a}' +
+      B + ' .cbar-num{background:#fff;color:#14171a;border:1px solid #14171a}' +
+      B + ' .cbar-hint,' + B + ' .cbar-drawbar{' + P + '}' + B + ' .cbar-keys div{background:#fff;border:' + LN + ';border-top:2px solid #14171a}' +
+      B + ' .cbar-sheet,' + B + ' .cbar-shot{background:rgba(238,241,244,.97)}' +
+      '#cbar.cbar-full.cbar-lineup.cbar-verre.cbar-blanc .cbar-tool[aria-pressed=true] i,' + B + ' .cbar-tool[aria-pressed=true] i{color:#fff}' + '#cbar.cbar-full.cbar-lineup.cbar-verre.cbar-blanc .cbar-dock{' + P + ';border-radius:0!important;padding:0;max-width:980px;grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}' +
+      '@media (max-width:700px){' + B + ' .cbar-dock,#cbar.cbar-full.cbar-lineup.cbar-verre.cbar-blanc .cbar-dock{grid-template-columns:repeat(5,1fr);border-radius:0!important}' + B + ' .cbar-tool{min-height:58px}}' +
+      '@media (max-width:560px){' + B + ' .cbar-tabs{display:grid!important;grid-template-columns:repeat(3,1fr)}' + B + ' .cbar-tab{border-bottom:' + LN + '!important}}';
+  }
+  // version claire aux couleurs BE+ (posée sur le blanc technique) : brume, bleu nuit (rade), or (soleil), titres League Spartan en capitales
+  function beCss(SP) {
+    var R = '#cbar.cbar-lineup.cbar-verre.cbar-blanc.cbar-be', N = '#10283a', O = '#f2b33d', LN = '1px solid #c5d3d6', P = 'background:#f7faf9;border:' + LN + ';box-shadow:0 1px 0 #fff inset,0 10px 24px rgba(16,40,58,.10)';
+    return R + '{background:linear-gradient(180deg,#eef3f2,#dde7e6);color:' + N + '}' +
+      R + ' .cbar-top{' + P + ';border-bottom:2px solid ' + O + '}' + R + ' .cbar-title{color:' + N + ';font:700 20px/1.05 ' + SP + ';letter-spacing:.06em;text-transform:uppercase}' +
+      R + ' .cbar-sub{color:#5b7183}' + R + ' .cbar-sub b{color:' + N + '}' +
+      R + ' .cbar-close{background:' + N + ';color:#fff;border:0;box-shadow:0 2px 6px rgba(16,40,58,.25)}' +
+      R + ' .cbar-stage{border:' + LN + '}' +
+      R + ' .cbar-dock{' + P + '}' + R + ' .cbar-tool{border-color:#c5d3d6;color:' + N + ';font-weight:600}' + R + ' .cbar-tool i{color:' + N + '}' +
+      R + ' .cbar-tool:hover,' + R + ' .cbar-tool:focus-within{background:#fff}' +
+      R + ' .cbar-tool[aria-pressed=true]{background:' + N + ';color:#fff;box-shadow:inset 0 -3px 0 ' + O + '}' + R + ' .cbar-tool[aria-pressed=true] i{color:' + O + '}' +
+      R + ' .cbar-panel{' + P + ';background-image:linear-gradient(#e6eeed 1px,transparent 1px),linear-gradient(90deg,#e6eeed 1px,transparent 1px);background-size:28px 28px;color:' + N + '}' +
+      R + ' .cbar-tabs{background:#f7faf9;border:' + LN + '}' + R + ' .cbar-tab{border-color:#c5d3d6!important;color:#5b7183;font-weight:600}' +
+      R + ' .cbar-tab[aria-selected=true]{background:' + N + ';color:#fff;box-shadow:inset 0 -3px 0 ' + O + '}' + R + ' .cbar-tab[aria-selected=true] b{background:' + O + ';border-color:' + O + ';color:' + N + '}' +
+      R + ' .cbar-brief{background:' + N + ';border-left:4px solid ' + O + ';box-shadow:0 10px 24px rgba(16,40,58,.22)}' + R + ' .cbar-brief i{color:' + O + ';font-weight:600}' + R + ' .cbar-brief span{color:#c6d3dd}' +
+      R + ' .cbar-lbl{color:' + N + ';font-weight:700}' + R + ' .cbar-lbl::before{content:"";width:10px;height:2px;background:' + O + '}' + R + ' .cbar-lbl::after{background:linear-gradient(90deg,rgba(16,40,58,.25),rgba(16,40,58,0))}' +
+      R + ' .cbar-field>span{color:#5b7183;font-weight:600}' + R + ' .cbar-note{color:#3f5a6e}' + R + ' .cbar-note b,' + R + ' .cbar-note b[style]{color:' + N + '!important}' +
+      R + ' select,' + R + ' input{border-color:#c5d3d6;color:' + N + '}' + R + ' select{background-image:linear-gradient(45deg,transparent 50%,' + N + ' 50%),linear-gradient(135deg,' + N + ' 50%,transparent 50%)}' +
+      R + ' select:focus-visible,' + R + ' input:focus-visible{outline:2px solid ' + O + '}' +
+      R + ' .cbar-btn{border-color:#c5d3d6;color:' + N + '}' + R + ' .cbar-primary,' + R + ' .cbar-primary:hover,' + R + ' .cbar-btn[aria-pressed=true]{background:' + N + ';color:#fff;border-color:' + N + ';box-shadow:inset 0 -2px 0 ' + O + '}' +
+      R + ' .cbar-num{background:' + N + ';color:#fff;border-color:' + N + '}' + R + ' .cbar-pos{color:#5b7183}' +
+      R + ' .cbar-keys div{border-top:2px solid ' + O + '}' + R + ' .cbar-keys b,' + R + ' .cbar-link,' + R + ' .cbar-sheet a,' + R + ' details.cbar-more>summary{color:' + N + '}' +
+      R + ' .cbar-toast{background:' + N + ';color:#fff;border-bottom:2px solid ' + O + '}' +
+      '#cbar.cbar-full.cbar-lineup.cbar-verre.cbar-blanc.cbar-be .cbar-dock{' + P + ';border-top:2px solid ' + O + '}' + '#cbar.cbar-full.cbar-lineup.cbar-verre.cbar-blanc.cbar-be .cbar-tool[aria-pressed=true] i{color:' + O + '}';
+  }
   function injectCss() {
     if (document.getElementById('cbar-css')) return;
     // Thème BE+ : bleu nuit #10283a, or #f2b33d, titres League Spartan (comme le menu Plus, l'admin et À propos)
@@ -211,6 +310,7 @@
       '@media (max-width:560px){#cbar.cbar-lineup .cbar-tabs{display:grid!important;grid-template-columns:repeat(3,1fr);overflow:visible}#cbar.cbar-lineup .cbar-tab{flex:auto;justify-content:center;padding:.35rem .2rem;letter-spacing:.04em;font-size:11px}#cbar.cbar-lineup .cbar-tab span{white-space:normal}}' +
       '#cbar .cbar-drawbar{flex-wrap:wrap;overflow:visible;justify-content:center}' +
       '@media (prefers-reduced-motion:reduce){#cbar *{animation:none!important;transition:none!important}}';
+    css += verreCss(SP) + blancCss(SP) + beCss(SP);
     document.head.appendChild(el('style', { id: 'cbar-css' }, css));
     // polices de la DA BE+ chargées avant de dessiner maillots, scores et sous-titres sur les toiles 3D
     try { if (document.fonts && document.fonts.load) ['900 32px "League Spartan"', '800 20px "League Spartan"', '700 20px "Barlow Condensed"', '700 20px Mulish'].forEach(function (f) { document.fonts.load(f); }); } catch (e) {}
@@ -718,13 +818,13 @@
   function stand(K, parent, o) {
     var THREE = K.THREE, g = new THREE.Group(); parent.add(g);
     var len = o.len, rows = o.rows, dz = o.depth || 0.8, rise = o.rise || 0.4, base = o.base == null ? 1.1 : o.base, R = rng(o.seed || 5);
-    var concrete = K.M('#b3b1aa', { roughness: 0.95, map: K.tex(groundCanvas('#b3b1aa', 26, 3), [len / 4, 1]) });
+    var cc = o.dark ? '#2b313a' : '#b3b1aa', concrete = K.M(cc, { roughness: 0.95, map: K.tex(groundCanvas(cc, 26, 3), [len / 4, 1]) });
     K.box(g, len, base, 0.3, concrete, 0, base / 2, 0.15);
     var seatL = [], ppl = [], lite = len * rows > 520, maxP = lite ? 650 : 1e9, pf = o.fill == null ? 0.35 : o.fill;
     if (lite) pf = Math.min(pf, maxP / (len / 0.52 * rows));
     var seatTex = null;
     if (lite) { // grandes tribunes : rangées de sièges dessinées (beaucoup plus léger pour le téléphone)
-      var scv = document.createElement('canvas'); scv.width = 64; scv.height = 32; var sg = scv.getContext('2d'); sg.fillStyle = '#9d9b95'; sg.fillRect(0, 0, 64, 32); sg.fillStyle = o.seatA || NAVY; roundRect(sg, 4, 2, 56, 26, 6); sg.fill(); sg.fillStyle = 'rgba(255,255,255,.12)'; sg.fillRect(8, 4, 48, 5);
+      var scv = document.createElement('canvas'); scv.width = 64; scv.height = 32; var sg = scv.getContext('2d'); sg.fillStyle = o.dark ? '#262c34' : '#9d9b95'; sg.fillRect(0, 0, 64, 32); sg.fillStyle = o.seatA || NAVY; roundRect(sg, 4, 2, 56, 26, 6); sg.fill(); sg.fillStyle = 'rgba(255,255,255,.12)'; sg.fillRect(8, 4, 48, 5);
       seatTex = K.tex(scv, [len / 0.52, 1]);
     }
     for (var i = 0; i < rows; i++) {
@@ -740,17 +840,19 @@
     var D = 0.3 + dz * rows, H = base + rise * rows;
     K.seats(g, seatL, o.seatA || NAVY, o.seatB || GOLD); K.people(g, ppl, o.seed, lite);
     // murs de fond et joues latérales
-    var wall = K.M(o.wall || '#d9d7d0', { roughness: 0.9 });
+    var wall = K.M(o.wall || (o.dark ? '#1b222b' : '#d9d7d0'), { roughness: 0.9 });
     K.box(g, len + 0.6, H + 2.6, 0.3, wall, 0, (H + 2.6) / 2, D + 0.15);
     var prof = new THREE.Shape(); prof.moveTo(0, 0); prof.lineTo(D + 0.3, 0); prof.lineTo(D + 0.3, H + 2.6); prof.lineTo(0, base + 0.9); prof.closePath();
     [-1, 1].forEach(function (s) { var cheek = K.sh(new THREE.Mesh(new THREE.ExtrudeGeometry(prof, { depth: 0.3, bevelEnabled: false }), wall)); cheek.rotation.y = -Math.PI / 2; cheek.position.set(s * (len / 2 + 0.15) + (s > 0 ? 0.15 : 0.15), 0, 0); g.add(cheek); });
     if (o.roof) {
-      var rh = H + 3.4, steel = K.M('#e4e6e8', { roughness: 0.45, metalness: 0.35 }), dark = K.M('#3a4048', { roughness: 0.6, metalness: 0.3 });
+      var rh = H + 3.4, steel = K.M(o.dark ? '#3b434d' : '#e4e6e8', { roughness: 0.45, metalness: 0.35 }), dark = K.M('#3a4048', { roughness: 0.6, metalness: 0.3 });
       for (var cx = -len / 2 + 0.4; cx <= len / 2 - 0.3; cx += Math.max(6, len / Math.round(len / 9))) { K.cyl(g, 0.16, 0.18, rh, steel, cx, rh / 2, D + 0.05); K.bar(g, [cx, rh - 0.2, D + 0.05], [cx, rh + 0.35, 0.6], 0.09, steel); }
       var roof = K.box(g, len + 1, 0.22, D + 1.6, steel, 0, rh + 0.2, D / 2 - 0.4); roof.rotation.x = 0.06;
       K.box(g, len + 1, 0.05, D + 1.5, dark, 0, rh + 0.06, D / 2 - 0.4).rotation.x = 0.06;
       var fascia = K.box(g, len + 1, 0.8, 0.12, [steel, steel, steel, steel, new THREE.MeshStandardMaterial({ map: K.tex(K.textCanvas(o.title || 'CASA BESPORTS', NAVY, GOLD, 2048, 128)), roughness: 0.6 }), steel], 0, rh + 0.1, -1.25);
       fascia.rotation.y = Math.PI;
+      // soir de match : rampe de projecteurs LED sous le bord du toit (pas de pylônes)
+      if (o.leds) { var led = K.box(g, len - 0.4, 0.14, 0.5, o.leds, 0, rh - 0.38, -0.95); led.castShadow = false; led.receiveShadow = false; }
     }
     g.userData.depth = D + 0.3; g.userData.height = H;
     return g;
@@ -1019,12 +1121,13 @@
       } else {
         var depth = 0;
         [[hw + path, 0, L + 2 * mg, Math.PI / 2], [-(hw + path), 0, L + 2 * mg, -Math.PI / 2], [0, hl + path, W + 2 * mg, 0], [0, -(hl + path), W + 2 * mg, Math.PI]].forEach(function (s, i) {
-          var g = stand(K, V, { len: s[2], rows: rows, roof: true, fill: 0.78, seed: 7 + i, aisle: 12, title: o.title, pattern: function (x, r) { return (r + Math.floor((x + 200) / 6)) % 5 === 0; } });
+          var g = stand(K, V, { len: s[2], rows: rows, roof: true, fill: 0.78, seed: 7 + i, aisle: 12, title: o.title, dark: !!o.soir, leds: o.leds, seatA: o.soir ? '#16324a' : o.clair ? '#10283a' : null, seatB: o.soir ? '#7a5a1e' : o.clair ? '#f2b33d' : null, pattern: function (x, r) { return (r + Math.floor((x + 200) / 6)) % 5 === 0; } });
           g.rotation.y = s[3]; g.position.set(s[0], 0, s[1]); depth = g.userData.depth;
         });
-        var bigPad = K.plane(V, padW + 2 * depth + 6, padL + 2 * depth + 6, K.M('#8c8d8a', { roughness: 0.95 }), 0, 0.02, 0, -Math.PI / 2);
+        var bigPad = K.plane(V, padW + 2 * depth + 6, padL + 2 * depth + 6, K.M(o.soir ? '#23292f' : o.clair ? '#b9c6c6' : '#8c8d8a', { roughness: 0.95 }), 0, 0.02, 0, -Math.PI / 2);
         adBoards(K, V, hw - 1, hl - 1, 0.9);
-        [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (q) { res.masts.push(mast(K, V, q[0] * (hw + path + depth + 2), q[1] * (hl + path + depth + 2), 36, 0, 0, res.lamps)); });
+        if (!o.soir && !o.noMasts) [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (q) { res.masts.push(mast(K, V, q[0] * (hw + path + depth + 2), q[1] * (hl + path + depth + 2), 36, 0, 0, res.lamps)); });
+        res.roofH = 1.1 + 0.4 * rows + 3.4; res.standD = depth;
       }
       if (sp.id === 'football') { goal(K, V, { z: -L / 2, dir: -1, w: 7.32, h: 2.44 }); goal(K, V, { z: L / 2, dir: 1, w: 7.32, h: 2.44 }); }
       if (sp.track) { goal(K, V, { z: -50, dir: -1, w: 7.32, h: 2.44 }); goal(K, V, { z: 50, dir: 1, w: 7.32, h: 2.44 });
@@ -1350,11 +1453,23 @@
       var fw = sp.wid / 2 + sp.mg + 3.5, fl = sp.len / 2 + sp.mg + 6;
       K.plane(V, fw * 2, fl * 2, K.M('#c8643a', { roughness: 0.9, map: K.tex(groundCanvas('#c8643a', 18, 4), [fw / 3, fl / 3]) }), 0, 0.02, 0, -Math.PI / 2);
       [[fw, 0, fl * 2, Math.PI / 2], [-fw, 0, fl * 2, -Math.PI / 2], [0, fl, fw * 2, 0], [0, -fl, fw * 2, Math.PI]].forEach(function (s, i) { var g = stand(K, V, { len: s[2], rows: 12, roof: false, fill: 0.85, seed: 11 + i, aisle: 8, title: o.title, seatA: '#1d8f96' }); g.rotation.y = s[3]; g.position.set(s[0], 0, s[1]); });
-      [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (q) { res.masts.push(mast(K, V, q[0] * (fw + 13), q[1] * (fl + 13), 22, 0, 0, res.lamps)); });
+      if (!o.soir && !o.noMasts) [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (q) { res.masts.push(mast(K, V, q[0] * (fw + 13), q[1] * (fl + 13), 22, 0, 0, res.lamps)); });
       res.extent = Math.max(fw, fl) + 22;
     }
-    var G = Math.max(sp.len, 40) * 12; K.plane(V, G, G, K.M('#8c8d8a', { roughness: 0.95, map: K.tex(groundCanvas('#8c8d8a', 18, 6), [G / 20, G / 20]) }), 0, -0.03, 0, -Math.PI / 2);
+    var gc = o.soir ? '#15191e' : o.clair ? '#dfe8e6' : '#8c8d8a', G = Math.max(sp.len, 40) * 12; K.plane(V, G, G, K.M(gc, { roughness: 0.95, map: K.tex(groundCanvas(gc, 18, 6), [G / 20, G / 20]) }), 0, -0.03, 0, -Math.PI / 2);
     res.foot = null; return res;
+  }
+  /* « Soir de match » : grand stade de nuit, pelouse sous la lumière, tribunes dans l'ombre, rampes LED sous les toits.
+     Pas de pylônes : les projecteurs sont des points invisibles au bord des toits (mêmes spots que la nuit). */
+  // « Stade clair » : grand stade blanc et gris en plein jour, assorti à l'interface en verre dépoli (pas de pylônes)
+  function buildClair(K, sp, o) { var res = buildArena(K, sp, Object.assign({}, o, { noMasts: true, clair: true })); res.masts = []; res.clair = true; return res; }
+  function buildSoir(K, sp, o) {
+    var THREE = K.THREE, leds = new THREE.MeshStandardMaterial({ color: K.col('#ffffff'), emissive: K.col('#fff6e0'), emissiveIntensity: 2.2, roughness: 0.3 });
+    var res = buildArena(K, sp, Object.assign({}, o, { soir: true, leds: leds })), V = res.group;
+    res.masts = []; res.soir = true; res.indoor = false; res.lamps.push(leds);
+    var e = sp.kind === 'stade' ? [sp.wid / 2 + sp.mg + 3 + (res.standD || 10) * 0.35, sp.len / 2 + sp.mg + 3 + (res.standD || 10) * 0.35, res.roofH || 10] : [sp.wid / 2 + sp.mg + 4, sp.len / 2 + sp.mg + 4, Math.max(8, sp.len * 0.35)];
+    [[-1, -1], [1, -1], [-1, 1], [1, 1], [-1, 0], [1, 0]].forEach(function (q) { var a = new THREE.Object3D(); a.position.set(q[0] * e[0], e[2] + 2, q[1] * e[1] * 0.92); V.add(a); res.masts.push(a); });
+    return res;
   }
   function buildMaquette(K, sp, o) { // maquette posée sur fond blanc : la dalle du terrain avec son épaisseur
     var res = buildStadium(K, sp, Object.assign({}, o, { island: true })), V = res.group, pool = sp.kind === 'piscine', T = pool ? 2 : 0;
@@ -1363,13 +1478,15 @@
     res.backdrop = '#eef0f2'; res.indoor = false; res.foot = null; res.extent = Math.max(ax, az) + 4;
     return res;
   }
-  var DECORS = { ile: 'Île au milieu de la mer', ponton: 'Ponton flottant (baie, pitons)', parc: 'Parc en automne', quartier: 'Terrain de quartier au coucher du soleil', arene: 'Grande arène (tribunes pleines)', maquette: 'Maquette sur fond blanc', lieu: 'Vrai lieu (photos aériennes)' };
-  var DECOR_DEF = { football: 'ile', rugby: 'parc', athle: 'parc', tennis: 'arene', basket: 'ponton', hand: 'quartier', volley: 'ponton', roller: 'quartier', waterpolo: 'ile' };
+  var DECORS = { clair: 'Stade clair (plein jour)', soir: 'Soir de match', ile: 'Île au milieu de la mer', ponton: 'Ponton flottant (baie, pitons)', parc: 'Parc en automne', quartier: 'Terrain de quartier au coucher du soleil', arene: 'Grande arène (tribunes pleines)', maquette: 'Maquette sur fond blanc', lieu: 'Vrai lieu (photos aériennes)' };
+  var DECOR_DEF = { football: 'clair', rugby: 'parc', athle: 'parc', tennis: 'arene', basket: 'ponton', hand: 'quartier', volley: 'ponton', roller: 'quartier', waterpolo: 'ile' };
   function buildDecor(K, sp, o) {
     var d = o.decor;
     if (d === 'ile' || d === 'ponton') return buildIsland(K, sp, o);
     if (d === 'parc' || d === 'quartier') return buildGround(K, sp, o);
     if (d === 'arene') return buildArena(K, sp, o);
+    if (d === 'soir') return buildSoir(K, sp, o);
+    if (d === 'clair') return buildClair(K, sp, o);
     if (d === 'maquette') return buildMaquette(K, sp, o);
     return buildStadium(K, sp, o);
   }
@@ -1421,6 +1538,12 @@
       // de nuit, le terrain est éclairé comme un stade pro : lumière blanche partout, aucune zone d'ombre
       var flood = phase === 'nuit' || phase === 'crepuscule'; sun.castShadow = !flood && !o.noShadow; fill.visible = flood || !!o.noShadow;
       if (flood) { hemi.color.set('#f4f6ff').convertSRGBToLinear(); hemi.groundColor.set('#b8bec8').convertSRGBToLinear(); hemi.intensity = 1.25; fill.intensity = 1.1; S.renderer.toneMappingExposure = 1.12; spots.forEach(function (s) { s.intensity = 2.2; }); }
+      if (o.soir && flood) { // soir de match : la pelouse brille, les tribunes restent dans la pénombre
+        hemi.color.set('#45608f').convertSRGBToLinear(); hemi.groundColor.set('#0a0d12').convertSRGBToLinear(); hemi.intensity = 0.5; fill.intensity = 0.55; sun.intensity = 0.15;
+        skyU.top.value.set('#02050c'); skyU.hor.value.set('#0f2034'); skyU.bot.value.set('#05080d'); scene.fog.color.set('#0f2034').convertSRGBToLinear();
+        S.renderer.toneMappingExposure = 1.15; spots.forEach(function (s) { s.intensity = 1.6; s.angle = 0.75; s.penumbra = 0.6; });
+      }
+      if (o.clair) { skyU.top.value.set('#c9dbe3'); skyU.hor.value.set('#eef3f2'); skyU.bot.value.set('#e4ecea'); scene.fog.color.set('#eaf0ef').convertSRGBToLinear(); hemi.color.set('#ffffff').convertSRGBToLinear(); hemi.groundColor.set('#9ea3a8').convertSRGBToLinear(); hemi.intensity = 0.55; S.renderer.toneMappingExposure = 0.92; }
       if (o.noShadow && !flood) { hemi.intensity = Math.max(hemi.intensity, 1.1); fill.intensity = 0.6; }
       if (o.indoor && phase !== 'jour') { hallLight = new THREE.PointLight(0xfff6e6, 1.1, 0, 1); hallLight.position.set(0, ext * 0.6, 0); scene.add(hallLight); }
       var hh = Math.round((now.getHours() + now.getMinutes() / 60) * 100) / 100;
@@ -1590,7 +1713,7 @@
       attr.style.display = dioOn || b || isle() ? 'none' : ''; placeChip.style.display = dioOn ? 'none' : '';
       ambience();
     }
-    function ambience() { room = null; if (!stad) return; var s = env.apply({ noShadow: onBoard(), mode: onBoard() ? 'jour' : L.amb, lat: place ? place.lat : 49.64, lon: place ? place.lon : -1.62, bearing: place ? place.bearing : 0, lamps: stad.lamps, masts: stad.masts, indoor: stad.indoor }); if (stad.setPhase) stad.setPhase(s.phase, env.sun.position); renderChip(s.label); }
+    function ambience() { room = null; if (!stad) return; var s = env.apply({ clair: !!stad.clair && !onBoard(), soir: !!stad.soir && !onBoard(), noShadow: onBoard(), mode: onBoard() || stad.clair ? 'jour' : stad.soir ? 'nuit' : L.amb, lat: place ? place.lat : 49.64, lon: place ? place.lon : -1.62, bearing: place ? place.bearing : 0, lamps: stad.lamps, masts: stad.masts, indoor: stad.indoor }); if (stad.setPhase) stad.setPhase(s.phase, env.sun.position); renderChip(s.label); }
     function renderChip(extra) {
       var x = sp(), t;
       if (isle()) t = (decor() === 'ile' || decor() === 'ponton' ? '🌊' : '🏟') + ' <b>' + esc(x.label) + ' · ' + esc(DECORS[decor()].toLowerCase()) + '</b>' + (place && place.commune ? ' · <span style="color:#9fb3c8">soleil de ' + esc(place.commune) + '</span>' : '');
@@ -2877,7 +3000,7 @@
     var panel = el('div', { class: 'cbar-panel' }); root.appendChild(panel);
     if (mode === 'photo') { photo(stage, panel); setHint('Cadrez-vous, puis « Prendre la photo »'); return; }
     if (!window.THREE) { setHint('Moteur 3D indisponible'); return; }
-    if (mode === 'lineup') root.classList.add('cbar-lineup');
+    if (mode === 'lineup') { root.classList.add('cbar-lineup'); root.classList.add('cbar-verre'); var lst = LS.get('cb-lineup-style', 'be'); if (lst === 'blanc' || lst === 'be') root.classList.add('cbar-blanc'); if (lst === 'be') root.classList.add('cbar-be'); }
     var S = mode === 'lineup' ? lineup(stage, panel, setHint, data) : mode === 'score' ? scoreboard(stage, panel, setHint, data) : lighthouse(stage, panel);
     st.S = S; loop(S);
     setHint(mode === 'lineup' ? 'Faites glisser un joueur ou le ballon · deux doigts pour zoomer' : 'Faites glisser pour tourner autour');
