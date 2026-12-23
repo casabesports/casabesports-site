@@ -55,6 +55,21 @@
   // nombre pseudo-aléatoire reproductible (le même stade donne le même public)
   function rng(seed) { var s = seed >>> 0 || 1; return function () { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return ((s >>> 0) % 100000) / 100000; }; }
 
+  // « Soir de match » : le même écran HUD, recoloré en bleu nuit et or BE+ (seules les règles qui portent le cyan sont reprises)
+  var SOIR_COLS = [[/63,208,255/g, '242,179,61'], [/#3fd0ff/gi, '#f2b33d'], [/#8fe1ff|#7fd8ff/gi, '#f6c868'], [/#bfeaff|#cdeeff|#d8efff|#d8f3ff/gi, '#f1ead9'], [/#eaf8ff/gi, '#fbf6ea'],
+    [/#7fb6d6|#6f9cbc|#6fa5c8|#9cc3dc/gi, '#a9b9c9'], [/#5f88a6/gi, '#7d90a3'], [/#020a14/gi, '#0b1d2b'], [/#041427|#031224|#061a2e/gi, '#10283a'], [/#030d1a/gi, '#0c2131'],
+    [/rgba\((?:6,24,44|8,30,52)/g, 'rgba(16,40,58'], [/rgba\((?:2,10,20|2,12,24)/g, 'rgba(8,22,34']];
+  function soirCss(css) {
+    var out = '', i = 0, hit = /63,208,255|#3fd0ff|#8fe1ff|#7fd8ff|#bfeaff|#cdeeff|#d8efff|#d8f3ff|#eaf8ff|#7fb6d6|#6f9cbc|#6fa5c8|#9cc3dc|#5f88a6|#020a14|#041427|#031224|#061a2e|#030d1a|rgba\((?:6,24,44|8,30,52|2,10,20|2,12,24)/i;
+    while (i < css.length) {
+      var j = css.indexOf('{', i); if (j < 0) break;
+      var sel = css.slice(i, j);
+      if (/^\s*@/.test(sel)) { var d = 1, k = j + 1; while (k < css.length && d) { if (css[k] === '{') d++; else if (css[k] === '}') d--; k++; } var inner = soirCss(css.slice(j + 1, k - 1)); if (inner && /@media/.test(sel)) out += sel + '{' + inner + '}'; i = k; continue; }
+      var e = css.indexOf('}', j), body = css.slice(j + 1, e); i = e + 1;
+      if (hit.test(body) && sel.indexOf('#cbar') >= 0) { SOIR_COLS.forEach(function (c) { body = body.replace(c[0], c[1]); }); out += sel.replace(/#cbar(?![\w-])/g, '#cbar.cbar-soir') + '{' + body + '}'; }
+    }
+    return out;
+  }
   function injectCss() {
     if (document.getElementById('cbar-css')) return;
     // Thème BE+ : bleu nuit #10283a, or #f2b33d, titres League Spartan (comme le menu Plus, l'admin et À propos)
@@ -211,6 +226,7 @@
       '@media (max-width:560px){#cbar.cbar-lineup .cbar-tabs{display:grid!important;grid-template-columns:repeat(3,1fr);overflow:visible}#cbar.cbar-lineup .cbar-tab{flex:auto;justify-content:center;padding:.35rem .2rem;letter-spacing:.04em;font-size:11px}#cbar.cbar-lineup .cbar-tab span{white-space:normal}}' +
       '#cbar .cbar-drawbar{flex-wrap:wrap;overflow:visible;justify-content:center}' +
       '@media (prefers-reduced-motion:reduce){#cbar *{animation:none!important;transition:none!important}}';
+    css += soirCss(css);
     document.head.appendChild(el('style', { id: 'cbar-css' }, css));
     // polices de la DA BE+ chargées avant de dessiner maillots, scores et sous-titres sur les toiles 3D
     try { if (document.fonts && document.fonts.load) ['900 32px "League Spartan"', '800 20px "League Spartan"', '700 20px "Barlow Condensed"', '700 20px Mulish'].forEach(function (f) { document.fonts.load(f); }); } catch (e) {}
@@ -718,13 +734,13 @@
   function stand(K, parent, o) {
     var THREE = K.THREE, g = new THREE.Group(); parent.add(g);
     var len = o.len, rows = o.rows, dz = o.depth || 0.8, rise = o.rise || 0.4, base = o.base == null ? 1.1 : o.base, R = rng(o.seed || 5);
-    var concrete = K.M('#b3b1aa', { roughness: 0.95, map: K.tex(groundCanvas('#b3b1aa', 26, 3), [len / 4, 1]) });
+    var cc = o.dark ? '#2b313a' : '#b3b1aa', concrete = K.M(cc, { roughness: 0.95, map: K.tex(groundCanvas(cc, 26, 3), [len / 4, 1]) });
     K.box(g, len, base, 0.3, concrete, 0, base / 2, 0.15);
     var seatL = [], ppl = [], lite = len * rows > 520, maxP = lite ? 650 : 1e9, pf = o.fill == null ? 0.35 : o.fill;
     if (lite) pf = Math.min(pf, maxP / (len / 0.52 * rows));
     var seatTex = null;
     if (lite) { // grandes tribunes : rangées de sièges dessinées (beaucoup plus léger pour le téléphone)
-      var scv = document.createElement('canvas'); scv.width = 64; scv.height = 32; var sg = scv.getContext('2d'); sg.fillStyle = '#9d9b95'; sg.fillRect(0, 0, 64, 32); sg.fillStyle = o.seatA || NAVY; roundRect(sg, 4, 2, 56, 26, 6); sg.fill(); sg.fillStyle = 'rgba(255,255,255,.12)'; sg.fillRect(8, 4, 48, 5);
+      var scv = document.createElement('canvas'); scv.width = 64; scv.height = 32; var sg = scv.getContext('2d'); sg.fillStyle = o.dark ? '#262c34' : '#9d9b95'; sg.fillRect(0, 0, 64, 32); sg.fillStyle = o.seatA || NAVY; roundRect(sg, 4, 2, 56, 26, 6); sg.fill(); sg.fillStyle = 'rgba(255,255,255,.12)'; sg.fillRect(8, 4, 48, 5);
       seatTex = K.tex(scv, [len / 0.52, 1]);
     }
     for (var i = 0; i < rows; i++) {
@@ -740,17 +756,19 @@
     var D = 0.3 + dz * rows, H = base + rise * rows;
     K.seats(g, seatL, o.seatA || NAVY, o.seatB || GOLD); K.people(g, ppl, o.seed, lite);
     // murs de fond et joues latérales
-    var wall = K.M(o.wall || '#d9d7d0', { roughness: 0.9 });
+    var wall = K.M(o.wall || (o.dark ? '#1b222b' : '#d9d7d0'), { roughness: 0.9 });
     K.box(g, len + 0.6, H + 2.6, 0.3, wall, 0, (H + 2.6) / 2, D + 0.15);
     var prof = new THREE.Shape(); prof.moveTo(0, 0); prof.lineTo(D + 0.3, 0); prof.lineTo(D + 0.3, H + 2.6); prof.lineTo(0, base + 0.9); prof.closePath();
     [-1, 1].forEach(function (s) { var cheek = K.sh(new THREE.Mesh(new THREE.ExtrudeGeometry(prof, { depth: 0.3, bevelEnabled: false }), wall)); cheek.rotation.y = -Math.PI / 2; cheek.position.set(s * (len / 2 + 0.15) + (s > 0 ? 0.15 : 0.15), 0, 0); g.add(cheek); });
     if (o.roof) {
-      var rh = H + 3.4, steel = K.M('#e4e6e8', { roughness: 0.45, metalness: 0.35 }), dark = K.M('#3a4048', { roughness: 0.6, metalness: 0.3 });
+      var rh = H + 3.4, steel = K.M(o.dark ? '#3b434d' : '#e4e6e8', { roughness: 0.45, metalness: 0.35 }), dark = K.M('#3a4048', { roughness: 0.6, metalness: 0.3 });
       for (var cx = -len / 2 + 0.4; cx <= len / 2 - 0.3; cx += Math.max(6, len / Math.round(len / 9))) { K.cyl(g, 0.16, 0.18, rh, steel, cx, rh / 2, D + 0.05); K.bar(g, [cx, rh - 0.2, D + 0.05], [cx, rh + 0.35, 0.6], 0.09, steel); }
       var roof = K.box(g, len + 1, 0.22, D + 1.6, steel, 0, rh + 0.2, D / 2 - 0.4); roof.rotation.x = 0.06;
       K.box(g, len + 1, 0.05, D + 1.5, dark, 0, rh + 0.06, D / 2 - 0.4).rotation.x = 0.06;
       var fascia = K.box(g, len + 1, 0.8, 0.12, [steel, steel, steel, steel, new THREE.MeshStandardMaterial({ map: K.tex(K.textCanvas(o.title || 'CASA BESPORTS', NAVY, GOLD, 2048, 128)), roughness: 0.6 }), steel], 0, rh + 0.1, -1.25);
       fascia.rotation.y = Math.PI;
+      // soir de match : rampe de projecteurs LED sous le bord du toit (pas de pylônes)
+      if (o.leds) { var led = K.box(g, len - 0.4, 0.14, 0.5, o.leds, 0, rh - 0.38, -0.95); led.castShadow = false; led.receiveShadow = false; }
     }
     g.userData.depth = D + 0.3; g.userData.height = H;
     return g;
@@ -1019,12 +1037,13 @@
       } else {
         var depth = 0;
         [[hw + path, 0, L + 2 * mg, Math.PI / 2], [-(hw + path), 0, L + 2 * mg, -Math.PI / 2], [0, hl + path, W + 2 * mg, 0], [0, -(hl + path), W + 2 * mg, Math.PI]].forEach(function (s, i) {
-          var g = stand(K, V, { len: s[2], rows: rows, roof: true, fill: 0.78, seed: 7 + i, aisle: 12, title: o.title, pattern: function (x, r) { return (r + Math.floor((x + 200) / 6)) % 5 === 0; } });
+          var g = stand(K, V, { len: s[2], rows: rows, roof: true, fill: 0.78, seed: 7 + i, aisle: 12, title: o.title, dark: !!o.soir, leds: o.leds, seatA: o.soir ? '#16324a' : null, seatB: o.soir ? '#7a5a1e' : null, pattern: function (x, r) { return (r + Math.floor((x + 200) / 6)) % 5 === 0; } });
           g.rotation.y = s[3]; g.position.set(s[0], 0, s[1]); depth = g.userData.depth;
         });
-        var bigPad = K.plane(V, padW + 2 * depth + 6, padL + 2 * depth + 6, K.M('#8c8d8a', { roughness: 0.95 }), 0, 0.02, 0, -Math.PI / 2);
+        var bigPad = K.plane(V, padW + 2 * depth + 6, padL + 2 * depth + 6, K.M(o.soir ? '#23292f' : '#8c8d8a', { roughness: 0.95 }), 0, 0.02, 0, -Math.PI / 2);
         adBoards(K, V, hw - 1, hl - 1, 0.9);
-        [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (q) { res.masts.push(mast(K, V, q[0] * (hw + path + depth + 2), q[1] * (hl + path + depth + 2), 36, 0, 0, res.lamps)); });
+        if (!o.soir) [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (q) { res.masts.push(mast(K, V, q[0] * (hw + path + depth + 2), q[1] * (hl + path + depth + 2), 36, 0, 0, res.lamps)); });
+        res.roofH = 1.1 + 0.4 * rows + 3.4; res.standD = depth;
       }
       if (sp.id === 'football') { goal(K, V, { z: -L / 2, dir: -1, w: 7.32, h: 2.44 }); goal(K, V, { z: L / 2, dir: 1, w: 7.32, h: 2.44 }); }
       if (sp.track) { goal(K, V, { z: -50, dir: -1, w: 7.32, h: 2.44 }); goal(K, V, { z: 50, dir: 1, w: 7.32, h: 2.44 });
@@ -1350,11 +1369,21 @@
       var fw = sp.wid / 2 + sp.mg + 3.5, fl = sp.len / 2 + sp.mg + 6;
       K.plane(V, fw * 2, fl * 2, K.M('#c8643a', { roughness: 0.9, map: K.tex(groundCanvas('#c8643a', 18, 4), [fw / 3, fl / 3]) }), 0, 0.02, 0, -Math.PI / 2);
       [[fw, 0, fl * 2, Math.PI / 2], [-fw, 0, fl * 2, -Math.PI / 2], [0, fl, fw * 2, 0], [0, -fl, fw * 2, Math.PI]].forEach(function (s, i) { var g = stand(K, V, { len: s[2], rows: 12, roof: false, fill: 0.85, seed: 11 + i, aisle: 8, title: o.title, seatA: '#1d8f96' }); g.rotation.y = s[3]; g.position.set(s[0], 0, s[1]); });
-      [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (q) { res.masts.push(mast(K, V, q[0] * (fw + 13), q[1] * (fl + 13), 22, 0, 0, res.lamps)); });
+      if (!o.soir) [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (q) { res.masts.push(mast(K, V, q[0] * (fw + 13), q[1] * (fl + 13), 22, 0, 0, res.lamps)); });
       res.extent = Math.max(fw, fl) + 22;
     }
-    var G = Math.max(sp.len, 40) * 12; K.plane(V, G, G, K.M('#8c8d8a', { roughness: 0.95, map: K.tex(groundCanvas('#8c8d8a', 18, 6), [G / 20, G / 20]) }), 0, -0.03, 0, -Math.PI / 2);
+    var gc = o.soir ? '#15191e' : '#8c8d8a', G = Math.max(sp.len, 40) * 12; K.plane(V, G, G, K.M(gc, { roughness: 0.95, map: K.tex(groundCanvas(gc, 18, 6), [G / 20, G / 20]) }), 0, -0.03, 0, -Math.PI / 2);
     res.foot = null; return res;
+  }
+  /* « Soir de match » : grand stade de nuit, pelouse sous la lumière, tribunes dans l'ombre, rampes LED sous les toits.
+     Pas de pylônes : les projecteurs sont des points invisibles au bord des toits (mêmes spots que la nuit). */
+  function buildSoir(K, sp, o) {
+    var THREE = K.THREE, leds = new THREE.MeshStandardMaterial({ color: K.col('#ffffff'), emissive: K.col('#fff6e0'), emissiveIntensity: 2.2, roughness: 0.3 });
+    var res = buildArena(K, sp, Object.assign({}, o, { soir: true, leds: leds })), V = res.group;
+    res.masts = []; res.soir = true; res.indoor = false; res.lamps.push(leds);
+    var e = sp.kind === 'stade' ? [sp.wid / 2 + sp.mg + 3 + (res.standD || 10) * 0.35, sp.len / 2 + sp.mg + 3 + (res.standD || 10) * 0.35, res.roofH || 10] : [sp.wid / 2 + sp.mg + 4, sp.len / 2 + sp.mg + 4, Math.max(8, sp.len * 0.35)];
+    [[-1, -1], [1, -1], [-1, 1], [1, 1], [-1, 0], [1, 0]].forEach(function (q) { var a = new THREE.Object3D(); a.position.set(q[0] * e[0], e[2] + 2, q[1] * e[1] * 0.92); V.add(a); res.masts.push(a); });
+    return res;
   }
   function buildMaquette(K, sp, o) { // maquette posée sur fond blanc : la dalle du terrain avec son épaisseur
     var res = buildStadium(K, sp, Object.assign({}, o, { island: true })), V = res.group, pool = sp.kind === 'piscine', T = pool ? 2 : 0;
@@ -1363,13 +1392,14 @@
     res.backdrop = '#eef0f2'; res.indoor = false; res.foot = null; res.extent = Math.max(ax, az) + 4;
     return res;
   }
-  var DECORS = { ile: 'Île au milieu de la mer', ponton: 'Ponton flottant (baie, pitons)', parc: 'Parc en automne', quartier: 'Terrain de quartier au coucher du soleil', arene: 'Grande arène (tribunes pleines)', maquette: 'Maquette sur fond blanc', lieu: 'Vrai lieu (photos aériennes)' };
-  var DECOR_DEF = { football: 'ile', rugby: 'parc', athle: 'parc', tennis: 'arene', basket: 'ponton', hand: 'quartier', volley: 'ponton', roller: 'quartier', waterpolo: 'ile' };
+  var DECORS = { soir: 'Soir de match', ile: 'Île au milieu de la mer', ponton: 'Ponton flottant (baie, pitons)', parc: 'Parc en automne', quartier: 'Terrain de quartier au coucher du soleil', arene: 'Grande arène (tribunes pleines)', maquette: 'Maquette sur fond blanc', lieu: 'Vrai lieu (photos aériennes)' };
+  var DECOR_DEF = { football: 'soir', rugby: 'parc', athle: 'parc', tennis: 'arene', basket: 'ponton', hand: 'quartier', volley: 'ponton', roller: 'quartier', waterpolo: 'ile' };
   function buildDecor(K, sp, o) {
     var d = o.decor;
     if (d === 'ile' || d === 'ponton') return buildIsland(K, sp, o);
     if (d === 'parc' || d === 'quartier') return buildGround(K, sp, o);
     if (d === 'arene') return buildArena(K, sp, o);
+    if (d === 'soir') return buildSoir(K, sp, o);
     if (d === 'maquette') return buildMaquette(K, sp, o);
     return buildStadium(K, sp, o);
   }
@@ -1421,6 +1451,11 @@
       // de nuit, le terrain est éclairé comme un stade pro : lumière blanche partout, aucune zone d'ombre
       var flood = phase === 'nuit' || phase === 'crepuscule'; sun.castShadow = !flood && !o.noShadow; fill.visible = flood || !!o.noShadow;
       if (flood) { hemi.color.set('#f4f6ff').convertSRGBToLinear(); hemi.groundColor.set('#b8bec8').convertSRGBToLinear(); hemi.intensity = 1.25; fill.intensity = 1.1; S.renderer.toneMappingExposure = 1.12; spots.forEach(function (s) { s.intensity = 2.2; }); }
+      if (o.soir && flood) { // soir de match : la pelouse brille, les tribunes restent dans la pénombre
+        hemi.color.set('#45608f').convertSRGBToLinear(); hemi.groundColor.set('#0a0d12').convertSRGBToLinear(); hemi.intensity = 0.5; fill.intensity = 0.55; sun.intensity = 0.15;
+        skyU.top.value.set('#02050c'); skyU.hor.value.set('#0f2034'); skyU.bot.value.set('#05080d'); scene.fog.color.set('#0f2034').convertSRGBToLinear();
+        S.renderer.toneMappingExposure = 1.15; spots.forEach(function (s) { s.intensity = 1.6; s.angle = 0.75; s.penumbra = 0.6; });
+      }
       if (o.noShadow && !flood) { hemi.intensity = Math.max(hemi.intensity, 1.1); fill.intensity = 0.6; }
       if (o.indoor && phase !== 'jour') { hallLight = new THREE.PointLight(0xfff6e6, 1.1, 0, 1); hallLight.position.set(0, ext * 0.6, 0); scene.add(hallLight); }
       var hh = Math.round((now.getHours() + now.getMinutes() / 60) * 100) / 100;
@@ -1590,7 +1625,7 @@
       attr.style.display = dioOn || b || isle() ? 'none' : ''; placeChip.style.display = dioOn ? 'none' : '';
       ambience();
     }
-    function ambience() { room = null; if (!stad) return; var s = env.apply({ noShadow: onBoard(), mode: onBoard() ? 'jour' : L.amb, lat: place ? place.lat : 49.64, lon: place ? place.lon : -1.62, bearing: place ? place.bearing : 0, lamps: stad.lamps, masts: stad.masts, indoor: stad.indoor }); if (stad.setPhase) stad.setPhase(s.phase, env.sun.position); renderChip(s.label); }
+    function ambience() { room = null; if (!stad) return; if (st && st.root) st.root.classList.toggle('cbar-soir', !!stad.soir); var s = env.apply({ soir: !!stad.soir && !onBoard(), noShadow: onBoard(), mode: onBoard() ? 'jour' : stad.soir ? 'nuit' : L.amb, lat: place ? place.lat : 49.64, lon: place ? place.lon : -1.62, bearing: place ? place.bearing : 0, lamps: stad.lamps, masts: stad.masts, indoor: stad.indoor }); if (stad.setPhase) stad.setPhase(s.phase, env.sun.position); renderChip(s.label); }
     function renderChip(extra) {
       var x = sp(), t;
       if (isle()) t = (decor() === 'ile' || decor() === 'ponton' ? '🌊' : '🏟') + ' <b>' + esc(x.label) + ' · ' + esc(DECORS[decor()].toLowerCase()) + '</b>' + (place && place.commune ? ' · <span style="color:#9fb3c8">soleil de ' + esc(place.commune) + '</span>' : '');
