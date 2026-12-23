@@ -208,14 +208,7 @@ function cbResume(a) {
 // Éditions Signature Marée explicitement validées. Une nouvelle édition doit
 // définir ses propres métadonnées ; aucune donnée de ce pilote ne fuit aux autres articles.
 const CB_SIGNATURE_MAREE = new Map([
-  ['pointe-hague-verson-coupe-normandie-2026', {
-    title: 'Le vent tourne à Verson',
-    caption: 'Les Haguais après le coup de sifflet final.',
-    lead: 'Menée, Pointe Hague a renversé le match grâce au doublé de Diallo. Collet a scellé la qualification pour les 32es.',
-    chapter: 'Deux buts coup sur coup',
-    home: 'AS Verson', away: 'ES Pointe Hague',
-    pause: 'À la pause, Tavares prépare le jeu face au vent', portrait: 'Antonio Tavares'
-  }]
+  // Aucune édition active : l’article Verson - Pointe Hague est repassé en présentation classique (2026-12-23).
 ]);
 function cbExplicitAppMode() { return new URLSearchParams(location.search).get('app') === '1'; }
 function cbSignatureScore(body, meta) {
