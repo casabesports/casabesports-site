@@ -62,3 +62,4 @@ Notifications, collez le lien terminé par `?src=notification`.
 
 - **KINSEMI · RSE et financement du sport** : `supabase/kinsemi.sql` (à lancer après ce script), espace `#/rse`, onglet « RSE · KINSEMI » ici. Guide : [docs/KINSEMI-RSE.md](KINSEMI-RSE.md).
 - **Espaces partenaires A2I, CCCIBW, KINSEMY Agency, KINSEMI** : pages `#/espace/<id>` reliées à chaque module partenaire, script `supabase/espaces-partenaires-eco.sql`. Guide : [ESPACES-PARTENAIRES-ECO.md](ESPACES-PARTENAIRES-ECO.md).
+- **BE+ International · Transfer Desk** (transferts internationaux de joueurs et de dirigeants, en anglais d'office) : `supabase/international.sql`, espace `#/international`, onglet « International » ici. Guide : [INTERNATIONAL.md](INTERNATIONAL.md).
