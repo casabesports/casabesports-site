@@ -75,3 +75,17 @@ select count(*) as c_suspendu from be_intl_dossiers;  -- 0
 -- 10 anonyme
 reset role; set role anon;
 select count(*) from be_intl_dossiers;  -- refus
+-- 11 habilitations
+reset role; set role authenticated;
+select set_config('request.uid', :'A', false), set_config('request.admin', '1', false);
+select be_intl_admin_donner('scout@x', 'Scout E Ltd', 'Spain', 'agent', 'perso', '{annuaire}') is not null as donne;
+select compte, habilitations, statut from be_intl_membres where user_id = '00000000-0000-0000-0000-00000000000e';
+select set_config('request.uid', '00000000-0000-0000-0000-00000000000e', false), set_config('request.admin', '', false);
+select count(*) > 0 as e_annuaire from be_intl_annuaire();
+insert into be_intl_dossiers (sujet_nom) values ('Player Z');  -- refus : pas l'habilitation dossiers
+update be_intl_membres set habilitations = '{dossiers,annuaire,paiements,inviter}' where user_id = '00000000-0000-0000-0000-00000000000e';
+select habilitations from be_intl_membres where user_id = '00000000-0000-0000-0000-00000000000e';  -- inchangé {annuaire}
+select set_config('request.uid', :'A', false), set_config('request.admin', '1', false);
+update be_intl_membres set acces_expire = current_date - 1 where user_id = '00000000-0000-0000-0000-00000000000e';
+select set_config('request.uid', '00000000-0000-0000-0000-00000000000e', false), set_config('request.admin', '', false);
+select be_intl_ok() as e_expire;  -- f
