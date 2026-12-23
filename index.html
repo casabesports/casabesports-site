@@ -7018,6 +7018,17 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
     <div class="eb" style="margin-bottom: .5rem">Actualités</div>
     <h1 class="h1" style="font-size: clamp(2.4rem, 5vw, 4.2rem); margin-bottom: 1rem">L’actu sportive de la Manche</h1>
     <p style="color: var(--text-2); font-size: 1.1rem; margin: 0 0 2rem">Articles, analyses et reportages du sport local.</p>
+    <!-- Administrateur : import d’articles complets (js/import-articles.js), comme « Importer » dans la boutique -->
+    <sc-if value="{{newsAdmin}}" hint-placeholder-val="{{ false }}">
+      <section class="bn-crea news-imp" aria-label="Importer des articles" style="margin: -1rem 0 1.8rem">
+        <div class="bn-crea-bar">
+          <button type="button" class="btn btn-dark" onClick="{{newsImport}}">⇪ Importer des articles</button>
+          <label class="btn btn-ghost bn-crea-file">Choisir des fichiers<input type="file" multiple="multiple" accept=".docx,.pdf,.html,.htm,.md,.markdown,.txt,.json,.js,.xlsx,.xls,.ods,.csv,.tsv,image/*" onChange="{{newsImportFiles}}"></label>
+          <button type="button" class="btn btn-ghost" onClick="{{newsGerer}}">Gérer les articles</button>
+          <span class="bn-crea-msg" style="font-size: 13px; color: var(--muted)">Word, PDF, page web, tableur, photos ou JSON : graphiques, tableaux et vidéos compris. Réservé à l’administrateur.</span>
+        </div>
+      </section>
+    </sc-if>
     <div style="display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; margin-bottom: 1.25rem">
       <label style="display: flex; align-items: center; gap: .6rem; border: 1.5px solid var(--line-2); border-radius: 0; padding: 0 .9rem; min-height: 48px; flex: 1 1 280px; max-width: 420px">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
@@ -15273,6 +15284,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 <script src="js/badge.js?v=__VERSION__"></script>
 <script src="js/trophees.js?v=__VERSION__"></script>
 <script src="js/app.js?v=__VERSION__"></script>
+<script src="js/articles-interactifs.js?v=__VERSION__"></script>
 <script src="js/portrait-video.js?v=__VERSION__"></script>
 <script src="js/portrait-video-pc.js?v=__VERSION__"></script>
 <script src="js/apropos-navire.js?v=__VERSION__"></script>
@@ -15281,6 +15293,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 <script src="js/apropos-feuille.js?v=__VERSION__"></script>
 <script src="js/import-calendrier.js?v=__VERSION__"></script>
 <script src="js/import-resultats.js?v=__VERSION__"></script>
+<script src="js/import-articles.js?v=__VERSION__"></script>
 <script src="js/clubs-alignement.js?v=__VERSION__"></script>
 <script src="js/agents.js?v=__VERSION__"></script>
 <script src="js/admin.js?v=__VERSION__"></script>

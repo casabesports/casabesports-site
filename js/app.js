@@ -4672,6 +4672,11 @@ class Component extends DCLogic {
       homeArticles: homeOrder.slice(0, 3), homeProducts, videos, vidFmt, lpVideos, hasVideosAll: D.videos.length > 3, videosVide: lpVideos.active && !videos.length, noVideos: !D.videos.length, cityDots,
       q: s.q, onQ: (e) => this.setState({ q: e.target.value }), chips, newsArticles, newsEmpty: n === 0, countLabel: n + (n > 1 ? ' articles' : ' article'),
       resetNews: () => this.setState({ q: '', cat: 'Tous', premiumOnly: false, savedOnly: false }),
+      // Administrateur : importer des articles (Word, PDF, page web, tableur, photos, JSON) depuis la page Actualités, comme dans la boutique
+      newsAdmin: s.role === 'admin' && !!window.CasaAdmin,
+      newsImport: () => { if (window.CasaAdmin && window.CasaAdmin.importerArticles) window.CasaAdmin.importerArticles(); },
+      newsImportFiles: (e) => { const f = Array.prototype.slice.call((e.target && e.target.files) || []); try { e.target.value = ''; } catch (er) {} if (f.length && window.CasaAdmin && window.CasaAdmin.importerArticles) window.CasaAdmin.importerArticles(f); },
+      newsGerer: () => { if (window.CasaAdmin && window.CasaAdmin.editSection) window.CasaAdmin.editSection('CASA_ARTICLES'); },
       togglePremiumOnly: () => this.setState({ premiumOnly: !s.premiumOnly }), premiumPressed: s.premiumOnly ? 'true' : 'false', premBg: s.premiumOnly ? 'var(--inv-bg)' : 'var(--surface)', premFg: s.premiumOnly ? 'var(--on-inv)' : 'var(--ink)',
       toggleSavedOnly: () => this.setState({ savedOnly: !s.savedOnly }), savedPressed: s.savedOnly ? 'true' : 'false', savBg: s.savedOnly ? 'var(--inv-bg)' : 'var(--surface)', savFg: s.savedOnly ? 'var(--on-inv)' : 'var(--ink)', savedCount: String(s.saved.length),
       proposeTopic: () => this.go('contact', { subject: 'Proposition de sujet', profile: 'Autre', contactSent: false }),
