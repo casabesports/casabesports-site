@@ -1,6 +1,6 @@
 # Importer des articles complets dans Actualités
 
-Espace admin › Contenus du site › **Articles** › **⇪ Importer des articles**.
+Espace admin › Contenus du site › **Articles** › **⇪ Importer des articles**, ou directement sur la page **Actualités** (barre réservée à l administrateur : « ⇪ Importer des articles », « Choisir des fichiers », « Gérer les articles »), comme « Importer » dans la boutique.
 
 ## Ce qu'on peut importer
 

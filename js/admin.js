@@ -4238,11 +4238,11 @@
     }]
   };
   function telecharger(nom, texte, type) { var u = URL.createObjectURL(new Blob([texte], { type: type || 'application/json' })); var a = E('a', { href: u, download: nom }); root.appendChild(a); a.click(); setTimeout(function () { a.remove(); URL.revokeObjectURL(u); }, 1000); }
-  function importerArticles() {
+  function importerArticles(initiaux) {
     var I = window.CasaImportArticles;
     if (!I) { toast('Import indisponible : rechargez la page', true); return; }
     var arr = S.work, st = { liste: [], busy: false, prog: '', err: '', publier: false, interactif: true, ouverts: {} };
-    var m = E('div', { class: 'cba-modal cba-imp-modal', onclick: function (e) { if (e.target === m && !st.busy) fermer(); } });
+    var m = E('div', { class: 'cba-modal cba-imp-modal cba-keep', onclick: function (e) { if (e.target === m && !st.busy) fermer(); } });
     var box = E('div', { class: 'cba-imp' });
     var fermer = function () { st.liste.forEach(function (br) { br.images.forEach(function (im) { if (im._url && /^blob:/.test(im._url)) URL.revokeObjectURL(im._url); }); }); m.remove(); };
     var dejaLa = function (a) {
@@ -4374,6 +4374,15 @@
     }
     dessiner();
     add(m, box); root.appendChild(m);
+    if (initiaux && initiaux.length) lancer(Array.prototype.slice.call(initiaux));
+  }
+  // Depuis la page Actualités (bouton réservé à l'admin) : ouvre l'espace admin sur Articles puis la fenêtre d'import
+  function importerDepuisSite(fichiers) {
+    if (!S.open) open();
+    if (!S.open) return;
+    if (S.key !== 'CASA_ARTICLES') editSection('CASA_ARTICLES');
+    if (S.key !== 'CASA_ARTICLES') return;
+    importerArticles(fichiers);
   }
   // Graphique ou tableau à partir de chiffres collés (Excel, Google Sheets, texte) : image + version interactive sur la page
   function graphiqueModal(cb) {
@@ -6472,7 +6481,7 @@
   }
   var AIDE_TABS = { msg: 'Messagerie', content: 'Contenus du site', sport: 'Résultats', direct: 'Direct BE+', img: 'Images', subs: 'Abonnés', carnet: 'Carnet de contacts', avis: 'Avis sur BE+', parts: 'Fiches partenaires', clics: 'Clics boutiques', notif: 'Notifications', agents: 'Agents BE+', eco: 'Écosystème BE+', diapos: 'Diapos', valid: 'Demandes à valider', team: 'Équipe et accès' };
 
-  window.CasaAdmin = { css: function () { return CSS; }, open: open, close: close, uploadFile: uploadFile, uploadVideo: uploadVideo, openVideoMontage: openVideoMontage, ensureCss: function () { if (!document.getElementById('cba-css')) document.head.appendChild(E('style', { id: 'cba-css', text: CSS })); }, editGazette: editGazette, editSection: function (k, i) { if (!S.open) open(); editSection(k, i == null ? null : i); }, wantOpen: wantOpen, cropImage: cropImage, isOpen: function () { return S.open; }, ouvrirOnglet: function (t) { if (!S.open) open(); setTab(t); },
+  window.CasaAdmin = { importerArticles: importerDepuisSite, css: function () { return CSS; }, open: open, close: close, uploadFile: uploadFile, uploadVideo: uploadVideo, openVideoMontage: openVideoMontage, ensureCss: function () { if (!document.getElementById('cba-css')) document.head.appendChild(E('style', { id: 'cba-css', text: CSS })); }, editGazette: editGazette, editSection: function (k, i) { if (!S.open) open(); editSection(k, i == null ? null : i); }, wantOpen: wantOpen, cropImage: cropImage, isOpen: function () { return S.open; }, ouvrirOnglet: function (t) { if (!S.open) open(); setTab(t); },
     // Outils prêtés à l'assistant IA de rédaction (js/redaction-ia.js)
     E: E, toast: toast, root: function () { return root || document.body; } };
 })();
