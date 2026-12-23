@@ -55,6 +55,17 @@ Boutons « Télécharger le modèle JSON » et « Exporter tous les articles » 
 - Un article sans `brouillon` arrive en brouillon (sauf choix « Publier tout de suite »).
 - Même `id` ou même titre qu'un article existant : mise à jour.
 
+### Autres formats JSON (fichiers préparés ailleurs)
+
+Un article décrit autrement est aussi repris, par exemple :
+
+- une liste de **blocs** (`blocks` : `heading`, `paragraph`, `image`, `table`, `quote`, `list`, `video`, `chart`) ;
+- ou un **contenu HTML ou Markdown** (`content`, `html`, `markdown`).
+
+Les photos intégrées dans le fichier (`data:image/...;base64`) sont envoyées dans le stockage du site, avec la photo de une (`heroImage`) et les images rangées dans `media`. Les champs reconnus sont `excerpt` pour le chapeau, `discipline` pour le sport, `badge` ou `competition` pour la rubrique, `club` (relié à la fiche du club), `readingTime`, `slug` et `premium`. Les notes de rédaction (`editorialNotes`) et les `sources` sont affichées sur la carte de relecture, mais elles ne sont pas publiées.
+
+Si un tableau n'a pas de ligne d'en-tête, des en-têtes sont ajoutés selon le contenu des colonnes (Date, Adversaire, Score, Équipe, Matchs, Points…). Vérifiez-les dans l'aperçu.
+
 ## Lien d'une page
 
 Lu par la fonction `/api/lire-page` (site en ligne seulement, administrateur seul, respecte le robots.txt et le refus des sites). Une page affichée par JavaScript ne peut pas être lue : l'imprimer en PDF (Ctrl+P › Enregistrer en PDF) et importer le PDF.

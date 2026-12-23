@@ -772,6 +772,124 @@
     });
   }
 
+  /* ================= Articles d'un autre format JSON (blocs, HTML, images intégrées en base64) ================= */
+  function dataEnBlob(u) {
+    var m = String(u || '').match(/^data:([^;,]+)?(;base64)?,(.*)$/); if (!m) return null;
+    try {
+      var t = m[1] || 'application/octet-stream', bin = m[2] ? atob(m[3]) : decodeURIComponent(m[3]), u8 = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+      return /^image\//.test(t) ? new Blob([u8], { type: t }) : null;
+    } catch (e) { return null; }
+  }
+  function champ(o, noms) { for (var i = 0; i < noms.length; i++) { var v = o && o[noms[i]]; if (v != null && v !== '') return v; } return null; }
+  function texteDe2(v) { if (v == null) return ''; if (Array.isArray(v)) return v.map(texteDe2).join(' '); if (typeof v === 'object') return texteDe2(champ(v, ['text', 'texte', 'content', 'contenu', 'value', 'html'])); return String(v).replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#39;|&rsquo;/g, '’').replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim(); }
+  function estPortable(a) {
+    if (typeof a.body === 'string' || typeof a.texte === 'string' || Array.isArray(a.body)) return false;
+    return ['blocks', 'blocs', 'content', 'contenu', 'contentHtml', 'html', 'corps', 'sections', 'markdown', 'text'].some(function (k) { return a[k] != null; });
+  }
+  // tableau sans ligne d'en-tête : en-têtes déduits du contenu des colonnes (date, score, points…)
+  function enteteTableau(lignes, titre) {
+    if (lignes.length < 2) return null;
+    var nc = Math.max.apply(null, lignes.map(function (l) { return l.length; })), T = norm(titre || '');
+    var typeDe = function (c) { c = String(c == null ? '' : c).trim(); if (/^\d{1,2}[\/.]\d{1,2}([\/.]\d{2,4})?$/.test(c)) return 'date'; if (/^\d+\s*[-–]\s*\d+$/.test(c)) return 'score'; if (/^\d+\s*(pts?|points)$/i.test(c)) return 'pts'; if (nombre(c) != null) return 'num'; return 'txt'; };
+    var cols = []; for (var j = 0; j < nc; j++) { var ty = lignes.map(function (l) { return typeDe(l[j]); }); cols.push(ty); }
+    // la première ligne ressemble-t-elle déjà à un en-tête ? (texte là où les autres lignes ont des chiffres ou des dates)
+    var dejaTete = cols.some(function (ty) { var r = ty.slice(1); return ty[0] === 'txt' && r.filter(function (x) { return x !== 'txt'; }).length >= r.length * 0.8; });
+    if (dejaTete) return null;
+    var nums = [], tete = cols.map(function (ty, j) {
+      var maj = {}; ty.forEach(function (x) { maj[x] = (maj[x] || 0) + 1; }); var t = Object.keys(maj).sort(function (a, b) { return maj[b] - maj[a]; })[0];
+      if (t === 'date') return 'Date'; if (t === 'score') return 'Score'; if (t === 'pts') return 'Points';
+      if (t === 'num') { nums.push(j); return ''; }
+      if (/v,? *\d* *n|^\d+ *v/i.test(String(lignes[0][j]))) return 'Bilan';
+      var avant = cols.slice(0, j).some(function (c) { return c[0] === 'txt'; });
+      if (avant) return /effectif|staff|joueurs/.test(T) ? 'Noms' : '';
+      if (/classement/.test(T)) return 'Équipe'; if (/resultat|calendrier|match|journee/.test(T)) return 'Adversaire'; if (/effectif|staff/.test(T)) return 'Poste';
+      return '';
+    });
+    if (/classement/.test(T) && nums.length === 2) { tete[nums[0]] = 'Matchs'; tete[nums[1]] = 'Points'; }
+    else if (/classement/.test(T) && nums.length === 1) tete[nums[0]] = 'Points';
+    return tete.some(Boolean) ? tete : null;
+  }
+  function lignesTableau(b) {
+    var rows = champ(b, ['rows', 'lignes', 'data', 'donnees', 'cells', 'body']) || [], head = champ(b, ['headers', 'header', 'columns', 'colonnes', 'entetes', 'head']);
+    if (!Array.isArray(rows)) return null;
+    var L = rows.map(function (r) { if (Array.isArray(r)) return r; if (r && typeof r === 'object') { if (!head) head = Object.keys(r); return head.map(function (k) { return r[k]; }); } return [r]; })
+      .map(function (r) { return r.map(function (c) { return c == null ? '' : texteDe2(c); }); });
+    var ajout = false;
+    if (Array.isArray(head)) L.unshift(head.map(function (h) { return texteDe2(h && typeof h === 'object' ? champ(h, ['label', 'titre', 'title', 'name', 'nom']) : h); }));
+    else { var t = enteteTableau(L, champ(b, ['title', 'titre', 'caption', 'legende']) || ''); if (t) { L.unshift(t); ajout = true; } }
+    return L.length ? { lignes: L, ajout: ajout } : null;
+  }
+  function depuisPortable(a, nom) {
+    var media = {}, notes = [], blocs = [], enteteAjoute = 0;
+    (Array.isArray(a.media) ? a.media : Array.isArray(a.medias) ? a.medias : Array.isArray(a.images) ? a.images : []).forEach(function (m) { if (m && m.id != null) media[m.id] = m; });
+    var image = function (src, alt) { var bl = /^data:/.test(src || '') ? dataEnBlob(src) : null; if (/^data:/.test(src || '') && !bl) return null; return bl ? { k: 'img', blob: bl, alt: alt || '', cle: String(src).length + ':' + String(src).slice(-40) } : src ? { k: 'img', src: src, alt: alt || '' } : null; };
+    var unBloc = function (b) {
+      if (b == null) return;
+      if (typeof b === 'string') { blocs.push({ k: 'p', t: texteDe2(b) }); return; }
+      var ty = String(champ(b, ['type', 'kind', 'k', 'bloc']) || '').toLowerCase(), t = texteDe2(champ(b, ['text', 'texte', 'content', 'contenu', 'value']));
+      if (/^(h[1-6]|heading|titre|title|intertitre|subheading|subtitle|sous-titre)$/.test(ty)) { if (t) blocs.push({ k: 'h', t: t }); }
+      else if (/^(p|paragraph|paragraphe|texte|text|para)$/.test(ty)) { if (t) blocs.push({ k: 'p', t: t }); }
+      else if (/^(chapeau|lead|intro|standfirst|excerpt)$/.test(ty)) { if (t) blocs.push({ k: 'chapeau', t: t }); }
+      else if (/quote|citation/.test(ty)) { var au = texteDe2(champ(b, ['author', 'auteur', 'source', 'cite'])); if (t) blocs.push({ k: 'q', t: au ? t + ' (' + au + ')' : t }); }
+      else if (/^(list|liste|ul|ol|bullets|puces)$/.test(ty)) { (champ(b, ['items', 'elements', 'lignes', 'list']) || []).forEach(function (it) { var x = texteDe2(it); if (x) blocs.push({ k: 'li', t: x }); }); }
+      else if (/^(image|photo|img|figure|picture|graphique|chart|graph|infographie)$/.test(ty)) {
+        var spec = /graph|chart/.test(ty) ? normaliserSpec(champ(b, ['spec', 'data', 'donnees', 'chart']) || b) : null;
+        if (spec) { if (!spec.titre) spec.titre = texteDe2(champ(b, ['title', 'titre', 'caption', 'legende'])); blocs.push({ k: 'graph', spec: spec }); return; }
+        var m = media[champ(b, ['mediaId', 'media', 'imageId', 'ref'])] || {};
+        var src = champ(b, ['src', 'url', 'image', 'href']) || champ(m, ['src', 'url', 'data']);
+        var alt = texteDe2(champ(b, ['caption', 'legende', 'alt', 'title', 'titre']) || champ(m, ['caption', 'alt', 'legende']));
+        var im = image(src, alt); if (im) blocs.push(im); else notes.push('Une image du bloc « ' + (alt || ty) + ' » est illisible');
+      }
+      else if (/^(table|tableau)$/.test(ty)) { var tb = lignesTableau(b); if (tb) { if (tb.ajout) enteteAjoute++; blocs.push({ k: 'table', lignes: tb.lignes, titre: texteDe2(champ(b, ['title', 'titre', 'caption', 'legende'])) }); } }
+      else if (/video|embed|youtube|vimeo/.test(ty)) { var u = champ(b, ['url', 'src', 'href']); if (u) blocs.push({ k: 'video', url: String(u), alt: texteDe2(champ(b, ['caption', 'title', 'titre'])) }); }
+      else if (ty === 'html') { blocs = blocs.concat(lireHtml(String(champ(b, ['html', 'content', 'value']) || '')).blocs); }
+      else if (/^(separator|separateur|divider|hr|spacer)$/.test(ty)) { /* rien */ }
+      else if (Array.isArray(b.blocks || b.blocs)) { if (t || b.title || b.titre) blocs.push({ k: 'h', t: t || texteDe2(b.title || b.titre) }); (b.blocks || b.blocs).forEach(unBloc); }
+      else if (t) blocs.push({ k: 'p', t: t });
+    };
+    var B = a.blocks || a.blocs || a.sections;
+    if (Array.isArray(B) && B.length) B.forEach(unBloc);
+    else {
+      var c = champ(a, ['content', 'contenu', 'contentHtml', 'html', 'corps', 'markdown', 'text']), f = String(a.contentFormat || a.format || '').toLowerCase();
+      if (Array.isArray(c)) c.forEach(unBloc);
+      else if (c) blocs = (f === 'html' || f === '' && /<\/?(p|h[1-6]|figure|img|table|div|ul)\b/i.test(c) ? lireHtml(String(c)) : lireTexte(String(c))).blocs;
+      blocs.forEach(function (b) { if (b.k === 'img' && /^data:/.test(b.src || '')) { var bl = dataEnBlob(b.src); b.cle = b.src.length + ':' + b.src.slice(-40); b.blob = bl; delete b.src; } });
+    }
+    // photo de une : en tête, et retirée du texte si elle y figure aussi
+    var hero = champ(a, ['heroImage', 'hero', 'img', 'image', 'cover', 'coverImage', 'featuredImage', 'imageUne', 'une']);
+    if (hero && typeof hero === 'object') hero = champ(hero, ['src', 'url', 'data']);
+    var heroAlt = texteDe2(champ(a, ['heroAlt', 'alt', 'imageAlt', 'coverAlt', 'heroCaption']));
+    if (hero) {
+      var h = image(String(hero), heroAlt);
+      if (h) { blocs = blocs.filter(function (b) { return !(b.k === 'img' && ((h.cle && b.cle === h.cle) || (h.src && b.src === h.src))); }); blocs.unshift(h); }
+    }
+    var titre = texteDe2(champ(a, ['title', 'titre', 'headline']));
+    blocs.unshift({ k: 'titre', t: titre });
+    var dek = texteDe2(champ(a, ['excerpt', 'dek', 'chapeau', 'summary', 'resume', 'subtitle', 'sousTitre', 'standfirst', 'description', 'lead']));
+    if (dek) blocs.splice(1, 0, { k: 'chapeau', t: dek });
+    var sport = texteDe2(champ(a, ['sport', 'discipline', 'category', 'categorie']));
+    var meta = { sport: sport, tag: texteDe2(champ(a, ['tag', 'rubrique', 'badge', 'competition', 'section'])), premium: !!champ(a, ['premium', 'abonnes', 'paywall']), auteur: texteDe2(champ(a, ['author', 'auteur', 'signature', 'byline'])), date: champ(a, ['publishedAt', 'datePublication', 'date', 'createdAt', 'creeLe']) };
+    var dd = dateDe(meta.date); if (meta.date && !dd) meta.dateTexte = String(meta.date);
+    var ed = champ(a, ['editorialNotes', 'notes', 'notesRedaction']);
+    if (Array.isArray(ed)) ed.forEach(function (n) { var x = texteDe2(n); if (x) notes.push('Note du fichier : ' + x); }); else if (ed) notes.push('Note du fichier : ' + texteDe2(ed));
+    var src = champ(a, ['sources', 'source']);
+    if (src) notes.push('Sources indiquées : ' + (Array.isArray(src) ? src.map(texteDe2).join(' · ') : texteDe2(src)));
+    if (enteteAjoute) notes.push(enteteAjoute + ' tableau' + (enteteAjoute > 1 ? 'x' : '') + ' sans en-tête : en-têtes ajoutés (Date, Score, Points…), vérifiez-les dans l’aperçu');
+    return assembler({ blocs: blocs, meta: meta, notes: notes }, nom).then(function (br) {
+      var x = br.article;
+      if (dek) x.dek = dek;
+      var slugv = champ(a, ['slug', 'id']); if (slugv) x.id = String(slugv).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 80);
+      var rt = champ(a, ['readingTime', 'tempsLecture', 'read']); if (rt != null) x.read = /min/.test(String(rt)) ? String(rt) : String(rt) + ' min';
+      if (!meta.sport) x.sport = devinerSport(titre + ' ' + x.body) || 'Multisport';
+      var pts = champ(a, ['points', 'keyPoints', 'aRetenir', 'highlights']); if (Array.isArray(pts)) x.points = pts.map(texteDe2).filter(Boolean).slice(0, 3);
+      var cl = champ(a, ['clubs', 'club']), CL = root.CASA_CLUBS || [];
+      (Array.isArray(cl) ? cl : cl ? [cl] : []).forEach(function (n) { n = texteDe2(n); var k = norm(n), c = CL.find(function (c) { return c && (c.id === n || norm(c.name || '') === k || norm(c.short || '') === k); }) || CL.find(function (c) { return c && c.name && (norm(c.name).indexOf(k) >= 0 || k.indexOf(norm(c.name)) >= 0); }); if (c && x.clubs.indexOf(c.id) < 0) x.clubs.push(c.id); else if (!c) br.notes.push('Club « ' + n + ' » non trouvé dans la liste des clubs : liez-le dans l’éditeur'); });
+      if (meta.dateTexte) x.date = meta.dateTexte;
+      return br;
+    });
+  }
+
   /* ================= Articles déjà au format du site (.json, contenus/articles.js) ================= */
   function lireExport(t, nom) {
     var s = String(t || '').trim(), data;
@@ -784,6 +902,7 @@
     var ok = data.filter(function (a) { return a && typeof a === 'object' && (a.title || a.titre); });
     if (!ok.length) throw new Error('« ' + nom + ' » ne contient aucun article avec un titre');
     return Promise.all(ok.map(function (a) {
+      if (estPortable(a)) return depuisPortable(a, nom);
       var x = Object.assign({}, a); if (!x.title && x.titre) x.title = x.titre; delete x.titre;
       if (!x.body && x.texte) x.body = x.texte; delete x.texte;
       if (Array.isArray(x.body)) x.body = x.body.join('\n\n');
@@ -807,6 +926,10 @@
         return l;
       }).filter(function (l) { return l !== null; });
       x.body = lignes.join('\n');
+      // photos intégrées dans le fichier (data:…base64) : envoyées dans le stockage du site au lieu d'alourdir l'article
+      var integree = function (u, alt) { var bl = dataEnBlob(u); if (!bl) return ''; images.push({ blob: bl, alt: alt || '' }); return 'import:' + (images.length - 1); };
+      if (/^data:/.test(x.img || '')) x.img = integree(x.img, x.alt);
+      x.body = x.body.replace(/!\[([^\]]*)\]\((data:[^)\s]+)\)/g, function (m, alt, u) { var r = integree(u, alt); return r ? '![' + alt + '](' + r + ')' : ''; });
       if (!x.read && x.body) x.read = Math.max(1, Math.round(x.body.split(/\s+/).length / 220)) + ' min';
       return Promise.all(taches).then(function () { return { article: x, images: images, source: nom, notes: notes, dejaAuFormat: true }; });
     }));
