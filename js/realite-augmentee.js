@@ -101,6 +101,34 @@
       '@media (max-width:700px){' + V + ' .cbar-dock{border-radius:20px!important}' + V + ' .cbar-tool{border-radius:14px!important}' + '#cbar.cbar-full.cbar-lineup.cbar-verre .cbar-dock{border-radius:22px!important}}' +
       '@media (max-width:560px){' + V + ' .cbar-tabs{border-radius:18px!important}' + V + ' .cbar-tab{font-size:11.5px;letter-spacing:0}}';
   }
+  // variante « blanc technique » (posée sur le verre) : blanc mat, angles droits, cases séparées par des traits fins, léger relief, accents noirs
+  function blancCss(SP) {
+    var B = '#cbar.cbar-lineup.cbar-verre.cbar-blanc', LN = '1px solid #cfd4da', P = 'background:#f8f9fa;-webkit-backdrop-filter:none;backdrop-filter:none;border:' + LN + ';box-shadow:0 1px 0 #fff inset,0 10px 24px rgba(40,52,66,.10)';
+    return B + '{background:linear-gradient(180deg,#eef1f4,#dfe4ea)}' + B + ' *{border-radius:0!important}' +
+      B + ' .cbar-grid .cbar-btn,' + B + ' .cbar-num,' + B + ' .cbar-close,' + B + ' .cbar-tab b,' + B + ' .cbar-swatch{border-radius:0!important}' +
+      B + ' .cbar-top{' + P + ';margin:.5rem .6rem 0}' + B + ' .cbar-title{font-weight:300;letter-spacing:.04em}' +
+      B + ' .cbar-close{background:#f8f9fa;color:#111;border:' + LN + ';box-shadow:0 1px 0 #fff inset,0 2px 6px rgba(40,52,66,.12)}' +
+      B + ' .cbar-stage{border:' + LN + ';box-shadow:0 10px 24px rgba(40,52,66,.12)}' +
+      B + ' .cbar-dock{' + P + ';padding:0;gap:0;display:grid!important;grid-template-columns:repeat(auto-fit,minmax(100px,1fr))}' +
+      B + ' .cbar-tool{background:transparent;border:0;border-right:' + LN + ';border-bottom:' + LN + ';box-shadow:none;color:#2a2f35;font-weight:400;min-height:70px;margin:0 -1px -1px 0}' +
+      B + ' .cbar-tool i{color:#30363d}' + B + ' .cbar-tool:hover,' + B + ' .cbar-tool:focus-within{background:#fff}' +
+      B + ' .cbar-tool[aria-pressed=true]{background:#14171a;color:#fff;box-shadow:none}' +
+      B + ' .cbar-panel{' + P + ';margin:.5rem .6rem .6rem;background-image:linear-gradient(#e7eaee 1px,transparent 1px),linear-gradient(90deg,#e7eaee 1px,transparent 1px);background-size:28px 28px}' +
+      B + ' .cbar-tabs{background:#f8f9fa;border:' + LN + ';padding:0;gap:0;box-shadow:none}' +
+      B + ' .cbar-tab{border-right:' + LN + '!important;min-height:44px;color:#5d646c}' + B + ' .cbar-tab:last-child{border-right:0!important}' +
+      B + ' .cbar-tab b{background:transparent;border:1px solid currentColor}' +
+      B + ' .cbar-tab[aria-selected=true]{background:#14171a;color:#fff;box-shadow:none}' + B + ' .cbar-tab[aria-selected=true] b{background:#fff;color:#14171a;border-color:#fff}' +
+      B + ' .cbar-brief{background:#14171a;box-shadow:0 10px 24px rgba(20,23,26,.22)}' +
+      B + ' select,' + B + ' input{background-color:#fff;border:' + LN + ';box-shadow:0 1px 2px rgba(40,52,66,.08) inset}' +
+      B + ' .cbar-btn{background:#f8f9fa;border:' + LN + ';box-shadow:0 1px 0 #fff inset,0 2px 4px rgba(40,52,66,.08)}' +
+      B + ' .cbar-primary,' + B + ' .cbar-primary:hover,' + B + ' .cbar-btn[aria-pressed=true]{background:#14171a;color:#fff;border-color:#14171a}' +
+      B + ' .cbar-num{background:#fff;color:#14171a;border:1px solid #14171a}' +
+      B + ' .cbar-hint,' + B + ' .cbar-drawbar{' + P + '}' + B + ' .cbar-keys div{background:#fff;border:' + LN + ';border-top:2px solid #14171a}' +
+      B + ' .cbar-sheet,' + B + ' .cbar-shot{background:rgba(238,241,244,.97)}' +
+      '#cbar.cbar-full.cbar-lineup.cbar-verre.cbar-blanc .cbar-tool[aria-pressed=true] i,' + B + ' .cbar-tool[aria-pressed=true] i{color:#fff}' + '#cbar.cbar-full.cbar-lineup.cbar-verre.cbar-blanc .cbar-dock{' + P + ';border-radius:0!important;padding:0;max-width:980px;grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}' +
+      '@media (max-width:700px){' + B + ' .cbar-dock,#cbar.cbar-full.cbar-lineup.cbar-verre.cbar-blanc .cbar-dock{grid-template-columns:repeat(5,1fr);border-radius:0!important}' + B + ' .cbar-tool{min-height:58px}}' +
+      '@media (max-width:560px){' + B + ' .cbar-tabs{display:grid!important;grid-template-columns:repeat(3,1fr)}' + B + ' .cbar-tab{border-bottom:' + LN + '!important}}';
+  }
   function injectCss() {
     if (document.getElementById('cbar-css')) return;
     // Thème BE+ : bleu nuit #10283a, or #f2b33d, titres League Spartan (comme le menu Plus, l'admin et À propos)
@@ -257,7 +285,7 @@
       '@media (max-width:560px){#cbar.cbar-lineup .cbar-tabs{display:grid!important;grid-template-columns:repeat(3,1fr);overflow:visible}#cbar.cbar-lineup .cbar-tab{flex:auto;justify-content:center;padding:.35rem .2rem;letter-spacing:.04em;font-size:11px}#cbar.cbar-lineup .cbar-tab span{white-space:normal}}' +
       '#cbar .cbar-drawbar{flex-wrap:wrap;overflow:visible;justify-content:center}' +
       '@media (prefers-reduced-motion:reduce){#cbar *{animation:none!important;transition:none!important}}';
-    css += verreCss(SP);
+    css += verreCss(SP) + blancCss(SP);
     document.head.appendChild(el('style', { id: 'cbar-css' }, css));
     // polices de la DA BE+ chargées avant de dessiner maillots, scores et sous-titres sur les toiles 3D
     try { if (document.fonts && document.fonts.load) ['900 32px "League Spartan"', '800 20px "League Spartan"', '700 20px "Barlow Condensed"', '700 20px Mulish'].forEach(function (f) { document.fonts.load(f); }); } catch (e) {}
@@ -2947,7 +2975,7 @@
     var panel = el('div', { class: 'cbar-panel' }); root.appendChild(panel);
     if (mode === 'photo') { photo(stage, panel); setHint('Cadrez-vous, puis « Prendre la photo »'); return; }
     if (!window.THREE) { setHint('Moteur 3D indisponible'); return; }
-    if (mode === 'lineup') { root.classList.add('cbar-lineup'); root.classList.add('cbar-verre'); }
+    if (mode === 'lineup') { root.classList.add('cbar-lineup'); root.classList.add('cbar-verre'); if (LS.get('cb-lineup-style', 'blanc') === 'blanc') root.classList.add('cbar-blanc'); }
     var S = mode === 'lineup' ? lineup(stage, panel, setHint, data) : mode === 'score' ? scoreboard(stage, panel, setHint, data) : lighthouse(stage, panel);
     st.S = S; loop(S);
     setHint(mode === 'lineup' ? 'Faites glisser un joueur ou le ballon · deux doigts pour zoomer' : 'Faites glisser pour tourner autour');
