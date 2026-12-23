@@ -910,6 +910,13 @@
       // supports interactifs décrits dans le JSON : « graphiques » et « tableaux », appelés dans le texte par ![légende](graphique:1) ou ![légende](tableau:1)
       var G = Array.isArray(x.graphiques) ? x.graphiques : [], T = Array.isArray(x.tableaux) ? x.tableaux : [], images = [], taches = [], notes = [];
       delete x.graphiques; delete x.tableaux;
+      // notes de rédaction et sources : montrées sur la carte de relecture, jamais publiées
+      [['editorialNotes', 'Note du fichier : '], ['notes', 'Note du fichier : '], ['sources', 'Sources indiquées : ']].forEach(function (c) {
+        var v = x[c[0]]; if (v == null || c[0] === 'notes' && typeof v !== 'string' && !Array.isArray(v)) return;
+        if (c[0] === 'sources') notes.push(c[1] + (Array.isArray(v) ? v.map(texteDe2).join(' · ') : texteDe2(v)));
+        else (Array.isArray(v) ? v : [v]).forEach(function (n) { var t = texteDe2(n); if (t) notes.push(c[1] + t); });
+        delete x[c[0]];
+      });
       var lignes = String(x.body || '').split('\n').map(function (l) {
         var t = l.trim(), m = t.match(/^!\[([^\]]*)\]\((graphique|tableau):(\d+)\)$/);
         if (m) {
