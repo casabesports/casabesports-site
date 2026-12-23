@@ -51,7 +51,7 @@ var CasaIntl = (typeof window !== 'undefined' && window.CasaIntl) || (function (
     bePlusNote: ['BE+ fee lines stay locked until Casa Besports has validated this deal legally.', 'Les lignes « Frais BE+ » restent bloquées tant que Casa Besports n’a pas validé juridiquement ce dossier.'],
     org: ['Organisation', 'Organisation'], type: ['Type', 'Type'], role: ['Your role', 'Votre fonction'], country: ['Country', 'Pays'], city: ['City', 'Ville'], site: ['Website (https://…)', 'Site web (https://…)'],
     lang: ['Preferred language', 'Langue préférée'], licType: ['Licence', 'Licence'], licNum: ['Licence number', 'Numéro de licence'], licAuth: ['Licensing body', 'Autorité de délivrance'], licExp: ['Licence expiry', 'Expiration de la licence'],
-    pres: ['Short presentation', 'Courte présentation'], sports: ['Sports (comma separated)', 'Disciplines (séparées par des virgules)'], verified: ['Licence verified', 'Licence vérifiée'],
+    pres: ['Short presentation', 'Courte présentation'], acct: ['This account is', 'Ce compte est'], acctPro: ['Professional', 'Professionnel'], acctPerso: ['Personal', 'Personnel'], sports: ['Sports (comma separated)', 'Disciplines (séparées par des virgules)'], verified: ['Licence verified', 'Licence vérifiée'],
     statusLbl: ['Access status', 'Statut de l’accès'], noPartner: ['No partner found.', 'Aucun partenaire trouvé.'],
     rulesT: ['How this desk protects every party', 'Comment ce bureau protège chaque partie'],
     disclaimer: ['Casa Besports provides this secure workspace and the follow-up tools. It does not act as a sports agent and does not take any commission on a transfer without prior legal validation. Rules change: always check the current texts with your federation or a lawyer.', 'Casa Besports fournit l’espace sécurisé et les outils de suivi. Casa Besports n’exerce pas l’activité d’agent sportif et ne perçoit aucune commission sur un transfert sans validation juridique préalable. Les règles évoluent : vérifiez toujours les textes en vigueur auprès de votre fédération ou d’un avocat.'],
@@ -202,7 +202,7 @@ var CasaIntl = (typeof window !== 'undefined' && window.CasaIntl) || (function (
       return Promise.all([
         db(function (c) { return c.from('be_intl_dossiers').select('*').order('maj_le', { ascending: false }).limit(500); }),
         db(function (c) { return c.from('be_intl_paiements').select('*').order('echeance', { ascending: true, nullsFirst: false }).limit(3000); }),
-        rpc('be_intl_annuaire')
+        rpc('be_intl_annuaire').catch(function () { return []; })
       ]);
     }).then(function (r) {
       if (!st) return; st.dossiers = r[0] || []; st.paiements = r[1] || []; st.annuaire = r[2] || []; st.charge = false; st.err = '';
@@ -223,7 +223,7 @@ var CasaIntl = (typeof window !== 'undefined' && window.CasaIntl) || (function (
         el('span', { class: 'itl-globe', 'aria-hidden': 'true' }, globe()), el('span', null, t('langBtn'))),
       el('button', { type: 'button', class: 'itl-x', onclick: fermer, 'aria-label': t('close') }, '✕')));
     var ok = st.acces === 'ok';
-    if (ok) add(r, el('nav', { class: 'itl-tabs', 'aria-label': 'Transfer Desk' }, ONGLETS.map(function (o) {
+    if (ok) add(r, el('nav', { class: 'itl-tabs', 'aria-label': 'Transfer Desk' }, ONGLETS.filter(function (o) { return o !== 'partners' || peut('annuaire'); }).map(function (o) {
       var n = o === 'pay' ? st.paiements.filter(function (l) { return enRetard(l); }).length : 0;
       return el('button', { type: 'button', class: 'itl-tab' + (st.vue === o && !st.dossier ? ' is-on' : ''), 'aria-current': st.vue === o && !st.dossier ? 'page' : null, onclick: function () { st.dossier = null; st.vue = o; draw(); } },
         t('tabs.' + o), n ? el('span', { class: 'itl-pastille' }, String(n)) : null);
@@ -271,10 +271,10 @@ var CasaIntl = (typeof window !== 'undefined' && window.CasaIntl) || (function (
 
   // ---------------------------------------------------------------- fiche partenaire (demande d'accès + Mon accès)
   function formMembre() {
-    var m = Object.assign({ nom: '', organisation: '', type: 'club', fonction: '', pays: '', ville: '', site_web: '', langue: lang, licence_type: 'aucune', licence_numero: '', licence_autorite: '', licence_expire: '', presentation: '', disciplines: ['football'] }, st.membre || {});
+    var m = Object.assign({ compte: 'pro', nom: '', organisation: '', type: 'club', fonction: '', pays: '', ville: '', site_web: '', langue: lang, licence_type: 'aucune', licence_numero: '', licence_autorite: '', licence_expire: '', presentation: '', disciplines: ['football'] }, st.membre || {});
     var f = el('form', { class: 'itl-form', onsubmit: function (e) {
       e.preventDefault(); var v = function (n) { return f.elements[n].value; };
-      var row = { nom: txt(v('nom'), 120), organisation: txt(v('organisation'), 160), type: v('type'), fonction: txt(v('fonction'), 120), pays: txt(v('pays'), 80), ville: txt(v('ville'), 80),
+      var row = { compte: v('compte') === 'perso' ? 'perso' : 'pro', nom: txt(v('nom'), 120), organisation: txt(v('organisation'), 160), type: v('type'), fonction: txt(v('fonction'), 120), pays: txt(v('pays'), 80), ville: txt(v('ville'), 80),
         site_web: lienSur(v('site_web')) || null, langue: v('langue'), licence_type: v('licence_type'), licence_numero: txt(v('licence_numero'), 80), licence_autorite: txt(v('licence_autorite'), 120),
         licence_expire: v('licence_expire') || null, presentation: txt(v('presentation'), 2000),
         disciplines: String(v('disciplines') || '').split(',').map(function (x) { return x.trim().toLowerCase(); }).filter(Boolean).slice(0, 12) };
@@ -284,6 +284,7 @@ var CasaIntl = (typeof window !== 'undefined' && window.CasaIntl) || (function (
         : db(function (c) { return c.from('be_intl_membres').insert(Object.assign({ user_id: moi() }, row)).select().single(); });
       p.then(function (x) { var nouveau = !st.membre; st.membre = x; say(nouveau ? t('reqOk') : t('saved')); if (nouveau) notifierAdmin(x); chargerAcces(); }, function (e) { b.disabled = false; say(msg(e)); });
     } },
+      choix(t('acct'), 'compte', [['pro', TX.acctPro[0], TX.acctPro[1]], ['perso', TX.acctPerso[0], TX.acctPerso[1]]], m.compte),
       el('div', { class: 'itl-2' }, champ(t('name'), 'nom', m.nom, { required: true, autocomplete: 'name' }), champ(t('org'), 'organisation', m.organisation, { required: true, autocomplete: 'organization' })),
       el('div', { class: 'itl-2' }, choix(t('type'), 'type', MTYPES, m.type), champ(t('role'), 'fonction', m.fonction)),
       el('div', { class: 'itl-2' }, champ(t('country'), 'pays', m.pays, { required: true, autocomplete: 'country-name' }), champ(t('city'), 'ville', m.ville)),
@@ -299,7 +300,7 @@ var CasaIntl = (typeof window !== 'undefined' && window.CasaIntl) || (function (
   }
   // Prévenir l'admin dans sa messagerie (table messages si présente ; sans effet sinon)
   function notifierAdmin(x) {
-    db(function (c) { return c.from('messages').insert({ name: x.nom, email: (A() && A().user && A().user.email) || '', subject: 'BE+ International · demande d’accès', body: x.organisation + ' (' + x.type + ', ' + x.pays + ')' + (x.licence_numero ? ' · licence ' + x.licence_numero : '') }); }).catch(function () {});
+    db(function (c) { return c.from('messages').insert({ source: 'BE+ International', nom: x.nom, email: (A() && A().user && A().user.email) || null, sujet: 'BE+ International · demande d’accès', message: x.organisation + ' (' + x.type + ', ' + x.pays + ', compte ' + (x.compte || 'pro') + ')' + (x.licence_numero ? ' · licence ' + x.licence_numero : '') + ' — à valider dans Espace admin › BE+ International.', page: '#/international' }); }).catch(function () {});
   }
   function champ(l, n, v, o) { o = o || {}; return el('label', { class: 'itl-lab' }, el('span', { class: 'itl-lbl' }, l), el('input', Object.assign({ class: 'itl-in', name: n, value: v == null ? '' : v, type: o.type || 'text' }, o, { type: o.type || 'text' }))); }
   function zone(l, n, v) { return el('label', { class: 'itl-lab' }, el('span', { class: 'itl-lbl' }, l), el('textarea', { class: 'itl-in itl-ta', name: n }, v || '')); }
@@ -318,7 +319,7 @@ var CasaIntl = (typeof window !== 'undefined' && window.CasaIntl) || (function (
   }
   function vuePipe() {
     var col = el('div', { class: 'itl-col' });
-    add(col, el('div', { class: 'itl-row itl-row-h' }, el('h2', { class: 'itl-h2' }, t('tabs.pipe')), el('button', { type: 'button', class: 'itl-btn', onclick: nouveauDossier }, '+ ' + t('newDeal'))));
+    add(col, el('div', { class: 'itl-row itl-row-h' }, el('h2', { class: 'itl-h2' }, t('tabs.pipe')), peut('dossiers') ? el('button', { type: 'button', class: 'itl-btn', onclick: nouveauDossier }, '+ ' + t('newDeal')) : null));
     add(col, kpis());
     if (!st.dossiers.length) { add(col, el('p', { class: 'itl-vide' }, t('noDeal'))); return col; }
     var board = el('div', { class: 'itl-board', role: 'list' });
@@ -351,7 +352,7 @@ var CasaIntl = (typeof window !== 'undefined' && window.CasaIntl) || (function (
     });
     return el('div', { class: 'itl-col' },
       el('div', { class: 'itl-row itl-row-h' }, el('h2', { class: 'itl-h2' }, t('tabs.deals')), el('div', { class: 'itl-row' },
-        el('button', { type: 'button', class: 'itl-btn itl-btn2', onclick: exporterDossiers }, t('csv')), el('button', { type: 'button', class: 'itl-btn', onclick: nouveauDossier }, '+ ' + t('newDeal')))),
+        el('button', { type: 'button', class: 'itl-btn itl-btn2', onclick: exporterDossiers }, t('csv')), peut('dossiers') ? el('button', { type: 'button', class: 'itl-btn', onclick: nouveauDossier }, '+ ' + t('newDeal')) : null)),
       el('div', { class: 'itl-filtres' },
         el('label', { class: 'itl-lab' }, el('span', { class: 'itl-lbl' }, t('search')), el('input', { class: 'itl-in', type: 'search', value: f.q, oninput: function (e) { f.q = e.target.value; clearTimeout(st.tq); st.tq = setTimeout(redrawFocus('search'), 250); }, 'data-k': 'search' })),
         el('label', { class: 'itl-lab' }, el('span', { class: 'itl-lbl' }, t('stage')), el('select', { class: 'itl-in', onchange: function (e) { f.etape = e.target.value; redraw(); } }, options(STAGES.concat([ABANDON]), f.etape, t('allStages'))))),
@@ -419,6 +420,9 @@ var CasaIntl = (typeof window !== 'undefined' && window.CasaIntl) || (function (
       if (!st || !st.dossier || st.dossier.id !== d.id) return; st.parts = r[0] || []; st.evts = r[1] || []; redraw();
     }, function (e) { say(msg(e)); });
   }
+  // Habilitations réglées par l'admin (l'admin les a toutes) : dossiers, annuaire, paiements, inviter
+  function estAdmin() { var e2 = eco(); return !!(e2 && e2._etat && e2._etat.admin); }
+  function peut(h) { if (estAdmin()) return true; var m = st && st.membre; return !!(m && (m.habilitations || ['dossiers', 'annuaire', 'paiements', 'inviter']).indexOf(h) >= 0); }
   function peutEcrire() { var e2 = eco(); if (e2 && e2._etat && e2._etat.admin) return true; return st.parts.some(function (p) { return p.moi && (p.ecriture || p.role === 'proprietaire'); }); }
   function estProprio() { var e2 = eco(); return (e2 && e2._etat && e2._etat.admin) || (st.dossier && st.dossier.proprietaire_id === moi()); }
   function majDossier(patch, ok) {
@@ -478,7 +482,7 @@ var CasaIntl = (typeof window !== 'undefined' && window.CasaIntl) || (function (
   function vueParties(d) {
     var dejas = st.parts.map(function (p) { return p.user_id; });
     var dispo = st.annuaire.filter(function (m) { return dejas.indexOf(m.user_id) < 0; });
-    var form = estProprio() && dispo.length ? el('form', { class: 'itl-inline', onsubmit: function (e) {
+    var form = estProprio() && peut('inviter') && dispo.length ? el('form', { class: 'itl-inline', onsubmit: function (e) {
       e.preventDefault(); var u = form.elements.u.value, r = form.elements.r.value, wr = form.elements.w.checked; if (!u) return;
       db(function (c) { return c.from('be_intl_participants').insert({ dossier_id: d.id, user_id: u, role: r, ecriture: wr }); }).then(function () { say(t('invited')); chargerDetail(); }, function (er) { say(msg(er)); });
     } }, el('select', { class: 'itl-in', name: 'u', 'aria-label': t('addParty') }, [el('option', { value: '' }, t('addParty') + '…')].concat(dispo.map(function (m) { return el('option', { value: m.user_id }, m.organisation + ' · ' + m.pays + (m.licence_verifiee ? ' ✓' : '')); }))),
@@ -494,10 +498,10 @@ var CasaIntl = (typeof window !== 'undefined' && window.CasaIntl) || (function (
     var lignes = st.paiements.filter(function (l) { return l.dossier_id === d.id; }), tot = totaux(lignes);
     var corps = [];
     if (!lignes.length) corps.push(el('p', { class: 'itl-vide' }, t('noLine')));
-    else corps.push(tableLignes(lignes, w, d));
+    else corps.push(tableLignes(lignes, w && peut('paiements'), d));
     Object.keys(tot).forEach(function (c) { corps.push(el('p', { class: 'itl-tot' }, t('total') + ' ' + c + ' : ' + money(tot[c].total, c) + ' · ' + t('k_paid') + ' ' + money(tot[c].encaisse, c) + ' · ' + t('k_due') + ' ' + money(tot[c].reste, c))); });
     if (lignes.some(function (l) { return l.nature === 'commission_agent' && (pctCommission(d, l) || 0) > 10; })) corps.push(el('p', { class: 'itl-note' }, t('capNote')));
-    if (w) corps.push(formLigne(d));
+    if (w && peut('paiements')) corps.push(formLigne(d));
     return boite(t('payH'), null, corps);
   }
   function tableLignes(lignes, w, d) {
@@ -615,6 +619,16 @@ var CasaIntl = (typeof window !== 'undefined' && window.CasaIntl) || (function (
 
   // ---------------------------------------------------------------- administration (onglet ajouté à Écosystème BE+)
   var ad = { charge: false, err: '', membres: [], dossiers: [], chiffres: null, filtre: 'demande' };
+  var HABS = [['dossiers', 'Ouvrir et suivre des dossiers'], ['annuaire', 'Voir l’annuaire des partenaires'], ['paiements', 'Gérer l’échéancier (primes, commissions, encaissements)'], ['inviter', 'Inviter des partenaires dans ses dossiers']];
+  function libFr(liste, id) { for (var i = 0; i < liste.length; i++) if (liste[i][0] === id) return liste[i][2] || liste[i][1]; return id === ABANDON[0] ? ABANDON[2] : (id || ''); }
+  function habCases(E, val, onChange) {
+    var v = (val || []).slice();
+    return E('div', { style: 'display:flex;flex-direction:column;gap:.2rem;margin:.4rem 0' }, HABS.map(function (h) {
+      return E('label', { style: 'display:flex;gap:.45rem;align-items:center;min-height:32px' }, E('input', { type: 'checkbox', checked: v.indexOf(h[0]) >= 0 ? 'checked' : null, onchange: function (e) {
+        var i = v.indexOf(h[0]); if (e.target.checked && i < 0) v.push(h[0]); if (!e.target.checked && i >= 0) v.splice(i, 1); onChange(v.slice());
+      } }), h[1]);
+    }));
+  }
   function adCharger(ctx) {
     ad.charge = true; ad.err = '';
     Promise.all([ctx.db(function (c) { return c.rpc('be_intl_admin_membres'); }), ctx.db(function (c) { return c.from('be_intl_dossiers').select('*').order('maj_le', { ascending: false }).limit(1000); }), ctx.db(function (c) { return c.rpc('be_intl_chiffres'); })])
@@ -632,41 +646,62 @@ var CasaIntl = (typeof window !== 'undefined' && window.CasaIntl) || (function (
     if (ad.err) return [E('div', { class: 'cba-note' }, ad.err), E('button', { type: 'button', class: 'cba-btn', onclick: function () { ad.charge = false; ctx.render(); } }, 'Réessayer')];
     var k = ad.chiffres || {}, rel = function () { ad.charge = false; ctx.render(); };
     var sv = function (p, ok) { return ctx.db(p).then(function (r) { ctx.toast(ok || 'Enregistré'); rel(); return r; }, function (e) { ctx.toast(msg(e)); }); };
+    var E2 = eco(), mod = E2 && E2._etat && E2._etat.modules && E2._etat.modules.international, etat = mod ? mod.etat : '';
     out.push(E('div', { class: 'cba-card' }, E('strong', {}, 'BE+ International · Transfer Desk'),
-      E('p', { class: 'cba-sub' }, 'Espace réservé aux partenaires internationaux (transferts de joueurs et de dirigeants). En anglais d’office, français avec le bouton en haut à droite. Accès : vous validez chaque partenaire ici, puis passez le module « BE+ International » en « Expérimentation » (Écosystème BE+ › Modules). En « Projet », vous seul y entrez.'),
-      E('p', { class: 'cba-sub' }, 'Lien à donner aux partenaires : ' + location.origin + '/#/international'),
-      E('div', { class: 'eco-ad-row' }, E('button', { type: 'button', class: 'cba-btn pri', onclick: function () { ouvrir(); } }, 'Ouvrir le Transfer Desk'))));
+      E('p', { class: 'cba-sub' }, 'Espace réservé aux partenaires internationaux (transferts de joueurs et de dirigeants), en anglais d’office, français avec le bouton en haut à droite. Seuls les partenaires que vous validez ici y entrent, avec leur compte pro ou perso.'),
+      E('p', { class: 'cba-sub' }, 'État : ' + (etat === 'disponible' ? 'En service (partenaires validés uniquement)' : etat ? etat + ' (Écosystème BE+ › Modules)' : '—') + ' · Lien à donner : ' + location.origin + '/#/international'),
+      E('div', { class: 'eco-ad-row' }, E('button', { type: 'button', class: 'cba-btn pri', onclick: function () { ouvrir(); } }, 'Ouvrir le Transfer Desk'),
+        E('button', { type: 'button', class: 'cba-btn', onclick: function () { try { navigator.clipboard.writeText(location.origin + '/#/international'); ctx.toast('Lien copié'); } catch (e) {} } }, 'Copier le lien'))));
     out.push(E('div', { class: 'eco-ad-tuiles' }, [['Demandes d’accès', k.demandes || 0], ['Partenaires actifs', k.partenaires || 0], ['Pays', k.pays || 0], ['Dossiers ouverts', k.dossiers_ouverts || 0], ['Signés', k.signatures || 0], ['Mineurs suivis', k.mineurs || 0], ['Paiements en retard', k.en_retard || 0], ['Litiges', k.litiges || 0]]
       .map(function (x) { return E('div', { class: 'eco-ad-tuile' }, E('span', {}, x[0]), E('b', {}, String(x[1]))); })));
+    // Donner un accès directement à un compte existant
+    var g = ad.g = ad.g || { email: '', org: '', pays: '', type: 'club', compte: 'pro', hab: HABS.map(function (h) { return h[0]; }), exp: '' };
+    var champA = function (l, k2, type) { return E('label', { class: 'eco-ad-l' }, l, E('input', { class: 'cba-in', type: type || 'text', value: g[k2], oninput: function (e) { g[k2] = e.target.value; } })); };
+    var selA = function (l, k2, liste) { return E('label', { class: 'eco-ad-l' }, l, E('select', { class: 'cba-in', onchange: function (e) { g[k2] = e.target.value; } }, liste.map(function (o) { return E('option', { value: o[0], selected: g[k2] === o[0] ? 'selected' : null }, o[2] || o[1]); }))); };
+    out.push(E('details', { class: 'cba-card' }, E('summary', {}, E('strong', {}, '+ Donner un accès directement (sans attendre sa demande)')),
+      E('p', { class: 'cba-sub' }, 'La personne doit déjà avoir un compte sur casabesports.fr (pro ou perso). Saisissez l’adresse e-mail de ce compte.'),
+      champA('Adresse e-mail du compte', 'email', 'email'), champA('Organisation', 'org'), champA('Pays', 'pays'),
+      selA('Type', 'type', MTYPES), selA('Compte', 'compte', [['pro', 'Professionnel'], ['perso', 'Personnel']]),
+      habCases(E, g.hab, function (v) { g.hab = v; }), champA('Fin de l’accès (facultatif)', 'exp', 'date'),
+      E('div', { class: 'eco-ad-row' }, E('button', { type: 'button', class: 'cba-btn pri', onclick: function () {
+        if (!g.email.trim() || !g.org.trim() || !g.pays.trim()) { ctx.toast('Adresse, organisation et pays sont obligatoires.'); return; }
+        sv(function (c) { return c.rpc('be_intl_admin_donner', { p_email: g.email.trim(), p_organisation: g.org.trim(), p_pays: g.pays.trim(), p_type: g.type, p_compte: g.compte, p_habilitations: g.hab, p_expire: g.exp || null }); }, 'Accès donné').then(function (r) { if (r) ad.g = null; });
+      } }, 'Donner l’accès'))));
+    // demandes et partenaires
+    var filtres = [['demande', 'En attente'], ['actif', 'Actifs'], ['suspendu', 'Suspendus'], ['refuse', 'Refusés'], ['', 'Tous']];
+    out.push(E('div', { class: 'eco-ad-nav' }, filtres.map(function (f) { var n = f[0] ? ad.membres.filter(function (m) { return m.statut === f[0]; }).length : ad.membres.length; return E('button', { type: 'button', class: 'cba-btn sm' + (ad.filtre === f[0] ? ' pri' : ''), onclick: function () { ad.filtre = f[0]; ctx.render(); } }, f[1] + ' (' + n + ')'); })));
+    var ms = ad.membres.filter(function (m) { return !ad.filtre || m.statut === ad.filtre; });
+    if (!ms.length) out.push(E('p', { class: 'cba-sub' }, ad.filtre === 'demande' ? 'Aucune demande en attente.' : 'Aucune fiche.'));
+    ms.forEach(function (m) {
+      var maj = function (patch, ok) { return sv(function (c) { return c.from('be_intl_membres').update(patch).eq('user_id', m.user_id); }, ok); };
+      var hab = (m.habilitations || HABS.map(function (h) { return h[0]; })).slice(), exp = m.acces_expire || '', cpt = m.compte || 'pro';
+      out.push(E('div', { class: 'cba-card' }, E('strong', {}, m.organisation + ' · ' + m.pays),
+        E('p', { class: 'cba-sub' }, [m.nom, m.fonction, libFr(MTYPES, m.type), 'compte ' + (cpt === 'perso' ? 'perso' : 'pro'), m.email, m.site_web].filter(Boolean).join(' · ')),
+        E('p', { class: 'cba-sub' }, 'Licence : ' + libFr(LICENCES, m.licence_type) + (m.licence_numero ? ' n° ' + m.licence_numero : '') + (m.licence_autorite ? ' (' + m.licence_autorite + ')' : '') + (m.licence_expire ? ', expire le ' + m.licence_expire : '') + (m.licence_verifiee ? ' · ✓ vérifiée' : ' · non vérifiée')),
+        m.presentation ? E('p', { class: 'cba-sub' }, m.presentation) : null,
+        E('p', { class: 'cba-sub' }, 'Statut : ' + libFr(MSTATUTS, m.statut) + ' · demande du ' + (m.cree_le || '').slice(0, 10) + ' · ' + (m.dossiers || 0) + ' dossier(s)' + (m.acces_expire ? ' · accès jusqu’au ' + m.acces_expire : '')),
+        E('div', { class: 'eco-ad-row' },
+          m.statut !== 'actif' ? E('button', { type: 'button', class: 'cba-btn sm pri', onclick: function () { maj({ statut: 'actif', habilitations: hab, acces_expire: exp || null, compte: cpt }, 'Accès validé'); } }, 'Valider l’accès') : null,
+          m.statut === 'actif' ? E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { maj({ statut: 'suspendu' }, 'Accès suspendu'); } }, 'Suspendre') : null,
+          m.statut === 'demande' ? E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { var n = prompt('Motif (visible de vous seul) :', m.note_admin || ''); if (n === null) return; maj({ statut: 'refuse', note_admin: n || null }, 'Demande refusée'); } }, 'Refuser') : null,
+          m.licence_numero ? E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { maj({ licence_verifiee: !m.licence_verifiee }, m.licence_verifiee ? 'Vérification retirée' : 'Licence vérifiée'); } }, m.licence_verifiee ? 'Retirer « licence vérifiée »' : 'Licence vérifiée ✓') : null),
+        E('details', {}, E('summary', { class: 'cba-sub', style: 'cursor:pointer' }, 'Habilitations, compte et durée'),
+          habCases(E, hab, function (v) { hab = v; }),
+          E('label', { class: 'eco-ad-l' }, 'Compte', E('select', { class: 'cba-in', onchange: function (e) { cpt = e.target.value; } }, [['pro', 'Professionnel'], ['perso', 'Personnel']].map(function (o) { return E('option', { value: o[0], selected: cpt === o[0] ? 'selected' : null }, o[1]); }))),
+          E('label', { class: 'eco-ad-l' }, 'Fin de l’accès (vide = sans limite)', E('input', { class: 'cba-in', type: 'date', value: exp, oninput: function (e) { exp = e.target.value; } })),
+          E('div', { class: 'eco-ad-row' }, E('button', { type: 'button', class: 'cba-btn sm pri', onclick: function () { maj({ habilitations: hab, acces_expire: exp || null, compte: cpt }, 'Habilitations enregistrées'); } }, 'Enregistrer les habilitations')))));
+    });
     out.push(E('div', { class: 'cba-card' }, E('strong', {}, 'À savoir avant d’ouvrir à des partenaires'),
       E('ul', { style: 'margin:.4rem 0;padding-left:1.1rem;line-height:1.6' },
         E('li', {}, 'Mettre en relation des parties pour un contrat sportif est réservé aux agents licenciés (Code du sport L222-7 ; licence FIFA pour le football international). Exercer sans licence est un délit.'),
         E('li', {}, 'Casa Besports ne doit donc pas prendre de commission sur un transfert : la base refuse toute ligne « Frais BE+ » tant que vous n’avez pas coché la validation juridique du dossier, à faire seulement après avis d’un avocat.'),
         E('li', {}, 'Ce qui reste possible sans licence : vendre l’accès à l’outil (abonnement fixe, sans lien avec le montant des transferts), à faire confirmer par un avocat.'),
         E('li', {}, 'Mineurs : accord parental, aucune commission d’agent, transfert international seulement avec une exception FIFA (art. 19). La FIFA annonce un nouveau système de transferts au 1er janvier 2027 : relire les règles à ce moment-là.'))));
-    // demandes et partenaires
-    var filtres = [['demande', 'En attente'], ['actif', 'Actifs'], ['suspendu', 'Suspendus'], ['refuse', 'Refusés'], ['', 'Tous']];
-    out.push(E('div', { class: 'eco-ad-nav' }, filtres.map(function (f) { var n = f[0] ? ad.membres.filter(function (m) { return m.statut === f[0]; }).length : ad.membres.length; return E('button', { type: 'button', class: 'cba-btn sm' + (ad.filtre === f[0] ? ' pri' : ''), onclick: function () { ad.filtre = f[0]; ctx.render(); } }, f[1] + ' (' + n + ')'); })));
-    var ms = ad.membres.filter(function (m) { return !ad.filtre || m.statut === ad.filtre; });
-    if (!ms.length) out.push(E('p', { class: 'cba-sub' }, 'Aucune fiche.'));
-    ms.forEach(function (m) {
-      var maj = function (patch, ok) { return sv(function (c) { return c.from('be_intl_membres').update(patch).eq('user_id', m.user_id); }, ok); };
-      out.push(E('div', { class: 'cba-card' }, E('strong', {}, m.organisation + ' · ' + m.pays),
-        E('p', { class: 'cba-sub' }, [m.nom, m.fonction, lib(MTYPES, m.type), m.email, m.site_web].filter(Boolean).join(' · ')),
-        E('p', { class: 'cba-sub' }, 'Licence : ' + lib(LICENCES, m.licence_type) + (m.licence_numero ? ' n° ' + m.licence_numero : '') + (m.licence_autorite ? ' (' + m.licence_autorite + ')' : '') + (m.licence_expire ? ', expire le ' + m.licence_expire : '') + (m.licence_verifiee ? ' · ✓ vérifiée' : ' · non vérifiée')),
-        m.presentation ? E('p', { class: 'cba-sub' }, m.presentation) : null,
-        E('p', { class: 'cba-sub' }, 'Statut : ' + lib(MSTATUTS, m.statut) + ' · demande du ' + (m.cree_le || '').slice(0, 10) + ' · ' + (m.dossiers || 0) + ' dossier(s)'),
-        E('div', { class: 'eco-ad-row' },
-          m.statut !== 'actif' ? E('button', { type: 'button', class: 'cba-btn sm pri', onclick: function () { maj({ statut: 'actif' }, 'Accès validé'); } }, 'Valider l’accès') : null,
-          m.statut === 'actif' ? E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { maj({ statut: 'suspendu' }, 'Accès suspendu'); } }, 'Suspendre') : null,
-          m.statut === 'demande' ? E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { var n = prompt('Motif (visible de vous seul) :', m.note_admin || ''); if (n === null) return; maj({ statut: 'refuse', note_admin: n || null }, 'Demande refusée'); } }, 'Refuser') : null,
-          m.licence_numero ? E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { maj({ licence_verifiee: !m.licence_verifiee }, m.licence_verifiee ? 'Vérification retirée' : 'Licence vérifiée'); } }, m.licence_verifiee ? 'Retirer « licence vérifiée »' : 'Licence vérifiée ✓') : null)));
-    });
     // dossiers
     out.push(E('h2', { class: 'cba-h', style: 'font-size:18px;margin-top:1rem' }, 'Dossiers (' + ad.dossiers.length + ')'));
     ad.dossiers.forEach(function (d) {
       out.push(E('div', { class: 'cba-card' }, E('strong', {}, d.ref + ' · ' + d.sujet_nom + (d.mineur ? ' · MINEUR' : '')),
-        E('p', { class: 'cba-sub' }, [lib(OPERATIONS, d.operation), [d.club_origine || d.pays_origine, d.club_cible || d.pays_cible].filter(Boolean).join(' → '), lib(STAGES, d.etape), d.montant_transfert != null ? money(d.montant_transfert, d.devise) : ''].filter(Boolean).join(' · ')),
+        E('p', { class: 'cba-sub' }, [libFr(OPERATIONS, d.operation), [d.club_origine || d.pays_origine, d.club_cible || d.pays_cible].filter(Boolean).join(' → '), libFr(STAGES, d.etape), d.montant_transfert != null ? money(d.montant_transfert, d.devise) : ''].filter(Boolean).join(' · ')),
         E('div', { class: 'eco-ad-row' },
           E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { ouvrir({ dossier: d.id }); } }, 'Ouvrir'),
           E('button', { type: 'button', class: 'cba-btn sm', onclick: function () {
@@ -763,6 +798,7 @@ var CasaIntl = (typeof window !== 'undefined' && window.CasaIntl) || (function (
   }
 
   return { ouvrir: ouvrir, fermer: fermer, langue: function () { return lang; }, setLang: setLang, adVue: adVue,
+    adCharger: function (ctx) { adCharger(ctx); }, adEnAttente: function () { return (ad.membres || []).filter(function (m) { return m.statut === 'demande'; }).length; },
     rang: rang, suivante: suivante, estMineur: estMineur, totaux: totaux, enRetard: enRetard, pctCommission: pctCommission };
 })();
 if (typeof window !== 'undefined') window.CasaIntl = CasaIntl;

@@ -398,6 +398,7 @@ begin
 end $$;
 
 -- ========== 6. Administration ==========
+drop function if exists public.be_intl_admin_membres();   -- redéfinie plus bas avec les habilitations
 create or replace function public.be_intl_admin_membres()
 returns table (user_id uuid, email text, nom text, organisation text, type text, fonction text, pays text, ville text, site_web text, langue text,
   licence_type text, licence_numero text, licence_autorite text, licence_expire date, licence_verifiee boolean, presentation text, disciplines text[],
@@ -458,6 +459,115 @@ end $$;
 do $$ declare f text; begin
   foreach f in array array['be_intl_membre_actif(uuid)', 'be_intl_ok()', 'be_intl_annuaire()', 'be_intl_lit(uuid)', 'be_intl_ecrit(uuid)', 'be_intl_proprio(uuid)',
     'be_intl_participants_de(uuid)', 'be_intl_retards()', 'be_intl_admin_membres()', 'be_intl_chiffres()', 'be_intl_vers_registre(uuid)'] loop
+    execute 'revoke all on function public.' || f || ' from public';
+    execute 'grant execute on function public.' || f || ' to authenticated';
+  end loop;
+end $$;
+
+-- ================================================================
+-- 8. HABILITATIONS (ajout du 23 décembre 2026 — le script entier peut être relancé)
+--   L'admin valide chaque demande depuis casabesports.fr (Espace admin › BE+ International) et règle, par partenaire :
+--   compte pro ou perso, habilitations (ouvrir des dossiers, voir l'annuaire, gérer les paiements, inviter des partenaires),
+--   date de fin d'accès. Il peut aussi donner un accès directement à un compte existant, par son adresse e-mail.
+-- ================================================================
+alter table public.be_intl_membres add column if not exists compte text not null default 'pro';
+alter table public.be_intl_membres add column if not exists habilitations text[] not null default '{dossiers,annuaire,paiements,inviter}';
+alter table public.be_intl_membres add column if not exists acces_expire date;
+do $$ begin
+  alter table public.be_intl_membres add constraint be_intl_membres_compte check (compte in ('pro', 'perso'));
+exception when duplicate_object then null; end $$;
+do $$ begin
+  alter table public.be_intl_membres add constraint be_intl_membres_habil check (habilitations <@ array['dossiers', 'annuaire', 'paiements', 'inviter']::text[]);
+exception when duplicate_object then null; end $$;
+
+create or replace function public.be_intl_membre_actif(u uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.be_intl_membres m where m.user_id = u and m.statut = 'actif' and (m.acces_expire is null or m.acces_expire >= current_date));
+$$;
+-- Habilitation de la personne connectée (l'admin les a toutes)
+create or replace function public.be_intl_peut(h text) returns boolean
+language sql stable security definer set search_path = public as $$
+  select public.est_admin() or (public.be_intl_ok() and exists (select 1 from public.be_intl_membres m where m.user_id = auth.uid() and h = any (m.habilitations)));
+$$;
+
+create or replace function public.be_intl_membres_garde() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  new.maj_le := now();
+  if public.est_admin() then
+    if new.statut = 'actif' and (tg_op = 'INSERT' or old.statut is distinct from 'actif') then new.verifie_le := now(); end if;
+    return new;
+  end if;
+  if new.user_id is distinct from auth.uid() then raise exception 'Fiche d''un autre compte'; end if;
+  if tg_op = 'INSERT' then
+    new.statut := 'demande'; new.licence_verifiee := false; new.note_admin := null; new.verifie_le := null;
+    new.habilitations := '{dossiers,annuaire,paiements,inviter}'; new.acces_expire := null;
+  else
+    new.statut := old.statut; new.note_admin := old.note_admin; new.verifie_le := old.verifie_le; new.cree_le := old.cree_le;
+    new.habilitations := old.habilitations; new.acces_expire := old.acces_expire;
+    if (new.licence_numero, new.licence_autorite, new.licence_type, new.licence_expire) is distinct from (old.licence_numero, old.licence_autorite, old.licence_type, old.licence_expire)
+      then new.licence_verifiee := false; else new.licence_verifiee := old.licence_verifiee; end if;
+    if old.statut = 'refuse' and (new.organisation, new.pays, new.type) is distinct from (old.organisation, old.pays, old.type) then new.statut := 'demande'; end if;
+  end if;
+  return new;
+end $$;
+
+create or replace function public.be_intl_annuaire()
+returns table (user_id uuid, nom text, organisation text, type text, fonction text, pays text, ville text, site_web text, langue text,
+  licence_type text, licence_verifiee boolean, disciplines text[], presentation text)
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.be_intl_peut('annuaire') and not public.be_intl_peut('inviter') then raise exception 'Access reserved to approved international partners'; end if;
+  return query select m.user_id, m.nom, m.organisation, m.type, m.fonction, m.pays, m.ville, m.site_web, m.langue, m.licence_type,
+      m.licence_verifiee and (m.licence_expire is null or m.licence_expire >= current_date), m.disciplines, m.presentation
+    from public.be_intl_membres m where m.statut = 'actif' and (m.acces_expire is null or m.acces_expire >= current_date) order by m.pays, m.organisation limit 2000;
+end $$;
+
+drop policy if exists "intl dossiers ajout" on public.be_intl_dossiers;
+create policy "intl dossiers ajout" on public.be_intl_dossiers for insert to authenticated with check (public.be_intl_peut('dossiers'));
+drop policy if exists "intl part ajout" on public.be_intl_participants;
+create policy "intl part ajout" on public.be_intl_participants for insert to authenticated
+  with check ((public.be_intl_proprio(dossier_id) and public.be_intl_peut('inviter')) or (user_id = auth.uid() and role = 'proprietaire' and exists (select 1 from public.be_intl_dossiers x where x.id = dossier_id and x.proprietaire_id = auth.uid())));
+drop policy if exists "intl pay ajout" on public.be_intl_paiements;
+create policy "intl pay ajout" on public.be_intl_paiements for insert to authenticated with check (public.be_intl_ecrit(dossier_id) and public.be_intl_peut('paiements'));
+drop policy if exists "intl pay modif" on public.be_intl_paiements;
+create policy "intl pay modif" on public.be_intl_paiements for update to authenticated using (public.be_intl_ecrit(dossier_id) and public.be_intl_peut('paiements')) with check (public.be_intl_ecrit(dossier_id) and public.be_intl_peut('paiements'));
+drop policy if exists "intl pay suppression" on public.be_intl_paiements;
+create policy "intl pay suppression" on public.be_intl_paiements for delete to authenticated using (public.be_intl_ecrit(dossier_id) and public.be_intl_peut('paiements'));
+
+drop function if exists public.be_intl_admin_membres();
+create or replace function public.be_intl_admin_membres()
+returns table (user_id uuid, email text, nom text, organisation text, type text, fonction text, pays text, ville text, site_web text, langue text,
+  licence_type text, licence_numero text, licence_autorite text, licence_expire date, licence_verifiee boolean, presentation text, disciplines text[],
+  statut text, note_admin text, verifie_le timestamptz, cree_le timestamptz, dossiers bigint, compte text, habilitations text[], acces_expire date)
+language plpgsql stable security definer set search_path = public, auth as $$
+begin
+  if not public.est_admin() then raise exception 'Réservé à l''administrateur'; end if;
+  return query select m.user_id, u.email::text, m.nom, m.organisation, m.type, m.fonction, m.pays, m.ville, m.site_web, m.langue,
+      m.licence_type, m.licence_numero, m.licence_autorite, m.licence_expire, m.licence_verifiee, m.presentation, m.disciplines,
+      m.statut, m.note_admin, m.verifie_le, m.cree_le, (select count(*) from public.be_intl_participants p where p.user_id = m.user_id),
+      m.compte, m.habilitations, m.acces_expire
+    from public.be_intl_membres m join auth.users u on u.id = m.user_id order by (m.statut = 'demande') desc, m.cree_le desc limit 5000;
+end $$;
+
+-- Donner un accès directement à un compte BE+ existant (pro ou perso), sans attendre sa demande
+create or replace function public.be_intl_admin_donner(p_email text, p_organisation text, p_pays text, p_type text default 'club', p_compte text default 'pro',
+  p_habilitations text[] default '{dossiers,annuaire,paiements,inviter}', p_expire date default null) returns uuid
+language plpgsql security definer set search_path = public, auth as $$
+declare u uuid; n text;
+begin
+  if not public.est_admin() then raise exception 'Réservé à l''administrateur'; end if;
+  select id, coalesce(nullif(raw_user_meta_data ->> 'name', ''), split_part(email, '@', 1)) into u, n from auth.users where lower(email) = lower(trim(p_email)) limit 1;
+  if u is null then raise exception 'Aucun compte BE+ avec cette adresse : la personne doit d''abord créer son compte sur casabesports.fr.'; end if;
+  insert into public.be_intl_membres (user_id, nom, organisation, pays, type, compte, habilitations, acces_expire, statut)
+    values (u, left(n, 120), trim(p_organisation), trim(p_pays), p_type, p_compte, p_habilitations, p_expire, 'actif')
+    on conflict (user_id) do update set statut = 'actif', organisation = excluded.organisation, pays = excluded.pays, type = excluded.type,
+      compte = excluded.compte, habilitations = excluded.habilitations, acces_expire = excluded.acces_expire;
+  return u;
+end $$;
+
+do $$ declare f text; begin
+  foreach f in array array['be_intl_peut(text)', 'be_intl_admin_membres()', 'be_intl_admin_donner(text, text, text, text, text, text[], date)'] loop
     execute 'revoke all on function public.' || f || ' from public';
     execute 'grant execute on function public.' || f || ' to authenticated';
   end loop;

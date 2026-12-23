@@ -15,13 +15,17 @@ Adresse à donner aux partenaires : `https://casabesports.pages.dev/#/internatio
 
 Il faut que `supabase/ecosysteme.sql` soit déjà lancé (c'est le cas). Le script peut être relancé sans risque.
 
-## 2. Ouvrir à vos premiers partenaires
+## 2. Gérer les accès depuis casabesports.fr
 
-1. Le module démarre en **Projet** : vous seul y entrez (Espace admin › Écosystème BE+ › International › « Ouvrir le Transfer Desk »).
-2. Envoyez le lien `#/international` au partenaire. Il crée un compte BE+, puis remplit « Request access » (organisation, pays, licence).
-3. Vous recevez la demande dans **Espace admin › Écosystème BE+ › International** (et un message dans la Messagerie).
-4. Vérifiez l'organisation et la licence (site de la FIFA ou de la fédération), puis **Valider l'accès**. Pour un agent, cliquez aussi **Licence vérifiée ✓**.
-5. Passez le module **BE+ International** en **Expérimentation** (Écosystème BE+ › Modules). Les partenaires validés entrent ; personne d'autre.
+Le module est **en service** (« Disponible ») depuis le 23 décembre 2026 : seuls les partenaires que vous validez y entrent.
+Tout se fait depuis le site, dans **Espace admin › BE+ International** (menu de gauche) :
+
+1. Envoyez le lien `#/international` (bouton « Copier le lien »). Le partenaire se connecte avec son compte BE+, **pro ou perso**, et remplit « Request access ».
+2. Sa demande arrive dans **En attente** (et un message dans la Messagerie).
+3. Vérifiez l'organisation et la licence, réglez ses **habilitations** (ouvrir des dossiers, voir l'annuaire, gérer l'échéancier, inviter des partenaires), le type de compte et, si besoin, une date de fin d'accès, puis **Valider l'accès**.
+4. Pour un agent : **Licence vérifiée ✓**.
+5. Vous pouvez aussi **donner un accès directement** à un compte existant, par son adresse e-mail, sans attendre sa demande.
+6. **Suspendre** retire l'accès tout de suite ; les dossiers sont gardés.
 
 ## 3. Ce que fait un partenaire
 
