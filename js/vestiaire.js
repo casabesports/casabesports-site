@@ -466,6 +466,78 @@ var CasaVestiaire = (function () {
       sendLabel: f.busy ? 'Envoi…' : 'Envoyer ma demande au club'
     };
   }
+  // Importer un planning : captures d'écran, fichiers exportés (PDF, Excel, Word, .csv, agenda .ics) ou texte collé.
+  // Lecture dans le navigateur (js/import-resultats.js + js/import-planning.js), puis aperçu modifiable ligne par ligne :
+  // rien n'est ajouté au planning avant « Ajouter au planning ».
+  function impVals(app, club) {
+    var f = ui(app).imp || {};
+    var cur = function () { return ui(app).imp || {}; };
+    var lire = function (texte, format) {
+      var r = window.CasaImportPlanning ? window.CasaImportPlanning.lire(texte) : { lignes: [], ignorees: 0 };
+      var c = cur();
+      var lignes = (c.lignes || []).concat(r.lignes.map(function (x, i) { return Object.assign({ k: Date.now().toString(36) + i, on: true }, x, { duree: x.duree === '' ? '' : String(x.duree), repeter: String(x.repeter || 1) }); }));
+      setForm(app, 'imp', { texte: texte, format: format || r.format || c.format || '', lignes: lignes, ignorees: (c.ignorees || 0) + r.ignorees, busy: false, prog: '', err: lignes.length ? '' : 'Aucune séance reconnue : vérifiez que chaque ligne a une date (ou un jour de la semaine) et une heure, corrigez le texte ci-dessous puis touchez « Relire le texte ».' });
+    };
+    var fichiers = function (liste) {
+      if (!liste.length) return;
+      if (!window.CasaImportRes) return setForm(app, 'imp', { err: 'Le lecteur de fichiers n’est pas chargé : rechargez la page.' });
+      var textes = [], formats = [], i = 0;
+      setForm(app, 'imp', { busy: true, err: '', prog: 'Lecture…' });
+      var suivant = function () {
+        if (i >= liste.length) { lire(textes.join('\n'), formats.filter(function (x, j) { return formats.indexOf(x) === j; }).join(', ')); return; }
+        var fi = liste[i++];
+        window.CasaImportRes.extraire(fi, { progres: function (m) { var t = typeof m === 'string' ? m : (m && m.status) || ''; var pc = m && m.progress ? ' ' + Math.round(m.progress * 100) + ' %' : ''; setForm(app, 'imp', { prog: (liste.length > 1 ? 'Fichier ' + i + '/' + liste.length + ' · ' : '') + t + pc }); } })
+          .then(function (r) { textes.push(r.texte || ''); formats.push(r.format || ''); }, function (e) { textes.push(''); setForm(app, 'imp', { err: fi.name + ' : ' + (e && e.message || 'lecture impossible') }); })
+          .then(suivant);
+      };
+      suivant();
+    };
+    var maj = function (k, champ) { return function (e) { var v = val(e); setForm(app, 'imp', { lignes: (cur().lignes || []).map(function (x) { if (x.k !== k) return x; var o = Object.assign({}, x); o[champ] = v; return o; }) }); }; };
+    var lignes = (f.lignes || []);
+    var choisies = lignes.filter(function (x) { return x.on && x.date && x.heure; });
+    var total = choisies.reduce(function (t, x) { return t + Math.max(1, Math.min(20, parseInt(x.repeter, 10) || 1)); }, 0);
+    var ajouter = function () {
+      if (!choisies.length) return;
+      var c = cur(), rows = [];
+      choisies.forEach(function (x) {
+        var d0 = new Date(x.date + 'T' + x.heure); if (isNaN(d0)) return;
+        var dur = parseInt(x.duree, 10), n = Math.max(1, Math.min(20, parseInt(x.repeter, 10) || 1)), type = TYPES[x.type] ? x.type : 'entrainement';
+        var base = { club: club, type: type, section: SECTIONS[x.section] ? x.section : (SECTIONS[c.section] ? c.section : 'club'), equipe: String(x.equipe || c.equipe || '').trim().slice(0, 30) || null, titre: String(x.titre || '').trim().slice(0, 80) || null,
+          lieu: String(x.lieu || '').trim().slice(0, 120) || null, adversaire: (type === 'match' ? String(x.adversaire || '').trim().slice(0, 80) : '') || null, domicile: type === 'match' ? x.domicile !== 'ext' : null, note: String(x.note || '').trim().slice(0, 300) || null };
+        for (var i = 0; i < n; i++) { var d = new Date(d0.getTime()); d.setDate(d.getDate() + 7 * i); rows.push(Object.assign({}, base, { debut: d.toISOString(), fin: dur > 0 ? new Date(d.getTime() + dur * 60000).toISOString() : null })); }
+      });
+      if (!rows.length) return setForm(app, 'imp', { err: 'Date ou heure invalide sur les lignes choisies.' });
+      if (rows.length > 300) return setForm(app, 'imp', { err: rows.length + ' séances d’un coup, c’est trop : 300 au plus. Réduisez les répétitions ou importez en plusieurs fois.' });
+      setForm(app, 'imp', { busy: true, err: '', prog: 'Ajout au planning…' });
+      db(function (cl) { return cl.from('vestiaire_evenements').insert(rows); })
+        .then(function () { set(app, { imp: { open: false } }); app.say(rows.length + (rows.length > 1 ? ' séances ajoutées' : ' séance ajoutée') + ' au planning.'); refresh(app, club); },
+          function (e) { setForm(app, 'imp', { busy: false, prog: '', err: e.message }); });
+    };
+    var repOpts = [1, 2, 4, 6, 8, 10, 12, 16, 20].map(function (k) { return { v: String(k), l: k === 1 ? 'Une fois' : k + ' semaines' }; });
+    return {
+      open: !!f.open, toggle: function () { set(app, { imp: f.open ? { open: false } : { open: true, section: ui(app).sec && ui(app).sec !== 'club' && ui(app).sec !== 'tout' ? ui(app).sec : 'club', lignes: [] }, evForm: { open: false } }); },
+      onFiles: function (e) { var l = Array.prototype.slice.call((e && e.target && e.target.files) || []); try { e.target.value = ''; } catch (x) {} fichiers(l); },
+      colle: f.colle || '', onColle: onF(app, 'imp', 'colle'), lireColle: function () { var t = String(cur().colle || '').trim(); if (!t) return setForm(app, 'imp', { err: 'Collez d’abord le texte du planning.' }); setForm(app, 'imp', { colle: '' }); lire(t, 'Texte collé'); },
+      hasTexte: !!f.texte, texte: f.texte || '', onTexte: onF(app, 'imp', 'texte'), format: f.format || '',
+      relire: function () { setForm(app, 'imp', { lignes: [], ignorees: 0 }); lire(cur().texte || '', cur().format); },
+      busy: !!f.busy, prog: f.prog || '', hasProg: !!f.prog, err: f.err || '', hasErr: !!f.err,
+      section: f.section || 'club', onSection: onF(app, 'imp', 'section'), secOpts: opts(SECTIONS), equipe: f.equipe || '', onEquipe: onF(app, 'imp', 'equipe'),
+      hasLignes: lignes.length > 0, resume: lignes.length + ' séance' + (lignes.length > 1 ? 's' : '') + ' reconnue' + (lignes.length > 1 ? 's' : '') + (f.ignorees ? ' · ' + f.ignorees + ' ligne' + (f.ignorees > 1 ? 's' : '') + ' ignorée' + (f.ignorees > 1 ? 's' : '') + ' (sans date ou sans heure)' : '') + (f.format ? ' · ' + f.format : ''),
+      toutCocher: function () { var on = !lignes.every(function (x) { return x.on; }); setForm(app, 'imp', { lignes: lignes.map(function (x) { return Object.assign({}, x, { on: on }); }) }); },
+      vider: function () { setForm(app, 'imp', { lignes: [], ignorees: 0, texte: '', format: '', err: '' }); },
+      lignes: lignes.map(function (x) {
+        return { k: x.k, on: !!x.on, onOn: maj(x.k, 'on'), cls: x.on ? '' : 'is-off', date: x.date || '', onDate: maj(x.k, 'date'), heure: x.heure || '', onHeure: maj(x.k, 'heure'), duree: x.duree || '', onDuree: maj(x.k, 'duree'),
+          type: x.type || 'entrainement', onType: maj(x.k, 'type'), typeOpts: opts(TYPES), isMatch: x.type === 'match', equipe: x.equipe || '', onEquipe: maj(x.k, 'equipe'),
+          titre: x.titre || '', onTitre: maj(x.k, 'titre'), lieu: x.lieu || '', onLieu: maj(x.k, 'lieu'), adversaire: x.adversaire || '', onAdversaire: maj(x.k, 'adversaire'),
+          domicile: x.domicile || 'dom', onDomicile: maj(x.k, 'domicile'), domOpts: [{ v: 'dom', l: 'À domicile' }, { v: 'ext', l: 'À l’extérieur' }],
+          repeter: x.repeter || '1', onRepeter: maj(x.k, 'repeter'), repOpts: repOpts, hebdo: !!x.hebdo,
+          jour: x.date ? JOURS_L[new Date(x.date + 'T12:00').getDay()] : '',
+          retirer: function () { setForm(app, 'imp', { lignes: (cur().lignes || []).filter(function (y) { return y.k !== x.k; }) }); } };
+      }),
+      ajouter: ajouter, bloque: !choisies.length || !!f.busy,
+      ajouterLabel: f.busy ? 'Patientez…' : 'Ajouter ' + total + (total > 1 ? ' séances' : ' séance') + ' au planning'
+    };
+  }
   // Formulaire du club : ajouter ou modifier un entraînement, un match, un rendez-vous
   function evFormVals(app, club) {
     var f = ui(app).evForm || {};
@@ -484,7 +556,7 @@ var CasaVestiaire = (function () {
     };
     var type = f.type || 'entrainement';
     return {
-      open: !!f.open, toggle: function () { set(app, { evForm: f.open ? { open: false } : { open: true, type: 'entrainement', section: ui(app).sec && ui(app).sec !== 'club' ? ui(app).sec : 'club', repeter: '1', domicile: 'dom' } }); },
+      open: !!f.open, toggle: function () { set(app, { imp: { open: false }, evForm: f.open ? { open: false } : { open: true, type: 'entrainement', section: ui(app).sec && ui(app).sec !== 'club' ? ui(app).sec : 'club', repeter: '1', domicile: 'dom' } }); },
       editing: !!f.id, titreForm: f.id ? 'Modifier' : 'Ajouter au planning',
       type: type, onType: onF(app, 'evForm', 'type'), typeOpts: opts(TYPES), isMatch: type === 'match',
       section: f.section || 'club', onSection: onF(app, 'evForm', 'section'), secOpts: opts(SECTIONS),
@@ -654,7 +726,7 @@ var CasaVestiaire = (function () {
     var membre = mesClub.some(function (m) { return m.statut === 'valide'; });
     var attente = mesClub.filter(function (m) { return m.statut === 'en_attente'; });
     var refus = mesClub.length > 0 && mesClub.every(function (m) { return m.statut === 'refuse'; });
-    var pickClub = function (id) { app.setState({ vsClub: id, vs: Object.assign({}, ui(app), { evOpen: null, evForm: { open: false }, join: { open: false }, post: {} }) }); app.syncRoute(Object.assign({}, app.state, { view: 'vestiaire', vsClub: id }), true); };
+    var pickClub = function (id) { app.setState({ vsClub: id, vs: Object.assign({}, ui(app), { evOpen: null, evForm: { open: false }, imp: { open: false }, join: { open: false }, post: {} }) }); app.syncRoute(Object.assign({}, app.state, { view: 'vestiaire', vsClub: id }), true); };
     var groupes = {}; events.forEach(function (e) { var d = new Date(e.debut); var k = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); (groupes[k] = groupes[k] || []).push(e); });
     var join = joinVals(app, club);
     if (D.plScroll && D.plScroll === (s.vs || {}).plOpen && cd.events.some(function (e) { return e.id === D.plScroll; })) {
@@ -695,7 +767,7 @@ var CasaVestiaire = (function () {
       membre: membre, staff: !!cd.staff, attente: attente.length > 0, attenteNoms: attente.map(function (m) { return m.nom; }).join(', '), refus: refus,
       canJoin: logged && !!co && !cd.staff, joinLabel: membre || attente.length ? 'Inscrire une autre personne' : 'Rejoindre ce vestiaire',
       monStatut: membre ? 'Vous êtes dans ce vestiaire' + (mesClub.filter(function (m) { return m.statut === 'valide' && m.qualite === 'parent'; }).length ? ' (pour ' + mesClub.filter(function (m) { return m.statut === 'valide' && m.qualite === 'parent'; }).map(function (m) { return m.nom; }).join(', ') + ')' : '') + '.' : '',
-      join: join, evForm: evFormVals(app, club), composer: composerVals(app, club, cd, sec === 'tout' ? 'club' : sec), gestion: staffVals(app, club, cd, s.role === 'admin' && !!cd.staff),
+      join: join, evForm: evFormVals(app, club), imp: impVals(app, club), composer: composerVals(app, club, cd, sec === 'tout' ? 'club' : sec), gestion: staffVals(app, club, cd, s.role === 'admin' && !!cd.staff),
       quitter: membre ? function () { if (!window.confirm('Quitter le vestiaire de ' + (co ? co.name : 'ce club') + ' ? Vos réponses aux convocations seront effacées.')) return; Promise.all(mesClub.map(function (m) { return db(function (c) { return c.from('vestiaire_membres').delete().eq('id', m.id); }); })).then(function () { app.say('Vous avez quitté ce vestiaire.'); D.mine = null; loadMine(app); refresh(app, club); }, function (e) { app.say(e.message); }); } : null,
       canQuit: membre && !cd.staff,
       pro: window.CasaOffres && co ? window.CasaOffres.vestiaire(app, club, co.name, !!cd.staff) : { show: false },

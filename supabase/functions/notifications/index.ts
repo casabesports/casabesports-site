@@ -27,6 +27,8 @@
 //                       (tout, seulement si on le cite, rien). Tables : supabase/discussions-plus.sql
 //   detection connecté → {} : envoie les avis BE+ Détection que la personne vient de créer (convocation, résultat, demande
 //                       d'un recruteur), une seule fois, avec l'affiche de l'événement en image. Tables : supabase/detection.sql
+//   partenaire-cibles / partenaire-message  partenaire connecté → notification personnalisée aux clubs qu'il soutient
+//                       et aux athlètes adultes choisis, avec aperçu (nombre d'appareils) avant envoi. 3 par 24 h. Aucun SQL en plus.
 //   plateau   connecté → { fait, club } : direct d'un match ou d'un plateau du Vestiaire (coup d'envoi, but, fin, petit mot) :
 //                       prévient les parents qui ont touché « Me prévenir ». Le prénom du buteur (jeunes) n'est donné
 //                       qu'à son parent. Tables : supabase/vestiaire-direct.sql
@@ -42,6 +44,31 @@ const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { sta
 
 const URL_SB = Deno.env.get('SUPABASE_URL')!;
 const service = createClient(URL_SB, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
+
+// Contenus du site : version de l'espace administrateur (table site_contenu), sinon le fichier contenus/… du site
+const SITE = (Deno.env.get('SITE_URL') || 'https://casabesports.pages.dev').replace(/\/$/, '');
+// deno-lint-ignore no-explicit-any
+async function contenuSite(cle: string, fichier: string): Promise<any[]> {
+  // deno-lint-ignore no-explicit-any
+  let base: any[] = [];
+  try {
+    const src = await (await fetch(SITE + '/contenus/' + fichier, { headers: { 'Cache-Control': 'no-cache' } })).text();
+    const w: Record<string, unknown> = {};
+    new Function('window', src)(w);
+    if (Array.isArray(w[cle])) base = w[cle] as unknown[];
+  } catch (_) { /* fichier injoignable : version en ligne seule */ }
+  const { data } = await service.from('site_contenu').select('valeur').eq('cle', cle).maybeSingle();
+  // deno-lint-ignore no-explicit-any
+  const v = data?.valeur as any;
+  if (Array.isArray(v)) return v;
+  if (v && Array.isArray(v.__liste)) {
+    // deno-lint-ignore no-explicit-any
+    const vus = new Set(v.__liste.map((x: any) => x?.id));
+    const anciens = new Set(v.__base || []);
+    return base.filter((x) => x?.id && !anciens.has(x.id) && !vus.has(x.id)).concat(v.__liste);
+  }
+  return base;
+}
 
 // Seules les adresses des vrais services de notification sont acceptées (Google, Apple, Mozilla, Microsoft)
 const SERVICES = /(^|\.)(googleapis\.com|push\.apple\.com|mozilla\.com|mozaws\.net|notify\.windows\.com)$/i;
@@ -440,6 +467,96 @@ Deno.serve(async (req) => {
         if (appareils?.length) envoyees += (await pousser(appareils, g.t, g.x, lien, 'pl-' + id)).envoyees;
       }
       return json({ ok: true, envoyees, personnes: lignes.length });
+    }
+
+    // ----- Un partenaire écrit aux clubs qu'il soutient et à leurs athlètes (Espace partenaire › Notifications) -----
+    //   partenaire-cibles  → { partenaire? } : ses clubs (contenus/partenaires.js, champ clubs) et, par club, les athlètes
+    //                        adultes validés du Vestiaire (section seniors, joueurs) sous la forme « Prénom N. »
+    //   partenaire-message → { clubs[], athletes[], titre, texte, lien, apercu? } : apercu = compte les appareils sans rien envoyer.
+    //                        Jamais les jeunes un par un. 3 messages par 24 h et par partenaire. Gardé dans l'historique de l'admin.
+    if (action === 'partenaire-cibles' || action === 'partenaire-message') {
+      const moi = await utilisateur(req);
+      if (!moi) return json({ error: 'Connexion requise' }, 401);
+      const admin = await estAdmin(req);
+      let pid = '';
+      if (admin && typeof body.partenaire === 'string' && /^[a-z0-9-]{1,60}$/.test(body.partenaire)) pid = body.partenaire;
+      else {
+        const { data: lien, error: eL } = await service.from('partenaires_comptes').select('partenaire_id').eq('user_id', moi).maybeSingle();
+        if (eL) return json({ error: 'L’espace partenaire n’est pas encore installé (supabase/espace-partenaires.sql).' }, 501);
+        pid = String(lien?.partenaire_id ?? '');
+      }
+      if (!pid) return json({ error: 'Réservé aux partenaires BE+' }, 403);
+      const parts = await contenuSite('CASA_PARTENAIRES', 'partenaires.js');
+      const p = parts.find((x) => x?.id === pid);
+      if (!p) return json({ error: 'Partenaire introuvable' }, 404);
+      const sesClubs: string[] = (Array.isArray(p.clubs) ? p.clubs : []).filter((c: unknown): c is string => typeof c === 'string' && c.length > 0 && c.length <= 60);
+      const noms = new Map<string, string>((await contenuSite('CASA_CLUBS', 'clubs.js')).filter((c) => c?.id).map((c) => [String(c.id), String(c.name || c.id)]));
+      const court = (n: unknown) => { const m = String(n ?? '').trim().split(/\s+/); return (m[0] || '').slice(0, 30) + (m[1] ? ' ' + m[1].charAt(0).toUpperCase() + '.' : ''); };
+      type Membre = { id: string; club: string; user_id: string; nom: string; section: string; qualite: string; equipe: string | null };
+      const membresDe = async (cl: string[]) => {
+        if (!cl.length) return [] as Membre[];
+        const { data, error } = await service.from('vestiaire_membres').select('id, club, user_id, nom, section, qualite, equipe').in('club', cl).eq('statut', 'valide').limit(20000);
+        if (error) return [] as Membre[];
+        return (data ?? []) as Membre[];
+      };
+      const majeur = (m: Membre) => m.section === 'seniors' && m.qualite === 'joueur';
+
+      if (action === 'partenaire-cibles') {
+        const membres = await membresDe(sesClubs);
+        const clubs = sesClubs.map((c) => ({ id: c, nom: noms.get(c) || c, membres: membres.filter((m) => m.club === c).length }));
+        const athletes = membres.filter(majeur).map((m) => ({ id: m.id, club: m.club, nom: court(m.nom), equipe: m.equipe || '' }))
+          .sort((a, b) => a.nom.localeCompare(b.nom, 'fr'));
+        const hier = new Date(Date.now() - 86400000).toISOString();
+        const { count } = await service.from('notifications_envoyees').select('id', { count: 'exact', head: true }).like('titre', p.name + ' · %').gte('cree_le', hier);
+        return json({ ok: true, partenaire: { id: pid, nom: p.name }, clubs, athletes, restants: Math.max(0, 3 - (count ?? 0)) });
+      }
+
+      const titre = String(body.titre ?? '').replace(/\s+/g, ' ').trim().slice(0, 70);
+      const texte = String(body.texte ?? '').replace(/\s+/g, ' ').trim().slice(0, 200);
+      if (!titre || !texte) return json({ error: 'Le titre et le message sont obligatoires' }, 400);
+      const clubs = [...new Set((Array.isArray(body.clubs) ? body.clubs : []).filter((c: unknown): c is string => typeof c === 'string' && sesClubs.includes(c)))];
+      const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
+      const voulus = new Set((Array.isArray(body.athletes) ? body.athletes : []).filter((x: unknown): x is string => typeof x === 'string' && uuid.test(x)).slice(0, 2000));
+      if (!clubs.length && !voulus.size) return json({ error: 'Choisissez au moins un club ou un athlète' }, 400);
+      // lien : la fiche du partenaire, une de ses offres en ligne, ou son site
+      let lien = '/?partenaire=' + encodeURIComponent(pid);
+      const l = String(body.lien ?? '');
+      if (/^offre:[0-9a-f-]{36}$/i.test(l)) {
+        const { data: f } = await service.from('partenaires_placements').select('id, partenaire_id, statut').eq('id', l.slice(6)).maybeSingle();
+        if (f && f.partenaire_id === pid && f.statut === 'publie') lien = '/?offre=' + f.id;
+      } else if (l === 'site' && typeof p.site === 'string' && /^https:\/\//.test(p.site)) lien = p.site;
+
+      // destinataires : tout le club (appareils qui suivent le club + membres validés du Vestiaire) et/ou des athlètes adultes choisis
+      const membres = await membresDe(sesClubs);
+      const ids = new Set<string>();
+      membres.forEach((m) => { if (clubs.includes(m.club) || (voulus.has(m.id) && majeur(m))) ids.add(m.user_id); });
+      ids.delete(moi);
+      type Appareil = { endpoint: string; p256dh: string; auth: string };
+      const vus = new Map<string, Appareil>();
+      if (clubs.length) {
+        const { data: tous } = await service.from('push_abonnements').select('endpoint, p256dh, auth, suivis').limit(50000);
+        (tous ?? []).forEach((s: Appareil & { suivis?: { clubs?: unknown } }) => {
+          if ((Array.isArray(s.suivis?.clubs) ? s.suivis!.clubs as unknown[] : []).some((c) => clubs.includes(String(c)))) vus.set(s.endpoint, { endpoint: s.endpoint, p256dh: s.p256dh, auth: s.auth });
+        });
+      }
+      const liste = [...ids];
+      for (let i = 0; i < liste.length; i += 150) {
+        const { data } = await service.from('push_abonnements').select('endpoint, p256dh, auth').in('user_id', liste.slice(i, i + 150)).limit(5000);
+        (data ?? []).forEach((a: Appareil) => vus.set(a.endpoint, a));
+      }
+      const appareils = [...vus.values()];
+      if (body.apercu) return json({ ok: true, apercu: true, appareils: appareils.length, personnes: ids.size });
+
+      const hier = new Date(Date.now() - 86400000).toISOString();
+      const titreComplet = (p.name + ' · ' + titre).slice(0, 80);
+      const { count } = await service.from('notifications_envoyees').select('id', { count: 'exact', head: true }).like('titre', p.name + ' · %').gte('cree_le', hier);
+      if ((count ?? 0) >= 3) return json({ error: 'Trois notifications envoyées ces dernières 24 heures : réessayez demain.' }, 429);
+      const r = appareils.length ? await pousser(appareils, titreComplet, texte, lien, 'part-' + pid + '-' + Date.now().toString(36)) : { envoyees: 0, echecs: 0, perimes: [] as string[], erreurs: [] as string[] };
+      const cible = ('Partenaire ' + p.name + ' → ' + [clubs.map((c) => noms.get(c) || c).join(', '), voulus.size ? voulus.size + ' athlète(s)' : ''].filter(Boolean).join(' + ')).slice(0, 200);
+      const histo: Record<string, unknown> = { titre: titreComplet, texte, lien, essai: false, envoyees: r.envoyees, echecs: r.echecs, retirees: r.perimes.length, par: moi, cible };
+      const h = await service.from('notifications_envoyees').insert(histo);
+      if (h.error) { delete histo.cible; await service.from('notifications_envoyees').insert(histo); }
+      return json({ ok: true, envoyees: r.envoyees, echecs: r.echecs, personnes: ids.size });
     }
 
     // ----- réservé à l'administrateur -----

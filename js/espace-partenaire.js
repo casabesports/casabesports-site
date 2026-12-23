@@ -808,8 +808,10 @@ var CasaEspacePartenaire = (function () {
     if (P.demandes === undefined) chargerDemandes();
     var nouv = (P.demandes || []).filter(function (d) { return d.statut === 'nouvelle'; }).length;
     var onglets = E('div', { class: 'cba-row', role: 'tablist', 'aria-label': 'Partenaire', style: 'gap:.4rem;flex-wrap:wrap;margin:0 0 1rem' },
-      [['fiches', 'Mes fiches'], ['demandes', 'Mes demandes' + (nouv ? ' (' + nouv + ' nouvelle' + (nouv > 1 ? 's' : '') + ')' : '')]].concat(window.CasaAvantages ? [['caisse', 'Mode caisse']] : [], window.CasaBilan ? [['bilan', 'Mon bilan']] : []).map(function (o) { return E('button', { type: 'button', class: 'cba-chip', role: 'tab', 'aria-selected': String((P.onglet || 'fiches') === o[0]), 'aria-pressed': String((P.onglet || 'fiches') === o[0]), onclick: function () { P.onglet = o[0]; if (o[0] === 'demandes') chargerDemandes(); render(); } }, o[1]); }));
+      [['fiches', 'Mes fiches'], ['demandes', 'Mes demandes' + (nouv ? ' (' + nouv + ' nouvelle' + (nouv > 1 ? 's' : '') + ')' : '')]].concat(window.CasaPartNotifs ? [['notifs', 'Notifications']] : [], window.CasaAvantages ? [['caisse', 'Mode caisse']] : [], window.CasaBilan ? [['bilan', 'Mon bilan']] : []).map(function (o) { return E('button', { type: 'button', class: 'cba-chip', role: 'tab', 'aria-selected': String((P.onglet || 'fiches') === o[0]), 'aria-pressed': String((P.onglet || 'fiches') === o[0]), onclick: function () { P.onglet = o[0]; if (o[0] === 'demandes') chargerDemandes(); render(); } }, o[1]); }));
     if (P.onglet === 'demandes') return [E('h1', { class: 'cba-h' }, 'Bonjour, ' + (p ? p.name : P.mien)), onglets].concat(vueDemandes());
+    // « Notifications » : écrire aux clubs soutenus et à leurs athlètes, avec aperçu (js/partenaire-notifs.js)
+    if (P.onglet === 'notifs' && window.CasaPartNotifs) return [E('h1', { class: 'cba-h' }, 'Bonjour, ' + (p ? p.name : P.mien)), onglets].concat(window.CasaPartNotifs.vue(P.mien, p ? p.name : P.mien, P.enLigne, render, toast));
     // « Mode caisse » : scanner la carte BE+ des abonnés et régler son avantage (js/avantages.js)
     if (P.onglet === 'caisse' && window.CasaAvantages) return [E('h1', { class: 'cba-h' }, 'Bonjour, ' + (p ? p.name : P.mien)), onglets].concat(window.CasaAvantages.partenaireVue(P.mien, render));
     if (P.onglet === 'bilan' && window.CasaBilan) return [E('h1', { class: 'cba-h' }, 'Bonjour, ' + (p ? p.name : P.mien)), onglets,
@@ -1302,6 +1304,8 @@ var CasaEspacePartenaire = (function () {
     var a = C(); if (!a) return;
     chargerEnLigne();
     try { var oq = new URLSearchParams(location.search).get('offre'); if (oq && /^[0-9a-f-]{36}$/i.test(oq)) { POP.force = oq; POP.attente = Date.now(); } } catch (e) {}
+    // Lien d'une notification envoyée par un partenaire (/?partenaire=identifiant) : ouvre sa fiche
+    try { var pq = new URLSearchParams(location.search).get('partenaire'); if (pq && /^[a-z0-9-]{1,60}$/.test(pq)) { var essais = 0, t = setInterval(function () { essais++; if (window.CasaSite && window.CasaSite.go) { clearInterval(t); window.CasaSite.go('partners', { partnerId: pq }); } else if (essais > 40) clearInterval(t); }, 250); } } catch (e) {}
     chargerAnnonces();
     setInterval(guetterPop, 1000);
     if (a.onChange) a.onChange(function () { chargerMoi(); });

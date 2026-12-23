@@ -97,3 +97,17 @@ Une fiche n’est annoncée qu’une seule fois, même si elle est retirée puis
 - **QR code et lien** : bouton sous chaque fiche en ligne (espace du partenaire et Espace admin › Espace partenaires). On y télécharge **l'affiche A4** à imprimer pour les panneaux en ville, le **QR code seul**, et on copie ou envoie le **lien** (WhatsApp, SMS, e-mail, Partager). Adresse : `/?contact=IDENTIFIANT&b=postuler`. La ligne « Arrivée par » de chaque demande dit si elle vient du QR code ou du lien.
 - Le QR code pointe vers l'adresse du site ouvert au moment du téléchargement (aujourd'hui casabesports.pages.dev, qui restera valable après le branchement de casabesports.fr).
 - **Lire la suite** sur une publication ouvre une liseuse : image en haut et texte en dessous quand le téléphone est droit, image à gauche et texte à droite quand il est couché (et sur ordinateur), boutons toujours visibles en bas.
+
+## Notifications du partenaire (onglet « Notifications »)
+
+Le partenaire écrit une notification (téléphone et ordinateur) aux clubs qu'il soutient et à leurs athlètes :
+
+- **À qui** : un ou plusieurs clubs soutenus (champ *clubs* de sa fiche, Admin › Partenaires › Clubs accompagnés) : tout le club =
+  membres validés du Vestiaire + appareils qui suivent le club ; et/ou des **athlètes choisis un par un** : seulement les adultes
+  (joueurs de la section seniors du Vestiaire), affichés « Prénom N. ». Les jeunes ne sont jamais proposés un par un.
+- **Message** : titre (70 signes), texte (200), et ce qui s'ouvre : sa fiche BE+ (`/?partenaire=<id>`), une de ses offres en ligne, ou son site.
+- **Aperçu avant envoi** : la notification telle qu'elle apparaît, et « Voir les destinataires » donne le nombre d'appareils. L'envoi demande une confirmation.
+- **Limites** : 3 envois par 24 heures et par partenaire. Chaque envoi apparaît dans l'historique d'Admin › Notifications (« Partenaire X → … »).
+
+Côté serveur : fonction `notifications`, actions `partenaire-cibles` et `partenaire-message` (les clubs et les athlètes sont revérifiés
+sur le serveur). **Aucun SQL en plus ; il faut seulement redéployer la fonction « notifications » (Verify JWT désactivé).**

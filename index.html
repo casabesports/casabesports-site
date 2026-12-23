@@ -6006,6 +6006,37 @@ img, video, canvas, svg { max-width: 100%; }
 .vs-vide { margin: .4rem 0; font-size: 14px; color: var(--muted); line-height: 1.5; }
 .vs-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: .7rem; margin: .4rem 0 .8rem; padding: .9rem; background: var(--surface-2); border: 1px solid var(--line); }
 .vs-form .is-wide { grid-column: 1 / -1; }
+/* Importer un planning (Vestiaire) */
+.vs-pl-btns { display: flex; gap: .5rem; flex-wrap: wrap; justify-content: flex-end; }
+.vs-imp { margin: .4rem 0 .8rem; padding: .9rem; background: var(--surface-2); border: 1px solid var(--line); display: flex; flex-direction: column; gap: .7rem; }
+.vs-imp-aide { margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-size: 16px; color: var(--muted); }
+.vs-imp-src { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+.vs-imp-src .vs-imp-colle { flex: 1 1 100%; order: 3; }
+.vs-imp-src > .btn:last-child { order: 4; }
+.vs-imp-r .field { min-width: 0; width: 100%; box-sizing: border-box; }
+.vs-imp-file { position: relative; overflow: hidden; cursor: pointer; }
+.vs-imp-file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.vs-imp-ou { align-self: center; font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; color: var(--muted); }
+.vs-imp-colle textarea.field { min-height: 64px; padding: .5rem .8rem; resize: vertical; }
+.vs-imp-prog { margin: 0; font-weight: 600; color: var(--gold-text); }
+.vs-imp-def { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: .7rem; }
+.vs-imp-tete { display: flex; flex-wrap: wrap; gap: .4rem 1rem; align-items: baseline; border-top: 1px solid var(--line); padding-top: .7rem; }
+.vs-imp-tete span { color: var(--muted); font-size: 14px; flex: 1; min-width: 200px; }
+.vs-imp-l { display: flex; flex-direction: column; gap: .5rem; max-height: 70vh; overflow: auto; }
+.vs-imp-r { display: grid; grid-template-columns: 7.5rem repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: .5rem; padding: .7rem; background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--sun, #f2b33d); align-items: end; }
+.vs-imp-r.is-off { opacity: .5; border-left-color: var(--line); }
+.vs-imp-r .lbl { font-size: 12.5px; }
+.vs-imp-on { display: flex; align-items: center; gap: .45rem; font: 700 13px/1.1 var(--bn-font, inherit); text-transform: capitalize; align-self: center; }
+.vs-imp-on input { width: 20px; height: 20px; accent-color: #10283a; }
+.vs-imp-x { justify-self: start; align-self: center; }
+.vs-imp-txt summary { cursor: pointer; font-weight: 600; }
+.vs-imp-txt textarea.field { width: 100%; min-height: 120px; margin: .5rem 0; font-family: ui-monospace, Menlo, monospace; font-size: 13px; }
+@media (max-width: 640px) {
+  .vs-imp-src > .vs-imp-file, .vs-imp-src > .btn:last-child { flex: 1 1 100%; }
+  .vs-imp-ou { flex: 1 1 100%; text-align: center; }
+  .vs-imp-r { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .vs-imp-on, .vs-imp-x { grid-column: 1 / -1; }
+}
 .vs-form textarea.field { min-height: 90px; padding: .6rem .9rem; resize: vertical; }
 .vs-check { display: flex; gap: .55rem; align-items: flex-start; font-size: 13.5px; line-height: 1.45; color: var(--text-2); }
 .vs-check input { width: 20px; height: 20px; flex: none; margin-top: 1px; accent-color: var(--rade, #10283a); }
@@ -7503,7 +7534,54 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
         <!-- Planning -->
         <section class="vs-box" aria-labelledby="vs-pl">
           <div class="vs-box-h"><div><span class="vs-k">Entraînements et matchs</span><h3 id="vs-pl" class="vs-box-t">Le planning</h3></div>
-            <sc-if value="{{vs.staff}}" hint-placeholder-val="{{ false }}"><button type="button" class="btn btn-dark" onClick="{{vs.evForm.toggle}}">+ Ajouter</button></sc-if></div>
+            <sc-if value="{{vs.staff}}" hint-placeholder-val="{{ false }}"><div class="vs-pl-btns"><button type="button" class="btn btn-ghost" onClick="{{vs.imp.toggle}}" aria-expanded="{{vs.imp.open}}">Importer</button><button type="button" class="btn btn-dark" onClick="{{vs.evForm.toggle}}">+ Ajouter</button></div></sc-if></div>
+          <!-- Importer un planning : captures, fichiers exportés, texte collé, puis aperçu modifiable (js/import-planning.js) -->
+          <sc-if value="{{vs.imp.open}}" hint-placeholder-val="{{ false }}">
+            <div class="vs-imp" id="vs-imp">
+              <span class="vs-k" style="color: var(--gold-text)">Importer un planning</span>
+              <p class="vs-imp-aide">Captures d’écran, photos d’un planning, fichiers exportés (PDF, Excel, Word, .csv, agenda .ics) ou texte copié. Tout est lu sur votre appareil ; vous vérifiez chaque séance avant de l’ajouter.</p>
+              <div class="vs-imp-src">
+                <label class="btn btn-gold vs-imp-file">Choisir des captures ou des fichiers<input type="file" multiple="multiple" accept="image/*,.pdf,.xlsx,.xls,.ods,.docx,.odt,.csv,.tsv,.txt,.ics,.html,.htm" onChange="{{vs.imp.onFiles}}" disabled="{{vs.imp.busy}}"></label>
+                <span class="vs-imp-ou">ou</span>
+                <label class="lbl vs-imp-colle">Coller le texte du planning<textarea class="field" rows="3" value="{{vs.imp.colle}}" onChange="{{vs.imp.onColle}}" placeholder="Mardi 19h-20h30 Seniors A, stade…&#10;Sam. 10/01 14h U13 match contre…"></textarea></label>
+                <button type="button" class="btn btn-ghost" onClick="{{vs.imp.lireColle}}" disabled="{{vs.imp.busy}}">Lire le texte</button>
+              </div>
+              <sc-if value="{{vs.imp.hasProg}}" hint-placeholder-val="{{ false }}"><p class="vs-imp-prog" role="status">{{vs.imp.prog}}</p></sc-if>
+              <sc-if value="{{vs.imp.hasErr}}" hint-placeholder-val="{{ false }}"><p class="vs-err">{{vs.imp.err}}</p></sc-if>
+              <sc-if value="{{vs.imp.hasLignes}}" hint-placeholder-val="{{ false }}">
+                <div class="vs-imp-def">
+                  <label class="lbl">Pour qui, par défaut<x-select class="field" value="{{vs.imp.section}}" onChange="{{vs.imp.onSection}}"><sc-for list="{{vs.imp.secOpts}}" as="o" hint-placeholder-count="3"><x-option value="{{o.v}}">{{o.l}}</x-option></sc-for></x-select></label>
+                  <label class="lbl">Équipe, si aucune n’est lue<input class="field" value="{{vs.imp.equipe}}" onChange="{{vs.imp.onEquipe}}" placeholder="Seniors A, U13…" maxlength="30"></label>
+                </div>
+                <div class="vs-imp-tete"><b>Aperçu</b><span>{{vs.imp.resume}}</span><button type="button" class="vs-lnk" onClick="{{vs.imp.toutCocher}}">Tout cocher / décocher</button><button type="button" class="vs-lnk is-danger" onClick="{{vs.imp.vider}}">Tout effacer</button></div>
+                <div class="vs-imp-l">
+                  <sc-for list="{{vs.imp.lignes}}" as="l" hint-placeholder-count="3">
+                    <div class="vs-imp-r {{l.cls}}">
+                      <label class="vs-imp-on"><input type="checkbox" checked="{{l.on}}" onChange="{{l.onOn}}" aria-label="Garder cette séance"><span>{{l.jour}}</span></label>
+                      <label class="lbl">Date<input class="field" type="date" value="{{l.date}}" onChange="{{l.onDate}}"></label>
+                      <label class="lbl">Heure<input class="field" type="time" value="{{l.heure}}" onChange="{{l.onHeure}}"></label>
+                      <label class="lbl">Durée (min)<input class="field" type="number" min="0" max="600" value="{{l.duree}}" onChange="{{l.onDuree}}" placeholder="90"></label>
+                      <label class="lbl">Type<x-select class="field" value="{{l.type}}" onChange="{{l.onType}}"><sc-for list="{{l.typeOpts}}" as="o" hint-placeholder-count="3"><x-option value="{{o.v}}">{{o.l}}</x-option></sc-for></x-select></label>
+                      <label class="lbl">Équipe<input class="field" value="{{l.equipe}}" onChange="{{l.onEquipe}}" maxlength="30"></label>
+                      <label class="lbl">Titre<input class="field" value="{{l.titre}}" onChange="{{l.onTitre}}" maxlength="80"></label>
+                      <label class="lbl">Lieu<input class="field" value="{{l.lieu}}" onChange="{{l.onLieu}}" maxlength="120"></label>
+                      <sc-if value="{{l.isMatch}}" hint-placeholder-val="{{ false }}">
+                        <label class="lbl">Adversaire<input class="field" value="{{l.adversaire}}" onChange="{{l.onAdversaire}}" maxlength="80"></label>
+                        <label class="lbl">Lieu du match<x-select class="field" value="{{l.domicile}}" onChange="{{l.onDomicile}}"><sc-for list="{{l.domOpts}}" as="o" hint-placeholder-count="2"><x-option value="{{o.v}}">{{o.l}}</x-option></sc-for></x-select></label>
+                      </sc-if>
+                      <label class="lbl">Répéter chaque semaine<x-select class="field" value="{{l.repeter}}" onChange="{{l.onRepeter}}"><sc-for list="{{l.repOpts}}" as="o" hint-placeholder-count="3"><x-option value="{{o.v}}">{{o.l}}</x-option></sc-for></x-select></label>
+                      <button type="button" class="vs-lnk is-danger vs-imp-x" onClick="{{l.retirer}}">Retirer</button>
+                    </div>
+                  </sc-for>
+                </div>
+                <details class="vs-imp-txt"><summary>Voir et corriger le texte lu</summary>
+                  <textarea class="field" rows="6" value="{{vs.imp.texte}}" onChange="{{vs.imp.onTexte}}"></textarea>
+                  <button type="button" class="btn btn-ghost" onClick="{{vs.imp.relire}}">Relire le texte</button>
+                </details>
+                <div style="display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .8rem"><button type="button" class="btn btn-gold" onClick="{{vs.imp.ajouter}}" disabled="{{vs.imp.bloque}}">{{vs.imp.ajouterLabel}}</button><button type="button" class="btn btn-ghost" onClick="{{vs.imp.toggle}}">Fermer</button></div>
+              </sc-if>
+            </div>
+          </sc-if>
           <sc-if value="{{vs.evForm.open}}" hint-placeholder-val="{{ false }}">
             <div class="vs-form" id="vs-ev-form">
               <span class="vs-k is-wide" style="color: var(--gold-text)">{{vs.evForm.titreForm}}</span>
@@ -15304,12 +15382,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 <script src="js/apropos-feuille.js?v=__VERSION__"></script>
 <script src="js/import-calendrier.js?v=__VERSION__"></script>
 <script src="js/import-resultats.js?v=__VERSION__"></script>
+<script src="js/import-planning.js?v=__VERSION__"></script>
 <script src="js/import-articles.js?v=__VERSION__"></script>
 <script src="js/clubs-alignement.js?v=__VERSION__"></script>
 <script src="js/agents.js?v=__VERSION__"></script>
 <script src="js/admin.js?v=__VERSION__"></script>
 <script src="js/envoi-groupe.js?v=__VERSION__"></script>
 <script src="js/espace-partenaire.js?v=__VERSION__"></script>
+<script src="js/partenaire-notifs.js?v=__VERSION__"></script>
 <script src="js/bilan-graphiques.js?v=__VERSION__"></script>
 <script src="js/bilan-partenaires.js?v=__VERSION__"></script>
 <script src="js/avantages.js?v=__VERSION__"></script>
