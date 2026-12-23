@@ -1,7 +1,7 @@
 /*
  * Casa Besports : lecture d'une page web pour l'import des résultats (fonction Cloudflare Pages, adresse /api/lire-page).
  *
- * Utilisée par Espace admin › Résultats › « Importer » quand l'administrateur colle l'adresse d'une page
+ * Utilisée par Espace admin › Résultats › « Importer » et Articles › « Importer des articles » quand l'administrateur colle l'adresse d'une page
  * (site de club, ligue, journal…) : la fonction lit la page publique et renvoie son contenu au navigateur,
  * qui en tire matchs, classement ou stats, puis les montre dans l'aperçu (rien n'est publié tout seul).
  *
@@ -84,7 +84,7 @@ export async function onRequestPost({ request }) {
   let r, adr = u;
   try {
     for (let i = 0; i < 4; i++) {
-      r = await avecDelai(adr.href, { headers: { 'user-agent': UA, accept: 'text/html,application/xhtml+xml,text/calendar,text/csv,application/json,application/pdf;q=0.9,*/*;q=0.5', 'accept-language': 'fr-FR,fr;q=0.9' }, redirect: 'manual' }, 12000);
+      r = await avecDelai(adr.href, { headers: { 'user-agent': UA, accept: 'text/html,application/xhtml+xml,text/calendar,text/csv,application/json,application/pdf;q=0.9,image/*;q=0.8,*/*;q=0.5', 'accept-language': 'fr-FR,fr;q=0.9' }, redirect: 'manual' }, 12000);
       if (r.status >= 300 && r.status < 400 && r.headers.get('location')) {
         const suivant = new URL(r.headers.get('location'), adr);
         if (!adressePublique(suivant)) return json({ ok: false, raison: 'adresse', message: 'La page renvoie vers une adresse non acceptée.' });
@@ -99,6 +99,11 @@ export async function onRequestPost({ request }) {
   const type = (r.headers.get('content-type') || '').toLowerCase();
   const buf = await r.arrayBuffer();
   if (buf.byteLength > MAX) return json({ ok: false, raison: 'taille', message: 'La page est trop lourde (plus de 3 Mo).' });
+  // photo d'un article importé (Espace admin › Articles › Importer) : renvoyée pour être copiée dans le stockage du site
+  if (/^image\/(jpeg|png|gif|webp|avif)/.test(type)) {
+    let bin = ''; const u8 = new Uint8Array(buf); for (let i = 0; i < u8.length; i += 0x8000) bin += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
+    return json({ ok: true, url: adr.href, type: type.split(';')[0], base64: btoa(bin) });
+  }
   if (/pdf/.test(type)) {
     let bin = ''; const u8 = new Uint8Array(buf); for (let i = 0; i < u8.length; i += 0x8000) bin += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
     return json({ ok: true, url: adr.href, type: 'application/pdf', base64: btoa(bin) });

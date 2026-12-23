@@ -411,6 +411,13 @@
     '.cba-grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:0 .8rem}' +
     '.cba-tbar{padding:.4rem 0;position:sticky;top:0;z-index:3;background:var(--surface,#fff);gap:.35rem}.cba-body-in{font-size:16px;line-height:1.65;overflow:hidden;min-height:300px}' +
     '.cba-body-in.cba-drop{outline:3px dashed var(--co,#f2b33d);outline-offset:-3px}' +
+    '.cba-imp-modal>div.cba-imp{max-width:980px}.cba-imp-zone{display:flex;flex-direction:column;gap:.3rem;align-items:center;justify-content:center;text-align:center;border:2px dashed var(--line-2,#bbb);padding:1.4rem 1rem;margin-top:.8rem;cursor:pointer;border-radius:.5rem}.cba-imp-zone.on,.cba-imp-zone:hover,.cba-imp-zone:focus-visible{border-color:#f2b33d;background:rgba(242,179,61,.08)}.cba-imp-zone span{font-size:13px;color:var(--muted,#666)}' +
+    '.cba-imp-det{margin-top:.6rem}.cba-imp-det summary{cursor:pointer;font-weight:700;padding:.3rem 0}.cba-imp-err{color:var(--danger,#c22);font-weight:700}' +
+    '.cba-imp-carte{border:1px solid var(--line,#ddd);border-left:4px solid #f2b33d;padding:.8rem;margin:.6rem 0;border-radius:.4rem}.cba-imp-carte.off{opacity:.55}.cba-imp-tete{display:flex;gap:.7rem;align-items:center}.cba-imp-tete .grow{flex:1;min-width:0}.cba-imp-tete strong{display:block}.cba-imp-tete .m{display:block;font-size:13px;color:var(--muted,#666)}' +
+    '.cba-imp-vign{width:92px;height:62px;object-fit:cover;flex:none;background:var(--surface-2,#eee);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--muted,#666)}.cba-imp-coche{display:flex;align-items:center;gap:.3rem;font-size:13px}' +
+    '.cba-imp-notes{margin:.5rem 0 0;padding-left:1.1rem;font-size:13px;color:#7a5208}.cba-imp-grille{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem .6rem;margin-top:.6rem}.cba-imp-ch{grid-column:span 4;display:flex;flex-direction:column;gap:.2rem;font-size:13px;font-weight:700}.cba-imp-ch.court{grid-column:span 1}' +
+    '.cba-imp-opts{display:flex;flex-direction:column;gap:.35rem;margin:.8rem 0;padding:.7rem;background:var(--surface-2,#f4f4f4);border-radius:.4rem}.cba-imp-pied{position:sticky;bottom:-1rem;background:var(--bg,#fff);padding:.6rem 0}' +
+    '@media (max-width:640px){.cba-imp-grille{grid-template-columns:repeat(2,minmax(0,1fr))}.cba-imp-ch{grid-column:span 2}.cba-imp-tete{flex-wrap:wrap}.cba-imp-vign{width:72px;height:50px}}' +
     '.cba-photos{border-top:1px solid var(--line,#ddd);padding-top:.6rem;margin-bottom:.6rem}' +
     '.cba-photo{display:flex;gap:.6rem;align-items:flex-start;flex-wrap:wrap;padding:.5rem 0;border-bottom:1px solid var(--line,#eee)}' +
     '.cba-photo img{width:112px;height:76px;object-fit:cover;background:var(--surface-2,#eee);flex:none}' +
@@ -4211,6 +4218,210 @@
     if (!window.CasaRedacIA) { toast('Assistant IA indisponible : rechargez la page', true); return; }
     window.CasaRedacIA.ouvrir({ cible: 'article', onArticle: function (d) { var f = d.format; delete d.format; var a = newArticle(f, d); a.read = readTime(a.body); a.brouillon = true; done(a); } });
   }
+  // ---------- Importer des articles complets (js/import-articles.js) : fichiers, lien, collage ou JSON ----------
+  // Chaque document devient un article relu dans l'aperçu : titre, chapeau, discipline, date, photos, graphiques,
+  // tableaux et vidéos (interactifs sur la page de l'article, js/articles-interactifs.js). Rien n'est en ligne sans le choix de l'admin.
+  function jetonAdmin() {
+    return A.client ? A.client().then(function (c) { return c && c.auth ? c.auth.getSession() : null; }).then(function (r) { return r && r.data && r.data.session ? r.data.session.access_token : ''; }, function () { return ''; }) : Promise.resolve('');
+  }
+  var MODELE_JSON = {
+    articles: [{
+      id: 'exemple-article-import',
+      title: 'Titre de l’article',
+      dek: 'Chapeau : une ou deux phrases qui donnent envie de lire.',
+      sport: 'Football', tag: 'Régionale 1', date: '23 déc.', premium: false, author: 'La rédaction',
+      img: 'https://exemple.fr/photo-de-une.jpg', alt: 'Description de la photo de une',
+      points: ['Point clé 1', 'Point clé 2'],
+      body: ['Premier paragraphe.', '## Un intertitre', 'Paragraphe suivant.', '> « Une citation »', '- Élément de liste', '![Buts marqués par journée](graphique:1)', '![Le classement](tableau:1)', 'https://www.youtube.com/watch?v=XXXXXXXXXXX'],
+      graphiques: [{ type: 'barres', titre: 'Buts marqués par journée', categories: ['J1', 'J2', 'J3'], series: [{ nom: 'Pour', valeurs: [2, 1, 3] }, { nom: 'Contre', valeurs: [1, 1, 0] }] }],
+      tableaux: [{ titre: 'Classement', lignes: [['Équipe', 'Pts', 'J'], ['FC Cherbourg', '28', '12'], ['Granville', '26', '12']] }]
+    }]
+  };
+  function telecharger(nom, texte, type) { var u = URL.createObjectURL(new Blob([texte], { type: type || 'application/json' })); var a = E('a', { href: u, download: nom }); root.appendChild(a); a.click(); setTimeout(function () { a.remove(); URL.revokeObjectURL(u); }, 1000); }
+  function importerArticles() {
+    var I = window.CasaImportArticles;
+    if (!I) { toast('Import indisponible : rechargez la page', true); return; }
+    var arr = S.work, st = { liste: [], busy: false, prog: '', err: '', publier: false, interactif: true, ouverts: {} };
+    var m = E('div', { class: 'cba-modal cba-imp-modal', onclick: function (e) { if (e.target === m && !st.busy) fermer(); } });
+    var box = E('div', { class: 'cba-imp' });
+    var fermer = function () { st.liste.forEach(function (br) { br.images.forEach(function (im) { if (im._url && /^blob:/.test(im._url)) URL.revokeObjectURL(im._url); }); }); m.remove(); };
+    var dejaLa = function (a) {
+      var nt = slug(a.title || ''), i = -1;
+      arr.some(function (x, k) { if (x && ((a.id && x.id === a.id) || (nt && nt !== 'image' && slug(x.title || '') === nt))) { i = k; return true; } return false; });
+      return i;
+    };
+    var lancer = function (entree) {
+      st.busy = true; st.err = ''; st.prog = 'Lecture…'; dessiner();
+      jetonAdmin().then(function (j) {
+        return I.lire(entree, { jeton: j, progres: function (t) { st.prog = t + '…'; progTxt.textContent = st.prog; } }).then(function (l) {
+          l.forEach(function (br) {
+            br.jeton = j; br.options = { interactif: st.interactif }; br.choisi = true; br.cible = dejaLa(br.article);
+            if (!br.dejaAuFormat && br.article.author === 'La rédaction') br.article.author = (window.CasaSite && window.CasaSite.state && window.CasaSite.state.name) || 'La rédaction';
+          });
+          st.liste = st.liste.concat(l); st.busy = false; st.prog = ''; dessiner();
+          var n = l.length; toast(n + ' article' + (n > 1 ? 's' : '') + ' prêt' + (n > 1 ? 's' : '') + ' : relisez puis importez');
+        });
+      }).catch(function (e) { st.busy = false; st.prog = ''; st.err = (e && e.message) || 'Lecture impossible'; dessiner(); });
+    };
+    var fichier = E('input', { type: 'file', multiple: true, style: 'display:none', accept: '.docx,.pdf,.html,.htm,.md,.markdown,.txt,.json,.js,.xlsx,.xls,.ods,.csv,.tsv,image/*', onchange: function (e) { var f = Array.prototype.slice.call(e.target.files || []); e.target.value = ''; if (f.length) lancer(f); } });
+    var progTxt = E('span', {});
+    var resume = function (br) {
+      var c = { p: 0, g: 0, t: 0, v: 0 };
+      br.images.forEach(function (im) { if (im.graph) c.g++; else if (im.table) c.t++; else c.p++; });
+      c.v = (String(br.article.body || '').match(/#video=/g) || []).length;
+      var mots = String(br.article.body || '').replace(/!\[[^\]]*\]\([^)]*\)/g, '').split(/\s+/).filter(Boolean).length;
+      return [mots + ' mots', c.p ? c.p + ' photo' + (c.p > 1 ? 's' : '') : '', c.g ? c.g + ' graphique' + (c.g > 1 ? 's' : '') : '', c.t ? c.t + ' tableau' + (c.t > 1 ? 'x' : '') : '', c.v ? c.v + ' vidéo' + (c.v > 1 ? 's' : '') : ''].filter(Boolean).join(' · ');
+    };
+    // PDF : capturer une zone d'une page (graphique dessiné, tableau, infographie) et l'ajouter en image
+    var capturer = function (br) {
+      var n = br.pdf.n, p = n === 1 ? 1 : Number(prompt('Numéro de la page où se trouve le graphique ou le tableau (1 à ' + n + ') :', '1'));
+      if (!p || p < 1 || p > n) return;
+      toast('Page ' + p + ' en préparation…');
+      I.pageEnImage(br, p).then(function (f) { return cropImage(f, { file: f, ratio: 'orig' }); }).then(function (c) {
+        if (!c) return;
+        br.images.push({ blob: c, alt: 'Graphique de la page ' + p });
+        br.article.body = String(br.article.body || '').replace(/\s*$/, '') + '\n\n![Graphique](import:' + (br.images.length - 1) + ')';
+        toast('Zone ajoutée à la fin du texte : déplacez-la ensuite avec ↑ ↓ dans l’éditeur'); dessiner();
+      }, err);
+    };
+    var carte = function (br, idx) {
+      var a = br.article, ap = I.apercu(br);
+      var ch = function (k, label, opts) { opts = opts || {}; var inp = opts.long ? E('textarea', { class: 'cba-in', rows: '2', value: a[k] || '' }) : E('input', { class: 'cba-in', value: a[k] || '', type: opts.type || 'text' }); inp.addEventListener('input', function () { a[k] = inp.value; }); return E('label', { class: 'cba-imp-ch' + (opts.court ? ' court' : '') }, E('span', {}, label), inp); };
+      var sports = SPORTS.concat(a.sport && SPORTS.indexOf(a.sport) < 0 ? [a.sport] : []);
+      var sportSel = E('select', { class: 'cba-in', onchange: function (e) { a.sport = e.target.value; } }, sports.map(function (s) { return E('option', { value: s, selected: a.sport === s || null }, s); }));
+      var cibleSel = E('select', { class: 'cba-in', onchange: function (e) { br.cible = Number(e.target.value); dessiner(); } },
+        E('option', { value: '-1', selected: br.cible < 0 || null }, 'Nouvel article'),
+        arr.map(function (x, k) { return x && x.title ? E('option', { value: String(k), selected: br.cible === k || null }, 'Mettre à jour : ' + String(x.title).slice(0, 70)) : null; }));
+      var ouvert = !!st.ouverts[idx];
+      return E('div', { class: 'cba-imp-carte' + (br.choisi ? '' : ' off') },
+        E('div', { class: 'cba-imp-tete' },
+          E('label', { class: 'cba-imp-coche' }, E('input', { type: 'checkbox', checked: br.choisi || null, onchange: function (e) { br.choisi = e.target.checked; dessiner(); } }), E('span', { class: 'cba-l' }, 'Importer')),
+          ap.img ? E('img', { src: ap.img.split('#')[0], alt: '', class: 'cba-imp-vign' }) : E('span', { class: 'cba-imp-vign vide' }, 'Sans photo'),
+          E('div', { class: 'grow' }, E('strong', {}, a.title || '(sans titre)'), E('span', { class: 'm' }, (br.source || '') + ' · ' + resume(br)))),
+        (br.notes || []).length ? E('ul', { class: 'cba-imp-notes' }, br.notes.map(function (t) { return E('li', {}, t); })) : null,
+        E('div', { class: 'cba-imp-grille' },
+          ch('title', 'Titre'), ch('dek', 'Chapeau', { long: true }),
+          E('label', { class: 'cba-imp-ch court' }, E('span', {}, 'Discipline'), sportSel), ch('tag', 'Rubrique', { court: true }), ch('date', 'Date affichée', { court: true }), ch('author', 'Signature', { court: true }),
+          E('label', { class: 'cba-imp-ch court' }, E('span', {}, 'Accès'), E('select', { class: 'cba-in', onchange: function (e) { a.premium = e.target.value === '1'; } }, E('option', { value: '0', selected: !a.premium || null }, 'Gratuit'), E('option', { value: '1', selected: a.premium || null }, 'Abonnés BE+'))),
+          E('label', { class: 'cba-imp-ch' }, E('span', {}, 'Où le ranger'), cibleSel)),
+        br.cible >= 0 ? E('p', { class: 'cba-sub', style: 'margin:.3rem 0 0' }, 'L’article existant garde son adresse et sa date de création ; son contenu est remplacé par celui-ci.') : null,
+        E('div', { class: 'cba-row', style: 'margin-top:.5rem' },
+          E('button', { type: 'button', class: 'cba-btn sm', 'aria-expanded': String(ouvert), onclick: function () { st.ouverts[idx] = !ouvert; dessiner(); } }, ouvert ? 'Fermer l’aperçu' : 'Aperçu de l’article'),
+          br.pdf ? E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { capturer(br); } }, '＋ Capturer un graphique d’une page') : null,
+          E('button', { type: 'button', class: 'cba-btn sm dan', onclick: function () { st.liste.splice(idx, 1); dessiner(); } }, 'Retirer')),
+        ouvert ? preview(ap) : null);
+    };
+    var importer = function () {
+      var choisis = st.liste.filter(function (br) { return br.choisi; });
+      if (!choisis.length) { toast('Cochez au moins un article', true); return; }
+      if (st.publier && !confirm('Publier ' + choisis.length + ' article' + (choisis.length > 1 ? 's' : '') + ' tout de suite, visible' + (choisis.length > 1 ? 's' : '') + ' par tous les visiteurs ?')) return;
+      st.busy = true; dessiner();
+      var chaine = Promise.resolve(), faits = 0, distantes = 0;
+      choisis.forEach(function (br, n) {
+        chaine = chaine.then(function () {
+          br.options = { interactif: st.interactif };
+          return I.finaliser(br, uploadFile, function (t) { progTxt.textContent = 'Article ' + (n + 1) + ' / ' + choisis.length + ' · ' + t + '…'; }).then(function (fin) {
+            distantes += fin._imagesDistantes || 0; delete fin._imagesDistantes;
+            var base = br.dejaAuFormat ? Object.assign(clone(TEMPLATES.CASA_ARTICLES), fin) : newArticle('article', fin);
+            base.read = fin.read || readTime(base.body); if (!base.date) base.date = dayLabel(); base.brouillon = !st.publier; if (st.publier) base.publierLe = '';
+            var cible = br.cible >= 0 && arr[br.cible] ? br.cible : -1;
+            if (cible >= 0) { var ancien = arr[cible]; base.id = ancien.id; if (ancien.creeLe) base.creeLe = ancien.creeLe; arr[cible] = base; }
+            else { if (base.id && arr.some(function (x) { return x && x.id === base.id; })) base.id = ''; arr.unshift(base); st.liste.forEach(function (o) { if (o.cible >= 0) o.cible++; }); }
+            faits++;
+          });
+        });
+      });
+      chaine.then(function () {
+        st.busy = false; fermer(); S.art = null; mark(); render(); body.scrollTop = 0;
+        if (distantes) toast(distantes + ' photo' + (distantes > 1 ? 's restent' : ' reste') + ' hébergée' + (distantes > 1 ? 's' : '') + ' sur l’autre site : remplacez-la si vous n’avez pas le droit de l’utiliser', true);
+        if (st.publier) save(); else setTimeout(function () { toast(faits + ' article' + (faits > 1 ? 's' : '') + ' ajouté' + (faits > 1 ? 's' : '') + ' en brouillon : relisez-les, puis « Enregistrer et publier »'); }, distantes ? 3900 : 0);
+      }, function (e) { st.busy = false; dessiner(); err(e); });
+    };
+    function dessiner() {
+      box.textContent = '';
+      var zone = E('div', { class: 'cba-imp-zone', tabindex: '0', role: 'button', 'aria-label': 'Choisir des fichiers à importer', onclick: function () { if (!st.busy) fichier.click(); }, onkeydown: function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fichier.click(); } } },
+        E('strong', {}, st.busy ? (st.prog || 'Lecture…') : 'Déposez vos fichiers ici ou touchez pour les choisir'),
+        E('span', {}, 'Word (.docx), PDF, page web enregistrée (.html), Markdown ou texte, tableur (graphique + tableau), photos, export d’articles (.json). Plusieurs fichiers à la fois : un article par document.'));
+      zone.addEventListener('dragover', function (e) { e.preventDefault(); zone.classList.add('on'); });
+      zone.addEventListener('dragleave', function () { zone.classList.remove('on'); });
+      zone.addEventListener('drop', function (e) { e.preventDefault(); zone.classList.remove('on'); var f = Array.prototype.slice.call((e.dataTransfer && e.dataTransfer.files) || []); if (f.length && !st.busy) lancer(f); });
+      var lien = E('input', { class: 'cba-in', type: 'url', placeholder: 'https://… adresse d’un article en ligne (ancien site, club, ligue)', 'aria-label': 'Adresse de la page à importer', style: 'flex:1 1 260px' });
+      var colle = E('textarea', { class: 'cba-in', rows: '4', placeholder: 'Collez ici le contenu d’une page ou d’un document (Ctrl+A, Ctrl+C sur la page, puis Ctrl+V ici) : intertitres, listes, photos et tableaux sont repris.', 'aria-label': 'Texte ou page à coller' });
+      var collage = null;
+      colle.addEventListener('paste', function (e) { var cd = e.clipboardData; if (!cd) return; var h = cd.getData('text/html'); if (h) { collage = { html: h, texte: cd.getData('text/plain') }; } });
+      var opts = E('div', { class: 'cba-imp-opts' },
+        E('label', { class: 'cba-radio' }, E('input', { type: 'checkbox', checked: st.interactif || null, onchange: function (e) { st.interactif = e.target.checked; st.liste.forEach(function (br) { br.options = { interactif: st.interactif }; }); dessiner(); } }), 'Graphiques et tableaux interactifs (survol des valeurs, tri, choix Barres / Courbe / Chiffres)'),
+        E('label', { class: 'cba-radio' }, E('input', { type: 'radio', name: 'cba-imp-pub', checked: !st.publier || null, onchange: function () { st.publier = false; dessiner(); } }), 'Ajouter en brouillon pour relire'),
+        E('label', { class: 'cba-radio' }, E('input', { type: 'radio', name: 'cba-imp-pub', checked: st.publier || null, onchange: function () { st.publier = true; dessiner(); } }), 'Publier tout de suite'));
+      var nb = st.liste.filter(function (br) { return br.choisi; }).length;
+      add(box, [
+        E('div', { class: 'cba-row', style: 'justify-content:space-between;align-items:flex-start' },
+          E('div', {}, E('h2', { style: 'margin:0' }, 'Importer des articles'), E('p', { class: 'cba-sub', style: 'margin:.2rem 0 0' }, 'Titre, chapeau, discipline, date, photos, graphiques, tableaux et vidéos sont repris automatiquement. Vous relisez avant de valider.')),
+          E('button', { type: 'button', class: 'cba-btn sm', disabled: st.busy || null, onclick: fermer }, 'Fermer')),
+        zone, fichier,
+        E('div', { class: 'cba-row', style: 'margin-top:.6rem' }, lien, E('button', { type: 'button', class: 'cba-btn', disabled: st.busy || null, onclick: function () { if (!lien.value.trim()) { lien.focus(); return; } lancer({ url: lien.value.trim() }); } }, 'Lire la page')),
+        E('details', { class: 'cba-imp-det' }, E('summary', {}, 'Coller un texte ou une page'), colle, E('div', { class: 'cba-row', style: 'margin-top:.4rem' }, E('button', { type: 'button', class: 'cba-btn', disabled: st.busy || null, onclick: function () { var t = colle.value.trim(); if (!t && !collage) { colle.focus(); return; } lancer(collage && collage.html ? collage : { texte: t }); collage = null; } }, 'Mettre en page'))),
+        E('details', { class: 'cba-imp-det' }, E('summary', {}, 'Format JSON (plusieurs articles, graphiques et tableaux décrits par leurs chiffres)'),
+          E('p', { class: 'cba-sub' }, 'Un fichier .json avec une liste « articles ». Les champs sont ceux du site (title, dek, sport, tag, date, premium, img, body…). Dans le texte, ![légende](graphique:1) et ![légende](tableau:1) placent les éléments des listes « graphiques » et « tableaux » ; une adresse YouTube, Vimeo ou Dailymotion seule sur sa ligne devient un lecteur vidéo. Un article avec le même identifiant ou le même titre qu’un article existant le met à jour.'),
+          E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { telecharger('modele-articles-casabesports.json', JSON.stringify(MODELE_JSON, null, 2)); } }, 'Télécharger le modèle JSON'),
+          E('button', { type: 'button', class: 'cba-btn sm', style: 'margin-left:.4rem', onclick: function () { telecharger('articles-casabesports-' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify({ articles: arr }, null, 2)); } }, 'Exporter tous les articles')),
+        st.err ? E('p', { class: 'cba-imp-err', role: 'alert' }, st.err) : null,
+        st.busy && st.liste.length ? E('p', { class: 'cba-sub' }, progTxt) : null,
+        st.liste.length ? [E('h3', { style: 'margin:1rem 0 .4rem' }, st.liste.length + ' article' + (st.liste.length > 1 ? 's' : '') + ' à relire'), st.liste.map(carte), opts,
+          E('div', { class: 'cba-row cba-imp-pied' }, E('button', { type: 'button', class: 'cba-btn pri', disabled: st.busy || !nb || null, onclick: importer }, st.busy ? 'Import en cours…' : (st.publier ? 'Importer et publier ' : 'Importer ') + nb + ' article' + (nb > 1 ? 's' : '')), st.busy ? progTxt : null)] : null
+      ]);
+      if (st.busy && !st.liste.length) progTxt.textContent = st.prog;
+    }
+    dessiner();
+    add(m, box); root.appendChild(m);
+  }
+  // Graphique ou tableau à partir de chiffres collés (Excel, Google Sheets, texte) : image + version interactive sur la page
+  function graphiqueModal(cb) {
+    var I = window.CasaImportArticles;
+    if (!I) { toast('Outil indisponible : rechargez la page', true); return; }
+    var st = { type: 'auto', titre: '', texte: 'Journée\tPour\tContre\nJ1\t2\t1\nJ2\t1\t1\nJ3\t3\t0', url: '', interactif: true };
+    var m = E('div', { class: 'cba-modal', onclick: function (e) { if (e.target === m) fin(); } });
+    var box = E('div', {}), img = E('img', { alt: 'Aperçu', style: 'width:100%;height:auto;border:1px solid var(--line,#ddd);background:#fff;margin-top:.6rem' }), info = E('p', { class: 'cba-sub' });
+    var fin = function () { if (st.url) URL.revokeObjectURL(st.url); m.remove(); };
+    var spec = function () {
+      if (st.type === 'tableau') { var l = st.texte.split('\n').filter(function (x) { return x.trim(); }).map(function (x) { return x.split(/\t|;/).map(function (c) { return c.trim(); }); }); return l.length ? { table: l } : null; }
+      var s = I.lireDonnees(st.texte, st.titre, st.type === 'auto' ? null : st.type); return s ? { graph: s } : null;
+    };
+    var maj = function () {
+      var s = spec(); if (!s) { info.textContent = 'Collez au moins deux lignes : 1re colonne = libellés, colonnes suivantes = nombres (1re ligne = noms des séries).'; img.removeAttribute('src'); return; }
+      info.textContent = s.graph ? 'Graphique ' + ({ barres: 'en barres', barresH: 'en barres horizontales', courbe: 'en courbe', anneau: 'en anneau' })[s.graph.type] + ' · ' + s.graph.series.length + ' série' + (s.graph.series.length > 1 ? 's' : '') + ' · ' + s.graph.categories.length + ' valeurs' : 'Tableau de ' + s.table.length + ' lignes';
+      (s.graph ? I.graphique(s.graph) : I.tableau(s.table, st.titre)).then(function (b) { if (st.url) URL.revokeObjectURL(st.url); st.url = URL.createObjectURL(b); img.src = st.url; st.blob = b; st.spec = s; });
+    };
+    var ta = E('textarea', { class: 'cba-in', rows: '7', value: st.texte, style: 'font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px', 'aria-label': 'Chiffres du graphique', oninput: function (e) { st.texte = e.target.value; clearTimeout(ta._t); ta._t = setTimeout(maj, 300); } });
+    var types = E('div', { class: 'cba-row' }, [['auto', 'Automatique'], ['barres', 'Barres'], ['barresH', 'Barres horizontales'], ['courbe', 'Courbe'], ['anneau', 'Anneau'], ['tableau', 'Tableau']].map(function (t) { return E('button', { type: 'button', class: 'cba-chip', 'aria-pressed': String(st.type === t[0]), onclick: function (e) { st.type = t[0]; Array.prototype.forEach.call(types.children, function (b) { b.setAttribute('aria-pressed', 'false'); }); e.currentTarget.setAttribute('aria-pressed', 'true'); maj(); } }, t[1]); }));
+    add(box, [E('h2', { style: 'margin-top:0' }, 'Ajouter un graphique ou un tableau'),
+      E('p', { class: 'cba-sub' }, 'Copiez les cellules depuis Excel ou Google Sheets et collez-les ici. 1re colonne = libellés, colonnes suivantes = nombres, 1re ligne = noms des séries.'),
+      E('label', { class: 'cba-lbl' }, 'Titre'), E('input', { class: 'cba-in', placeholder: 'Ex. : Buts marqués par journée', oninput: function (e) { st.titre = e.target.value; clearTimeout(ta._t); ta._t = setTimeout(maj, 300); } }),
+      E('label', { class: 'cba-lbl' }, 'Chiffres'), ta, E('label', { class: 'cba-lbl' }, 'Forme'), types,
+      E('label', { class: 'cba-radio', style: 'margin-top:.5rem' }, E('input', { type: 'checkbox', checked: true, onchange: function (e) { st.interactif = e.target.checked; } }), 'Interactif sur la page de l’article (valeurs au survol, options Barres / Courbe / Chiffres, tri du tableau)'),
+      info, img,
+      E('div', { class: 'cba-row', style: 'margin-top:.7rem' },
+        E('button', { type: 'button', class: 'cba-btn pri', onclick: function () {
+          if (!st.blob || !st.spec) { toast('Collez d’abord des chiffres', true); return; }
+          var s = st.spec, alt = st.titre || (s.graph ? 'Graphique' : 'Tableau');
+          toast('Envoi du graphique…');
+          uploadFile(new File([st.blob], (s.graph ? 'graphique' : 'tableau') + '.png', { type: 'image/png' })).then(function (u) {
+            var I2 = window.CasaInteractifs, frag = st.interactif && I2 ? (s.graph ? '#graphique=' + I2.coder(s.graph) : '#tableau=' + I2.coder({ titre: st.titre, lignes: s.table })) : '';
+            fin(); cb(u + frag, alt.replace(/[\[\]()\n]/g, ' ').slice(0, 300));
+          }, err);
+        } }, 'Insérer dans le texte'),
+        E('button', { type: 'button', class: 'cba-btn', onclick: fin }, 'Annuler'))]);
+    add(m, box); root.appendChild(m); maj();
+  }
+  // Vidéo YouTube, Vimeo ou Dailymotion : vignette dans le texte, lecteur sur la page de l'article
+  function videoLigne(cb) {
+    var u = prompt('Adresse de la vidéo (YouTube, Vimeo ou Dailymotion) :', '');
+    if (!u) return;
+    var iv = window.CasaInteractifs && window.CasaInteractifs.imageVideo(u.trim());
+    if (!iv) { toast('Adresse non reconnue : copiez le lien de partage de la vidéo YouTube, Vimeo ou Dailymotion', true); return; }
+    var leg = prompt('Légende de la vidéo (facultatif) :', '') || 'Vidéo';
+    cb('![' + leg.replace(/[\[\]()\n]/g, ' ').trim() + '](' + iv + ')');
+  }
   function viewArticleList() {
     var arr = S.work;
     var start = function (a) { arr.unshift(a); S.art = 0; S.artMode = 'write'; mark(); render(); body.scrollTop = 0; };
@@ -4218,6 +4429,7 @@
       E('div', { class: 'cba-row', style: 'margin-bottom:.8rem' },
         E('button', { type: 'button', class: 'cba-btn pri', onclick: function () { pickFormat(start); } }, '+ Rédiger un article'),
         window.CasaRedacIA ? E('button', { type: 'button', class: 'cba-btn cba-btn-ia', onclick: function () { redigerIA(start); } }, '✦ Rédiger avec l’IA') : null,
+        E('button', { type: 'button', class: 'cba-btn', title: 'Word, PDF, page web, tableur, photos ou JSON : tout est repris, graphiques et images compris', onclick: importerArticles }, '⇪ Importer des articles'),
         E('span', { style: 'color:var(--muted,#666);font-size:13px' }, arr.length + ' article' + (arr.length > 1 ? 's' : '') + ' ajouté' + (arr.length > 1 ? 's' : '') + ' · le plus récent en premier')),
       arr.length ? E('div', { class: 'cba-list', style: 'max-height:none' }, arr.map(function (a, i) {
         var st = artStatus(a || {});
@@ -4393,6 +4605,8 @@
     var bar = E('div', { class: 'cba-row cba-tbar' }, tools.map(function (t) { return E('button', { type: 'button', class: 'cba-btn sm', onmousedown: keep, onclick: function () { insertAt(ta, a, t[1], t[2]); upd(); } }, t[0]); }),
       E('button', { type: 'button', class: 'cba-btn sm pri', onmousedown: keep, onclick: bodyImg }, '+ Photo dans le texte'),
       E('button', { type: 'button', class: 'cba-btn sm', onmousedown: keep, onclick: function () { pickImage(function (u) { insertAt(ta, a, bloc('![](' + u + ')')); upd(); }); } }, 'Photo de la bibliothèque'),
+      E('button', { type: 'button', class: 'cba-btn sm', onmousedown: keep, title: 'Graphique ou tableau à partir de chiffres collés depuis Excel', onclick: function () { var p0 = ta.selectionStart; graphiqueModal(function (u, alt) { try { ta.setSelectionRange(p0, p0); } catch (e) {} insertAt(ta, a, bloc('![' + alt + '](' + u + ')')); upd(); toast('Graphique ajouté'); }); } }, 'Graphique'),
+      E('button', { type: 'button', class: 'cba-btn sm', onmousedown: keep, title: 'Lecteur vidéo YouTube, Vimeo ou Dailymotion', onclick: function () { videoLigne(function (l) { insertAt(ta, a, bloc(l)); upd(); }); } }, 'Vidéo'),
       E('button', { type: 'button', class: 'cba-btn sm', onmousedown: keep, title: 'Annule la dernière modification du texte', onclick: function () { ta.focus(); var ok = false; try { ok = document.execCommand('undo'); } catch (e) {} if (!ok) toast('Rien à annuler', true); } }, '↶ Annuler'),
       E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { var f = fmtOf(a.format); if (!f[4]) return; if (a.body && !confirm('Ajouter le plan « ' + f[1] + ' » à la fin du texte ?')) return; ta.setSelectionRange(ta.value.length, ta.value.length); insertAt(ta, a, (a.body ? '\n\n' : '') + f[4]); upd(); } }, 'Insérer le plan du format'));
     upd();
@@ -6144,6 +6358,7 @@
       '« Aperçu sur le site » montre la page telle que les visiteurs la verront, sans rien publier (« Revenir à l’édition » pour continuer). « Enregistrer le brouillon » garde votre travail sur cet appareil, sans le publier ; « Enregistrer et publier » le met en ligne pour tout le monde.',
       'Vos changements sont aussi gardés automatiquement en brouillon sur cet appareil : en revenant sur la section, « Reprendre le brouillon ». « Annuler les modifications » revient à la dernière version publiée, « Version d’origine » efface vos changements de la section et rétablit le fichier du dépôt GitHub.',
       'Écrire un article : Articles › Modifier › « + Rédiger un article », choisissez un format (article, brève, compte rendu, portrait, interview…). Brouillon, en ligne tout de suite ou programmé à une date. Les articles de la Rédaction quotidienne s’ajoutent aux vôtres.',
+      'Importer des articles : Articles › Modifier › « ⇪ Importer des articles ». Déposez un ou plusieurs fichiers (Word .docx, PDF, page web enregistrée, Markdown, tableur, photos, export .json), collez l’adresse d’un article en ligne ou collez le texte d’une page. Titre, chapeau, discipline, date, photos, graphiques Word, tableaux et vidéos sont repris ; un PDF permet de capturer un graphique dessiné. Chaque article se relit dans l’aperçu, peut mettre à jour un article existant (même titre ou identifiant), puis part en brouillon ou en ligne. Graphiques et tableaux deviennent interactifs sur la page (valeurs au survol, Barres / Courbe / Chiffres, tri). Dans l’éditeur, « Graphique » crée un graphique depuis des chiffres collés d’Excel et « Vidéo » ajoute un lecteur YouTube, Vimeo ou Dailymotion.',
       'Dans La Gazette, le bouton « Modifier cette page » ouvre directement la bonne page ici.'] },
     { t: 'Vidéos et podcast', tab: 'content', sec: 'CASA_VIDEOS', btn: 'Ouvrir les vidéos', p: [
       'Contenus du site › Vidéos › « + Ajouter une vidéo » : envoyez un fichier .mp4 (50 Mo maximum) depuis l’ordinateur ou le téléphone, ou collez un lien YouTube, Vimeo, Dailymotion, Facebook, Instagram, TikTok… Vérifiez le titre puis « Enregistrer et publier ».',
