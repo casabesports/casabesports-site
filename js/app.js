@@ -3002,7 +3002,7 @@ class Component extends DCLogic {
       toggle: () => this.setState({ creaOpen: !s.creaOpen }), onFile: (e) => { const f = e.target.files && e.target.files[0]; try { e.target.value = ''; } catch (er) {} this.creaImport(f); },
       msg: s.creaMsg || '', items: creaItems, empty: !creaItems.length, emptyText: 'Aucun article de l’Atelier pour l’instant : importez un pack exporté par l’Atelier › Studio Boutique.',
       lead: 'Visible par vous seul (administrateur)',
-      help: creaOn ? 'Importez le pack (.casa-boutique.json) exporté par l’Atelier, Studio Boutique › Exporter › Pack boutique. Les photos sont envoyées en ligne et l’article apparaît aussitôt dans la collection « Créations Casa » du site et de l’application, pour tous les visiteurs. « Retirer » le masque sans le supprimer.' : 'Dans l’Atelier, Studio Boutique › Exporter › Pack boutique crée un fichier .casa-boutique.json : importez-le ici. Sans connexion à la base, les articles importés restent sur cet appareil.' };
+      help: creaOn ? 'Importez le pack (.casa-boutique.json) exporté par l’Atelier, Studio Boutique › Exporter › Pack boutique, ou n’importe quel fichier JSON d’articles (liste de produits, export Shopify ou WooCommerce, un seul article) : les champs nom, prix, image, description, tailles et couleurs sont reconnus, et un article sans photo reçoit l’image par défaut. Les photos sont envoyées en ligne et l’article apparaît aussitôt dans la collection « Créations Casa » du site et de l’application, pour tous les visiteurs. « Retirer » le masque sans le supprimer.' : 'Dans l’Atelier, Studio Boutique › Exporter › Pack boutique crée un fichier .casa-boutique.json : importez-le ici. Sans connexion à la base, les articles importés restent sur cet appareil.' };
     // fiche produit
     const curPr = X.products.find((p) => p.id === s.productId) || X.products[0] || EMPTY_PROD;
     const ci = Math.min(s.color, curPr.colors.length - 1);
@@ -5240,16 +5240,90 @@ class Component extends DCLogic {
     this._crea = (list || []).map((p) => this.creaNorm(p)).filter((p) => p.id && p.img); this._m = null;
     const X = this.more(); this.setState({ creaN: (this.state.creaN || 0) + 1, cart: this.state.cart.filter((l) => X.products.some((p) => p.id === l.id)) });
   }
+  // Lecture tolérante d’un fichier JSON : pack de l’Atelier, liste d’articles, export Shopify/WooCommerce, un seul article,
+  // JSON Lines, commentaires, virgules en trop, « window.X = […] ». Renvoie null si illisible, sinon la liste des articles trouvés.
+  creaParse(txt) {
+    let t = String(txt == null ? '' : txt).replace(/^\uFEFF/, '').trim();
+    const essai = (x) => { try { return { v: JSON.parse(x) }; } catch (e) { return null; } };
+    let r = essai(t);
+    if (!r) {
+      // retire commentaires, affectation JS, point-virgule final et virgules en trop
+      const n = t.replace(/^\s*\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^[^\[{]*?=\s*/, '').replace(/;\s*$/, '').replace(/,\s*([\]}])/g, '$1').trim();
+      r = essai(n);
+      if (!r) { const lignes = t.split(/\r?\n/).map((l) => l.trim()).filter(Boolean).map(essai); if (lignes.length && lignes.every(Boolean)) r = { v: lignes.map((x) => x.v) }; }
+      if (!r) { const a = n.indexOf('['), b = n.lastIndexOf(']'), c = n.indexOf('{'), d = n.lastIndexOf('}'); r = (a >= 0 && b > a && (c < 0 || a < c) ? essai(n.slice(a, b + 1)) : null) || (c >= 0 && d > c ? essai(n.slice(c, d + 1)) : null); }
+    }
+    if (!r) return null;
+    let j = r.v; if (typeof j === 'string') { const k = essai(j); if (k) j = k.v; }
+    const isObj = (o) => o && typeof o === 'object' && !Array.isArray(o);
+    const NOM = ['name', 'nom', 'title', 'titre', 'libelle', 'libellé', 'label', 'designation', 'désignation', 'produit', 'product', 'article'];
+    const aDuNom = (o) => isObj(o) && NOM.some((k) => o[k] != null && (typeof o[k] === 'string' || typeof o[k] === 'number' || isObj(o[k])));
+    const PLUS = /^(price|prix|tarif|amount|montant|regular_price|variants|img|image|images|photo|photos|picture|thumbnail|description|desc|body_html|sku)$/i;
+    if (isObj(j) && Array.isArray(j.articles) && j.articles.some(isObj)) return j.articles.filter(isObj).slice(0, 300);
+    // cherche la plus grande liste d’objets qui ressemblent à des articles, à n’importe quelle profondeur
+    let best = null; let bestN = 0;
+    const fouille = (o, prof) => {
+      if (prof > 6 || !o || typeof o !== 'object') return;
+      if (Array.isArray(o)) { const n = o.filter(aDuNom).reduce((t, x) => t + 1 + (Object.keys(x).some((k) => PLUS.test(k)) ? 1000 : 0), 0); if (n > bestN) { bestN = n; best = o.filter(isObj); } o.forEach((x) => fouille(x, prof + 1)); return; }
+      Object.keys(o).forEach((k) => fouille(o[k], prof + 1));
+    };
+    fouille(j, 0);
+    if (best) return best.slice(0, 300);
+    if (aDuNom(j)) return [j];
+    if (isObj(j) && Object.keys(j).length && Object.keys(j).every((k) => aDuNom(j[k]))) return Object.keys(j).map((k) => Object.assign({ id: k }, j[k])).slice(0, 300);
+    if (Array.isArray(j)) return j.filter(isObj).slice(0, 300);
+    return isObj(j) && Object.keys(j).length ? [j] : [];
+  }
+  // Ramène un article de n’importe quel format aux champs de la boutique (name, price, img, gallery, colors, sizes…)
+  creaFromAny(a) {
+    const o = Object.assign({}, a || {});
+    // déjà au format de l’Atelier : on n’y touche pas
+    if (typeof o.name === 'string' && o.name && (typeof o.img === 'string' || Array.isArray(o.imgsByColor)) && isFinite(+o.price) && +o.price > 0) return o;
+    const low = {}; Object.keys(o).forEach((k) => { low[k.toLowerCase()] = o[k]; });
+    const pick = (...ks) => { for (const k of ks) { const v = low[k]; if (v != null && v !== '') return v; } return undefined; };
+    const txt = (v) => (v == null ? '' : typeof v === 'object' ? String(v.fr || v.rendered || v.value || v.text || v.name || '') : String(v));
+    const sansHtml = (v) => txt(v).replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').trim();
+    const num = (v) => { if (v == null) return NaN; if (typeof v === 'number') return v; if (isFinite(+v.amount)) return +v.amount; if (v.value != null) return num(v.value); const m = String(v).replace(/\s/g, '').replace(',', '.').match(/-?\d+(\.\d+)?/); return m ? +m[0] : NaN; };
+    const url = (v) => (typeof v === 'string' ? v.trim() : v && typeof v === 'object' ? String(v.src || v.url || v.href || v.original || v.large || v.medium || v.full || '').trim() : '');
+    const liste = (v) => (Array.isArray(v) ? v : v == null ? [] : typeof v === 'string' ? v.split(/[,;|]/) : [v]);
+    const variants = Array.isArray(low.variants) ? low.variants.filter((x) => x && typeof x === 'object') : [];
+    const p = Object.assign({}, o);
+    p.name = txt(pick('name', 'nom', 'title', 'titre', 'libelle', 'libellé', 'label', 'designation', 'désignation', 'produit', 'product', 'article')).trim();
+    let prix = num(pick('price', 'prix', 'prix_ttc', 'prixttc', 'tarif', 'amount', 'montant', 'regular_price', 'sale_price', 'unit_price', 'unit_amount'));
+    if (!isFinite(prix) && variants.length) prix = num(variants[0].price || variants[0].prix);
+    if (isFinite(prix) && low.unit_amount != null && pick('price', 'prix', 'tarif') == null) prix = num(low.unit_amount) / 100;
+    p.price = isFinite(prix) ? prix : 0;
+    const imgs = []; const ajoute = (v) => liste(v).forEach((x) => { const u = url(x); const v2 = u.replace(/^\/\//, 'https://').replace(/^http:\/\//, 'https://'); if (/^(data:image\/(jpeg|png|webp);base64,|\/media\/boutique\/|https:\/\/|assets\/[\w./-]+$)/.test(v2) && imgs.indexOf(v2) < 0) imgs.push(v2); });
+    ajoute(pick('img', 'image', 'photo', 'picture', 'thumbnail', 'vignette', 'featured_image', 'cover', 'visuel', 'image_url', 'imageurl', 'photo_url'));
+    ajoute(pick('gallery', 'galerie', 'images', 'photos', 'pictures', 'medias', 'media', 'visuels'));
+    if (!(Array.isArray(o.imgsByColor) && o.imgsByColor.length)) { delete p.imgsByColor; p.gallery = imgs.length ? imgs : ['assets/image-par-defaut.jpg']; p.img = p.gallery[0]; }
+    p.desc = sansHtml(pick('desc', 'description', 'descriptif', 'body_html', 'body', 'content', 'contenu', 'details', 'détails', 'texte', 'text'));
+    p.short = sansHtml(pick('short', 'short_description', 'resume', 'résumé', 'subtitle', 'sous_titre', 'sous-titre', 'soustitre', 'accroche', 'tagline'));
+    if (!p.short && p.desc) p.short = p.desc.split(/[.\n]/)[0].slice(0, 80);
+    const ref = pick('id', 'sku', 'ref', 'reference', 'référence', 'slug', 'handle', 'code');
+    p.id = String(ref != null ? ref : (p.name || 'article').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || ('art-' + Date.now())).slice(0, 80);
+    // tailles et couleurs : champs directs, options Shopify ou attributs WooCommerce
+    const opts = (Array.isArray(low.options) ? low.options : []).concat(Array.isArray(low.attributes) ? low.attributes : []).filter((x) => x && typeof x === 'object');
+    const opt = (re) => { const f = opts.find((x) => re.test(String(x.name || x.nom || ''))); return f ? liste(f.values || f.options || f.valeurs).map((v) => txt(v).trim()).filter(Boolean) : []; };
+    let tailles = liste(pick('sizes', 'tailles', 'taille', 'size', 'pointures')).map((v) => txt(v).trim()).filter(Boolean); if (!tailles.length) tailles = opt(/size|taille|pointure/i);
+    p.sizes = tailles.length ? tailles : (Array.isArray(o.sizes) ? o.sizes : null);
+    const coul = liste(pick('colors', 'couleurs', 'couleur', 'color', 'coloris')).concat(low.colors || low.couleurs || low.couleur || low.color || low.coloris ? [] : opt(/colou?r|couleur|coloris/i));
+    if (coul.length) p.colors = coul.map((c) => (c && typeof c === 'object' ? { name: txt(c.name || c.nom || c.label), hex: c.hex || c.code || c.value } : { name: txt(c).trim(), hex: /^#[0-9a-f]{6}$/i.test(String(c).trim()) ? String(c).trim() : '#ffffff' })).filter((c) => c.name || c.hex);
+    const typ = String(pick('type', 'categorie', 'catégorie', 'category', 'product_type') || '').toLowerCase();
+    p.type = /sweat|hood|capuche/.test(typ) ? 'hoodie' : /veste|jacket/.test(typ) ? 'jacket' : /casquette|cap/.test(typ) ? 'cap' : (/^(tee|hoodie|jacket|cap|sweat|polo|short|tote|mug|legging|pant|zip)$/.test(String(o.type || '')) ? o.type : 'tee');
+    if (/rupture|out.?of.?stock|epuise|épuisé/i.test(String(pick('disponibilite', 'disponibilité', 'stock_status', 'availability') || ''))) p.disponibilite = 'rupture';
+    return p;
+  }
   creaImport(file) {
     if (this.state.role !== 'admin') { this.say('Réservé à l’administrateur du site.'); return; }
     if (!file) return; if (file.size > 90e6) { this.setState({ creaMsg: 'Fichier trop lourd.' }); return; }
     const fr = new FileReader();
     fr.onload = () => {
-      let j = null; try { j = JSON.parse(fr.result); } catch (e) { j = null; }
-      const arts = j && j.format === 'casa-boutique' && Array.isArray(j.articles) ? j.articles.slice(0, 60) : null;
-      if (!arts || !arts.length) { this.setState({ creaMsg: 'Ce fichier n’est pas un pack de l’Atelier (.casa-boutique.json).' }); return; }
+      const arts = this.creaParse(fr.result);
+      if (arts === null) { this.setState({ creaMsg: 'Ce fichier n’est pas lisible comme du JSON. Vérifiez qu’il s’ouvre bien dans un éditeur de texte.' }); return; }
+      if (!arts.length) { this.setState({ creaMsg: 'Aucun article trouvé dans ce fichier JSON.' }); return; }
       const now = new Date().toISOString();
-      const propre = (a) => { const p = Object.assign({}, a); delete p.design; delete p.cost; delete p.costNote; p.id = String(p.id || ('art-' + Date.now())).slice(0, 80); p.line = 'atelier'; p.status = 'publie'; p.importedAt = now; return p; };
+      const propre = (a) => { const p = this.creaFromAny(a); delete p.design; delete p.cost; delete p.costNote; p.id = String(p.id || ('art-' + Date.now())).slice(0, 80); p.line = 'atelier'; p.status = 'publie'; p.importedAt = now; return p; };
       if (this.creaOnline()) {
         const prets = []; const errs = [];
         const next = (i) => {

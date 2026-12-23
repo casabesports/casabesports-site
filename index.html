@@ -9837,7 +9837,7 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
         <div class="bn-sect"><span class="bn-etiq">Articles de l’Atelier</span><span class="bn-crea-lead">{{crea.lead}}</span></div>
         <div class="bn-crea-bar">
           <button type="button" class="btn btn-dark" onClick="{{crea.toggle}}" aria-expanded="{{crea.openAria}}">{{crea.toggleLabel}}</button>
-          <label class="btn btn-ghost bn-crea-file">Importer un pack (.json)<input type="file" accept=".json,application/json" onChange="{{crea.onFile}}"></label>
+          <label class="btn btn-ghost bn-crea-file">Importer un pack (.json)<input type="file" accept=".json,application/json,text/json,text/plain,.txt,.js" onChange="{{crea.onFile}}"></label>
           <span class="bn-crea-msg" role="status">{{crea.msg}}</span>
         </div>
         <sc-if value="{{crea.open}}" hint-placeholder-val="{{ false }}">
