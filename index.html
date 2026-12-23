@@ -3468,9 +3468,9 @@ html[data-decor="papier"] .art-txt { font-family: 'Source Serif 4', Georgia, ser
   html:not([data-decor="gazette"]) .art-page .wrap.art-tete { max-width: 1320px !important; padding-top: 2.4rem !important; }
   html:not([data-decor="gazette"]) .art-page .wrap.art-corps,
   html:not([data-decor="gazette"]) .art-page .wrap.art-suite { max-width: 1320px !important; }
-  /* En-tête : grand titre sur toute la largeur, chapô en deux colonnes avec l'auteur */
-  html:not([data-decor="gazette"]) .art-page .art-h1 { font-size: clamp(3.4rem, 5.2vw, 5.6rem) !important; line-height: 1.02; max-width: 22ch; }
-  html:not([data-decor="gazette"]) .art-page .art-dek { font-size: 1.45rem !important; line-height: 1.5 !important; max-width: 46rem; }
+  /* En-tête : grand titre et chapô sur toute la largeur de l'en-tête */
+  html:not([data-decor="gazette"]) .art-page .art-h1 { font-size: clamp(3.4rem, 5.2vw, 5.6rem) !important; line-height: 1.02; max-width: 22ch; margin-left: auto; margin-right: auto; }
+  html:not([data-decor="gazette"]) .art-page .art-dek { font-size: 1.45rem !important; line-height: 1.5 !important; max-width: none; }
   html:not([data-decor="gazette"]) .art-page .sm-title { font-size: clamp(4rem, 10cqi, 7.5rem) !important; }
   /* Signature Marée : en-tête « Une de journal » (clair, centré, filets fins) */
   html:not([data-decor="gazette"]) .art-page .art-tete { text-align: center; }
@@ -3493,7 +3493,7 @@ html[data-decor="papier"] .art-txt { font-family: 'Source Serif 4', Georgia, ser
   html:not([data-decor="gazette"]) .art-page .wrap.art-une figure > div { aspect-ratio: auto !important; height: min(82vh, 56vw); }
   html:not([data-decor="gazette"]) .art-page .sm-hero .sm-caption,
   html:not([data-decor="gazette"]) .art-page .wrap.art-une .art-cap { max-width: 1320px; margin-left: auto; margin-right: auto; padding: 0 1.5rem; }
-  html:not([data-decor="gazette"]) .art-page .sm-lead { max-width: 46rem; margin-top: 1.4rem; }
+  html:not([data-decor="gazette"]) .art-page .sm-lead { max-width: none; margin-top: 1.4rem; }
   /* Corps : colonne de repères à gauche (collante), texte à largeur de lecture, photos qui s'élargissent */
   html:not([data-decor="gazette"]) .art-page .wrap.art-corps { display: grid; grid-template-columns: 250px minmax(0, 1fr); column-gap: 4rem; align-items: start; }
   html:not([data-decor="gazette"]) .art-page .art-rail { display: block; position: sticky; top: 96px; padding-top: 1rem; border-top: 2px solid var(--ink); font-size: 15px; }
