@@ -129,6 +129,31 @@
       '@media (max-width:700px){' + B + ' .cbar-dock,#cbar.cbar-full.cbar-lineup.cbar-verre.cbar-blanc .cbar-dock{grid-template-columns:repeat(5,1fr);border-radius:0!important}' + B + ' .cbar-tool{min-height:58px}}' +
       '@media (max-width:560px){' + B + ' .cbar-tabs{display:grid!important;grid-template-columns:repeat(3,1fr)}' + B + ' .cbar-tab{border-bottom:' + LN + '!important}}';
   }
+  // version claire aux couleurs BE+ (posée sur le blanc technique) : brume, bleu nuit (rade), or (soleil), titres League Spartan en capitales
+  function beCss(SP) {
+    var R = '#cbar.cbar-lineup.cbar-verre.cbar-blanc.cbar-be', N = '#10283a', O = '#f2b33d', LN = '1px solid #c5d3d6', P = 'background:#f7faf9;border:' + LN + ';box-shadow:0 1px 0 #fff inset,0 10px 24px rgba(16,40,58,.10)';
+    return R + '{background:linear-gradient(180deg,#eef3f2,#dde7e6);color:' + N + '}' +
+      R + ' .cbar-top{' + P + ';border-bottom:2px solid ' + O + '}' + R + ' .cbar-title{color:' + N + ';font:700 20px/1.05 ' + SP + ';letter-spacing:.06em;text-transform:uppercase}' +
+      R + ' .cbar-sub{color:#5b7183}' + R + ' .cbar-sub b{color:' + N + '}' +
+      R + ' .cbar-close{background:' + N + ';color:#fff;border:0;box-shadow:0 2px 6px rgba(16,40,58,.25)}' +
+      R + ' .cbar-stage{border:' + LN + '}' +
+      R + ' .cbar-dock{' + P + '}' + R + ' .cbar-tool{border-color:#c5d3d6;color:' + N + ';font-weight:600}' + R + ' .cbar-tool i{color:' + N + '}' +
+      R + ' .cbar-tool:hover,' + R + ' .cbar-tool:focus-within{background:#fff}' +
+      R + ' .cbar-tool[aria-pressed=true]{background:' + N + ';color:#fff;box-shadow:inset 0 -3px 0 ' + O + '}' + R + ' .cbar-tool[aria-pressed=true] i{color:' + O + '}' +
+      R + ' .cbar-panel{' + P + ';background-image:linear-gradient(#e6eeed 1px,transparent 1px),linear-gradient(90deg,#e6eeed 1px,transparent 1px);background-size:28px 28px;color:' + N + '}' +
+      R + ' .cbar-tabs{background:#f7faf9;border:' + LN + '}' + R + ' .cbar-tab{border-color:#c5d3d6!important;color:#5b7183;font-weight:600}' +
+      R + ' .cbar-tab[aria-selected=true]{background:' + N + ';color:#fff;box-shadow:inset 0 -3px 0 ' + O + '}' + R + ' .cbar-tab[aria-selected=true] b{background:' + O + ';border-color:' + O + ';color:' + N + '}' +
+      R + ' .cbar-brief{background:' + N + ';border-left:4px solid ' + O + ';box-shadow:0 10px 24px rgba(16,40,58,.22)}' + R + ' .cbar-brief i{color:' + O + ';font-weight:600}' + R + ' .cbar-brief span{color:#c6d3dd}' +
+      R + ' .cbar-lbl{color:' + N + ';font-weight:700}' + R + ' .cbar-lbl::before{content:"";width:10px;height:2px;background:' + O + '}' + R + ' .cbar-lbl::after{background:linear-gradient(90deg,rgba(16,40,58,.25),rgba(16,40,58,0))}' +
+      R + ' .cbar-field>span{color:#5b7183;font-weight:600}' + R + ' .cbar-note{color:#3f5a6e}' + R + ' .cbar-note b,' + R + ' .cbar-note b[style]{color:' + N + '!important}' +
+      R + ' select,' + R + ' input{border-color:#c5d3d6;color:' + N + '}' + R + ' select{background-image:linear-gradient(45deg,transparent 50%,' + N + ' 50%),linear-gradient(135deg,' + N + ' 50%,transparent 50%)}' +
+      R + ' select:focus-visible,' + R + ' input:focus-visible{outline:2px solid ' + O + '}' +
+      R + ' .cbar-btn{border-color:#c5d3d6;color:' + N + '}' + R + ' .cbar-primary,' + R + ' .cbar-primary:hover,' + R + ' .cbar-btn[aria-pressed=true]{background:' + N + ';color:#fff;border-color:' + N + ';box-shadow:inset 0 -2px 0 ' + O + '}' +
+      R + ' .cbar-num{background:' + N + ';color:#fff;border-color:' + N + '}' + R + ' .cbar-pos{color:#5b7183}' +
+      R + ' .cbar-keys div{border-top:2px solid ' + O + '}' + R + ' .cbar-keys b,' + R + ' .cbar-link,' + R + ' .cbar-sheet a,' + R + ' details.cbar-more>summary{color:' + N + '}' +
+      R + ' .cbar-toast{background:' + N + ';color:#fff;border-bottom:2px solid ' + O + '}' +
+      '#cbar.cbar-full.cbar-lineup.cbar-verre.cbar-blanc.cbar-be .cbar-dock{' + P + ';border-top:2px solid ' + O + '}' + '#cbar.cbar-full.cbar-lineup.cbar-verre.cbar-blanc.cbar-be .cbar-tool[aria-pressed=true] i{color:' + O + '}';
+  }
   function injectCss() {
     if (document.getElementById('cbar-css')) return;
     // Thème BE+ : bleu nuit #10283a, or #f2b33d, titres League Spartan (comme le menu Plus, l'admin et À propos)
@@ -285,7 +310,7 @@
       '@media (max-width:560px){#cbar.cbar-lineup .cbar-tabs{display:grid!important;grid-template-columns:repeat(3,1fr);overflow:visible}#cbar.cbar-lineup .cbar-tab{flex:auto;justify-content:center;padding:.35rem .2rem;letter-spacing:.04em;font-size:11px}#cbar.cbar-lineup .cbar-tab span{white-space:normal}}' +
       '#cbar .cbar-drawbar{flex-wrap:wrap;overflow:visible;justify-content:center}' +
       '@media (prefers-reduced-motion:reduce){#cbar *{animation:none!important;transition:none!important}}';
-    css += verreCss(SP) + blancCss(SP);
+    css += verreCss(SP) + blancCss(SP) + beCss(SP);
     document.head.appendChild(el('style', { id: 'cbar-css' }, css));
     // polices de la DA BE+ chargées avant de dessiner maillots, scores et sous-titres sur les toiles 3D
     try { if (document.fonts && document.fonts.load) ['900 32px "League Spartan"', '800 20px "League Spartan"', '700 20px "Barlow Condensed"', '700 20px Mulish'].forEach(function (f) { document.fonts.load(f); }); } catch (e) {}
@@ -1096,10 +1121,10 @@
       } else {
         var depth = 0;
         [[hw + path, 0, L + 2 * mg, Math.PI / 2], [-(hw + path), 0, L + 2 * mg, -Math.PI / 2], [0, hl + path, W + 2 * mg, 0], [0, -(hl + path), W + 2 * mg, Math.PI]].forEach(function (s, i) {
-          var g = stand(K, V, { len: s[2], rows: rows, roof: true, fill: 0.78, seed: 7 + i, aisle: 12, title: o.title, dark: !!o.soir, leds: o.leds, seatA: o.soir ? '#16324a' : o.clair ? '#2a2d31' : null, seatB: o.soir ? '#7a5a1e' : o.clair ? '#b9bdc2' : null, pattern: function (x, r) { return (r + Math.floor((x + 200) / 6)) % 5 === 0; } });
+          var g = stand(K, V, { len: s[2], rows: rows, roof: true, fill: 0.78, seed: 7 + i, aisle: 12, title: o.title, dark: !!o.soir, leds: o.leds, seatA: o.soir ? '#16324a' : o.clair ? '#10283a' : null, seatB: o.soir ? '#7a5a1e' : o.clair ? '#f2b33d' : null, pattern: function (x, r) { return (r + Math.floor((x + 200) / 6)) % 5 === 0; } });
           g.rotation.y = s[3]; g.position.set(s[0], 0, s[1]); depth = g.userData.depth;
         });
-        var bigPad = K.plane(V, padW + 2 * depth + 6, padL + 2 * depth + 6, K.M(o.soir ? '#23292f' : o.clair ? '#b8bbbf' : '#8c8d8a', { roughness: 0.95 }), 0, 0.02, 0, -Math.PI / 2);
+        var bigPad = K.plane(V, padW + 2 * depth + 6, padL + 2 * depth + 6, K.M(o.soir ? '#23292f' : o.clair ? '#b9c6c6' : '#8c8d8a', { roughness: 0.95 }), 0, 0.02, 0, -Math.PI / 2);
         adBoards(K, V, hw - 1, hl - 1, 0.9);
         if (!o.soir && !o.noMasts) [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (q) { res.masts.push(mast(K, V, q[0] * (hw + path + depth + 2), q[1] * (hl + path + depth + 2), 36, 0, 0, res.lamps)); });
         res.roofH = 1.1 + 0.4 * rows + 3.4; res.standD = depth;
@@ -1431,7 +1456,7 @@
       if (!o.soir && !o.noMasts) [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (q) { res.masts.push(mast(K, V, q[0] * (fw + 13), q[1] * (fl + 13), 22, 0, 0, res.lamps)); });
       res.extent = Math.max(fw, fl) + 22;
     }
-    var gc = o.soir ? '#15191e' : o.clair ? '#dcdee0' : '#8c8d8a', G = Math.max(sp.len, 40) * 12; K.plane(V, G, G, K.M(gc, { roughness: 0.95, map: K.tex(groundCanvas(gc, 18, 6), [G / 20, G / 20]) }), 0, -0.03, 0, -Math.PI / 2);
+    var gc = o.soir ? '#15191e' : o.clair ? '#dfe8e6' : '#8c8d8a', G = Math.max(sp.len, 40) * 12; K.plane(V, G, G, K.M(gc, { roughness: 0.95, map: K.tex(groundCanvas(gc, 18, 6), [G / 20, G / 20]) }), 0, -0.03, 0, -Math.PI / 2);
     res.foot = null; return res;
   }
   /* « Soir de match » : grand stade de nuit, pelouse sous la lumière, tribunes dans l'ombre, rampes LED sous les toits.
@@ -1518,7 +1543,7 @@
         skyU.top.value.set('#02050c'); skyU.hor.value.set('#0f2034'); skyU.bot.value.set('#05080d'); scene.fog.color.set('#0f2034').convertSRGBToLinear();
         S.renderer.toneMappingExposure = 1.15; spots.forEach(function (s) { s.intensity = 1.6; s.angle = 0.75; s.penumbra = 0.6; });
       }
-      if (o.clair) { skyU.top.value.set('#cfd8e2'); skyU.hor.value.set('#f4f5f6'); skyU.bot.value.set('#eceeef'); scene.fog.color.set('#f1f2f3').convertSRGBToLinear(); hemi.color.set('#ffffff').convertSRGBToLinear(); hemi.groundColor.set('#9ea3a8').convertSRGBToLinear(); hemi.intensity = 0.55; S.renderer.toneMappingExposure = 0.92; }
+      if (o.clair) { skyU.top.value.set('#c9dbe3'); skyU.hor.value.set('#eef3f2'); skyU.bot.value.set('#e4ecea'); scene.fog.color.set('#eaf0ef').convertSRGBToLinear(); hemi.color.set('#ffffff').convertSRGBToLinear(); hemi.groundColor.set('#9ea3a8').convertSRGBToLinear(); hemi.intensity = 0.55; S.renderer.toneMappingExposure = 0.92; }
       if (o.noShadow && !flood) { hemi.intensity = Math.max(hemi.intensity, 1.1); fill.intensity = 0.6; }
       if (o.indoor && phase !== 'jour') { hallLight = new THREE.PointLight(0xfff6e6, 1.1, 0, 1); hallLight.position.set(0, ext * 0.6, 0); scene.add(hallLight); }
       var hh = Math.round((now.getHours() + now.getMinutes() / 60) * 100) / 100;
@@ -2975,7 +3000,7 @@
     var panel = el('div', { class: 'cbar-panel' }); root.appendChild(panel);
     if (mode === 'photo') { photo(stage, panel); setHint('Cadrez-vous, puis « Prendre la photo »'); return; }
     if (!window.THREE) { setHint('Moteur 3D indisponible'); return; }
-    if (mode === 'lineup') { root.classList.add('cbar-lineup'); root.classList.add('cbar-verre'); if (LS.get('cb-lineup-style', 'blanc') === 'blanc') root.classList.add('cbar-blanc'); }
+    if (mode === 'lineup') { root.classList.add('cbar-lineup'); root.classList.add('cbar-verre'); var lst = LS.get('cb-lineup-style', 'be'); if (lst === 'blanc' || lst === 'be') root.classList.add('cbar-blanc'); if (lst === 'be') root.classList.add('cbar-be'); }
     var S = mode === 'lineup' ? lineup(stage, panel, setHint, data) : mode === 'score' ? scoreboard(stage, panel, setHint, data) : lighthouse(stage, panel);
     st.S = S; loop(S);
     setHint(mode === 'lineup' ? 'Faites glisser un joueur ou le ballon · deux doigts pour zoomer' : 'Faites glisser pour tourner autour');
