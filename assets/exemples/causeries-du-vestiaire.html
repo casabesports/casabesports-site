@@ -1,0 +1,574 @@
+<title>Causeries du Vestiaire</title>
+
+<link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@600;800;900&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--rade:#10283a;--sun:#f2b33d;--herbe:#2f6b4f;--bg:#f1eee7;--surface:#fff;--surface-2:#efebe3;--line:#d6d0c4;--ink:#111;--text:#1c1c1a;--muted:#5e5b53;--danger:#b3261e;--success:#22704a;--bn:'League Spartan',Arial Black,sans-serif;--bc:'Barlow Condensed',Arial Narrow,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,sans-serif}
+.screen{display:none}.screen.on{display:block}
+.hdr{display:flex;align-items:center;gap:1.2rem;background:#000;color:#fff;padding:.7rem 1.4rem}
+.hdr img{height:28px}.hdr nav{display:flex;gap:1.1rem;font:700 13px/1 var(--bn);text-transform:uppercase;letter-spacing:.04em;color:#cfcfcf}
+.hdr nav b{color:#fff;border-bottom:2px solid var(--sun);padding-bottom:3px}
+@media(max-width:700px){.hdr nav{display:none}.hdr{padding:.7rem 1rem;padding-top:2.2rem}}
+.wrap{max-width:1180px;margin:0 auto;padding:1.2rem 1.4rem 2rem}@media(max-width:700px){.wrap{padding:1rem}}
+.k{display:block;font:700 11.5px/1.2 var(--bc);text-transform:uppercase;letter-spacing:.1em;color:var(--sun)}
+.head{display:flex;gap:1rem;align-items:center;background:var(--rade);color:#fff;border-left:4px solid var(--sun);padding:1.1rem 1.2rem;margin-bottom:1rem}
+.logo{width:60px;height:60px;border-radius:50%;background:#fff;color:var(--rade);display:flex;align-items:center;justify-content:center;font:800 20px/1 var(--bn);flex:none}
+.head h1{font:800 clamp(1.5rem,4vw,2.3rem)/1 var(--bn);text-transform:uppercase;margin:.15rem 0}
+.head small{color:rgba(255,255,255,.8)}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);max-width:720px;border:1.5px solid var(--rade);background:#fff;margin:0 0 1rem}
+.tab{min-height:46px;display:flex;align-items:center;justify-content:center;gap:.35rem;font:800 13.5px/1 var(--bn);text-transform:uppercase;letter-spacing:.02em}
+.tab.on{background:var(--rade);color:#fff}.tab .new{background:var(--sun);color:var(--rade);font-size:9.5px;padding:.2rem .3rem .12rem;letter-spacing:.06em}
+@media(max-width:700px){.tab{font-size:11.5px}.tab .new{display:none}}
+.grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:1.2rem;align-items:start}@media(max-width:960px){.grid{grid-template-columns:1fr}}
+.box{background:#fff;border:1px solid var(--line);padding:1rem 1.1rem 1.1rem}
+.box-h{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;justify-content:space-between;margin-bottom:.4rem}
+.box-t{font:800 22px/1.05 var(--bn);text-transform:uppercase;margin:0}.box .k{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;gap:.4rem;min-height:42px;padding:.55rem .95rem .45rem;border:0;background:var(--sun);color:var(--rade);font:800 13px/1 var(--bn);text-transform:uppercase;letter-spacing:.04em}
+.btn.dark{background:var(--rade);color:#fff}.btn.ghost{background:transparent;border:1.5px solid var(--rade);color:var(--rade)}
+.info{margin:0 0 1rem;padding:.65rem .9rem;background:#e6efe9;border-left:3px solid var(--herbe);font-size:13.5px}
+.cz{display:grid;grid-template-columns:58px minmax(0,1fr);gap:.8rem;padding:.85rem 0;border-bottom:1px solid var(--line)}.cz:last-child{border:0}
+.d{align-self:start;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:58px;background:var(--surface-2);border-top:3px solid var(--sun);line-height:1}
+.d i{font:normal 700 10.5px/1 var(--bc);letter-spacing:.1em}.d b{font:800 22px/1.05 var(--bn)}
+.tag{display:inline-block;font:800 10.5px/1 var(--bn);text-transform:uppercase;letter-spacing:.06em;padding:.3rem .4rem .22rem;background:var(--surface-2)}
+.t-pdf{background:var(--rade);color:#fff}.t-mod{background:var(--sun);color:var(--rade)}.t-lock{background:#fff;border:1px solid var(--line);color:var(--muted)}
+.cz-t{font:800 16.5px/1.2 var(--bn);margin:.3rem 0 .15rem}.meta{font-size:13px;color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;gap:.35rem .55rem;align-items:center}
+.lnk{font-weight:700;font-size:13px;text-decoration:underline;text-underline-offset:3px;color:var(--ink)}
+.lue{font-size:12.5px;font-weight:700;color:var(--success)}
+.bar{height:6px;background:var(--surface-2);margin-top:.35rem;max-width:220px}.bar span{display:block;height:100%;background:var(--herbe)}
+.thumb{display:grid;grid-template-columns:86px minmax(0,1fr);gap:.8rem;margin-top:.55rem;align-items:center}
+.mini{aspect-ratio:1/1.414;background:#fff;border:1px solid var(--line);box-shadow:0 2px 6px rgba(0,0,0,.12);padding:6px;display:flex;flex-direction:column;gap:3px}
+.mini .l{height:4px;background:#d9d4c8}.mini .l.s{width:60%}.mini .h{height:12px;background:var(--rade)}
+.side .box+.box{margin-top:1.2rem}
+ul.regles{margin:.3rem 0 0;padding-left:1.1rem;font-size:13.5px}ul.regles li{margin:.25rem 0}
+/* choix */
+.choix{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}@media(max-width:700px){.choix{grid-template-columns:1fr}}
+.opt{background:#fff;border:2px solid var(--line);padding:1.1rem;display:flex;flex-direction:column;gap:.5rem}
+.opt.on{border-color:var(--rade);box-shadow:inset 0 0 0 1px var(--rade)}
+.opt h3{font:800 19px/1.1 var(--bn);text-transform:uppercase;margin:0}.opt p{margin:0;font-size:14px;color:var(--muted)}
+.ico{width:44px;height:44px;background:var(--rade);color:var(--sun);display:flex;align-items:center;justify-content:center}
+.drop{border:2px dashed var(--line);background:var(--surface-2);padding:1rem;text-align:center;font-size:13.5px;color:var(--muted)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:.8rem;margin-top:1rem;padding:1rem;background:#fff;border:1px solid var(--line)}
+.lbl{display:flex;flex-direction:column;gap:.3rem;font-size:13px;font-weight:700}
+.field{min-height:44px;border:1.5px solid var(--line);background:#fff;padding:.55rem .75rem;font:500 14.5px/1.3 Inter,sans-serif;color:var(--text)}
+textarea.field{min-height:70px}
+.check{display:flex;gap:.5rem;align-items:flex-start;font-size:13.5px;grid-column:1/-1}.check span.b{width:20px;height:20px;background:var(--rade);color:#fff;flex:none;display:flex;align-items:center;justify-content:center;font-size:13px}
+.wide{grid-column:1/-1}
+.xi{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:.6rem 1.2rem;margin-top:.7rem}.xk{display:block;font:700 11px/1.2 var(--bc,"Barlow Condensed",sans-serif);letter-spacing:.1em;text-transform:uppercase;color:var(--muted,#5e5b53);margin-bottom:.2rem}
+.xi ul{list-style:none;margin:0;padding:0}.xi li{display:flex;align-items:center;gap:.5rem;min-height:30px;border-bottom:1px solid var(--surface-2,#efebe3);font-size:13.5px;font-weight:600}
+.xi li b{min-width:1.9rem;text-align:center;padding:.22rem .2rem .15rem;background:#10283a;color:#fff;font:800 12.5px/1 "League Spartan",sans-serif}.xi .rem li b{background:var(--surface-2,#efebe3);color:#10283a}
+.xi li em{font-style:normal;font:700 10px/1 "Barlow Condensed",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--muted,#5e5b53)}.xi li i{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:#f2b33d;border:2px solid #10283a;color:#10283a;font:900 11px/1 "League Spartan",sans-serif;font-style:normal}
+/* lecteur pdf */
+.viewer{background:#2a2c30;padding:1rem;display:flex;flex-direction:column;align-items:center;gap:1rem}
+.vbar{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;justify-content:space-between;background:var(--rade);color:#fff;padding:.7rem 1rem}
+.vbar b{font:800 16px/1.2 var(--bn);text-transform:uppercase}.vbar .ctl{display:flex;gap:.4rem;align-items:center;font:700 13px/1 var(--bn)}
+.vbar .ctl span{border:1px solid rgba(255,255,255,.4);padding:.5rem .65rem .4rem}
+.page{width:min(100%,640px);aspect-ratio:1/1.414;background:#fff;box-shadow:0 6px 24px rgba(0,0,0,.4);padding:6% 7%;font-family:Georgia,serif;color:#222;overflow:hidden}
+.page h2{font:900 26px/1 Arial,sans-serif;margin:0 0 .3rem;color:#0b3d2e}.page .s{font:12px Arial;color:#666;border-bottom:2px solid #0b3d2e;padding-bottom:.5rem;margin-bottom:.9rem}
+.page h4{font:700 14px Arial;margin:.9rem 0 .3rem;color:#0b3d2e;text-transform:uppercase}.page p,.page li{font-size:13px;line-height:1.5;margin:.2rem 0}
+.pitch{height:150px;background:linear-gradient(90deg,#3c8a4f 50%,#378048 50%) 0 0/40px 100%;border:2px solid #fff;outline:2px solid #3c8a4f;position:relative;margin:.5rem 0}
+.pitch i{position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;border:2px solid #0b3d2e}
+.pitch u{position:absolute;height:2px;background:#ffd34d;transform-origin:left}
+.dots{display:flex;gap:.4rem}.dots span{width:9px;height:9px;border-radius:50%;background:#666}.dots span.on{background:var(--sun)}
+.vnote{color:#cfd3d8;font-size:12.5px;text-align:center;max-width:640px}
+/* modèle */
+.ed{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:1.2rem;align-items:start}@media(max-width:960px){.ed{grid-template-columns:1fr}}
+.steps{display:flex;gap:.3rem;flex-wrap:wrap;margin-bottom:.8rem}.steps span{font:800 11px/1 var(--bn);text-transform:uppercase;padding:.4rem .5rem .32rem;background:var(--surface-2)}.steps span.on{background:var(--rade);color:#fff}
+.sheet{background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.15);min-height:0;display:flex;flex-direction:column}
+.sh-top{background:var(--rade);color:#fff;padding:1.1rem 1.3rem;border-bottom:5px solid var(--sun);position:relative}
+.sh-top .k{color:var(--sun)}.sh-top h2{font:900 28px/1 var(--bn);text-transform:uppercase;margin:.3rem 0 .2rem}.sh-top small{color:rgba(255,255,255,.8);font-size:12.5px}
+.sh-top .be{position:absolute;right:1.1rem;top:1rem;height:22px}
+.sh-b{padding:1rem 1.3rem;display:grid;grid-template-columns:1fr 1fr;gap:1rem 1.1rem;flex:1;align-content:start}
+.sh-s h5{font:800 12px/1 var(--bn);text-transform:uppercase;letter-spacing:.05em;margin:0 0 .35rem;color:var(--rade);display:flex;gap:.35rem;align-items:center}
+.sh-s h5:before{content:"";width:10px;height:10px;background:var(--sun)}
+.sh-s p,.sh-s li{font-size:12px;line-height:1.45;margin:0}.sh-s ol{margin:0;padding-left:1rem}
+.sh-q{grid-column:1/-1;background:var(--surface-2);border-left:4px solid var(--sun);padding:.6rem .8rem;font:800 16px/1.2 var(--bn);text-transform:uppercase;color:var(--rade)}
+.sh-foot{display:flex;justify-content:space-between;font:700 10px/1 var(--bc);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:.6rem 1.3rem;border-top:1px solid var(--line)}
+.mpitch{grid-column:1/-1;height:120px;background:repeating-linear-gradient(90deg,#2f6b4f 0 30px,#2a6247 30px 60px);position:relative;border:2px solid #fff;outline:1px solid #2f6b4f}
+.mpitch i{position:absolute;width:20px;height:20px;border-radius:50%;background:#fff;color:var(--rade);font:800 9px/20px var(--bn);text-align:center;font-style:normal}
+.mpitch i.g{background:var(--sun)}
+.ex{display:inline-block;background:#fff3d6;color:#6b4a00;font:800 10px/1 var(--bn);text-transform:uppercase;padding:.25rem .4rem;letter-spacing:.06em}
+/* joueur mobile */
+.card{background:#fff;border:1px solid var(--line)}
+.card .sh-top h2{font-size:24px}
+.card .sec{padding:.9rem 1rem;border-bottom:1px solid var(--line)}.card .sec:last-child{border:0}
+.card .sec h5{font:800 13px/1 var(--bn);text-transform:uppercase;margin:0 0 .4rem;color:var(--rade);display:flex;gap:.4rem;align-items:center}.card .sec h5:before{content:"";width:10px;height:10px;background:var(--sun)}
+.card .sec p,.card .sec li{font-size:14.5px;margin:0}.card ol{padding-left:1.1rem;margin:0}
+.vu{display:flex;gap:.6rem;align-items:center;justify-content:space-between;padding:.8rem 1rem;background:var(--rade);color:#fff}
+.vu .btn{min-height:40px}
+.cap{font:700 12px/1.3 var(--bc);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 .6rem}
+.ph{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:1.2rem;align-items:start}@media(max-width:860px){.ph{grid-template-columns:1fr}}
+.ph-cam .btn.ghost{color:#fff;border-color:rgba(255,255,255,.7)}.ph-cam .meta{color:#c9ccd1}.ph-cam{background:#1b1d20;padding:1rem;min-width:0}.ph-shot{max-width:520px;margin:0 auto}.ph-svg{display:block;width:100%;height:auto}
+.thumbp{width:58px;height:44px;background:#f4f4f1;border:2px solid var(--rade);display:flex;align-items:center;justify-content:center;font:800 13px/1 var(--bn);color:var(--rade)}.thumbp.add2{border-style:dashed;border-color:var(--line);color:var(--muted)}
+.menu{background:var(--sun);color:var(--rade);padding:.55rem max(16px,env(safe-area-inset-left,0px)) .55rem max(16px,env(safe-area-inset-left,0px))}
+.menu-in{max-width:1320px;margin:0 auto;display:flex;flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;gap:.35rem .5rem;align-items:center}
+.menu b{font:900 13px/1 var(--bn);text-transform:uppercase;margin-right:.4rem}
+.menu a{font:800 11.5px/1 var(--bn);text-transform:uppercase;letter-spacing:.03em;color:var(--rade);text-decoration:none;padding:.45rem .55rem .38rem;border:1.5px solid var(--rade)}
+.menu a.on{background:var(--rade);color:#fff}.menu a:focus-visible{outline:3px solid #fff}
+.valid{max-width:1180px;margin:0 auto 2rem;padding:0 1.4rem}.valid div{background:var(--rade);color:#fff;padding:1rem 1.2rem;border-left:4px solid var(--sun);font-size:14.5px}
+.disc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}@media(max-width:1000px){.disc{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:640px){.disc{grid-template-columns:1fr}}
+.dc{background:#fff;border:1px solid var(--line);display:flex;flex-direction:column;min-width:0}
+.dc-h{padding:.7rem .9rem .5rem;display:flex;flex-direction:column;gap:.1rem}.dc-h b{font:800 18px/1.1 var(--bn);text-transform:uppercase}.dc-h small{font-size:12.5px;color:var(--muted)}
+.dc-c svg{display:block;width:100%;height:auto}
+.dc-l{display:flex;flex-wrap:wrap;gap:.3rem;padding:.7rem .9rem .9rem}.dc-l span{font:700 12px/1.2 Inter,sans-serif;padding:.32rem .45rem;background:var(--surface-2)}.dc-l span.t{background:var(--sun);color:var(--rade);font-weight:800}
+.mp{grid-column:1/-1}.mp .pv{background:#2f6b4f}
+/* v2 */
+.stage [data-sc]{background:#2a6247;display:flex;justify-content:center}.stage [data-sc] svg{max-height:640px;width:auto;max-width:100%}
+.pg [data-sc] svg{max-height:150px;width:auto;max-width:100%;margin:0 auto}.pg .row2 [data-sc] svg{max-height:120px}
+@media(max-width:700px){.stage [data-sc] svg{max-height:none;width:100%}}
+.pv{display:block;width:100%;height:auto;background:#2f6b4f}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem}.chip{min-height:38px;display:inline-flex;align-items:center;gap:.35rem;padding:.35rem .7rem;border:1.5px solid var(--rade);background:#fff;font:700 13px/1.2 Inter,sans-serif}.chip.on{background:var(--rade);color:#fff}
+.pers{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:.35rem .8rem;margin:.5rem 0}
+.p{display:flex;align-items:center;gap:.5rem;font-size:13.5px;padding:.35rem 0;border-bottom:1px solid var(--surface-2)}
+.cb{width:20px;height:20px;flex:none;background:var(--rade);color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center}.cb.off{background:#fff;border:1.5px solid var(--line)}
+.rep{margin-left:auto;font:800 10px/1 var(--bn);text-transform:uppercase;padding:.25rem .35rem .18rem}.rep.ok{background:#dcefe3;color:var(--success)}.rep.no{background:#f7dcda;color:var(--danger)}.rep.pe{background:#fdf0d2;color:#7a5600}
+.sum{display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center;justify-content:space-between;background:var(--rade);color:#fff;padding:.8rem 1rem;margin-top:1rem}
+.sum b{font:800 20px/1 var(--bn)}
+.h3{font:800 16px/1.1 var(--bn);text-transform:uppercase;margin:1.1rem 0 .3rem;display:flex;gap:.5rem;align-items:center}.h3 small{font:600 12.5px Inter;text-transform:none;color:var(--muted)}
+.tb{display:grid;grid-template-columns:64px minmax(0,1fr) 300px;gap:0;border:1px solid var(--line);background:#fff}
+@media(max-width:960px){.tb{grid-template-columns:1fr}}
+.tools{background:var(--rade);display:flex;flex-direction:column;gap:2px;padding:6px}
+@media(max-width:960px){.tools{flex-direction:row;overflow:hidden;flex-wrap:wrap;justify-content:flex-start}}
+.tool{width:52px;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#cfd8df;font:700 8.5px/1 var(--bc);letter-spacing:.04em;text-transform:uppercase;text-align:center}
+.tool.on{background:var(--sun);color:var(--rade)}.tool svg{width:22px;height:22px}
+@media(max-width:960px){.tool{width:calc((100% - 12px)/7)}}
+.stage{padding:.7rem;min-width:0;display:flex;flex-direction:column;gap:.6rem}
+.sit{display:flex;gap:.3rem;overflow:hidden;flex-wrap:wrap}.sit span{font:800 11px/1 var(--bn);text-transform:uppercase;padding:.45rem .55rem .36rem;background:var(--surface-2);white-space:nowrap}.sit span.on{background:var(--rade);color:#fff}
+.sit span.cpa{border-left:3px solid var(--sun)}
+.stbar{display:flex;flex-wrap:wrap;gap:.4rem .8rem;align-items:center;justify-content:space-between;font-size:12.5px}
+.seg{display:inline-flex;border:1.5px solid var(--rade)}.seg span{padding:.4rem .6rem .32rem;font:800 11px/1 var(--bn);text-transform:uppercase}.seg span.on{background:var(--rade);color:#fff}
+.lib{border-left:1px solid var(--line);padding:.8rem;display:flex;flex-direction:column;gap:.6rem;background:#fbfaf7}
+@media(max-width:960px){.lib{border-left:0;border-top:1px solid var(--line)}}
+.libi{display:grid;grid-template-columns:96px minmax(0,1fr);gap:.55rem;align-items:center;padding:.35rem;border:1px solid var(--line);background:#fff}
+.libi.on{outline:2px solid var(--sun)}.libi b{font:800 12.5px/1.15 var(--bn);text-transform:uppercase;display:block}.libi small{font-size:11.5px;color:var(--muted)}
+.leg{display:flex;flex-wrap:wrap;gap:.3rem .9rem;font-size:12px;color:var(--muted);align-items:center}
+.leg i{display:inline-block;width:26px;height:0;border-top:3px solid #fff;vertical-align:middle;margin-right:4px;background:none}
+.consigne{border:1.5px solid var(--line);padding:.55rem .7rem;font-size:13.5px;background:#fff}
+.tir{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:1rem}
+.tc{background:#fff;border:1px solid var(--line);padding:.9rem 1rem}
+.tc h4{font:800 16px/1.1 var(--bn);text-transform:uppercase;margin:0 0 .15rem;display:flex;align-items:center;gap:.45rem}.tc h4 em{font-style:normal;font-size:10px;padding:.22rem .35rem .15rem;background:var(--sun);color:var(--rade)}.tc h4 em.df{background:var(--rade);color:#fff}
+.tc .meta{margin-bottom:.4rem}
+.ord{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:.5rem;align-items:center;padding:.4rem 0;border-bottom:1px solid var(--surface-2);font-size:14px}
+.ord:last-child{border:0}.ord .n{width:26px;height:26px;background:var(--rade);color:#fff;font:800 13px/26px var(--bn);text-align:center}.ord .n.g{background:var(--sun);color:var(--rade)}
+.ord small{color:var(--muted);font-size:12px}.ord .x{font:800 10px/1 var(--bn);text-transform:uppercase;color:var(--muted);border:1px solid var(--line);padding:.25rem .35rem .18rem}
+.add{font:700 13px/1 Inter;color:var(--rade);text-decoration:underline;margin-top:.5rem;display:inline-block}
+.exp{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:1.2rem;align-items:start}@media(max-width:960px){.exp{grid-template-columns:1fr}}
+.pages{background:#3a3d42;padding:1.2rem;display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}@media(max-width:700px){.pages{grid-template-columns:1fr;padding:.8rem}}
+.pg{background:#fff;aspect-ratio:1/1.414;box-shadow:0 4px 14px rgba(0,0,0,.4);display:flex;flex-direction:column;overflow:hidden;position:relative}
+.pg .top{background:var(--rade);color:#fff;padding:.5rem .6rem;border-bottom:3px solid var(--sun)}.pg .top b{font:900 13px/1 var(--bn);text-transform:uppercase;display:block}.pg .top span{font:700 8px/1 var(--bc);letter-spacing:.08em;color:var(--sun);text-transform:uppercase}
+.pg .in{padding:.5rem .6rem;display:flex;flex-direction:column;gap:.35rem;flex:1}
+.pg h6{font:800 8.5px/1 var(--bn);text-transform:uppercase;margin:.15rem 0 0;color:var(--rade)}.pg p{font-size:7.5px;line-height:1.35;margin:0;color:#333}
+.pg .wm{position:absolute;bottom:.35rem;left:.6rem;right:.6rem;display:flex;justify-content:space-between;font:700 6.5px/1 var(--bc);letter-spacing:.06em;text-transform:uppercase;color:#8a857a;border-top:1px solid #e3ded3;padding-top:.3rem}
+.pg .num{font:800 7px/1 var(--bn);}
+.pgl{color:#cfd3d8;font:700 11px/1 var(--bc);letter-spacing:.08em;text-transform:uppercase;text-align:center;margin-top:.4rem}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:.35rem}
+.minit{display:flex;flex-direction:column;gap:2px}.minit div{display:flex;gap:3px;font-size:7px;align-items:center}.minit div b{width:11px;height:11px;background:var(--rade);color:#fff;font:800 6.5px/11px var(--bn);text-align:center}
+</style>
+<nav class="menu" aria-label="Écrans de la maquette"><div class="menu-in"><b>Aperçu · Causeries</b>
+<a href="#liste">1 · L’onglet</a><a href="#choix">2 · Nouvelle</a><a href="#photo">3 · Photo</a><a href="#acces">4 · Qui la voit</a><a href="#tableau">5 · Tableau tactique</a><a href="#disciplines">6 · Autres sports</a><a href="#tireurs">7 · Tireurs</a><a href="#modele">8 · Modèle Casa</a><a href="#export">9 · Export</a><a href="#pdf">10 · Lecteur PDF</a><a href="#joueur">11 · Vue joueur</a></div></nav>
+<header class="hdr"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMDAgMTc5IiB3aWR0aD0iMzAwIiBoZWlnaHQ9IjE3OSIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJCRSsiPjx0aXRsZT5CRSs8L3RpdGxlPjxyZWN0IHdpZHRoPSIzMDAiIGhlaWdodD0iMTc5IiBmaWxsPSIjMTAyODNhIi8+PHBhdGggdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNTUuNCA0Nikgc2NhbGUoMC4wNjU5KSIgZmlsbD0iI0ZGRkZGRiIgZD0iTTAgMEg0NTNRNTY2IDAgNjYyLjUgMzFRNzU5IDYyIDgxOC41IDEzMi41UTg3OCAyMDMgODc4IDMyM1E4NzggNDAyIDg0OC41IDQ2NFE4MTkgNTI2IDc3MC41IDU2NS41UTcyMiA2MDUgNjY1IDYxOFE3MTUgNjI0IDc2Mi41IDY0Ni41UTgxMCA2NjkgODQ4LjUgNzA4LjVRODg3IDc0OCA5MDkuNSA4MDYuNVE5MzIgODY1IDkzMiA5NDVROTMyIDEwNTYgODgyLjUgMTE0MC41UTgzMyAxMjI1IDczOC41IDEyNzIuNVE2NDQgMTMyMCA1MDcgMTMyMEgwWk0yOTkgMTA4MUg0MzVRNDk5IDEwODEgNTM5LjUgMTA2MS41UTU4MCAxMDQyIDU5OSAxMDA1LjVRNjE4IDk2OSA2MTggOTE4UTYxOCA4MzggNTY4LjUgODAwLjVRNTE5IDc2MyA0MzAgNzYzSDI5OVpNMjk5IDUyOUg0MjBRNDczIDUyOSA1MDguNSA1MTBRNTQ0IDQ5MSA1NjIuNSA0NTYuNVE1ODEgNDIyIDU4MSAzNzdRNTgxIDI5NiA1MzUgMjY3LjVRNDg5IDIzOSA0MDkgMjM5SDI5OVogTTEwMzQgMEgxODc3VjI2MkgxMzMyVjUzMUgxODcyVjc4NUgxMzMyVjEwNThIMTg3N1YxMzIwSDEwMzRaIi8+PHBhdGggdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNTUuNCA0Nikgc2NhbGUoMC4wNjU5KSIgZmlsbD0iI2YyYjMzZCIgZD0iTTI1ODUgNzc5VjEwNjdIMjMzOFY3NzlIMjA1MFY1MzRIMjMzOFYyNDZIMjU4NVY1MzRIMjg3MVY3NzlaIi8+PC9zdmc+Cg==" alt="BE+"><nav><span>Le Terrain</span><span>Actualités</span><span>Vidéos</span><span>Clubs</span><b>Vestiaire</b></nav></header>
+
+<!-- ========== A. ONGLET CAUSERIES ========== -->
+<section class="screen" id="liste"><div class="wrap">
+  <div class="head"><div class="logo">FCEH</div><div><span class="k">Le vestiaire</span><h1>FC Équeurdreville-Hainneville</h1><small>Football · exemple de maquette</small></div></div>
+  <div class="tabs"><div class="tab">Planning</div><div class="tab">Le fil</div><div class="tab on">Causeries <span class="new">Nouveau</span></div><div class="tab">Membres</div></div>
+  <div class="grid">
+    <div class="box">
+      <div class="box-h"><div><span class="k">Avant-match · réservé à l’équipe</span><h2 class="box-t">Les causeries</h2></div><span class="btn">+ Nouvelle causerie</span></div>
+      <div class="cz"><div class="d"><i>SAM</i><b>22</b><i>NOV</i></div><div>
+        <div class="row"><span class="tag t-mod">Modèle Casa</span><span class="meta">Convoqués + staff · Coach J. M.</span></div>
+        <div class="cz-t">Causerie · FCEH – AS Cherbourg</div>
+        <div class="meta">Visible depuis ven. 21 nov., 19 h · se ferme dim. 23 nov., 12 h</div>
+        <div class="thumb"><div class="mini"><div class="h"></div><div class="l"></div><div class="l s"></div><div class="l"></div><div class="l s"></div><div class="l"></div></div>
+        <div><div class="lue">Lue par 14 joueurs sur 18</div><div class="bar"><span style="width:78%"></span></div>
+        <div class="row" style="margin-top:.45rem"><span class="lnk">Ouvrir</span><span class="lnk">Modifier</span><span class="lnk">Exporter en PDF</span><span class="lnk">Qui l’a lue ?</span></div></div></div>
+      </div></div>
+      <div class="cz"><div class="d"><i>SAM</i><b>15</b><i>NOV</i></div><div>
+        <div class="row"><span class="tag t-pdf">PDF · 3 pages</span><span class="meta">Seniors A · Coach J. M.</span></div>
+        <div class="cz-t">Causerie · US Saint-Lô – FCEH</div>
+        <div class="meta">Fermée après le match · gardée dans les archives du staff</div>
+        <div class="thumb"><div class="mini"><div class="h" style="background:#0b3d2e"></div><div class="l"></div><div class="l s"></div><div class="l"></div><div class="l"></div></div>
+        <div><div class="lue">Lue par 17 joueurs sur 18</div><div class="bar"><span style="width:94%"></span></div>
+        <div class="row" style="margin-top:.45rem"><span class="lnk">Ouvrir</span><span class="lnk">Réutiliser</span><span class="lnk">Qui l’a lue ?</span></div></div></div>
+      </div></div>
+      <div class="cz"><div class="d"><i>DIM</i><b>23</b><i>NOV</i></div><div>
+        <div class="row"><span class="tag t-lock">Programmée</span><span class="meta">U17 · Éducateur</span></div>
+        <div class="cz-t">Causerie · Plateau U17 à Valognes</div>
+        <div class="meta">S’ouvrira aux joueurs et parents des U17 le sam. 22 nov., 18 h</div>
+      </div></div>
+    </div>
+    <div class="side">
+      <div class="box"><span class="k">Pour le coach</span><h3 class="box-t" style="font-size:18px">Deux façons de faire</h3>
+        <ul class="regles"><li><b>Déposer son PDF</b> (fait sur Word, Canva, papier scanné…) : il s’affiche tout seul, page par page, sans rien télécharger.</li>
+        <li><b>Remplir le modèle Casa</b> : un support prêt à l’emploi aux couleurs du club, rempli en 5 minutes, exportable en PDF.</li></ul></div>
+      <div class="box"><span class="k">Qui la voit ?</span><h3 class="box-t" style="font-size:18px">Seulement l’équipe</h3>
+        <ul class="regles"><li>Les joueurs validés de l’équipe choisie (et les parents pour les jeunes), le staff et le club.</li>
+        <li>Jamais le public, ni les autres équipes, ni l’adversaire.</li>
+        <li>Le coach choisit l’heure d’ouverture et de fermeture.</li>
+        <li>Téléchargement bloqué par défaut : on la lit dans l’appli.</li></ul></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- ========== B. NOUVELLE CAUSERIE ========== -->
+<section class="screen" id="choix"><div class="wrap">
+  <span class="k" style="color:var(--muted)">Vestiaire FCEH › Causeries</span>
+  <h2 class="box-t" style="font-size:26px;margin:.2rem 0 1rem">Nouvelle causerie</h2>
+  <div class="choix">
+    <div class="opt on"><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M12 18v-6M9 15l3-3 3 3"/></svg></div>
+      <h3>Déposer mon PDF</h3><p>Votre document, tel quel. Il s’affiche automatiquement dans le Vestiaire.</p>
+      <div class="drop"><b style="color:var(--rade)">Choisir un fichier</b> ou le glisser ici<br>PDF, 15 Mo maximum</div></div>
+    <div class="opt"><div class="ico" style="background:var(--sun);color:var(--rade)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="3" width="16" height="18"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></div>
+      <h3>Remplir le modèle Casa</h3><p>Mot du coach, plan de jeu, compo, 3 clés, phrase du jour. Exportable en PDF.</p>
+      <span class="btn ghost" style="align-self:flex-start">Commencer</span></div>
+    <div class="opt"><div class="ico" style="background:var(--herbe);color:#fff"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></div>
+      <h3>Prendre une photo</h3><p>Votre tableau blanc, votre feuille ou votre carnet : une photo et c’est dans la causerie.</p>
+      <span class="btn ghost" style="align-self:flex-start">📷 Photographier</span></div>
+  </div>
+  <div class="form">
+    <label class="lbl">Match lié<span class="field">Sam. 22 nov. · FCEH – AS Cherbourg</span></label>
+    <label class="lbl">Pour qui ?<span class="field">Convoqués du match + staff + 2 invités (20) ›</span></label>
+    <label class="lbl">Visible à partir de<span class="field">Ven. 21 nov. · 19:00</span></label>
+    <label class="lbl">Se ferme<span class="field">Après le match (dim. 12:00)</span></label>
+    <div class="check"><span class="b">✓</span><span>Prévenir l’équipe par notification à l’ouverture</span></div>
+    <div class="check"><span class="b" style="background:#fff;border:1.5px solid var(--line)"></span><span>Autoriser le téléchargement du PDF</span></div>
+    <div class="wide row"><span class="btn">Aperçu avant publication</span><span class="btn ghost">Enregistrer en brouillon</span></div>
+  </div>
+</div></section>
+
+<!-- ========== C. LECTEUR PDF ========== -->
+<section class="screen" id="pdf"><div class="wrap" style="max-width:900px">
+  <div class="vbar"><div><span class="k">Causerie · Seniors A</span><b>FCEH – US Saint-Lô</b></div><div class="ctl"><span>‹</span><span>Page 1 / 3</span><span>›</span><span>⤢ Plein écran</span></div></div>
+  <div class="viewer">
+    <div class="page">
+      <h2>CAUSERIE — US SAINT-LÔ</h2><div class="s">Document du coach (PDF déposé) · Samedi 15 novembre · Coup d’envoi 18 h</div>
+      <h4>Ce qu’on a appris la semaine dernière</h4><p>On a gagné les duels mais perdu trop de ballons dans notre moitié. Ce soir : on joue simple dans notre camp, on ose dans le leur.</p>
+      <h4>Notre bloc</h4><div class="pitch">
+        <i style="left:8%;top:45%"></i><i style="left:25%;top:15%"></i><i style="left:25%;top:40%"></i><i style="left:25%;top:62%"></i><i style="left:25%;top:84%"></i>
+        <i style="left:48%;top:28%"></i><i style="left:48%;top:56%"></i><i style="left:64%;top:12%"></i><i style="left:64%;top:45%"></i><i style="left:64%;top:78%"></i><i style="left:84%;top:45%"></i>
+        <u style="left:52%;top:35%;width:110px;transform:rotate(-20deg)"></u><u style="left:68%;top:52%;width:90px"></u></div>
+      <h4>Les 3 clés</h4><ol><li>Premier ballon gagné = on sort vite côté opposé.</li><li>Coups de pied arrêtés : zone + 2 au marquage.</li><li>On parle, tout le match.</li></ol>
+    </div>
+    <div class="dots"><span class="on"></span><span></span><span></span></div>
+    <div class="vnote">Le PDF s’affiche directement dans la page, sur téléphone comme sur ordinateur : on fait défiler ou on balaie pour changer de page. Rien à installer.</div>
+  </div>
+</div></section>
+
+<!-- ========== D. ÉDITEUR DU MODÈLE ========== -->
+<section class="screen" id="modele"><div class="wrap">
+  <span class="k" style="color:var(--muted)">Vestiaire FCEH › Causeries › Modèle Casa</span>
+  <div class="box-h" style="margin:.2rem 0 .8rem"><h2 class="box-t" style="font-size:26px">Ma causerie · FCEH – AS Cherbourg</h2><div class="row"><span class="btn ghost">Exporter en PDF</span><span class="btn">Publier pour ven. 19 h</span></div></div>
+  <div class="ed">
+    <div class="box">
+      <div class="steps"><span class="on">1 · Le mot</span><span class="on">2 · La compo</span><span>3 · Attaque</span><span>4 · Défense</span><span>5 · Coups de pied arrêtés</span><span>6 · Tireurs</span><span>7 · Les 3 clés</span><span>8 · La phrase</span></div>
+      <div style="display:grid;gap:.8rem">
+        <label class="lbl">Le mot du coach<textarea class="field">Un derby, ça ne se joue pas, ça se gagne. On a préparé ce match toute la semaine : ce soir, on est ensemble du début à la fin.</textarea></label>
+        <label class="lbl">Ce qu’on retient du dernier match<textarea class="field">Bons duels, mais trop de ballons perdus dans notre moitié.</textarea></label>
+        <label class="lbl">Notre plan de jeu<textarea class="field">Bloc médian, pressing déclenché sur leur latéral gauche. Ballon récupéré : on sort côté opposé.</textarea></label>
+        <label class="lbl">La compo<span class="field">4-3-3 ▾ · noms et numéros sur le terrain · brassard © sur le n° 4</span></label>
+        <label class="lbl">Remplaçants<span class="field">12 Hugo M. · 13 Adam T. · 14 Nathan V. · 15 Kylian O. · 16 Bastien L. · + Ajouter</span></label>
+        <label class="lbl">Coups de pied arrêtés<span class="field">Zone + 2 au marquage · tireur : n° 10</span></label>
+      </div>
+      <p class="meta" style="margin:.8rem 0 0">Enregistré automatiquement · brouillon visible par vous seul</p>
+    </div>
+    <div><p class="cap">Aperçu en direct · c’est ce que verront les joueurs</p>
+      <div class="sheet">
+        <div class="sh-top"><img class="be" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMDAgMTc5IiB3aWR0aD0iMzAwIiBoZWlnaHQ9IjE3OSIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJCRSsiPjx0aXRsZT5CRSs8L3RpdGxlPjxyZWN0IHdpZHRoPSIzMDAiIGhlaWdodD0iMTc5IiBmaWxsPSIjMTAyODNhIi8+PHBhdGggdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNTUuNCA0Nikgc2NhbGUoMC4wNjU5KSIgZmlsbD0iI0ZGRkZGRiIgZD0iTTAgMEg0NTNRNTY2IDAgNjYyLjUgMzFRNzU5IDYyIDgxOC41IDEzMi41UTg3OCAyMDMgODc4IDMyM1E4NzggNDAyIDg0OC41IDQ2NFE4MTkgNTI2IDc3MC41IDU2NS41UTcyMiA2MDUgNjY1IDYxOFE3MTUgNjI0IDc2Mi41IDY0Ni41UTgxMCA2NjkgODQ4LjUgNzA4LjVRODg3IDc0OCA5MDkuNSA4MDYuNVE5MzIgODY1IDkzMiA5NDVROTMyIDEwNTYgODgyLjUgMTE0MC41UTgzMyAxMjI1IDczOC41IDEyNzIuNVE2NDQgMTMyMCA1MDcgMTMyMEgwWk0yOTkgMTA4MUg0MzVRNDk5IDEwODEgNTM5LjUgMTA2MS41UTU4MCAxMDQyIDU5OSAxMDA1LjVRNjE4IDk2OSA2MTggOTE4UTYxOCA4MzggNTY4LjUgODAwLjVRNTE5IDc2MyA0MzAgNzYzSDI5OVpNMjk5IDUyOUg0MjBRNDczIDUyOSA1MDguNSA1MTBRNTQ0IDQ5MSA1NjIuNSA0NTYuNVE1ODEgNDIyIDU4MSAzNzdRNTgxIDI5NiA1MzUgMjY3LjVRNDg5IDIzOSA0MDkgMjM5SDI5OVogTTEwMzQgMEgxODc3VjI2MkgxMzMyVjUzMUgxODcyVjc4NUgxMzMyVjEwNThIMTg3N1YxMzIwSDEwMzRaIi8+PHBhdGggdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNTUuNCA0Nikgc2NhbGUoMC4wNjU5KSIgZmlsbD0iI2YyYjMzZCIgZD0iTTI1ODUgNzc5VjEwNjdIMjMzOFY3NzlIMjA1MFY1MzRIMjMzOFYyNDZIMjU4NVY1MzRIMjg3MVY3NzlaIi8+PC9zdmc+Cg==" alt=""><span class="k">Causerie d’avant-match · Seniors A</span><h2>FCEH – AS Cherbourg</h2><small>Samedi 22 novembre · 18 h · Stade Jean-Bouin · <span class="ex">Exemple</span></small></div>
+        <div class="sh-b">
+          <div class="sh-s" style="grid-column:1/-1"><h5>Le mot du coach</h5><p>Un derby, ça ne se joue pas, ça se gagne. On a préparé ce match toute la semaine : ce soir, on est ensemble du début à la fin.</p></div>
+          <div class="sh-s"><h5>Dernier match</h5><p>Bons duels, mais trop de ballons perdus dans notre moitié.</p></div>
+          <div class="sh-s"><h5>Plan de jeu</h5><p>Bloc médian, pressing sur leur latéral gauche. Récupération : on sort côté opposé.</p></div>
+          <div class="sh-s" style="grid-column:1/-1"><h5>La compo</h5><div class="mp" data-sc="compo"></div><div class="xi"><div><span class="xk">Le onze de départ · 4-3-3</span><ul><li><b>1</b>Lucas B.<em>Gardien</em></li><li><b>2</b>Théo L.</li><li><b>3</b>Enzo R.</li><li><b>4</b>Yanis K.<i>C</i></li><li><b>5</b>Max D.</li><li><b>6</b>Rayan S.</li><li><b>7</b>Tom G.</li><li><b>8</b>Noah P.</li><li><b>9</b>Sacha F.</li><li><b>10</b>Ilyes M.</li><li><b>11</b>Malik A.</li></ul></div><div><span class="xk">Remplaçants</span><ul class="rem"><li><b>12</b>Hugo M.</li><li><b>13</b>Adam T.</li><li><b>14</b>Nathan V.</li><li><b>15</b>Kylian O.</li><li><b>16</b>Bastien L.<em>Gardien</em></li></ul></div></div></div>
+          <div class="sh-s"><h5>Les 3 clés</h5><ol><li>On sort vite côté opposé</li><li>Zone + 2 sur coups de pied</li><li>On parle tout le match</li></ol></div>
+          <div class="sh-s"><h5>Coups de pied arrêtés</h5><p>Zone + 2 au marquage. Tireur : n° 10.</p></div>
+          <div class="sh-q">« Ensemble, du premier au dernier ballon. »</div>
+        </div>
+        <div class="sh-foot"><span>Le Vestiaire · Casa Besports</span><span>Document interne à l’équipe</span></div>
+      </div></div>
+  </div>
+</div></section>
+
+<!-- ========== E. VUE JOUEUR ========== -->
+<section class="screen" id="joueur"><div class="wrap">
+  <div class="card">
+    <div class="sh-top"><span class="k">Causerie · Seniors A</span><h2>FCEH – AS Cherbourg</h2><small>Sam. 22 nov. · 18 h · Coach J. M.</small></div>
+    <div class="sec"><h5>Le mot du coach</h5><p>Un derby, ça ne se joue pas, ça se gagne. On a préparé ce match toute la semaine : ce soir, on est ensemble du début à la fin.</p></div>
+    <div class="sec"><h5>Plan de jeu</h5><p>Bloc médian, pressing sur leur latéral gauche. Récupération : on sort côté opposé.</p>
+</div>
+    <div class="sec"><h5>La compo</h5><div class="mp" data-sc="compo"></div><div class="xi"><div><span class="xk">Le onze de départ · 4-3-3</span><ul><li><b>1</b>Lucas B.<em>Gardien</em></li><li><b>2</b>Théo L.</li><li><b>3</b>Enzo R.</li><li><b>4</b>Yanis K.<i>C</i></li><li><b>5</b>Max D.</li><li><b>6</b>Rayan S.</li><li><b>7</b>Tom G.</li><li><b>8</b>Noah P.</li><li><b>9</b>Sacha F.</li><li><b>10</b>Ilyes M.</li><li><b>11</b>Malik A.</li></ul></div><div><span class="xk">Remplaçants</span><ul class="rem"><li><b>12</b>Hugo M.</li><li><b>13</b>Adam T.</li><li><b>14</b>Nathan V.</li><li><b>15</b>Kylian O.</li><li><b>16</b>Bastien L.<em>Gardien</em></li></ul></div></div></div>
+    <div class="sec"><h5>Les 3 clés</h5><ol><li>On sort vite côté opposé</li><li>Zone + 2 sur coups de pied</li><li>On parle tout le match</li></ol></div>
+    <div class="sec" style="background:var(--surface-2);font:800 17px/1.2 var(--bn);text-transform:uppercase;color:var(--rade)">« Ensemble, du premier au dernier ballon. »</div>
+    <div class="vu"><span style="font-size:13px">Le coach saura que vous l’avez lue</span><span class="btn">✓ J’ai lu</span></div>
+  </div>
+</div></section>
+
+<!-- ========== PHOTO ========== -->
+<section class="screen" id="photo"><div class="wrap" style="max-width:1000px">
+  <span class="k" style="color:var(--muted)">Ma causerie › Ajouter une photo de mon travail</span>
+  <h2 class="box-t" style="font-size:26px;margin:.2rem 0 .3rem">Photo de mon travail</h2>
+  <p class="meta" style="margin:0 0 1rem">Tableau blanc, feuille de match annotée, carnet : prenez la photo avec le téléphone, ou envoyez une image déjà prise.</p>
+  <div class="ph">
+    <div class="ph-cam">
+      <div class="ph-shot"><svg viewBox="0 0 400 300" class="ph-svg" xmlns="http://www.w3.org/2000/svg">
+        <rect x="0" y="0" width="400" height="300" fill="#7b7468"/>
+        <polygon points="38,30 372,18 386,276 22,286" fill="#f4f4f1"/>
+        <g fill="none" stroke="#1d4fb8" stroke-width="3" stroke-linecap="round">
+          <rect x="70" y="60" width="270" height="190" stroke="#222"/><line x1="205" y1="60" x2="205" y2="250" stroke="#222"/><circle cx="205" cy="155" r="28" stroke="#222"/>
+          <path d="M110 110 q40 -30 80 -10" /><path d="M186 96 l8 4 -6 7"/>
+          <path d="M120 200 l60 -20" stroke-dasharray="8 6"/>
+          <path d="M230 120 q30 20 60 0" stroke="#c0281e"/><path d="M286 116 l6 4 -6 6" stroke="#c0281e"/>
+        </g>
+        <g font-family="Comic Sans MS, Segoe Print, cursive" font-size="15" fill="#1d4fb8"><text x="100" y="95">9</text><text x="170" y="210">10</text><text x="240" y="108" fill="#c0281e">PRESSING</text><text x="92" y="240">bloc bas si mené ?</text></g>
+        <g fill="none" stroke="#f2b33d" stroke-width="3"><polygon points="38,30 372,18 386,276 22,286" stroke-dasharray="7 5"/></g>
+        <g fill="#f2b33d" stroke="#10283a" stroke-width="2"><circle cx="38" cy="30" r="8"/><circle cx="372" cy="18" r="8"/><circle cx="386" cy="276" r="8"/><circle cx="22" cy="286" r="8"/></g>
+      </svg></div>
+      <div class="row" style="justify-content:center;margin-top:.7rem"><span class="btn">📷 Prendre une photo</span><span class="btn ghost">Choisir dans la galerie</span><span class="btn ghost">Envoyer un fichier</span></div>
+      <p class="meta" style="text-align:center;margin:.5rem 0 0">Sur ordinateur : glisser-déposer une photo ou la coller (Ctrl + V).</p>
+    </div>
+    <div class="box">
+      <span class="k">Réglages de la photo</span>
+      <div style="display:grid;gap:.5rem;margin:.5rem 0 .8rem">
+        <div class="check"><span class="b">✓</span><span><b>Recadrer et redresser</b> automatiquement (les 4 coins jaunes se déplacent au doigt)</span></div>
+        <div class="check"><span class="b">✓</span><span><b>Rendre lisible</b> : fond blanc, traits plus nets</span></div>
+        <div class="check"><span class="b" style="background:#fff;border:1.5px solid var(--line)"></span><span>Garder la photo d’origine</span></div>
+      </div>
+      <label class="lbl">Légende<span class="field">Le pressing sur leur côté gauche</span></label>
+      <label class="lbl" style="margin-top:.6rem">Placer dans la causerie<span class="field">Plan de jeu · Défense ▾</span></label>
+      <div class="h3" style="font-size:13px">Photos ajoutées · 2</div>
+      <div class="row"><div class="thumbp">1</div><div class="thumbp">2</div><div class="thumbp add2">+</div></div>
+      <div style="display:grid;gap:.5rem;margin-top:1rem"><span class="btn">Ajouter à ma causerie</span><span class="btn ghost">Redessiner au propre dans le tableau tactique</span></div>
+      <p class="meta" style="margin:.7rem 0 0">Seuls les documents de travail sont acceptés : pas de photo de jeunes joueurs.</p>
+    </div>
+  </div>
+</div></section>
+<!-- ========== F. ACCÈS ========== -->
+<section class="screen" id="acces"><div class="wrap" style="max-width:980px">
+  <span class="k" style="color:var(--muted)">Nouvelle causerie › Étape 2 sur 3</span>
+  <h2 class="box-t" style="font-size:26px;margin:.2rem 0 .3rem">Qui peut l’ouvrir ?</h2>
+  <p class="meta" style="margin:0 0 .8rem">Seules les personnes cochées la verront. Pour tous les autres, elle n’existe pas.</p>
+  <div class="box">
+    <div class="chips"><span class="chip on">✓ Les convoqués du match</span><span class="chip on">✓ Le staff</span><span class="chip on">✓ Personnes choisies</span><span class="chip">Toute l’équipe Seniors A</span></div>
+    <div class="h3">Convoqués · FCEH – AS Cherbourg <small>16 joueurs, repris de la convocation du planning</small></div>
+    <div class="pers">
+      <div class="p"><span class="cb">✓</span>Thomas L.<span class="rep ok">Présent</span></div><div class="p"><span class="cb">✓</span>Yanis B.<span class="rep ok">Présent</span></div>
+      <div class="p"><span class="cb">✓</span>Hugo M.<span class="rep ok">Présent</span></div><div class="p"><span class="cb">✓</span>Mehdi A.<span class="rep pe">Peut-être</span></div>
+      <div class="p"><span class="cb">✓</span>Louis R.<span class="rep ok">Présent</span></div><div class="p"><span class="cb">✓</span>Kevin D.<span class="rep ok">Présent</span></div>
+      <div class="p"><span class="cb off"></span><span style="color:var(--muted)">Romain P.</span><span class="rep no">Absent</span></div><div class="p"><span class="cb">✓</span>Samuel G.<span class="rep ok">Présent</span></div>
+      <div class="p"><span class="cb">✓</span>Adam T.<span class="rep ok">Présent</span></div><div class="p"><span class="cb">✓</span>Nathan V.<span class="rep ok">Présent</span></div>
+    </div>
+    <span class="add">Voir les 6 autres convoqués</span>
+    <div class="check" style="margin-top:.6rem"><span class="b">✓</span><span>Suivre la convocation : un joueur ajouté ou retiré de la feuille de match gagne ou perd l’accès automatiquement.</span></div>
+    <div class="h3">Staff <small>encadrants nommés dans le Vestiaire</small></div>
+    <div class="pers"><div class="p"><span class="cb">✓</span>Coach J. M. <small style="color:var(--muted)">· entraîneur</small></div><div class="p"><span class="cb">✓</span>Adjoint S. K.</div><div class="p"><span class="cb">✓</span>Entraîneur des gardiens</div></div>
+    <div class="h3">Personnes choisies par le coach</div>
+    <div class="pers"><div class="p"><span class="cb">✓</span>Kiné du club</div><div class="p"><span class="cb">✓</span>Capitaine des U19 (invité)</div></div>
+    <div class="field" style="max-width:420px;display:flex;align-items:center;color:var(--muted)">🔍 Ajouter un membre du club (nom, rôle…)</div>
+    <div class="sum"><span><b>20 personnes</b> pourront l’ouvrir · chacun avec son compte</span><span class="btn">Continuer</span></div>
+  </div>
+</div></section>
+
+<!-- ========== G. TABLEAU TACTIQUE ========== -->
+<section class="screen" id="tableau"><div class="wrap" style="max-width:1320px">
+  <div class="box-h" style="margin:0 0 .7rem"><div><span class="k" style="color:var(--muted)">Ma causerie › Tableau tactique</span><h2 class="box-t" style="font-size:24px">Corner offensif · « Le bloc au 1er poteau »</h2></div><div class="row"><span class="btn ghost">Ouvrir en 3D / AR</span><span class="btn">Ajouter à la causerie</span></div></div>
+  <div class="tb">
+    <div class="tools"><div class="tool on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="7" fill="currentColor"/></svg>Nous</div><div class="tool"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><path d="M8 8l8 8"/></svg>Adverse</div><div class="tool"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="6"/><path d="M12 6v3M9 14l3-2 3 2"/></svg>Ballon</div><div class="tool"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 19h10L12 5z"/></svg>Plot</div><div class="tool"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 18L18 6M18 6h-6M18 6v6"/></svg>Course</div><div class="tool"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 18l3-2.5M10 13l3-2.5M16 8l2-2M18 6h-5M18 6v5" /></svg>Passe</div><div class="tool"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 15l3-4 3 4 3-4 3 4 3-4M18 7h3v3"/></svg>Conduite</div><div class="tool"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 20L20 4" stroke-width="3.4"/><path d="M20 4h-6M20 4v6"/></svg>Tir</div><div class="tool"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 12h13M13 7l5 5-5 5" stroke="#ff8a7a"/></svg>Pressing</div><div class="tool"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="4" y="5" width="16" height="14" stroke-dasharray="3 2"/></svg>Zone</div><div class="tool"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 6h14M12 6v13"/></svg>Texte</div><div class="tool"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 16l8-8 6 6-5 5H8z"/></svg>Gomme</div><div class="tool"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 7L4 12l5 5M4 12h11a5 5 0 0 1 0 10"/></svg>Annuler</div></div>
+    <div class="stage">
+      <div class="sit"><span>Attaque placée</span><span>Contre-attaque</span><span>Défense</span><span>Pressing</span><span>Transition</span><span class="cpa on">Corner offensif</span><span class="cpa">Corner défensif</span><span class="cpa">Coup franc off.</span><span class="cpa">Coup franc déf.</span><span class="cpa">Penalty</span><span class="cpa">Touche</span><span>Combinaison</span></div>
+      <div class="stbar"><div class="seg"><span>Terrain entier</span><span class="on">Demi-terrain</span><span>Surface</span></div>
+        <div class="row"><div class="seg"><span>Étape 1</span><span class="on">Étape 2</span><span>Étape 3</span><span>+</span></div><span class="btn dark" style="min-height:34px">▶ Animer</span></div></div>
+      <div data-sc="corner"></div>
+      <div class="leg"><span><i></i>Course</span><span><i style="border-top:3px dashed var(--sun)"></i>Passe</span><span>〰 Conduite</span><span><i style="border-top-width:6px;border-color:var(--sun)"></i>Tir</span><span><i style="border-color:#ff8a7a"></i>Pressing</span><span>● nous ● <b style="color:#b3261e">●</b> adversaire</span></div>
+      <div class="consigne"><b>Consigne :</b> le n° 10 tire rentrant au 1er poteau. Le 9 bloque le défenseur de zone, le 4 attaque le ballon, le 5 reste au point de penalty, le 7 ferme au 2e poteau. Le 6 et le 3 restent derrière contre la contre-attaque.</div>
+    </div>
+    <div class="lib">
+      <span class="k" style="color:var(--ink)">Schémas de cette causerie · 6</span>
+      <div class="libi"><div data-sc="att" data-small></div><div><b>Attaque placée</b><small>Renversement + centre en retrait</small></div></div>
+      <div class="libi"><div data-sc="def" data-small></div><div><b>Défense · bloc médian</b><small>Pressing sur leur latéral</small></div></div>
+      <div class="libi on"><div data-sc="corner" data-small></div><div><b>Corner offensif</b><small>3 étapes · animé</small></div></div>
+      <div class="libi"><div data-sc="cf" data-small></div><div><b>Coup franc indirect</b><small>Combinaison « Décalé »</small></div></div>
+      <div class="libi"><div data-sc="pen" data-small></div><div><b>Penalty</b><small>Tireur n° 9 · côté ouvert</small></div></div>
+      <span class="add">+ Reprendre un schéma de ma bibliothèque</span>
+      <p class="meta" style="margin:0">Autres sports : terrains de hand, basket, volley, rugby, hockey disponibles.</p>
+    </div>
+  </div>
+</div></section>
+
+
+<!-- ========== DISCIPLINES ========== -->
+<section class="screen" id="disciplines"><div class="wrap" style="max-width:1320px">
+  <span class="k" style="color:var(--muted)">Tableau tactique › Selon la discipline du club</span>
+  <h2 class="box-t" style="font-size:26px;margin:.2rem 0 .3rem">Chaque discipline a son terrain</h2>
+  <p class="meta" style="margin:0 0 1rem">Le Vestiaire connaît la discipline du club : le tableau s’ouvre sur le bon terrain, avec les bonnes situations et les bons tireurs. Mêmes outils partout : joueurs, adversaires, ballon, course, passe, conduite, tir, zone, texte, étapes animées, photo, export PDF.</p>
+  <div class="disc">
+    <div class="dc"><div class="dc-h"><b>Handball</b><small>40 × 20 m · zone des 6 m, ligne des 9 m</small></div><div class="dc-c" data-ct="hand"></div>
+      <div class="dc-l"><span>Attaque placée</span><span>Montée de balle / engagement rapide</span><span>Défense 6-0 · 5-1 · 3-2-1</span><span>Jet franc à 9 m</span><span>Supériorité / infériorité numérique</span><span class="t">Tireurs de jet de 7 m (ordre)</span></div></div>
+    <div class="dc"><div class="dc-h"><b>Basket</b><small>28 × 15 m · raquette, ligne à 3 points</small></div><div class="dc-c" data-ct="basket"></div>
+      <div class="dc-l"><span>Systèmes d’attaque · pick and roll</span><span>Remises en jeu (côté, fond)</span><span>Défense homme à homme · zone 2-3 · press</span><span>Fin de match / dernière possession</span><span class="t">Tireurs de lancers francs</span></div></div>
+    <div class="dc"><div class="dc-h"><b>Volley</b><small>18 × 9 m · filet, lignes des 3 m</small></div><div class="dc-c" data-ct="volley"></div>
+      <div class="dc-l"><span>Les 6 rotations</span><span>Réception (2, 3 ou 4 réceptionneurs)</span><span>Combinaisons d’attaque</span><span>Bloc et défense</span><span class="t">Ordre des serveurs · type de service</span></div></div>
+    <div class="dc"><div class="dc-h"><b>Rugby</b><small>100 × 70 m · 22 m, 10 m, en-but</small></div><div class="dc-c" data-ct="rugby"></div>
+      <div class="dc-l"><span>Touche (annonces, sauteurs)</span><span>Mêlée</span><span>Lancements de jeu</span><span>Défense (rideau, montée)</span><span>Renvois et jeu au pied</span><span class="t">Buteur · lanceur en touche</span></div></div>
+    <div class="dc"><div class="dc-h"><b>Roller hockey</b><small>40 × 20 m · angles arrondis, zones de but</small></div><div class="dc-c" data-ct="roller"></div>
+      <div class="dc-l"><span>Attaque placée · power play</span><span>Infériorité (penalty kill)</span><span>Mises au jeu</span><span>Repli défensif</span><span class="t">Tireurs de penalty et de tirs au but</span></div></div>
+    <div class="dc"><div class="dc-h"><b>Water-polo</b><small>30 × 20 m · lignes des 2 m et 5 m</small></div><div class="dc-c" data-ct="wp"></div>
+      <div class="dc-l"><span>Attaque à 6 contre 5</span><span>Défense en zone / pressing</span><span>Sprint d’engagement</span><span>Contre-attaque</span><span class="t">Tireurs de penalty à 5 m</span></div></div>
+  </div>
+  <p class="meta" style="margin:1rem 0 0">Football (terrain entier, demi-terrain, surface) : voir l’écran « Tableau tactique ». Les disciplines individuelles (athlétisme, tennis…) gardent le dépôt de PDF, la photo et le modèle Casa, sans tableau.</p>
+</div></section>
+<!-- ========== H. TIREURS ET COUPS DE PIED ARRÊTÉS ========== -->
+<section class="screen" id="tireurs"><div class="wrap" style="max-width:1240px">
+  <span class="k" style="color:var(--muted)">Ma causerie › Coups de pied arrêtés et tireurs</span>
+  <h2 class="box-t" style="font-size:26px;margin:.2rem 0 .3rem">Qui tire, qui marque qui</h2>
+  <p class="meta" style="margin:0 0 1rem">Les noms se choisissent parmi les convoqués. Chaque fiche peut renvoyer à un schéma du tableau tactique.</p>
+  <div class="tir">
+    <div class="tc"><h4><em>Offensif</em>Penalty</h4><div class="meta">Ordre des tireurs pendant le match</div>
+      <div class="ord"><span class="n g">1</span><span>Louis R. <small>· pied droit, côté ouvert</small></span><span class="x">Schéma</span></div>
+      <div class="ord"><span class="n">2</span><span>Hugo M. <small>· pied gauche</small></span><span class="x">↕</span></div>
+      <div class="ord"><span class="n">3</span><span>Yanis B.</span><span class="x">↕</span></div>
+      <div class="h3" style="margin-top:.7rem;font-size:13px">Séance de tirs au but <small>5 tireurs + 3 réservistes</small></div>
+      <div class="ord"><span class="n">1</span><span>Hugo M.</span><span class="x">↕</span></div><div class="ord"><span class="n">2</span><span>Louis R.</span><span class="x">↕</span></div><span class="add">Voir les 6 autres</span></div>
+    <div class="tc"><h4><em>Offensif</em>Corners</h4><div class="meta">Un tireur par côté, une combinaison par signe</div>
+      <div class="ord"><span class="n g">G</span><span>Côté gauche : Hugo M. <small>· rentrant</small></span><span class="x">Schéma</span></div>
+      <div class="ord"><span class="n g">D</span><span>Côté droit : Kevin D. <small>· sortant</small></span><span class="x">Schéma</span></div>
+      <div class="ord"><span class="n">✋</span><span>Main levée = « Le bloc au 1er poteau »</span><span class="x">Schéma</span></div>
+      <div class="ord"><span class="n">✌</span><span>Deux doigts = corner à deux, centre en retrait</span><span class="x">Schéma</span></div>
+      <div class="ord"><span class="n">⚑</span><span>Restent derrière : Adam T., Nathan V.</span><span></span></div></div>
+    <div class="tc"><h4><em>Offensif</em>Coups francs et touches</h4><div class="meta">Selon la position du ballon</div>
+      <div class="ord"><span class="n g">D</span><span>Direct axe : Louis R. <small>· 2e tireur Hugo M.</small></span><span class="x">Schéma</span></div>
+      <div class="ord"><span class="n">I</span><span>Indirect : combinaison « Décalé »</span><span class="x">Schéma</span></div>
+      <div class="ord"><span class="n">C</span><span>Côté : centre au 2e poteau, Kevin D.</span><span class="x">Schéma</span></div>
+      <div class="ord"><span class="n">T</span><span>Touche longue : Samuel G.</span><span class="x">Schéma</span></div></div>
+    <div class="tc"><h4><em class="df">Défensif</em>Corners contre nous</h4><div class="meta">Défense <b>mixte</b> : 4 en zone + 3 au marquage</div>
+      <div class="chips" style="margin:.2rem 0 .5rem"><span class="chip">Zone</span><span class="chip on">Mixte</span><span class="chip">Individuelle</span></div>
+      <div class="ord"><span class="n">4</span><span>Louis R. → leur n° 9 <small>(jeu de tête)</small></span><span></span></div>
+      <div class="ord"><span class="n">5</span><span>Thomas L. → leur n° 5</span><span></span></div>
+      <div class="ord"><span class="n">Z</span><span>1er poteau : Mehdi A. · 6 m : Hugo M., Yanis B.</span><span></span></div>
+      <div class="ord"><span class="n">⇢</span><span>En pointe pour la contre-attaque : Kevin D.</span><span class="x">Schéma</span></div></div>
+    <div class="tc"><h4><em class="df">Défensif</em>Coups francs contre nous</h4><div class="meta">Le mur et le reste</div>
+      <div class="ord"><span class="n">M</span><span>Mur à 3 : Yanis B., Adam T., Nathan V.</span><span></span></div>
+      <div class="ord"><span class="n">C</span><span>Couché derrière le mur : Samuel G.</span><span></span></div>
+      <div class="ord"><span class="n">L</span><span>Ligne : on monte au signal du gardien</span><span class="x">Schéma</span></div></div>
+    <div class="tc"><h4><em class="df">Défensif</em>Penalty contre nous</h4><div class="meta">Notes pour le gardien (visibles du staff et du gardien seulement)</div>
+      <div class="ord"><span class="n g">G</span><span>Leur tireur habituel : n° 10, plutôt à droite</span><span class="x">🔒</span></div>
+      <div class="ord"><span class="n">⇢</span><span>Suivi du rebond : Thomas L., Louis R.</span><span></span></div></div>
+  </div>
+</div></section>
+
+<!-- ========== I. EXPORT ========== -->
+<section class="screen" id="export"><div class="wrap" style="max-width:1240px">
+  <span class="k" style="color:var(--muted)">Ma causerie › Exporter</span>
+  <h2 class="box-t" style="font-size:26px;margin:.2rem 0 1rem">Exporter la causerie complète</h2>
+  <div class="exp">
+    <div><div class="pages">
+      <div><div class="pg"><div class="top"><span>Causerie · Seniors A</span><b>FCEH – AS Cherbourg</b></div><div class="in"><h6>Le mot du coach</h6><p>Un derby, ça ne se joue pas, ça se gagne. On a préparé ce match toute la semaine : ce soir, on est ensemble du début à la fin.</p><h6>La compo · 4-3-3</h6><div data-sc="compo" data-small></div><p>Rempl. : 12 Hugo M. · 13 Adam T. · 14 Nathan V. · 15 Kylian O. · 16 Bastien L. · © n° 4 Yanis K.</p><h6>Les 3 clés</h6><p>1. On sort vite côté opposé · 2. Zone + 2 sur coups de pied · 3. On parle tout le match</p></div><div class="wm"><span>Confidentiel · Louis R.</span><span class="num">1/3</span></div></div><div class="pgl">1 · Mot, compo, clés</div></div>
+      <div><div class="pg"><div class="top"><span>Le plan de jeu</span><b>Attaque et défense</b></div><div class="in"><h6>Attaque placée</h6><div data-sc="att" data-small></div><p>Renversement puis centre en retrait.</p><h6>Défense · bloc médian</h6><div data-sc="def" data-small></div><p>Pressing déclenché sur leur latéral.</p></div><div class="wm"><span>Confidentiel · Louis R.</span><span class="num">2/3</span></div></div><div class="pgl">2 · Attaque, défense</div></div>
+      <div><div class="pg"><div class="top"><span>Coups de pied arrêtés</span><b>Tireurs et marquages</b></div><div class="in"><div class="row2"><div data-sc="corner" data-small></div><div data-sc="cf" data-small></div></div>
+        <div class="row2"><div class="minit"><h6>Penalty</h6><div><b>1</b>Louis R.</div><div><b>2</b>Hugo M.</div><div><b>3</b>Yanis B.</div></div><div class="minit"><h6>Corners</h6><div><b>G</b>Hugo M.</div><div><b>D</b>Kevin D.</div><div><b>✋</b>Bloc 1er poteau</div></div></div>
+        <div class="minit"><h6>Corners contre nous · mixte</h6><div><b>4</b>Louis R. → n° 9</div><div><b>5</b>Thomas L. → n° 5</div><div><b>Z</b>1er poteau Mehdi A.</div></div></div><div class="wm"><span>Confidentiel · Louis R.</span><span class="num">3/3</span></div></div><div class="pgl">3 · Coups de pied arrêtés</div></div>
+    </div></div>
+    <div class="box">
+      <span class="k">Le fichier</span><h3 class="box-t" style="font-size:18px">PDF · 3 pages · A4</h3>
+      <div class="h3" style="font-size:13px">Format</div><div class="seg"><span class="on">A4 portrait</span><span>A4 paysage</span><span>Téléphone</span></div>
+      <div class="h3" style="font-size:13px">Contenu</div>
+      <div style="display:grid;gap:.4rem">
+        <div class="check"><span class="b">✓</span><span>Mot du coach, compo (onze, remplaçants, capitaine ©), 3 clés</span></div>
+        <div class="check"><span class="b">✓</span><span>Schémas d’attaque et de défense (6)</span></div>
+        <div class="check"><span class="b">✓</span><span>Coups de pied arrêtés et tireurs</span></div>
+        <div class="check"><span class="b" style="background:#fff;border:1.5px solid var(--line)"></span><span>Notes réservées au staff (gardien, adversaire)</span></div>
+        <div class="check"><span class="b">✓</span><span>Nom du lecteur en bas de chaque page (dissuade de faire circuler)</span></div>
+      </div>
+      <div style="display:grid;gap:.5rem;margin-top:1rem"><span class="btn">Télécharger le PDF</span><span class="btn ghost">Imprimer</span><span class="btn ghost">Une image par schéma (pour l’écran du vestiaire)</span></div>
+      <p class="meta" style="margin:.7rem 0 0">Un PDF déposé par le coach peut aussi être complété par des schémas du tableau, ajoutés en pages à la fin.</p>
+    </div>
+  </div>
+</div></section>
+<script>
+var SC={
+ compo:{view:'full',zones:[],us:[[30,340,'1','Lucas B.'],[220,110,'2','Théo L.'],[200,260,'4','Yanis K.',1],[200,420,'5','Max D.'],[220,570,'3','Enzo R.'],[400,340,'6','Rayan S.'],[470,200,'8','Noah P.'],[470,480,'10','Ilyes M.'],[700,120,'7','Tom G.'],[760,340,'9','Sacha F.'],[700,560,'11','Malik A.']],them:[],ball:[525,340],arrows:[],labels:[]},
+ corner:{view:'half',zones:[[985,240,65,110,'']],
+  us:[[1040,14,'10'],[905,290,'9'],[865,365,'4'],[880,430,'5'],[935,520,'7'],[800,345,'8'],[700,300,'6'],[700,420,'3']],
+  them:[[1038,340,'G'],[1012,292,''],[1000,335,''],[992,382,''],[1008,420,''],[962,318,''],[960,392,''],[930,250,''],[780,340,'']],
+  ball:[1046,6],
+  arrows:[['run',[[905,290],[960,270],[1000,292]],''],['run',[[865,365],[930,360],[985,350]],''],['run',[[880,430],[930,405],[945,350]],''],['run',[[935,520],[1000,470],[1015,395]],''],['pass',[[1046,6],[1030,170],[998,288]],'Ballon tendu 1er poteau'],['shot',[[1000,292],[1050,330]],'']],
+  labels:[[860,250,'Bloqueur'],[945,555,'2e poteau']]},
+ def:{view:'full',zones:[[330,90,330,500,'Bloc médian']],
+  us:[[30,340,'1'],[230,120,'2'],[215,270,'4'],[215,410,'5'],[230,560,'3'],[400,130,'7'],[380,280,'6'],[380,400,'8'],[400,550,'11'],[560,280,'9'],[560,400,'10']],
+  them:[[700,150,''],[640,330,''],[700,520,''],[800,200,''],[800,470,''],[880,340,'']],
+  ball:[700,150],
+  arrows:[['press',[[560,280],[640,200],[690,160]],'Déclencheur : passe sur leur latéral'],['press',[[400,130],[600,130],[690,145]],''],['run',[[380,280],[520,250]],''],['run',[[230,120],[310,120]],'']],
+  labels:[[600,620,'On coulisse côté ballon']]},
+ att:{view:'full',zones:[],
+  us:[[30,340,'1'],[200,140,'2'],[180,280,'4'],[180,400,'5'],[200,540,'3'],[420,340,'6'],[520,220,'8'],[520,460,'10'],[740,110,'7'],[760,340,'9'],[740,570,'11']],
+  them:[[880,250,''],[880,430,''],[830,140,''],[830,540,''],[650,340,''],[1040,340,'G']],
+  ball:[420,348],
+  arrows:[['pass',[[420,340],[520,460]],''],['pass',[[520,460],[740,570]],''],['dribble',[[740,570],[860,560],[930,500]],''],['run',[[760,340],[960,300]],''],['run',[[520,220],[800,240],[900,380]],''],['pass',[[930,500],[970,320]],'']],
+  labels:[[600,640,'Renversement puis centre en retrait']]},
+ pen:{view:'half',zones:[],us:[[940,340,'9']],them:[[1046,340,'G']],ball:[940,350],arrows:[['shot',[[940,340],[1048,312]],'']],labels:[]},
+ cf:{view:'half',zones:[],us:[[820,300,'10'],[810,340,'8'],[930,250,'9'],[940,420,'5']],them:[[870,300,''],[870,322,''],[870,344,''],[870,366,''],[1040,340,'G']],ball:[815,320],
+  arrows:[['pass',[[815,320],[840,420]],''],['shot',[[840,420],[1048,370]],''],['run',[[930,250],[1000,320]],'']],labels:[]}
+};
+function pitch(k,small){var s=SC[k],vb=s.view==='half'?'500 -25 575 730':'-10 -10 1070 700';
+ var L='stroke="#fff" stroke-width="3" fill="none" opacity=".85"';
+ var g='<svg class="pv" viewBox="'+vb+'" xmlns="http://www.w3.org/2000/svg"><defs>'+
+ '<marker id="ar" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#fff"/></marker>'+
+ '<marker id="ay" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f2b33d"/></marker>'+
+ '<marker id="ad" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ff8a7a"/></marker></defs>';
+ for(var i=0;i<14;i++)g+='<rect x="'+(i*75)+'" y="0" width="75" height="680" fill="'+(i%2?'#2a6247':'#2f6b4f')+'"/>';
+ g+='<rect x="0" y="0" width="1050" height="680" '+L+'/><line x1="525" y1="0" x2="525" y2="680" '+L+'/><circle cx="525" cy="340" r="91" '+L+'/>'+
+ '<rect x="0" y="138" width="165" height="404" '+L+'/><rect x="0" y="248" width="55" height="184" '+L+'/><rect x="885" y="138" width="165" height="404" '+L+'/><rect x="995" y="248" width="55" height="184" '+L+'/>'+
+ '<path d="M885 267a91 91 0 0 0 0 146M165 267a91 91 0 0 1 0 146" '+L+'/><circle cx="940" cy="340" r="4" fill="#fff"/><circle cx="110" cy="340" r="4" fill="#fff"/>'+
+ '<rect x="1050" y="304" width="12" height="72" fill="none" stroke="#fff" stroke-width="3"/><rect x="-12" y="304" width="12" height="72" fill="none" stroke="#fff" stroke-width="3"/>';
+ s.zones.forEach(function(z){g+='<rect x="'+z[0]+'" y="'+z[1]+'" width="'+z[2]+'" height="'+z[3]+'" fill="#f2b33d" fill-opacity=".22" stroke="#f2b33d" stroke-dasharray="10 7" stroke-width="3"/>'+(small||!z[4]?'':'<text x="'+(z[0]-8)+'" y="'+(z[1]+24)+'" text-anchor="end" fill="#f2b33d" paint-order="stroke" stroke="#10283a" stroke-width="5" font-family="League Spartan,Arial" font-weight="800" font-size="20">'+z[4].toUpperCase()+'</text>');});
+ s.arrows.forEach(function(a){var p=a[1],d='M'+p[0].join(' ');
+  if(a[0]==='dribble'){var x0=p[0][0],y0=p[0][1];d='M'+x0+' '+y0;for(var j=1;j<p.length;j++){var x1=p[j][0],y1=p[j][1],n=6;for(var q=1;q<=n;q++){var t=q/n,xx=x0+(x1-x0)*t,yy=y0+(y1-y0)*t+(q%2?9:-9)*(q<n?1:0);d+=' L'+xx.toFixed(0)+' '+yy.toFixed(0);}x0=x1;y0=y1;}}
+  else if(p.length===3)d+=' Q'+p[1].join(' ')+' '+p[2].join(' ');else for(var j=1;j<p.length;j++)d+=' L'+p[j].join(' ');
+  var st={run:'stroke="#fff" stroke-width="4" marker-end="url(#ar)"',pass:'stroke="#f2b33d" stroke-width="4" stroke-dasharray="12 9" marker-end="url(#ay)"',dribble:'stroke="#fff" stroke-width="3.5" marker-end="url(#ar)"',shot:'stroke="#f2b33d" stroke-width="7" marker-end="url(#ay)"',press:'stroke="#ff8a7a" stroke-width="5" marker-end="url(#ad)"'}[a[0]];
+  g+='<path d="'+d+'" fill="none" '+st+' stroke-linecap="round"/>';
+  if(a[2]&&!small){var e=p[p.length-1];g+='<text x="'+(e[0]-10)+'" y="'+(e[1]-(a[0]==='pass'?150:22))+'" text-anchor="end" fill="#fff" font-family="Inter,Arial" font-weight="700" font-size="19" paint-order="stroke" stroke="#10283a" stroke-width="5">'+a[2]+'</text>';}});
+ s.them.forEach(function(p){g+='<g><circle cx="'+p[0]+'" cy="'+p[1]+'" r="17" fill="#b3261e" stroke="#fff" stroke-width="3"/>'+(p[2]?'<text x="'+p[0]+'" y="'+(p[1]+6)+'" text-anchor="middle" fill="#fff" font-family="League Spartan,Arial" font-weight="800" font-size="16">'+p[2]+'</text>':'')+'</g>';});
+ s.us.forEach(function(p){g+='<g><circle cx="'+p[0]+'" cy="'+p[1]+'" r="19" fill="'+(p[2]==='1'?'#f2b33d':'#fff')+'" stroke="#10283a" stroke-width="3"/><text x="'+p[0]+'" y="'+(p[1]+7)+'" text-anchor="middle" fill="#10283a" font-family="League Spartan,Arial" font-weight="800" font-size="18">'+p[2]+'</text>'+(p[4]?'<circle cx="'+(p[0]+15)+'" cy="'+(p[1]-15)+'" r="10" fill="#f2b33d" stroke="#10283a" stroke-width="2"/><text x="'+(p[0]+15)+'" y="'+(p[1]-11)+'" text-anchor="middle" fill="#10283a" font-family="League Spartan,Arial" font-weight="900" font-size="12">C</text>':'')+(p[3]?'<text x="'+p[0]+'" y="'+(p[1]+40)+'" text-anchor="middle" fill="#fff" stroke="#10283a" stroke-width="5" paint-order="stroke" font-family="Inter,Arial" font-weight="700" font-size="15">'+p[3]+'</text>':'')+'</g>';});
+ g+='<circle cx="'+s.ball[0]+'" cy="'+s.ball[1]+'" r="9" fill="#fff" stroke="#111" stroke-width="2.5"/>';
+ if(!small)s.labels.forEach(function(l){g+='<text x="'+l[0]+'" y="'+l[1]+'" text-anchor="middle" fill="#fff" font-family="Inter,Arial" font-weight="700" font-size="19" paint-order="stroke" stroke="#10283a" stroke-width="5">'+l[2]+'</text>';});
+ return g+'</svg>';}
+document.querySelectorAll('[data-sc]').forEach(function(el){el.innerHTML=pitch(el.dataset.sc,el.hasAttribute('data-small'));});
+</script>
+<script>
+(function(){
+var W='stroke="#fff" stroke-width="2.5" fill="none"';
+function P(x,y,n,c){return '<circle cx="'+x+'" cy="'+y+'" r="9" fill="'+(c||'#fff')+'" stroke="#10283a" stroke-width="2"/>'+(n?'<text x="'+x+'" y="'+(y+4)+'" text-anchor="middle" font-family="League Spartan,Arial" font-weight="800" font-size="10" fill="#10283a">'+n+'</text>':'');}
+function R(x,y){return '<circle cx="'+x+'" cy="'+y+'" r="8" fill="#b3261e" stroke="#fff" stroke-width="2"/>';}
+function A(d,c,dash){return '<path d="'+d+'" fill="none" stroke="'+(c||'#fff')+'" stroke-width="3" '+(dash?'stroke-dasharray="7 5" ':'')+'marker-end="url(#m'+(c?'y':'w')+')" stroke-linecap="round"/>';}
+var defs='<defs><marker id="mw" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#fff"/></marker><marker id="my" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f2b33d"/></marker></defs>';
+var C={
+hand:'<svg viewBox="0 0 400 210" xmlns="http://www.w3.org/2000/svg">'+defs+'<rect width="400" height="210" fill="#1f5f8b"/><rect x="10" y="10" width="380" height="190" fill="#2b77a8" '+W+'/><line x1="200" y1="10" x2="200" y2="200" '+W+'/>'+
+ '<path d="M10 48 A57 57 0 0 1 67 90 L67 120 A57 57 0 0 1 10 162" fill="#e6b85c" fill-opacity=".55" stroke="#fff" stroke-width="2.5"/><path d="M390 48 A57 57 0 0 0 333 90 L333 120 A57 57 0 0 0 390 162" fill="#e6b85c" fill-opacity=".55" stroke="#fff" stroke-width="2.5"/>'+
+ '<path d="M390 20 A86 86 0 0 0 304 90 L304 120 A86 86 0 0 0 390 190" '+W+' stroke-dasharray="7 6"/><line x1="324" y1="98" x2="324" y2="112" '+W+'/>'+
+ R(340,70)+R(332,95)+R(330,120)+R(340,145)+R(352,45)+R(352,170)+P(385,105,'G','#f2b33d').replace('#f2b33d','#ffcf66')+P(270,50,'2')+P(255,105,'5')+P(270,160,'7')+P(300,30,'1')+P(300,182,'4')+P(318,105,'6')+
+ A('M255 105 Q 270 140 268 156','#f2b33d',1)+A('M270 160 Q 300 140 318 128')+'</svg>',
+basket:'<svg viewBox="0 0 400 214" xmlns="http://www.w3.org/2000/svg">'+defs+'<rect width="400" height="214" fill="#b8814a"/><rect x="10" y="10" width="380" height="194" fill="#c99358" '+W+'/><line x1="200" y1="10" x2="200" y2="204" '+W+'/><circle cx="200" cy="107" r="24" '+W+'/>'+
+ '<rect x="324" y="82" width="66" height="50" fill="#10283a" fill-opacity=".35" stroke="#fff" stroke-width="2.5"/><circle cx="324" cy="107" r="24" '+W+'/><path d="M390 22 L360 22 A88 88 0 0 0 360 192 L390 192" '+W+'/><circle cx="374" cy="107" r="5" fill="none" stroke="#f2b33d" stroke-width="3"/>'+
+ '<path d="M10 22 L40 22 A88 88 0 0 1 40 192 L10 192" '+W+'/><rect x="10" y="82" width="66" height="50" fill="#10283a" fill-opacity=".35" stroke="#fff" stroke-width="2.5"/>'+
+ P(270,107,'1')+P(305,70,'5')+P(300,170,'2')+P(345,40,'3')+P(345,180,'4')+R(285,100)+R(315,82)+R(318,150)+R(340,60)+R(340,160)+
+ A('M305 70 Q 290 85 283 95')+A('M270 107 Q 300 125 330 110')+'</svg>',
+volley:'<svg viewBox="0 0 400 214" xmlns="http://www.w3.org/2000/svg">'+defs+'<rect width="400" height="214" fill="#3e7c5b"/><rect x="20" y="17" width="360" height="180" fill="#e08a3c" '+W+'/><line x1="200" y1="8" x2="200" y2="206" stroke="#fff" stroke-width="5"/><line x1="140" y1="17" x2="140" y2="197" '+W+'/><line x1="260" y1="17" x2="260" y2="197" '+W+'/>'+
+ P(240,45,'4')+P(240,107,'3')+P(240,170,'2')+P(320,45,'5')+P(320,107,'6')+P(320,170,'1')+P(392,170,'S','#f2b33d')+
+ R(160,45)+R(160,107)+R(160,170)+R(80,45)+R(80,107)+R(80,170)+A('M392 170 Q 250 120 95 100','#f2b33d',1)+A('M320 107 Q 290 140 262 160')+'</svg>',
+rugby:'<svg viewBox="0 0 400 240" xmlns="http://www.w3.org/2000/svg">'+defs+'<rect width="400" height="240" fill="#2a6247"/><rect x="10" y="10" width="380" height="220" fill="#2f6b4f" '+W+'/>'+
+ '<line x1="30" y1="10" x2="30" y2="230" '+W+'/><line x1="370" y1="10" x2="370" y2="230" '+W+'/><line x1="102" y1="10" x2="102" y2="230" '+W+'/><line x1="298" y1="10" x2="298" y2="230" '+W+'/><line x1="200" y1="10" x2="200" y2="230" '+W+'/><line x1="167" y1="10" x2="167" y2="230" '+W+' stroke-dasharray="8 7"/><line x1="233" y1="10" x2="233" y2="230" '+W+' stroke-dasharray="8 7"/>'+
+ '<path d="M370 108v-30M370 132v30M370 115h-1" stroke="#f2b33d" stroke-width="4"/><line x1="370" y1="108" x2="370" y2="132" stroke="#f2b33d" stroke-width="3"/>'+
+ P(260,16,'2')+P(268,34,'4')+P(276,34,'5')+P(270,52,'7')+R(285,30)+R(293,48)+R(285,64)+P(250,80,'9')+P(232,110,'10')+P(222,145,'12')+P(212,180,'13')+P(200,210,'11')+
+ A('M260 16 Q 275 0 276 26','#f2b33d',1)+A('M232 110 Q 250 170 275 200')+'</svg>',
+roller:'<svg viewBox="0 0 400 210" xmlns="http://www.w3.org/2000/svg">'+defs+'<rect width="400" height="210" fill="#5d6d7a"/><rect x="10" y="10" width="380" height="190" rx="38" fill="#8fb3c9" '+W+'/><line x1="200" y1="10" x2="200" y2="200" stroke="#c0281e" stroke-width="3"/><circle cx="200" cy="105" r="22" '+W+'/>'+
+ '<line x1="352" y1="18" x2="352" y2="192" '+W+'/><line x1="48" y1="18" x2="48" y2="192" '+W+'/><path d="M352 85 A20 20 0 0 0 352 125" fill="#3d7cc9" fill-opacity=".6" stroke="#fff" stroke-width="2"/><path d="M48 85 A20 20 0 0 1 48 125" fill="#3d7cc9" fill-opacity=".6" stroke="#fff" stroke-width="2"/>'+
+ '<circle cx="290" cy="55" r="4" fill="#c0281e"/><circle cx="290" cy="155" r="4" fill="#c0281e"/>'+P(360,105,'G','#ffcf66')+R(320,80)+R(320,130)+R(270,105)+P(290,55,'9')+P(290,155,'7')+P(240,80,'4')+P(240,135,'5')+
+ A('M240 80 Q 275 95 300 140','#f2b33d',1)+A('M290 155 Q 320 140 345 112')+'</svg>',
+wp:'<svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg">'+defs+'<rect width="400" height="260" fill="#0f5f86"/><rect x="10" y="10" width="380" height="240" fill="#1d86b8" '+W+'/>'+
+ '<line x1="35" y1="10" x2="35" y2="250" stroke="#c0281e" stroke-width="3"/><line x1="365" y1="10" x2="365" y2="250" stroke="#c0281e" stroke-width="3"/><line x1="73" y1="10" x2="73" y2="250" stroke="#f2b33d" stroke-width="3"/><line x1="327" y1="10" x2="327" y2="250" stroke="#f2b33d" stroke-width="3"/><line x1="200" y1="10" x2="200" y2="250" stroke="#fff" stroke-width="2.5"/>'+
+ '<rect x="383" y="112" width="8" height="36" fill="#fff"/><rect x="9" y="112" width="8" height="36" fill="#fff"/>'+
+ P(372,130,'G','#ffcf66')+P(300,60,'2')+P(330,100,'3')+P(330,160,'4')+P(300,200,'5')+P(270,130,'6')+P(245,100,'1')+R(316,80)+R(345,130)+R(316,180)+R(285,110)+R(285,160)+
+ A('M270 130 Q 290 110 320 100','#f2b33d',1)+A('M330 160 Q 345 150 360 142')+'</svg>'};
+document.querySelectorAll('[data-ct]').forEach(function(e){e.innerHTML=C[e.dataset.ct];});
+})();
+</script><div class="valid"><div><b>Maquette, rien n’est encore en ligne.</b> Exemples fictifs de noms et de match. Pour valider, répondez « je valide » dans le fil du projet, ou dites ce qu’il faut changer.</div></div>
+<script>function show(){var s=(location.hash||'#liste').slice(1);if(!document.getElementById(s))s='liste';document.querySelectorAll('.screen').forEach(function(e){e.classList.toggle('on',e.id===s)});document.querySelectorAll('.menu a').forEach(function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+s)});}window.addEventListener('hashchange',show);show();</script>
+
