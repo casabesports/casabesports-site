@@ -772,7 +772,7 @@ var CasaVestiaire = (function () {
       canQuit: membre && !cd.staff,
       pro: window.CasaOffres && co ? window.CasaOffres.vestiaire(app, club, co.name, !!cd.staff) : { show: false },
       czOn: !!co && (membre || !!cd.staff || s.role === 'admin'), czStaff: !!cd.staff,
-      openCauseries: function () { app.openCauseries({ club: club }); }, nouvelleCauserie: function () { app.openCauseries({ club: club, nouvelle: true }); },
+      openCauseries: function () { app.openCauseries({ club: club }); }, exempleCauseries: function () { app.openCauseries({ demo: true, presentation: true }); }, nouvelleCauserie: function () { app.openCauseries({ club: club, nouvelle: true }); },
       cvMissing: D.cvMissing && s.role === 'admin',
       plMissing: D.plMissing && s.role === 'admin',
       // Arrivée par le lien du direct (?plateau=) sans accès : on explique quoi faire

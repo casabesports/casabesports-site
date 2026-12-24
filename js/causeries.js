@@ -147,7 +147,7 @@ var CasaCauseries = (function () {
     st.onKey = function (e) { if (e.key === 'Escape' && !root.querySelector('.cz-modal')) { if (st.vue === 'liste') fermer(); else retour(); } };
     document.addEventListener('keydown', st.onKey); document.body.style.overflow = 'hidden';
     document.body.appendChild(root);
-    if (opts.demo && !ctx.club) { st.seulExemple = true; st.loading = false; st.clubNom = 'Exemple'; voirExemple(); return; }
+    if (opts.demo && !ctx.club) { st.seulExemple = true; st.loading = false; st.clubNom = 'Exemple'; voirExemple(); if (opts.presentation) voirPresentation(true); return; }
     draw();
     if (opts.demo) voirExemple();
     if (!A() || !moi()) { st.loading = false; draw(); return; }
@@ -709,11 +709,11 @@ var CasaCauseries = (function () {
 
   // ---------------------------------------------------------------- lecture (joueurs) et aperçu
   // Présentation « Causeries du Vestiaire » (tous les écrans, page intégrée telle quelle : assets/exemples/causeries-du-vestiaire.html)
-  function voirPresentation() {
+  function voirPresentation(seule) {
     if (!st || st.root.querySelector('.cz-pres')) return;
     var box = el('div', { class: 'cz-pres', role: 'dialog', 'aria-label': 'Les Causeries du Vestiaire' },
       el('div', { class: 'cz-pres-h' }, el('b', {}, 'Les Causeries du Vestiaire · exemple'),
-        el('button', { type: 'button', class: 'cz-x', onclick: function () { box.remove(); } }, 'Fermer')),
+        el('button', { type: 'button', class: 'cz-x', onclick: function () { if (seule === true) fermer(); else box.remove(); } }, 'Fermer')),
       el('iframe', { class: 'cz-pres-f', src: '/assets/exemples/causeries-du-vestiaire.html#choix', title: 'Les Causeries du Vestiaire' }));
     st.root.appendChild(box);
   }
