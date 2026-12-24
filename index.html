@@ -958,7 +958,7 @@ button.b-card:hover{transform:translateY(-3px);box-shadow:0 20px 40px -26px var(
 .pb-fc.is-on { background: #10283a; color: #fff; border-color: #10283a; box-shadow: inset 0 -3px 0 #f2b33d }
 .pb-rond { width: 28px; height: 28px; border-radius: 50%; flex: none; display: inline-flex; align-items: center; justify-content: center; overflow: hidden; color: #fdf6df; font-family: 'League Spartan', 'Arial Black', sans-serif; font-weight: 800; font-size: 11px; letter-spacing: 0 }
 .pb-rond img { width: 100%; height: 100%; object-fit: contain; background: #fff }
-.pw .pw-c.is-eteint, .pw:hover .pw-c.is-eteint { opacity: .1; filter: grayscale(1); transform: none }
+.pw .pw-c.is-eteint, .pw:hover .pw-c.is-eteint:not(:hover):not(.is-on) { opacity: .1; filter: grayscale(1); transform: none }
 .pb-clubs { margin: .9rem 0 1rem; padding-top: .85rem; border-top: 1px solid var(--line) }
 .pb-clubs-k { font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif; font-weight: 700; font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--gold-text); margin-bottom: .5rem }
 .pb-club { display: flex; align-items: center; gap: .6rem; width: 100%; min-height: 44px; padding: .4rem .6rem; margin: 0 0 .4rem; border: 1px solid var(--line); border-left-width: 3px; border-radius: 0; background: var(--surface); color: var(--text); font: inherit; font-size: 14.5px; font-weight: 600; text-align: left; cursor: pointer }
@@ -995,6 +995,54 @@ button.b-card:hover{transform:translateY(-3px);box-shadow:0 20px 40px -26px var(
 .pb-fmt { appearance: none; border: 1px solid var(--line-2); background: var(--surface); color: var(--text); padding: .5rem .85rem; font: inherit; font-size: 14px; cursor: pointer; min-height: 40px }
 .pb-fmt.is-on { background: var(--ink); color: var(--surface); border-color: var(--ink); font-weight: 700 }
 .pb-btns { display: flex; flex-wrap: wrap; gap: .5rem }
+/* Tableau sur toute la largeur (2026-12-24) : mur bord à bord, fiche du partenaire en bandeau bleu nuit dessous */
+.pb.pb-plein { display: block; width: 100vw; max-width: none; margin: 0 0 2.2rem calc(50% - 50vw); box-shadow: 0 30px 70px -30px rgba(8,15,26,.45) }
+.pb-plein .pw { aspect-ratio: 12 / 5; max-height: 82vh; box-shadow: none; border-top-width: 4px }
+.pb-plein .pw-motif { inset: 3% 2% }
+.pb-plein .pb-info { position: static; border: 0; border-top: 1px solid rgba(242,179,61,.35); padding: 0; color: #dfe7ee; background: linear-gradient(180deg, #0b1d2b 0%, #08151f 100%) }
+.pb-info-in { max-width: 1280px; margin: 0 auto; padding: 1.7rem 1.5rem 1.9rem; min-height: 150px; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr); gap: 1.4rem 2.6rem; align-items: start }
+.pb-info-in > sc-if { display: contents }
+.pb-plein .pb-hint { grid-column: 1 / -1; display: flex; align-items: center; gap: 1.6rem; flex-wrap: wrap }
+.pb-plein .pb-hint p { margin: 0; color: #c7d3dc; max-width: 44rem }
+.pb-plein .pb-eb, .pb-plein .pb-info .pb-eb { color: #f2b33d }
+.pb-plein .pb-name { color: #fff; font-size: clamp(26px, 2.6vw, 38px) }
+.pb-plein .pb-sector { color: #9fb2c1 }
+.pb-plein .pb-perk { color: #f2b33d }
+.pb-plein .pb-desc { color: #c7d3dc; font-size: 15px; margin: .2rem 0 0; border-left: 1px solid rgba(255,255,255,.14); padding-left: 1.4rem }
+.pb-plein .pb-dl { margin: .15rem 0 0 }
+.pb-plein .pb-dl dt { color: #9fb2c1 }
+.pb-plein .pb-dl dt:first-child { margin-top: 0 }
+.pb-plein .pb-dl dd, .pb-plein .pb-dl dd.pb-adr { color: #fff; white-space: normal }
+.pb-plein .pb-clubs { margin: 0 0 1rem; padding: 0; border: 0 }
+.pb-plein .pb-clubs-k { color: #f2b33d }
+.pb-plein .pb-club { background: rgba(255,255,255,.04); border-color: rgba(255,255,255,.16); color: #fff }
+.pb-plein .pb-club:hover { border-color: #f2b33d }
+.pb-plein .pb-club em { color: #f2b33d }
+.pb-plein .pb-i4 { grid-column: 1 / -1; display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem 2rem; flex-wrap: wrap; border-top: 1px solid rgba(255,255,255,.1); padding-top: 1.1rem }
+.pb-plein .pb-i4 > sc-if { display: contents }
+.pb-plein .pb-i4 .pb-clubs { margin: 0; flex: 1 1 520px; display: flex; flex-wrap: wrap; gap: .45rem; align-items: center }
+.pb-plein .pb-i4 .pb-clubs-k { flex: 1 1 100%; margin: 0 0 .15rem }
+.pb-plein .pb-i4 .pb-club { width: auto; margin: 0; min-height: 40px; font-size: 13.5px; padding: .3rem .7rem .3rem .4rem }
+.pb-plein .pb-voir { width: auto; min-width: 240px; flex: none }
+.pb-voir { background: #f2b33d !important; color: #08151f !important; border-color: #f2b33d !important; width: 100% }
+.pw-c.is-eteint { pointer-events: none }
+/* Recherche de club (remplace la rangée de boutons) */
+.pb-ftete { display: flex; align-items: baseline; gap: .4rem 1.2rem; flex-wrap: wrap; margin-bottom: .6rem }
+.pb-ftete .pb-filtre-p { margin: 0 }
+.pb-frow { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap }
+.pb-cherche { position: relative; display: flex; align-items: center; gap: .5rem; flex: 0 1 380px; min-width: 220px; height: 44px; padding: 0 .8rem; border: 1.5px solid var(--line-2); background: var(--surface); color: var(--muted) }
+.pb-cherche:focus-within { border-color: var(--ink); color: var(--gold-text) }
+.pb-cherche-in { flex: 1; min-width: 0; height: 40px; border: 0; outline: none; background: transparent; color: var(--text); font: inherit; font-size: 16px }
+.pb-cherche-in::-webkit-search-cancel-button { display: none }
+.pb-sugg { position: absolute; z-index: 30; left: -1.5px; right: -1.5px; top: calc(100% + 4px); max-height: 340px; overflow-y: auto; background: var(--surface); border: 1.5px solid var(--ink); border-top: 3px solid #f2b33d; box-shadow: 0 24px 50px -20px rgba(8,15,26,.45); padding: .3rem }
+.pb-sg { display: flex; align-items: center; gap: .65rem; width: 100%; min-height: 48px; padding: .35rem .55rem; border: 0; background: none; color: var(--text); text-align: left; cursor: pointer; font: inherit }
+.pb-sg:hover, .pb-sg:focus-visible { background: var(--surface-2); outline: none }
+.pb-sg.is-on { box-shadow: inset 3px 0 0 #f2b33d }
+.pb-sg-t { display: flex; flex-direction: column; min-width: 0 }
+.pb-sg-t b { font-family: 'League Spartan', 'Arial Black', sans-serif; font-weight: 700; font-size: 13.5px; letter-spacing: .04em; text-transform: uppercase; color: var(--ink) }
+.pb-sg-t small { font-size: 12.5px; color: var(--muted) }
+.pb-sugg-vide { padding: .9rem; font-size: 14px; color: var(--text-2) }
+.pb-fsel-x { margin-left: .35rem; font-size: 12px; opacity: .8 }
 @media (max-width: 860px) {
   .pb { grid-template-columns: 1fr }
   .pb-info { position: static }
@@ -1010,6 +1058,16 @@ button.b-card:hover{transform:translateY(-3px);box-shadow:0 20px 40px -26px var(
   .pw-nom { font-size: 13px }
   .pw-c img { max-width: 80%; max-height: 60% }
   .pw-be img { max-width: 50%; max-height: 38% }
+  .pb-plein .pw { aspect-ratio: 3 / 4.4; max-height: none }
+  .pb-info-in { grid-template-columns: 1fr; gap: .9rem; padding: 1.3rem 1.25rem 1.5rem }
+  .pb-plein .pb-voir { width: 100%; min-width: 0 }
+  .pb-plein .pb-i4 .pb-clubs { flex-basis: 100% }
+  .pb-plein .pb-desc { border-left: 0; padding-left: 0 }
+  .pb-cherche { flex: 1 1 100%; order: -1 }
+  .pb-frow .pb-fc { flex: 0 1 auto }
+}
+@media (min-width: 861px) and (max-width: 1100px) {
+  .pb-info-in { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1fr) }
 }
 </style>
 <style>
@@ -10125,15 +10183,23 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
     <!-- Voir par club : les clubs accompagnés par au moins un partenaire (Admin › Partenaires › Clubs accompagnés) ; les autres logos s’éteignent -->
     <sc-if value="{{pboard.filtre.has}}" hint-placeholder-val="{{ false }}">
       <div class="pb-filtre">
-        <div class="pb-eb">Voir par club</div>
-        <p class="pb-filtre-p">{{pboard.filtre.txt}}</p>
-        <div class="pb-fcs" role="group" aria-label="Voir les partenaires d’un club">
+        <div class="pb-ftete"><div class="pb-eb">Voir par club</div><p class="pb-filtre-p">{{pboard.filtre.txt}}</p></div>
+        <div class="pb-frow">
           <button type="button" class="{{pboard.filtre.tousCls}}" aria-pressed="{{pboard.filtre.tousOn}}" onClick="{{pboard.filtre.tous}}">Tous les partenaires</button>
-          <sc-for list="{{pboard.filtre.clubs}}" as="fc" hint-placeholder-count="3"><button type="button" class="{{fc.cls}}" aria-pressed="{{fc.on}}" onClick="{{fc.pick}}"><span class="pb-rond" style="background: {{fc.mono}}" aria-hidden="true"><sc-if value="{{fc.hasLogo}}" hint-placeholder-val="{{ false }}"><img src="{{fc.logo}}" alt=""></sc-if><sc-if value="{{fc.noLogo}}" hint-placeholder-val="{{ true }}">{{fc.ini}}</sc-if></span>{{fc.name}}</button></sc-for>
+          <div class="pb-cherche">
+            <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="M15.5 15.5 21 21"></path></svg>
+            <input class="pb-cherche-in" type="search" role="combobox" aria-expanded="{{pboard.filtre.exp}}" aria-controls="pb-sugg" aria-autocomplete="list" aria-label="Rechercher un club" value="{{pboard.filtre.q}}" onInput="{{pboard.filtre.onQ}}" onFocus="{{pboard.filtre.ouvrir}}" onClick="{{pboard.filtre.ouvrir}}" onBlur="{{pboard.filtre.fermer}}" onKeyDown="{{pboard.filtre.onKey}}" placeholder="{{pboard.filtre.ph}}" autocomplete="off" enterkeyhint="search">
+            <sc-if value="{{pboard.filtre.liste}}" hint-placeholder-val="{{ false }}"><div class="pb-sugg" id="pb-sugg" role="listbox" aria-label="Clubs">
+              <sc-for list="{{pboard.filtre.sugg}}" as="sg" hint-placeholder-count="4"><button type="button" role="option" class="{{sg.cls}}" onClick="{{sg.pick}}"><span class="pb-rond" style="background: {{sg.mono}}" aria-hidden="true"><sc-if value="{{sg.hasLogo}}" hint-placeholder-val="{{ false }}"><img src="{{sg.logo}}" alt=""></sc-if><sc-if value="{{sg.noLogo}}" hint-placeholder-val="{{ true }}">{{sg.ini}}</sc-if></span><span class="pb-sg-t"><b>{{sg.name}}</b><sc-if value="{{sg.hasSous}}" hint-placeholder-val="{{ true }}"><small>{{sg.sous}}</small></sc-if></span></button></sc-for>
+            </div></sc-if>
+            <sc-if value="{{pboard.filtre.aucun}}" hint-placeholder-val="{{ false }}"><div class="pb-sugg pb-sugg-vide">Aucun club ne correspond. Essayez une partie du nom ou la ville.</div></sc-if>
+          </div>
+          <sc-if value="{{pboard.filtre.hasSel}}" hint-placeholder-val="{{ false }}"><button type="button" class="pb-fc is-on pb-fsel" onClick="{{pboard.filtre.tous}}" aria-label="Retirer le filtre {{pboard.filtre.sel.name}}"><span class="pb-rond" style="background: {{pboard.filtre.sel.mono}}" aria-hidden="true"><sc-if value="{{pboard.filtre.sel.hasLogo}}" hint-placeholder-val="{{ false }}"><img src="{{pboard.filtre.sel.logo}}" alt=""></sc-if><sc-if value="{{pboard.filtre.sel.noLogo}}" hint-placeholder-val="{{ true }}">{{pboard.filtre.sel.ini}}</sc-if></span>{{pboard.filtre.sel.name}}<span class="pb-fsel-x" aria-hidden="true">✕</span></button></sc-if>
         </div>
       </div>
     </sc-if>
-    <div class="pb">
+    <!-- Le tableau sur toute la largeur de la page (bord à bord), la fiche du partenaire en bandeau bleu nuit juste dessous -->
+    <div class="pb pb-plein">
       <div class="pw-cadre">
         <div class="pw" role="group" aria-label="Mur des partenaires">
           <div class="pw-motif pw-ordi"><sc-for list="{{pboard.murOrdi}}" as="mc" hint-placeholder-count="20">
@@ -10145,30 +10211,37 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
             <sc-if value="{{mc.isP}}" hint-placeholder-val="{{ true }}"><button type="button" class="{{mc.cls}}" style="{{mc.style}}" tabindex="{{mc.tab}}" aria-hidden="{{mc.hidden}}" aria-pressed="{{mc.on}}" aria-label="{{mc.name}}" title="{{mc.name}}" onMouseEnter="{{mc.voir}}" onFocus="{{mc.voir}}" onClick="{{mc.choisir}}"><sc-if value="{{mc.hasImg}}" hint-placeholder-val="{{ true }}"><img src="{{mc.img}}" alt=""></sc-if><sc-if value="{{mc.noImg}}" hint-placeholder-val="{{ false }}"><span class="pw-nom">{{mc.name}}</span></sc-if></button></sc-if>
           </sc-for></div>
         </div>
-        <div class="pw-pied"><span class="pb-eb">Nos partenaires</span><span class="pw-aide">Survolez ou touchez un logo pour le découvrir</span></div>
       </div>
       <aside class="pb-info" aria-live="polite">
+        <div class="pb-info-in">
         <sc-if value="{{pboard.vide}}" hint-placeholder-val="{{ true }}">
           <div class="pb-hint"><span class="pb-eb">Le tableau des partenaires</span><p>Passez la souris sur un logo, ou touchez-le sur téléphone, pour voir qui il est, ce qu’il propose et comment le joindre.</p></div>
         </sc-if>
         <sc-if value="{{pboard.has}}" hint-placeholder-val="{{ false }}">
+          <div class="pb-i1">
           <div class="pb-eb">{{pboard.sel.tier}}</div>
           <div class="pb-name">{{pboard.sel.name}}</div>
           <div class="pb-sector">{{pboard.sel.sector}}</div>
           <sc-if value="{{pboard.sel.hasPerk}}" hint-placeholder-val="{{ false }}"><div class="pb-perk">{{pboard.sel.perk}}</div></sc-if>
-          <sc-if value="{{pboard.sel.hasDesc}}" hint-placeholder-val="{{ true }}"><p class="pb-desc">{{pboard.sel.desc}}</p></sc-if>
+          </div>
+          <div class="pb-i2"><sc-if value="{{pboard.sel.hasDesc}}" hint-placeholder-val="{{ true }}"><p class="pb-desc">{{pboard.sel.desc}}</p></sc-if></div>
+          <div class="pb-i3">
           <dl class="pb-dl">
             <sc-if value="{{pboard.sel.hasAdresse}}" hint-placeholder-val="{{ false }}"><dt>Adresse</dt><dd class="pb-adr">{{pboard.sel.adresse}}</dd></sc-if>
             <sc-if value="{{pboard.sel.hasTel}}" hint-placeholder-val="{{ false }}"><dt>Téléphone</dt><dd>{{pboard.sel.tel}}</dd></sc-if>
             <sc-if value="{{pboard.sel.hasEmail}}" hint-placeholder-val="{{ false }}"><dt>E-mail</dt><dd>{{pboard.sel.email}}</dd></sc-if>
           </dl>
+          </div>
+          <div class="pb-i4">
           <sc-if value="{{pboard.sel.hasClubs}}" hint-placeholder-val="{{ false }}">
             <div class="pb-clubs"><div class="pb-clubs-k">Clubs accompagnés</div>
               <sc-for list="{{pboard.sel.clubs}}" as="sc" hint-placeholder-count="2"><button type="button" class="{{sc.cls}}" onClick="{{sc.open}}"><span class="pb-rond" style="background: {{sc.mono}}" aria-hidden="true"><sc-if value="{{sc.hasLogo}}" hint-placeholder-val="{{ false }}"><img src="{{sc.logo}}" alt=""></sc-if><sc-if value="{{sc.noLogo}}" hint-placeholder-val="{{ true }}">{{sc.ini}}</sc-if></span><span>{{sc.name}}<sc-if value="{{sc.principal}}" hint-placeholder-val="{{ false }}"><em>Partenaire principal</em></sc-if></span></button></sc-for>
             </div>
           </sc-if>
-          <button type="button" class="btn btn-dark" onClick="{{pboard.sel.fiche}}">Voir la fiche complète</button>
+          <button type="button" class="btn btn-gold pb-voir" onClick="{{pboard.sel.fiche}}">Voir la fiche complète</button>
+          </div>
         </sc-if>
+        </div>
       </aside>
     </div>
     <!-- Export du tableau en affiche (js/sponsors.js) -->
