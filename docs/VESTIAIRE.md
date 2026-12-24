@@ -92,3 +92,18 @@ visible des familles validées de la section et du club.
 
 Mise en route (une seule fois) : lancer `supabase/vestiaire-direct.sql` dans Supabase (SQL Editor › New query › coller › Run),
 puis **redéployer la fonction « notifications »** (Verify JWT désactivé, comme avant).
+
+## Importer un planning (captures d'écran, fichiers exportés, texte collé)
+
+Dans le Vestiaire, le club (correspondant, encadrants, admin) touche **Importer** à côté de « + Ajouter » dans *Le planning* :
+
+1. **Choisir des captures ou des fichiers** : photos ou captures d'un planning, PDF, Excel / LibreOffice, Word, `.csv`, agenda `.ics`
+   (export de Google Agenda, Outlook ou d'une appli de club), page web enregistrée. Plusieurs fichiers à la fois.
+   Ou **coller le texte** du planning.
+2. Tout est lu **sur l'appareil**, gratuitement (`js/import-resultats.js` pour lire les fichiers, `js/import-planning.js` pour reconnaître les séances).
+3. **Aperçu** : chaque séance reconnue (date, heure, durée, type, équipe, titre, lieu, adversaire, répétition chaque semaine) est modifiable,
+   décochable ou retirable. Un créneau « Mardi 19h-20h30 » (sans date) part du prochain mardi et se répète 12 semaines par défaut.
+   « Voir et corriger le texte lu » permet de corriger une lecture de capture puis de relire.
+4. **Ajouter N séances au planning** : rien n'est enregistré avant ce bouton. 300 séances au plus par import.
+
+Rien n'est inventé : une ligne sans date (ni jour de la semaine) ou sans heure est ignorée et comptée. Aucun SQL en plus.
