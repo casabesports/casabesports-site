@@ -997,7 +997,8 @@ button.b-card:hover{transform:translateY(-3px);box-shadow:0 20px 40px -26px var(
 .pb-btns { display: flex; flex-wrap: wrap; gap: .5rem }
 /* Tableau sur toute la largeur (2026-12-24) : mur bord à bord, fiche du partenaire en bandeau bleu nuit dessous */
 .pb.pb-plein { display: block; width: 100%; max-width: none; margin: 0 0 2.2rem; box-shadow: 0 30px 70px -30px rgba(8,15,26,.45) }
-.pb-plein .pw { aspect-ratio: 12 / 5; max-height: 82vh; box-shadow: none; border-top-width: 4px }
+/* Largeur toujours pleine : la hauteur suit l'écran (sans rétrécir la largeur comme le faisait max-height avec aspect-ratio) */
+.pb-plein .pw { width: 100%; aspect-ratio: auto; height: clamp(420px, 41.6vw, 82vh); box-shadow: none; border-top-width: 4px }
 .pb-plein .pw-motif { inset: 3% 2% }
 .pb-plein .pb-info { position: static; border: 0; border-top: 1px solid rgba(242,179,61,.35); padding: 0; color: #dfe7ee; background: linear-gradient(180deg, #0b1d2b 0%, #08151f 100%) }
 .pb-info-in { max-width: 1280px; margin: 0 auto; padding: 1.7rem 1.5rem 1.9rem; min-height: 150px; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr); gap: 1.4rem 2.6rem; align-items: start }
@@ -1058,7 +1059,7 @@ button.b-card:hover{transform:translateY(-3px);box-shadow:0 20px 40px -26px var(
   .pw-nom { font-size: 13px }
   .pw-c img { max-width: 80%; max-height: 60% }
   .pw-be img { max-width: 50%; max-height: 38% }
-  .pb-plein .pw { aspect-ratio: 3 / 4.4; max-height: none }
+  .pb-plein .pw { aspect-ratio: 3 / 4.4; height: auto }
   .pb-info-in { grid-template-columns: 1fr; gap: .9rem; padding: 1.3rem 1.25rem 1.5rem }
   .pb-plein .pb-voir { width: 100%; min-width: 0 }
   .pb-plein .pb-i4 .pb-clubs { flex-basis: 100% }
