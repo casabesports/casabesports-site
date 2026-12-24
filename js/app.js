@@ -189,6 +189,21 @@ const CB_PATHS = { news: 'actualites', article: 'actualites', videos: 'videos', 
 const CB_PATH_DETAIL = { actualites: 'article', videos: 'video', clubs: 'club', joueurs: 'player', boutique: 'product', disciplines: 'discipline' };
 // Résumé express : les « points clés » saisis dans l'admin, sinon des phrases reprises telles quelles du texte
 // (chapô, puis la première phrase de chaque partie). Rien n'est inventé.
+// Agrandir une carte chiffrée en plein écran (téléphone) : l'image garde une largeur lisible et se parcourt du doigt.
+function cbZoomImg(img) {
+  if (!img || typeof document === 'undefined') return;
+  const ov = document.createElement('div');
+  ov.className = 'cb-zoom'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', img.alt || 'Visuel agrandi');
+  const fermer = () => { ov.remove(); document.removeEventListener('keydown', clavier); };
+  const clavier = (e) => { if (e.key === 'Escape') fermer(); };
+  const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'cb-zoom-x'; btn.textContent = '✕ Fermer'; btn.addEventListener('click', fermer);
+  const zone = document.createElement('div'); zone.className = 'cb-zoom-zone';
+  const im = document.createElement('img'); im.src = img.currentSrc || img.src; im.alt = img.alt || '';
+  zone.appendChild(im);
+  const cap = document.createElement('p'); cap.className = 'cb-zoom-cap'; cap.textContent = (img.alt ? img.alt + ' · ' : '') + 'Faites glisser pour parcourir';
+  ov.append(btn, zone, cap); document.body.appendChild(ov); document.addEventListener('keydown', clavier); btn.focus();
+}
+function cbZoom(e) { const f = e.currentTarget.closest('figure'); cbZoomImg(f && f.querySelector('img')); }
 function cbTexte(md) {
   return String(md || '').replace(/!\[[^\]]*\]\([^)]*\)/g, '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[*_`#>]/g, '').replace(/^\s*-\s+/gm, '').replace(/[ \t]+/g, ' ').trim();
 }
@@ -926,7 +941,7 @@ class Component extends DCLogic {
     if (r === 'club') { const cl = this.data().clubs.find((c) => c.id === this.state.clubRoleId) || this.data().clubs[0] || { name: 'club' }; return { name: 'Correspondant ' + cl.name, first: 'Correspondant', role: 'club', roleLabel: 'Correspondant de club · ' + cl.name }; }
     return { name: 'Visiteur', first: 'Visiteur', role: null, roleLabel: '' };
   }
-  blocksOf(body, galleryAtEnd = false) {
+  blocksOf(body, galleryAtEnd = false, dossiers = false) {
     const out = [];
     (body || '').split(/\n\s*\n/).forEach((chunk) => {
       const lines = chunk.split('\n').map((l) => l.trim()).filter(Boolean);
@@ -993,7 +1008,56 @@ class Component extends DCLogic {
         });
       }
     }
-    return out;
+    return this.dataBlocks(out, dossiers);
+  }
+  // Visuels chiffrés (cartes data, graphiques, tableaux) : numérotés « Chiffre 1, 2… » ; ceux qui se suivent
+  // sont réunis dans un « Dossier chiffré » à faire glisser, pour ne pas empiler les cartes les unes sous les autres.
+  // Sur téléphone, « Agrandir » ouvre la carte en grand (cbZoom). Les photos restent à part.
+  dataBlocks(out, dossiers) {
+    const interactif = (b) => /#(graphique|tableau)=/.test(b.src || '');
+    const estData = (b) => !!(b && b.isImg && !/#video=/.test(b.src || '') && (interactif(b) || /\.(png|svg)(?:[?#]|$)|^data:image\/(png|svg)/i.test(b.src || '') ||
+      /graphique|tableau|chiffr|statisti|classement|bilan|courbe|histogramme|frise|sc[ée]nario|comparaison|data/i.test(b.t || '')));
+    let n = 0;
+    out.forEach((b) => { b.zoom = cbZoom; b.isData = estData(b); b.kLabel = b.isData ? 'Chiffre ' + (++n) : ''; });
+    const res = [];
+    for (let i = 0; i < out.length; i++) {
+      const b = out[i];
+      if (dossiers && b.isData && !interactif(b) && estData(out[i + 1]) && !interactif(out[i + 1])) {
+        const items = [b];
+        while (estData(out[i + 1]) && !interactif(out[i + 1])) items.push(out[++i]);
+        const total = items.length;
+        const actif = (track) => Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
+        const aller = (e, pas) => {
+          const track = e.currentTarget.closest('.art-dossier').querySelector('.art-dossier-track');
+          const k = (actif(track) + pas + total) % total;
+          track.scrollTo({ left: k * track.clientWidth, behavior: 'smooth' });
+        };
+        res.push({ isDossier: true, items, dossierId: items.map((x) => x.src.length + ':' + x.src.slice(-24)).join('|'), counter: '1 / ' + total,
+          sync: (e) => { const track = e.currentTarget, k = actif(track); const c = track.closest('.art-dossier').querySelector('.art-dossier-n'); if (c) c.textContent = (k + 1) + ' / ' + total; },
+          previous: (e) => aller(e, -1), next: (e) => aller(e, 1),
+          zoom: (e) => { const track = e.currentTarget.closest('.art-dossier').querySelector('.art-dossier-track'); const im = track.children[actif(track)] && track.children[actif(track)].querySelector('img'); if (im) cbZoomImg(im); } });
+      } else res.push(b);
+    }
+    if (!dossiers) return res;
+    // Grand écran : les chiffres vont dans une colonne à droite, à hauteur du passage qu'ils illustrent. Chaque visuel
+    // chiffré est donc aussi placé avant les paragraphes qui le précèdent (copie « vis-avant », affichée seulement en
+    // grand écran) ; la place d'origine (« vis-apres ») sert sur téléphone, tablette et petit ordinateur.
+    const final = []; let debut = 0;
+    res.forEach((b) => {
+      const estChiffre = b.isDossier || b.isData;
+      if (!(b.isP || b.isL || estChiffre)) debut = final.length + 1;
+      if (estChiffre) {
+        const copie = Object.assign({}, b, { pos: 'avant' });
+        if (b.isDossier) copie.dossierId = b.dossierId + '|avant';
+        b.pos = 'apres';
+        final.splice(debut, 0, copie); debut++;
+        final.push(b); debut = final.length;
+        return;
+      }
+      b.pos = b.pos || '';
+      final.push(b);
+    });
+    return final;
   }
   textOf(body) { return (body || '').replace(/^!\[[^\]]*\]\([^)]*\)\s*$/gm, '').replace(/^##\s+|^>\s*|^[-•]\s+/gm, '').replace(/\*\*/g, ''); }
   sentences(t) { return (t || '').replace(/\n+/g, ' ').split(/(?<=[.!?…])\s+/).map((x) => x.trim()).filter((x) => x.length > 1); }
@@ -2433,7 +2497,7 @@ class Component extends DCLogic {
         toggleSave: () => this.toggleIn('saved', a.id, 'Ajouté à vos favoris', 'Retiré de vos favoris'),
         saveCloud: () => this.saveArticleCloud(a, pubIso),
         saveFill: saved ? 'currentColor' : 'none', saveColor: saved ? 'var(--gold-text)' : 'var(--text)', saveLabel: saved ? 'Retirer des favoris' : 'Ajouter aux favoris',
-        hasBody: !!a.body, noBody: !a.body, blocks: a.body ? this.blocksOf(a.body, true) : [], author: a.author || 'la rédaction',
+        hasBody: !!a.body, noBody: !a.body, blocks: a.body ? this.blocksOf(a.body, true, true) : [], author: a.author || 'la rédaction',
         pubLabel: pubIso ? fmtLong(pubIso) : (a.date || ''), hasPub: !!(pubIso || a.date), pubIso: pubIso || '',
         modLabel: modIso ? fmtLong(modIso) : '', hasMod: !!modIso, credit: a.credit || '', hasCredit: !!a.credit, hasCaption: !!(a.credit || a.alt),
         teaser: (String(a.body || '').split(/\n\s*\n/).map((x) => x.trim()).find((x) => x && !/^(#|>|!\[|-)/.test(x)) || a.dek || '').slice(0, 320)
