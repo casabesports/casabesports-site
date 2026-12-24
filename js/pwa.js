@@ -35,11 +35,13 @@
   });
   /* ---------- Mise à jour automatique de l'appli installée (téléphone, tablette, ordinateur) ----------
    * À chaque mise en ligne, outils/build.sh change le numéro de version (sw.js, version.json, ?v= des scripts).
-   * L'appli vérifie s'il existe une version plus récente : à l'ouverture, quand on revient dessus
-   * (retour au premier plan, très important sur iPhone où l'appli reste en veille) et toutes les 5 minutes.
-   * - Nouvelle version trouvée juste à l'ouverture ou au retour, et personne n'est en train d'écrire :
-   *   l'appli se recharge toute seule (on ne voit presque rien).
-   * - Sinon : petit bandeau « Nouvelle version disponible » avec le bouton « Mettre à jour ».
+   * L'appli vérifie s'il existe une version plus récente : dès l'ouverture (pendant l'écran d'ouverture BE+),
+   * quand on revient dessus (retour au premier plan, très important sur iPhone où l'appli reste en veille),
+   * à chaque changement de rubrique et toutes les minutes.
+   * - Nouvelle version trouvée pendant l'écran d'ouverture ou appli en arrière-plan : recharge invisible.
+   * - Sinon : petit bandeau « Nouvelle version disponible » ; la mise à jour se fait toute seule
+   *   au prochain changement de rubrique, en quittant l'appli ou après 2 min sans y toucher.
+   * La recharge attend vraiment la page fraîche du serveur (jamais l'ancienne copie de l'appli).
    */
   var MAJ = (function () {
     var src = (document.currentScript && document.currentScript.src) || '';
@@ -65,8 +67,15 @@
     // avecEcran = true : la recharge a lieu sous l'écran d'ouverture, la nouvelle page le prolonge (logo fixe).
     // Sinon, la nouvelle page s'ouvre directement, sans rejouer l'écran de présentation
     // (avant : l'écran d'ouverture passait, revenait soudainement à la recharge, puis repassait).
+    var rechargeEnCours = false;
     function recharger(avecEcran) {
+      rechargeEnCours = true;
       try { sessionStorage.setItem(CLE, String(Date.now())); sessionStorage.setItem('cb-boot-maj', avecEcran ? 'court' : 'sans'); } catch (er) {}
+      // Avec le service worker : on demande la page fraîche au serveur (__cb_pull, voir sw.js), sinon l'appli
+      // pouvait se rouvrir sur son ancienne copie quand le réseau traînait plus de 1,2 s
+      if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+        try { var u = new URL(location.href); u.searchParams.set('__cb_pull', '1'); location.replace(u.href); return; } catch (er) {}
+      }
       location.reload();
     }
     // Garde-fou : au plus une recharge automatique toutes les 2 minutes (évite de tourner en boucle
@@ -108,16 +117,36 @@
       fetch('/version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
         enCours = false;
         if (d && d.version && String(d.version) !== actuelle) {
-          // On laisse quelques secondes au nouveau service worker pour s'installer, puis on recharge
-          setTimeout(function () { prete(); }, reg ? 3000 : 0);
+          // Écran d'ouverture encore affiché : on recharge tout de suite (la page fraîche est demandée au serveur).
+          // Sinon on laisse 1 s au nouveau service worker pour s'installer.
+          if (ecranOuverture()) prete(); else setTimeout(function () { prete(); }, reg ? 1000 : 0);
         }
-      }, function () { enCours = false; });
+        finVerif();
+      }, function () { enCours = false; finVerif(); });
+    }
+    // Première vérification lancée dès maintenant (avant même l'affichage de l'appli) : si l'appli s'est ouverte
+    // sur une ancienne copie, la nouvelle version est trouvée pendant l'écran d'ouverture et chargée sans qu'on la voie.
+    // L'écran d'ouverture attend la réponse au plus 1,5 s.
+    var attenteVerif = [];
+    function finVerif() { var l = attenteVerif; attenteVerif = []; l.forEach(function (f) { try { f(); } catch (er) {} }); }
+    if (actuelle && navigator.serviceWorker && navigator.serviceWorker.controller && navigator.onLine !== false) {
+      verifier(true);
+      if (enCours && window.CasaBoot && typeof window.CasaBoot.pret === 'function') {
+        var pretOrigine = window.CasaBoot.pret;
+        window.CasaBoot.pret = function () {
+          var fait = false;
+          function suite() { if (fait) return; fait = true; if (!rechargeEnCours) pretOrigine(); }
+          if (!enCours) { suite(); return; }
+          attenteVerif.push(suite); setTimeout(suite, 1500);
+        };
+      }
     }
     var reg = null;
     function surveiller(r) {
       reg = r;
       if (!navigator.serviceWorker.controller) return;           // toute première visite : rien à mettre à jour
-      navigator.serviceWorker.addEventListener('controllerchange', function () { prete(); });
+      // Nouveau service worker en place : on relit le numéro de version (la page vient peut-être déjà d'être mise à jour)
+      navigator.serviceWorker.addEventListener('controllerchange', function () { verifier(true); });
     }
     // Une nouvelle version attend (bandeau affiché) : on l'installe sans rien demander dès que possible,
     // c'est-à-dire au retour sur l'appli ou dès que la personne n'est plus en train d'écrire.
@@ -132,12 +161,34 @@
     window.addEventListener('focus', function () { reveil = Date.now(); verifier(); });
     window.addEventListener('online', function () { verifier(); });
     window.addEventListener('pageshow', function (e) { if (e.persisted) { reveil = Date.now(); verifier(); } });
-    setInterval(function () { verifier(); }, 5 * 60 * 1000);
+    setInterval(function () { verifier(); }, 60 * 1000);
+    // Changement de rubrique dans l'appli : moment idéal pour appliquer une mise à jour en attente
+    // (la personne vient de toucher un lien, la nouvelle rubrique s'ouvre directement dans la nouvelle version).
+    var adresseVue = location.pathname + location.hash;
+    function changementDeRubrique() {
+      var ici = location.pathname + location.hash;
+      if (ici === adresseVue) return;                           // fenêtre ouverte par-dessus (même adresse) : rien à faire
+      adresseVue = ici;
+      if (enAttente) {
+        // Jamais au milieu de l'admin, d'un paiement, d'une saisie ou d'une fenêtre ouverte
+        if (/^#\/(?:admin|studio|checkout|order|account|espace-partenaire)(?:\/|$)/.test(location.hash)) return;
+        setTimeout(function () { if (!occupe() && !document.querySelector('[aria-modal="true"]') && !dejaRecharge()) recharger(false); }, 0);
+        return;
+      }
+      verifier();
+      try { if (window.CasaAuth && window.CasaAuth.verifierContenusDoux) window.CasaAuth.verifierContenusDoux(); } catch (er) {}
+    }
+    try {
+      var pushOrigine = history.pushState;
+      history.pushState = function () { var r = pushOrigine.apply(this, arguments); changementDeRubrique(); return r; };
+    } catch (er) {}
+    window.addEventListener('popstate', changementDeRubrique);
+    window.addEventListener('hashchange', changementDeRubrique);
     // Bandeau affiché et personne ne touche l'appli depuis 2 minutes (ni clic, ni défilement, ni écriture) : mise à jour automatique
     var geste = Date.now();
     ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(function (ev) { window.addEventListener(ev, function () { geste = Date.now(); }, { passive: true, capture: true }); });
     setInterval(function () { if (enAttente && Date.now() - geste > 120000 && document.visibilityState === 'visible') appliquerSiLibre(); }, 20000);
-    window.addEventListener('load', function () { setTimeout(verifier, 2000); });
+    window.addEventListener('load', function () { setTimeout(verifier, 2000); });   // secours (première vérification ignorée si trop proche)
     return { surveiller: surveiller, verifier: verifier, version: actuelle };
   })();
   window.CasaPWA.version = MAJ.version;
