@@ -76,13 +76,22 @@ Données absentes : ne jamais inventer, ne jamais deviner. Dans un tableau, écr
 
 ## 6. La mise en page : une lecture fluide, sans chevauchement
 
-Le site affiche le texte dans une colonne, avec un sommaire et « L'essentiel » sur le côté. Pour que les images, graphiques et tableaux ne se chevauchent pas et ne cassent pas la lecture, sur ordinateur comme sur téléphone :
-- **Un article = plusieurs parties** de 150 à 250 mots, chacune avec un intertitre (`## `) court et parlant (il apparaît dans le sommaire « Dans cet article »). Entre 5 et 9 parties.
-- **Un visuel au plus par partie**, placé **après** le paragraphe qu'il illustre, et **jamais deux visuels à la suite** : toujours au moins un paragraphe de texte entre une photo, un graphique ou un tableau et le suivant.
-- Le texte annonce le visuel (« le graphique ci-dessous le montre ») et en tire la leçon : le lecteur ne doit pas avoir à le déchiffrer seul.
-- **Graphiques** : titre court (6 mots au plus), 8 catégories au plus, étiquettes courtes (« J1 », « 5 V, 3 N »). Noms longs : `barresH`.
-- **Tableaux** : 5 colonnes au plus pour rester lisibles sur téléphone. Feuille de match longue : la couper en plusieurs tableaux (compositions, buts, cartons, absents) répartis dans l'article plutôt qu'un tableau géant.
-- **Photos** : une photo de une + 2 à 4 photos dans le texte, chacune avec une vraie légende qui raconte (« La joie du vestiaire après la qualification »), jamais deux photos collées.
+Voici comment le site et l'application BE+ affichent un article. Écris en conséquence :
+- **Sur grand écran** (ordinateur large) : le sommaire « Dans cet article » et « L'essentiel » à gauche, **le texte et les photos au centre**, et **les chiffres (graphiques, tableaux, cartes chiffrées) dans une colonne à droite**, à hauteur du paragraphe qu'ils illustrent. Un chiffre qui dépasserait la fin de sa partie revient tout seul dans le fil du texte.
+- **Sur ordinateur plus petit** : tout dans une seule colonne, les visuels à la même largeur.
+- **Sur téléphone et dans l'appli** : les chiffres restent dans le fil du texte, avec un bouton « Agrandir » qui les ouvre en plein écran.
+- Le site numérote lui-même chaque visuel chiffré (« Chiffre 1, 2… ») : n'écris jamais « Graphique 1 » ou « Tableau 2 » dans les légendes.
+
+Les règles qui en découlent :
+- **Un article = plusieurs parties** de 150 à 250 mots, chacune avec un intertitre (`## `) court et parlant (il apparaît dans le sommaire). Entre 5 et 9 parties.
+- **Chaque chiffre suit le paragraphe qu'il illustre.** Ce paragraphe doit être **assez long (au moins 80 à 120 mots)** pour tenir à côté du visuel dans la colonne de droite. Un ou deux visuels chiffrés par partie au plus.
+- **Graphiques et tableaux : toujours au moins un paragraphe entre deux.** Seules les **cartes chiffrées en image** (PNG) peuvent se suivre : 2 à 4 cartes à la suite forment automatiquement un « Dossier chiffré » à faire glisser.
+- **Photos** : une photo de une + 2 à 4 photos dans le texte, chacune avec une vraie légende qui raconte (« La joie du vestiaire après la qualification »). Jamais deux photos à la suite au milieu de l'article (des photos groupées à la toute fin forment une galerie).
+- Le texte annonce le visuel (« le graphique le montre ») et en tire la leçon : le lecteur ne doit pas avoir à le déchiffrer seul.
+- **Graphiques** (colonne de droite d'environ 400 pixels) : titre court (6 mots au plus), 8 catégories au plus, étiquettes très courtes (« J1 », « 5 V, 3 N »), 3 séries au plus. Noms longs : `barresH`.
+- **Tableaux** : **4 colonnes au plus**, cellules courtes (un nom, un chiffre, une minute). Feuille de match longue : la couper en plusieurs tableaux (compositions, buts, cartons, absents) répartis dans l'article plutôt qu'un tableau géant.
+- **Cartes chiffrées en image** (si je t'en demande) : PNG, format portrait 4:5 (1080 × 1350) ou carré, 6 chiffres au plus, gros caractères lisibles à 400 pixels de large, polices BE+ (League Spartan pour titres et chiffres, Mulish pour les textes), légende qui dit ce que montre la carte.
+- **Légendes** : une phrase courte qui dit ce que le visuel montre (« Les points pris à domicile et à l'extérieur »), 160 signes au plus.
 - `points` (« L'essentiel ») : 3 phrases de 6 à 10 mots, les trois faits à retenir.
 - Ordre conseillé : accroche et récit, parties d'analyse avec leurs visuels, `## La fiche du match` (tableaux de la feuille de match), `## Le regard BE+` (la conclusion et les ouvertures).
 
@@ -155,7 +164,7 @@ Livre **un fichier .json téléchargeable** que l'import du site lit sans retouc
 3. Chaque chiffre est-il expliqué et comparé ? Y a-t-il au moins un calcul ou une analyse tactique utile ?
 4. Les questions du lecteur ont-elles une réponse ? Les ouvertures sont-elles là ?
 5. La feuille de match est-elle complète avec ce qui existe, et les manques sont-ils dans `editorialNotes` ?
-6. Jamais deux visuels à la suite, un visuel au plus par partie, tableaux de 5 colonnes au plus ?
+6. Chaque chiffre suit un paragraphe assez long ? Jamais deux graphiques ou tableaux à la suite, jamais deux photos collées, tableaux de 4 colonnes au plus, aucune légende « Graphique 1 » ?
 7. Aucun nom, chiffre ou citation inventé ? Les sources sont-elles notées ?
 8. Le JSON s'ouvre sans erreur et chaque `graphique:N` / `tableau:N` existe.
 
