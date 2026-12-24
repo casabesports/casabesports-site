@@ -7585,7 +7585,7 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
       <sc-if value="{{vs.czOn}}" hint-placeholder-val="{{ false }}">
         <section class="vs-box vs-cz" aria-labelledby="vs-cz">
           <div class="vs-box-h"><div><span class="vs-k">Avant-match · réservé à l’équipe</span><h3 id="vs-cz" class="vs-box-t">Les causeries</h3></div>
-            <div style="display: flex; gap: .5rem; flex-wrap: wrap"><button type="button" class="btn btn-ghost" onClick="{{vs.openCauseries}}">Ouvrir</button><sc-if value="{{vs.czStaff}}" hint-placeholder-val="{{ false }}"><button type="button" class="btn btn-gold" onClick="{{vs.nouvelleCauserie}}">+ Nouvelle causerie</button></sc-if></div></div>
+            <div style="display: flex; gap: .5rem; flex-wrap: wrap"><button type="button" class="btn btn-ghost" onClick="{{vs.exempleCauseries}}">Voir l’exemple</button><button type="button" class="btn btn-ghost" onClick="{{vs.openCauseries}}">Ouvrir</button><sc-if value="{{vs.czStaff}}" hint-placeholder-val="{{ false }}"><button type="button" class="btn btn-gold" onClick="{{vs.nouvelleCauserie}}">+ Nouvelle causerie</button></sc-if></div></div>
           <p class="vs-vide" style="margin: 0">Le mot du coach, la compo, les tactiques et les coups de pied arrêtés : seuls les joueurs convoqués, le staff et les personnes choisies par le coach peuvent les lire.</p>
         </section>
       </sc-if>
