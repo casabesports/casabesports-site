@@ -996,7 +996,7 @@ button.b-card:hover{transform:translateY(-3px);box-shadow:0 20px 40px -26px var(
 .pb-fmt.is-on { background: var(--ink); color: var(--surface); border-color: var(--ink); font-weight: 700 }
 .pb-btns { display: flex; flex-wrap: wrap; gap: .5rem }
 /* Tableau sur toute la largeur (2026-12-24) : mur bord à bord, fiche du partenaire en bandeau bleu nuit dessous */
-.pb.pb-plein { display: block; width: 100vw; max-width: none; margin: 0 0 2.2rem calc(50% - 50vw); box-shadow: 0 30px 70px -30px rgba(8,15,26,.45) }
+.pb.pb-plein { display: block; width: 100%; max-width: none; margin: 0 0 2.2rem; box-shadow: 0 30px 70px -30px rgba(8,15,26,.45) }
 .pb-plein .pw { aspect-ratio: 12 / 5; max-height: 82vh; box-shadow: none; border-top-width: 4px }
 .pb-plein .pw-motif { inset: 3% 2% }
 .pb-plein .pb-info { position: static; border: 0; border-top: 1px solid rgba(242,179,61,.35); padding: 0; color: #dfe7ee; background: linear-gradient(180deg, #0b1d2b 0%, #08151f 100%) }
@@ -10312,7 +10312,7 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
 
 <!-- ================= PARTENAIRES ================= -->
 <sc-if value="{{isPartners}}" hint-placeholder-val="{{ false }}">
-  <section class="wrap" style="padding-top: 1.5rem; padding-bottom: 4rem">
+  <section class="wrap" style="padding-top: 1.5rem; padding-bottom: 0">
     <div class="eb" style="margin-bottom: .5rem">Partenaires</div>
     <h1 class="h1" style="font-size: clamp(2.4rem, 5vw, 4.2rem); margin-bottom: 1rem; max-width: 820px">Ils font briller le sport du Cotentin</h1>
     <p style="color: var(--text-2); font-size: 1.05rem; margin: 0 0 2rem; max-width: 40rem">Chaque partenaire offre un avantage aux abonnés BE+. <span style="color: var(--gold-text); font-weight: 700">OlistO est partenaire officiel de Casa Besports.</span></p>
@@ -10336,8 +10336,9 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
         </div>
       </div>
     </sc-if>
-    <!-- Le tableau sur toute la largeur de la page (bord à bord), la fiche du partenaire en bandeau bleu nuit juste dessous -->
-    <div class="pb pb-plein">
+  </section>
+  <!-- Le tableau sur toute la largeur de la page (bord à bord, hors du cadre centré), la fiche du partenaire en bandeau bleu nuit juste dessous -->
+  <div class="pb pb-plein">
       <div class="pw-cadre">
         <div class="pw" role="group" aria-label="Mur des partenaires">
           <div class="pw-motif pw-ordi"><sc-for list="{{pboard.murOrdi}}" as="mc" hint-placeholder-count="20">
@@ -10381,7 +10382,8 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
         </sc-if>
         </div>
       </aside>
-    </div>
+  </div>
+  <section class="wrap" style="padding-bottom: 4rem">
     <!-- Export du tableau en affiche (js/sponsors.js) -->
     <div class="pb-exp">
       <div class="pb-eb">Exporter le tableau en affiche</div>
