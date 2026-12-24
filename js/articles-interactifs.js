@@ -272,7 +272,30 @@
     // supports dont l'image a changé ou disparu
     Array.prototype.forEach.call(document.querySelectorAll('.cbi-bloc'), function (b) { var p = b.previousElementSibling, im = p && (p.tagName === 'IMG' ? p : p.querySelector && p.querySelector('img')); if (!im || !im._cbi || im._cbi.box !== b || im.getAttribute('src') !== im._cbi.src) { b.remove(); if (p) p.classList.remove('cbi-cache'); if (im) im._cbi = null; } });
   }
-  function plus() { if (!attente) attente = setTimeout(balayer, 60); }
+  /* Grand écran : les chiffres sont dans la colonne de droite (copie « vis-avant »). Si l'un d'eux tomberait plus bas
+     que la fin de sa partie (texte plus court que les visuels), il est remis dans le fil du texte (copie « vis-apres »),
+     pour ne laisser ni vide ni chiffre décalé. */
+  var GRAND = '(min-width: 1360px)';
+  function colonne() {
+    Array.prototype.forEach.call(document.querySelectorAll('.art-txt'), function (txt) {
+      var av = Array.prototype.filter.call(txt.querySelectorAll('.vis-avant'), function (e) { return !e.classList.contains('cbi-cache'); });
+      var ap = Array.prototype.filter.call(txt.querySelectorAll('.vis-apres'), function (e) { return !e.classList.contains('cbi-cache'); });
+      av.forEach(function (e) { e.classList.remove('vis-replie'); }); ap.forEach(function (e) { e.classList.remove('vis-deplie'); });
+      if (!window.matchMedia || !window.matchMedia(GRAND).matches || av.length !== ap.length) return;
+      var titres = Array.prototype.slice.call(txt.querySelectorAll('h2'));
+      av.forEach(function (e, i) {
+        var fin = null;
+        for (var k = 0; k < titres.length; k++) if (e.compareDocumentPosition(titres[k]) & Node.DOCUMENT_POSITION_FOLLOWING) { fin = titres[k]; break; }
+        if (!fin || !e.offsetParent) return;
+        if (e.getBoundingClientRect().top > fin.getBoundingClientRect().top - 24) { e.classList.add('vis-replie'); ap[i].classList.add('vis-deplie'); }
+      });
+    });
+  }
+  var attenteCol = null;
+  function colonnePlus() { clearTimeout(attenteCol); attenteCol = setTimeout(colonne, 80); }
+  document.addEventListener('load', function (e) { if (e.target && e.target.tagName === 'IMG' && e.target.closest && e.target.closest('.art-txt')) colonnePlus(); }, true);
+  window.addEventListener('resize', colonnePlus);
+  function plus() { if (!attente) attente = setTimeout(balayer, 60); colonnePlus(); }
   if (typeof MutationObserver !== 'undefined') {
     var go = function () { new MutationObserver(plus).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['src'] }); balayer(); };
     if (document.body) go(); else document.addEventListener('DOMContentLoaded', go);

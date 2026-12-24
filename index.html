@@ -3562,7 +3562,10 @@ html[data-decor="papier"] .art-txt { font-family: 'Source Serif 4', Georgia, ser
   html:not([data-decor="gazette"]) .art-page .art-col { display: block; --art-aside: clamp(340px, 26vw, 440px); }
   html:not([data-decor="gazette"]) .art-page .art-txt { display: block; padding-right: calc(var(--art-aside) + 2.75rem); }
   html:not([data-decor="gazette"]) .art-page .art-txt::after { content: ''; display: block; clear: both; }
-  html:not([data-decor="gazette"]) .art-page .art-txt h2, html:not([data-decor="gazette"]) .art-page .art-txt .sm-pause, html:not([data-decor="gazette"]) .art-page .art-txt .art-gallery { clear: right; } /* chaque partie démarre à hauteur de ses chiffres */
+  html:not([data-decor="gazette"]) .art-page .art-txt .sm-pause, html:not([data-decor="gazette"]) .art-page .art-txt .art-gallery { clear: right; }
+  /* chiffre qui déborderait sur la partie suivante : il revient dans le fil du texte (js/articles-interactifs.js, colonne) */
+  html:not([data-decor="gazette"]) .art-page .art-txt .vis-avant.vis-replie:not(.cbi-cache) { display: none !important; }
+  html:not([data-decor="gazette"]) .art-page .art-txt .vis-apres.vis-deplie:not(.cbi-cache) { display: block !important; }
   html:not([data-decor="gazette"]) .art-page .art-txt .vis-avant:not(.cbi-cache) { display: block !important; }
   html:not([data-decor="gazette"]) .art-page .art-txt .vis-apres { display: none !important; }
   html:not([data-decor="gazette"]) .art-page .art-txt .vis-avant { float: right; clear: right; width: var(--art-aside); margin: .35rem calc(-1 * (var(--art-aside) + 2.75rem)) 1.8rem 0 !important; }
