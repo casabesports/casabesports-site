@@ -206,7 +206,8 @@ var CasaCauseries = (function () {
         el('ul', { class: 'cz-ul' }, el('li', {}, el('b', {}, 'Déposer son PDF'), ' : il s’affiche tout seul, page par page.'), el('li', {}, el('b', {}, 'Prendre une photo'), ' de son tableau ou de sa feuille.'), el('li', {}, el('b', {}, 'Remplir le modèle Casa'), ' : tableau tactique, tireurs, export PDF.'))),
       el('div', { class: 'cz-box cz-ex-box' }, el('span', { class: 'cz-k cz-k-ink' }, 'Mode d’emploi'), el('h3', { class: 'cz-h3' }, 'Une causerie d’exemple'),
         el('p', { class: 'cz-aide' }, 'Une causerie complète et fictive (US Exemple – FC Démo) : ce que voient les joueurs, partie par partie, et où chaque partie se remplit.'),
-        el('button', { type: 'button', class: 'cz-btn cz-dark', onclick: voirExemple }, 'Voir l’exemple')),
+        el('div', { class: 'cz-row' }, el('button', { type: 'button', class: 'cz-btn cz-dark', onclick: voirExemple }, 'Voir l’exemple'),
+          el('button', { type: 'button', class: 'cz-btn', onclick: voirPresentation }, 'Les Causeries du Vestiaire'))),
       el('div', { class: 'cz-box' }, el('span', { class: 'cz-k cz-k-ink' }, 'Qui la voit ?'), el('h3', { class: 'cz-h3' }, 'Seulement les personnes choisies'),
         el('ul', { class: 'cz-ul' }, el('li', {}, 'Les convoqués du match, le staff, et les personnes que le coach ajoute.'), el('li', {}, 'Jamais le public, ni les autres équipes, ni l’adversaire.'), el('li', {}, 'Le coach choisit l’heure d’ouverture et de fermeture.'))));
     w.appendChild(el('div', { class: 'cz-grid' }, box, side));
@@ -707,6 +708,15 @@ var CasaCauseries = (function () {
   }
 
   // ---------------------------------------------------------------- lecture (joueurs) et aperçu
+  // Présentation « Causeries du Vestiaire » (tous les écrans, page intégrée telle quelle : assets/exemples/causeries-du-vestiaire.html)
+  function voirPresentation() {
+    if (!st || st.root.querySelector('.cz-pres')) return;
+    var box = el('div', { class: 'cz-pres', role: 'dialog', 'aria-label': 'Les Causeries du Vestiaire' },
+      el('div', { class: 'cz-pres-h' }, el('b', {}, 'Les Causeries du Vestiaire · exemple'),
+        el('button', { type: 'button', class: 'cz-x', onclick: function () { box.remove(); } }, 'Fermer')),
+      el('iframe', { class: 'cz-pres-f', src: '/assets/exemples/causeries-du-vestiaire.html#choix', title: 'Les Causeries du Vestiaire' }));
+    st.root.appendChild(box);
+  }
   function voirExemple() { st.z = exemple(); st.notes = ''; st.vue = 'voir'; draw(); }
   // Le coach copie l'exemple dans un brouillon de son club (rien n'est publié)
   function partirExemple() {
@@ -753,7 +763,7 @@ var CasaCauseries = (function () {
     w.appendChild(card);
     if (!apercu && z.exemple) {
       var xb = el('div', { class: 'cz-vu' }, el('span', {}, 'Exemple fictif : à vous de jouer.'));
-      xb.appendChild(el('div', { class: 'cz-row' }, el('button', { type: 'button', class: 'cz-btn cz-ghost-w', onclick: function () { exporter(z, false); } }, 'Exporter l’exemple en PDF'),
+      xb.appendChild(el('div', { class: 'cz-row' }, el('button', { type: 'button', class: 'cz-btn cz-ghost-w', onclick: voirPresentation }, 'Les Causeries du Vestiaire'), el('button', { type: 'button', class: 'cz-btn cz-ghost-w', onclick: function () { exporter(z, false); } }, 'Exporter l’exemple en PDF'),
         st.staff && !st.seulExemple ? el('button', { type: 'button', class: 'cz-btn', onclick: partirExemple }, 'Partir de cet exemple') : null));
       w.appendChild(xb);
     } else if (!apercu) {
@@ -1004,6 +1014,7 @@ var CasaCauseries = (function () {
       '.cz-cap{flex:none;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--cz-sun);color:#10283a;border:2px solid #10283a;font:900 12px/1 "League Spartan",sans-serif;font-style:normal}',
       '.cz-feuille{display:grid;gap:1rem;margin-top:.8rem}.cz-feuille .cz-k{margin-bottom:.2rem}',
       '.cz-remps{display:flex;flex-direction:column;gap:.45rem}.cz-remp{display:grid;grid-template-columns:4.5rem minmax(0,1fr) auto auto;gap:.45rem;align-items:center}',
+      '.cz-pres{position:fixed;inset:0;z-index:9700;background:var(--cz-rade);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}.cz-pres-h{display:flex;align-items:center;justify-content:space-between;gap:.8rem;padding:.55rem .9rem;color:#fff;font:800 15px/1.2 \'League Spartan\',Inter,sans-serif}.cz-pres-h .cz-x{color:#fff;border-color:rgba(255,255,255,.5)}.cz-pres-f{flex:1;width:100%;border:0;background:#f1eee7}',
       '.cz-exa{margin:-.25rem 0 .55rem;font:600 12px/1.35 Inter,sans-serif;color:var(--muted,#5e5b53);background:var(--surface-2,#efebe3);padding:.3rem .5rem;border-left:3px solid var(--cz-sun)}.cz-ex-box{border-top:3px solid var(--cz-sun)}.cz-ex-ban{margin-bottom:.8rem}',
       '.cz-rq{padding:1rem 1.2rem;background:var(--surface-2,#efebe3);border-left:5px solid var(--cz-sun);font:800 18px/1.2 "League Spartan",sans-serif;text-transform:uppercase;color:var(--ink,#10283a)}',
       '.cz-rf{display:flex;flex-wrap:wrap;gap:.4rem;justify-content:space-between;padding:.6rem 1.2rem;font:700 10.5px/1.2 "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted,#5e5b53)}',
