@@ -298,7 +298,7 @@ class Component extends DCLogic {
       shopLine: 'Tout', proTab: 'clubs', shopSort: 'pop', color: 0, size: null, qty: 1, persoName: '', persoNum: '', prodError: '', sizeGuide: false,
       cart: [], cartOpen: false, ship: 'home', giftWrap: false, orderDone: false, orderNo: '', orders: [], payBusy: false, subPending: false, paidSubs: false, orderPaid: false,
       offerTab: 'Tout', readerOpen: false, page: 0, nlEmail: '', nlDone: false, tick: 0,
-      hdrY: '0', scrolled: false, placeOverride: null, placeOpen: false, placeIdx: 0, partnerId: null, boardSel: null, pbClub: null, sponsorFmt: 'a3', claimed: [],
+      hdrY: '0', scrolled: false, placeOverride: null, placeOpen: false, placeIdx: 0, partnerId: null, boardSel: null, pbClub: null, pbQ: '', pbOuvert: false, sponsorFmt: 'a3', claimed: [],
       aiOpen: false, aiInput: '', aiTyping: false, aiMsgs: [{ role: 'bot', text: (typeof window !== 'undefined' && window.CASA_IA && window.CASA_IA.accueil) || 'Bonjour, je suis Casa IA. Posez-moi vos questions de sport et sur Casa Besports.', actions: [] }],
       readerFont: 1, quizAns: {}, gzVote: this.readLS('cb-gz-vote', null), theme: this.loadTheme(), homeLayout: this.readLS('cb-home-layout', 'dashboard'), mods: this.readLS('cb-accueil-v2', null), favSports: this.readLS('cb-fav-sports', []), favClubs: this.readLS('cb-fav-clubs', []), cfQ: '', bgCouleur: this.readLS('cb-bg-couleur', null), bgTeinte: this.readLS('cb-bg-teinte', null), customizeOpen: false, wxExtra: this.readLS('cb-wx-extra', []), wxCity: this.readLS('cb-wx-city', 'Cherbourg'), wxLive: {}, wxLoading: false, priv: null, privFor: null, pvTab: 'jour', pvList: 'courses', pf: {}, pvMember: 'all', chTab: 'fil', bgMode: this.readLS('cb-bg-mode', null), crmTab: 'home', crmSel: null, crmType: 'Tous', crmOwner: 'Tous', crmRev: 0, prodImg: 0, cardColor: this.readLS('cb-card-color', 'noir'), chRoom: 'Tous', chAdCat: 'Tout', chOpen: {}, chf: {}, chRev: 0, cuTab: 'parcours', cuKind: 'Tous', cgLieu: null, cgf: {}, cgSent: false, cgErr: '', cgBusy: false, workIdx: null, votes: this.readLS('cb-votes', {}), cuf: {}, cuSent: false, tmWork: 40, tmRest: 20, tmRounds: 8, tmRunning: false, tmPhase: 'ready', tmLeft: 40, tmRound: 1, sysDark: this.sysDark(), themeMenuOpen: false, themeAnim: false, legalDoc: 'mentions', role: null, accReq: null, accMotif: '', accBusy: false, studioTab: 'dash', posts: null, editId: 'p1', edMode: 'write', reviewNote: '', commentDraft: '', aiOutKind: null, stQ: '', stFilter: 'all', inviteEmail: '',
       rx: null, rxu: {}, rxServer: null, staffRole: 'redacteur', outils: [],
@@ -3307,7 +3307,7 @@ class Component extends DCLogic {
       });
     };
     const pBoard = {
-      murOrdi: murCases(6, 7), murTel: murCases(3, 9),
+      murOrdi: murCases(9, 5), murTel: murCases(3, 9),
       has: !!boardSel, vide: !boardSel,
       sel: boardSel ? (() => {
         const ct = this.partnerContact(boardSel);
@@ -3322,8 +3322,23 @@ class Component extends DCLogic {
           clubs: pClubsVue(boardSel), hasClubs: pClubs(boardSel).length > 0
         };
       })() : {},
-      filtre: {
-        has: pbClubsIds.length > 0,
+      filtre: (() => {
+        // Recherche de club (remplace la rangée de boutons) : on tape le nom, la liste se resserre, un clic choisit le club
+        const tousClubs = pbClubsIds.map((id) => clubV(clubById(id))).sort((a, b) => String(a.name).localeCompare(String(b.name), 'fr'));
+        const q = s.pbQ || '', ouvert = !!s.pbOuvert;
+        const trouves = tousClubs.filter((c) => cbMatch(q, [c.name, c.city, c.sport]));
+        const choisir = (c) => { const pc = partners.filter((p) => pClubs(p).indexOf(c.id) >= 0); this.setState({ pbClub: c.id, pbQ: '', pbOuvert: false, boardSel: pc.length && !(boardSel && pc.indexOf(boardSel) >= 0) ? pc[0].id : this.state.boardSel }); };
+        const selC = pbClub ? tousClubs.find((c) => c.id === pbClub) : null;
+        return {
+        has: pbClubsIds.length > 0, q, ph: 'Rechercher un club (' + tousClubs.length + ')',
+        onQ: (e) => this.setState({ pbQ: e.target.value, pbOuvert: true }),
+        ouvrir: () => { if (!this.state.pbOuvert) this.setState({ pbOuvert: true }); },
+        fermer: () => setTimeout(() => { if (this.state.pbOuvert) this.setState({ pbOuvert: false }); }, 200),
+        onKey: (e) => { if (!e) return; if (e.key === 'Escape') this.setState({ pbOuvert: false, pbQ: '' }); if (e.key === 'Enter' && trouves.length) { e.preventDefault(); choisir(trouves[0]); } },
+        exp: ouvert ? 'true' : 'false', liste: ouvert && trouves.length > 0, aucun: ouvert && !trouves.length,
+        sugg: trouves.map((c) => ({ name: c.name, sous: c.lieu, hasSous: !!c.lieu, ini: c.initials, mono: c.mono, logo: c.logo, hasLogo: c.hasLogo, noLogo: c.noLogo, cls: 'pb-sg' + (pbClub === c.id ? ' is-on' : ''), pick: () => choisir(c) })),
+        hasSel: !!selC, sel: selC ? { name: selC.name, ini: selC.initials, mono: selC.mono, logo: selC.logo, hasLogo: selC.hasLogo, noLogo: selC.noLogo } : {},
+        tousCls: 'pb-fc' + (pbClub ? '' : ' is-on'), tousOn: pbClub ? 'false' : 'true', tous: () => this.setState({ pbClub: null, pbQ: '' }),
         tousCls: 'pb-fc' + (pbClub ? '' : ' is-on'), tousOn: pbClub ? 'false' : 'true', tous: () => this.setState({ pbClub: null }),
         clubs: pbClubsIds.map((id) => clubV(clubById(id))).sort((a, b) => String(a.name).localeCompare(String(b.name), 'fr')).map((c) => ({
           name: c.name, ini: c.initials, mono: c.mono, logo: c.logo, hasLogo: c.hasLogo, noLogo: c.noLogo,
@@ -3331,7 +3346,7 @@ class Component extends DCLogic {
           pick: () => { const pc = partners.filter((p) => pClubs(p).indexOf(c.id) >= 0); this.setState({ pbClub: c.id, boardSel: pc.length && !(boardSel && pc.indexOf(boardSel) >= 0) ? pc[0].id : this.state.boardSel }); }
         })),
         txt: pbClub ? (() => { const n = partners.filter((p) => pClubs(p).indexOf(pbClub) >= 0).length; return n + ' partenaire' + (n > 1 ? 's' : '') + ' accompagne' + (n > 1 ? 'nt' : '') + ' ' + ((clubById(pbClub) || {}).name || 'ce club') + '.'; })() : 'Choisissez un club : seuls ses partenaires restent allumés sur le tableau.'
-      },
+      }; })(),
       formats: [['a3', 'Affiche A3 portrait'], ['a3p', 'Affiche A3 paysage'], ['ecran', 'Écran 16:9'], ['carre', 'Carré réseaux'], ['mur', 'Mur de presse 3 × 2 m']].map(([id, label]) => ({ id, label, cls: 'pb-fmt' + (s.sponsorFmt === id ? ' is-on' : ''), on: s.sponsorFmt === id ? 'true' : 'false', pick: () => this.setState({ sponsorFmt: id }) })),
       png: () => this.exportSponsors('png'), jpg: () => this.exportSponsors('jpg'), pdf: () => this.exportSponsors('pdf'), svg: () => this.exportSponsors('svg'), print: () => this.exportSponsors('print')
     };
