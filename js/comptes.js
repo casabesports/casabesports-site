@@ -467,7 +467,7 @@
   // Chargée à l'ouverture, puis tenue à jour TOUTE SEULE chez chaque visiteur et dans l'appli installée :
   // - tout de suite quand l'administrateur publie (canal temps réel, si supabase/contenus-direct.sql a été lancé) ;
   // - à chaque retour sur le site ou l'appli (premier plan, réseau retrouvé) ;
-  // - toutes les 60 secondes tant que la page est affichée.
+  // - à chaque changement de rubrique (js/pwa.js) et toutes les 30 secondes tant que la page est affichée.
   // Pour ne pas charger tout le contenu à chaque fois, on lit d'abord seulement les dates de modification
   // (quelques octets) et on ne télécharge le contenu que si l'une d'elles a changé.
   // On n'interrompt jamais quelqu'un en train d'écrire, l'admin en train de modifier ou de retoucher :
@@ -511,12 +511,13 @@
     }).then(function () { contenuEnCours = false; }, function () { contenuEnCours = false; });
   }
   A.verifierContenus = function () { verifierContenus(true); };
+  A.verifierContenusDoux = function () { verifierContenus(false); };   // changement de rubrique (au plus toutes les 15 s)
   verifierContenus(true);
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') verifierContenus(true); });
   window.addEventListener('focus', function () { verifierContenus(); });
   window.addEventListener('online', function () { verifierContenus(true); });
   window.addEventListener('pageshow', function (e) { if (e.persisted) verifierContenus(true); });
-  setInterval(function () { verifierContenus(contenuAttente); }, 60000);
+  setInterval(function () { verifierContenus(contenuAttente); }, 30000);
   // Mise à jour reportée (quelqu'un écrivait) : on réessaie dès qu'il a fini
   setInterval(function () { if (contenuAttente && !occupeContenu() && document.visibilityState !== 'hidden') verifierContenus(true); }, 5000);
   // Temps réel : prévenu dès qu'une publication a lieu (actif après supabase/contenus-direct.sql ; sinon les vérifications ci-dessus suffisent).
