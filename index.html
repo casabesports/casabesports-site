@@ -3434,7 +3434,6 @@ html[data-decor="gazette"] .art-txt p.art-p1::first-letter { float: left; font-f
 .art-txt .sm-inline-photo figcaption, .art-txt .cbi > .cbi-cap { margin-top: .5rem; padding-top: .5rem !important; border-top: 1px solid var(--line); color: var(--muted) !important; font-size: 13.5px !important; line-height: 1.45; }
 .art-vis-k { display: block; margin: 0 0 .5rem; color: var(--gold-text); font: 700 11.5px/1 'League Spartan', 'Mulish', sans-serif; letter-spacing: .14em; text-transform: uppercase; }
 .art-txt .cbi-bloc { border-radius: 0; border: 0; border-top: 3px solid #10283a; }
-.art-zoom, .art-dossier-zoom { display: none; }
 .art-zoom { position: absolute; right: 0; top: 1.4rem; min-height: 36px; padding: 0 .7rem; border: 0; border-radius: 0; background: rgba(16,25,35,.88); color: #fff; font: 700 12px/1 'League Spartan', 'Mulish', sans-serif; letter-spacing: .06em; cursor: pointer; }
 .art-dossier { background: #101923; color: #fff; padding: 1rem 1rem .8rem; }
 .art-dossier-h { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: .8rem; color: #f4c95d; font: 800 13px/1 'League Spartan', 'Mulish', sans-serif; letter-spacing: .14em; text-transform: uppercase; }
@@ -3449,11 +3448,14 @@ html[data-decor="gazette"] .art-txt p.art-p1::first-letter { float: left; font-f
 .art-dossier-nav { display: flex; align-items: center; justify-content: flex-end; gap: .4rem; margin-top: .7rem; }
 .art-dossier-nav button { min-width: 44px; min-height: 44px; padding: 0 .8rem; border: 1px solid #3a4a5c; border-radius: 0; background: transparent; color: #fff; font: 700 18px/1 'League Spartan', 'Mulish', sans-serif; cursor: pointer; }
 .art-dossier-nav .art-dossier-zoom { margin-right: auto; font-size: 12px; letter-spacing: .06em; }
-@media (max-width: 1099px) { .art-zoom { display: inline-flex; align-items: center; } .art-dossier-nav .art-dossier-zoom { display: inline-flex; align-items: center; } }
+.art-zoom, .art-dossier-nav .art-dossier-zoom { display: inline-flex; align-items: center; }
+.art-txt .vis-avant { display: none !important; } /* copie pour la colonne de droite des grands écrans */
+@media (min-width: 1100px) and (max-width: 1359px) { .art-zoom, .art-dossier-nav .art-dossier-zoom { display: none; } }
 .cb-zoom { position: fixed; inset: 0; z-index: 9999; display: flex; flex-direction: column; background: #0b1118; color: #fff; padding-top: env(safe-area-inset-top); }
 .cb-zoom-x { align-self: flex-end; min-height: 44px; margin: .5rem; padding: 0 1rem; border: 1px solid #3a4a5c; border-radius: 0; background: transparent; color: #fff; font: 700 14px/1 'League Spartan', 'Mulish', sans-serif; cursor: pointer; }
 .cb-zoom-zone { flex: 1; overflow: auto; display: flex; align-items: center; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y pinch-zoom; }
 .cb-zoom-zone img { display: block; width: max(100vw, 980px); max-width: none; height: auto; margin: auto 0; }
+@media (min-width: 1100px) { .cb-zoom-zone { justify-content: center; } .cb-zoom-zone img { width: auto; max-width: 94vw; max-height: calc(100vh - 8rem); margin: auto; } }
 .cb-zoom-cap { margin: 0; font-family: 'Mulish', sans-serif; padding: .7rem 1rem calc(.9rem + env(safe-area-inset-bottom)); color: #c9d3dc; font-size: 13.5px; }
 html[data-decor="gazette"] article img { filter: sepia(.28) contrast(1.03) saturate(.9); }
 html[data-decor="papier"] .art-txt { font-family: 'Source Serif 4', Georgia, serif; }
@@ -3552,6 +3554,23 @@ html[data-decor="papier"] .art-txt { font-family: 'Source Serif 4', Georgia, ser
   html:not([data-decor="gazette"]) .art-page .sm-inline-photo img { border-radius: 0; }
 }
 .art-cap { font-size: 12px; line-height: 1.45; color: var(--muted); margin-top: .5rem; }
+/* Grand écran : texte et photos dans l'axe, chiffres (cartes, graphiques, tableaux) dans une colonne à droite,
+   à hauteur du passage qu'ils illustrent ; « Agrandir » les ouvre en grand. En dessous de 1360 px : tout dans l'axe. */
+@media (min-width: 1360px) {
+  html:not([data-decor="gazette"]) .art-page .wrap.art-corps, html:not([data-decor="gazette"]) .art-page .wrap.art-suite { max-width: 1440px !important; }
+  html:not([data-decor="gazette"]) .art-page .wrap.art-corps { grid-template-columns: 230px minmax(0, 1fr); column-gap: 3rem; }
+  html:not([data-decor="gazette"]) .art-page .art-col { display: block; --art-aside: clamp(340px, 26vw, 440px); }
+  html:not([data-decor="gazette"]) .art-page .art-txt { display: block; padding-right: calc(var(--art-aside) + 2.75rem); }
+  html:not([data-decor="gazette"]) .art-page .art-txt::after { content: ''; display: block; clear: both; }
+  html:not([data-decor="gazette"]) .art-page .art-txt h2, html:not([data-decor="gazette"]) .art-page .art-txt .sm-pause, html:not([data-decor="gazette"]) .art-page .art-txt .art-gallery { clear: right; } /* chaque partie démarre à hauteur de ses chiffres */
+  html:not([data-decor="gazette"]) .art-page .art-txt .vis-avant:not(.cbi-cache) { display: block !important; }
+  html:not([data-decor="gazette"]) .art-page .art-txt .vis-apres { display: none !important; }
+  html:not([data-decor="gazette"]) .art-page .art-txt .vis-avant { float: right; clear: right; width: var(--art-aside); margin: .35rem calc(-1 * (var(--art-aside) + 2.75rem)) 1.8rem 0 !important; }
+  html:not([data-decor="gazette"]) .art-page .art-txt .art-dossier.vis-avant { padding: .8rem .8rem .7rem; }
+  html:not([data-decor="gazette"]) .art-page .art-txt .art-vis-true img { cursor: zoom-in; }
+  html:not([data-decor="gazette"]) .art-page .art-txt blockquote { font-size: 1.7em !important; }
+  html:not([data-decor="gazette"]) .art-page .art-gallery-photo { height: min(34rem, 60vh); }
+}
 </style>
 <style>
 /* ---------- Page À propos : récit documentaire, fond noir ---------- */
@@ -7205,9 +7224,9 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
               <sc-if value="{{bk.isQ}}" hint-placeholder-val="{{ false }}"><blockquote style="margin: 1.5rem 0; padding-left: 1.5rem; border-left: 3px solid {{accent}}; font-family: 'League Spartan', 'Arial Black', sans-serif; font-weight: 700; letter-spacing: -.02em; font-size: 1.5em; line-height: 1.3; color: var(--ink)">{{bk.t}}</blockquote></sc-if>
               <sc-if value="{{bk.isL}}" hint-placeholder-val="{{ false }}"><div style="display: flex; gap: .7rem; margin: 0 0 .5em"><span style="width: 7px; height: 7px; border-radius: 50%; background: {{accent}}; margin-top: .7em; flex: none"></span><span>{{bk.t}}</span></div></sc-if>
               <sc-if value="{{bk.isPub}}" hint-placeholder-val="{{ false }}"><a class="art-pub" href="{{bk.lien}}" target="{{bk.target}}" rel="sponsored noopener"><span class="art-pub-k">Publicité · Partenaire</span><span class="art-pub-c"><sc-if value="{{bk.hasImg}}" hint-placeholder-val="{{ true }}"><span class="art-pub-l" style="background: {{bk.fond}}"><img src="{{bk.img}}" alt="{{bk.nom}}" loading="lazy"></span></sc-if><span class="art-pub-x"><span class="art-pub-n">{{bk.nom}}</span><sc-if value="{{bk.hasTexte}}" hint-placeholder-val="{{ true }}"><span class="art-pub-t">{{bk.texte}}</span></sc-if></span><span class="art-pub-go">Découvrir →</span></span></a></sc-if>
-              <sc-if value="{{bk.isImg}}" hint-placeholder-val="{{ false }}"><figure class="sm-inline-photo art-vis-{{bk.isData}}" style="margin: 1.6rem 0"><sc-if value="{{bk.isData}}" hint-placeholder-val="{{ false }}"><span class="art-vis-k">{{bk.kLabel}}</span></sc-if><img src="{{bk.src}}" alt="{{bk.t}}" loading="lazy" style="display: block; width: 100%; height: auto"><sc-if value="{{bk.t}}" hint-placeholder-val="{{ false }}"><figcaption style="font-size: 13.5px; color: var(--muted); padding-top: .5rem">{{bk.t}}</figcaption></sc-if><sc-if value="{{bk.isData}}" hint-placeholder-val="{{ false }}"><button type="button" class="art-zoom" onClick="{{bk.zoom}}" aria-label="Agrandir le visuel">⤢ Agrandir</button></sc-if></figure></sc-if>
+              <sc-if value="{{bk.isImg}}" hint-placeholder-val="{{ false }}"><figure class="sm-inline-photo art-vis-{{bk.isData}} vis-{{bk.pos}}" style="margin: 1.6rem 0"><sc-if value="{{bk.isData}}" hint-placeholder-val="{{ false }}"><span class="art-vis-k">{{bk.kLabel}}</span></sc-if><img src="{{bk.src}}" alt="{{bk.t}}" loading="lazy" onClick="{{bk.zoom}}" style="display: block; width: 100%; height: auto"><sc-if value="{{bk.t}}" hint-placeholder-val="{{ false }}"><figcaption style="font-size: 13.5px; color: var(--muted); padding-top: .5rem">{{bk.t}}</figcaption></sc-if><sc-if value="{{bk.isData}}" hint-placeholder-val="{{ false }}"><button type="button" class="art-zoom" onClick="{{bk.zoom}}" aria-label="Agrandir le visuel">⤢ Agrandir</button></sc-if></figure></sc-if>
               <sc-if value="{{bk.isDossier}}" hint-placeholder-val="{{ false }}">
-                <section class="art-dossier" key="{{bk.dossierId}}" aria-label="Dossier chiffré">
+                <section class="art-dossier vis-{{bk.pos}}" key="{{bk.dossierId}}" aria-label="Dossier chiffré">
                   <div class="art-dossier-h"><span>Dossier chiffré</span><span class="art-dossier-n" aria-live="polite">{{bk.counter}}</span></div>
                   <div class="art-dossier-track" tabindex="0" aria-label="Visuels chiffrés, faites glisser" onScroll="{{bk.sync}}">
                     <sc-for list="{{bk.items}}" as="it" hint-placeholder-count="2"><figure class="art-dossier-it"><span class="art-vis-k">{{it.kLabel}}</span><img src="{{it.src}}" alt="{{it.t}}" loading="lazy"><sc-if value="{{it.t}}" hint-placeholder-val="{{ false }}"><figcaption>{{it.t}}</figcaption></sc-if></figure></sc-for>

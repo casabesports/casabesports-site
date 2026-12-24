@@ -259,6 +259,7 @@
     var capN = fig && fig.querySelector('figcaption'); if (capN && capN.textContent.trim()) legende = capN.textContent.trim();
     var box = info.type === 'graphique' ? graphique(info.donnees, legende) : info.type === 'tableau' ? tableau(info.donnees, legende) : lecteur(info.donnees, legende);
     box.classList.add('cbi-bloc');
+    if (fig) ['vis-avant', 'vis-apres'].forEach(function (c) { if (fig.classList.contains(c)) box.classList.add(c); });
     var k = fig && fig.querySelector('.art-vis-k'); if (k) box.insertBefore(k.cloneNode(true), box.firstChild); // étiquette « Chiffre n » de l'article
     cible.classList.add('cbi-cache');
     cible.parentNode.insertBefore(box, cible.nextSibling);

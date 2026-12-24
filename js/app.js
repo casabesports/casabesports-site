@@ -1038,7 +1038,26 @@ class Component extends DCLogic {
           zoom: (e) => { const track = e.currentTarget.closest('.art-dossier').querySelector('.art-dossier-track'); const im = track.children[actif(track)] && track.children[actif(track)].querySelector('img'); if (im) cbZoomImg(im); } });
       } else res.push(b);
     }
-    return res;
+    if (!dossiers) return res;
+    // Grand écran : les chiffres vont dans une colonne à droite, à hauteur du passage qu'ils illustrent. Chaque visuel
+    // chiffré est donc aussi placé avant les paragraphes qui le précèdent (copie « vis-avant », affichée seulement en
+    // grand écran) ; la place d'origine (« vis-apres ») sert sur téléphone, tablette et petit ordinateur.
+    const final = []; let debut = 0;
+    res.forEach((b) => {
+      const estChiffre = b.isDossier || b.isData;
+      if (!(b.isP || b.isL || estChiffre)) debut = final.length + 1;
+      if (estChiffre) {
+        const copie = Object.assign({}, b, { pos: 'avant' });
+        if (b.isDossier) copie.dossierId = b.dossierId + '|avant';
+        b.pos = 'apres';
+        final.splice(debut, 0, copie); debut++;
+        final.push(b); debut = final.length;
+        return;
+      }
+      b.pos = b.pos || '';
+      final.push(b);
+    });
+    return final;
   }
   textOf(body) { return (body || '').replace(/^!\[[^\]]*\]\([^)]*\)\s*$/gm, '').replace(/^##\s+|^>\s*|^[-•]\s+/gm, '').replace(/\*\*/g, ''); }
   sentences(t) { return (t || '').replace(/\n+/g, ' ').split(/(?<=[.!?…])\s+/).map((x) => x.trim()).filter((x) => x.length > 1); }
