@@ -5207,7 +5207,7 @@ class Component extends DCLogic {
         return { expo: vers('expo'), parcours: vers('parcours'), lieux: vers('lieux'), concours: vers('concours'), oeuvre: () => { const CU = this.culture(); if (CU.flat.length) this.setState({ workIdx: new Date().getDate() % CU.flat.length }); } }; })(), cuf, workOpen: !!woRaw, wo, closeWork: () => this.setState({ workIdx: null }), oeuvre, cultureHome, goCulture: () => this.go('culture'),
       hdrY: s.hdrY, showToTop: s.scrolled, toTop: () => { try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {} },
       bg, bgModes, bgColorOpts, teintes, teinteLibre, place, places, placeOpacity, placeOpen: s.placeOpen, pp, togglePlace: () => this.setState({ placeOpen: !s.placeOpen, placeIdx: X.places.indexOf(placeRaw) }), closePlace: () => this.setState({ placeOpen: false }),
-      esPart, espFeatsCls: esPart.on ? 'n5' : 'n4',
+      esPart, espFeatsCls: esPart.on ? 'n6' : 'n5',
       partners, partnerTiers, pboard: pBoard, partnerOpen: !!ptRaw, pt, closePartner: () => this.setState({ partnerId: null }),
       aiOpen: s.aiOpen, aiClosed: !s.aiOpen, aiAria: s.aiOpen ? 'Fermer Casa IA' : 'Ouvrir Casa IA, l’assistant', toggleAi: () => this.setState({ aiOpen: !s.aiOpen }),
       aiMode: (typeof window !== 'undefined' && window.CASA_IA_CONNECTEE && s.loggedIn) ? 'Mode connecté · sport du monde entier, sources citées' : 'Sport local à international · répond et agit sur le site',
