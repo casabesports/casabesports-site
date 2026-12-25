@@ -504,6 +504,11 @@ html{scroll-behavior:smooth}
 @media (max-width:640px){.lv-r{grid-template-columns:minmax(0,1fr) auto;gap:.15rem .8rem;align-items:center}.lv-r-d{grid-column:1/-1;margin-bottom:.2rem}.lv-r-h{text-align:left;grid-column:1;grid-row:2}.lv-r-a{grid-column:1;grid-row:3}.lv-r-s{grid-column:2;grid-row:2/4;flex-direction:column;gap:0;align-items:flex-end;min-width:0}.lv-r-sep{display:none}.lv-r-v{display:none}.lv-comp{font-size:17px}}
 .rs-vide{margin:0 0 1rem;color:var(--text-2);font-size:15px;font-style:italic}
 /* Le récap du lundi : le lien du pied de page et la page */
+.amb-pied{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:.6rem;min-height:48px;padding:0 1.1rem;margin:0 0 1.25rem;border:1.5px solid #f2b33d;color:#f2b33d;font:800 14px/1 "League Spartan",sans-serif;text-transform:uppercase;letter-spacing:.08em;transition:background .2s,color .2s;width:max-content;max-width:100%}
+.amb-pied-i{display:flex}.amb-pied:hover,.amb-pied:focus-visible{background:#f2b33d;color:#10283a}.amb-pied:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.esp-feat.esp-feat-amb{box-shadow:inset 0 3px 0 #f2b33d}
+.esp-feat.esp-feat-amb .esp-ico{background:#f2b33d;color:#10283a}
+.esp-feats.n6{grid-template-columns:repeat(3,minmax(0,1fr))}
 .rc-lien{all:unset;box-sizing:border-box;cursor:pointer;max-width:30rem;display:flex;flex-direction:column;gap:.4rem}
 .rc-lien-t{font-size:30px;color:var(--on-inv);display:inline-flex;align-items:baseline;gap:.5rem}
 .rc-fl{color:var(--gold-on-inv,#f2b33d);transition:transform .2s ease}
@@ -12341,6 +12346,7 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
       <button type="button" class="esp-feat" onClick="{{goCloud}}"><span class="esp-ico" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.2 9.1 4.5 4.5 0 0 0 7 18z M12 11v5 M9.5 13.5 12 11l2.5 2.5"></path></svg></span><span class="esp-feat-t">Mon stockage</span></button>
       <sc-if value="{{esPart.on}}" hint-placeholder-val="{{ false }}"><button type="button" class="esp-feat" onClick="{{esPart.open}}" title="{{esPart.nom}} · produits et offres"><span class="esp-ico" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.5-5h15L21 9 M3 9h18v11H3z M3 9a3 3 0 0 0 6 0a3 3 0 0 0 6 0a3 3 0 0 0 6 0 M10 20v-5h4v5"></path></svg></span><span class="esp-feat-t">Partenaire</span></button></sc-if>
       <button type="button" class="esp-feat" onClick="{{cvv.prof.goCv}}" title="{{cvv.prof.cvStatut}}"><span class="esp-ico" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z M14 3v5h5 M9 13h7 M9 17h5"></path></svg></span><span class="esp-feat-t">Mon CV</span></button>
+      <button type="button" class="esp-feat esp-feat-amb {{amb.cls}}" onClick="{{goAmbassadeur}}" title="{{amb.t}}"><span class="esp-ico" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8l-2 6h-4z M12 9v0 M12 21a6 6 0 1 0 0-12a6 6 0 0 0 0 12z M12 12.2l1 2 2.2.3-1.6 1.5.4 2.2-2-1.1-2 1.1.4-2.2-1.6-1.5 2.2-.3z"></path></svg></span><span class="esp-feat-t">Ambassadeur</span></button>
     </div>
     <sc-if value="{{an.on}}" hint-placeholder-val="{{ false }}"><sc-if value="{{an.hasInvit}}" hint-placeholder-val="{{ false }}">
       <section class="esp-inv" aria-labelledby="an-inv-t">
@@ -14200,6 +14206,7 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
       <div class="bn-pied-marque"><svg class="bn-sym" viewBox="0 0 1000 1000" width="64" height="64" role="img" aria-label="BE+"><rect width="1000" height="1000" fill="#10283a"></rect><path transform="translate(150.0 339.1) scale(0.24382)" fill="#FFFFFF" d="M0 0H453Q566 0 662.5 31Q759 62 818.5 132.5Q878 203 878 323Q878 402 848.5 464Q819 526 770.5 565.5Q722 605 665 618Q715 624 762.5 646.5Q810 669 848.5 708.5Q887 748 909.5 806.5Q932 865 932 945Q932 1056 882.5 1140.5Q833 1225 738.5 1272.5Q644 1320 507 1320H0ZM299 1081H435Q499 1081 539.5 1061.5Q580 1042 599 1005.5Q618 969 618 918Q618 838 568.5 800.5Q519 763 430 763H299ZM299 529H420Q473 529 508.5 510Q544 491 562.5 456.5Q581 422 581 377Q581 296 535 267.5Q489 239 409 239H299Z M1034 0H1877V262H1332V531H1872V785H1332V1058H1877V1320H1034Z"></path><path transform="translate(150.0 339.1) scale(0.24382)" fill="#f2b33d" d="M2585 779V1067H2338V779H2050V534H2338V246H2585V534H2871V779Z"></path></svg></div>
       <p style="line-height: 1.65; margin: .75rem 0 1.25rem">Le média du sport local dans le Nord Cotentin. Résumés, interviews, inside vestiaire.</p>
       <button type="button" class="btn btn-gold" onClick="{{goApp}}" style="margin-bottom: 1.25rem">Télécharger l’application</button>
+      <button type="button" class="amb-pied" onClick="{{goAmbassadeur}}"><span class="amb-pied-i" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8l-2 6h-4z M12 9v0 M12 21a6 6 0 1 0 0-12a6 6 0 0 0 0 12z M12 12.2l1 2 2.2.3-1.6 1.5.4 2.2-2-1.1-2 1.1.4-2.2-1.6-1.5 2.2-.3z"></path></svg></span>Devenir ambassadeur BE+</button>
       <div style="display: flex; flex-wrap: wrap; gap: .5rem">
         <sc-for list="{{reseaux}}" as="rs" hint-placeholder-count="5"><a href="{{rs.href}}" target="_blank" rel="noopener me" style="color: var(--on-inv-2); border: 1px solid var(--inv-line); border-radius: 0; padding: 0 .8rem; font-size: 14px; text-decoration: none; min-height: 44px; display: inline-flex; align-items: center">{{rs.label}}</a></sc-for>
       </div>
@@ -15549,6 +15556,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 </script>
 <script src="js/langue.js?v=__VERSION__"></script>
 <script src="js/comptes.js?v=__VERSION__"></script>
+<script src="js/ambassadeur.js?v=__VERSION__"></script>
 <script src="js/paiement.js?v=__VERSION__"></script>
 <script src="js/notifications.js?v=__VERSION__"></script>
 <script src="js/casa-ia.js?v=__VERSION__"></script>
