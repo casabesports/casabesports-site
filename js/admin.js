@@ -878,6 +878,7 @@
     if (t === 'msg') { loadMsgs(); loadContacts(); if (window.CasaEnvoiGroupe) window.CasaEnvoiGroupe.chargerPerso(ctxGroupe()); if (window.CasaAgents) window.CasaAgents.charger(agCtx(), true); }
     else if (t === 'agents' && window.CasaAgents) window.CasaAgents.charger(agCtx(), true);
     else if (t === 'eco' && window.CasaEco) window.CasaEco.adCharger(agCtx());
+    else if (t === 'amb' && window.CasaAmbassadeur) window.CasaAmbassadeur.adCharger(agCtx());
     else if (t === 'intl' && window.CasaIntl) window.CasaIntl.adCharger(agCtx());
     else if (t === 'team') loadTeam();
     else if (t === 'subs') loadSubs();
@@ -906,6 +907,8 @@
     if (!ecoLoad && window.CasaCharge && window.CASA_LIBS && window.CASA_LIBS.eco) { ecoLoad = true; window.CasaCharge(window.CASA_LIBS.eco).then(function () { ecoLoad = false; render(); }, function () { ecoLoad = false; toast('Le module Écosystème n’a pas pu se charger.'); }); }
     return [E('h1', { class: 'cba-h' }, 'Écosystème BE+'), E('p', {}, 'Chargement…')];
   }
+  // Programme Ambassadeur BE+ : ambassadeurs, commissions, avantages, demandes, réglages (js/ambassadeur.js, supabase/ambassadeurs.sql)
+  function viewAmb() { return window.CasaAmbassadeur ? window.CasaAmbassadeur.adVue(agCtx()) : [E('h1', { class: 'cba-h' }, 'Ambassadeurs BE+'), E('p', {}, 'Module indisponible : rechargez la page.')]; }
   function viewAgents() { return window.CasaAgents ? window.CasaAgents.vue(agCtx()) : [E('h1', { class: 'cba-h' }, 'Agents BE+'), E('p', {}, 'Module indisponible : rechargez la page.')]; }
   function setTab(t) {
     if (terrainSeul() && TERRAIN_TABS.indexOf(t) < 0) return;
@@ -922,7 +925,7 @@
   // ---------- Récemment consultés (pas une rubrique : bouton « Récents » de la barre du haut) ----------
   // Mémorise sur cet appareil les derniers endroits ouverts dans l'administration (rubrique, section, article,
   // page de la Gazette, conversation) pour y revenir d'un toucher et continuer la tâche.
-  var RKEY = 'cba-recents', RMAX = 10, TABN = { msg: 'Messagerie', content: 'Contenus du site', terrain: 'Mise à jour du Terrain', sport: 'Résultats', effectifs: 'Effectifs et staffs', direct: 'Direct BE+', img: 'Images', subs: 'Abonnés', cloud: 'BE+ Cloud', carnet: 'Carnet de contacts', avis: 'Avis sur BE+', parts: 'Fiches partenaires', clics: 'Clics boutiques', notif: 'Notifications', agents: 'Agents BE+', eco: 'Écosystème BE+', intl: 'BE+ International', diapos: 'Diapos', valid: 'Demandes à valider', team: 'Équipe et accès', help: 'Aide' };
+  var RKEY = 'cba-recents', RMAX = 10, TABN = { msg: 'Messagerie', content: 'Contenus du site', terrain: 'Mise à jour du Terrain', sport: 'Résultats', effectifs: 'Effectifs et staffs', direct: 'Direct BE+', img: 'Images', subs: 'Abonnés', cloud: 'BE+ Cloud', carnet: 'Carnet de contacts', avis: 'Avis sur BE+', parts: 'Fiches partenaires', clics: 'Clics boutiques', notif: 'Notifications', agents: 'Agents BE+', amb: 'Ambassadeurs BE+', eco: 'Écosystème BE+', intl: 'BE+ International', diapos: 'Diapos', valid: 'Demandes à valider', team: 'Équipe et accès', help: 'Aide' };
   function recList() { try { var l = JSON.parse(localStorage.getItem(RKEY) || '[]'); return Array.isArray(l) ? l.filter(function (r) { return r && r.id && r.tab; }) : []; } catch (e) { return []; } }
   function recSave(l) { try { localStorage.setItem(RKEY, JSON.stringify(l.slice(0, RMAX))); } catch (e) {} }
   function secLabel(k) { var s = SECTIONS.filter(function (x) { return x.key === k; })[0]; return s ? s.label : k; }
@@ -1196,7 +1199,7 @@
     // Fenêtres ouvertes par-dessus (assistant IA, rognage) : gardées quand l'espace se redessine
     var garder = Array.prototype.slice.call(root.children).filter(function (c) { return c.classList && c.classList.contains('cba-keep'); });
     root.textContent = '';
-    var tabs = [['msg', 'Messagerie', unread()], ['content', 'Contenus du site', 0], ['terrain', 'Mise à jour du Terrain', 0], ['sport', 'Résultats', 0], ['effectifs', 'Effectifs et staffs', 0], ['direct', 'Direct BE+', 0], ['img', 'Images', 0], ['subs', 'Abonnés', 0], ['cloud', 'BE+ Cloud', 0], ['carnet', 'Carnet de contacts', 0], ['avis', 'Avis sur BE+', avisEnAttente()], ['parts', 'Fiches partenaires', window.CasaEspacePartenaire ? window.CasaEspacePartenaire.adminEnAttente() : 0], ['clics', 'Clics boutiques', 0], ['notif', 'Notifications', 0], ['agents', 'Agents BE+', 0], ['eco', 'Écosystème BE+', window.CasaEco ? window.CasaEco.adEnAttente() : 0], ['intl', 'BE+ International', window.CasaIntl ? window.CasaIntl.adEnAttente() : 0], ['diapos', 'Diapos', 0], ['valid', 'Demandes à valider', pendingVal()], ['team', 'Équipe et accès', pendingReqs()], ['help', 'Aide', 0]];
+    var tabs = [['msg', 'Messagerie', unread()], ['content', 'Contenus du site', 0], ['terrain', 'Mise à jour du Terrain', 0], ['sport', 'Résultats', 0], ['effectifs', 'Effectifs et staffs', 0], ['direct', 'Direct BE+', 0], ['img', 'Images', 0], ['subs', 'Abonnés', 0], ['cloud', 'BE+ Cloud', 0], ['carnet', 'Carnet de contacts', 0], ['avis', 'Avis sur BE+', avisEnAttente()], ['parts', 'Fiches partenaires', window.CasaEspacePartenaire ? window.CasaEspacePartenaire.adminEnAttente() : 0], ['clics', 'Clics boutiques', 0], ['notif', 'Notifications', 0], ['agents', 'Agents BE+', 0], ['amb', 'Ambassadeurs BE+', window.CasaAmbassadeur ? window.CasaAmbassadeur.adEnAttente() : 0], ['eco', 'Écosystème BE+', window.CasaEco ? window.CasaEco.adEnAttente() : 0], ['intl', 'BE+ International', window.CasaIntl ? window.CasaIntl.adEnAttente() : 0], ['diapos', 'Diapos', 0], ['valid', 'Demandes à valider', pendingVal()], ['team', 'Équipe et accès', pendingReqs()], ['help', 'Aide', 0]];
     if (terrainSeul()) tabs = tabs.filter(function (t) { return TERRAIN_TABS.indexOf(t[0]) >= 0; });
     // Onglets en panneau latéral gauche (même style que le menu « Plus » du site) : toujours visible sur grand écran, tiroir sur téléphone
     var cur = tabs.filter(function (t) { return t[0] === S.tab; })[0] || tabs[0];
@@ -1231,7 +1234,7 @@
     var w = E('div', { class: 'cba-wrap' });
     if (S.setup === 'sql') add(w, E('div', { class: 'cba-note' }, E('strong', {}, 'Une étape à faire une seule fois. '), 'La base de l’espace administrateur n’est pas encore installée : ouvrez Supabase › SQL Editor › New query, collez le contenu du fichier supabase/administration.sql du dépôt, puis cliquez « Run ». Rechargez ensuite cette page. (Guide : docs/ESPACE-ADMIN.md)'));
     else if (S.setup === 'norole') add(w, E('div', { class: 'cba-note' }, terrainSeul() ? 'Votre compte n’est pas reconnu par Supabase comme membre de l’équipe : vérifiez que votre adresse e-mail est confirmée et demandez à l’administrateur l’étiquette Rédacteur ou Chef d’édition, puis l’outil « Mise à jour du Terrain ».' : 'Votre compte n’est pas reconnu comme administrateur par Supabase : vérifiez que votre adresse e-mail est confirmée et qu’elle figure dans la table « equipe » avec le rôle admin.'));
-    add(w, ({ msg: viewMsg, content: viewContent, terrain: viewTerrain, effectifs: viewEffectifs, sport: viewSport, direct: viewDirect, img: viewImages, subs: viewSubs, cloud: viewCloud, carnet: viewCarnet, avis: viewAvis, parts: viewParts, clics: viewClics, notif: viewNotif, agents: viewAgents, eco: viewEco, intl: viewIntl, diapos: viewDiapos, valid: viewValid, team: viewTeam, help: viewHelp })[S.tab]());
+    add(w, ({ msg: viewMsg, content: viewContent, terrain: viewTerrain, effectifs: viewEffectifs, sport: viewSport, direct: viewDirect, img: viewImages, subs: viewSubs, cloud: viewCloud, carnet: viewCarnet, avis: viewAvis, parts: viewParts, clics: viewClics, notif: viewNotif, agents: viewAgents, amb: viewAmb, eco: viewEco, intl: viewIntl, diapos: viewDiapos, valid: viewValid, team: viewTeam, help: viewHelp })[S.tab]());
     add(body, w); add(pane, [adminPickBar, body]); add(main, pane);
     wireAdminSelection(w, adminPickBar);
     body.scrollTop = y;
@@ -6525,6 +6528,12 @@
       'Pour y mettre un abonné : onglet Abonnés, fiche de la personne, « ＋ Ajouter aux contacts », choisissez la catégorie, complétez la structure, la fonction et vos notes, puis « Ajouter au carnet ». Pour quelqu’un qui n’est pas inscrit : « ＋ Nouveau contact ».',
       'Filtrez par catégorie, cherchez par nom, structure, ville ou note, marquez vos contacts prioritaires (★), écrivez ou appelez en un clic, et exportez la liste en tableur.',
       'À lancer une fois : supabase/carnet.sql.'] },
+    { t: 'Ambassadeurs BE+', tab: 'amb', p: [
+      'Chaque membre peut devenir ambassadeur depuis Mon espace (bandeau « Ambassadeur BE+ ») ou le lien « Devenir ambassadeur BE+ » du pied de page (adresse du site suivie de #/ambassadeur). Il reçoit un code, un lien et un QR code.',
+      'Une personne qui suit ce lien puis se connecte est rattachée une seule fois à l’ambassadeur, pendant la durée choisie dans Réglages. Ses abonnements, commandes et livres payés créent une commission « À valider ».',
+      'Commissions : « ✓ Valider » (après le délai de rétractation), « Corriger le montant », « Annuler » (raison visible par l’ambassadeur), « Marquer versée » après votre virement. Une commande remboursée annule seule sa commission.',
+      'Avantages : publiez uniquement les accès réellement prévus avec vos partenaires (ville ou national, places, palier minimum). Les demandes arrivent dans l’onglet Demandes : « ✓ Accorder » ou « Refuser ».',
+      'À lancer une fois : supabase/ambassadeurs.sql (guide docs/AMBASSADEURS.md).'] },
     { t: 'Avis sur BE+', tab: 'avis', p: [
       'Les avis des membres sur BE+ : une note de 1 à 5 étoiles, un titre, un commentaire et, si la personne le souhaite, sa photo. Un seul avis par compte. Page publique : menu Plus › Avis (adresse du site suivie de #/avis).',
       'Rien n’est en ligne sans vous : chaque avis arrive « À valider ». « ✓ Publier » le met en ligne, « Masquer » le retire de la page sans l’effacer, « Supprimer » l’efface pour de bon.',
