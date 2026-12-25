@@ -996,7 +996,7 @@ button.b-card:hover{transform:translateY(-3px);box-shadow:0 20px 40px -26px var(
 .pb-fmt.is-on { background: var(--ink); color: var(--surface); border-color: var(--ink); font-weight: 700 }
 .pb-btns { display: flex; flex-wrap: wrap; gap: .5rem }
 /* Tableau sur toute la largeur (2026-12-24) : mur bord à bord, fiche du partenaire en bandeau bleu nuit dessous */
-.pb.pb-plein { display: block; width: 100%; max-width: none; margin: 0 0 2.2rem; box-shadow: 0 30px 70px -30px rgba(8,15,26,.45) }
+.pb.pb-plein { display: block; width: auto; max-width: none; margin: 0 clamp(12px, 2.6vw, 52px) 2.2rem; box-shadow: 0 30px 70px -30px rgba(8,15,26,.45) }
 /* Largeur toujours pleine : la hauteur suit l'écran (sans rétrécir la largeur comme le faisait max-height avec aspect-ratio) */
 .pb-plein .pw { width: 100%; aspect-ratio: auto; height: clamp(420px, 41.6vw, 82vh); box-shadow: none; border-top-width: 4px }
 .pb-plein .pw-motif { inset: 3% 2% }
