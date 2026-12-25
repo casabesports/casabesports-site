@@ -452,7 +452,10 @@ class Component extends DCLogic {
     // Joueurs des clubs normands lus dans des sources libres (contenus/joueurs-libres.js, outil outils/import_joueurs_libres.py).
     // Un joueur de l'admin avec le même identifiant passe avant ; « masquer » le retire du site.
     const JL = ((typeof window !== 'undefined' && Array.isArray(window.CASA_JOUEURS_LIBRES)) ? window.CASA_JOUEURS_LIBRES : []).filter((p) => p && p.id && p.name && !JM.some((m) => m.id === p.id));
-    const players = JM.filter((p) => !p.masquer).concat(JL).map((p) => Object.assign(P(p.id, String(p.num == null ? '' : p.num), p.name, p.role || '', p.club || null, p.clubLabel || ((clubs.find((c) => c.id === p.club) || {}).name) || '', p.img || null), { sport: p.sport || '', ville: p.ville || '', departement: p.departement || '', normand: !!p.normand, credit: p.credit || null, source: p.source || null }));
+    // Effectifs saisis dans « Mise à jour du Terrain » : affichés seulement avec l'accord (accord === false = caché) ;
+    // un mineur est affiché « Prénom N. », sans photo.
+    const court = (n) => { const m = String(n || '').trim().split(/\s+/); return m.length > 1 ? m[0] + ' ' + m[m.length - 1].charAt(0).toUpperCase() + '.' : m[0] || ''; };
+    const players = JM.filter((p) => !p.masquer && p.accord !== false).map((p) => (p.mineur ? Object.assign({}, p, { name: court(p.name), img: null }) : p)).concat(JL).map((p) => Object.assign(P(p.id, String(p.num == null ? '' : p.num), p.name, p.role || '', p.club || null, p.clubLabel || ((clubs.find((c) => c.id === p.club) || {}).name) || '', p.img || null), { sport: p.sport || '', ville: p.ville || '', departement: p.departement || '', normand: !!p.normand, credit: p.credit || null, source: p.source || null }));
     const cities = { 'Cherbourg': [49.639, -1.616], 'Tourlaville': [49.638, -1.565], 'Équeurdreville': [49.655, -1.68], 'Beaumont-Hague': [49.664, -1.84], 'Urville-Nacqueville': [49.674, -1.74], 'Gréville-Hague': [49.677, -1.80], 'Digosville': [49.632, -1.525], 'Tollevast': [49.575, -1.628], 'Bricquebec': [49.47, -1.633], 'Valognes': [49.509, -1.47], 'Barfleur': [49.671, -1.264], 'Barneville-Carteret': [49.383, -1.75], 'Carentan': [49.303, -1.248], 'Saint-Lô': [49.116, -1.09], 'Avranches': [48.684, -1.357], 'Bayeux': [49.276, -0.703], 'Flers': [48.75, -0.57], 'Mondeville': [49.175, -0.32] };
     const sports = ['Football', 'Basketball', 'Handball', 'Rugby', 'Water-polo', 'Trail', 'Natation', 'Pétanque', 'Roller', 'Équitation', 'Ping-pong', 'Kitesurf', 'Karting', 'Judo', 'Volley-ball', 'Tennis', 'Golf', 'Wing foil', 'Hockey', 'Boxe'];
     // Articles ajoutés par la rédaction ou l'automatisation : contenus/articles.js (les plus récents en premier)
@@ -2838,7 +2841,7 @@ class Component extends DCLogic {
     club.album.jeuxTxt = jxPrix + ' points = 1 carte. ' + (jxPts >= jxPrix ? 'Vous avez ' + jxPts + ' points : de quoi débloquer ' + Math.floor(jxPts / jxPrix) + ' carte' + (jxPts >= 2 * jxPrix ? 's' : '') + '.' : 'Vous avez ' + jxPts + ' point' + (jxPts > 1 ? 's' : '') + '.');
     club.album.jeux = () => this.go('jeux', { jxTab: 'cartes', jxClub: curC.id });
     club.staff = (curC.equipeClub || []).filter(m => m && m.nom && m.nom.trim()).map(m => ({
-      nom:m.nom, fonction:[m.groupe,m.fonction].filter(Boolean).join(' · '), photo:m.photo || '', hasPhoto:!!m.photo
+      nom:m.nom, fonction:[m.groupe,m.fonction,m.equipe].filter(Boolean).join(' · '), photo:m.photo || '', hasPhoto:!!m.photo
     }));
     const tabs = [['articles', 'Articles'], ['matchs', 'Matchs'], ['players', 'Effectif'], ['album', 'Album du club'], ['infos', 'Infos club']];
     if (club.staff.length) tabs.splice(3,0,['staff','Staff et bureau']);
@@ -4784,7 +4787,11 @@ class Component extends DCLogic {
         return e ? { on: true, nom: e.nom, img: e.img, hasImg: !!e.img, noImg: !e.img, fond: e.fond, texte: e.texte, hasTexte: !!e.texte, sport: s.dSport, lien: e.lien || '/partenaires', target: e.lien ? '_blank' : '_self' } : { on: false };
       })(),
       dSports, dComps, hasComps: dComps.length > 0, dZones, hasZones: dZones.length > 0, dNivs, hasNivs: dNivs.length > 0, dSportName: s.dSport, dTabs, sportEmpty: !sportHasData, sportHasData,
-      isDemo: sportHasData, srcLabel: (spMaj ? 'Données officielles' + (spAuto.source ? ' (' + spAuto.source.replace(/\s*\(.*\)$/, '') + ')' : '') + ' · mise à jour ' + new Date(spMaj).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }) : 'Résultats vérifiés par la rédaction'), srcColor: 'var(--gold-text)', updatedAgo: spMaj ? new Date(spMaj).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '—',
+      isDemo: sportHasData, srcLabel: (spMaj ? 'Données officielles' + (spAuto.source ? ' (' + spAuto.source.replace(/\s*\(.*\)$/, '') + ')' : '') + ' · mise à jour ' + new Date(spMaj).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }) : 'Résultats vérifiés par la rédaction'), srcColor: 'var(--gold-text)',
+      // « Mettre à jour » : l'administrateur et les membres autorisés (outil « Mise à jour du Terrain »)
+      canMajTerrain: s.role === 'admin' || (s.role === 'writer' && Array.isArray(s.outils) && s.outils.indexOf('terrain') >= 0),
+      majTerrain: () => { if (window.CasaAdmin && window.CasaAdmin.openTerrain) window.CasaAdmin.openTerrain(); },
+      updatedAgo: spMaj ? new Date(spMaj).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '—',
       ptsRule: ({ Handball: 'Victoire 3 pts · nul 2 pts · défaite 1 pt (barème de la FFHandball, pénalités déduites).', Basketball: 'Victoire 2 pts · défaite 1 pt.', Rugby: 'Victoire 4 pts · nul 2 pts · défaite 0 pt, plus les points de bonus.', 'Volley-ball': 'Points selon le score en sets (barème FFVolley).' })[s.dSport] || 'Victoire 3 pts · nul 1 pt · défaite 0 pt.',
       tabLive: s.dTab === 'live', tabResults: s.dTab === 'results', tabAgenda: s.dTab === 'agenda', tabCal: s.dTab === 'cal', tabTable: s.dTab === 'table', tabPronos: s.dTab === 'pronos',
       liveCards, noLive: liveM.length === 0, resultRows, noResults: resultRows.length === 0, agendaRows, noAgenda: agendaRows.length === 0,

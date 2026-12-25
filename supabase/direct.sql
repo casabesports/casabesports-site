@@ -115,7 +115,7 @@ begin
   if to_regclass('public.equipe') is not null and exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'equipe' and column_name = 'outils') then
     alter table public.equipe drop constraint if exists equipe_outils_check;
     alter table public.equipe add constraint equipe_outils_check
-      check (outils <@ array['reseau', 'certifications', 'crm', 'exports', 'direct']::text[]);
+      check (outils <@ array['reseau', 'certifications', 'crm', 'exports', 'direct', 'terrain']::text[]);
   end if;
 end $$;
 

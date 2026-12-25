@@ -27,3 +27,7 @@ Pour les disciplines sans mise à jour automatique (football, basket, rugby…),
 
 ## Clubs créés d'office
 - À l'ajout de matchs ou d'un classement, chaque équipe sans club sur le site (même discipline) crée un club dans `CASA_SPORT.clubs` (id, nom sans « 2 », « B », « U17 »…, discipline), relié par `teamClub`. Case à décocher dans l'aperçu. Publié avec « Enregistrer et publier » ; ville, logo et infos se complètent dans Contenus du site › Clubs. Aucune donnée de joueur.
+
+## Dossier entier et fichiers JSON
+- « ＋ Importer un dossier entier » : tous les fichiers lisibles du dossier sont lus d'un coup.
+- Un fichier .json au format BE+ (comps, tables, matches) est ajouté directement au brouillon. Format et modèle : docs/MISE-A-JOUR-TERRAIN.md.
