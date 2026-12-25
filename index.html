@@ -6027,6 +6027,16 @@ img, video, canvas, svg { max-width: 100%; }
 .vs-sec { font-size: 12px; font-weight: 700; color: var(--muted); }
 .vsh .vs-sec, .vsh .vs-meta { color: rgba(255, 255, 255, .72); }
 .vs-ev-t { font: 800 16.5px/1.2 var(--bn-font, sans-serif); color: var(--ink); overflow-wrap: anywhere; }
+.vs-ev-sur { display: block; font: 700 11.5px/1.25 var(--bn-font, sans-serif); text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin-top: .1rem; overflow-wrap: anywhere; }
+.vsh .vs-ev-sur { color: var(--sun, #f2b33d); }
+.vs-ev-m { display: flex; align-items: flex-start; gap: .45rem; }
+.vs-lieu-ico { flex: none; display: inline-grid; place-items: center; width: 26px; height: 26px; margin-top: -.1rem; background: var(--surface-2); color: var(--ink); }
+.vs-lieu-ico.is-ext { background: #10283a; color: var(--sun, #f2b33d); }
+.vsh .vs-lieu-ico.is-dom { background: rgba(255, 255, 255, .16); color: #fff; }
+.vsh .vs-lieu-ico.is-ext { background: var(--sun, #f2b33d); color: #10283a; }
+.vs-legende { display: flex; flex-wrap: wrap; gap: .4rem 1.1rem; margin: .2rem 0 .6rem; font-size: 12.5px; font-weight: 700; color: var(--muted); }
+.vs-legende > span { display: inline-flex; align-items: center; gap: .4rem; }
+.vs-legende .vs-lieu-ico { width: 22px; height: 22px; margin: 0; }
 .vsh .vs-ev-t { color: #fff; }
 .vs-meta { font-size: 13px; color: var(--muted); line-height: 1.4; }
 .vs-note { font-size: 13.5px; color: var(--text-2); margin: .1rem 0 0; line-height: 1.45; }
@@ -6761,7 +6771,7 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
                         <div class="vs-d" aria-hidden="true"><span class="vs-d-j">{{e.jour}}</span><span class="vs-d-n">{{e.num}}</span><span class="vs-d-m">{{e.mois}}</span></div>
                         <div class="vs-ev-b">
                           <div class="vs-ev-top"><span class="vs-tag {{e.typeCls}}">{{e.type}}</span><span class="vs-sec">{{e.section}}</span></div>
-                          <span class="vs-ev-t">{{e.titre}}</span>
+                          <sc-if value="{{e.notMatch}}" hint-placeholder-val="{{ true }}"><span class="vs-ev-t">{{e.titre}}</span></sc-if><sc-if value="{{e.isMatch}}" hint-placeholder-val="{{ false }}"><sc-if value="{{e.hasSur}}" hint-placeholder-val="{{ false }}"><span class="vs-ev-sur">{{e.sur}}</span></sc-if><span class="vs-ev-t vs-ev-m" title="{{e.lieuMatch}}"><sc-if value="{{e.dom}}" hint-placeholder-val="{{ true }}"><span class="vs-lieu-ico is-dom"><svg class="vs-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"></path><path d="M5.5 9.5V20h13V9.5"></path><path d="M10 20v-5.5h4V20"></path></svg></span></sc-if><sc-if value="{{e.ext}}" hint-placeholder-val="{{ false }}"><span class="vs-lieu-ico is-ext"><svg class="vs-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3.5" width="16" height="13" rx="2"></rect><path d="M4 10.5h16M8 16.5V20M16 16.5V20"></path><circle cx="8" cy="13.5" r=".9" fill="currentColor"></circle><circle cx="16" cy="13.5" r=".9" fill="currentColor"></circle></svg></span></sc-if><span class="sr-only">{{e.lieuMatch}}, contre </span><span>{{e.adv}}</span></span></sc-if>
                           <span class="vs-meta">{{e.quand}}<sc-if value="{{e.hasLieu}}" hint-placeholder-val="{{ true }}"> · {{e.lieu}}</sc-if><sc-if value="{{e.hasClub}}" hint-placeholder-val="{{ true }}"> · <button type="button" class="vs-club-l" onClick="{{e.openClub}}">{{e.club}}</button></sc-if></span>
                           <sc-if value="{{e.hasComptes}}" hint-placeholder-val="{{ false }}"><span class="vs-cpt">{{e.comptes}}</span></sc-if>
                           <sc-if value="{{e.hasCovoit}}" hint-placeholder-val="{{ false }}"><button type="button" class="vs-cv-btn" onClick="{{e.toggleCovoit}}"><span>{{e.covoitLabel}}</span> <span aria-hidden="true">→</span></button></sc-if>
@@ -7748,7 +7758,7 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
                 <label class="lbl">Lieu du match<x-select class="field" value="{{vs.evForm.domicile}}" onChange="{{vs.evForm.onDomicile}}"><sc-for list="{{vs.evForm.domOpts}}" as="o" hint-placeholder-count="2"><x-option value="{{o.v}}">{{o.l}}</x-option></sc-for></x-select></label>
               </sc-if>
               <label class="lbl">Lieu, stade, gymnase<input class="field" value="{{vs.evForm.lieu}}" onChange="{{vs.evForm.onLieu}}" maxlength="120"></label>
-              <label class="lbl">Titre (facultatif)<input class="field" value="{{vs.evForm.titre}}" onChange="{{vs.evForm.onTitre}}" maxlength="80" placeholder="Séance vitesse, tournoi…"></label>
+              <label class="lbl">Titre (facultatif · pour un match, il s’affiche au-dessus de l’adversaire)<input class="field" value="{{vs.evForm.titre}}" onChange="{{vs.evForm.onTitre}}" maxlength="80" placeholder="Séance vitesse, Coupe de Normandie…"></label>
               <sc-if value="{{vs.evForm.canRepeat}}" hint-placeholder-val="{{ true }}"><label class="lbl">Répéter<x-select class="field" value="{{vs.evForm.repeter}}" onChange="{{vs.evForm.onRepeter}}"><sc-for list="{{vs.evForm.repOpts}}" as="o" hint-placeholder-count="3"><x-option value="{{o.v}}">{{o.l}}</x-option></sc-for></x-select></label></sc-if>
               <label class="lbl is-wide">Consignes (public : rendez-vous, tenue… jamais de données personnelles)<textarea class="field" rows="2" maxlength="300" value="{{vs.evForm.note}}" onChange="{{vs.evForm.onNote}}"></textarea></label>
               <sc-if value="{{vs.evForm.hasErr}}" hint-placeholder-val="{{ false }}"><p class="vs-err is-wide">{{vs.evForm.err}}</p></sc-if>
@@ -7756,6 +7766,7 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
             </div>
           </sc-if>
           <sc-if value="{{vs.loading}}" hint-placeholder-val="{{ false }}"><p class="vs-vide">Chargement…</p></sc-if>
+          <sc-if value="{{vs.hasMatchs}}" hint-placeholder-val="{{ false }}"><p class="vs-legende"><span><span class="vs-lieu-ico is-dom"><svg class="vs-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"></path><path d="M5.5 9.5V20h13V9.5"></path><path d="M10 20v-5.5h4V20"></path></svg></span>À domicile</span><span><span class="vs-lieu-ico is-ext"><svg class="vs-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3.5" width="16" height="13" rx="2"></rect><path d="M4 10.5h16M8 16.5V20M16 16.5V20"></path><circle cx="8" cy="13.5" r=".9" fill="currentColor"></circle><circle cx="16" cy="13.5" r=".9" fill="currentColor"></circle></svg></span>En déplacement</span></p></sc-if>
           <sc-for list="{{vs.jours}}" as="j" hint-placeholder-count="2">
             <p class="vs-jour">{{j.label}}</p>
             <sc-for list="{{j.events}}" as="e" hint-placeholder-count="2">
@@ -7763,7 +7774,7 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
                 <div class="vs-d" aria-hidden="true"><span class="vs-d-j">{{e.jour}}</span><span class="vs-d-n">{{e.num}}</span><span class="vs-d-m">{{e.mois}}</span></div>
                 <div class="vs-ev-b">
                   <div class="vs-ev-top"><span class="vs-tag {{e.typeCls}}">{{e.type}}</span><span class="vs-sec">{{e.section}}</span><sc-if value="{{e.annule}}" hint-placeholder-val="{{ false }}"><span class="vs-annule">Annulé</span></sc-if></div>
-                  <span class="vs-ev-t">{{e.titre}}</span>
+                  <sc-if value="{{e.notMatch}}" hint-placeholder-val="{{ true }}"><span class="vs-ev-t">{{e.titre}}</span></sc-if><sc-if value="{{e.isMatch}}" hint-placeholder-val="{{ false }}"><sc-if value="{{e.hasSur}}" hint-placeholder-val="{{ false }}"><span class="vs-ev-sur">{{e.sur}}</span></sc-if><span class="vs-ev-t vs-ev-m" title="{{e.lieuMatch}}"><sc-if value="{{e.dom}}" hint-placeholder-val="{{ true }}"><span class="vs-lieu-ico is-dom"><svg class="vs-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"></path><path d="M5.5 9.5V20h13V9.5"></path><path d="M10 20v-5.5h4V20"></path></svg></span></sc-if><sc-if value="{{e.ext}}" hint-placeholder-val="{{ false }}"><span class="vs-lieu-ico is-ext"><svg class="vs-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3.5" width="16" height="13" rx="2"></rect><path d="M4 10.5h16M8 16.5V20M16 16.5V20"></path><circle cx="8" cy="13.5" r=".9" fill="currentColor"></circle><circle cx="16" cy="13.5" r=".9" fill="currentColor"></circle></svg></span></sc-if><span class="sr-only">{{e.lieuMatch}}, contre </span><span>{{e.adv}}</span></span></sc-if>
                   <span class="vs-meta">{{e.heure}}<sc-if value="{{e.hasLieu}}" hint-placeholder-val="{{ true }}"> · {{e.lieu}}</sc-if></span>
                   <sc-if value="{{e.hasNote}}" hint-placeholder-val="{{ false }}"><p class="vs-note">{{e.note}}</p></sc-if>
                   <sc-if value="{{e.hasComptes}}" hint-placeholder-val="{{ false }}"><span class="vs-cpt">{{e.comptes}}</span></sc-if>

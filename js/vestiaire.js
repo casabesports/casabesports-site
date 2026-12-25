@@ -136,13 +136,32 @@ var CasaVestiaire = (function () {
   function onF(app, k, f) { return function (e) { var o = {}; o[f] = val(e); setForm(app, k, o); }; }
   function opts(map) { return Object.keys(map).map(function (k) { return { v: k, l: map[k] }; }); }
 
+  // « CTC MONT VALÉRIEN - SURESNES » → « CTC Mont Valérien - Suresnes » (sigles courts gardés en capitales)
+  var PETITS = { de: 1, du: 1, des: 1, la: 1, le: 1, les: 1, et: 1, en: 1, sur: 1, sous: 1, aux: 1, au: 1 };
+  function nomEquipe(s) {
+    s = String(s || '').trim();
+    var lettres = s.replace(/[^A-Za-zÀ-ÿ]/g, '');
+    if (lettres.length < 6 || lettres !== lettres.toUpperCase()) return s;
+    var i = 0;
+    return s.replace(/[A-Za-zÀ-ÿ]+/g, function (w) {
+      var lw = w.toLowerCase(), first = i++ === 0;
+      if (!first && PETITS[lw]) return lw;
+      if (!first && /^[dl]$/.test(lw)) return lw;
+      if (w.length <= 3 && !PETITS[lw]) return w;
+      return lw.charAt(0).toUpperCase() + lw.slice(1);
+    });
+  }
   function eventVals(app, ev, cd, mode) {
     var d = new Date(ev.debut), f = ev.fin ? new Date(ev.fin) : null, U = ui(app);
     var cpt = (cd.comptes || {})[ev.id] || null;
     var nP = cpt ? cpt.presents : 0, nA = cpt ? cpt.absents : 0, nI = cpt ? cpt.incertains : 0;
     var bits = []; if (nP) bits.push(nP + (nP > 1 ? ' présents' : ' présent')); if (nI) bits.push(nI + ' peut-être'); if (nA) bits.push(nA + (nA > 1 ? ' absents' : ' absent'));
     var club = clubOf(ev.club);
-    var titre = ev.titre || (ev.type === 'match' ? (ev.adversaire ? (ev.domicile === false ? 'Déplacement à ' : 'Contre ') + ev.adversaire : 'Match') : TYPES[ev.type] || 'Rendez-vous');
+    // Match : l'adversaire reste toujours affiché, précédé d'une icône (maison = à domicile, car = déplacement) ;
+    // le titre éventuel s'inscrit au-dessus, sans le remplacer.
+    var adv = ev.type === 'match' && ev.adversaire ? nomEquipe(ev.adversaire) : '', ext = ev.domicile === false;
+    var matchTxt = adv ? (ext ? 'Déplacement à ' : 'Contre ') + adv : '';
+    var titre = adv ? (ev.titre ? ev.titre + ' · ' + matchTxt : matchTxt) : ev.titre || (ev.type === 'match' ? 'Match' : TYPES[ev.type] || 'Rendez-vous');
     var reps = repondants(ev).map(function (m) {
       var cur = presenceOf(ev.id, m.id);
       return { nom: m.qualite === 'parent' ? 'Pour ' + m.nom : 'Ma réponse', boutons: REPS.map(function (r) { return { label: r[1], pressed: cur === r[0] ? 'true' : 'false', cls: 'vs-r-' + r[0] + (cur === r[0] ? ' is-on' : ''), pick: function () { repondre(app, ev, m, r[0]); } }; }) };
@@ -161,7 +180,7 @@ var CasaVestiaire = (function () {
     var canSee = cd.staff || (ev.section !== 'jeunes' && (D.mine || []).some(function (m) { return m.statut === 'valide' && m.club === ev.club && m.section === 'seniors'; })); // les présences des jeunes : le club seulement
     return {
       id: ev.id, jour: JOURS[d.getDay()], num: String(d.getDate()), mois: MOIS[d.getMonth()], heure: hhmm(d) + (f ? ' – ' + hhmm(f) : ''), quand: quandLong(d),
-      type: TYPES[ev.type] || 'Rendez-vous', typeCls: 'vs-t-' + ev.type, titre: titre, lieu: ev.lieu || '', hasLieu: !!ev.lieu,
+      type: TYPES[ev.type] || 'Rendez-vous', typeCls: 'vs-t-' + ev.type, titre: titre, isMatch: !!adv, notMatch: !adv, sur: adv ? ev.titre || '' : '', hasSur: !!(adv && ev.titre), adv: adv, ext: ext, dom: !ext, lieuMatch: ext ? 'En déplacement' : 'À domicile', lieu: ev.lieu || '', hasLieu: !!ev.lieu,
       section: SECTIONS[ev.section] + (ev.equipe ? ' · ' + ev.equipe : ''), note: ev.note || '', hasNote: !!ev.note,
       annule: !!ev.annule, actif: !ev.annule, cls: ev.annule ? 'is-annule' : '',
       club: club ? club.name : '', hasClub: mode === 'home' && !!club, openClub: function () { app.go('vestiaire', { vsClub: ev.club }); },
@@ -762,6 +781,7 @@ var CasaVestiaire = (function () {
       secTabs: [['tout', 'Tout le club'], ['seniors', 'Seniors'], ['jeunes', 'Jeunes']].map(function (t) { return { label: t[1], sel: sec === t[0] ? 'true' : 'false', cls: sec === t[0] ? 'is-on' : '', pick: function () { set(app, { sec: t[0], evOpen: null }); } }; }),
       loading: !!busy['c' + club] && !D.clubs[club],
       jours: Object.keys(groupes).sort().map(function (k) { var d = new Date(k + 'T12:00'); return { label: quandLong(d).split(' · ')[0], events: groupes[k].map(function (e) { return eventVals(app, e, cd, 'page'); }) }; }),
+      hasMatchs: events.some(function (e) { return e.type === 'match' && e.adversaire; }),
       noEvents: !events.length, posts: posts.map(function (p) { return postVals(app, p, cd, 'page'); }), noPosts: !posts.length,
       logged: logged, notLogged: !logged, login: function () { app.setState({ loginOpen: true, linkSent: false }); },
       membre: membre, staff: !!cd.staff, attente: attente.length > 0, attenteNoms: attente.map(function (m) { return m.nom; }).join(', '), refus: refus,
