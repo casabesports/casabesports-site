@@ -1,7 +1,7 @@
 # Statistiques BE+ dans les articles
 
-Le bouton **📊 Statistiques** fabrique les cartes chiffrées des articles (style BE+ : fond bleu nuit, League Spartan,
-Mulish, Cormorant Garamond italique) à partir des informations données par le rédacteur. Les calculs se font dans le
+Le bouton **📊 Statistiques** fabrique les cartes chiffrées des articles, sur fond blanc et interactives comme celles
+des articles importés (valeurs au survol, Barres / Courbe / Chiffres, tableaux triables) à partir des informations données par le rédacteur. Les calculs se font dans le
 site lui-même (`js/stats-be.js`), sans service extérieur et sans rien inventer.
 
 ## Où le trouver
@@ -23,7 +23,8 @@ site lui-même (`js/stats-be.js`), sans service extérieur et sans rien inventer
 4. Il propose les cartes possibles : bilan en chiffres, trajectoire des points, frise des résultats, buts marqués et
    encaissés, domicile/extérieur, fiche du match ou match en chiffres, classement, buteurs, passeurs, prochains
    rendez-vous, chiffres clés. On coche celles qu'on garde et on peut changer leur titre.
-5. « Insérer » envoie chaque carte (PNG) et la place dans la partie de l'article qui en parle, après un paragraphe,
+5. « Insérer » envoie chaque carte (une image PNG blanche pour la Gazette et le partage, plus ses données pour la
+   version interactive) et la place dans la partie de l'article qui en parle, après un paragraphe,
    jamais collée à une autre image. Sur grand écran, elle s'affiche dans la colonne de droite à hauteur de ce passage ;
    sur téléphone, dans le fil du texte (bouton Agrandir).
 

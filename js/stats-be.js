@@ -4,8 +4,9 @@
  * À la relecture, l'administrateur ouvre « Statistiques » dans l'éditeur : BE+ lit les informations données par le
  * rédacteur (résultats, classement, buteurs, chiffres du match, calendrier, chiffres clés), fait les calculs
  * (points cumulés, victoires/nuls/défaites, buts pour et contre, domicile/extérieur, séries…) et dessine des cartes
- * data au style BE+ (fond bleu nuit, League Spartan, Mulish, Cormorant Garamond italique). Chaque carte est envoyée
- * en PNG puis insérée dans le texte par « ![titre](adresse#data) » : sur la page de l'article, ces cartes vont dans la
+ * data BE+ sur fond blanc (League Spartan, Mulish, Cormorant Garamond italique). Chaque carte est envoyée en PNG puis
+ * insérée par « ![titre](adresse#graphique=…) » ou « #tableau=… » : sur la page de l'article elle devient interactive
+ * (js/articles-interactifs.js, comme les articles importés) et va dans la
  * colonne de droite sur grand écran (dataBlocks dans js/app.js) et restent dans le fil sur téléphone.
  * Rien n'est inventé : une carte n'apparaît que si les chiffres sont écrits dans les informations du rédacteur.
  *
@@ -17,7 +18,8 @@
   'use strict';
 
   /* ===================== outils ===================== */
-  var C = { fond: '#101923', panneau: '#203040', trait: '#1d2b3a', vert: '#37d5b0', bleu: '#62a8ff', or: '#f4c95d', rouge: '#ff6b78', violet: '#a88af9', blanc: '#ffffff', gris: '#8a9aa8', sous: '#b8c4cf' };
+  // fond blanc (comme les graphiques interactifs des articles) ; « blanc » = encre du texte, gardé pour les dessins
+  var C = { fond: '#ffffff', panneau: '#f3f6f7', trait: '#e6e9ec', vert: '#00a383', bleu: '#257de0', or: '#c08a1e', rouge: '#e5484d', violet: '#6a4ce2', blanc: '#10283a', gris: '#5b6670', sous: '#4a5b6a' };
   var BANDE = [C.vert, C.bleu, C.or, C.rouge, C.violet];
   var TITRE = '"League Spartan", "Helvetica Neue", Arial, sans-serif', TEXTE = 'Mulish, "Helvetica Neue", Arial, sans-serif', ITAL = '"Cormorant Garamond", Georgia, serif';
   var LETTRE = '[A-Za-zÀ-ÖØ-öø-ÿ]';
@@ -222,6 +224,37 @@
     return L;
   }
 
+  /* ===================== version interactive (js/articles-interactifs.js) =====================
+     Sur la page de l'article, chaque carte devient un graphique (valeurs au survol, Barres / Courbe / Chiffres) ou un
+     tableau triable, comme les articles importés ; l'image PNG sert à la Gazette, au partage et aux anciens navigateurs. */
+  function interactif(c) {
+    var d = c.data, G = function (type, cats, series) { return { graphique: { type: type, titre: c.titre, categories: cats, series: series } }; };
+    var Tb = function (lignes) { return { tableau: { titre: c.titre, lignes: lignes } }; };
+    var lieu = function (l) { return l === 'dom' ? 'Domicile' : l === 'ext' ? 'Extérieur' : ''; };
+    switch (c.type) {
+      case 'courbe': return G('courbe', d.etiquettes, [{ nom: 'Points cumulés', valeurs: d.valeurs }]);
+      case 'duo': return G('barres', d.map(function (m) { return court(m.adv) + (m.lieu ? ' (' + (m.lieu === 'dom' ? 'dom.' : 'ext.') + ')' : ''); }), [{ nom: c.legende[0], valeurs: d.map(function (m) { return m.pour; }) }, { nom: c.legende[1], valeurs: d.map(function (m) { return m.contre; }) }]);
+      case 'lieux': return G('barres', ['À domicile', 'À l’extérieur'], [{ nom: 'Points pris', valeurs: [d.dom.pts, d.ext.pts] }, { nom: 'Points possibles', valeurs: [d.dom.max, d.ext.max] }]);
+      case 'barresH': return G('barresH', d.map(function (b) { return b.nom; }), [{ nom: c.id === 'passeurs' ? 'Passes décisives' : 'Buts', valeurs: d.map(function (b) { return b.n; }) }]);
+      case 'frise': return Tb([['Match', 'Adversaire', 'Lieu', 'Score', 'Résultat']].concat(d.map(function (m, i) { return [m.etiquette || String(i + 1), court(m.adv) + (m.coupe && m.note ? ' (' + m.note + ')' : ''), lieu(m.lieu), m.pour + ' – ' + m.contre, { V: 'Victoire', N: 'Nul', D: 'Défaite' }[m.res]]; })));
+      case 'classement': var avecJ = d.some(function (r) { return r.j; }); return Tb([['Rang', 'Équipe'].concat(avecJ ? ['J.'] : []).concat(['Pts'])].concat(d.map(function (r) { return [r.rang, r.nom].concat(avecJ ? [r.j == null ? '' : r.j] : []).concat([r.pts]); })));
+      case 'calendrier': return Tb([['Date', 'Adversaire', 'Lieu']].concat(d.map(function (m) { return [m.date, m.adv, lieu(m.lieu)]; })));
+      case 'tuiles': return Tb([['Indicateur', 'Valeur']].concat(d.map(function (t) { return [t[1].charAt(0).toUpperCase() + t[1].slice(1), String(t[0])]; })));
+      case 'match':
+        if (d.stats.length) return G('barresH', d.stats.map(function (s) { return s.nom + (s.pc ? ' (%)' : ''); }), [{ nom: d.m ? d.m.dom : 'Équipe qui reçoit', valeurs: d.stats.map(function (s) { return s.a; }) }, { nom: d.m ? d.m.ext : 'Équipe qui se déplace', valeurs: d.stats.map(function (s) { return s.b; }) }]);
+        var L = [['', 'Fiche du match'], ['Score', d.m.dom + ' ' + d.m.sa + ' – ' + d.m.sb + ' ' + d.m.ext]];
+        if (d.m.note) L.push(['Compétition', d.m.note]);
+        if (d.buteurs.length) L.push(['Buteurs', d.buteurs.map(function (b) { return b.nom + (b.n > 1 ? ' (' + b.n + ')' : ''); }).join(', ')]);
+        return Tb(L);
+    }
+    return null;
+  }
+  function repere(c) {
+    var I = typeof window !== 'undefined' && window.CasaInteractifs, s = I && interactif(c);
+    if (!s) return '#data';
+    return s.graphique ? '#graphique=' + I.coder(s.graphique) : '#tableau=' + I.coder(s.tableau);
+  }
+
   /* ===================== dessin des cartes (PNG 1600 px de large) ===================== */
   var LARGEUR = 1000, ECHELLE = 1.6;
   function polices() {
@@ -317,7 +350,7 @@
         espace(x, 2); ecrire(x, b[0], X + 30, Z.y + 40, '700 13px ' + TITRE, b[2]); espace(x, 0);
         ecrire(x, d.pc + ' %', X + 30, Z.y + 125, '900 72px ' + TITRE, C.blanc);
         ecrire(x, 'des points pris (' + d.pts + ' sur ' + d.max + ')', X + 30, Z.y + 158, '400 15px ' + TEXTE, C.sous);
-        x.fillStyle = '#2b3d50'; x.fillRect(X + 30, Z.y + 178, w - 60, 8); x.fillStyle = b[2]; x.fillRect(X + 30, Z.y + 178, (w - 60) * d.pc / 100, 8);
+        x.fillStyle = '#e6e9ec'; x.fillRect(X + 30, Z.y + 178, w - 60, 8); x.fillStyle = b[2]; x.fillRect(X + 30, Z.y + 178, (w - 60) * d.pc / 100, 8);
         ecrire(x, d.v + ' victoire' + (d.v > 1 ? 's' : '') + ' · ' + d.n + ' nul' + (d.n > 1 ? 's' : '') + ' · ' + d.d + ' défaite' + (d.d > 1 ? 's' : ''), X + 30, Z.y + 222, '700 16px ' + TITRE, C.blanc, 'left', w - 60);
         ecrire(x, d.bp + ' marqués, ' + d.bc + ' encaissés', X + 30, Z.y + 246, '400 14px ' + TEXTE, C.gris);
       });
@@ -338,7 +371,7 @@
       espace(x, 1.5); ecrire(x, 'PTS', Z.x + Z.w - 20, Z.y + 12, '700 11px ' + TITRE, C.gris, 'right'); if (c.data.some(function (r) { return r.j; })) ecrire(x, 'J.', Z.x + Z.w - 100, Z.y + 12, '700 11px ' + TITRE, C.gris, 'right'); espace(x, 0);
       c.data.forEach(function (r, i) {
         var Y = Z.y + 24 + i * 46, moi = k && (cle(r.nom) === k || cle(r.nom).indexOf(k) >= 0 || (k.indexOf(cle(r.nom)) >= 0 && cle(r.nom).length > 2));
-        x.fillStyle = moi ? '#24384c' : C.panneau; x.fillRect(Z.x, Y, Z.w, 40);
+        x.fillStyle = moi ? '#fff4d6' : C.panneau; x.fillRect(Z.x, Y, Z.w, 40);
         if (moi) { x.fillStyle = C.or; x.fillRect(Z.x, Y, 4, 40); }
         ecrire(x, r.rang, Z.x + 24, Y + 26, '800 16px ' + TITRE, moi ? C.or : C.bleu, 'left');
         ecrire(x, r.nom, Z.x + 74, Y + 26, '700 16px ' + TITRE, C.blanc, 'left', Z.w - 220);
@@ -447,7 +480,7 @@
     '.cbs-aide{font-size:13px;color:#4a5b6a;margin:.3rem 0 .6rem}.cbs-aide summary{cursor:pointer;font-weight:700;color:#10283a}.cbs-aide pre{white-space:pre-wrap;background:#f3f5f7;padding:.6rem;margin:.4rem 0 0;font-size:12.5px}' +
     '.cbs-trouve{background:#101923;color:#fff;padding:.6rem .8rem;font-size:14px;margin:.4rem 0 .8rem}.cbs-trouve b{color:#37d5b0}' +
     '.cbs-cartes{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:.8rem}.cbs-c{border:1px solid #d5dbe0;padding:.5rem;display:flex;flex-direction:column;gap:.4rem}.cbs-c[data-off="1"]{opacity:.45}' +
-    '.cbs-c img{width:100%;height:auto;display:block;background:#101923;min-height:120px}.cbs-c label.cbs-k{display:flex;gap:.5rem;align-items:center;font-weight:800;font-size:14px;cursor:pointer}.cbs-c input[type=checkbox]{width:20px;height:20px}' +
+    '.cbs-c img{width:100%;height:auto;display:block;background:#fff;min-height:120px}.cbs-ap .cbi{margin:0}.cbs-ap{min-height:120px}.cbs-c label.cbs-k{display:flex;gap:.5rem;align-items:center;font-weight:800;font-size:14px;cursor:pointer}.cbs-c input[type=checkbox]{width:20px;height:20px}' +
     '.cbs-row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-top:.9rem}.cbs-btn{font:inherit;font-weight:800;font-size:14px;border:1px solid #10283a;background:#fff;color:#10283a;padding:.55rem 1rem;min-height:42px;cursor:pointer;border-radius:0}' +
     '.cbs-btn.pri{background:#10283a;color:#fff}.cbs-btn:disabled{opacity:.5;cursor:default}.cbs-radio{display:flex;gap:.4rem;align-items:center;font-size:14px;cursor:pointer}.cbs-vide{color:#4a5b6a;font-size:14px;padding:.6rem 0}';
   var EXEMPLES = 'Résultats (une ligne par match, l’équipe qui reçoit en premier) :\nJ1 Dives-Cabourg 2-1 AS Cherbourg\nJ2 AS Cherbourg - Flers 3-1\n12/10 Ifs 2-1 AS Cherbourg (Coupe de France)\n\nClassement :\n1. Avranches B 27 pts (11 j.)\n2. AS Cherbourg 24 pts\n\nButeurs : Letan (5), Nyobé 3, Kimbembé (12e, 54e)\nPasseurs : Wade 4, Natrang 2\n\nChiffres du match (équipe qui reçoit d’abord) :\nPossession : 55 % - 45 %\nTirs : 12 - 8\n\nCalendrier :\n30/01 Flers (dom)\n06/02 Grand-Quevilly (ext)\n\nChiffres clés :\nAffluence : 450 spectateurs\nLicenciés : 320';
@@ -499,16 +532,16 @@
       var n = 0;
       st.liste.forEach(function (c) {
         var on = !!st.choix[c.id], num = on ? ++n : 0;
-        var img = E('img', { alt: c.titre });
+        var img = E('img', { alt: c.titre }), apercu = E('div', { class: 'cbs-ap' });
         var carte = E('div', { class: 'cbs-c', 'data-off': on ? '0' : '1' }, [
           E('label', { class: 'cbs-k' }, [E('input', { type: 'checkbox', checked: on, onchange: function (e) { st.choix[c.id] = e.target.checked; rendreCartes(); } }), c.titre]),
-          img,
-          E('input', { class: 'cbs-in', value: c.titre, 'aria-label': 'Titre de la carte', oninput: function (e) { st.titres[c.id] = e.target.value; c.titre = e.target.value; clearTimeout(carte._t); carte._t = setTimeout(function () { dessinerUne(c, img, num); }, 400); } })]);
+          apercu,
+          E('input', { class: 'cbs-in', value: c.titre, 'aria-label': 'Titre de la carte', oninput: function (e) { st.titres[c.id] = e.target.value; c.titre = e.target.value; clearTimeout(carte._t); carte._t = setTimeout(function () { montrer(c, apercu, img, num); }, 400); } })]);
         grilleCartes.appendChild(carte);
-        dessinerUne(c, img, num || 1);
+        montrer(c, apercu, img, num || 1);
       });
       var k = st.liste.filter(function (c) { return st.choix[c.id]; }).length;
-      bouton.textContent = k ? 'Insérer ' + k + ' statistique' + (k > 1 ? 's' : '') + ' dans l’article' : 'Cochez au moins une carte';
+      bouton.textContent = k ? 'Insérer ' + k + ' statistique' + (k > 1 ? 's' : '') + ' interactive' + (k > 1 ? 's' : '') + ' dans l’article' : 'Cochez au moins une carte';
       bouton.disabled = !k || st.envoi;
     };
     var dessinerUne = function (c, img, num) {
@@ -516,6 +549,13 @@
         if (!b) return; if (st.urls[c.id]) URL.revokeObjectURL(st.urls[c.id]);
         st.blobs[c.id] = b; st.urls[c.id] = URL.createObjectURL(b); img.src = st.urls[c.id];
       });
+    };
+    // aperçu = la version interactive telle qu'elle sera sur la page de l'article (survol, Barres / Courbe / Chiffres, tri)
+    var montrer = function (c, boite, img, num) {
+      var I = window.CasaInteractifs, sp = I && interactif(c);
+      boite.textContent = '';
+      if (sp) boite.appendChild(sp.graphique ? I.graphique(sp.graphique, c.titre) : I.tableau(sp.tableau, c.titre));
+      else { boite.appendChild(img); dessinerUne(c, img, num); }
     };
     var inserer = function () {
       var choisies = st.liste.filter(function (c) { return st.choix[c.id]; });
@@ -528,7 +568,7 @@
           var nom = 'statistiques-' + c.id + '.png';
           return opts.envoyer(new File([b], nom, { type: 'image/png' }));
         }).then(function (u) {
-          lignes.push({ ligne: '![' + c.titre.replace(/[\[\]()\n]/g, ' ').trim() + '](' + String(u).split('#')[0] + '#data)', mots: c.mots });
+          lignes.push({ ligne: '![' + c.titre.replace(/[\[\]()\n]/g, ' ').trim() + '](' + String(u).split('#')[0] + repere(c) + ')', mots: c.mots });
         });
       });
       chaine.then(function () {
