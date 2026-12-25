@@ -901,6 +901,17 @@ var CasaRedac = (function () {
         } else self.say(n > 1 ? n + ' photos ajoutées : écrivez leur légende sous le texte' : 'Photo ajoutée : écrivez sa légende sous le texte');
       });
     };
+    // Statistiques BE+ (js/stats-be.js) : cartes data calculées depuis les informations du rédacteur, placées dans
+    // les parties de l'article (colonne de droite sur grand écran)
+    E.onStats = function () {
+      if (locked) return;
+      if (typeof window === 'undefined' || !window.CasaStats) { self.say('Outil indisponible : rechargez la page'); return; }
+      var club = (p.clubs || []).map(function (id) { var cl = c.clubById && c.clubById(id); return cl ? cl.name : ''; }).filter(Boolean)[0] || '';
+      var notes = [p.notes, p.noteAuteur, p.editorialNotes && [].concat(p.editorialNotes).join('\n')].filter(Boolean).join('\n');
+      window.CasaStats.ouvrir({ texte: [p.title, p.dek, corpsActuel(), notes].filter(Boolean).join('\n\n'), sport: p.sport, equipe: club, competition: p.tag && !/^(fil|actu|club|match)$/i.test(p.tag) ? p.tag : '',
+        lire: corpsActuel, ecrire: function (t) { upd({ body: t }); }, inserer: function (t) { inserer(R.bloc(t)); },
+        envoyer: function (f) { return R.envoyerPhoto(f).then(function (u) { ajouterMedia(self, u, f.name); return u; }); }, dire: function (m) { self.say(m); } });
+    };
     E.onPhotos = function (e) { var l = Array.prototype.slice.call(e.target.files || []); e.target.value = ''; envoyerPlusieurs(l, false); };
     E.onPhotosGalerie = function (e) { var l = Array.prototype.slice.call(e.target.files || []); e.target.value = ''; envoyerPlusieurs(l, true); };
     E.photoEnvoi = u.photoEnvoi ? 'Envoi en cours : ' + u.photoEnvoi + ' photo' + (u.photoEnvoi > 1 ? 's' : '') + '…' : ''; E.hasPhotoEnvoi = !!u.photoEnvoi;

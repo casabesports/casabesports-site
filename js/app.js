@@ -1016,7 +1016,7 @@ class Component extends DCLogic {
   dataBlocks(out, dossiers) {
     const interactif = (b) => /#(graphique|tableau)=/.test(b.src || '');
     const estData = (b) => !!(b && b.isImg && !/#video=/.test(b.src || '') && (interactif(b) || /\.(png|svg)(?:[?#]|$)|^data:image\/(png|svg)/i.test(b.src || '') ||
-      /graphique|tableau|chiffr|statisti|classement|bilan|courbe|histogramme|frise|sc[ée]nario|comparaison|data/i.test(b.t || '')));
+      /graphique|tableau|chiffr|statisti|classement|bilan|courbe|histogramme|frise|sc[ée]nario|comparaison|data/i.test(b.t || '') || /#data\b/.test(b.src || '')));
     let n = 0;
     out.forEach((b) => { b.zoom = cbZoom; b.isData = estData(b); b.kLabel = b.isData ? 'Chiffre ' + (++n) : ''; });
     const res = [];
