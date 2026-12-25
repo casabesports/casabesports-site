@@ -6,7 +6,7 @@
  * qui en tire matchs, classement ou stats, puis les montre dans l'aperçu (rien n'est publié tout seul).
  *
  * Règles :
- *  - réservée à l'administrateur (jeton de connexion vérifié par Supabase, fonction est_admin) ;
+ *  - réservée à l'administrateur et aux personnes autorisées pour Le Terrain (jeton vérifié par Supabase, fonctions est_admin et a_outil) ;
  *  - respecte le fichier robots.txt du site et le refus du site (403…) : aucun contournement ;
  *  - se présente honnêtement (User-Agent « CasaBesports-lecteur »), une seule page par demande, 3 Mo au plus ;
  *  - n'ouvre que des adresses publiques en http(s) (pas d'adresse interne).
@@ -68,8 +68,12 @@ export async function onRequestPost({ request }) {
   const jeton = (request.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
   if (!jeton) return json({ ok: false, raison: 'connexion', message: 'Connectez-vous avec le compte administrateur.' }, 401);
   try {
-    const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/est_admin', { method: 'POST', headers: { apikey: SUPABASE_KEY, authorization: 'Bearer ' + jeton, 'content-type': 'application/json' }, body: '{}' });
-    if (!r.ok || (await r.json()) !== true) return json({ ok: false, raison: 'connexion', message: 'Réservé à l’administrateur.' }, 403);
+    const h = { apikey: SUPABASE_KEY, authorization: 'Bearer ' + jeton, 'content-type': 'application/json' };
+    const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/est_admin', { method: 'POST', headers: h, body: '{}' });
+    let ok = r.ok && (await r.json()) === true;
+    // ou un membre de l'équipe autorisé à mettre à jour Le Terrain (supabase/terrain-equipe.sql)
+    if (!ok) { const t = await fetch(SUPABASE_URL + '/rest/v1/rpc/a_outil', { method: 'POST', headers: h, body: JSON.stringify({ outil: 'terrain' }) }); ok = t.ok && (await t.json()) === true; }
+    if (!ok) return json({ ok: false, raison: 'connexion', message: 'Réservé à l’administrateur et aux personnes autorisées.' }, 403);
   } catch (e) { return json({ ok: false, raison: 'connexion', message: 'Vérification du compte impossible, réessayez.' }, 502); }
 
   // 2. Adresse demandée

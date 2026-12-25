@@ -808,18 +808,32 @@
 
   // ---------- ouverture ----------
   function isAdmin() { return !!(window.CasaSite && window.CasaSite.state && window.CasaSite.state.role === 'admin'); }
-  function open() {
-    if (!isAdmin()) { if (window.CasaSite) window.CasaSite.say('Espace réservé à l’administrateur du site.'); return; }
+  // Mise à jour du Terrain : l'administrateur, et les membres de l'équipe qu'il autorise (Abonnés › Outils réservés).
+  // Pour eux, l'espace s'ouvre avec seulement les onglets du Terrain (supabase/terrain-equipe.sql vérifie côté serveur).
+  var TERRAIN_TABS = ['terrain', 'sport', 'effectifs'];
+  function aTerrain() { var st = window.CasaSite && window.CasaSite.state; return !!(st && st.role === 'writer' && Array.isArray(st.outils) && st.outils.indexOf('terrain') >= 0); }
+  function terrainSeul() { return S.mode === 'terrain'; }
+  function openTerrain() {
+    if (!isAdmin() && !aTerrain()) { if (window.CasaSite) window.CasaSite.say('Espace réservé à l’administrateur et aux personnes autorisées.'); return; }
+    if (!S.open) open('terrain');
+    if (S.open && S.tab !== 'terrain') { setTab('terrain'); render(); }
+  }
+  function open(mode) {
+    var admin = isAdmin();
+    if (!admin && !(mode === 'terrain' && aTerrain())) { if (window.CasaSite) window.CasaSite.say('Espace réservé à l’administrateur du site.'); return; }
     if (S.open) return;
+    S.mode = admin ? '' : 'terrain';
+    if (terrainSeul()) { if (TERRAIN_TABS.indexOf(S.tab) < 0) S.tab = 'terrain'; if (S.tab === 'sport') spLoad(); }
     S.open = true;
     if (!document.getElementById('cba-css')) document.head.appendChild(E('style', { id: 'cba-css', text: CSS }));
     root = E('div', { id: 'cba', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Administration', translate: 'no', class: 'notranslate' });
     toastEl = E('div', { class: 'cba-toast', role: 'status', 'aria-live': 'polite' });
     document.body.appendChild(root); document.body.appendChild(toastEl);
     document.documentElement.style.overflow = 'hidden';
-    if (location.hash !== '#/admin') { try { history.pushState(null, '', '#/admin'); pushed = true; } catch (e) {} }
-    try { document.title = 'Administration · Casa Besports'; } catch (e) {}
-    if (A.myRole) A.myRole().then(function (r) { S.setup = r === 'admin' ? 'ok' : 'norole'; render(); }, function () { S.setup = 'sql'; render(); });
+    if (!terrainSeul() && location.hash !== '#/admin') { try { history.pushState(null, '', '#/admin'); pushed = true; } catch (e) {} }
+    try { document.title = (terrainSeul() ? 'Mise à jour du Terrain' : 'Administration') + ' · Casa Besports'; } catch (e) {}
+    if (A.myRole) A.myRole().then(function (r) { S.setup = r === 'admin' || (terrainSeul() && (r === 'collaborateur' || r === 'redacteur')) ? 'ok' : 'norole'; render(); }, function () { S.setup = 'sql'; render(); });
+    if (terrainSeul()) { render(); return; }
     loadTab(S.tab); if (S.tab !== 'valid') { loadValid(); loadCadeaux(); }
     if (S.tab !== 'avis') loadAvis();
     if (S.tab !== 'parts' && window.CasaEspacePartenaire) window.CasaEspacePartenaire.adminCharger(partsAide()).catch(function () {});
@@ -830,14 +844,15 @@
     if (PV) endPreview(false);
     if (S.dirty && !confirm('Des modifications ne sont pas enregistrées. Quitter quand même ?')) { if (fromPop) { try { history.pushState(null, '', '#/admin'); } catch (e) {} } return; }
     if(stopDirectTest){stopDirectTest();stopDirectTest=null;}
+    var seul = terrainSeul(); S.mode = '';
     subPick = null; adminPickState = null; if (adminPickObserver) adminPickObserver.disconnect(); adminPickObserver = null; S.open = false; S.dirty = false; clearInterval(timer); versionFond++; fondActif = ''; montrerFond(null);
     if (root) root.remove(); if (toastEl) toastEl.remove(); root = null;
     document.documentElement.style.overflow = '';
-    if (!fromPop) { if (pushed) { pushed = false; try { history.back(); } catch (e) {} } else { try { history.replaceState(null, '', '#/'); } catch (e) {} } }
+    if (!fromPop) { if (pushed) { pushed = false; try { history.back(); } catch (e) {} } else if (!seul) { try { history.replaceState(null, '', '#/'); } catch (e) {} } }
     pushed = false;
     if (window.CasaSite) { try { window.CasaSite.syncRoute(window.CasaSite.state, true); } catch (e) {} }
   }
-  window.addEventListener('popstate', function () { if (PV) return; if (S.open && location.hash !== '#/admin') close(true); });
+  window.addEventListener('popstate', function () { if (PV) return; if (S.open && !terrainSeul() && location.hash !== '#/admin') close(true); });
   window.addEventListener('keydown', function (e) { if (PV) { if (e.key === 'Escape') endPreview(false); return; } if (S.open && e.key === 'Escape' && S.recOpen) { S.recOpen = false; render(); return; } if (S.open && e.key === 'Escape' && !document.querySelector('.cba-modal')) close(); });
   window.addEventListener('beforeunload', function (e) { if (S.open && S.dirty) { e.preventDefault(); e.returnValue = ''; } });
   // Adresse directe #/admin (au chargement ou tapée ensuite) : ouverture dès que le rôle administrateur est confirmé.
@@ -892,7 +907,8 @@
   }
   function viewAgents() { return window.CasaAgents ? window.CasaAgents.vue(agCtx()) : [E('h1', { class: 'cba-h' }, 'Agents BE+'), E('p', {}, 'Module indisponible : rechargez la page.')]; }
   function setTab(t) {
-    if (S.dirty && (S.tab === 'content' || S.tab === 'sport') && t !== S.tab && !confirm('Des modifications ne sont pas enregistrées. Changer d’onglet quand même ?')) return;
+    if (terrainSeul() && TERRAIN_TABS.indexOf(t) < 0) return;
+    if (S.dirty && (S.tab === 'content' || S.tab === 'sport' || S.tab === 'effectifs') && t !== S.tab && !confirm('Des modifications ne sont pas enregistrées. Changer d’onglet quand même ?')) return;
     if (t !== 'content') { S.key = null; S.work = null; }
     if (t !== S.tab) S.dirty = false;
     if (t === 'sport') spLoad();
@@ -905,7 +921,7 @@
   // ---------- Récemment consultés (pas une rubrique : bouton « Récents » de la barre du haut) ----------
   // Mémorise sur cet appareil les derniers endroits ouverts dans l'administration (rubrique, section, article,
   // page de la Gazette, conversation) pour y revenir d'un toucher et continuer la tâche.
-  var RKEY = 'cba-recents', RMAX = 10, TABN = { msg: 'Messagerie', content: 'Contenus du site', sport: 'Résultats', direct: 'Direct BE+', img: 'Images', subs: 'Abonnés', cloud: 'BE+ Cloud', carnet: 'Carnet de contacts', avis: 'Avis sur BE+', parts: 'Fiches partenaires', clics: 'Clics boutiques', notif: 'Notifications', agents: 'Agents BE+', eco: 'Écosystème BE+', intl: 'BE+ International', diapos: 'Diapos', valid: 'Demandes à valider', team: 'Équipe et accès', help: 'Aide' };
+  var RKEY = 'cba-recents', RMAX = 10, TABN = { msg: 'Messagerie', content: 'Contenus du site', terrain: 'Mise à jour du Terrain', sport: 'Résultats', effectifs: 'Effectifs et staffs', direct: 'Direct BE+', img: 'Images', subs: 'Abonnés', cloud: 'BE+ Cloud', carnet: 'Carnet de contacts', avis: 'Avis sur BE+', parts: 'Fiches partenaires', clics: 'Clics boutiques', notif: 'Notifications', agents: 'Agents BE+', eco: 'Écosystème BE+', intl: 'BE+ International', diapos: 'Diapos', valid: 'Demandes à valider', team: 'Équipe et accès', help: 'Aide' };
   function recList() { try { var l = JSON.parse(localStorage.getItem(RKEY) || '[]'); return Array.isArray(l) ? l.filter(function (r) { return r && r.id && r.tab; }) : []; } catch (e) { return []; } }
   function recSave(l) { try { localStorage.setItem(RKEY, JSON.stringify(l.slice(0, RMAX))); } catch (e) {} }
   function secLabel(k) { var s = SECTIONS.filter(function (x) { return x.key === k; })[0]; return s ? s.label : k; }
@@ -1179,7 +1195,8 @@
     // Fenêtres ouvertes par-dessus (assistant IA, rognage) : gardées quand l'espace se redessine
     var garder = Array.prototype.slice.call(root.children).filter(function (c) { return c.classList && c.classList.contains('cba-keep'); });
     root.textContent = '';
-    var tabs = [['msg', 'Messagerie', unread()], ['content', 'Contenus du site', 0], ['sport', 'Résultats', 0], ['direct', 'Direct BE+', 0], ['img', 'Images', 0], ['subs', 'Abonnés', 0], ['cloud', 'BE+ Cloud', 0], ['carnet', 'Carnet de contacts', 0], ['avis', 'Avis sur BE+', avisEnAttente()], ['parts', 'Fiches partenaires', window.CasaEspacePartenaire ? window.CasaEspacePartenaire.adminEnAttente() : 0], ['clics', 'Clics boutiques', 0], ['notif', 'Notifications', 0], ['agents', 'Agents BE+', 0], ['eco', 'Écosystème BE+', window.CasaEco ? window.CasaEco.adEnAttente() : 0], ['intl', 'BE+ International', window.CasaIntl ? window.CasaIntl.adEnAttente() : 0], ['diapos', 'Diapos', 0], ['valid', 'Demandes à valider', pendingVal()], ['team', 'Équipe et accès', pendingReqs()], ['help', 'Aide', 0]];
+    var tabs = [['msg', 'Messagerie', unread()], ['content', 'Contenus du site', 0], ['terrain', 'Mise à jour du Terrain', 0], ['sport', 'Résultats', 0], ['effectifs', 'Effectifs et staffs', 0], ['direct', 'Direct BE+', 0], ['img', 'Images', 0], ['subs', 'Abonnés', 0], ['cloud', 'BE+ Cloud', 0], ['carnet', 'Carnet de contacts', 0], ['avis', 'Avis sur BE+', avisEnAttente()], ['parts', 'Fiches partenaires', window.CasaEspacePartenaire ? window.CasaEspacePartenaire.adminEnAttente() : 0], ['clics', 'Clics boutiques', 0], ['notif', 'Notifications', 0], ['agents', 'Agents BE+', 0], ['eco', 'Écosystème BE+', window.CasaEco ? window.CasaEco.adEnAttente() : 0], ['intl', 'BE+ International', window.CasaIntl ? window.CasaIntl.adEnAttente() : 0], ['diapos', 'Diapos', 0], ['valid', 'Demandes à valider', pendingVal()], ['team', 'Équipe et accès', pendingReqs()], ['help', 'Aide', 0]];
+    if (terrainSeul()) tabs = tabs.filter(function (t) { return TERRAIN_TABS.indexOf(t[0]) >= 0; });
     // Onglets en panneau latéral gauche (même style que le menu « Plus » du site) : toujours visible sur grand écran, tiroir sur téléphone
     var cur = tabs.filter(function (t) { return t[0] === S.tab; })[0] || tabs[0];
     var alerts = tabs.reduce(function (n, t) { return n + (t[2] || 0); }, 0);
@@ -1187,15 +1204,15 @@
     add(root, E('div', { class: 'cba-top' },
       E('button', { type: 'button', class: 'cba-burger', 'aria-label': 'Ouvrir le menu de l’administration', 'aria-expanded': String(!!S.side), onclick: function () { S.side = !S.side; render(); } },
         E('span', { class: 'cba-burger-i', 'aria-hidden': 'true' }, E('i'), E('i'), E('i')), alerts ? E('span', { class: 'cba-dot' }, String(alerts)) : null),
-      E('span', { class: 'cba-brand' }, E('img', { src: 'assets/logo-be.svg', alt: 'BE+', width: '54', height: '32' }), E('span', { class: 'cba-brand-t' }, 'Administration')),
+      E('span', { class: 'cba-brand' }, E('img', { src: 'assets/logo-be.svg', alt: 'BE+', width: '54', height: '32' }), E('span', { class: 'cba-brand-t' }, terrainSeul() ? 'Le Terrain' : 'Administration')),
       E('span', { class: 'cba-cur' }, cur[1]),
-      E('button', { type: 'button', class: 'cba-x cba-recb' + (S.recOpen ? ' on' : ''), title: 'Récemment consultés : reprendre une tâche', 'aria-label': 'Récemment consultés', 'aria-expanded': String(!!S.recOpen), onclick: function () { S.recOpen = !S.recOpen; S.side = false; render(); } },
+      terrainSeul() ? null : E('button', { type: 'button', class: 'cba-x cba-recb' + (S.recOpen ? ' on' : ''), title: 'Récemment consultés : reprendre une tâche', 'aria-label': 'Récemment consultés', 'aria-expanded': String(!!S.recOpen), onclick: function () { S.recOpen = !S.recOpen; S.side = false; render(); } },
         recIcon()),
-      E('button',{type:'button', class:'cba-x be-choose',title:'Changer le fond', 'aria-label':'Changer le fond de toutes les rubriques',onclick:function () { choisirFond(cur[0]); }}, maree()),
+      terrainSeul() ? null : E('button',{type:'button', class:'cba-x be-choose',title:'Changer le fond', 'aria-label':'Changer le fond de toutes les rubriques',onclick:function () { choisirFond(cur[0]); }}, maree()),
       E('button', { type: 'button', class: 'cba-x cba-site', title: 'Voir le site', 'aria-label': 'Voir le site', onclick: function () { close(); } }, siteIcon())));
     var side = E('aside', { class: 'cba-side' + (S.side ? ' is-open' : ''), 'aria-label': 'Rubriques de l’administration' },
       E('div', { class: 'cba-side-h' },
-        E('span', { class: 'cba-side-tag' }, 'Administration'),
+        E('span', { class: 'cba-side-tag' }, terrainSeul() ? 'Mise à jour du Terrain' : 'Administration'),
         E('button', { type: 'button', class: 'cba-side-x', 'aria-label': 'Fermer le menu', onclick: fermerSide }, '✕')),
       E('div', { class: 'cba-gt' }, 'Rubriques'),
       E('div', { class: 'cba-tabs', role: 'tablist', 'aria-orientation': 'vertical' }, tabs.map(function (t) {
@@ -1209,17 +1226,17 @@
     var pane = E('div', { class:'cba-pane' });
     adminPickBar = E('div', { class:'cba-selection', hidden:true });
     body = E('div', { class: 'cba-body be-glass' });
-    chargerFond(S.tab);
+    if (!terrainSeul()) chargerFond(S.tab);
     var w = E('div', { class: 'cba-wrap' });
     if (S.setup === 'sql') add(w, E('div', { class: 'cba-note' }, E('strong', {}, 'Une étape à faire une seule fois. '), 'La base de l’espace administrateur n’est pas encore installée : ouvrez Supabase › SQL Editor › New query, collez le contenu du fichier supabase/administration.sql du dépôt, puis cliquez « Run ». Rechargez ensuite cette page. (Guide : docs/ESPACE-ADMIN.md)'));
-    else if (S.setup === 'norole') add(w, E('div', { class: 'cba-note' }, 'Votre compte n’est pas reconnu comme administrateur par Supabase : vérifiez que votre adresse e-mail est confirmée et qu’elle figure dans la table « equipe » avec le rôle admin.'));
-    add(w, ({ msg: viewMsg, content: viewContent, sport: viewSport, direct: viewDirect, img: viewImages, subs: viewSubs, cloud: viewCloud, carnet: viewCarnet, avis: viewAvis, parts: viewParts, clics: viewClics, notif: viewNotif, agents: viewAgents, eco: viewEco, intl: viewIntl, diapos: viewDiapos, valid: viewValid, team: viewTeam, help: viewHelp })[S.tab]());
+    else if (S.setup === 'norole') add(w, E('div', { class: 'cba-note' }, terrainSeul() ? 'Votre compte n’est pas reconnu par Supabase comme membre de l’équipe : vérifiez que votre adresse e-mail est confirmée et demandez à l’administrateur l’étiquette Rédacteur ou Chef d’édition, puis l’outil « Mise à jour du Terrain ».' : 'Votre compte n’est pas reconnu comme administrateur par Supabase : vérifiez que votre adresse e-mail est confirmée et qu’elle figure dans la table « equipe » avec le rôle admin.'));
+    add(w, ({ msg: viewMsg, content: viewContent, terrain: viewTerrain, effectifs: viewEffectifs, sport: viewSport, direct: viewDirect, img: viewImages, subs: viewSubs, cloud: viewCloud, carnet: viewCarnet, avis: viewAvis, parts: viewParts, clics: viewClics, notif: viewNotif, agents: viewAgents, eco: viewEco, intl: viewIntl, diapos: viewDiapos, valid: viewValid, team: viewTeam, help: viewHelp })[S.tab]());
     add(body, w); add(pane, [adminPickBar, body]); add(main, pane);
     wireAdminSelection(w, adminPickBar);
     body.scrollTop = y;
-    if (S.recOpen) recPanel().forEach(function (n) { root.appendChild(n); });
+    if (S.recOpen && !terrainSeul()) recPanel().forEach(function (n) { root.appendChild(n); });
     garder.forEach(function (c) { root.appendChild(c); });
-    recNote();
+    if (!terrainSeul()) recNote();
   }
 
   // ================= DEMANDES À VALIDER : badges BE+ et certifications de CV (supabase/badges.sql) =================
@@ -1910,11 +1927,14 @@
   var PV = null, pvBar = null;
   var VIEW_OF = { CASA_BIENVENUE: 'home', CASA_ARTICLES: 'news', CASA_CLUBS: 'clubs', CASA_HANDISPORT: 'handisport', CASA_JOUEURS: 'players', CASA_PARTENAIRES: 'partners', CASA_ABONNEMENTS: 'offers', CASA_OFFRES_PRO: 'work', CASA_TARIFS: 'partners', CASA_CLUBHOUSE: 'clubhouse', CASA_ENTRAINEMENTS: 'account', CASA_REGLEMENTS: 'disciplines', CASA_STADES: 'app', CASA_GAZETTE_NUMERO: 'gazette', CASA_GAZETTE: 'gazette', CASA_LIEUX: 'home', CASA_BOUTIQUE: 'shop', CASA_PRODUITS: 'shop', CASA_VIDEOS: 'videos', CASA_PODCAST: 'podcast', CASA_TROPHEES: 'trophees', CASA_LIVRES_AUDIO: 'podcast', CASA_BIBLIOTHEQUE: 'bibliotheque', CASA_QUIZ: 'jeux', CASA_RECOMPENSES: 'jeux', CASA_CULTURE: 'culture', CASA_FONDS: 'home', CASA_APROPOS: 'about', CASA_FEUILLE: 'about', CASA_VISITES: 'about', CASA_LEGAL: 'legal', CASA_LEGAL_MAJ: 'legal', CASA_SPORT: 'live', CASA_RETOUCHES: 'home', CASA_RESEAUX: 'home', CASA_ENCARTS: 'news' };
   function openCardIdx(k) { if (k === 'CASA_GAZETTE' && S.gzSel != null) return S.gzSel; var m = null; Object.keys(S.openCards || {}).forEach(function (p) { var r = p.match(new RegExp('^' + k + '\\[(\\d+)\\]$')); if (r && S.openCards[p]) m = Number(r[1]); }); return m; }
-  function startPreview(k, value) {
+  // o (facultatif) : { extras: { CLE: valeur } montrées en même temps, view, extra (page à ouvrir), onPublish }
+  function startPreview(k, value, o) {
     var site = window.CasaSite; if (!site || PV) return;
-    var v = clone(value), view = VIEW_OF[k] || 'home', extra = {};
+    o = o || {};
+    var v = clone(value), view = o.view || VIEW_OF[k] || 'home', extra = o.extra || {};
     if (k === 'CASA_ARTICLES' && Array.isArray(v) && S.art != null && v[S.art]) { if (!v[S.art].id) v[S.art].id = 'apercu-article'; if (!v[S.art].title) v[S.art].title = 'Article sans titre'; view = 'article'; extra = { articleId: v[S.art].id }; }
-    PV = { key: k, orig: window[k], val: clone(value) };
+    PV = { key: k, orig: window[k], val: clone(value), extras: {}, onPublish: o.onPublish || null };
+    Object.keys(o.extras || {}).forEach(function (x) { PV.extras[x] = window[x]; window[x] = clone(o.extras[x]); });
     window[k] = v; window.CASA_APERCU = true;
     try { site.refreshContent(); } catch (e) {}
     root.style.display = 'none'; document.documentElement.style.overflow = '';
@@ -1933,14 +1953,16 @@
     try { window.scrollTo(0, 0); } catch (e) {}
   }
   function endPreview(publish) {
-    if (!PV) return; var site = window.CasaSite, k = PV.key, val = PV.val;
+    if (!PV) return; var site = window.CasaSite, k = PV.key, val = PV.val, onPub = PV.onPublish;
     window[k] = PV.orig; window.CASA_APERCU = false;
+    Object.keys(PV.extras || {}).forEach(function (x) { window[x] = PV.extras[x]; });
     if (pvBar) pvBar.remove(); pvBar = null;
     PV = null;
     try { site.setState({ readerOpen: false }); site.refreshContent(); } catch (e) {}
     if (root) root.style.display = ''; document.documentElement.style.overflow = 'hidden';
-    try { history.replaceState(null, '', '#/admin'); } catch (e) {}
+    if (!terrainSeul()) { try { history.replaceState(null, '', '#/admin'); } catch (e) {} }
     pushed = false; render();
+    if (publish && onPub) { onPub(); return; }
     if (publish) { if (k === 'CASA_SPORT') { S.sp = val; spSave(); } else if (S.key === k) { S.work = val; S.dirty = true; save(); } }
   }
 
@@ -5040,7 +5062,7 @@
   }
   // ---------- Outils réservés de la rédaction (supabase/outils-redaction.sql) ----------
   // Réseau, Certifications, CRM & agents, Exports : visibles par vous seul, sauf pour les personnes que vous autorisez ici.
-  var OUTILS = [['reseau', 'Réseau', 'mises en relation, annuaire des commerces, fiches clubs'], ['certifications', 'Certifications', 'vérifier et certifier les CV'], ['crm', 'CRM & agents', 'contacts, pipeline, agents'], ['exports', 'Exports', 'données de la rédaction en tableur'], ['direct', 'Régie du direct', 'piloter les matchs en direct (score, fil, stats, compos, infos)']];
+  var OUTILS = [['reseau', 'Réseau', 'mises en relation, annuaire des commerces, fiches clubs'], ['certifications', 'Certifications', 'vérifier et certifier les CV'], ['crm', 'CRM & agents', 'contacts, pipeline, agents'], ['exports', 'Exports', 'données de la rédaction en tableur'], ['direct', 'Régie du direct', 'piloter les matchs en direct (score, fil, stats, compos, infos)'], ['terrain', 'Mise à jour du Terrain', 'résultats, agenda, calendriers, classements, effectifs et staffs des clubs']];
   function loadOutils() {
     return db(function (c) { return c.rpc('liste_outils'); }).then(function (d) {
       S.outils = {}; (d || []).forEach(function (r) { S.outils[r.email] = r.outils || []; }); S.outilsErr = null; render();
@@ -5863,6 +5885,28 @@
       E('div',{style:'display:flex;align-items:center;margin-top:1rem;font-weight:700'},maree(),ok?'Régie configurée':'Régie indisponible')];
   }
 
+  // ---------- Mise à jour du Terrain : sources et démarche, effectifs et staffs (js/poste-terrain.js) ----------
+  function ptCtx() {
+    return { E: E, S: S, clone: clone, toast: toast, err: err, render: render, fmtDate: fmtDate, howTo: howTo, bar: actionBar,
+      setTab: function (t) { S.side = false; setTab(t); render(); if (body) body.scrollTop = 0; },
+      saveContent: function (k, v) { return A.saveContent(k, v); },
+      draftGet: draftGet, draftPut: draftPut, draftDel: draftDel,
+      dirty: function (on) { if (on) { if (!S.dirty) { S.dirty = true; dirtyUi(); } } else S.dirty = false; },
+      busy: function (b) { S.busy = !!b; },
+      preview: function (k, v, extras, vue, onPub) { startPreview(k, v, { extras: extras, view: vue.view, extra: vue.extra, onPublish: onPub }); },
+      // ouvre la compétition dans l'onglet Résultats, au niveau du bloc « Importer »
+      goSport: function (id) { if (S.tab !== 'sport') setTab('sport'); if (S.tab !== 'sport') return; S.spComp = id; render(); var el = root && root.querySelector('#cba-imp'); if (el) el.scrollIntoView({ block: 'start' }); },
+      // nouvelle compétition dans le brouillon des résultats (publiée avec « Enregistrer et publier »)
+      newComp: function (sport, label) {
+        if (S.tab !== 'sport') setTab('sport'); if (S.tab !== 'sport') return null;
+        var id = slug(label), i = 2; while (spCompOf(id)) id = slug(label) + '-' + (i++);
+        (S.sp.comps[sport] = S.sp.comps[sport] || []).push({ id: id, label: label }); S.sp.tables[id] = S.sp.tables[id] || [];
+        spMark(); return id;
+      } };
+  }
+  function viewTerrain() { return window.CasaPosteTerrain ? window.CasaPosteTerrain.vueSources(ptCtx()) : [E('h1', { class: 'cba-h' }, 'Mise à jour du Terrain'), E('p', {}, 'Module indisponible : rechargez la page.')]; }
+  function viewEffectifs() { return window.CasaPosteTerrain ? window.CasaPosteTerrain.vueEffectifs(ptCtx()) : [E('h1', { class: 'cba-h' }, 'Effectifs et staffs'), E('p', {}, 'Module indisponible : rechargez la page.')]; }
+
   // ---------- Résultats et classements (saisie à la main) ----------
   var SP_SPORTS = ['Football', 'Basketball', 'Rugby', 'Handball', 'Volley-ball', 'Water-polo', 'Natation', 'Judo', 'Tennis', 'Trail'];
   function spBlank() { return { maj: null, sources: [], comps: {}, tables: {}, matches: [], teamClub: {}, clubs: [], buteurs: {} }; }
@@ -6032,7 +6076,8 @@
 
   // ---------- Importer : capture d'écran, texte copié ou fichier (js/import-resultats.js + js/import-calendrier.js) ----------
   // Matchs (résultats, calendrier, agenda), classement ou statistiques d'un match. Aperçu modifiable, rien n'est publié avant « Enregistrer et publier ».
-  var IMP_ACCEPT = 'image/*,.png,.jpg,.jpeg,.webp,.heic,.pdf,.xlsx,.xls,.xlsm,.ods,.csv,.tsv,.txt,.ics,.docx,.odt,.html,.htm,text/calendar,text/csv,text/plain';
+  var IMP_ACCEPT = 'image/*,.png,.jpg,.jpeg,.webp,.heic,.pdf,.xlsx,.xls,.xlsm,.ods,.csv,.tsv,.txt,.ics,.docx,.odt,.html,.htm,.json,text/calendar,text/csv,text/plain,application/json';
+  var IMP_EXT = /\.(png|jpe?g|webp|heic|heif|gif|bmp|pdf|xlsx|xls|xlsm|ods|csv|tsv|txt|ics|docx|odt|html?|json)$/i;
   var IMP_GENRES = [['auto', 'Deviner tout seul'], ['matchs', 'Matchs : résultats, calendrier, agenda'], ['classement', 'Classement'], ['stats', 'Statistiques d’un match']];
   var IMP_COLS = [['', '—'], ['pts', 'Pts'], ['j', 'J'], ['g', 'G'], ['n', 'N'], ['p', 'P'], ['bp', 'BP'], ['bc', 'BC'], ['diff', 'Diff.']];
   function spImport(cur) {
@@ -6112,13 +6157,44 @@
     }
     function prog(t) { st.prog = t; var el = document.getElementById('cba-imp-prog'); if (el) el.textContent = t; }
     // Fichiers et captures : lus l'un après l'autre, le texte lu s'ajoute dans la zone de texte
+    // Fichier .json au format BE+ (comps, tables, matches) : ajouté directement au brouillon, sans relecture
+    function jsonBe(o) { return o && typeof o === 'object' && !Array.isArray(o) && (Array.isArray(o.matches) || (o.tables && typeof o.tables === 'object') || Array.isArray(o.classement)); }
+    function importerJsonBe(o) {
+      var nc = 0, nm = 0, maj = 0, nt = 0, equipes = [];
+      Object.keys(o.comps || {}).forEach(function (sp) {
+        (o.comps[sp] || []).forEach(function (c) { if (!c || !c.id || !c.label || spCompOf(c.id)) return; (v.comps[sp] = v.comps[sp] || []).push({ id: String(c.id), label: String(c.label) }); nc++; });
+      });
+      var tables = o.tables || {}; if (Array.isArray(o.classement)) { tables = {}; tables[o.comp || cur.id] = o.classement; }
+      Object.keys(tables).forEach(function (id) { if (!spCompOf(id) || !Array.isArray(tables[id])) return; v.tables[id] = tables[id].filter(function (r) { return r && r.team; }); nt++; equipes = equipes.concat(v.tables[id].map(function (r) { return r.team; })); });
+      (o.matches || []).forEach(function (m) {
+        if (!m || !m.date || !m.home || !m.away) return;
+        var comp = m.comp && spCompOf(m.comp) ? m.comp : cur.id, c = spCompOf(comp);
+        var x = { date: String(m.date).slice(0, 10), time: m.time || '', home: String(m.home).trim(), away: String(m.away).trim(), hs: m.hs == null || m.hs === '' ? null : m.hs, as: m.as == null || m.as === '' ? null : m.as };
+        var e = existant(x);
+        if (e && !e.auto) { if (x.hs != null) { e.m.hs = x.hs; e.m.as = x.as; maj++; } return; }
+        if (e && e.auto) return;
+        v.matches.push({ id: '', sport: c.sport, comp: comp, date: x.date, time: x.time, home: x.home, away: x.away, hs: x.hs, as: x.as, status: x.hs == null ? 'up' : 'done', venue: m.venue || '', source: m.source || '' });
+        equipes.push(x.home, x.away); nm++;
+      });
+      Object.keys(o.teamClub || {}).forEach(function (t) { if (!v.teamClub[t]) v.teamClub[t] = o.teamClub[t]; });
+      var cl = appliquerClubs(equipes);
+      return nc + ' compétition(s), ' + nt + ' classement(s), ' + nm + ' match(s) ajouté(s)' + (maj ? ', ' + maj + ' score(s) mis à jour' : '') + (cl.length ? ', ' + cl.length + ' club(s) créé(s)' : '');
+    }
     function lireFichiers(files) {
       files = Array.prototype.slice.call(files || []).filter(Boolean); if (!files.length) return;
+      // dossier : seulement les fichiers lisibles (les fichiers cachés et inconnus sont ignorés)
+      files = files.filter(function (f) { return !/^\./.test(f.name || '') && (!f.name || IMP_EXT.test(f.name) || /^image\//.test(f.type || '')); });
+      if (!files.length) { toast('Aucun fichier lisible dans ce choix', true); return; }
       if (!IR) { toast('Lecteur indisponible : rechargez la page', true); return; }
       st.busy = true; st.res = null; render();
-      var textes = [], formats = [], erreurs = [], chaine = Promise.resolve(); st.erreurLien = ''; st.fait = '';
+      var textes = [], formats = [], erreurs = [], jsonFaits = [], chaine = Promise.resolve(); st.erreurLien = ''; st.fait = '';
       files.forEach(function (f, i) {
         chaine = chaine.then(function () {
+          if (/\.json$/i.test(f.name || '')) return f.text().then(function (t) {
+            var o = JSON.parse(t);
+            if (jsonBe(o)) { jsonFaits.push((f.name || 'fichier') + ' : ' + importerJsonBe(o)); st.fichiers.push(f.name + ' (JSON BE+)'); return; }
+            textes.push(IR.jsonEnTexte(t)); formats.push('JSON'); st.fichiers.push(f.name + ' (json)');
+          }).catch(function (e) { formats.push('illisible'); erreurs.push((f.name || 'Fichier') + ' : JSON illisible (' + ((e && e.message) || 'erreur') + ')'); });
           return IR.extraire(f, { progres: function (t) { prog((files.length > 1 ? 'Fichier ' + (i + 1) + ' / ' + files.length + ' · ' : '') + t + '…'); } })
             .then(function (r) { textes.push(r.texte); formats.push(r.format); st.fichiers.push((f.name || 'capture') + ' (' + r.format.toLowerCase() + ')'); },
               function (e) { formats.push('illisible'); erreurs.push((f.name || 'Fichier') + ' : ' + ((e && e.message) || 'lecture impossible')); });
@@ -6127,6 +6203,7 @@
       chaine.then(function () {
         st.busy = false; prog('');
         var t = textes.join('\n\n').trim();
+        if (jsonFaits.length) { spMark(); if (!t) { if (erreurs.length) toast(erreurs.join(' · '), true); fini(jsonFaits.join(' · ') + '.'); return; } }
         if (!t) { st.erreurLien = (erreurs.length ? erreurs.join(' · ') + '. ' : 'Aucun texte trouvé sur la capture. ') + 'Essayez une capture plus nette (zoomez sur le tableau avant de la prendre), ou copiez-collez le texte de la page.'; render(); return; }
         if (erreurs.length) toast(erreurs.join(' · '), true);
         st.txt = (st.txt ? st.txt.replace(/\s+$/, '') + '\n\n' : '') + t;
@@ -6243,6 +6320,9 @@
         E('span', { class: 'cba-imp-zone-t' }, st.busy ? 'Lecture en cours…' : '＋ Choisir des captures d’écran ou des fichiers'),
         E('span', { class: 'cba-sub', style: 'font-size:12.5px' }, 'Photos et captures (PNG, JPG), PDF, Excel (.xlsx, .xls, .ods), Word (.docx, .odt), .csv, .txt, .ics, page web .html. Plusieurs à la fois possible. Sur ordinateur, vous pouvez aussi glisser les fichiers ici ou coller une capture (Ctrl+V) dans la zone de texte.'),
         E('input', { type: 'file', multiple: true, accept: IMP_ACCEPT, disabled: st.busy || null, style: 'display:none', onchange: function (e) { lireFichiers(e.target.files); e.target.value = ''; } })),
+      E('div', { class: 'cba-row', style: 'margin-top:.5rem' },
+        E('label', { class: 'cba-btn sm' }, '＋ Importer un dossier entier', E('input', { type: 'file', multiple: true, webkitdirectory: true, disabled: st.busy || null, style: 'display:none', onchange: function (e) { lireFichiers(e.target.files); e.target.value = ''; } })),
+        E('span', { class: 'cba-sub', style: 'font-size:12.5px;flex:1 1 220px' }, 'Tous les fichiers lisibles du dossier sont lus. Un fichier .json au format BE+ (modèle dans « Mise à jour du Terrain ») est ajouté directement.')),
       E('p', { id: 'cba-imp-prog', class: 'cba-sub', 'aria-live': 'polite', style: 'margin:.4rem 0;font-weight:600;min-height:1.2em' }, st.prog || ''),
       st.fichiers.length ? E('p', { class: 'cba-sub', style: 'font-size:12.5px;margin:0 0 .4rem' }, 'Lu : ' + st.fichiers.join(' · ')) : null,
       E('label', { class: 'cba-lbl' }, st.estImage ? 'Texte lu sur la capture : corrigez ici une faute de lecture si besoin, puis « Relire »' : 'Texte à lire (collé, ou lu dans vos fichiers)'),
@@ -6348,7 +6428,7 @@
         E('button', { type: 'button', class: 'cba-btn pri', disabled: !nst || !mm || null, onclick: ajouterStats }, 'Ajouter ' + nst + ' statistique(s) au match'),
         E('button', { type: 'button', class: 'cba-btn', onclick: function () { st.res = null; render(); } }, 'Annuler')));
     }
-    return E('div', { class: 'cba-card' }, box);
+    return E('div', { class: 'cba-card', id: 'cba-imp' }, box);
   }
   function spLoadKeep() { var f = spAllComps()[0]; S.spComp = f ? f.id : null; }
 
@@ -6392,6 +6472,14 @@
       'Tout ce que vous publiez (retouches, articles, vidéos, n’importe quelle section) arrive tout seul chez les visiteurs et dans l’application installée des abonnés : dès qu’ils reviennent sur le site ou l’appli, sinon en moins d’une minute. Personne n’a rien à faire.',
       'Pour que ce soit instantané (une seconde) chez les personnes connectées, lancez une fois supabase/contenus-direct.sql (Supabase › SQL Editor › New query › coller › Run).',
       'Une nouvelle version du site lui-même (après une PR fusionnée) s’installe aussi seule, au retour sur l’appli ou après quelques minutes.'] },
+    { t: 'Mise à jour du Terrain', tab: 'terrain', p: [
+      'Les sources officielles de chaque discipline, rangées par besoin : Résultats, Agenda, Calendrier, Classement, Clubs. Chaque lien dit quoi faire sur la page. « Modifier les liens » pour en ajouter, en corriger ou ajouter une discipline : la liste est partagée avec toute l’équipe.',
+      'La démarche : choisir la discipline, ouvrir la source, copier la page (ou capture, PDF, tableur, JSON), puis « Importer dans … » ouvre directement la compétition dans Résultats. Vérifiez l’aperçu, puis « Enregistrer et publier ».',
+      'Déléguer : Abonnés › une personne avec l’étiquette Rédacteur ou Chef d’édition › Outils réservés › « Mise à jour du Terrain ». Elle voit alors un bouton « Mettre à jour » sur Le Terrain, qui ouvre seulement ces trois onglets (Mise à jour du Terrain, Résultats, Effectifs et staffs). À lancer une fois : supabase/terrain-equipe.sql (docs/MISE-A-JOUR-TERRAIN.md).'] },
+    { t: 'Effectifs et staffs', tab: 'effectifs', p: [
+      'Pour chaque club : la direction (bureau), le staff de chaque équipe et les joueurs. Ils s’affichent sur la page du club (onglets Effectif et Staff et bureau).',
+      'Import : tableur, .csv, texte collé, .json ou un dossier entier. Une colonne « club » range chaque ligne dans le bon club. Modèles à télécharger dans l’onglet.',
+      'Un joueur n’est affiché que si « Accord » est coché (accord écrit du joueur, ou de ses parents s’il est mineur). Un mineur est affiché « Prénom N. », sans photo. Une date de naissance importée sert seulement à cocher « Mineur » : elle n’est pas gardée.'] },
     { t: 'Résultats et classements', tab: 'sport', p: [
       'Les sites des fédérations de foot et de basket refusent la lecture automatique : saisissez ici. Ajoutez une compétition, remplissez le classement (l’ordre se fait seul par points) et les matchs (scores vides = à venir), puis « Enregistrer et publier » : c’est visible tout de suite dans Le Terrain.',
       '« Importer » (en bas d’une compétition) : choisissez une ou plusieurs captures d’écran (classement, résultats, calendrier, stats d’un match), un fichier (PDF, Excel, Word, .csv, agenda .ics) ou collez le lien de la page (le site la lit pour vous quand le site d’origine l’autorise ; le lien est gardé pour « ↻ Mettre à jour depuis ce lien »), ou collez le texte copié d’une page. Les clubs absents du site sont créés d’office. Le site lit tout gratuitement et devine s’il s’agit de matchs, d’un classement ou de stats. Vous corrigez dans l’aperçu (noms d’équipes, scores, colonnes du classement), cochez, puis « Ajouter » ; rien n’est en ligne avant « Enregistrer et publier ». Le handball et le volley se mettent à jour tout seuls.',
@@ -6487,9 +6575,9 @@
       E('input', { class: 'cba-in', type: 'search', placeholder: 'Chercher dans l’aide (vidéo, notification, abonné, photo…)', 'aria-label': 'Chercher dans l’aide', value: S.helpQ || '', style: 'margin:.2rem 0 1rem;max-width:520px', oninput: function (e) { S.helpQ = e.target.value; draw(); } }),
       list];
   }
-  var AIDE_TABS = { msg: 'Messagerie', content: 'Contenus du site', sport: 'Résultats', direct: 'Direct BE+', img: 'Images', subs: 'Abonnés', carnet: 'Carnet de contacts', avis: 'Avis sur BE+', parts: 'Fiches partenaires', clics: 'Clics boutiques', notif: 'Notifications', agents: 'Agents BE+', eco: 'Écosystème BE+', diapos: 'Diapos', valid: 'Demandes à valider', team: 'Équipe et accès' };
+  var AIDE_TABS = { msg: 'Messagerie', content: 'Contenus du site', terrain: 'Mise à jour du Terrain', sport: 'Résultats', effectifs: 'Effectifs et staffs', direct: 'Direct BE+', img: 'Images', subs: 'Abonnés', carnet: 'Carnet de contacts', avis: 'Avis sur BE+', parts: 'Fiches partenaires', clics: 'Clics boutiques', notif: 'Notifications', agents: 'Agents BE+', eco: 'Écosystème BE+', diapos: 'Diapos', valid: 'Demandes à valider', team: 'Équipe et accès' };
 
-  window.CasaAdmin = { importerArticles: importerDepuisSite, css: function () { return CSS; }, open: open, close: close, uploadFile: uploadFile, uploadVideo: uploadVideo, openVideoMontage: openVideoMontage, ensureCss: function () { if (!document.getElementById('cba-css')) document.head.appendChild(E('style', { id: 'cba-css', text: CSS })); }, editGazette: editGazette, editSection: function (k, i) { if (!S.open) open(); editSection(k, i == null ? null : i); }, wantOpen: wantOpen, cropImage: cropImage, isOpen: function () { return S.open; }, ouvrirOnglet: function (t) { if (!S.open) open(); setTab(t); },
+  window.CasaAdmin = { importerArticles: importerDepuisSite, css: function () { return CSS; }, open: function () { open(); }, openTerrain: openTerrain, close: close, uploadFile: uploadFile, uploadVideo: uploadVideo, openVideoMontage: openVideoMontage, ensureCss: function () { if (!document.getElementById('cba-css')) document.head.appendChild(E('style', { id: 'cba-css', text: CSS })); }, editGazette: editGazette, editSection: function (k, i) { if (!S.open) open(); editSection(k, i == null ? null : i); }, wantOpen: wantOpen, cropImage: cropImage, isOpen: function () { return S.open; }, ouvrirOnglet: function (t) { if (!S.open) open(); setTab(t); },
     // Outils prêtés à l'assistant IA de rédaction (js/redaction-ia.js)
     E: E, toast: toast, root: function () { return root || document.body; } };
 })();

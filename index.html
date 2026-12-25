@@ -9608,7 +9608,7 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
   <section class="wrap" style="padding-top: 1.5rem; padding-bottom: 5rem">
     <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1rem; margin-bottom: 1.5rem">
       <div><div class="eb" style="margin-bottom: .4rem; display: flex; align-items: center; gap: .5rem"><span class="pulse" style="width: 8px; height: 8px; border-radius: 50%; background: #e03040"></span>Le Terrain · temps réel</div><h1 class="h1" style="font-size: clamp(2.4rem, 5vw, 4.2rem)">Tableau de bord</h1></div>
-      <div style="display: flex; flex-wrap: wrap; gap: .5rem"><button type="button" class="chip lu-btn" onClick="{{lu.open}}">Composer une équipe<sc-if value="{{lu.has}}" hint-placeholder-val="{{ false }}"><span class="lu-n" aria-label="compositions reçues">{{lu.n}}</span></sc-if></button><button type="button" class="chip lu-btn" onClick="{{goMap}}">Autour de moi</button></div>
+      <div style="display: flex; flex-wrap: wrap; gap: .5rem"><button type="button" class="chip lu-btn" onClick="{{lu.open}}">Composer une équipe<sc-if value="{{lu.has}}" hint-placeholder-val="{{ false }}"><span class="lu-n" aria-label="compositions reçues">{{lu.n}}</span></sc-if></button><button type="button" class="chip lu-btn" onClick="{{goMap}}">Autour de moi</button><sc-if value="{{canMajTerrain}}" hint-placeholder-val="{{ false }}"><button type="button" class="chip lu-btn" onClick="{{majTerrain}}" title="Sources officielles, imports, effectifs et staffs (réservé à l’équipe)">✎ Mettre à jour</button></sc-if></div>
       <div style="font-size: 13px; color: var(--muted); text-align: right">Mise à jour : {{updatedAgo}}<br><span class="cond" style="font-size: 12px; color: {{srcColor}}">{{srcLabel}}</span></div>
     </div>
 
@@ -15453,6 +15453,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 <script src="contenus/equipe.js?v=__VERSION__"></script>
 <script src="contenus/sport.js?v=__VERSION__"></script>
 <script src="contenus/sport-federations.js?v=__VERSION__"></script>
+<script src="contenus/sources-terrain.js?v=__VERSION__"></script>
 <script src="js/calendriers.js?v=__VERSION__"></script>
 <script src="contenus/clubs.js?v=__VERSION__"></script>
 <script src="contenus/handisport.js?v=__VERSION__"></script>
@@ -15523,6 +15524,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 <script src="js/clubs-alignement.js?v=__VERSION__"></script>
 <script src="js/agents.js?v=__VERSION__"></script>
 <script src="js/admin.js?v=__VERSION__"></script>
+<script src="js/poste-terrain.js?v=__VERSION__"></script>
 <script src="js/envoi-groupe.js?v=__VERSION__"></script>
 <script src="js/espace-partenaire.js?v=__VERSION__"></script>
 <script src="js/partenaire-notifs.js?v=__VERSION__"></script>
