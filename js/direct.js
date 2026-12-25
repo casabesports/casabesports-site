@@ -1721,7 +1721,13 @@
     adaptateurs: { ajouter: ajouter, detecter: detecter, liste: function () { return ADAPT.slice(); } },
     // Contexte de l'application (admin, connexion) : posé par js/app.js
     contexte: function (o) { ctxApp = Object.assign({}, ctxApp, o || {}); },
-    _etat: function () { return S; }
+    _etat: function () { return S; },
+    // Pour le multi-écran (js/chaines.js) : la source d'un direct (droits vérifiés par la base), le chrono et la vidéo d'aperçu
+    source: function (id) {
+      if (id === 'apercu' || !C()) return Promise.resolve({ url: APERCU_VIDEO, type: '', acces: null });
+      return rpc('direct_source', { d: id }).then(function (r) { var s = (r || [])[0] || {}; return s.autorise === false ? { url: '', acces: s.raison || 'abonnes' } : { url: s.principale || s.secours || '', secours: s.secours || '', type: s.type || '', acces: null }; });
+    },
+    chrono: chrono, statuts: STATUTS, apercuVideo: APERCU_VIDEO, connecte: connecte
   };
   // Lien direct : ?direct=<identifiant> (ou ?direct=apercu), ?regie=1 pour la régie
   window.addEventListener('load', function () {

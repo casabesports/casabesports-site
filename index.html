@@ -6347,6 +6347,26 @@ img, video, canvas, svg { max-width: 100%; }
 .vx-pro .cav-s { font-size: 11px; }
 .vx-pro .cav-play { width: 46px; height: 46px; }
 .vx-pro .cav-tz { top: calc(44% + 34px); }
+/* BE+ TV (chaînes officielles) et bouton Multi-écran (2026-12-25, js/chaines.js) */
+.vx-tv { margin: 2.2rem 0 0; }
+.vx-tv-i { margin: -.2rem 0 .8rem; color: var(--text-2); font: italic 500 17px/1.35 'Cormorant Garamond', Georgia, serif; }
+.vx-tv-f { margin-bottom: .9rem; }
+.vx-tv-row { grid-auto-columns: minmax(200px, calc((100% - 4 * .9rem) / 5)); }
+.vx-ch { scroll-snap-align: start; position: relative; display: flex; align-items: center; gap: .75rem; min-width: 0; padding: .8rem; border: 1px solid var(--line); background: var(--surface); color: var(--ink); text-align: left; cursor: pointer; }
+.vx-ch:hover { border-color: #f2b33d; }
+.vx-ch-l { flex: none; width: 50px; height: 50px; display: flex; align-items: center; justify-content: center; color: #fff; font: 800 15px/1 var(--bn-font, 'League Spartan', sans-serif); letter-spacing: .02em; border-bottom: 4px solid #f2b33d; }
+.vx-ch-t { display: flex; flex-direction: column; gap: .2rem; min-width: 0; }
+.vx-ch-t b { font: 800 14.5px/1.1 var(--bn-font, 'League Spartan', sans-serif); text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vx-ch-t small { font-size: 12.5px; color: var(--muted); line-height: 1.2; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.vx-ch-d { position: absolute; top: 6px; right: 6px; font: 800 9.5px/1 var(--bn-font, sans-serif); text-transform: uppercase; letter-spacing: .06em; color: #e5484d; }
+.vx-ch-d::before { content: '● '; }
+.vx-ch-r { position: absolute; bottom: 6px; right: 6px; background: #f2b33d; color: #10283a; padding: .15rem .3rem; font: 800 9.5px/1 var(--bn-font, sans-serif); letter-spacing: .04em; }
+.vx-multi { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; margin-top: 1rem; padding: .7rem .8rem; border: 1.5px solid #f2b33d; background: rgba(242,179,61,.1); color: #fff; text-align: left; cursor: pointer; }
+.vx-multi svg { color: #f2b33d; flex: none; }
+.vx-multi span { font: 800 14px/1 var(--bn-font, 'League Spartan', sans-serif); text-transform: uppercase; letter-spacing: .03em; }
+.vx-multi small { flex-basis: 100%; padding-left: calc(18px + .6rem); margin-top: -.35rem; font: italic 500 15px/1.2 'Cormorant Garamond', Georgia, serif; color: #f2b33d; }
+.vx-multi:hover { background: #f2b33d; color: #10283a; } .vx-multi:hover svg, .vx-multi:hover small { color: #10283a; }
+@media (max-width: 760px) { .vx-tv-row { grid-auto-columns: 62%; } .vx-tv-f { margin-left: -16px; margin-right: -16px; padding-left: 16px; padding-right: 16px; } }
 @media (max-width: 960px) { .vx-duo { grid-template-columns: 1fr; } }
 @media (max-width: 760px) {
   .vx-h1 { font-size: clamp(1.6rem, 8vw, 2.2rem); }
@@ -7453,12 +7473,25 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
     <sc-if value="{{noVideos}}" hint-placeholder-val="{{ false }}">
       <div class="vx-vide"><div class="ttl" style="font-size: 1.2rem; margin-bottom: .4rem">Les premières vidéos arrivent bientôt</div><p style="color: var(--text-2); margin: 0">Abonnez-vous au récap du lundi pour être prévenu dès leur mise en ligne.</p></div>
     </sc-if>
+    <sc-if value="{{tv.has}}" hint-placeholder-val="{{ true }}">
+      <section class="vx-tv" aria-label="{{tv.titre}}">
+        <div class="vx-rang-h"><h2 class="vx-rang-t">{{tv.titre}}</h2><button type="button" class="vx-voir" onClick="{{tv.multi}}">Multi-écran →</button></div>
+        <p class="vx-tv-i">{{tv.intro}}</p>
+        <nav class="vx-fmts vx-tv-f" aria-label="Catégories de chaînes"><sc-for list="{{tv.chips}}" as="c" hint-placeholder-count="4"><button type="button" class="vx-chip {{c.cls}}" aria-pressed="{{c.on}}" onClick="{{c.go}}">{{c.label}}</button></sc-for></nav>
+        <div class="vx-row vx-tv-row">
+          <sc-for list="{{tv.items}}" as="c" hint-placeholder-count="4">
+            <button type="button" class="vx-ch" onClick="{{c.open}}"><span class="vx-ch-l" style="{{c.fond}}">{{c.ini}}</span><span class="vx-ch-t"><b>{{c.nom}}</b><small>{{c.sports}}</small></span><sc-if value="{{c.live}}" hint-placeholder-val="{{ false }}"><span class="vx-ch-d">Directs</span></sc-if><sc-if value="{{c.reserve}}" hint-placeholder-val="{{ false }}"><span class="vx-ch-r">BE+</span></sc-if></button>
+          </sc-for>
+        </div>
+      </section>
+    </sc-if>
     <div class="vx-duo">
       <section class="vx-dir" aria-label="Le Direct BE+">
         <div class="vx-dir-h"><span class="cdv-k"><i aria-hidden="true"></i>Le Direct BE+</span>
           <sc-if value="{{dir.isAdmin}}" hint-placeholder-val="{{ false }}"><span class="vx-dir-a"><button type="button" class="cdv-b" onClick="{{dir.regie}}">Régie</button><button type="button" class="cdv-b ghost" onClick="{{dir.apercu}}">Aperçu</button></span></sc-if>
         </div>
         <p class="vx-dir-s">Les matchs en direct, avec la tribune, les stats et les compos.</p>
+        <button type="button" class="vx-multi" onClick="{{tv.multi}}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="8" height="7"></rect><rect x="13" y="4" width="8" height="7"></rect><rect x="3" y="13" width="8" height="7"></rect><rect x="13" y="13" width="8" height="7"></rect></svg><span>Multi-écran</span><small>2 ou 4 matchs à la fois</small></button>
         <sc-if value="{{dir.hasProchains}}" hint-placeholder-val="{{ false }}">
           <div class="cdv-t">Prochains directs</div>
           <div class="vx-dir-l"><sc-for list="{{dir.prochains}}" as="m" hint-placeholder-count="0"><button type="button" class="vx-dir-m" onClick="{{m.open}}"><b>{{m.dom}} – {{m.ext}}</b><span>{{m.etat}}</span></button></sc-for></div>
@@ -15443,6 +15476,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 <script src="js/vestiaire.js?v=__VERSION__"></script>
 <script src="js/discussions.js?v=__VERSION__"></script>
 <script src="js/direct.js?v=__VERSION__"></script>
+<script src="js/chaines.js?v=__VERSION__"></script>
 <script src="js/annuaire.js?v=__VERSION__"></script>
 <script src="js/offres.js?v=__VERSION__"></script>
 <script src="js/mur-partenaires.js?v=__VERSION__"></script>
@@ -15473,6 +15507,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 <script src="contenus/reglements.js?v=__VERSION__"></script>
 <script src="contenus/boutique.js?v=__VERSION__"></script>
 <script src="contenus/videos.js?v=__VERSION__"></script>
+<script src="contenus/chaines.js?v=__VERSION__"></script>
 <script src="contenus/podcast.js?v=__VERSION__"></script>
 <script src="contenus/trophees.js?v=__VERSION__"></script>
 <script src="contenus/livres-audio.js?v=__VERSION__"></script>

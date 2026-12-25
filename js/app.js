@@ -4727,6 +4727,9 @@ class Component extends DCLogic {
       // Le Direct BE+ (js/direct.js) : bandeau des matchs en direct en haut de la rubrique Vidéos
       dir: typeof window !== 'undefined' && window.CasaDirect ? window.CasaDirect.vals(this, { isAdmin: () => this.state.role === 'admin' || (this.state.role === 'writer' && Array.isArray(this.state.outils) && this.state.outils.indexOf('direct') >= 0), adminSeul: () => this.state.role === 'admin', connect: () => this.setState({ loginOpen: true, linkSent: false }), offres: () => this.go('offers', { offerTab: 'BE+' }) })
         : { enDirect: [], hasLive: false, prochains: [], hasProchains: false, termines: [], hasTermines: false, vide: true, isAdmin: false, regie: () => {}, apercu: () => {} },
+      // BE+ TV (chaînes officielles gratuites) et multi-écran des directs BE+ (js/chaines.js, contenus/chaines.js)
+      tv: typeof window !== 'undefined' && window.CasaChaines ? window.CasaChaines.vals(this, { plus: () => this.pcPlus(), isAdmin: () => this.state.role === 'admin', connect: () => this.setState({ loginOpen: true, linkSent: false }), offres: () => this.go('offers', { offerTab: 'BE+' }) })
+        : { titre: '', intro: '', has: false, chips: [], items: [], multi: () => {}, plus: false, multiReserve: false },
       isHome: V === 'home', isNews: V === 'news', isArticle: V === 'article', isVideos: V === 'videos', isVideo: V === 'video',
       isDisciplines: V === 'disciplines', isDiscipline: V === 'discipline', isClubs: V === 'clubs', isClub: V === 'club',
       isPlayers: V === 'players', isPlayer: V === 'player', isMap: V === 'map', isOffers: V === 'offers', isCheckout: V === 'checkout',
