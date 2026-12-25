@@ -1,11 +1,11 @@
 /*!
  * Casa Besports — BE+ TV et MULTI-ÉCRAN (rubrique Vidéos).
- *  - BE+ TV : les chaînes officielles gratuites de sport et de documentaires (contenus/chaines.js),
+ *  - BE+ TV : les chaînes officielles de sport et de documentaires (contenus/chaines.js),
  *    lues avec le lecteur officiel de l'éditeur. Onglet « Direct » (le direct du moment de la chaîne)
  *    et « Vidéos » (ses dernières vidéos, toujours disponibles), zapping entre chaînes.
- *  - Multi-écran (abonnés BE+) : 2 ou 4 écrans à la fois, sur téléphone comme sur ordinateur.
+ *  - Multi-écran (ouvert à tous par défaut ; l'admin peut le réserver aux abonnés : multiReserve) : 2 ou 4 écrans à la fois, sur téléphone comme sur ordinateur.
  *    Chaque écran lit un direct BE+ (droits vérifiés par la base, voir direct_source dans supabase/direct.sql)
- *    ou une chaîne gratuite. Un seul écran a le son à la fois (les téléphones ne savent en jouer qu'un) :
+ *    ou une chaîne BE+ TV. Un seul écran a le son à la fois (les téléphones ne savent en jouer qu'un) :
  *    toucher 🔇 sur un écran lui donne le son. ⤢ le met en grand.
  * Lecteurs : ceux du Direct BE+ (CasaDirect.adaptateurs dans js/direct.js).
  */
@@ -23,6 +23,10 @@
   function initiales(n, sigle) { if (sigle) return String(sigle).slice(0, 4).toUpperCase(); var w = String(n || '?').replace(/[’'()]/g, ' ').split(/\s+/).filter(function (x) { return x && !/^(en|de|du|la|le|les|l|d)$/i.test(x); }); return (w.length === 1 ? w[0].slice(0, 3) : w.map(function (x) { return x.charAt(0); }).join('').slice(0, 3)).toUpperCase(); }
   function ytId(c) { var m = String(c.youtube || '').match(/UC[\w-]{22}/); return m ? m[0] : ''; }
   function plus() { return !!(ctx.plus && ctx.plus()); }
+  function estAdmin() { return !!(ctx.isAdmin && ctx.isAdmin()); }
+  // Réglages de l'admin (contenus/chaines.js) : chaîne réservée aux abonnés (reserve), multi-écran réservé (multiReserve), aperçu du Direct BE+ proposé (apercuDirect)
+  function accesChaine(c) { return !c.reserve || plus() || estAdmin(); }
+  function accesMulti() { return conf().multiReserve !== true || plus() || estAdmin(); }
   // Adresse du lecteur officiel : « direct » = le direct du moment de la chaîne, « videos » = ses dernières vidéos
   function urlChaine(c, mode) {
     var y = ytId(c);
@@ -108,12 +112,13 @@
   function ouvrirChaine(id, mode) {
     var c = chaine(id); if (!c) return;
     monterRoot('mx-tvroot'); TV = { id: id, mode: mode || 'videos' };
+    if (!accesChaine(c)) return rendreGate();
     rendreTv();
   }
   function rendreTv() {
     var c = chaine(TV.id); if (!c || !root) return;
     var yt = !!ytId(c), u = urlChaine(c, TV.mode);
-    var zap = chaines().map(function (x) { return '<button type="button" class="mx-zc' + (x.id === c.id ? ' on' : '') + '" data-a="zap" data-id="' + esc(x.id) + '"><i style="background:' + esc(x.couleur || '#10283a') + '">' + esc(initiales(x.nom, x.sigle)) + '</i><b>' + esc(x.nom) + '</b><small>' + esc(x.sports || '') + '</small></button>'; }).join('');
+    var zap = chaines().filter(accesChaine).map(function (x) { return '<button type="button" class="mx-zc' + (x.id === c.id ? ' on' : '') + '" data-a="zap" data-id="' + esc(x.id) + '"><i style="background:' + esc(x.couleur || '#10283a') + '">' + esc(initiales(x.nom, x.sigle)) + '</i><b>' + esc(x.nom) + '</b><small>' + esc(x.sports || '') + '</small></button>'; }).join('');
     root.innerHTML = '<div class="mx-top"><span class="mx-k"><img src="assets/logo-be.svg" alt="BE+"><span>TV ·</span> ' + esc(c.nom) + '</span><span class="mx-sp"></span>' +
       (yt ? '<button type="button" class="mx-b' + (TV.mode === 'direct' ? ' on' : '') + '" data-a="mode" data-m="direct">● Direct</button><button type="button" class="mx-b' + (TV.mode !== 'direct' ? ' on' : '') + '" data-a="mode" data-m="videos">Vidéos</button>' : '') +
       '<button type="button" class="mx-b" data-a="vers-multi" title="Ajouter au multi-écran" aria-label="Ajouter au multi-écran">⊞<span class="mx-hm"> Multi</span></button><button type="button" class="mx-x" data-a="fermer" aria-label="Fermer">✕</button></div>' +
@@ -127,12 +132,12 @@
   // ---------------------------------------------------------------- Multi-écran
   function sauver() { if (M) ls('mx-config', JSON.stringify({ n: M.n, ecrans: M.ecrans.map(function (e) { return e.src ? { k: e.src.k, id: e.src.id, m: e.src.m || '' } : null; }) })); }
   function ouvrirMulti(ajout) {
-    monterRoot('mx-multiroot');
+    monterRoot('mx-multiroot'); TV = null;
     var cfg = {}; try { cfg = JSON.parse(ls('mx-config') || '{}') || {}; } catch (e) {}
     M = { n: cfg.n === 4 ? 4 : 2, ecrans: [], son: 0, pick: null, big: -1, liste: [] };
     for (var i = 0; i < 4; i++) M.ecrans.push({ i: i, src: (cfg.ecrans || [])[i] || null, ctrl: null, el: null });
     if (ajout) { var libre = M.ecrans.slice(0, M.n).filter(function (e) { return !e.src; })[0] || M.ecrans[M.n - 1]; libre.src = ajout; }
-    if (!plus()) return rendreGate();
+    if (!accesMulti()) return rendreGate();
     chargerListe().then(function () { majBarres(); });
     rendreMulti(true);
     clearInterval(tic); tic = setInterval(function () { chargerListe(true).then(majBarres); }, 20000);
@@ -144,7 +149,7 @@
   function rendreGate() {
     var co = D() && D().connecte ? D().connecte() : false;
     root.innerHTML = '<div class="mx-top"><span class="mx-k"><img src="assets/logo-be.svg" alt="BE+"> Multi-écran</span><span class="mx-sp"></span><button type="button" class="mx-x" data-a="fermer" aria-label="Fermer">✕</button></div>' +
-      '<div class="mx-gate"><div><h2>2 ou 4 matchs à la fois</h2><p>Le multi-écran est réservé aux abonnés BE+ : suivez jusqu’à 4 directs BE+ en même temps sur votre téléphone, et choisissez d’un geste celui que vous écoutez.</p>' +
+      '<div class="mx-gate"><div><h2>' + (TV ? 'Chaîne réservée' : '2 ou 4 matchs à la fois') + '</h2><p>' + (TV ? 'Cette chaîne est réservée aux abonnés BE+.' : 'Le multi-écran est réservé aux abonnés BE+ : suivez jusqu’à 4 directs BE+ en même temps sur votre téléphone, et choisissez d’un geste celui que vous écoutez.') + '</p>' +
       (co ? '' : '<button type="button" class="mx-b" data-a="connexion">Se connecter</button>') + '<button type="button" class="mx-b on" data-a="offres">Voir l’abonnement BE+</button></div></div>';
   }
   function nomSource(s) {
@@ -196,9 +201,9 @@
     var h = '<div class="mx-sh"><b>Écran ' + (M.pick + 1) + '</b><button type="button" class="mx-x" data-a="pick-annuler" aria-label="Fermer">✕</button></div><h3>Directs BE+</h3>' +
       (live.length ? live.map(function (x) { return opt('direct', x.id, '', nom(x), '● En direct'); }).join('') : '<p>Aucun match BE+ en direct pour le moment.</p>') +
       bientot.map(function (x) { return opt('direct', x.id, '', nom(x), D().chrono ? D().chrono(x) : 'Bientôt'); }).join('') +
-      ((ctx.isAdmin && ctx.isAdmin()) || !(window.CasaAuth && window.CasaAuth.on) ? opt('direct', 'apercu', '', 'Exemple BE+ (vidéo d’aperçu)', 'Essai') : '') +
-      '<h3>Chaînes gratuites · leur direct</h3>' + chaines().filter(function (c) { return ytId(c) && c.cat === 'competitions'; }).map(function (c) { return opt('chaine', c.id, 'direct', c.nom, c.sports); }).join('') +
-      '<h3>Chaînes gratuites · dernières vidéos</h3>' + chaines().map(function (c) { return opt('chaine', c.id, 'videos', c.nom, c.sports); }).join('');
+      (conf().apercuDirect !== false || estAdmin() ? opt('direct', 'apercu', '', 'Aperçu du Direct BE+', 'Exemple') : '') +
+      '<h3>BE+ TV · leur direct</h3>' + chaines().filter(function (c) { return ytId(c) && c.cat === 'competitions' && accesChaine(c); }).map(function (c) { return opt('chaine', c.id, 'direct', c.nom, c.sports); }).join('') +
+      '<h3>BE+ TV · dernières vidéos</h3>' + chaines().filter(accesChaine).map(function (c) { return opt('chaine', c.id, 'videos', c.nom, c.sports); }).join('');
     w.innerHTML = '<div class="mx-sheet" role="dialog" aria-label="Choisir la vidéo de l’écran ' + (M.pick + 1) + '">' + h + '</div>';
     return w;
   }
@@ -211,7 +216,7 @@
   function message(e, html) { e.msg = true; e.el.insertAdjacentHTML('beforeend', '<div class="mx-msg">' + html + '</div>'); }
   function monterEcran(e) {
     detruireEcran(e); if (!e.el) return; e.monte = true;
-    if (!e.src) { e.el.innerHTML = '<button type="button" class="mx-vide" data-a="choisir" data-i="' + e.i + '"><b>+</b><span>Écran ' + (e.i + 1) + '</span><small>Choisir un direct BE+ ou une chaîne gratuite</small></button>'; return; }
+    if (!e.src) { e.el.innerHTML = '<button type="button" class="mx-vide" data-a="choisir" data-i="' + e.i + '"><b>+</b><span>Écran ' + (e.i + 1) + '</span><small>Choisir un direct BE+ ou une chaîne BE+ TV</small></button>'; return; }
     e.el.innerHTML = '<div class="mx-bar">' + barre(e) + '</div>';
     var s = e.src, slot = document.createElement('div'); slot.style.cssText = 'position:absolute;inset:0'; e.el.insertBefore(slot, e.el.firstChild);
     if (s.k === 'chaine') {
@@ -277,10 +282,10 @@
     var tout = chaines(), C0 = conf();
     var liste = tout.filter(function (c) { return !cat || c.cat === cat; });
     return {
-      titre: C0.titre || 'BE+ TV · chaînes gratuites', intro: C0.intro || '', has: !!tout.length,
+      titre: C0.titre || 'BE+ TV', intro: C0.intro || '', has: !!tout.length,
       chips: CATS.filter(function (x) { return !x[0] || tout.some(function (c) { return c.cat === x[0]; }); }).map(function (x) { return { label: x[1], on: cat === x[0], cls: cat === x[0] ? 'on' : '', go: function () { cat = x[0]; if (app) app.setState({ mxTick: Date.now() }); } }; }),
-      items: liste.map(function (c) { return { nom: c.nom, sports: c.sports || '', ini: initiales(c.nom, c.sigle), fond: 'background:' + (c.couleur || '#10283a'), live: c.cat === 'competitions', open: function () { ouvrirChaine(c.id, 'videos'); } }; }),
-      multi: function () { ouvrirMulti(); }, plus: plus()
+      items: liste.map(function (c) { return { nom: c.nom, sports: c.sports || '', ini: initiales(c.nom, c.sigle), fond: 'background:' + (c.couleur || '#10283a'), live: c.cat === 'competitions', reserve: !!c.reserve, open: function () { ouvrirChaine(c.id, 'videos'); } }; }),
+      multi: function () { ouvrirMulti(); }, plus: plus(), multiReserve: C0.multiReserve === true
     };
   }
 

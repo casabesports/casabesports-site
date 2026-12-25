@@ -6347,7 +6347,7 @@ img, video, canvas, svg { max-width: 100%; }
 .vx-pro .cav-s { font-size: 11px; }
 .vx-pro .cav-play { width: 46px; height: 46px; }
 .vx-pro .cav-tz { top: calc(44% + 34px); }
-/* BE+ TV (chaînes officielles gratuites) et bouton Multi-écran (2026-12-25, js/chaines.js) */
+/* BE+ TV (chaînes officielles) et bouton Multi-écran (2026-12-25, js/chaines.js) */
 .vx-tv { margin: 2.2rem 0 0; }
 .vx-tv-i { margin: -.2rem 0 .8rem; color: var(--text-2); font: italic 500 17px/1.35 'Cormorant Garamond', Georgia, serif; }
 .vx-tv-f { margin-bottom: .9rem; }
@@ -6360,6 +6360,7 @@ img, video, canvas, svg { max-width: 100%; }
 .vx-ch-t small { font-size: 12.5px; color: var(--muted); line-height: 1.2; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .vx-ch-d { position: absolute; top: 6px; right: 6px; font: 800 9.5px/1 var(--bn-font, sans-serif); text-transform: uppercase; letter-spacing: .06em; color: #e5484d; }
 .vx-ch-d::before { content: '● '; }
+.vx-ch-r { position: absolute; bottom: 6px; right: 6px; background: #f2b33d; color: #10283a; padding: .15rem .3rem; font: 800 9.5px/1 var(--bn-font, sans-serif); letter-spacing: .04em; }
 .vx-multi { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; margin-top: 1rem; padding: .7rem .8rem; border: 1.5px solid #f2b33d; background: rgba(242,179,61,.1); color: #fff; text-align: left; cursor: pointer; }
 .vx-multi svg { color: #f2b33d; flex: none; }
 .vx-multi span { font: 800 14px/1 var(--bn-font, 'League Spartan', sans-serif); text-transform: uppercase; letter-spacing: .03em; }
@@ -7479,7 +7480,7 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
         <nav class="vx-fmts vx-tv-f" aria-label="Catégories de chaînes"><sc-for list="{{tv.chips}}" as="c" hint-placeholder-count="4"><button type="button" class="vx-chip {{c.cls}}" aria-pressed="{{c.on}}" onClick="{{c.go}}">{{c.label}}</button></sc-for></nav>
         <div class="vx-row vx-tv-row">
           <sc-for list="{{tv.items}}" as="c" hint-placeholder-count="4">
-            <button type="button" class="vx-ch" onClick="{{c.open}}"><span class="vx-ch-l" style="{{c.fond}}">{{c.ini}}</span><span class="vx-ch-t"><b>{{c.nom}}</b><small>{{c.sports}}</small></span><sc-if value="{{c.live}}" hint-placeholder-val="{{ false }}"><span class="vx-ch-d">Directs</span></sc-if></button>
+            <button type="button" class="vx-ch" onClick="{{c.open}}"><span class="vx-ch-l" style="{{c.fond}}">{{c.ini}}</span><span class="vx-ch-t"><b>{{c.nom}}</b><small>{{c.sports}}</small></span><sc-if value="{{c.live}}" hint-placeholder-val="{{ false }}"><span class="vx-ch-d">Directs</span></sc-if><sc-if value="{{c.reserve}}" hint-placeholder-val="{{ false }}"><span class="vx-ch-r">BE+</span></sc-if></button>
           </sc-for>
         </div>
       </section>
@@ -7490,7 +7491,7 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
           <sc-if value="{{dir.isAdmin}}" hint-placeholder-val="{{ false }}"><span class="vx-dir-a"><button type="button" class="cdv-b" onClick="{{dir.regie}}">Régie</button><button type="button" class="cdv-b ghost" onClick="{{dir.apercu}}">Aperçu</button></span></sc-if>
         </div>
         <p class="vx-dir-s">Les matchs en direct, avec la tribune, les stats et les compos.</p>
-        <button type="button" class="vx-multi" onClick="{{tv.multi}}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="8" height="7"></rect><rect x="13" y="4" width="8" height="7"></rect><rect x="3" y="13" width="8" height="7"></rect><rect x="13" y="13" width="8" height="7"></rect></svg><span>Multi-écran</span><small>2 ou 4 matchs à la fois · abonnés BE+</small></button>
+        <button type="button" class="vx-multi" onClick="{{tv.multi}}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="8" height="7"></rect><rect x="13" y="4" width="8" height="7"></rect><rect x="3" y="13" width="8" height="7"></rect><rect x="13" y="13" width="8" height="7"></rect></svg><span>Multi-écran</span><small>2 ou 4 matchs à la fois</small></button>
         <sc-if value="{{dir.hasProchains}}" hint-placeholder-val="{{ false }}">
           <div class="cdv-t">Prochains directs</div>
           <div class="vx-dir-l"><sc-for list="{{dir.prochains}}" as="m" hint-placeholder-count="0"><button type="button" class="vx-dir-m" onClick="{{m.open}}"><b>{{m.dom}} – {{m.ext}}</b><span>{{m.etat}}</span></button></sc-for></div>
