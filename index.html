@@ -10987,6 +10987,7 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
                   <sc-for list="{{toolbar}}" as="tb" hint-placeholder-count="6"><button type="button" onClick="{{tb.run}}" disabled="{{edLocked}}" aria-label="{{tb.aria}}" style="min-width: 40px; min-height: 36px; border-radius: 0; border: 1px solid var(--line-2); background: var(--surface); cursor: pointer; font-weight: 800; font-size: 13px; color: var(--text)">{{tb.label}}</button></sc-for>
                   <label class="rx-file rx-tb-photo" aria-disabled="{{edLocked}}" style="min-height: 36px; padding: 0 .7rem; border: 1px solid var(--ink); background: var(--inv-bg); color: var(--on-inv); font-weight: 800; font-size: 13px">+ Photo<input type="file" accept="image/*" multiple="multiple" onChange="{{rx.ed.onPhotos}}" disabled="{{edLocked}}" aria-label="Ajouter une ou plusieurs photos dans le texte"></label>
                   <label class="rx-file rx-tb-photo" aria-disabled="{{edLocked}}" style="min-height: 36px; padding: 0 .7rem; border: 1px solid var(--line-2); background: var(--surface); color: var(--ink); font-weight: 800; font-size: 13px">+ Galerie en fin d’article<input type="file" accept="image/*" multiple="multiple" onChange="{{rx.ed.onPhotosGalerie}}" disabled="{{edLocked}}" aria-label="Ajouter des photos à la galerie en fin d’article"></label>
+                  <button type="button" class="rx-tb-photo" onClick="{{rx.ed.onStats}}" disabled="{{edLocked}}" title="Cartes de statistiques calculées depuis les informations du rédacteur" style="min-height: 36px; padding: 0 .7rem; border: 1px solid #c9a24a; background: #101923; color: #fff; font-weight: 800; font-size: 13px; border-radius: 0; cursor: pointer">📊 Statistiques</button>
                   <span class="rx-tb-aide" style="font-size: 12px; color: var(--muted-2); align-self: center; margin-left: .3rem">Sélectionnez un mot puis cliquez pour le transformer · ## intertitre · &gt; citation · - liste</span>
                 </div>
                 <textarea class="field studio-in rx-corps" value="{{ed.body}}" onChange="{{edBody}}" onPaste="{{rx.ed.onPaste}}" onDrop="{{rx.ed.onDrop}}" onDragOver="{{rx.ed.onDragOver}}" aria-label="Corps de l’article" data-post-id="{{ed.id}}" disabled="{{edLocked}}" placeholder="Écrivez ou collez votre texte (Word, Google Docs, page web, notes du téléphone). Une ligne vide sépare deux paragraphes. Vous pouvez aussi coller une capture d’écran ou glisser des photos ici." style="min-height: 340px; padding: .9rem; line-height: 1.7; resize: vertical; border-radius: 0; font-size: 16px"></textarea>
@@ -15546,6 +15547,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 <script src="js/trophees.js?v=__VERSION__"></script>
 <script src="js/app.js?v=__VERSION__"></script>
 <script src="js/articles-interactifs.js?v=__VERSION__"></script>
+<script src="js/stats-be.js?v=__VERSION__"></script>
 <script src="js/portrait-video.js?v=__VERSION__"></script>
 <script src="js/portrait-video-pc.js?v=__VERSION__"></script>
 <script src="js/apropos-navire.js?v=__VERSION__"></script>
