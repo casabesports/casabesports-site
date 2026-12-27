@@ -213,6 +213,14 @@
     '.cba-gt{display:flex;align-items:center;gap:.7rem;font-family:var(--bn-font,sans-serif);font-weight:700;font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:#f2b33d;padding:1rem 0 .4rem}' +
     '.cba-gt::after{content:"";flex:1;height:1px;background:rgba(242,179,61,.35)}' +
     '.cba-tabs{display:flex;flex-direction:column}' +
+    '.cba-sfam{display:flex;flex-direction:column}' +
+    '.cba-sfam-h{display:flex;align-items:center;gap:.6rem;width:100%;border:0;background:none;color:#f2b33d;cursor:pointer;font-family:var(--bn-font,sans-serif);font-weight:700;font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;padding:1.15rem 0 .35rem;min-height:44px;text-align:left}' +
+    '.cba-sfam-t{white-space:nowrap}.cba-sfam-h::after{content:"";flex:1;order:2;height:1px;background:rgba(242,179,61,.35)}' +
+    '.cba-sfam-b{order:3;letter-spacing:0}.cba-sfam-c{order:4;font-size:12px;letter-spacing:0;transition:transform .2s}' +
+    '.cba-sfam-h[aria-expanded="false"] .cba-sfam-c{transform:rotate(-90deg)}.cba-sfam.is-actif .cba-sfam-h{cursor:default}.cba-sfam.is-actif .cba-sfam-c{opacity:.35}' +
+    '.cba-sfam-h:focus-visible{outline:2px solid #f2b33d;outline-offset:2px}' +
+    '.cba-sfam-l{display:flex;flex-direction:column}.cba-sfam-l[hidden]{display:none}' +
+    '.cba-sfam .cba-tab{min-height:46px;padding:.6rem 0}.cba-sfam .cba-tab-t{font-size:17px}' +
     '.cba-tab{display:flex;align-items:center;gap:.6rem;width:100%;text-align:left;border:0;border-bottom:1px solid rgba(255,255,255,.08);background:none;color:inherit;padding:.75rem 0;min-height:52px;cursor:pointer;font:inherit}' +
     '.cba-tab-t{flex:1;font-family:var(--bn-font,sans-serif);font-weight:700;font-size:19px;line-height:1.05;letter-spacing:-.01em;text-transform:uppercase;transition:color .2s,transform .25s}' +
     '.cba-tab-a{color:#f2b33d;opacity:.3;transition:opacity .2s,transform .25s}' +
@@ -1197,6 +1205,55 @@
     }
   }
 
+  // Rubriques de l'admin rangées par familles (panneau latéral) : chaque famille se replie d'un clic, le choix est gardé sur l'appareil.
+  // La famille de la rubrique ouverte reste toujours dépliée ; une famille repliée affiche le total de ses pastilles.
+  var FAMILLES_ADMIN = [
+    ['jour', 'Au quotidien', ['msg', 'valid', 'avis', 'notif']],
+    ['site', 'Le site', ['content', 'img', 'direct', 'diapos']],
+    ['sport', 'Le sport', ['terrain', 'sport', 'effectifs']],
+    ['membres', 'Membres', ['subs', 'carnet', 'amb', 'cloud']],
+    ['parts', 'Partenaires et ventes', ['parts', 'clics', 'stats', 'eco', 'intl']],
+    ['outils', 'Outils et réglages', ['agents', 'team', 'help']]
+  ];
+  var FAM_KEY = 'cba-familles-repliees';
+  function famRepliees() { try { var l = JSON.parse(localStorage.getItem(FAM_KEY) || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
+  function famSauver(l) { try { localStorage.setItem(FAM_KEY, JSON.stringify(l)); } catch (e) {} }
+  function tabBtn(t) {
+    return E('button', { type: 'button', class: 'cba-tab', role: 'tab', 'aria-selected': String(S.tab === t[0]), onclick: function () { S.side = false; setTab(t[0]); } },
+      E('span', { class: 'cba-tab-t' }, t[1]), t[2] ? E('span', { class: 'cba-badge' }, String(t[2])) : null, E('span', { class: 'cba-tab-a', 'aria-hidden': 'true' }, '→'));
+  }
+  function famillesSide(tabs) {
+    var parId = {}; tabs.forEach(function (t) { parId[t[0]] = t; });
+    var vus = {}, repliees = famRepliees();
+    var groupes = FAMILLES_ADMIN.map(function (f) {
+      var liste = f[2].map(function (k) { vus[k] = 1; return parId[k]; }).filter(Boolean);
+      return [f[0], f[1], liste];
+    });
+    // Une rubrique ajoutée plus tard sans famille n'est jamais perdue : elle va dans « Outils et réglages ».
+    var orphelines = tabs.filter(function (t) { return !vus[t[0]]; });
+    if (orphelines.length) groupes[groupes.length - 1][2] = orphelines.concat(groupes[groupes.length - 1][2]);
+    return groupes.filter(function (g) { return g[2].length; }).map(function (g) {
+      var actif = g[2].some(function (t) { return t[0] === S.tab; });
+      var ouvert = actif || repliees.indexOf(g[0]) < 0;
+      var total = g[2].reduce(function (n, t) { return n + (t[2] || 0); }, 0);
+      var liste = E('div', { class: 'cba-sfam-l', id: 'cba-sfam-' + g[0], role: 'presentation' }, g[2].map(tabBtn));
+      liste.hidden = !ouvert;
+      var badge = total ? E('span', { class: 'cba-badge cba-sfam-b' }, String(total)) : null;
+      if (badge) badge.hidden = ouvert;
+      var tete = E('button', { type: 'button', class: 'cba-sfam-h', 'aria-expanded': String(ouvert), 'aria-controls': 'cba-sfam-' + g[0], title: actif ? 'Rubrique ouverte dans cette famille' : 'Replier ou déplier',
+        onclick: function () {
+          if (actif) return;
+          var ouvrir = liste.hidden, l = famRepliees().filter(function (k) { return k !== g[0]; });
+          if (!ouvrir) l.push(g[0]);
+          famSauver(l);
+          liste.hidden = !ouvrir; tete.setAttribute('aria-expanded', String(ouvrir));
+          if (badge) badge.hidden = ouvrir;
+        } },
+        E('span', { class: 'cba-sfam-t' }, g[1]), badge, E('span', { class: 'cba-sfam-c', 'aria-hidden': 'true' }, '▾'));
+      return E('div', { class: 'cba-sfam' + (actif ? ' is-actif' : ''), role: 'presentation' }, tete, liste);
+    });
+  }
+
   function render() {
     if(stopDirectTest){stopDirectTest();stopDirectTest=null;}
     if (adminPickObserver) adminPickObserver.disconnect();
@@ -1226,11 +1283,8 @@
       E('div', { class: 'cba-side-h' },
         E('span', { class: 'cba-side-tag' }, terrainSeul() ? 'Mise à jour du Terrain' : 'Administration'),
         E('button', { type: 'button', class: 'cba-side-x', 'aria-label': 'Fermer le menu', onclick: fermerSide }, '✕')),
-      E('div', { class: 'cba-gt' }, 'Rubriques'),
-      E('div', { class: 'cba-tabs', role: 'tablist', 'aria-orientation': 'vertical' }, tabs.map(function (t) {
-        return E('button', { type: 'button', class: 'cba-tab', role: 'tab', 'aria-selected': String(S.tab === t[0]), onclick: function () { S.side = false; setTab(t[0]); } },
-          E('span', { class: 'cba-tab-t' }, t[1]), t[2] ? E('span', { class: 'cba-badge' }, String(t[2])) : null, E('span', { class: 'cba-tab-a', 'aria-hidden': 'true' }, '→'));
-      })));
+      terrainSeul() ? E('div', { class: 'cba-gt' }, 'Rubriques') : null,
+      E('div', { class: 'cba-tabs', role: 'tablist', 'aria-orientation': 'vertical' }, terrainSeul() ? tabs.map(tabBtn) : famillesSide(tabs)));
     var main = E('div', { class: 'cba-main' });
     add(main, side);
     if (S.side) add(main, E('div', { class: 'cba-ov', 'aria-hidden': 'true', onclick: fermerSide }));
