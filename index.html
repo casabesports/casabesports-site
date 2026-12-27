@@ -6317,6 +6317,111 @@ img, video, canvas, svg { max-width: 100%; }
 .vx-chip.on small { color: #f2b33d; }
 .vx-chip.vide { opacity: .5; cursor: default; }
 .vx-chip.vide:hover { border-color: var(--line); }
+/* Actualités rangées par rubriques BE+ : un format de carte par rubrique */
+.nr-nav { margin-bottom: 1.4rem; }
+.nr-nav .vx-chip.vide { opacity: .55; cursor: pointer; }
+.nr-rang { margin: 0 0 3.2rem; }
+.nr-h { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; border-top: 2px solid var(--ink); padding-top: .9rem; margin-bottom: 1.3rem; }
+.nr-ht { font: 800 clamp(1.35rem, 2.4vw, 1.9rem)/1 var(--bn-font, 'League Spartan', sans-serif); text-transform: uppercase; letter-spacing: -.01em; margin: 0; color: var(--ink); }
+.nr-ha { font: italic 500 1.12rem/1.3 'Cormorant Garamond', Georgia, serif; color: var(--text-2); margin: .35rem 0 0; }
+.nr-grid { display: grid; gap: 1.4rem; }
+.nr-g2 { grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); }
+.nr-g3 { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+.nr-g4 { grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); }
+.nr-img { position: relative; display: block; overflow: hidden; background: var(--surface-2); aspect-ratio: 3 / 2; }
+.nr-txt { display: flex; flex-direction: column; gap: .45rem; padding: 1.1rem 1.2rem 1.3rem; }
+.nr-k { font: 700 12px/1.2 var(--bn-font, 'League Spartan', sans-serif); letter-spacing: .08em; text-transform: uppercase; color: var(--gold-text); }
+.nr-t { font: 700 1.3rem/1.12 var(--bn-font, 'League Spartan', sans-serif); letter-spacing: -.015em; color: var(--ink); text-wrap: balance; }
+.nr-d { font-size: 14.5px; line-height: 1.55; color: var(--text-2); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.nr-meta { font-size: 13px; color: var(--muted); margin-top: auto; }
+.nr-prem { position: absolute; left: 12px; bottom: 12px; z-index: 2; font: 700 11px/1 var(--bn-font, 'League Spartan', sans-serif); letter-spacing: .08em; text-transform: uppercase; background: var(--inv-bg); color: var(--gold-on-inv); padding: .4rem .55rem .3rem; }
+.nr-veil { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(12,29,42,0) 35%, rgba(12,29,42,.92) 100%); }
+.nr-over { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; display: flex; flex-direction: column; gap: .45rem; padding: 1.2rem; color: #fff; }
+.nr-over .nr-t { color: #fff; }
+.nr-over .nr-k { color: #f2b33d; }
+/* Le Match : feuille de match (score en bandeau bleu nuit) */
+.nr-sc { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: .7rem; background: #10283a; color: #fff; padding: .85rem 1rem; }
+.nr-sc b { font: 700 13px/1.15 var(--bn-font, 'League Spartan', sans-serif); text-transform: uppercase; letter-spacing: .03em; }
+.nr-sc b:last-child { text-align: right; }
+.nr-sc b { overflow-wrap: anywhere; }
+.nr-sc strong { font: 800 1.7rem/1 var(--bn-font, 'League Spartan', sans-serif); color: #f2b33d; letter-spacing: -.02em; white-space: nowrap; }
+.nr-match .nr-img { aspect-ratio: 16 / 9; }
+/* Portraits : carte joueur verticale, citation en italique */
+.nr-portrait .nr-img { aspect-ratio: 4 / 5; }
+.nr-portrait .nr-t { font-size: 1.25rem; }
+.nr-q { font: italic 500 1.08rem/1.3 'Cormorant Garamond', Georgia, serif; color: #f4ead2; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+/* Face à face : grand guillemet or, la première question */
+.nr-itw .hit { flex-direction: row; }
+.nr-itw .nr-img { flex: 0 0 40%; aspect-ratio: auto; min-height: 100%; }
+.nr-itw .nr-txt { position: relative; flex: 1; padding-top: 3.6rem; }
+.nr-guil { position: absolute; top: .1rem; left: 1.05rem; font: 700 4.4rem/1 'Cormorant Garamond', Georgia, serif; color: #f2b33d; }
+.nr-qst { font: italic 500 1.12rem/1.35 'Cormorant Garamond', Georgia, serif; color: var(--text-2); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+/* Banc tactique : carte data sombre, grille de terrain, points clés */
+.nr-data { background: #101923; border-color: #203040; }
+.nr-data .hit, .nr-data .nr-t { color: #fff; }
+.nr-data .nr-k { color: #37d5b0; }
+.nr-data .nr-d, .nr-data .nr-meta { color: #b9c4cf; }
+.nr-data .zimg { opacity: .78; }
+.nr-grille { position: absolute; inset: 0; background-image: linear-gradient(rgba(55,213,176,.22) 1px, transparent 1px), linear-gradient(90deg, rgba(55,213,176,.22) 1px, transparent 1px); background-size: 28px 28px; mix-blend-mode: screen; }
+.nr-pts { display: grid; gap: .4rem; }
+.nr-pts span { position: relative; padding-left: 1rem; font-size: 14px; line-height: 1.45; color: #dfe6ec; }
+.nr-pts span::before { content: ''; position: absolute; left: 0; top: .5em; width: 6px; height: 6px; background: #37d5b0; }
+.nr-pts span:nth-child(2)::before { background: #f4c95d; }
+.card.nr-data:hover { border-color: #37d5b0; }
+/* Inside vestiaire : pellicule (perforations) */
+.nr-inside .hit { flex-direction: row; }
+.nr-film { flex: 0 0 46%; background: #0b1d2b; padding: 14px 0; position: relative; }
+.nr-film::before, .nr-film::after { content: ''; position: absolute; left: 0; right: 0; height: 6px; background: repeating-linear-gradient(90deg, #f4ead2 0 8px, transparent 8px 18px); opacity: .85; }
+.nr-film::before { top: 4px; } .nr-film::after { bottom: 4px; }
+.nr-film .nr-img { height: 100%; aspect-ratio: auto; min-height: 180px; }
+/* La petite histoire locale : papier jauni, photo sépia */
+.nr-hist { background: #f4ead2; border-color: #d9c9a3; }
+.nr-hist .zimg { filter: sepia(.55) contrast(1.05); }
+.nr-hist .nr-t { font: 600 1.55rem/1.05 'Cormorant Garamond', Georgia, serif; color: #2b2216; letter-spacing: 0; }
+.nr-hist .nr-k { color: #8a5a17; }
+.nr-hist .nr-d, .nr-hist .nr-meta { color: #5a4a35; }
+.card.nr-hist:hover { border-color: #8a5a17; }
+/* Le magazine : couverture */
+.nr-mag .nr-img { aspect-ratio: 4 / 5; max-height: 560px; width: 100%; }
+.nr-cover { position: absolute; top: 0; left: 0; right: 0; z-index: 1; display: flex; justify-content: space-between; align-items: baseline; padding: 1rem 4.4rem 1rem 1.2rem; border-bottom: 1px solid rgba(255,255,255,.35); color: #fff; background: linear-gradient(180deg, rgba(12,29,42,.75), rgba(12,29,42,0)); }
+.nr-mast { font: 800 1.5rem/1 var(--bn-font, 'League Spartan', sans-serif); text-transform: uppercase; letter-spacing: -.01em; }
+.nr-mast i { font-style: normal; color: #f2b33d; }
+.nr-cover-d { font: italic 500 1.05rem/1 'Cormorant Garamond', Georgia, serif; }
+.nr-mag .nr-t { font-size: clamp(1.4rem, 2.4vw, 1.9rem); }
+.nr-mag .nr-d { color: #dedede; }
+.nr-cta { font: 700 13px/1 var(--bn-font, 'League Spartan', sans-serif); text-transform: uppercase; letter-spacing: .06em; color: #f2b33d; margin-top: .2rem; }
+/* La tribune : texte seul, liseré or, signature */
+.nr-trib { border-left: 4px solid #f2b33d; }
+.nr-trib .nr-txt { padding: 1.5rem 1.5rem 1.6rem; }
+.nr-trib .nr-t { font: 600 1.75rem/1.08 'Cormorant Garamond', Georgia, serif; letter-spacing: 0; }
+.nr-sign { font: italic 500 1.02rem/1.2 'Cormorant Garamond', Georgia, serif; color: var(--muted); margin-top: .3rem; }
+.nr-trib .nr-prem { position: static; align-self: flex-start; margin: 0 1.5rem 1.4rem; }
+/* Le fil : brèves et rendez-vous en une ligne */
+.nr-fil { gap: 0; border-top: 1px solid var(--line); }
+.nr-ligne { border-bottom: 1px solid var(--line); }
+.nr-ligne .hit { flex-direction: row; align-items: center; gap: 1rem; padding: .85rem .2rem; }
+.nr-ligne .hit:hover .nr-t { text-decoration: underline; text-underline-offset: 3px; }
+.nr-cal { flex: 0 0 3.4rem; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 3.4rem; background: #10283a; color: #fff; }
+.nr-cal b { font: 800 1.35rem/1 var(--bn-font, 'League Spartan', sans-serif); }
+.nr-cal small { font: 700 10.5px/1.2 var(--bn-font, 'League Spartan', sans-serif); text-transform: uppercase; letter-spacing: .08em; color: #f2b33d; }
+.nr-ligne .nr-txt { padding: 0; flex: 1; gap: .25rem; }
+.nr-ligne .nr-t { font-size: 1.08rem; }
+.nr-ligne .nr-prem { position: static; }
+.nr-fl { font: 700 1.2rem/1 var(--bn-font, 'League Spartan', sans-serif); color: var(--gold-text); padding-right: .4rem; }
+.nr-vide { border: 1.5px dashed var(--line-2); padding: 2.6rem 1.5rem; text-align: center; margin-bottom: 2rem; }
+@media (max-width: 640px) {
+  .nr-g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
+  .nr-portrait .nr-over { padding: .8rem; gap: .3rem; }
+  .nr-portrait .nr-t { font-size: 1rem; }
+  .nr-portrait .nr-k { font-size: 10px; letter-spacing: .05em; }
+  .nr-portrait .nr-q { display: none; }
+  .nr-portrait .mark { width: 36px; height: 36px; top: 6px; right: 6px; }
+  .nr-itw .hit, .nr-inside .hit { flex-direction: column; }
+  .nr-itw .nr-img { aspect-ratio: 3 / 2; min-height: 0; }
+  .nr-film .nr-img { aspect-ratio: 3 / 2; min-height: 0; }
+  .nr-h { flex-direction: column; align-items: flex-start; gap: .5rem; }
+  .nr-mag .nr-img { aspect-ratio: 4 / 5; }
+}
 .vx-top { position: relative; display: block; width: 100%; aspect-ratio: 21 / 9; min-height: 240px; max-height: 440px; padding: 0; border: 0; overflow: hidden; background: #0b1d2b; color: #fff; text-align: left; cursor: pointer; margin: 0 0 2rem; }
 .vx-top img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .6s; }
 .vx-top:hover img { transform: scale(1.03); }
@@ -7206,6 +7311,9 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
         </div>
       </section>
     </sc-if>
+    <nav class="vx-fmts nr-nav" aria-label="Rubriques BE+">
+      <sc-for list="{{newsRubChips}}" as="c" hint-placeholder-count="6"><button type="button" class="vx-chip {{c.cls}}" aria-pressed="{{c.on}}" onClick="{{c.go}}">{{c.label}}<small>{{c.n}}</small></button></sc-for>
+    </nav>
     <div style="display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; margin-bottom: 1.25rem">
       <label style="display: flex; align-items: center; gap: .6rem; border: 1.5px solid var(--line-2); border-radius: 0; padding: 0 .9rem; min-height: 48px; flex: 1 1 280px; max-width: 420px">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
@@ -7220,18 +7328,112 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
       </sc-for>
       <span style="margin-left: auto; align-self: center; font-size: 14px; color: var(--muted)">{{countLabel}}</span>
     </div>
-    <div class="grid3">
-      <sc-for list="{{newsArticles}}" as="a" hint-placeholder-count="6">
-        <div class="card">
-          <button type="button" class="hit" onClick="{{a.open}}">
-            <div style="position: relative; aspect-ratio: 3 / 2; overflow: hidden; background: var(--surface-2)"><img class="zimg" src="{{a.img}}" alt="{{a.alt}}">
-              <sc-if value="{{a.premium}}" hint-placeholder-val="{{ true }}"><span class="cond" style="position: absolute; bottom: 12px; left: 12px; font-size: 12px; background: var(--inv-bg); color: var(--gold-on-inv); padding: .3rem .55rem">Premium</span></sc-if></div>
-            <div style="padding: 1.2rem 1.3rem 1.4rem; display: flex; flex-direction: column; gap: .5rem"><div class="cond" style="font-size: 14px; color: var(--gold-text)">{{a.tag}} · <span style="color: var(--muted)">{{a.date}} · {{a.read}}</span></div><div class="ttl" style="font-size: 24px">{{a.title}}</div><p style="margin: 0; font-size: 14.5px; line-height: 1.55; color: var(--text-2)">{{a.dek}}</p></div>
-          </button>
-          <button type="button" class="mark" onClick="{{a.toggleSave}}" aria-label="{{a.saveLabel}}" style="color: {{a.saveColor}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="{{a.saveFill}}" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"></path></svg></button>
-        </div>
-      </sc-for>
-    </div>
+    <!-- Rubriques BE+ : une rangée par rubrique, chacune avec son format de carte (CB_ARTICLE_RUBRIQUES dans js/app.js) -->
+    <sc-for list="{{newsRows}}" as="r" hint-placeholder-count="2">
+      <section class="nr-rang {{r.cls}}" aria-label="{{r.titre}}">
+        <div class="nr-h"><div><h2 class="nr-ht">{{r.titre}}</h2><p class="nr-ha">{{r.accroche}}</p></div><sc-if value="{{r.hasVoir}}" hint-placeholder-val="{{ true }}"><button type="button" class="vx-voir" onClick="{{r.voir}}">Tout voir ({{r.n}}) →</button></sc-if></div>
+        <sc-if value="{{r.isMatch}}" hint-placeholder-val="{{ false }}">
+          <div class="nr-grid nr-g3">
+            <sc-for list="{{r.items}}" as="a" hint-placeholder-count="2">
+              <div class="card nr-match"><button type="button" class="hit" onClick="{{a.open}}">
+                <span class="nr-img"><img class="zimg" src="{{a.img}}" alt="{{a.alt}}" loading="lazy"><sc-if value="{{a.premium}}" hint-placeholder-val="{{ false }}"><span class="nr-prem">Premium</span></sc-if></span>
+                <sc-if value="{{a.hasScore}}" hint-placeholder-val="{{ true }}"><span class="nr-sc" role="img" aria-label="{{a.score.label}}"><b aria-hidden="true">{{a.score.dom}}</b><strong aria-hidden="true">{{a.score.val}}</strong><b aria-hidden="true">{{a.score.ext}}</b></span></sc-if>
+                <span class="nr-txt"><span class="nr-k">{{a.tag}} · {{a.sport}}</span><span class="nr-t">{{a.title}}</span><span class="nr-meta">{{a.date}} · {{a.read}}</span></span></button><button type="button" class="mark" onClick="{{a.toggleSave}}" aria-label="{{a.saveLabel}}" style="color: {{a.saveColor}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="{{a.saveFill}}" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"></path></svg></button></div>
+            </sc-for>
+          </div>
+        </sc-if>
+        <sc-if value="{{r.isPortrait}}" hint-placeholder-val="{{ false }}">
+          <div class="nr-grid nr-g4">
+            <sc-for list="{{r.items}}" as="a" hint-placeholder-count="2">
+              <div class="card nr-portrait"><button type="button" class="hit" onClick="{{a.open}}">
+                <span class="nr-img"><img class="zimg" src="{{a.img}}" alt="{{a.alt}}" loading="lazy"><sc-if value="{{a.premium}}" hint-placeholder-val="{{ false }}"><span class="nr-prem">Premium</span></sc-if><span class="nr-veil"></span>
+                <span class="nr-over"><span class="nr-k">{{a.sport}} · {{a.tag}}</span><span class="nr-t">{{a.title}}</span><sc-if value="{{a.hasQuote}}" hint-placeholder-val="{{ true }}"><span class="nr-q">« {{a.quote}} »</span></sc-if></span></span></button><button type="button" class="mark" onClick="{{a.toggleSave}}" aria-label="{{a.saveLabel}}" style="color: {{a.saveColor}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="{{a.saveFill}}" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"></path></svg></button></div>
+            </sc-for>
+          </div>
+        </sc-if>
+        <sc-if value="{{r.isInterview}}" hint-placeholder-val="{{ false }}">
+          <div class="nr-grid nr-g2">
+            <sc-for list="{{r.items}}" as="a" hint-placeholder-count="2">
+              <div class="card nr-itw"><button type="button" class="hit" onClick="{{a.open}}">
+                <span class="nr-img"><img class="zimg" src="{{a.img}}" alt="{{a.alt}}" loading="lazy"><sc-if value="{{a.premium}}" hint-placeholder-val="{{ false }}"><span class="nr-prem">Premium</span></sc-if></span>
+                <span class="nr-txt"><span class="nr-guil" aria-hidden="true">«</span><span class="nr-k">Face à face · {{a.sport}}</span><span class="nr-t">{{a.title}}</span><span class="nr-qst">{{a.question}}</span><span class="nr-meta">{{a.date}} · {{a.read}}</span></span></button><button type="button" class="mark" onClick="{{a.toggleSave}}" aria-label="{{a.saveLabel}}" style="color: {{a.saveColor}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="{{a.saveFill}}" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"></path></svg></button></div>
+            </sc-for>
+          </div>
+        </sc-if>
+        <sc-if value="{{r.isAnalyse}}" hint-placeholder-val="{{ false }}">
+          <div class="nr-grid nr-g3">
+            <sc-for list="{{r.items}}" as="a" hint-placeholder-count="2">
+              <div class="card nr-data"><button type="button" class="hit" onClick="{{a.open}}">
+                <span class="nr-img"><img class="zimg" src="{{a.img}}" alt="{{a.alt}}" loading="lazy"><sc-if value="{{a.premium}}" hint-placeholder-val="{{ false }}"><span class="nr-prem">Premium</span></sc-if><span class="nr-grille" aria-hidden="true"></span></span>
+                <span class="nr-txt"><span class="nr-k">Banc tactique · {{a.sport}}</span><span class="nr-t">{{a.title}}</span>
+                <sc-if value="{{a.hasPts}}" hint-placeholder-val="{{ true }}"><span class="nr-pts"><sc-for list="{{a.pts}}" as="pt" hint-placeholder-count="2"><span>{{pt.t}}</span></sc-for></span></sc-if>
+                <sc-if value="{{a.noPts}}" hint-placeholder-val="{{ false }}"><span class="nr-d">{{a.dek}}</span></sc-if><span class="nr-meta">{{a.date}} · {{a.read}}</span></span></button><button type="button" class="mark" onClick="{{a.toggleSave}}" aria-label="{{a.saveLabel}}" style="color: {{a.saveColor}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="{{a.saveFill}}" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"></path></svg></button></div>
+            </sc-for>
+          </div>
+        </sc-if>
+        <sc-if value="{{r.isCoulisses}}" hint-placeholder-val="{{ false }}">
+          <div class="nr-grid nr-g2">
+            <sc-for list="{{r.items}}" as="a" hint-placeholder-count="2">
+              <div class="card nr-inside"><button type="button" class="hit" onClick="{{a.open}}">
+                <span class="nr-film"><span class="nr-img"><img class="zimg" src="{{a.img}}" alt="{{a.alt}}" loading="lazy"><sc-if value="{{a.premium}}" hint-placeholder-val="{{ false }}"><span class="nr-prem">Premium</span></sc-if></span></span>
+                <span class="nr-txt"><span class="nr-k">Inside vestiaire · {{a.tag}}</span><span class="nr-t">{{a.title}}</span><span class="nr-d">{{a.dek}}</span><span class="nr-meta">{{a.date}} · {{a.read}}</span></span></button><button type="button" class="mark" onClick="{{a.toggleSave}}" aria-label="{{a.saveLabel}}" style="color: {{a.saveColor}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="{{a.saveFill}}" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"></path></svg></button></div>
+            </sc-for>
+          </div>
+        </sc-if>
+        <sc-if value="{{r.isHistoire}}" hint-placeholder-val="{{ false }}">
+          <div class="nr-grid nr-g3">
+            <sc-for list="{{r.items}}" as="a" hint-placeholder-count="2">
+              <div class="card nr-hist"><button type="button" class="hit" onClick="{{a.open}}">
+                <span class="nr-img"><img class="zimg" src="{{a.img}}" alt="{{a.alt}}" loading="lazy"><sc-if value="{{a.premium}}" hint-placeholder-val="{{ false }}"><span class="nr-prem">Premium</span></sc-if></span>
+                <span class="nr-txt"><span class="nr-k">La petite histoire · {{a.sport}}</span><span class="nr-t">{{a.title}}</span><span class="nr-d">{{a.dek}}</span><span class="nr-meta">{{a.date}} · {{a.read}}</span></span></button><button type="button" class="mark" onClick="{{a.toggleSave}}" aria-label="{{a.saveLabel}}" style="color: {{a.saveColor}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="{{a.saveFill}}" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"></path></svg></button></div>
+            </sc-for>
+          </div>
+        </sc-if>
+        <sc-if value="{{r.isMagazine}}" hint-placeholder-val="{{ false }}">
+          <div class="nr-grid nr-g2">
+            <sc-for list="{{r.items}}" as="a" hint-placeholder-count="2">
+              <div class="card nr-mag"><button type="button" class="hit" onClick="{{a.open}}">
+                <span class="nr-img"><img class="zimg" src="{{a.img}}" alt="{{a.alt}}" loading="lazy"><span class="nr-veil"></span>
+                <span class="nr-cover"><span class="nr-mast">Le magazine <i>BE+</i></span><span class="nr-cover-d">{{a.date}}</span></span><sc-if value="{{a.premium}}" hint-placeholder-val="{{ false }}"><span class="nr-prem">Premium</span></sc-if>
+                <span class="nr-over"><span class="nr-t">{{a.title}}</span><span class="nr-d">{{a.dek}}</span><span class="nr-cta">Lire le magazine →</span></span></span></button><button type="button" class="mark" onClick="{{a.toggleSave}}" aria-label="{{a.saveLabel}}" style="color: {{a.saveColor}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="{{a.saveFill}}" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"></path></svg></button></div>
+            </sc-for>
+          </div>
+        </sc-if>
+        <sc-if value="{{r.isTribune}}" hint-placeholder-val="{{ false }}">
+          <div class="nr-grid nr-g2">
+            <sc-for list="{{r.items}}" as="a" hint-placeholder-count="2">
+              <div class="card nr-trib"><button type="button" class="hit" onClick="{{a.open}}">
+                <span class="nr-txt"><span class="nr-k">La tribune · {{a.sport}}</span><span class="nr-t">{{a.title}}</span><span class="nr-d">{{a.dek}}</span><span class="nr-sign">Par {{a.auteur}} · {{a.date}}</span></span><sc-if value="{{a.premium}}" hint-placeholder-val="{{ false }}"><span class="nr-prem">Premium</span></sc-if></button><button type="button" class="mark" onClick="{{a.toggleSave}}" aria-label="{{a.saveLabel}}" style="color: {{a.saveColor}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="{{a.saveFill}}" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"></path></svg></button></div>
+            </sc-for>
+          </div>
+        </sc-if>
+        <sc-if value="{{r.isFil}}" hint-placeholder-val="{{ false }}">
+          <div class="nr-grid nr-fil">
+            <sc-for list="{{r.items}}" as="a" hint-placeholder-count="2">
+              <div class="nr-ligne"><button type="button" class="hit" onClick="{{a.open}}"><span class="nr-cal"><b>{{a.jour}}</b><small>{{a.mois}}</small></span>
+                <span class="nr-txt"><span class="nr-k">{{a.tag}} · {{a.sport}}</span><span class="nr-t">{{a.title}}</span></span><sc-if value="{{a.premium}}" hint-placeholder-val="{{ false }}"><span class="nr-prem">Premium</span></sc-if><span class="nr-fl" aria-hidden="true">→</span></button></div>
+            </sc-for>
+          </div>
+        </sc-if>
+        <sc-if value="{{r.isRecits}}" hint-placeholder-val="{{ false }}">
+          <div class="nr-grid grid3">
+            <sc-for list="{{r.items}}" as="a" hint-placeholder-count="2">
+              <div class="card">
+                <button type="button" class="hit" onClick="{{a.open}}">
+                  <div style="position: relative; aspect-ratio: 3 / 2; overflow: hidden; background: var(--surface-2)"><img class="zimg" src="{{a.img}}" alt="{{a.alt}}" loading="lazy">
+                    <sc-if value="{{a.premium}}" hint-placeholder-val="{{ true }}"><span class="cond" style="position: absolute; bottom: 12px; left: 12px; font-size: 12px; background: var(--inv-bg); color: var(--gold-on-inv); padding: .3rem .55rem">Premium</span></sc-if></div>
+                  <div style="padding: 1.2rem 1.3rem 1.4rem; display: flex; flex-direction: column; gap: .5rem"><div class="cond" style="font-size: 14px; color: var(--gold-text)">{{a.tag}} · <span style="color: var(--muted)">{{a.date}} · {{a.read}}</span></div><div class="ttl" style="font-size: 24px">{{a.title}}</div><p style="margin: 0; font-size: 14.5px; line-height: 1.55; color: var(--text-2)">{{a.dek}}</p></div>
+                </button>
+                <button type="button" class="mark" onClick="{{a.toggleSave}}" aria-label="{{a.saveLabel}}" style="color: {{a.saveColor}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="{{a.saveFill}}" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"></path></svg></button>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
+      </section>
+    </sc-for>
+    <sc-if value="{{newsRubVide}}" hint-placeholder-val="{{ false }}">
+      <div class="nr-vide"><div class="nr-ht">{{newsRubCur.titre}}</div><p class="nr-ha">{{newsRubCur.accroche}}</p><p style="margin: .4rem 0 1.1rem; color: var(--text-2)">Aucun article de cette rubrique ne correspond à vos filtres pour le moment.</p><div style="display: flex; gap: .6rem; justify-content: center; flex-wrap: wrap"><button type="button" class="btn btn-dark" onClick="{{resetNews}}">Voir toutes les rubriques</button><button type="button" class="btn btn-ghost" onClick="{{proposeTopic}}">Proposer un sujet</button></div></div>
+    </sc-if>
     <sc-if value="{{newsEmpty}}" hint-placeholder-val="{{ false }}">
       <div style="border: 1.5px dashed var(--line-2); border-radius: 0; padding: 3rem 1.5rem; text-align: center">
         <div class="ttl" style="font-size: 28px; margin-bottom: .5rem">Aucun article ne correspond</div>

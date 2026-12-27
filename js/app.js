@@ -126,6 +126,48 @@ function cbVideoFormat(v) {
   const g = CB_VIDEO_FORMATS.find((x) => x.mots.test(String((v && v.tag) || ''))) || CB_VIDEO_FORMATS.find((x) => x.mots.test(txt));
   return g ? g.id : 'Autres vidéos';
 }
+// Rubriques BE+ de la page Actualités : chaque rubrique a son format de carte (feuille de match, carte joueur, face à face, data…).
+// L'article choisit sa rubrique avec le champ « categorie » (admin › Articles › Rubrique BE+) ; vide = automatique d'après le format, l'étiquette et le titre.
+const CB_ARTICLE_RUBRIQUES = [
+  { id: 'match', label: 'Le Match', court: 'Le Match', accroche: 'Le score, le film, les visages du match.', formats: ['compte-rendu'], mots: /résultat|resultat|compte[ -]rendu|journée|coupe|derby|victoire|défaite|nul\b|s'impose|renverse|\d+\s?[–-]\s?\d+/i },
+  { id: 'portrait', label: 'Portraits', court: 'Portraits', accroche: 'Une personne, un parcours, ce qui la fait avancer.', formats: ['portrait'], mots: /portrait|parcours|destin|itinéraire|le jour où/i },
+  { id: 'interview', label: 'Face à face', court: 'Face à face', accroche: 'Les questions qu’on se pose, les réponses de ceux qui le vivent.', formats: ['interview'], mots: /interview|entretien|questions? à|face à face|«\s*j/i },
+  { id: 'analyse', label: 'Banc tactique', court: 'Banc tactique', accroche: 'Les chiffres, les schémas, ce qui a fait la différence.', formats: ['analyse'], mots: /tactique|analyse|stat|chiffre|data|décryptage|décrypt|en chiffres|schéma|pressing/i },
+  { id: 'coulisses', label: 'Inside vestiaire', court: 'Inside', accroche: 'Côté coulisses : ce qu’on ne voit pas depuis la tribune.', formats: ['coulisses', 'reportage'], mots: /vestiaire|coulisse|inside|immersion|reportage|dans les pas|une journée avec|backstage/i },
+  { id: 'histoire', label: 'La petite histoire locale', court: 'Petite histoire', accroche: 'Les archives, les lieux et la mémoire du sport d’ici.', formats: ['histoire'], mots: /histoire|archive|mémoire|patrimoine|il y a \d+ ans|souvenir|autrefois|légende/i },
+  { id: 'magazine', label: 'Le magazine', court: 'Le magazine', accroche: 'Une semaine, une histoire : le rendez-vous du dimanche.', formats: ['magazine'], mots: /magazine|la semaine|récap|recap|hebdo/i },
+  { id: 'tribune', label: 'La tribune', court: 'Tribune', accroche: 'Un point de vue signé, pour faire avancer le sport local.', formats: ['tribune'], mots: /tribune|édito|edito|point de vue|opinion|billet/i },
+  { id: 'fil', label: 'Le fil', court: 'Le fil', accroche: 'Les brèves et les rendez-vous, en une ligne.', formats: ['breve', 'agenda'], mots: /brève|breve|agenda|annonce|rendez-vous|inscriptions?|en bref/i },
+  { id: 'recits', label: 'Récits', court: 'Récits', accroche: 'Les histoires du terrain, racontées par la rédaction.', formats: ['article', 'vierge'], mots: null }
+];
+try { window.CB_ARTICLE_RUBRIQUES = CB_ARTICLE_RUBRIQUES; } catch (e) {}
+function cbRubrique(a) {
+  const R = CB_ARTICLE_RUBRIQUES, low = (x) => String(x || '').trim().toLowerCase();
+  const c = low(a && (a.categorie || a.rubrique));
+  if (c) { const m = R.find((x) => x.id === c || low(x.label) === c || low(x.court) === c); if (m) return m; }
+  const f = low(a && a.format);
+  const byF = f && R.find((x) => x.formats.indexOf(f) >= 0 && x.id !== 'recits'); if (byF) return byF;
+  const tag = String((a && a.tag) || ''), txt = [tag, a && a.title].join(' ');
+  return R.find((x) => x.mots && x.mots.test(tag)) || R.find((x) => x.mots && x.id !== 'match' && x.mots.test(txt)) || R.find((x) => x.id === 'match' && x.mots.test(txt)) || R[R.length - 1];
+}
+// Éléments propres à chaque format de carte, lus dans le texte de l'article (rien n'est inventé : absent = carte classique)
+function cbRubriqueDetails(a) {
+  const body = String((a && a.body) || ''), lines = body.split('\n').map((l) => l.trim());
+  const clean = (t) => String(t || '').replace(/\*\*/g, '').replace(/^[«"“]\s*|\s*[»"”]$/g, '').trim();
+  let score = null;
+  const fi = lines.findIndex((l) => /^##\s+la fiche du match/i.test(l));
+  const cand = (fi >= 0 ? lines.slice(fi + 1, fi + 4) : []).concat(lines.slice(0, 12), [String((a && a.title) || '')]);
+  for (const l of cand) {
+    const m = /^(?:[-•]\s*)?([^\d\n()]{2,40}?)\s+(\d{1,3})\s?[–-]\s?(\d{1,3})\s+([^\d\n(.,:;]{2,40})/.exec(l.replace(/^#+\s*/, ''));
+    if (m) { score = { dom: m[1].trim(), val: m[2] + ' – ' + m[3], ext: m[4].trim(), label: m[1].trim() + ' ' + m[2] + ' – ' + m[3] + ' ' + m[4].trim() }; break; }
+  }
+  const q = lines.find((l) => /^>\s*\S/.test(l));
+  let quote = q ? clean(q.replace(/^>\s*/, '')) : '';
+  quote = quote.replace(/\s*[»"”],?\s.*$/, '').replace(/^[«"“]\s*/, '');
+  if (quote.length > 170) quote = quote.slice(0, 167).replace(/\s+\S*$/, '') + '…';
+  const qu = lines.find((l) => /^##\s+.+\?\s*$/.test(l));
+  return { score, quote, question: qu ? clean(qu.replace(/^##\s+/, '')) : '' };
+}
 const CB_TITLES = { home: '', recap: 'Le récap du lundi', vestiaire: 'Le Vestiaire', jeux: 'Jeux', bibliotheque: 'La Bibliothèque', avis: 'Vos avis sur BE+', podcast: 'Le podcast', trophees: 'Les Trophées BE+', news: 'Actualités', live: 'Le Terrain', videos: 'Vidéos', disciplines: 'Clubs et disciplines', handisport: 'Handisport et sport adapté', clubs: 'Clubs', players: 'Joueurs', map: 'Autour de moi', offers: 'Abonnements', shop: 'Boutique', culture: 'Les Échappées', clubhouse: 'Club House', carte: 'Ma carte membre', meteo: 'Météo', partners: 'Partenaires', olisto: 'OlistO', about: 'À propos', work: 'Travailler avec Casa Besports', contact: 'Contact', legal: 'Informations légales', account: 'Mon espace', private: 'Mon quotidien', verifier: 'Vérification', app: 'Application', cv: 'Mon CV' };
 // Ma carte : utiliser l’icône du Café du Théâtre si son image de partage est indisponible.
 const cbCafeIcon = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAADw0lEQVR4nO2bTU8TQRjH/0tL62IrdAsqW5GUEtGERg9KjNGEcBE9GD3JVc5+B/0CevUzaLzgycDBRNSDKRdiMZg2EpJdKZbXVrcsKXgoFfal7Uy3u510+0v2sDs7+zwz88z/mX3jrl67+RzAM7iUjmY70Gxc3wFejuOa7UNTaUeA2yPAa6XycCTYKD8sI2X/QtkrUtfzAnQREOnlMTkmIj7UQ23MblJSDu+/ykhJeeI6HlG8OM5xGOc4oNZ2oa8LTx+NINLXZWMz6kc448fYlV5s5VTIG0rN9nAcpQhO34+B93vs8r9hPLw9ACHoIzqXWARjYtD0olJWQUGln3uNRAzzmoHh/R7Eh0L4uLhesy6xCA5HAoZjL958h5RVSC9hK9P3hjAaPdal4UiAqAM6SiJIsmlJy3lI2QJhXfs3/UDwfi9RvQ4SoeA4GMI8JgYwdlkgqmv3Fj7jQzyqzUrKXpGoLnEaTMl/DMemJgYxNTFIVL/MZk5FWs5j5rNkyNuj0W7cvX4eYi9PdU0z0nIeJG3zki4Ef20oSMt5xESjFtAgBH0QRgQAwOsPq/+Px8QAnkxGLV27jKIWkVjeBEnbqNLgzBcJWzm1Xr80jEa7q+7Xi6IW8epdCgphZqJaCcrZAl6+/YE78T7cGAkhRJhrzeB9Hpy0LYYrh30pnEvprdJ5ilpE8ucOZhMZbOZUkLaLeAqUKahFzC2sYW5hDQCqTonNo2iJiQE8uCUeNfqYWrbnFjKYX/xtOponc7+cVTTn0LSJ+l5AT9pEHPUklrcAAI/HB3QllW0nV3Yxm8hUPE/eKBBfqxrUEVAvSyu7hmMnbetXpJ++ZalGsl4ceyBCKkplyvPebpr6QKSabaf8aj8SsyqC1qhsOxT0N2zNUQ3HRNCMaraFYCe28w50AKsRoF8o2QWzEdAf5rG0mrPdB2ZF0KmBYWgKmPnhoilg5ocTvjEUAfWUW4eZCDApdXcElBpvv2+OZYF+4ZRTpqhwbArwfmNf17LdYlOANs1xNcobA8Mi2GIRYN4YF4kgCznfDMeeCJmv9Djicrtg9mbIqYhoiyCrabAFRZBNmBFB8zotFAErGf2rrFq4XATLX3DYDUO3w815JNYWQVbeDRrd4FpLBFmFmQiop7wRMBsBjr0YYTUNkpQ3AobSoFmZi6eAUzArgqWVoKsiQNvYgnrgiFVmI2Bv/7C1IuBcT2fV8vVt7ecw3act/dBGjGMdcCmi/dGqsH+g2z/U7A+e9dvuE2Dxv0Ea5pM7mE/u1F1uFwyJYHP4B7Pa2xCqREwqAAAAAElFTkSuQmCC';
@@ -288,7 +330,7 @@ class Component extends DCLogic {
     super(props);
     this.state = {
       view: 'home', hist: [], articleId: null, videoId: null, discId: null, clubId: null, playerId: null, productId: null,
-      q: '', cat: 'Tous', premiumOnly: false, savedOnly: false, clubSport: 'Tous', plRole: 'Tous', clubTab: 'articles',
+      q: '', cat: 'Tous', newsRub: '', premiumOnly: false, savedOnly: false, clubSport: 'Tous', plRole: 'Tous', clubTab: 'articles',
       city: 'Cherbourg', menuOpen: false, moreOpen: false, searchOpen: false, sq: '', an: {}, anFiche: null, anF: {}, pwShow: false, loginOpen: false, linkSent: false, mailCode: '', codeType: 'email', pwFailId: '', loginMode: 'password', pw: '', pw2: '', loginId: '', pwOpen: false, pwDone: false, resetSent: false, hasPassword: false, phone: '', smsCode: '', codeSent: false, authBusy: false,
       loggedIn: false, subs: { casab: false, gazette: null }, name: '', email: '', address: '', subject: '', profile: '', message: '', contactSent: false,
       formError: '', step: 1, period: 'mois', subPlan: 'casab', isGift: false, saved: [], follows: [], followPlayers: [], remind: false,
@@ -1284,6 +1326,7 @@ class Component extends DCLogic {
     const at = p.online && p.online.at;
     const out = Object.assign({}, base, { id: p.id, sport: p.sport, tag: p.tag, date: (base && base.date) || (at && typeof CasaRedac !== 'undefined' ? CasaRedac.fmtDate(at).replace(/ \d{4}$/, '') : ''), read: Math.max(1, Math.round(words / 200)) + ' min', premium: p.premium, img: p.img, alt: p.alt || p.title, title: p.title, dek: p.dek, clubs: p.clubs, points: base && base.points || this.sentences(this.textOf(p.body)).slice(0, 3), body: p.body, author: p.author, fromStudio: true, video: p.video && p.video.url ? p.video : null, related: p.related || [], publierLe: base && (base.publierLe || base.creeLe) || at, modifieLe: p.modifieLe || base && base.modifieLe });
     if (p.partage !== undefined) out.partage = p.partage;
+    if (p.categorie) out.categorie = p.categorie; if (p.format) out.format = p.format; // rubrique BE+ de la page Actualités
     if (base && window.CasaLang && window.CasaLang.lang === 'en') {
       ['title', 'dek', 'body', 'tag'].forEach((k) => { if (base[k + 'En']) out[k] = base[k + 'En']; });
     }
@@ -2620,6 +2663,27 @@ class Component extends DCLogic {
     const newsArticles = allA.filter((a) => (s.cat === 'Tous' || a.sport === s.cat) && (!s.premiumOnly || a.premium) && (!s.savedOnly || s.saved.indexOf(a.id) >= 0) &&
       (!q || norm(a.title + ' ' + a.dek + ' ' + a.tag + ' ' + a.sport + ' ' + a.clubs.map((c) => (clubById(c) || {}).name).join(' ')).includes(q)));
     const chips = cats.map((c) => Object.assign(pill(c === s.cat), { label: c, pick: () => this.setState({ cat: c }) }));
+    // Rubriques BE+ : une rangée par rubrique, chacune avec son format de carte (CB_ARTICLE_RUBRIQUES)
+    const rubSel = s.newsRub || '';
+    const rubOf = (a) => cbRubrique(a).id;
+    const rubCard = (a) => {
+      const R = cbRubrique(a), d = cbRubriqueDetails(a), pts = (a.points || []).filter((x) => x && String(x).trim()).slice(0, 2);
+      const dm = /^(\d{1,2})\s+(\S+)/.exec(String(a.date || ''));
+      return Object.assign({}, a, { rub: R.label, score: d.score, hasScore: !!d.score, noScore: !d.score, quote: d.quote, hasQuote: !!d.quote, question: d.question || a.dek, pts: pts.map((t) => ({ t })), hasPts: pts.length > 0, noPts: !pts.length,
+        jour: dm ? dm[1] : '', mois: dm ? dm[2].replace(/\.$/, '') : String(a.date || ''), hasImg: !!a.img, noImg: !a.img, auteur: a.author || 'La rédaction' });
+    };
+    const rubLay = (id) => ({ isMatch: id === 'match', isPortrait: id === 'portrait', isInterview: id === 'interview', isAnalyse: id === 'analyse', isCoulisses: id === 'coulisses', isHistoire: id === 'histoire', isMagazine: id === 'magazine', isTribune: id === 'tribune', isFil: id === 'fil', isRecits: id === 'recits' });
+    const rubMax = { magazine: 2, interview: 2, tribune: 2, coulisses: 2, portrait: 4, fil: 6 };
+    const newsRubs = CB_ARTICLE_RUBRIQUES.map((R) => {
+      const all = newsArticles.filter((a) => rubOf(a) === R.id), max = rubSel ? all.length : (rubMax[R.id] || 3);
+      return Object.assign({ id: R.id, titre: R.label, accroche: R.accroche, n: all.length, items: all.slice(0, max).map(rubCard), hasVoir: !rubSel && all.length > max, voir: () => this.setState({ newsRub: R.id }), cls: 'nr-' + R.id }, rubLay(R.id));
+    });
+    const rubCount = (id) => newsArticles.filter((a) => rubOf(a) === id).length;
+    const newsRubChips = [{ label: 'Tout', n: String(newsArticles.length), cls: !rubSel ? 'on' : '', on: String(!rubSel), go: () => this.setState({ newsRub: '' }) }]
+      .concat(CB_ARTICLE_RUBRIQUES.map((R) => { const n = rubCount(R.id); return { label: R.label, n: String(n), cls: (rubSel === R.id ? 'on' : '') + (n ? '' : ' vide'), on: String(rubSel === R.id), go: () => this.setState({ newsRub: rubSel === R.id ? '' : R.id }) }; }));
+    const rubCur = rubSel ? CB_ARTICLE_RUBRIQUES.find((R) => R.id === rubSel) : null;
+    const newsRows = newsRubs.filter((r) => (rubSel ? r.id === rubSel : r.n > 0));
+    const newsRubVide = !!rubCur && rubCount(rubSel) === 0;
     const feed = allA.filter((a) => a.clubs.some((c) => s.follows.indexOf(c) >= 0)).slice(0, 3);
 
     // ---------- article ----------
@@ -4645,7 +4709,7 @@ class Component extends DCLogic {
     Object.assign(TAB_ICONS, { live: 'M8 21h8 M12 17v4 M7 4h10v5a5 5 0 0 1-10 0z M7 6H4v1a3 3 0 0 0 3 3 M17 6h3v1a3 3 0 0 1-3 3', videos: 'M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20z M10 8l6 4-6 4z', clubs: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z', vestiaire: 'M9 11a4 4 0 1 0 0-8a4 4 0 1 0 0 8z M2 21v-1a6 6 0 0 1 12 0v1 M16 3.1a4 4 0 0 1 0 7.8 M22 21v-1a6 6 0 0 0-4-5.6' });
     const tabBar = [['live', 'Terrain'], ['news', 'Actus'], ['videos', 'Vidéos'], ['clubs', 'Clubs'], ['vestiaire', 'Vestiaire']].map(([id, label]) => { const on = activeSec === id || (id === 'home' && s.view === 'home'); return { label, ico: TAB_ICONS[id], sym: id === 'home', pic: id !== 'home', color: on ? 'var(--ink)' : 'var(--muted)', bar: on ? 'var(--acc)' : 'transparent', cur: on ? 'page' : 'false', go: () => this.go(id) }; });
     const V = s.view === 'disciplines' ? 'clubs' : s.view; // ancienne page Disciplines → Clubs
-    const n = newsArticles.length;
+    const n = rubSel ? rubCount(rubSel) : newsArticles.length;
     // ---------- réseau local (carte, commerces, espace club, administration) et profil membre (photo, CV, certification) ----------
     const rsCtx = { D, V, me, isAdmin, staffRole: s.role ? staffRole : '', role: s.role, posts, publishedArticles: ARTS, clubRoleId: s.role === 'club' ? s.clubRoleId : '', canReseau, canMR, canCertif, clubId: s.clubId, wkVilles: wk.villesWk,
       setPost: (id, patch, line) => this.setPost(id, patch, line), blocksOf: (b) => this.blocksOf(b), go: (v, x) => this.go(v, x) };
@@ -4748,8 +4812,8 @@ class Component extends DCLogic {
       remindLabel: s.reminders.indexOf('m-cfa-avranches') >= 0 ? 'Rappel activé ✓' : 'Me le rappeler', remindBg: s.reminders.indexOf('m-cfa-avranches') >= 0 ? 'var(--inv-bg)' : 'var(--surface)', remindFg: s.reminders.indexOf('m-cfa-avranches') >= 0 ? 'var(--on-inv)' : 'var(--ink)',
       hasFeed: feed.length > 0, feed,
       homeArticles: homeOrder.slice(0, 3), homeProducts, videos, vidFmt, lpVideos, hasVideosAll: D.videos.length > 3, videosVide: lpVideos.active && !videos.length, noVideos: !D.videos.length, cityDots,
-      q: s.q, onQ: (e) => this.setState({ q: e.target.value }), chips, newsArticles, newsEmpty: n === 0, countLabel: n + (n > 1 ? ' articles' : ' article'),
-      resetNews: () => this.setState({ q: '', cat: 'Tous', premiumOnly: false, savedOnly: false }),
+      q: s.q, onQ: (e) => this.setState({ q: e.target.value }), chips, newsArticles, newsRows, newsRubChips, newsRubVide, newsRubCur: rubCur ? { titre: rubCur.label, accroche: rubCur.accroche } : { titre: '', accroche: '' }, newsEmpty: n === 0 && !newsRubVide, countLabel: n + (n > 1 ? ' articles' : ' article'),
+      resetNews: () => this.setState({ q: '', cat: 'Tous', premiumOnly: false, savedOnly: false, newsRub: '' }),
       // Administrateur : importer des articles (Word, PDF, page web, tableur, photos, JSON) depuis la page Actualités, comme dans la boutique
       newsAdmin: s.role === 'admin' && !!window.CasaAdmin,
       newsImport: () => { if (window.CasaAdmin && window.CasaAdmin.importerArticles) window.CasaAdmin.importerArticles(); },

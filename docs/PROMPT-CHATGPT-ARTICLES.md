@@ -115,6 +115,7 @@ Livre **un fichier .json téléchargeable** que l'import du site lit sans retouc
       "dek": "Chapeau de 2 à 3 phrases (150 à 250 signes) qui donne envie et ne répète pas le titre.",
       "sport": "Football",
       "tag": "Régional 3",
+      "categorie": "match",
       "date": "24 déc.",
       "premium": false,
       "author": "La rédaction",
@@ -149,6 +150,8 @@ Livre **un fichier .json téléchargeable** que l'import du site lit sans retouc
   ]
 }
 ```
+
+**Rubrique BE+ (`categorie`)** : range l'article dans une rubrique de la page Actualités, chacune avec sa carte. Valeurs : `match` (Le Match : compte rendu, la carte affiche le score lu dans la ligne « Équipe A 2 – 1 Équipe B »), `portrait` (Portraits : carte verticale avec la première citation « > »), `interview` (Face à face : la première question « ## …? »), `analyse` (Banc tactique : carte data avec les 2 premiers `points`), `coulisses` (Inside vestiaire), `histoire` (La petite histoire locale), `magazine` (Le magazine), `tribune` (La tribune), `fil` (Le fil : brèves et agenda), `recits` (Récits). Sans `categorie`, le site choisit d'après le format, l'étiquette et le titre.
 
 - `body` : une ligne par bloc. `## ` intertitre, `> ` citation, `- ` liste, `![légende](adresse)` photo, `![titre](graphique:N)` et `![titre](tableau:N)` (N commence à 1), un lien YouTube seul sur sa ligne pour une vidéo. Pas de gras : le site ne l'affiche pas.
 - Graphiques **en chiffres, jamais en image** : `barres`, `barresH`, `courbe`, `anneau`. Le site les dessine aux couleurs BE+ et les rend interactifs.

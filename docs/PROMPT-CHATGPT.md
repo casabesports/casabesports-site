@@ -29,6 +29,7 @@ Tu prépares des contenus pour **BE+ (Casa Besports)**, un média sportif indép
       "dek": "Chapeau de deux ou trois phrases.",
       "sport": "Football",
       "tag": "Régional 1",
+      "categorie": "analyse",
       "date": "23 déc.",
       "premium": false,
       "author": "La rédaction",
@@ -61,6 +62,8 @@ Tu prépares des contenus pour **BE+ (Casa Besports)**, un média sportif indép
   ]
 }
 ```
+
+**Rubrique BE+ (`categorie`)** : range l'article dans une rubrique de la page Actualités, chacune avec sa carte. Valeurs : `match` (Le Match : compte rendu, la carte affiche le score lu dans la ligne « Équipe A 2 – 1 Équipe B »), `portrait` (Portraits : carte verticale avec la première citation « > »), `interview` (Face à face : la première question « ## …? »), `analyse` (Banc tactique : carte data avec les 2 premiers `points`), `coulisses` (Inside vestiaire), `histoire` (La petite histoire locale), `magazine` (Le magazine), `tribune` (La tribune), `fil` (Le fil : brèves et agenda), `recits` (Récits). Sans `categorie`, le site choisit d'après le format, l'étiquette et le titre.
 
 Règles du champ `body` (une ligne par bloc) :
 - `## ` pour un intertitre, `> ` pour une citation, `- ` pour une liste ;
