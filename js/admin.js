@@ -1204,7 +1204,7 @@
     ['site', 'Le site', ['content', 'img', 'direct', 'diapos']],
     ['sport', 'Le sport', ['terrain', 'sport', 'effectifs']],
     ['membres', 'Membres', ['subs', 'carnet', 'amb', 'cloud']],
-    ['parts', 'Partenaires et ventes', ['parts', 'clics', 'eco', 'intl']],
+    ['parts', 'Partenaires et ventes', ['parts', 'clics', 'stats', 'eco', 'intl']],
     ['outils', 'Outils et réglages', ['agents', 'team', 'help']]
   ];
   var FAM_KEY = 'cba-familles-repliees';
