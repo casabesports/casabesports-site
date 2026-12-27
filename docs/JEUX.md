@@ -2,6 +2,8 @@
 
 Adresse : `#/jeux` (menu ☰ › Au quotidien › Jeux, et page L'application).
 
+**Présentation (décembre 2026)** : en-tête « Les jeux BE+ » avec la cagnotte de points à droite (toucher = Mes cartes), quatre onglets en tuiles avec picto (sur téléphone : picto + nom court, sur une ligne). Fond uni sous les jeux pour que tout reste lisible. Pendant une partie (quiz, chacun son téléphone, Grille à deux), la page passe en **mode concentré** : l'en-tête et les onglets se replient, une barre fine « ✕ Quitter » reste en haut. Sur téléphone, le bouton « C'est parti » reste collé au-dessus de la barre du bas, et une petite vibration confirme une bonne réponse (deux pour un raté). Animations légères, coupées si le téléphone demande moins d'animations.
+
 ## 1. Le quiz du bus
 
 Culture sport internationale, pensée pour les trajets en bus entre coéquipiers.
