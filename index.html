@@ -5437,6 +5437,10 @@ img, video, canvas, svg { max-width: 100%; }
 .bib-chip.is-on span { color: var(--bib-or); }
 .bib-q { flex: 1 1 220px; max-width: 320px; min-height: 42px; padding: .5rem .8rem; border: 1px solid var(--line-2); background: var(--surface); color: var(--text); font: 500 15px/1.2 inherit; border-radius: 0; }
 .bib-grille { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 1.4rem 1.1rem; }
+/* Fiche ouverte dans la grille : toute la largeur, sous la rangée du livre touché (dense : les livres suivants comblent la rangée) */
+.bib-grille { grid-auto-flow: row dense; }
+.bib-li-fiche { grid-column: 1 / -1; }
+.bib-li-fiche .bib-fiche { margin: 0; scroll-margin: 90px 0 24px; }
 .bib-carte { display: flex; flex-direction: column; align-items: flex-start; gap: .35rem; width: 100%; padding: 0; border: 0; background: none; color: var(--text); text-align: left; cursor: pointer; font-family: inherit; }
 .bib-couv { position: relative; display: block; width: 100%; aspect-ratio: 2 / 3; overflow: hidden; background: var(--bib-nuit); box-shadow: 0 12px 26px -16px rgba(16,40,58,.75); transition: transform .2s ease, box-shadow .2s ease; }
 .bib-couv img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -6024,6 +6028,12 @@ img, video, canvas, svg { max-width: 100%; }
 .vs-d-n { font: 800 22px/1.05 var(--bn-font, sans-serif); }
 .vs-d-m { font: 700 10.5px/1 'Barlow Condensed', sans-serif; letter-spacing: .08em; }
 .vs-ev-b { display: flex; flex-direction: column; gap: .25rem; min-width: 0; }
+/* « Modifier » : le formulaire s'ouvre sous la séance (sur téléphone, il reprend toute la largeur, sous la date) */
+.vs-ev.is-edit { scroll-margin: 90px 0 24px; }
+.vs-ev.is-edit .vs-ev-b > .vs-form { margin: .5rem 0 .2rem; border-left: 3px solid var(--gold, #f2b33d); }
+@media (max-width: 600px) { .vs-ev.is-edit .vs-ev-b > .vs-form { margin-left: calc(-58px - .8rem); } }
+/* Formulaires et fiches ouverts sur place (js/sur-place.js) */
+.sur-place { scroll-margin: 90px 0 24px; }
 .vs-ev-top { display: flex; flex-wrap: wrap; gap: .35rem .5rem; align-items: center; }
 .vs-tag { display: inline-block; font: 800 10.5px/1 var(--bn-font, sans-serif); text-transform: uppercase; letter-spacing: .06em; padding: .3rem .4rem .22rem; background: var(--surface-2); color: var(--ink); }
 .vs-t-match { background: var(--sun, #f2b33d); color: #10283a; }
@@ -7749,7 +7759,8 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
               </sc-if>
             </div>
           </sc-if>
-          <sc-if value="{{vs.evForm.open}}" hint-placeholder-val="{{ false }}">
+          <!-- Formulaire du planning : « + Ajouter » l’ouvre ici, « Modifier » l’ouvre sous la séance cliquée (sc-use plus bas) -->
+          <sc-def name="vs-ev-form">
             <div class="vs-form" id="vs-ev-form">
               <span class="vs-k is-wide" style="color: var(--gold-text)">{{vs.evForm.titreForm}}</span>
               <label class="lbl">Type<x-select class="field" value="{{vs.evForm.type}}" onChange="{{vs.evForm.onType}}"><sc-for list="{{vs.evForm.typeOpts}}" as="o" hint-placeholder-count="3"><x-option value="{{o.v}}">{{o.l}}</x-option></sc-for></x-select></label>
@@ -7769,7 +7780,8 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
               <sc-if value="{{vs.evForm.hasErr}}" hint-placeholder-val="{{ false }}"><p class="vs-err is-wide">{{vs.evForm.err}}</p></sc-if>
               <div class="is-wide" style="display: flex; gap: .5rem; flex-wrap: wrap"><button type="button" class="btn btn-gold" onClick="{{vs.evForm.save}}" disabled="{{vs.evForm.busy}}">{{vs.evForm.saveLabel}}</button><button type="button" class="btn btn-ghost" onClick="{{vs.evForm.toggle}}">Fermer</button></div>
             </div>
-          </sc-if>
+                    </sc-def>
+          <sc-if value="{{vs.evForm.atTop}}" hint-placeholder-val="{{ false }}"><sc-use name="vs-ev-form"></sc-use></sc-if>
           <sc-if value="{{vs.loading}}" hint-placeholder-val="{{ false }}"><p class="vs-vide">Chargement…</p></sc-if>
           <sc-if value="{{vs.hasMatchs}}" hint-placeholder-val="{{ false }}"><p class="vs-legende"><span><span class="vs-lieu-ico is-dom"><svg class="vs-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"></path><path d="M5.5 9.5V20h13V9.5"></path><path d="M10 20v-5.5h4V20"></path></svg></span>À domicile</span><span><span class="vs-lieu-ico is-ext"><svg class="vs-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3.5" width="16" height="13" rx="2"></rect><path d="M4 10.5h16M8 16.5V20M16 16.5V20"></path><circle cx="8" cy="13.5" r=".9" fill="currentColor"></circle><circle cx="16" cy="13.5" r=".9" fill="currentColor"></circle></svg></span>En déplacement</span></p></sc-if>
           <sc-for list="{{vs.jours}}" as="j" hint-placeholder-count="2">
@@ -7790,6 +7802,7 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
                     <sc-if value="{{e.canList}}" hint-placeholder-val="{{ false }}"><button type="button" class="vs-lnk" aria-expanded="{{e.listOpen}}" onClick="{{e.toggleList}}">{{e.listLabel}}</button></sc-if>
                     <sc-if value="{{e.isStaff}}" hint-placeholder-val="{{ false }}"><button type="button" class="vs-lnk" onClick="{{e.edit}}">Modifier</button><button type="button" class="vs-lnk" onClick="{{e.annuler}}">{{e.annulerLabel}}</button><button type="button" class="vs-lnk is-danger" onClick="{{e.suppr}}">Supprimer</button></sc-if>
                   </div>
+                  <sc-if value="{{e.editing}}" hint-placeholder-val="{{ false }}"><sc-use name="vs-ev-form"></sc-use></sc-if>
                   <sc-if value="{{e.listOpen}}" hint-placeholder-val="{{ false }}">
                     <div class="vs-liste"><sc-for list="{{e.liste}}" as="l" hint-placeholder-count="3"><div class="vs-liste-l {{l.cls}}"><b>{{l.label}} · {{l.n}}</b><span>{{l.noms}}</span></div></sc-for></div>
                   </sc-if>
@@ -8353,7 +8366,7 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
       <sc-if value="{{bib.admin}}" hint-placeholder-val="{{ false }}">
         <div class="bib-adm"><span class="bib-k">Administrateur</span><button type="button" class="btn btn-ghost" onClick="{{bib.ajouter}}">+ Ajouter un livre</button></div>
       </sc-if>
-      <sc-if value="{{bib.fiche.on}}" hint-placeholder-val="{{ false }}">
+      <sc-def name="bib-fiche">
         <article id="bib-fiche" class="bib-fiche">
           <div class="bib-fiche-couv">
             <sc-if value="{{bib.fiche.hasImg}}" hint-placeholder-val="{{ false }}"><img src="{{bib.fiche.img}}" alt="Couverture : {{bib.fiche.titre}}" loading="lazy"></sc-if>
@@ -8380,7 +8393,8 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
             <sc-if value="{{bib.fiche.droits}}" hint-placeholder-val="{{ false }}"><p class="bib-droits">{{bib.fiche.droits}}<sc-if value="{{bib.fiche.hasSource}}" hint-placeholder-val="{{ false }}"> · <a href="{{bib.fiche.lienSource}}" target="_blank" rel="noopener">voir la source</a></sc-if></p></sc-if>
           </div>
         </article>
-      </sc-if>
+      </sc-def>
+      <sc-if value="{{bib.ficheHaut}}" hint-placeholder-val="{{ false }}"><sc-use name="bib-fiche"></sc-use></sc-if>
       <sc-if value="{{bib.has}}" hint-placeholder-val="{{ false }}">
         <div class="bib-barre">
           <div class="bib-f" role="tablist" aria-label="Filtrer les livres"><sc-for list="{{bib.filtres}}" as="f" hint-placeholder-count="3"><button type="button" role="tab" class="bib-chip {{f.cls}}" aria-selected="{{f.sel}}" onClick="{{f.pick}}">{{f.label}} <span>{{f.n}}</span></button></sc-for></div>
@@ -8400,6 +8414,7 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
                 <span class="bib-carte-t">{{l.titre}}</span>
                 <sc-if value="{{l.hasAuteur}}" hint-placeholder-val="{{ false }}"><span class="bib-carte-a">{{l.auteur}}</span></sc-if>
               </button></li>
+              <sc-if value="{{l.ficheIci}}" hint-placeholder-val="{{ false }}"><li class="bib-li-fiche"><sc-use name="bib-fiche"></sc-use></li></sc-if>
             </sc-for>
           </ul>
         </sc-if>
@@ -15380,8 +15395,13 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
     var kids = [];
     var src = tag === 'template' ? node.content.childNodes : node.childNodes;
     for (var j = 0; j < src.length; j++) { var c = compile(src[j]); if (c) kids.push(c); }
-    return { t: 'el', tag: tag, attrs: attrs, kids: kids, svg: isSvg };
+    var out = { t: 'el', tag: tag, attrs: attrs, kids: kids, svg: isSvg };
+    if (tag === 'sc-def') { for (var d = 0; d < attrs.length; d++) if (attrs[d][0] === 'name') DEFS[attrs[d][1]] = out; }
+    return out;
   }
+  // Morceaux réutilisables : <sc-def name="x"> n’affiche rien là où il est écrit ; <sc-use name="x"> l’affiche
+  // à cet endroit, avec les valeurs du lieu (sert à ouvrir un formulaire à l’emplacement de l’élément cliqué).
+  var DEFS = {};
 
   function propName(tag, name, attrs) {
     if (name.indexOf('on') === 0) {
@@ -15405,6 +15425,13 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
         var cond = null;
         for (var a = 0; a < n.attrs.length; a++) if (n.attrs[a][0] === 'value') cond = interp(n.attrs[a][1], ctx);
         if (cond) build(n.kids, ctx, out);
+        continue;
+      }
+      if (n.tag === 'sc-def') continue;
+      if (n.tag === 'sc-use') {
+        var nom = null;
+        for (var u = 0; u < n.attrs.length; u++) if (n.attrs[u][0] === 'name') nom = n.attrs[u][1];
+        if (nom && DEFS[nom]) build(DEFS[nom].kids, ctx, out);
         continue;
       }
       if (n.tag === 'sc-for') {
@@ -15473,6 +15500,7 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
 
 </script>
 <script src="js/pwa.js?v=__VERSION__"></script>
+<script src="js/sur-place.js?v=__VERSION__"></script>
 <script src="js/aide.js?v=__VERSION__"></script>
 <script src="js/mise-en-forme.js?v=__VERSION__"></script>
 <script src="js/redaction.js?v=__VERSION__"></script>

@@ -658,7 +658,7 @@ var CasaPresta = (typeof window !== 'undefined' && window.CasaPresta) || (functi
   }
   function adCat(ctx) {
     var E = ctx.E;
-    if (ad.edit) return adPrestaForm(ctx, ad.edit);
+    var ouvert = ad.edit || null;   // « Modifier » : le formulaire prend la place de la ligne (js/sur-place.js)
     var f = ad.filtre.toLowerCase();
     var l = ad.prestations.filter(function (p) { return (!ad.fStatut || p.statut === ad.fStatut) && (!f || [p.titre, adNom(p), CATS[p.categorie]].join(' ').toLowerCase().indexOf(f) >= 0); });
     var kin = ad.orgs.filter(function (o) { return /kinsemy agency/i.test(o.nom); })[0];
@@ -666,7 +666,7 @@ var CasaPresta = (typeof window !== 'undefined' && window.CasaPresta) || (functi
         E('select', { class: 'cba-in', onchange: function (e) { ad.fStatut = e.target.value; ctx.render(); } }, [['', 'Tous les statuts']].concat(Object.keys(PSTATUT).map(function (k) { return [k, PSTATUT[k]]; })).map(function (x) { var o = E('option', { value: x[0] }, x[1]); if (ad.fStatut === x[0]) o.selected = true; return o; })),
         kin ? E('button', { type: 'button', class: 'cba-btn sm pri', onclick: function () { ad.edit = { org_id: kin.id, module_id: 'kinsemy', titre: '', categorie: 'pack_image', publics: [], prix_mode: 'devis', statut: 'brouillon', ordre: 200 }; ctx.render(); } }, '+ Prestation KINSEMY') : null,
         E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { window.CasaPresta.ouvrir({}); } }, 'Voir comme un abonné')),
-      l.length ? l.map(function (p) {
+      l.length || ouvert ? CasaSurPlace.liste(l, ouvert, function (p) {
         var maj = function (champs, ok) { adSave(ctx, function (c) { return c.from('be_prestations').update(champs).eq('id', p.id).select('id'); }, ok); };
         return E('div', { class: 'cba-card eco-ad-li' }, E('div', { class: 'eco-ad-li-t' }, E('strong', {}, p.titre), E('span', { class: 'eco-ad-pill bp-ad-' + p.statut }, PSTATUT[p.statut]), p.tarif_valide ? E('span', { class: 'eco-ad-pill' }, 'Tarif validé') : null,
             E('div', { class: 'cba-sub', style: 'margin:.2rem 0 0' }, [adNom(p), CATS[p.categorie], prix(p), p.module_id === 'kinsemy' ? 'module KINSEMY' : 'module Business'].join(' · '))),
@@ -674,7 +674,7 @@ var CasaPresta = (typeof window !== 'undefined' && window.CasaPresta) || (functi
             p.statut !== 'publie' ? E('button', { type: 'button', class: 'cba-btn sm pri', onclick: function () { maj({ statut: 'publie' }, 'Publiée (visible quand le module est ouvert)'); } }, 'Publier') : E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { maj({ statut: 'retire' }, 'Retirée'); } }, 'Retirer'),
             p.prix_mode !== 'devis' ? E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { maj({ tarif_valide: !p.tarif_valide }, p.tarif_valide ? 'Tarif repassé « indicatif »' : 'Tarif validé'); } }, p.tarif_valide ? 'Tarif à confirmer' : 'Valider le tarif') : null,
             E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { ad.edit = JSON.parse(JSON.stringify(p)); ctx.render(); } }, 'Modifier')));
-      }) : E('p', { class: 'cba-sub' }, 'Aucune prestation.')];
+      }, function (o) { return adPrestaForm(ctx, o); }) : E('p', { class: 'cba-sub' }, 'Aucune prestation.')];
   }
   function adPrestaForm(ctx, o) {
     var E = ctx.E;
@@ -682,7 +682,7 @@ var CasaPresta = (typeof window !== 'undefined' && window.CasaPresta) || (functi
     var zone2 = function (l, k) { return E('label', { class: 'eco-ad-l' }, l, E('textarea', { class: 'cba-in', rows: 3, oninput: function (e) { o[k] = e.target.value; } }, o[k] || '')); };
     var choix = function (l, k, m) { return E('label', { class: 'eco-ad-l' }, l, E('select', { class: 'cba-in', onchange: function (e) { o[k] = e.target.value; } }, Object.keys(m).map(function (x) { var op = E('option', { value: x }, m[x]); if (o[k] === x) op.selected = true; return op; }))); };
     o.publics = o.publics || [];
-    return [E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { ad.edit = null; ctx.render(); } }, '← Catalogue'),
+    return [E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { ad.edit = null; ctx.render(); } }, '✕ Fermer'),
       E('div', { class: 'cba-card' }, E('strong', {}, (o.id ? 'Modifier' : 'Nouvelle prestation') + ' · ' + adNom(o)),
         champ('Titre', 'titre'), choix('Catégorie', 'categorie', CATS), champ('Accroche', 'accroche'), zone2('Description', 'description'), zone2('Livrables', 'livrables'), champ('Délai', 'delai'),
         E('div', { class: 'eco-ad-l' }, 'Pour qui', E('div', { class: 'eco-ad-chips' }, Object.keys(PUBLICS).map(function (k) { return E('label', { class: 'eco-ad-chip' }, E('input', { type: 'checkbox', checked: o.publics.indexOf(k) >= 0, onchange: function (e) { o.publics = o.publics.filter(function (x) { return x !== k; }); if (e.target.checked) o.publics.push(k); } }), PUBLICS[k]); }))),

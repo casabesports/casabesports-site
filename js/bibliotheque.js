@@ -158,8 +158,9 @@ var CasaBibliotheque = (function () {
       return {
         titre: l.titre, auteur: l.auteur || '', hasAuteur: !!l.auteur, img: l.img || '', hasImg: !!l.img, noImg: !l.img,
         genre: l.genre || '', hasGenre: !!l.genre, prix: prixLabel(l, id), prixCls: !estPayant(l) ? 'is-free' : possede(id) ? 'is-mine' : 'is-paid',
-        cls: s.bibId === id ? 'is-on' : '', alerte: pb.length > 0,
-        ouvrir: function () { a.setState({ bibId: id }); setTimeout(function () { var el = document.getElementById('bib-fiche'); if (el) try { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { el.scrollIntoView(); } }, 40); }
+        cls: s.bibId === id ? 'is-on' : '', alerte: pb.length > 0, ficheIci: s.bibId === id,
+        // La fiche s'ouvre dans la grille, juste sous la rangée du livre touché (et se referme d'un second toucher)
+        ouvrir: function () { var re = s.bibId === id; a.setState({ bibId: re ? null : id }); if (!re) setTimeout(function () { var el = document.getElementById('bib-fiche'); if (el) try { el.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) { el.scrollIntoView(); } }, 40); }
       };
     }
 
@@ -207,7 +208,9 @@ var CasaBibliotheque = (function () {
       }) : [], hasGenres: genres.length > 1,
       recherche: tous.length >= 6, q: s.bibQ || '', onQ: function (e) { a.setState({ bibQ: e.target.value }); },
       livres: choisis.map(carte), hasLivres: choisis.length > 0, vide: tous.length > 0 && !choisis.length,
-      fiche: fiche
+      fiche: fiche,
+      // Fiche en haut seulement si le livre n'est pas dans la grille affichée (lien direct, filtre qui le cache)
+      ficheHaut: !!fiche.on && !choisis.some(function (x) { return idDe(x.l, x.i) === s.bibId; })
     };
   }
 
