@@ -631,7 +631,7 @@ class Component extends DCLogic {
           'Le plus fou ? Ce n’était pas une première. En 1927 déjà, Quevilly avait atteint la finale, perdue 3-0 contre Marseille, au stade de Colombes.']),
         aside: { h: 'Avant eux : Calais', t: 'En 2000, Calais, club amateur de CFA, avait lui aussi rejoint la finale. Battu 2-1 par Nantes au Stade de France, devant 78 717 spectateurs.' },
         why: 'L’ES Pointe-Hague reçoit l’US Avranches au 4e tour. En Coupe de France, les petits ont déjà écrit l’histoire.',
-        src: 'Vérifié par la rédaction · Sources : finales de la Coupe de France 1927, 2000 et 2012 (Wikipédia).' }),
+        src: 'Sources : finales de la Coupe de France 1927, 2000 et 2012 (Wikipédia).' }),
       P({ id: 'vestiaire', sec: 'À la une', kind: 'qa', img: B('c385b1324c6ffa4e23d8af37ea839381'), imgCap: 'Photo-illustration', rubric: 'Dans le vestiaire', title: 'Dans le vestiaire', band: 'Dans le vestiaire', script: '3 questions, pas de langue de bois', who: 'La Coupe de France', whoSub: 'expliquée par la rédaction',
         qs: [{ n: '1', q: 'Qui peut jouer la Coupe de France ?', a: 'Tous les clubs affiliés à la Fédération française de football. Les premiers tours sont organisés par les ligues régionales, à proximité, entre clubs amateurs de niveaux très différents.' },
           { n: '2', q: 'Quand arrivent les professionnels ?', a: 'Les clubs de Ligue 2 entrent au septième tour, ceux de Ligue 1 en trente-deuxièmes de finale. Chaque match est à élimination directe, sans match retour.' },

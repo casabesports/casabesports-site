@@ -133,7 +133,7 @@ window.CASA_EN = {
   "[Texte intégral de l’article — importé automatiquement depuis le CMS Casa Besports.]": "[Full article text — imported automatically from the Casa Besports CMS.]",
   "[Citation clé de l’article]": "[Key quote from the article]",
   "[Suite du texte de l’article.]": "[Rest of the article text.]",
-  "Par {{art.author}} · relu et validé par la rédaction": "By {{art.author}} · proofread and approved by the newsroom",
+  "Par {{art.author}}": "By {{art.author}}",
   "Votre réaction": "Your reaction",
   "Vidéo": "Video",
   "Voir la vidéo": "Watch the video",
