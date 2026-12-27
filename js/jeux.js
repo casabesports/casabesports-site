@@ -43,6 +43,8 @@ var CasaJeux = (function () {
     try { if (navigator.share) { navigator.share({ text: texte }).catch(function () {}); return; } } catch (e) {}
     try { navigator.clipboard.writeText(texte).then(function () { dire('Résultat copié : collez-le où vous voulez'); }, function () { dire(texte); }); } catch (e) { dire(texte); }
   }
+  // Petite vibration au toucher (téléphones qui le permettent) : bonne réponse = un tap, raté = deux
+  function vibrer(ok) { try { if (navigator.vibrate && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) navigator.vibrate(ok ? 18 : [30, 50, 30]); } catch (e) {} }
   function adresse() { try { var u = window.CASA_SITE_URL; return (u && /^https?:/.test(u) ? u.replace(/\/$/, '') : location.origin) + '/#/jeux'; } catch (e) { return ''; } }
 
   /* ================= 1. Le quiz du bus : culture sport internationale ================= */
@@ -112,14 +114,16 @@ var CasaJeux = (function () {
       if (Date.now() - partie.debut >= CHRONO * 1000) repondre('__temps'); else rafraichir();
     }, 1000);
   }
-  function versLeJeu() { try { var el = document.querySelector('.jx-tabs'); if (el && el.getBoundingClientRect().top < 0) el.scrollIntoView({ block: 'start' }); } catch (e) {} }
+  // Remonte au début du jeu (barre « Quitter » en partie, sinon les onglets), après le nouvel affichage
+  function versLeJeu(toujours) {
+    setTimeout(function () { try { var el = document.querySelector('.jx-fbar') || document.querySelector('.jx-tabs'); if (el && (toujours || el.getBoundingClientRect().top < 60)) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} }, 30);
+  }
   function demarrer() {
     var joueurs = reglages.joueurs.length ? reglages.joueurs : ['Vous'];
     var qs = tirer(joueurs.length * reglages.parJoueur);
     if (!qs.length) { dire('Aucune question avec ces réglages.'); return; }
     partie = { id: 'q' + Date.now().toString(36), credit: null, qs: qs, tour: 0, reponse: null, debut: Date.now(), fini: false, solo: !reglages.joueurs.length, joueurs: joueurs.map(function (nom) { return { nom: nom, pts: 0, bonnes: 0, rep: 0 }; }) };
-    lancerMinuteur(); rafraichir();
-    try { var el = document.querySelector('.jx-tabs'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
+    lancerMinuteur(); rafraichir(); versLeJeu(true);
   }
   function joueurCourant() { return partie.joueurs[partie.tour % partie.joueurs.length]; }
   function repondre(o) {
@@ -127,6 +131,7 @@ var CasaJeux = (function () {
     var q = partie.qs[partie.tour], j = joueurCourant();
     partie.reponse = o; j.rep++;
     if (o === q.bonne) { j.bonnes++; j.pts += pointsPour(Date.now() - partie.debut); }
+    if (o !== '__temps') vibrer(o === q.bonne);
     marquerVue(q.id); rafraichir();
   }
   function suivant() {
@@ -789,7 +794,7 @@ var CasaJeux = (function () {
       var D = duel.D;
       out.enJeu = true; out.quitter = duelQuitter; out.quitterLabel = 'Arrêter la partie à deux';
       out.p = valsPlateau(duelPublic(D), { peut: true, local: true, moi: -1, credit: duel.credit, moiFn: duelMoi,
-        jouer: function (i, v) { var r = duelCoup(D, D.tour, i, v); if (r.err) { dire(r.err); return; } dire(r.ok ? 'Bien joué !' : 'Raté : la main passe.'); app.setState({ jxDCase: -1, jxDGr: '' }); },
+        jouer: function (i, v) { var r = duelCoup(D, D.tour, i, v); if (r.err) { dire(r.err); return; } vibrer(r.ok); dire(r.ok ? 'Bien joué !' : 'Raté : la main passe.'); app.setState({ jxDCase: -1, jxDGr: '' }); },
         passer: function () { duelPasser(D, D.tour, false); app.setState({ jxDCase: -1, jxDGr: '' }); },
         arreter: function () { if (confirm('Terminer la partie maintenant ? Celui qui a le plus de cases gagne.')) { duelArreter(D); rafraichir(); } },
         rejouer: duelLancer, reglages: duelQuitter }, s);
@@ -857,7 +862,7 @@ var CasaJeux = (function () {
     if (plafond) t += ' (limite de ' + MAX_JOUR + ' points par jour atteinte)';
     return t + ' · ' + (n > 0 ? n + ' carte' + (n > 1 ? 's' : '') + ' à débloquer' : 'encore ' + (PRIX_CARTE - c.solde % PRIX_CARTE) + ' points pour la prochaine carte');
   }
-  function voirCartes() { if (app) { app.setState({ jxTab: 'cartes' }); try { var el = document.querySelector('.jx-tabs'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} } }
+  function voirCartes() { if (app) { app.setState({ jxTab: 'cartes' }); versLeJeu(true); } }
   function initiales(n) { return String(n || '').split(/\s+/).map(function (w) { return w.charAt(0); }).join('').slice(0, 2).toUpperCase(); }
   function debloquer(club, manquants) {
     var c = cagnotte();
@@ -1007,19 +1012,25 @@ var CasaJeux = (function () {
     var s = a.state, tab = ['grille', 'cartes', 'cadeaux'].indexOf(s.jxTab) >= 0 ? s.jxTab : 'quiz';
     var cg = cagnotte();
     if (s.loggedIn) EnLigne.vider();
-    var ongl = [['quiz', 'Le quiz du bus', 'Foot, basket, hand, volley, hockey'], ['grille', 'La Grille BE+', 'Seul ou à deux'], ['cartes', 'Mes cartes', cg.solde + ' points'], ['cadeaux', 'Cadeaux BE+', fmtPts(PALIER) + ' points']];
+    var ongl = [['quiz', 'Le quiz du bus', 'Foot, basket, hand, volley, hockey', '🚌', 'Quiz'], ['grille', 'La Grille BE+', 'Seul ou à deux', '▦', 'Grille'], ['cartes', 'Mes cartes', cg.solde + ' points', '🎴', 'Cartes'], ['cadeaux', 'Cadeaux BE+', fmtPts(PALIER) + ' points', '🎁', 'Cadeaux']];
     var dv = mem.grille[jour()];
     var Q = tab === 'quiz' ? valsQuiz(s) : {}, N = tab === 'quiz' ? valsReseau(s) : {};
     if (N.actif) { Q.reglage = false; Q.enJeu = false; Q.fini = false; }
     Q.reglageTour = !!(Q.reglage && Q.modeTour); Q.reglageReseau = !!(Q.reglage && Q.modeReseau);
+    var D = tab === 'grille' ? valsDuel(s) : {};
+    // Pendant une partie, la page se concentre sur le jeu : en-tête et onglets repliés, une barre « Quitter » en haut
+    var F = Q.enJeu ? { titre: 'Le quiz du bus', quitter: Q.quitter } : N.actif ? { titre: 'Quiz · chacun son téléphone', quitter: N.quitter } : D.actif ? { titre: 'La Grille BE+ à deux', quitter: D.quitter } : null;
+    var prochain = PRIX_CARTE - (cg.solde % PRIX_CARTE);
     return {
+      focus: !!F, focusCls: F ? 'is-focus' : '', focusTitre: F ? F.titre : '', focusQuitter: F ? F.quitter : function () {},
       tabs: ongl.map(function (o) {
         var ep = EnLigne.etat.pts, badge = o[0] === 'grille' && dv && dv.fini ? '✓' : o[0] === 'cartes' && cg.solde >= PRIX_CARTE ? String(Math.floor(cg.solde / PRIX_CARTE)) : o[0] === 'cadeaux' && ep && ep.total - ep.depenses >= PALIER ? '🎁' : '';
-        return { label: o[1], sub: o[2], badge: badge, hasBadge: !!badge, cls: tab === o[0] ? 'is-on' : '', sel: tab === o[0] ? 'true' : 'false', go: function () { a.setState({ jxTab: o[0] }); } };
+        return { label: o[1], sub: o[2], ic: o[3], court: o[4], badge: badge, hasBadge: !!badge, cls: tab === o[0] ? 'is-on' : '', sel: tab === o[0] ? 'true' : 'false', go: function () { a.setState({ jxTab: o[0] }); } };
       }),
       isQuiz: tab === 'quiz', isGrille: tab === 'grille', isCartes: tab === 'cartes', isCadeaux: tab === 'cadeaux',
-      pts: { solde: String(cg.solde), dispo: Math.floor(cg.solde / PRIX_CARTE), msg: cg.solde >= PRIX_CARTE ? Math.floor(cg.solde / PRIX_CARTE) + ' carte' + (cg.solde >= 2 * PRIX_CARTE ? 's' : '') + ' joueur à débloquer' : 'Encore ' + (PRIX_CARTE - cg.solde) + ' points pour une carte joueur', voir: voirCartes, show: tab !== 'cartes' && tab !== 'cadeaux' },
-      quiz: Q, net: N, duel: tab === 'grille' ? valsDuel(s) : {}, grille: tab === 'grille' && reglages.grilleMode === 'solo' && !duel && !dnet ? valsGrille(s) : {},
+      pts: { solde: String(cg.solde), dispo: Math.floor(cg.solde / PRIX_CARTE), msg: cg.solde >= PRIX_CARTE ? Math.floor(cg.solde / PRIX_CARTE) + ' carte' + (cg.solde >= 2 * PRIX_CARTE ? 's' : '') + ' joueur à débloquer' : 'Encore ' + (PRIX_CARTE - cg.solde) + ' points pour une carte joueur', voir: voirCartes, show: tab !== 'cartes' && tab !== 'cadeaux',
+        pct: Math.round((PRIX_CARTE - prochain) / PRIX_CARTE * 100) + '%', aDebloquer: cg.solde >= PRIX_CARTE },
+      quiz: Q, net: N, duel: D, grille: tab === 'grille' && reglages.grilleMode === 'solo' && !duel && !dnet ? valsGrille(s) : {},
       cartes: tab === 'cartes' ? valsCartes(s, ctx) : {}, cadeaux: tab === 'cadeaux' ? valsCadeaux(s) : {}
     };
   }
