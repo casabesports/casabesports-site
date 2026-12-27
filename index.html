@@ -10212,7 +10212,8 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
       <p>Pour équiper tout votre club, précisez les couleurs, les tailles et le nombre de maillots souhaité.</p>
       <button type="button" class="btn btn-dark" onClick="{{proposerMaillot}}">Demander un devis club</button>
     </aside>
-    <!-- Les collections -->
+    <!-- Les collections (masquées quand l'admin n'en a aucune) -->
+    <sc-if value="{{hasShopPosters}}" hint-placeholder-val="{{ true }}">
     <div class="bn-sect"><span class="bn-etiq">Les collections</span><span style="font-size: 13px; color: var(--muted)">Choisissez une collection pour l’afficher</span></div>
     <div class="bn-colls">
       <sc-for list="{{shopPosters}}" as="po" hint-placeholder-count="4">
@@ -10228,6 +10229,7 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
         </button>
       </sc-for>
     </div>
+    </sc-if>
     <div style="display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.25rem; align-items: center">
       <sc-for list="{{shopLines}}" as="c" hint-placeholder-count="4">
         <button type="button" class="chip" onClick="{{c.pick}}" aria-pressed="{{c.pressed}}" style="background: {{c.bg}}; color: {{c.fg}}; border: 1.5px solid {{c.border}}">{{c.label}}</button>
