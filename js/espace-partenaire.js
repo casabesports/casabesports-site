@@ -796,13 +796,13 @@ var CasaEspacePartenaire = (function () {
     var w = E('div', { class: 'cba-wrap' });
     add(w, contenu(p));
     add(body, w); add(root, body);
-    body.scrollTop = edit ? 0 : y;
+    body.scrollTop = y;   // la fiche s'ouvre sur place : la page ne bouge pas
   }
   function contenu(p) {
     if (P.mien === undefined) return E('p', {}, 'Chargement…');
     if (P.sql) return [E('h1', { class: 'cba-h' }, 'Partenaire'), E('div', { class: 'cba-note' }, 'L’espace partenaire ouvre bientôt. L’équipe Casa Besports termine son installation : revenez dans quelques jours, ou écrivez-nous depuis la page Contact.')];
     if (!P.mien) return demandeAcces();
-    if (edit) return formulaire(p);
+    if (edit && P.onglet && P.onglet !== 'fiches') edit = null;
     var l = P.fiches;
     // Deux onglets : « Mes fiches » et « Mon bilan » (js/bilan-partenaires.js, réservé à ce partenaire et à l'administrateur)
     if (P.demandes === undefined) chargerDemandes();
@@ -830,13 +830,16 @@ var CasaEspacePartenaire = (function () {
     head.push(E('div', { class: 'cba-row', style: 'margin:0 0 1rem' },
       E('button', { type: 'button', class: 'cba-btn pri', onclick: function () { edit = { f: { type: 'produit', statut: 'brouillon' }, modifie: false }; render(); } }, '＋ Nouvelle fiche'),
       E('button', { type: 'button', class: 'cba-btn sm', style: 'margin-left:auto', onclick: chargerFiches }, 'Actualiser')));
-    if (!l.length) return head.concat(E('div', { class: 'cba-card', style: 'padding:1rem' },
+    // « Nouvelle fiche » s'ouvre juste sous le bouton, « Modifier » à la place de la fiche (js/sur-place.js)
+    var ici = edit && edit.f.id && l.some(function (f) { return f.id === edit.f.id; });
+    if (edit && !ici) head.push(CasaSurPlace.boite('cbp-nouvelle', formulaire(p), 'cbp-ici'));
+    if (!l.length) return edit ? head : head.concat(E('div', { class: 'cba-card', style: 'padding:1rem' },
       E('strong', {}, 'Votre première fiche en 3 étapes'),
       E('ol', { style: 'line-height:1.8;margin:.5rem 0 0;padding-left:1.2rem' },
         E('li', {}, 'Touchez « Nouvelle fiche » et choisissez : produit, offre, carte cadeau ou événement.'),
         E('li', {}, 'Ajoutez un titre, une photo, un prix et, si vous le souhaitez, un avantage pour les abonnés BE+.'),
         E('li', {}, 'Touchez « Envoyer à valider ». L’équipe Casa Besports la relit et la publie, en général sous 48 h.'))));
-    return head.concat(l.map(ficheListe));
+    return head.concat(l.map(function (f) { return ici && f.id === edit.f.id ? CasaSurPlace.boite('cbp-' + f.id, formulaire(p), 'cbp-ici') : ficheListe(f); }));
   }
   function ficheListe(f) {
     var st = STATUTS[f.statut] || STATUTS.brouillon;
@@ -971,7 +974,7 @@ var CasaEspacePartenaire = (function () {
       });
     };
     var publiee = f.statut === 'publie';
-    return [E('h1', { class: 'cba-h' }, neuf ? 'Nouvelle fiche' : 'Modifier la fiche'),
+    return [E('h2', { class: 'cba-h' }, neuf ? 'Nouvelle fiche' : 'Modifier la fiche'),
       publiee ? E('div', { class: 'cba-note' }, 'Cette fiche est en ligne. Si vous changez son contenu, elle repasse « à valider » et quitte le site le temps de la relecture (en général sous 48 h).') : null,
       f.statut === 'refuse' && f.note_admin ? E('div', { class: 'cbp-note' }, E('strong', {}, 'Note de l’équipe : '), f.note_admin) : null,
       E('div', { class: 'cbp-f' },

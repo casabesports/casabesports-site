@@ -135,8 +135,9 @@ var CasaKinsemi = (typeof window !== 'undefined' && window.CasaKinsemi) || (func
         return;
       }
       if (st.soutien) return formSoutien(box);
-      if (st.edit) return formProjet(box);
-      if (st.livrable) return formLivrable(box);
+      // « Modifier » et « + Livrable » de Mon club s'ouvrent sur place, sous le projet (js/sur-place.js)
+      if (st.edit && st.vue !== 'club') return formProjet(box);
+      if (st.livrable && st.vue !== 'club') return formLivrable(box);
       add(box, el('h1', { class: 'eco-sd-h' }, 'Financer le sport local'),
         el('p', { class: 'eco-sd-p' }, 'Les clubs publient leurs besoins, les entreprises les financent, BE+ suit les engagements, les livrables et l’impact.'));
       var fin = st.structs.filter(function (s) { return s.financeur || s.rapports; }), clubs = st.structs.filter(function (s) { return s.club; });
@@ -209,9 +210,13 @@ var CasaKinsemi = (typeof window !== 'undefined' && window.CasaKinsemi) || (func
     function vueClub(box, fin, clubs) {
       add(box, el('p', { class: 'eco-sd-p' }, 'Publiez un besoin de votre club. BE+ le relit avant de le présenter aux entreprises.'),
         el('button', { type: 'button', class: 'eco-sd-btn', onclick: function () { st.edit = { org_id: clubs[0] ? clubs[0].id : null, club_nom: clubs[0] ? clubs[0].nom : '', structure: 'association', categorie: 'equipement', impact: {}, statut: 'brouillon' }; draw(); } }, '+ Proposer un projet'));
-      if (!st.mesProjets.length) { add(box, el('p', { class: 'eco-sd-m' }, 'Aucun projet proposé.')); return; }
+      var ici = function (cle, faire) { var d = el('section', { class: 'rse-bloc rse-ici' }); faire(d, true); return CasaSurPlace.boite(cle, d); };
+      if (st.edit && !st.edit.id) add(box, ici('rse-nouveau', formProjet));
+      if (!st.mesProjets.length) { if (!st.edit) add(box, el('p', { class: 'eco-sd-m' }, 'Aucun projet proposé.')); return; }
       st.mesProjets.forEach(function (p) {
         var engs = (st.engs || []).filter(function (e) { return e.projet_id === p.id && e.statut !== 'annule'; });
+        if (st.edit && st.edit.id === p.id) { add(box, ici('rse-' + p.id, formProjet)); return; }
+        if (st.livrable && st.livrable.e && engs.some(function (e) { return e.id === st.livrable.e.id; })) add(box, ici('rse-liv-' + st.livrable.e.id, formLivrable));
         add(box, el('section', { class: 'rse-bloc' }, el('div', { class: 'rse-k' }, (ETATS_P[p.statut] || p.statut) + ' · ' + (p.ref || '')), el('h2', { class: 'rse-h' }, p.titre),
           p.note_admin ? el('p', { class: 'eco-sd-alerte' }, 'Message de BE+ : ' + p.note_admin) : null,
           /brouillon|soumis|refuse/.test(p.statut) ? el('button', { type: 'button', class: 'rse-btn', onclick: function () { st.edit = JSON.parse(JSON.stringify(p)); draw(); } }, 'Modifier') : null,
@@ -222,10 +227,10 @@ var CasaKinsemi = (typeof window !== 'undefined' && window.CasaKinsemi) || (func
           })) : null));
       });
     }
-    function formProjet(box) {
+    function formProjet(box, surPlace) {
       var o = st.edit; o.impact = o.impact || {};
       var clubs = st.structs.filter(function (s) { return s.club; });
-      add(box, el('button', { type: 'button', class: 'eco-sd-x rse-retour', onclick: function () { st.edit = null; draw(); } }, '← Mon club'), el('h1', { class: 'eco-sd-h' }, o.id ? 'Modifier le projet' : 'Proposer un projet'));
+      add(box, el('button', { type: 'button', class: 'eco-sd-x rse-retour', onclick: function () { st.edit = null; draw(); } }, surPlace ? '✕ Fermer' : '← Mon club'), el(surPlace ? 'h2' : 'h1', { class: surPlace ? 'rse-h' : 'eco-sd-h' }, o.id ? 'Modifier le projet' : 'Proposer un projet'));
       var f = el('div', { class: 'rse-form' });
       if (clubs.length > 1 && !o.id) add(f, champSel('Club', o, 'org_id', clubs.map(function (c) { return [c.id, c.nom]; }), function () { var c = clubs.filter(function (x) { return x.id === o.org_id; })[0]; if (c) o.club_nom = c.nom; }));
       add(f, champ('Nom du club', o, 'club_nom'), champSel('Statut juridique', o, 'structure', obj(STRUCT)), champ('Titre du projet', o, 'titre'), champZone('Le projet en quelques lignes', o, 'resume'),
@@ -251,9 +256,9 @@ var CasaKinsemi = (typeof window !== 'undefined' && window.CasaKinsemi) || (func
       if (o.id && /brouillon|refuse/.test(o.statut)) add(f, el('button', { type: 'button', class: 'eco-sd-x', onclick: function () { if (!confirm('Supprimer ce projet ?')) return; db(function (c) { return c.from('rse_projets').delete().eq('id', o.id).select('id'); }).then(function () { st.edit = null; charger(); }, function (e) { alert(msg(e)); }); } }, 'Supprimer'));
       add(box, f);
     }
-    function formLivrable(box) {
+    function formLivrable(box, surPlace) {
       var o = st.livrable;
-      add(box, el('button', { type: 'button', class: 'eco-sd-x rse-retour', onclick: function () { st.livrable = null; draw(); } }, '← Mon club'), el('h1', { class: 'eco-sd-h' }, 'Déposer un livrable'),
+      add(box, el('button', { type: 'button', class: 'eco-sd-x rse-retour', onclick: function () { st.livrable = null; draw(); } }, surPlace ? '✕ Fermer' : '← Mon club'), el(surPlace ? 'h2' : 'h1', { class: surPlace ? 'rse-h' : 'eco-sd-h' }, 'Déposer un livrable'),
         el('p', { class: 'eco-sd-p' }, 'Photo de l’équipement, attestation de formation, facture, reçu fiscal émis par le club, article… Le lien peut pointer vers BE+ Cloud ou un autre espace sécurisé.'));
       var f = el('div', { class: 'rse-form' }, champ('Titre', o, 'titre'), champ('Lien (https://…)', o, 'lien', 'url'), champZone('Note (facultatif)', o, 'note'));
       add(f, el('button', { type: 'button', class: 'eco-sd-btn', onclick: function (ev) {
@@ -340,7 +345,7 @@ var CasaKinsemi = (typeof window !== 'undefined' && window.CasaKinsemi) || (func
 
   function adProjets(ctx, orgs) {
     var E = ctx.E;
-    if (ad.edit && ad.edit.t === 'projet') return adProjetForm(ctx, orgs, ad.edit.o);
+    var ouvert = ad.edit && ad.edit.t === 'projet' ? ad.edit.o : null;   // formulaire à la place de la ligne (js/sur-place.js)
     var f = ad.filtre.toLowerCase();
     var l = ad.projets.filter(function (p) { return (!ad.fEtat ? p.statut !== 'archive' : p.statut === ad.fEtat) && (!f || [p.ref, p.titre, p.club_nom, p.territoire, p.discipline].join(' ').toLowerCase().indexOf(f) >= 0); });
     var engage = function (id) { return ad.engs.filter(function (e) { return e.projet_id === id && /convention|verse|livre|clos/.test(e.statut); }).reduce(function (s, e) { return s + (+e.montant || 0); }, 0); };
@@ -348,7 +353,7 @@ var CasaKinsemi = (typeof window !== 'undefined' && window.CasaKinsemi) || (func
         E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { csv('rse-projets-be.csv', ['Référence', 'Club', 'Titre', 'Catégorie', 'Territoire', 'Besoin', 'Engagé', 'État', 'Mécénat', 'Jeunes', 'Inclusion', 'Échéance'],
           l.map(function (p) { return [p.ref, p.club_nom, p.titre, CATS[p.categorie], p.territoire, p.montant_besoin, engage(p.id), ETATS_P[p.statut], p.mecenat_eligible, p.public_jeunes ? 'oui' : '', p.public_inclusion ? 'oui' : '', p.echeance]; })); } }, 'Exporter')),
       filtres(E, ctx, ETATS_P),
-      l.length ? l.map(function (p) {
+      l.length || ouvert ? CasaSurPlace.liste(l, ouvert, function (p) {
         return E('div', { class: 'cba-card eco-ad-li' }, E('div', { class: 'eco-ad-li-t' }, E('strong', {}, (p.ref || '') + ' · ' + p.titre), E('span', { class: 'eco-ad-pill' + (p.statut === 'soumis' ? ' eco-r-demande' : /publie|finance|realise/.test(p.statut) ? ' eco-r-actif' : '') }, ETATS_P[p.statut]),
           p.mecenat_eligible === 'eligible' ? E('span', { class: 'eco-ad-pill' }, 'Mécénat éligible') : null,
           E('div', { class: 'cba-sub', style: 'margin:.2rem 0 0' }, [p.club_nom, CATS[p.categorie], p.territoire, p.montant_besoin ? eur(engage(p.id)) + ' / ' + eur(p.montant_besoin) : '', p.echeance ? 'avant le ' + dateFr(p.echeance) : ''].filter(Boolean).join(' · '))),
@@ -356,12 +361,12 @@ var CasaKinsemi = (typeof window !== 'undefined' && window.CasaKinsemi) || (func
             p.statut === 'soumis' || p.statut === 'refuse' ? E('button', { type: 'button', class: 'cba-btn sm pri', onclick: function () { adSave(ctx, function (c) { return c.from('rse_projets').update({ statut: 'publie', note_admin: null }).eq('id', p.id).select('id'); }, 'Projet publié au catalogue'); } }, 'Publier') : null,
             p.statut === 'soumis' ? E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { var n = window.prompt('Message au club (ce qu’il faut revoir) :', ''); if (n == null) return; adSave(ctx, function (c) { return c.from('rse_projets').update({ statut: 'refuse', note_admin: txt(n, 2000) || null }).eq('id', p.id).select('id'); }, 'Renvoyé au club'); } }, 'À revoir') : null,
             E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { ad.edit = { t: 'projet', o: JSON.parse(JSON.stringify(p)) }; ctx.render(); } }, 'Ouvrir')));
-      }) : E('p', { class: 'cba-sub' }, 'Aucun projet.')];
+      }, function (o) { return adProjetForm(ctx, orgs, o); }) : E('p', { class: 'cba-sub' }, 'Aucun projet.')];
   }
   function adProjetForm(ctx, orgs, o) {
     var E = ctx.E; o.impact = o.impact || {};
     var clubs = orgs.filter(function (g) { return g.type === 'club'; });
-    return [E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { ad.edit = null; ctx.render(); } }, '← Projets'),
+    return [E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { ad.edit = null; ctx.render(); } }, '✕ Fermer'),
       E('div', { class: 'cba-card' }, E('strong', {}, o.ref || 'Nouveau projet'),
         E('div', { class: 'eco-ad-row' }, fSel(E, o, 'Organisation club (facultatif)', 'org_id', [['', 'Aucune']].concat(clubs.map(function (g) { return [g.id, g.nom]; }))), fChamp(E, o, 'Nom du club', 'club_nom'), fSel(E, o, 'Statut juridique', 'structure', obj(STRUCT)), fChamp(E, o, 'Club dans le Vestiaire (identifiant, pour « club entier »)', 'club_vestiaire')),
         fChamp(E, o, 'Titre', 'titre'), fZone(E, o, 'Résumé', 'resume'),
@@ -389,7 +394,7 @@ var CasaKinsemi = (typeof window !== 'undefined' && window.CasaKinsemi) || (func
 
   function adEngs(ctx, orgs) {
     var E = ctx.E;
-    if (ad.edit && ad.edit.t === 'eng') return adEngForm(ctx, orgs, ad.edit.o);
+    var ouvert = ad.edit && ad.edit.t === 'eng' ? ad.edit.o : null;   // formulaire à la place de la ligne (js/sur-place.js)
     var f = ad.filtre.toLowerCase();
     var proj = function (id) { return ad.projets.filter(function (p) { return p.id === id; })[0]; };
     var l = ad.engs.filter(function (e) { var p = proj(e.projet_id); return (!ad.fEtat || e.statut === ad.fEtat) && (!f || [e.ref, orgNom(orgs, e.financeur_org), p && p.titre, p && p.club_nom].join(' ').toLowerCase().indexOf(f) >= 0); });
@@ -399,18 +404,18 @@ var CasaKinsemi = (typeof window !== 'undefined' && window.CasaKinsemi) || (func
         E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { csv('rse-engagements-be.csv', ['Référence', 'Entreprise', 'Projet', 'Club', 'Type', 'État', 'Montant', 'Versé', 'Convention', 'Versement', 'Livrables', 'Justificatifs'],
           l.map(function (e) { var p = proj(e.projet_id); return [e.ref, orgNom(orgs, e.financeur_org), p ? p.titre : 'Accès BE+ financé', p ? p.club_nom : '', TYPES[e.type], ETATS_E[e.statut], e.montant, e.montant_verse, e.date_convention, e.date_versement, (e.livrables || []).length, e.justificatifs]; })); } }, 'Exporter')),
       filtres(E, ctx, ETATS_E),
-      l.length ? l.map(function (e) {
+      l.length || ouvert ? CasaSurPlace.liste(l, ouvert, function (e) {
         var p = proj(e.projet_id);
         return E('div', { class: 'cba-card eco-ad-li' }, E('div', { class: 'eco-ad-li-t' }, E('strong', {}, e.ref + ' · ' + orgNom(orgs, e.financeur_org) + ' → ' + (p ? p.club_nom : 'Accès BE+')), E('span', { class: 'eco-ad-pill' + (/intention|proposition/.test(e.statut) ? ' eco-r-demande' : e.statut === 'annule' ? ' eco-r-refuse' : ' eco-r-actif') }, ETATS_E[e.statut]),
           E('div', { class: 'cba-sub', style: 'margin:.2rem 0 0' }, [TYPES[e.type], p ? p.titre : '', e.montant ? eur(e.montant) : '', e.montant_verse ? 'versé ' + eur(e.montant_verse) : '', (e.livrables || []).length ? e.livrables.length + ' livrable(s)' : '', dateFr(e.cree_le)].filter(Boolean).join(' · '))),
           E('div', { class: 'eco-ad-act' }, E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { ad.edit = { t: 'eng', o: JSON.parse(JSON.stringify(e)) }; ctx.render(); } }, 'Ouvrir')));
-      }) : E('p', { class: 'cba-sub' }, 'Aucun engagement.')];
+      }, function (o) { return adEngForm(ctx, orgs, o); }) : E('p', { class: 'cba-sub' }, 'Aucun engagement.')];
   }
   function adEngForm(ctx, orgs, o) {
     var E = ctx.E; o.livrables = o.livrables || [];
     var financeurs = orgs.filter(function (g) { return /entreprise|sponsor|institution|partenaire/.test(g.type); });
     var projs = ad.projets.filter(function (p) { return /publie|finance|realise/.test(p.statut) || p.id === o.projet_id; });
-    return [E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { ad.edit = null; ctx.render(); } }, '← Engagements'),
+    return [E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { ad.edit = null; ctx.render(); } }, '✕ Fermer'),
       E('div', { class: 'cba-card' }, E('strong', {}, o.ref || 'Nouvel engagement'),
         E('div', { class: 'eco-ad-row' }, fSel(E, o, 'Entreprise', 'financeur_org', financeurs.map(function (g) { return [g.id, g.nom]; })), fSel(E, o, 'Projet', 'projet_id', [['', 'Aucun (accès BE+ financé)']].concat(projs.map(function (p) { return [p.id, p.ref + ' · ' + p.titre]; }))),
           fSel(E, o, 'Type', 'type', obj(TYPES)), fSel(E, o, 'État', 'statut', obj(ETATS_E))),
@@ -440,24 +445,24 @@ var CasaKinsemi = (typeof window !== 'undefined' && window.CasaKinsemi) || (func
 
   function adAcces(ctx, orgs) {
     var E = ctx.E;
-    if (ad.edit && ad.edit.t === 'acces') return adAccesForm(ctx, orgs, ad.edit.o);
+    var ouvert = ad.edit && ad.edit.t === 'acces' ? ad.edit.o : null;   // formulaire à la place de la ligne (js/sur-place.js)
     if (ad.benef) return adBenef(ctx, orgs);
     var eng = function (id) { return ad.engs.filter(function (e) { return e.id === id; })[0] || {}; };
     var engsOk = ad.engs.filter(function (e) { return e.statut !== 'annule' && (e.type === 'acces' || (ad.projets.filter(function (p) { return p.id === e.projet_id; })[0] || {}).categorie === 'acces_be'); });
     return [E('p', { class: 'cba-sub' }, 'Une entreprise finance BE+ Carrière, POTENTIEL ou l’analyse vidéo pour un club entier ou une sélection de sportifs. Chaque sportif accepte d’abord ; l’activation utilise les offres d’Admin › Abonnés (« offert ») avec une date de fin. Un mineur n’est activé qu’avec l’accord parental validé.'),
       E('button', { type: 'button', class: 'cba-btn pri', onclick: function () { if (!engsOk.length) { ctx.toast('Créez d’abord un engagement de type « Accès BE+ financé » (onglet Engagements).'); return; } ad.edit = { t: 'acces', o: { engagement_id: engsOk[0].id, module: 'potentiel', formule: FORMULES.potentiel, portee: 'selection', places: 10, debut: new Date().toISOString().slice(0, 10), fin: new Date(Date.now() + 365 * 864e5).toISOString().slice(0, 10) } }; ctx.render(); } }, '+ Accès financé'),
-      ad.acces.length ? ad.acces.map(function (a) {
+      ad.acces.length || ouvert ? CasaSurPlace.liste(ad.acces, ouvert, function (a) {
         var e = eng(a.engagement_id);
         return E('div', { class: 'cba-card eco-ad-li' }, E('div', { class: 'eco-ad-li-t' }, E('strong', {}, MODULES[a.module] + ' · offert par ' + orgNom(orgs, e.financeur_org)), E('span', { class: 'eco-ad-pill' + (a.statut === 'actif' ? ' eco-r-actif' : a.statut === 'annule' ? ' eco-r-refuse' : '') }, { prevu: 'Prévu', actif: 'Actif', termine: 'Terminé', annule: 'Annulé' }[a.statut]),
           E('div', { class: 'cba-sub', style: 'margin:.2rem 0 0' }, [a.portee === 'club' ? 'Club entier' + (a.club_vestiaire ? ' (' + a.club_vestiaire + ')' : '') : 'Sélection', a.places + ' places', 'du ' + dateFr(a.debut) + ' au ' + dateFr(a.fin), 'formule ' + a.formule, e.ref].filter(Boolean).join(' · '))),
           E('div', { class: 'eco-ad-act' }, E('button', { type: 'button', class: 'cba-btn sm pri', onclick: function () { ad.benef = { a: a, l: null, email: '' }; chargerBenef(ctx); } }, 'Bénéficiaires'),
             E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { ad.edit = { t: 'acces', o: JSON.parse(JSON.stringify(a)) }; ctx.render(); } }, 'Modifier')));
-      }) : E('p', { class: 'cba-sub' }, 'Aucun accès financé.')];
+      }, function (o) { return adAccesForm(ctx, orgs, o); }) : E('p', { class: 'cba-sub' }, 'Aucun accès financé.')];
   }
   function adAccesForm(ctx, orgs, o) {
     var E = ctx.E;
     var engs = ad.engs.filter(function (e) { return e.statut !== 'annule'; });
-    return [E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { ad.edit = null; ctx.render(); } }, '← Accès financés'),
+    return [E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { ad.edit = null; ctx.render(); } }, '✕ Fermer'),
       E('div', { class: 'cba-card' }, E('strong', {}, o.id ? 'Modifier l’accès' : 'Nouvel accès financé'),
         E('div', { class: 'eco-ad-row' }, fSel(E, o, 'Engagement', 'engagement_id', engs.map(function (e) { return [e.id, e.ref + ' · ' + orgNom(orgs, e.financeur_org) + ' · ' + TYPES[e.type]]; })),
           E('label', { class: 'eco-ad-l' }, 'Module', E('select', { class: 'cba-in', onchange: function (e) { o.module = e.target.value; o.formule = FORMULES[o.module]; ctx.render(); } }, obj(MODULES).map(function (x) { var op = E('option', { value: x[0] }, x[1]); if (x[0] === o.module) op.selected = true; return op; }))),

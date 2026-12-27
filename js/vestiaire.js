@@ -177,12 +177,14 @@ var CasaVestiaire = (function () {
         liste.push({ label: 'Sans réponse', n: String(sans.length), noms: sans.join(', ') || '—', cls: 'vs-r-sans' });
       }
     }
+    var fe = ui(app).evForm || {}, editing = mode !== 'home' && !!fe.open && !!fe.id && fe.id === ev.id;
     var canSee = cd.staff || (ev.section !== 'jeunes' && (D.mine || []).some(function (m) { return m.statut === 'valide' && m.club === ev.club && m.section === 'seniors'; })); // les présences des jeunes : le club seulement
     return {
       id: ev.id, jour: JOURS[d.getDay()], num: String(d.getDate()), mois: MOIS[d.getMonth()], heure: hhmm(d) + (f ? ' – ' + hhmm(f) : ''), quand: quandLong(d),
       type: TYPES[ev.type] || 'Rendez-vous', typeCls: 'vs-t-' + ev.type, titre: titre, isMatch: !!adv, notMatch: !adv, sur: adv ? ev.titre || '' : '', hasSur: !!(adv && ev.titre), adv: adv, ext: ext, dom: !ext, lieuMatch: ext ? 'En déplacement' : 'À domicile', lieu: ev.lieu || '', hasLieu: !!ev.lieu,
       section: SECTIONS[ev.section] + (ev.equipe ? ' · ' + ev.equipe : ''), note: ev.note || '', hasNote: !!ev.note,
-      annule: !!ev.annule, actif: !ev.annule, cls: ev.annule ? 'is-annule' : '',
+      annule: !!ev.annule, actif: !ev.annule, cls: (ev.annule ? 'is-annule' : '') + (editing ? ' is-edit' : ''),
+      editing: editing,   // « Modifier » ouvre le formulaire sous cette séance, pas en haut du planning
       club: club ? club.name : '', hasClub: mode === 'home' && !!club, openClub: function () { app.go('vestiaire', { vsClub: ev.club }); },
       comptes: bits.join(' · '), hasComptes: bits.length > 0 && !ev.annule,
       reps: ev.annule ? [] : reps, canAnswer: !ev.annule && reps.length > 0,
@@ -200,7 +202,7 @@ var CasaVestiaire = (function () {
       canList: mode !== 'home' && canSee && !!uid(), listOpen: open, liste: liste, listLabel: open ? 'Masquer les réponses' : 'Qui vient ?',
       toggleList: function () { set(app, { evOpen: open ? null : ev.id }); },
       isStaff: mode !== 'home' && !!cd.staff,
-      edit: function () { var dd = new Date(ev.debut); set(app, { evForm: { open: true, id: ev.id, type: ev.type, section: ev.section, equipe: ev.equipe || '', titre: ev.titre || '', date: dd.getFullYear() + '-' + pad(dd.getMonth() + 1) + '-' + pad(dd.getDate()), heure: pad(dd.getHours()) + ':' + pad(dd.getMinutes()), duree: ev.fin ? String(Math.round((new Date(ev.fin) - dd) / 60000)) : '', lieu: ev.lieu || '', adversaire: ev.adversaire || '', domicile: ev.domicile === false ? 'ext' : 'dom', note: ev.note || '', repeter: '1' } }); try { var el = document.getElementById('vs-ev-form'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {} },
+      edit: function () { var dd = new Date(ev.debut); set(app, { evForm: { open: true, id: ev.id, type: ev.type, section: ev.section, equipe: ev.equipe || '', titre: ev.titre || '', date: dd.getFullYear() + '-' + pad(dd.getMonth() + 1) + '-' + pad(dd.getDate()), heure: pad(dd.getHours()) + ':' + pad(dd.getMinutes()), duree: ev.fin ? String(Math.round((new Date(ev.fin) - dd) / 60000)) : '', lieu: ev.lieu || '', adversaire: ev.adversaire || '', domicile: ev.domicile === false ? 'ext' : 'dom', note: ev.note || '', repeter: '1' }, imp: { open: false } }); setTimeout(function () { try { var el = document.getElementById('vs-ev-' + ev.id); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {} }, 60); },
       annuler: function () { db(function (c) { return c.from('vestiaire_evenements').update({ annule: !ev.annule }).eq('id', ev.id); }).then(function () { app.say(ev.annule ? 'Événement rétabli.' : 'Événement annulé : il reste affiché, barré.'); refresh(app, ev.club); }, function (e) { app.say(e.message); }); },
       annulerLabel: ev.annule ? 'Rétablir' : 'Annuler',
       suppr: function () { if (!window.confirm('Supprimer définitivement « ' + titre + ' » du planning ?')) return; db(function (c) { return c.from('vestiaire_evenements').delete().eq('id', ev.id); }).then(function () { app.say('Supprimé du planning.'); refresh(app, ev.club); }, function (e) { app.say(e.message); }); }
@@ -576,7 +578,7 @@ var CasaVestiaire = (function () {
     var type = f.type || 'entrainement';
     return {
       open: !!f.open, toggle: function () { set(app, { imp: { open: false }, evForm: f.open ? { open: false } : { open: true, type: 'entrainement', section: ui(app).sec && ui(app).sec !== 'club' ? ui(app).sec : 'club', repeter: '1', domicile: 'dom' } }); },
-      editing: !!f.id, titreForm: f.id ? 'Modifier' : 'Ajouter au planning',
+      editing: !!f.id, atTop: !!f.open && !f.id, titreForm: f.id ? 'Modifier' : 'Ajouter au planning',
       type: type, onType: onF(app, 'evForm', 'type'), typeOpts: opts(TYPES), isMatch: type === 'match',
       section: f.section || 'club', onSection: onF(app, 'evForm', 'section'), secOpts: opts(SECTIONS),
       equipe: f.equipe || '', onEquipe: onF(app, 'evForm', 'equipe'), titre: f.titre || '', onTitre: onF(app, 'evForm', 'titre'),

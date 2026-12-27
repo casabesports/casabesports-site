@@ -631,22 +631,23 @@ var CasaEco = (typeof window !== 'undefined' && window.CasaEco) || (function () 
 
   function adOrgs(ctx) {
     var E = ctx.E;
-    if (ad.edit && ad.edit.t === 'org') return adOrgForm(ctx, ad.edit.o);
+    // « Ouvrir » : la fiche s'ouvre à la place de la ligne (js/sur-place.js), pas en haut de la rubrique
+    var ouvert = ad.edit && ad.edit.t === 'org' ? ad.edit.o : null;
     return [E('p', { class: 'cba-sub' }, 'Un espace de travail par organisation partenaire (A2I, KINSEMY Agency, KINSEMI, CCCIBW, clubs, sponsors…). Chaque organisation ne voit que ses propres données. Les conditions commerciales restent visibles de vous seul.'),
       E('button', { type: 'button', class: 'cba-btn pri', onclick: function () { ad.edit = { t: 'org', o: { nom: '', type: 'partenaire', territoire: '', modules: [], statut: 'pilote', site: '' } }; ctx.render(); } }, '+ Nouvelle organisation'),
-      ad.orgs.length ? ad.orgs.map(function (g) {
+      ad.orgs.length || ouvert ? CasaSurPlace.liste(ad.orgs, ouvert, function (g) {
         var mb = ad.membres.filter(function (m) { return m.org_id === g.id; });
         return E('div', { class: 'cba-card eco-ad-li' }, E('div', { class: 'eco-ad-li-t' }, E('strong', {}, g.nom), E('span', { class: 'eco-ad-pill' }, g.type), E('span', { class: 'eco-ad-pill' }, { pilote: 'Pilote', actif: 'Actif', suspendu: 'Suspendu', archive: 'Archivé' }[g.statut]),
           E('div', { class: 'cba-sub', style: 'margin:.2rem 0 0' }, [g.territoire, mb.length + ' collaborateur' + (mb.length > 1 ? 's' : ''), (g.modules || []).length ? 'Modules : ' + g.modules.join(', ') : 'Aucun module'].filter(Boolean).join(' · '))),
           E('div', { class: 'eco-ad-act' }, E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { ad.edit = { t: 'org', o: JSON.parse(JSON.stringify(g)) }; ctx.render(); } }, 'Ouvrir')));
-      }) : E('p', { class: 'cba-sub' }, 'Aucune organisation. Commencez par les quatre partenaires pilotes, à l’état « Pilote ».')];
+      }, function (o) { return adOrgForm(ctx, o); }) : E('p', { class: 'cba-sub' }, 'Aucune organisation. Commencez par les quatre partenaires pilotes, à l’état « Pilote ».')];
   }
   function adOrgForm(ctx, o) {
     var E = ctx.E, cond = Object.assign({ org_id: o.id, remuneration: '', taux_commission: '', forfait_mensuel: '', contreparties: '', contrat_signe: false, echeance: '', notes: '' }, ad.conds.filter(function (c) { return c.org_id === o.id; })[0] || {});
     var mb = ad.membres.filter(function (m) { return m.org_id === o.id; }), nv = { email: '', perms: ['tableau'] };
     var champ = function (l, k, obj, type) { return E('label', { class: 'eco-ad-l' }, l, E('input', { class: 'cba-in', type: type || 'text', value: obj[k] == null ? '' : obj[k], oninput: function (e) { obj[k] = e.target.value; } })); };
     var nomRole = function (uid) { var r = ad.roles.filter(function (x) { return x.user_id === uid; })[0]; return r ? (r.nom || r.email) : uid.slice(0, 8) + '…'; };
-    return [E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { ad.edit = null; ctx.render(); } }, '← Organisations'),
+    return [E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { ad.edit = null; ctx.render(); } }, '✕ Fermer'),
       E('div', { class: 'cba-card' }, E('strong', {}, o.id ? o.nom : 'Nouvelle organisation'),
         champ('Nom', 'nom', o),
         E('label', { class: 'eco-ad-l' }, 'Type', E('select', { class: 'cba-in', onchange: function (e) { o.type = e.target.value; } }, ['partenaire', 'sponsor', 'institution', 'club', 'entreprise', 'agence', 'prestataire'].map(function (k) { var op = E('option', { value: k }, k); if (k === o.type) op.selected = true; return op; }))),
@@ -681,12 +682,12 @@ var CasaEco = (typeof window !== 'undefined' && window.CasaEco) || (function () 
 
   function adSondages(ctx) {
     var E = ctx.E;
-    if (ad.edit && ad.edit.t === 'sondage') return adSondageForm(ctx, ad.edit.o);
+    var ouvert = ad.edit && ad.edit.t === 'sondage' ? ad.edit.o : null;
     if (ad.resultats) return adResultats(ctx);
     return [E('p', { class: 'cba-sub' }, 'Testez chaque offre avant de la lancer : 3 minutes maximum, lien public, QR code, notification. Les offres restent à l’état « Projet » ou « Liste d’attente » tant que les réponses ne les valident pas.'),
       E('div', { class: 'eco-ad-row' }, E('button', { type: 'button', class: 'cba-btn pri', onclick: function () { ad.edit = { t: 'sondage', o: { titre: '', intro: '', module_id: '', org_id: '', cible: [], questions: [], statut: 'brouillon', sans_compte: true, minutes: 3 } }; ctx.render(); } }, '+ Nouveau sondage'),
         E('button', { type: 'button', class: 'cba-btn', onclick: function () { modelesSondages(ctx); } }, 'Créer les 4 sondages partenaires (modèles)')),
-      ad.sondages.length ? ad.sondages.map(function (s) {
+      ad.sondages.length || ouvert ? CasaSurPlace.liste(ad.sondages, ouvert, function (s) {
         var mod = ad.modules.filter(function (m) { return m.id === s.module_id; })[0];
         return E('div', { class: 'cba-card eco-ad-li' }, E('div', { class: 'eco-ad-li-t' }, E('strong', {}, s.titre), E('span', { class: 'eco-ad-pill' }, { brouillon: 'Brouillon', ouvert: 'Ouvert', ferme: 'Fermé' }[s.statut]),
           E('div', { class: 'cba-sub', style: 'margin:.2rem 0 0' }, [mod ? mod.nom : '', (s.questions || []).length + ' questions', s.sans_compte ? 'sans compte' : 'compte requis', 'créé le ' + dateFr(s.cree_le)].filter(Boolean).join(' · '))),
@@ -695,13 +696,13 @@ var CasaEco = (typeof window !== 'undefined' && window.CasaEco) || (function () 
             E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { ouvrirSondage(s.id, 'site'); } }, 'Aperçu'),
             s.statut !== 'ouvert' ? E('button', { type: 'button', class: 'cba-btn sm pri', onclick: function () { if (!(s.questions || []).length) { ctx.toast('Ajoutez au moins une question.'); return; } save(ctx, function (c) { return c.from('be_sondages').update({ statut: 'ouvert' }).eq('id', s.id).select('id'); }, 'Sondage ouvert'); } }, 'Ouvrir')
               : E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { save(ctx, function (c) { return c.from('be_sondages').update({ statut: 'ferme', ferme_le: new Date().toISOString() }).eq('id', s.id).select('id'); }, 'Sondage fermé'); } }, 'Fermer')));
-      }) : E('p', { class: 'cba-sub' }, 'Aucun sondage.')];
+      }, function (o) { return adSondageForm(ctx, o); }) : E('p', { class: 'cba-sub' }, 'Aucun sondage.')];
   }
   function adSondageForm(ctx, o) {
     var E = ctx.E;
     var qs = o.questions || (o.questions = []);
     var lien = o.id ? lienSondage(o.id, 'lien') : '', qr = o.id ? qrSvg(lienSondage(o.id, 'qr')) : null;
-    return [E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { ad.edit = null; ctx.render(); } }, '← Sondages'),
+    return [E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { ad.edit = null; ctx.render(); } }, '✕ Fermer'),
       E('div', { class: 'cba-card' },
         E('label', { class: 'eco-ad-l' }, 'Titre', E('input', { class: 'cba-in', value: o.titre, maxlength: 140, oninput: function (e) { o.titre = e.target.value; } })),
         E('label', { class: 'eco-ad-l' }, 'Introduction (pourquoi on demande, 2 phrases)', E('textarea', { class: 'cba-in', rows: 2, maxlength: 1200, oninput: function (e) { o.intro = e.target.value; } }, o.intro || '')),
@@ -784,7 +785,7 @@ var CasaEco = (typeof window !== 'undefined' && window.CasaEco) || (function () 
 
   function adRegistre(ctx) {
     var E = ctx.E;
-    if (ad.edit && ad.edit.t === 'inter') return adInterForm(ctx, ad.edit.o);
+    var ouvert = ad.edit && ad.edit.t === 'inter' ? ad.edit.o : null;
     var f = ad.filtre.toLowerCase();
     var l = ad.registre.filter(function (r) { return (ad.voirArch || r.etat !== 'archivee') && (!ad.fEtat || r.etat === ad.fEtat) && (!ad.fRole || r.org_id === ad.fRole) && (!f || [r.ref, r.partie_a, r.partie_b, r.prestation, r.territoire].join(' ').toLowerCase().indexOf(f) >= 0); });
     var ids = Object.keys(ad.choix).filter(function (k) { return ad.choix[k]; });
@@ -799,12 +800,12 @@ var CasaEco = (typeof window !== 'undefined' && window.CasaEco) || (function () 
         ids.length ? E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { if (!window.confirm('Supprimer définitivement ' + ids.length + ' ligne(s) ? Préférez l’archivage : le registre sert de preuve.')) return; save(ctx, function (c) { return c.from('be_intermediations').delete().in('id', ids).select('id'); }, 'Supprimé').then(function () { ad.choix = {}; }); } }, 'Supprimer') : null,
         E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { csv('registre-intermediations-be.csv', ['Référence', 'Date', 'Origine', 'Partenaire', 'Partie A', 'Partie B', 'État', 'Prestation', 'Montant généré', 'Mode', 'Dû à BE+', 'Réglé', 'Échéance', 'Réglementée', 'Validation juridique', 'Justificatifs', 'Litige', 'Territoire'],
           l.map(function (r) { return [r.ref, r.date_mise_en_relation, ORIGINES[r.origine], org(r.org_id), r.partie_a, r.partie_b, ETATS_I[r.etat], r.prestation, r.montant_genere, MODES[r.mode_remuneration], r.remuneration_due, r.remuneration_reglee, r.echeance, r.reglementee ? 'oui' : '', r.validation_juridique ? 'oui' : '', r.justificatifs, r.litige, r.territoire]; })); } }, 'Exporter')),
-      l.length ? l.map(function (r) {
+      l.length || ouvert ? CasaSurPlace.liste(l, ouvert, function (r) {
         return E('div', { class: 'cba-card eco-ad-li' }, E('label', { class: 'eco-ad-chk' }, E('input', { type: 'checkbox', checked: !!ad.choix[r.id], onchange: function (e) { ad.choix[r.id] = e.target.checked; ctx.render(); }, 'aria-label': 'Sélectionner' })),
           E('div', { class: 'eco-ad-li-t' }, E('strong', {}, r.ref + ' · ' + r.partie_a + ' ↔ ' + r.partie_b), E('span', { class: 'eco-ad-pill' }, ETATS_I[r.etat]), r.reglementee ? E('span', { class: 'eco-ad-pill eco-r-refuse' }, r.validation_juridique ? 'Réglementée · validée' : 'Réglementée') : null,
             E('div', { class: 'cba-sub', style: 'margin:.2rem 0 0' }, [dateFr(r.date_mise_en_relation), ORIGINES[r.origine], org(r.org_id), r.montant_genere ? 'généré ' + eur(r.montant_genere) : '', r.remuneration_due ? 'dû ' + eur(r.remuneration_due) + (r.remuneration_reglee ? ' (réglé ' + eur(r.remuneration_reglee) + ')' : '') : '', r.echeance ? 'échéance ' + dateFr(r.echeance) : ''].filter(Boolean).join(' · '))),
           E('div', { class: 'eco-ad-act' }, E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { ad.edit = { t: 'inter', o: JSON.parse(JSON.stringify(r)) }; ctx.render(); } }, 'Ouvrir')));
-      }) : E('p', { class: 'cba-sub' }, 'Aucune mise en relation.')];
+      }, function (o) { return adInterForm(ctx, o); }) : E('p', { class: 'cba-sub' }, 'Aucune mise en relation.')];
   }
   function adInterForm(ctx, o) {
     var E = ctx.E;
@@ -812,7 +813,7 @@ var CasaEco = (typeof window !== 'undefined' && window.CasaEco) || (function () 
     var choix = function (l, k, opts) { return E('label', { class: 'eco-ad-l' }, l, E('select', { class: 'cba-in', onchange: function (e) { o[k] = e.target.value; } }, opts.map(function (x) { var op = E('option', { value: x[0] }, x[1]); if (x[0] === (o[k] || '')) op.selected = true; return op; }))); };
     var zone2 = function (l, k) { return E('label', { class: 'eco-ad-l' }, l, E('textarea', { class: 'cba-in', rows: 2, oninput: function (e) { o[k] = e.target.value; } }, o[k] || '')); };
     var obj = function (m) { return Object.keys(m).map(function (k) { return [k, m[k]]; }); };
-    return [E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { ad.edit = null; ctx.render(); } }, '← Registre'),
+    return [E('button', { type: 'button', class: 'cba-btn sm', onclick: function () { ad.edit = null; ctx.render(); } }, '✕ Fermer'),
       E('div', { class: 'cba-card' }, E('strong', {}, o.ref || 'Nouvelle mise en relation'),
         E('div', { class: 'eco-ad-row' }, choix('Origine', 'origine', obj(ORIGINES)), choix('Module', 'module_id', [['', 'Aucun']].concat(ad.modules.map(function (m) { return [m.id, m.nom]; }))), choix('Partenaire concerné', 'org_id', [['', 'Aucun']].concat(ad.orgs.map(function (g) { return [g.id, g.nom]; })))),
         E('div', { class: 'eco-ad-row' }, champ('Partie A (qui cherche)', 'partie_a'), champ('Partie B (qui propose)', 'partie_b'), champ('Date de mise en relation', 'date_mise_en_relation', 'date')),

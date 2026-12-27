@@ -568,13 +568,17 @@ var CasaEspaces = (typeof window !== 'undefined' && window.CasaEspaces) || (func
   function gContenus() {
     var a = st.adm, l = a.contenus || st.contenus, c = cfgs()[st.id], types = [];
     rubriques(st.id).forEach(function (r) { (r.type === 'contenus' ? r.types : []).forEach(function (t) { if (types.indexOf(t) < 0) types.push(t); }); });
-    if (st.edit && st.edit.t === 'contenu') return formContenu(st.edit.o, types);
+    // « Modifier » ouvre le formulaire à la place de la ligne du tableau, « + » juste sous le bouton (js/sur-place.js)
+    var ouvert = st.edit && st.edit.t === 'contenu' ? st.edit.o : null;
+    var dansListe = !!(ouvert && ouvert.id && l.some(function (x) { return x.id === ouvert.id; }));
     return el('div', null,
       el('div', { class: 'esp-row' }, el('button', { type: 'button', class: 'esp-btn', onclick: function () { st.edit = { t: 'contenu', o: { type: types[0], titre: '', resume: '', corps: '', lien: '', image: '', date_debut: '', date_limite: '', lieu: '', region: '', sponsorise: false, inscription: false, statut: 'brouillon', ordre: 100 } }; draw(); } }, '+ Nouveau contenu'),
         !admin() ? el('span', { class: 'esp-m' }, 'Vos propositions restent en brouillon jusqu’à la validation de BE+ et sont signalées « Partenariat ».') : null),
-      !l.length ? el('p', { class: 'esp-vide' }, 'Aucun contenu. Ajoutez le premier épisode, webinaire ou appel à projets de ' + c.partenaire + '.') :
+      ouvert && !dansListe ? CasaSurPlace.boite('esp-nouveau', formContenu(ouvert, types)) : null,
+      !l.length ? (ouvert ? null : el('p', { class: 'esp-vide' }, 'Aucun contenu. Ajoutez le premier épisode, webinaire ou appel à projets de ' + c.partenaire + '.')) :
         el('div', { class: 'esp-tw' }, el('table', { class: 'esp-t' }, el('thead', null, el('tr', null, ['Type', 'Titre', 'Date', 'État', ''].map(function (h) { return el('th', null, h); }))),
           el('tbody', null, l.map(function (x) {
+            if (dansListe && x.id === ouvert.id) return el('tr', { class: 'esp-t-ici' }, el('td', { colspan: '5' }, CasaSurPlace.boite('esp-' + x.id, formContenu(ouvert, types))));
             return el('tr', null, el('td', null, T_CONTENU[x.type]), el('td', null, x.titre, x.sponsorise ? el('span', { class: 'esp-spon' }, 'Partenariat') : null), el('td', null, x.date_debut ? dateFr(x.date_debut) : ''), el('td', null, { brouillon: 'Brouillon', publie: 'Publié', archive: 'Archivé' }[x.statut]),
               el('td', { class: 'esp-act' },
                 el('button', { type: 'button', class: 'esp-lien', onclick: function () { st.edit = { t: 'contenu', o: Object.assign({}, x, { date_debut: x.date_debut ? String(x.date_debut).slice(0, 16) : '' }) }; draw(); } }, 'Modifier'),
