@@ -886,6 +886,7 @@
     else if (t === 'avis') loadAvis();
     else if (t === 'parts' && window.CasaEspacePartenaire) window.CasaEspacePartenaire.adminCharger(partsAide());
     else if (t === 'clics') loadClics();
+    else if (t === 'stats' && window.CasaAudienceAdmin) window.CasaAudienceAdmin.adCharger(agCtx());
     else if (t === 'notif') loadNotif();
     else if (t === 'img') loadImages();
     else if (t === 'valid') { loadValid(); loadCadeaux(); }
@@ -907,6 +908,13 @@
     if (!ecoLoad && window.CasaCharge && window.CASA_LIBS && window.CASA_LIBS.eco) { ecoLoad = true; window.CasaCharge(window.CASA_LIBS.eco).then(function () { ecoLoad = false; render(); }, function () { ecoLoad = false; toast('Le module Écosystème n’a pas pu se charger.'); }); }
     return [E('h1', { class: 'cba-h' }, 'Écosystème BE+'), E('p', {}, 'Chargement…')];
   }
+  // Statistiques d'audience : vues et interactions anonymes des pages, articles, produits (js/audience-admin.js, supabase/audience.sql), chargé à la demande
+  var statsLoad = false;
+  function viewStats() {
+    if (window.CasaAudienceAdmin) return window.CasaAudienceAdmin.adVue(agCtx());
+    if (!statsLoad && window.CasaCharge && window.CASA_LIBS && window.CASA_LIBS.audience) { statsLoad = true; window.CasaCharge(window.CASA_LIBS.audience).then(function () { statsLoad = false; render(); }, function () { statsLoad = false; toast('Les statistiques n’ont pas pu se charger.'); }); }
+    return [E('h1', { class: 'cba-h' }, 'Statistiques'), E('p', {}, 'Chargement…')];
+  }
   // Programme Ambassadeur BE+ : ambassadeurs, commissions, avantages, demandes, réglages (js/ambassadeur.js, supabase/ambassadeurs.sql)
   function viewAmb() { return window.CasaAmbassadeur ? window.CasaAmbassadeur.adVue(agCtx()) : [E('h1', { class: 'cba-h' }, 'Ambassadeurs BE+'), E('p', {}, 'Module indisponible : rechargez la page.')]; }
   function viewAgents() { return window.CasaAgents ? window.CasaAgents.vue(agCtx()) : [E('h1', { class: 'cba-h' }, 'Agents BE+'), E('p', {}, 'Module indisponible : rechargez la page.')]; }
@@ -925,7 +933,7 @@
   // ---------- Récemment consultés (pas une rubrique : bouton « Récents » de la barre du haut) ----------
   // Mémorise sur cet appareil les derniers endroits ouverts dans l'administration (rubrique, section, article,
   // page de la Gazette, conversation) pour y revenir d'un toucher et continuer la tâche.
-  var RKEY = 'cba-recents', RMAX = 10, TABN = { msg: 'Messagerie', content: 'Contenus du site', terrain: 'Mise à jour du Terrain', sport: 'Résultats', effectifs: 'Effectifs et staffs', direct: 'Direct BE+', img: 'Images', subs: 'Abonnés', cloud: 'BE+ Cloud', carnet: 'Carnet de contacts', avis: 'Avis sur BE+', parts: 'Fiches partenaires', clics: 'Clics boutiques', notif: 'Notifications', agents: 'Agents BE+', amb: 'Ambassadeurs BE+', eco: 'Écosystème BE+', intl: 'BE+ International', diapos: 'Diapos', valid: 'Demandes à valider', team: 'Équipe et accès', help: 'Aide' };
+  var RKEY = 'cba-recents', RMAX = 10, TABN = { msg: 'Messagerie', content: 'Contenus du site', terrain: 'Mise à jour du Terrain', sport: 'Résultats', effectifs: 'Effectifs et staffs', direct: 'Direct BE+', img: 'Images', subs: 'Abonnés', cloud: 'BE+ Cloud', carnet: 'Carnet de contacts', avis: 'Avis sur BE+', parts: 'Fiches partenaires', clics: 'Clics boutiques', stats: 'Statistiques', notif: 'Notifications', agents: 'Agents BE+', amb: 'Ambassadeurs BE+', eco: 'Écosystème BE+', intl: 'BE+ International', diapos: 'Diapos', valid: 'Demandes à valider', team: 'Équipe et accès', help: 'Aide' };
   function recList() { try { var l = JSON.parse(localStorage.getItem(RKEY) || '[]'); return Array.isArray(l) ? l.filter(function (r) { return r && r.id && r.tab; }) : []; } catch (e) { return []; } }
   function recSave(l) { try { localStorage.setItem(RKEY, JSON.stringify(l.slice(0, RMAX))); } catch (e) {} }
   function secLabel(k) { var s = SECTIONS.filter(function (x) { return x.key === k; })[0]; return s ? s.label : k; }
@@ -1199,7 +1207,7 @@
     // Fenêtres ouvertes par-dessus (assistant IA, rognage) : gardées quand l'espace se redessine
     var garder = Array.prototype.slice.call(root.children).filter(function (c) { return c.classList && c.classList.contains('cba-keep'); });
     root.textContent = '';
-    var tabs = [['msg', 'Messagerie', unread()], ['content', 'Contenus du site', 0], ['terrain', 'Mise à jour du Terrain', 0], ['sport', 'Résultats', 0], ['effectifs', 'Effectifs et staffs', 0], ['direct', 'Direct BE+', 0], ['img', 'Images', 0], ['subs', 'Abonnés', 0], ['cloud', 'BE+ Cloud', 0], ['carnet', 'Carnet de contacts', 0], ['avis', 'Avis sur BE+', avisEnAttente()], ['parts', 'Fiches partenaires', window.CasaEspacePartenaire ? window.CasaEspacePartenaire.adminEnAttente() : 0], ['clics', 'Clics boutiques', 0], ['notif', 'Notifications', 0], ['agents', 'Agents BE+', 0], ['amb', 'Ambassadeurs BE+', window.CasaAmbassadeur ? window.CasaAmbassadeur.adEnAttente() : 0], ['eco', 'Écosystème BE+', window.CasaEco ? window.CasaEco.adEnAttente() : 0], ['intl', 'BE+ International', window.CasaIntl ? window.CasaIntl.adEnAttente() : 0], ['diapos', 'Diapos', 0], ['valid', 'Demandes à valider', pendingVal()], ['team', 'Équipe et accès', pendingReqs()], ['help', 'Aide', 0]];
+    var tabs = [['msg', 'Messagerie', unread()], ['content', 'Contenus du site', 0], ['terrain', 'Mise à jour du Terrain', 0], ['sport', 'Résultats', 0], ['effectifs', 'Effectifs et staffs', 0], ['direct', 'Direct BE+', 0], ['img', 'Images', 0], ['subs', 'Abonnés', 0], ['cloud', 'BE+ Cloud', 0], ['carnet', 'Carnet de contacts', 0], ['avis', 'Avis sur BE+', avisEnAttente()], ['parts', 'Fiches partenaires', window.CasaEspacePartenaire ? window.CasaEspacePartenaire.adminEnAttente() : 0], ['clics', 'Clics boutiques', 0], ['stats', 'Statistiques', 0], ['notif', 'Notifications', 0], ['agents', 'Agents BE+', 0], ['amb', 'Ambassadeurs BE+', window.CasaAmbassadeur ? window.CasaAmbassadeur.adEnAttente() : 0], ['eco', 'Écosystème BE+', window.CasaEco ? window.CasaEco.adEnAttente() : 0], ['intl', 'BE+ International', window.CasaIntl ? window.CasaIntl.adEnAttente() : 0], ['diapos', 'Diapos', 0], ['valid', 'Demandes à valider', pendingVal()], ['team', 'Équipe et accès', pendingReqs()], ['help', 'Aide', 0]];
     if (terrainSeul()) tabs = tabs.filter(function (t) { return TERRAIN_TABS.indexOf(t[0]) >= 0; });
     // Onglets en panneau latéral gauche (même style que le menu « Plus » du site) : toujours visible sur grand écran, tiroir sur téléphone
     var cur = tabs.filter(function (t) { return t[0] === S.tab; })[0] || tabs[0];
@@ -1234,7 +1242,7 @@
     var w = E('div', { class: 'cba-wrap' });
     if (S.setup === 'sql') add(w, E('div', { class: 'cba-note' }, E('strong', {}, 'Une étape à faire une seule fois. '), 'La base de l’espace administrateur n’est pas encore installée : ouvrez Supabase › SQL Editor › New query, collez le contenu du fichier supabase/administration.sql du dépôt, puis cliquez « Run ». Rechargez ensuite cette page. (Guide : docs/ESPACE-ADMIN.md)'));
     else if (S.setup === 'norole') add(w, E('div', { class: 'cba-note' }, terrainSeul() ? 'Votre compte n’est pas reconnu par Supabase comme membre de l’équipe : vérifiez que votre adresse e-mail est confirmée et demandez à l’administrateur l’étiquette Rédacteur ou Chef d’édition, puis l’outil « Mise à jour du Terrain ».' : 'Votre compte n’est pas reconnu comme administrateur par Supabase : vérifiez que votre adresse e-mail est confirmée et qu’elle figure dans la table « equipe » avec le rôle admin.'));
-    add(w, ({ msg: viewMsg, content: viewContent, terrain: viewTerrain, effectifs: viewEffectifs, sport: viewSport, direct: viewDirect, img: viewImages, subs: viewSubs, cloud: viewCloud, carnet: viewCarnet, avis: viewAvis, parts: viewParts, clics: viewClics, notif: viewNotif, agents: viewAgents, amb: viewAmb, eco: viewEco, intl: viewIntl, diapos: viewDiapos, valid: viewValid, team: viewTeam, help: viewHelp })[S.tab]());
+    add(w, ({ msg: viewMsg, content: viewContent, terrain: viewTerrain, effectifs: viewEffectifs, sport: viewSport, direct: viewDirect, img: viewImages, subs: viewSubs, cloud: viewCloud, carnet: viewCarnet, avis: viewAvis, parts: viewParts, clics: viewClics, stats: viewStats, notif: viewNotif, agents: viewAgents, amb: viewAmb, eco: viewEco, intl: viewIntl, diapos: viewDiapos, valid: viewValid, team: viewTeam, help: viewHelp })[S.tab]());
     add(body, w); add(pane, [adminPickBar, body]); add(main, pane);
     wireAdminSelection(w, adminPickBar);
     body.scrollTop = y;
@@ -6548,6 +6556,11 @@
       'Bilans du mois : chaque début de mois, ouvrez le bilan de chaque partenaire, complétez ce que vous avez publié pour lui, « ✓ Valider le bilan » (il le voit dans son espace), puis « Préparer l’e-mail… » et « Confirmer l’envoi ». Aucun e-mail ne part sans votre clic. À lancer une fois : supabase/bilans-partenaires.sql. Guide : docs/BILANS-PARTENAIRES.md.'] },
     { t: 'Clics boutiques', tab: 'clics', p: [
       'Combien de visiteurs Casa Besports a envoyés vers la boutique de chaque club (« Vos maillots de cœur »), mois par mois. C’est votre preuve chiffrée pour proposer un partenariat à un club ou à son équipementier. Aucun nom, e-mail ni adresse IP n’est enregistré.'] },
+    { t: 'Statistiques', tab: 'stats', p: [
+      'Ce que votre public regarde, lit et achète : visiteurs, pages vues, articles lus jusqu’au bout, partages et réactions, fiches produit vues, ajouts au panier, commandes payées. Chaque chiffre est comparé à la période précédente (7 jours, 30 jours, 3 mois ou 12 mois).',
+      'Les graphiques montrent l’évolution jour par jour, les appareils, le profil des visiteurs (visiteurs, membres, abonnés BE+), leur provenance, les heures de pointe, les disciplines qui intéressent le plus, les meilleurs articles et produits, et la visibilité des partenaires. Touchez ou survolez un graphique pour le détail ; « Voir les chiffres » ouvre le tableau.',
+      '« Analyses et recommandations » écrit pour vous les conclusions : meilleur moment pour publier, discipline à développer, article à prolonger, produit à mettre en avant ou à retravailler, paniers abandonnés… « Exporter (tableur) » télécharge tous les chiffres.',
+      'Comptage anonyme : ni nom, ni e-mail, ni adresse IP ; une personne n’est comptée qu’une fois par jour et par élément ; vos visites d’administrateur ne comptent pas. À lancer une fois : supabase/audience.sql.'] },
     { t: 'Notifications', tab: 'notif', p: [
       'Écrivez un titre et une phrase courte (ou partez d’un article), choisissez la page qui s’ouvre au toucher, puis les destinataires : tout le monde, une ou plusieurs personnes (tapez leur nom), ou un groupe (abonnés BE+, une formule, la rédaction, un club, ses coachs…).',
       'Faites d’abord « M’envoyer un essai », puis « Envoyer ». Seules les personnes qui ont touché « Activer les notifications » (page Application ou Mon espace) les reçoivent ; sur iPhone, uniquement dans l’application installée.'] },
@@ -6600,7 +6613,7 @@
       E('input', { class: 'cba-in', type: 'search', placeholder: 'Chercher dans l’aide (vidéo, notification, abonné, photo…)', 'aria-label': 'Chercher dans l’aide', value: S.helpQ || '', style: 'margin:.2rem 0 1rem;max-width:520px', oninput: function (e) { S.helpQ = e.target.value; draw(); } }),
       list];
   }
-  var AIDE_TABS = { msg: 'Messagerie', content: 'Contenus du site', terrain: 'Mise à jour du Terrain', sport: 'Résultats', effectifs: 'Effectifs et staffs', direct: 'Direct BE+', img: 'Images', subs: 'Abonnés', carnet: 'Carnet de contacts', avis: 'Avis sur BE+', parts: 'Fiches partenaires', clics: 'Clics boutiques', notif: 'Notifications', agents: 'Agents BE+', eco: 'Écosystème BE+', diapos: 'Diapos', valid: 'Demandes à valider', team: 'Équipe et accès' };
+  var AIDE_TABS = { msg: 'Messagerie', content: 'Contenus du site', terrain: 'Mise à jour du Terrain', sport: 'Résultats', effectifs: 'Effectifs et staffs', direct: 'Direct BE+', img: 'Images', subs: 'Abonnés', carnet: 'Carnet de contacts', avis: 'Avis sur BE+', parts: 'Fiches partenaires', clics: 'Clics boutiques', stats: 'Statistiques', notif: 'Notifications', agents: 'Agents BE+', eco: 'Écosystème BE+', diapos: 'Diapos', valid: 'Demandes à valider', team: 'Équipe et accès' };
 
   window.CasaAdmin = { importerArticles: importerDepuisSite, css: function () { return CSS; }, open: function () { open(); }, openTerrain: openTerrain, close: close, uploadFile: uploadFile, uploadVideo: uploadVideo, openVideoMontage: openVideoMontage, ensureCss: function () { if (!document.getElementById('cba-css')) document.head.appendChild(E('style', { id: 'cba-css', text: CSS })); }, editGazette: editGazette, editSection: function (k, i) { if (!S.open) open(); editSection(k, i == null ? null : i); }, wantOpen: wantOpen, cropImage: cropImage, isOpen: function () { return S.open; }, ouvrirOnglet: function (t) { if (!S.open) open(); setTab(t); },
     // Outils prêtés à l'assistant IA de rédaction (js/redaction-ia.js)

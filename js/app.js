@@ -813,6 +813,8 @@ class Component extends DCLogic {
     // de connexion restait cachée derrière le panneau et il fallait le fermer à la main.
     if (patch && typeof patch === 'object' && patch.loginOpen === true && (this.state.menuOpen || this.state.moreOpen)) patch = Object.assign({}, patch, { menuOpen: false, moreOpen: false });
     super.setState(patch, cb);
+    // Statistiques d'audience anonymes (js/audience.js) : écran affiché, article lu, vidéo lancée
+    try { if (window.CasaAudience) window.CasaAudience.etat(this.state); } catch (e) {}
     if (patch && typeof patch === 'object' && Object.prototype.hasOwnProperty.call(patch, 'posts') && !this._rxApplying) this.rxQueue();
   }
   rxApi() { const A = window.CasaAuth; return A && A.on && A.redacListe ? A : null; }
@@ -2353,7 +2355,7 @@ class Component extends DCLogic {
       }
       if (r.type === 'livre') { if (window.CasaBibliotheque) window.CasaBibliotheque.retourPaiement(this, r); return; }
       if (r.type === 'cloud') { this.say(r.etat === 'annule' ? 'Paiement annulé : rien n’a été débité.' : 'Paiement reçu : votre capacité BE+ Cloud s’active dans quelques secondes.'); setTimeout(() => this.openCloud({ vue: 'espace' }), 2500); return; }
-      if (r.type === 'commande') { P.oublierPanier(); this.setState({ view: 'order', orderDone: true, orderNo: r.numero, orderPaid: true, cart: [] }); this.say('Paiement reçu. Merci !'); setTimeout(() => this.loadPaid(), 4000); return; }
+      if (r.type === 'commande') { try { const pan = P.reprendrePanier(); if (window.CasaAudience) pan.forEach((l) => l && window.CasaAudience.compter('produit', l.id, 'achat')); } catch (e) { P.oublierPanier(); } this.setState({ view: 'order', orderDone: true, orderNo: r.numero, orderPaid: true, cart: [] }); this.say('Paiement reçu. Merci !'); setTimeout(() => this.loadPaid(), 4000); return; }
       if (r.cadeau) { this.say('Paiement reçu : l’abonnement offert est activé pour votre proche. Il lui suffit de créer son compte avec son adresse e-mail.'); return; }
       this._waitPaid = r.formule; this.say('Paiement reçu. Activation de votre abonnement…');
       this.loadPaid(5);
@@ -2382,6 +2384,14 @@ class Component extends DCLogic {
     const viaLead = () => this.sendLead({ source: 'Demande d’accès rédaction', name: s.name, email: s.email, phone: s.phone, subject: 'Accès à l’espace rédaction', message: motif });
     if (A && A.requestAccess) A.requestAccess(s.name, motif).then(done, () => { viaLead(); done(null); });
     else { viaLead(); done(null); }
+  }
+  // Interaction sur l'élément affiché (article, vidéo, produit…) pour les statistiques d'audience (js/audience.js)
+  audience(s, quoi) {
+    try {
+      const A = window.CasaAudience; if (!A) return;
+      const t = { article: ['article', 'articleId'], video: ['video', 'videoId'], product: ['produit', 'productId'], club: ['club', 'clubId'], player: ['joueur', 'playerId'] }[s.view];
+      if (t && s[t[1]] != null) A.compter(t[0], s[t[1]], quoi); else A.compter('page', s.view || 'home', quoi);
+    } catch (e) {}
   }
   prodExists(id) { try { return id != null && (this.more().products || []).some((p) => p.id === id); } catch (e) { return true; } }
   // Rechargement après une modification faite dans l'espace administrateur
@@ -2691,7 +2701,7 @@ class Component extends DCLogic {
     const related = linkedA.concat(allA.filter((a) => a.id !== curA.id && linkedA.indexOf(a) < 0 && (a.sport === curA.sport || a.clubs.some((c) => curA.clubs.indexOf(c) >= 0)))).slice(0, 3);
     const locked = curA.premium && !subscribed;
     const fontSizes = ['16px', '18px', '20px', '23px'];
-    const reactions = ['Bravo', 'Quelle ambiance', 'Fierté locale'].map((r) => Object.assign(pill(s.reaction === r), { label: r, pick: () => { this.setState({ reaction: s.reaction === r ? null : r }); if (s.reaction !== r) this.say('Merci pour votre réaction'); } }));
+    const reactions = ['Bravo', 'Quelle ambiance', 'Fierté locale'].map((r) => Object.assign(pill(s.reaction === r), { label: r, pick: () => { this.setState({ reaction: s.reaction === r ? null : r }); if (s.reaction !== r) { this.say('Merci pour votre réaction'); this.audience(s, 'reaction'); } } }));
 
     // ---------- vidéos ----------
     const lpVideos = this.loupe('videos', 'Titre, club, joueur…');
@@ -4771,6 +4781,7 @@ class Component extends DCLogic {
       share: () => {
         // Partage de la page affichée, avec son adresse lisible (/actualites/…)
         const url = cbUrlOf(s); const title = document.title;
+        this.audience(s, 'partage');
         if (navigator.share) { navigator.share({ title, url }).catch(() => {}); return; }
         try { navigator.clipboard.writeText(url).then(() => this.say('Lien copié'), () => this.say(url)); } catch (e) { this.say(url); }
       },
@@ -4841,8 +4852,10 @@ class Component extends DCLogic {
         // Maillots dessinés à la main : le dessin (déjà déposé) part à l’équipe dans la Messagerie, avec la composition
         const dessins = s.cart.filter((l) => l.piece && l.piece.chemin);
         if (dessins.length && window.CasaAuth && window.CasaAuth.saveLead) { try { window.CasaAuth.saveLead({ source: 'Boutique', nom: s.name.trim(), email: s.email.trim(), sujet: 'Maillot dessiné à la main', message: dessins.map((l) => '• ' + l.size + (l.perso ? ' · ' + l.perso : '') + ' · ' + l.config).join('\n'), consentement: 'non', page: 'boutique', pieces: dessins.map((l) => l.piece) }).catch(() => {}); } catch (e) {} }
+        try { if (window.CasaAudience) s.cart.forEach((l) => window.CasaAudience.compter('produit', l.id, 'commande')); } catch (e) {}
         this.payOnline({ type: 'commande', lignes, livraison: s.ship, emballage: !!s.giftWrap, email: s.email.trim(), nom: s.name.trim() }, () => {
         const no = 'CB-' + String(Date.now()).slice(-6);
+        try { if (window.CasaAudience) s.cart.forEach((l) => window.CasaAudience.compter('produit', l.id, 'achat')); } catch (e) {}
         this.crmCapture({ name: s.name.trim(), email: s.email, city: s.city || '', source: 'Boutique', type: 'Supporter', consent: '?', note: 'Commande ' + no + ' · ' + eur(total) });
         this.setState({ orderDone: true, orderNo: no, orderPaid: false, cart: [], formError: '', orders: s.orders.concat([{ label: 'Commande ' + no, detail: cartCount + ' article(s) · ' + eur(total), status: 'À régler' }]) });
         try { window.scrollTo(0, 0); } catch (e) {}
@@ -5460,6 +5473,7 @@ class Component extends DCLogic {
     if (i >= 0) cart[i] = Object.assign({}, cart[i], { qty: cart[i].qty + qty });
     else cart.push(Object.assign({ id: p.id, color, size, qty, perso, unit: u }, cfg ? Object.assign({ config: cfg, code: extra.code || '' }, extra.piece ? { piece: extra.piece } : {}) : {}));
     this.setState({ cart, prodError: '' });
+    try { if (window.CasaAudience) window.CasaAudience.compter('produit', p.id, 'panier'); } catch (e) {}
     this.say(p.name + ' ajouté au panier');
   }
 }
