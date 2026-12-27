@@ -4207,6 +4207,9 @@
     ['interview', 'Interview', 'Questions en intertitres, réponses en paragraphes.', '4 min', 'Présentation de la personne interrogée en deux phrases.\n\n## Première question ?\n\nRéponse.\n\n## Deuxième question ?\n\nRéponse.\n\n## Troisième question ?\n\nRéponse.'],
     ['tribune', 'Tribune / édito', 'Un point de vue signé.', '3 min', 'Le constat de départ.\n\n## L’argument\n\n…\n\n## Ce que nous proposons\n\n…'],
     ['agenda', 'Annonce / agenda', 'Un événement à venir, les infos pratiques.', '1 min', 'Ce qui se prépare, en une phrase.\n\n- Quoi : …\n- Quand : …\n- Où : …\n- Tarif : …\n\nInscriptions et renseignements : …'],
+    ['analyse', 'Banc tactique (analyse)', 'Les chiffres, les schémas, ce qui a fait la différence.', '4 min', 'Le constat en deux phrases : ce que disent les chiffres du match.\n\n## Le chiffre clé\n\n…\n\n## Ce qui a fait la différence\n\n…\n\n> « … », explique Prénom Nom.\n\n## À surveiller\n\n…'],
+    ['coulisses', 'Inside vestiaire (coulisses)', 'Ce qu’on ne voit pas depuis la tribune.', '4 min', 'Une scène vécue de l’intérieur : le lieu, l’heure, les voix.\n\n## Avant\n\n…\n\n## Pendant\n\n…\n\n> « … »\n\n## Après\n\n…'],
+    ['histoire', 'La petite histoire locale', 'Une archive, un lieu, un souvenir du sport d’ici.', '4 min', 'Le point de départ : une date, un lieu, une photo.\n\n## Ce jour-là\n\n…\n\n## Ce qu’il en reste\n\n…\n\n> « … », se souvient Prénom Nom.'],
     ['vierge', 'Page blanche', 'Aucun plan, vous écrivez librement.', '2 min', '']
   ];
   var SPORTS = ['Football', 'Basketball', 'Rugby', 'Handball', 'Volley-ball', 'Water-polo', 'Natation', 'Trail', 'Tennis', 'Judo', 'Boxe', 'Pétanque', 'Roller', 'Équitation', 'Ping-pong', 'Kitesurf', 'Karting', 'Golf', 'Hockey', 'Wing foil', 'Multisport', 'Autre'];
@@ -4223,7 +4226,7 @@
     var f = fmtOf(fmt), a = clone(TEMPLATES.CASA_ARTICLES);
     a.format = f[0]; a.body = f[4]; a.read = f[3]; a.date = dayLabel(); a.brouillon = true; a.publierLe = '';
     a.author = (window.CasaSite && window.CasaSite.state && window.CasaSite.state.name) || 'La rédaction';
-    if (f[0] === 'compte-rendu') a.tag = 'Résultat'; if (f[0] === 'agenda') a.tag = 'Agenda'; if (f[0] === 'tribune') a.tag = 'Tribune'; if (f[0] === 'interview') a.tag = 'Interview'; if (f[0] === 'portrait') a.tag = 'Portrait';
+    if (f[0] === 'compte-rendu') a.tag = 'Résultat'; if (f[0] === 'agenda') a.tag = 'Agenda'; if (f[0] === 'tribune') a.tag = 'Tribune'; if (f[0] === 'interview') a.tag = 'Interview'; if (f[0] === 'portrait') a.tag = 'Portrait'; if (f[0] === 'analyse') a.tag = 'Banc tactique'; if (f[0] === 'coulisses') a.tag = 'Inside vestiaire'; if (f[0] === 'histoire') a.tag = 'La petite histoire';
     if (from) Object.assign(a, from);
     return a;
   }
@@ -4685,6 +4688,9 @@
 
     var sportSel = E('select', { class: 'cba-in', onchange: function (e) { a.sport = e.target.value; mark(); } }, SPORTS.concat(SPORTS.indexOf(a.sport) < 0 && a.sport ? [a.sport] : []).map(function (s) { return E('option', { value: s, selected: a.sport === s || null }, s); }));
     var fmtSel = E('select', { class: 'cba-in', onchange: function (e) { a.format = e.target.value; mark(); } }, FORMATS.map(function (f) { return E('option', { value: f[0], selected: (a.format || 'article') === f[0] || null }, f[1]); }));
+    // Rubrique BE+ de la page Actualités (vide = automatique d'après le format, l'étiquette et le titre)
+    var RUBS = (window.CB_ARTICLE_RUBRIQUES || []).map(function (r) { return [r.id, r.label]; });
+    var rubSel = E('select', { class: 'cba-in', onchange: function (e) { a.categorie = e.target.value; if (!a.categorie) delete a.categorie; mark(); } }, [['', 'Automatique (d’après le format)']].concat(RUBS).map(function (r) { return E('option', { value: r[0], selected: (a.categorie || '') === r[0] || null }, r[1]); }));
     var DECORS = [['', 'Noir du site (par défaut)'], ['gazette', 'Gazette d’époque (papier jauni, typographie journal)'], ['papier', 'Papier clair']];
     var decorSel = E('select', { class: 'cba-in', onchange: function (e) { a.decor = e.target.value; mark(); } }, DECORS.map(function (d) { return E('option', { value: d[0], selected: (a.decor || '') === d[0] || null }, d[1]); }));
     var pts = E('div', {}, a.points.map(function (p, i) { return E('div', { class: 'cba-row', style: 'margin:.3rem 0' }, E('input', { class: 'cba-in', style: 'flex:1 1 240px', value: p || '', oninput: function (e) { a.points[i] = e.target.value; mark(); } }), E('button', { type: 'button', class: 'cba-btn sm dan', onclick: function () { a.points.splice(i, 1); mark(); render(); } }, 'Retirer')); }),
@@ -4713,6 +4719,7 @@
         txt(a, 'dek', 'Chapeau', { long: true, rows: 2, max: 220, ph: 'Une ou deux phrases qui donnent envie de lire' }),
         E('div', { class: 'cba-grid2' },
           E('div', {}, E('label', { class: 'cba-lbl' }, 'Format'), fmtSel),
+          E('div', {}, E('label', { class: 'cba-lbl' }, 'Rubrique BE+ (page Actualités)'), rubSel),
           E('div', {}, E('label', { class: 'cba-lbl' }, 'Discipline'), sportSel),
           E('div', {}, txt(a, 'tag', 'Rubrique / compétition', { ph: 'Régional 2, Coupe de France…' })),
           E('div', {}, txt(a, 'date', 'Date affichée', { ph: dayLabel() })),
