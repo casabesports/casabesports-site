@@ -2605,6 +2605,7 @@ class Component extends DCLogic {
         homeW: hasScore && m.hs > m.as ? '800' : '600', awayW: hasScore && m.as > m.hs ? '800' : '600',
         homeN: cbNomEquipe(m.home), awayN: cbNomEquipe(m.away), homeWin: hasScore && +m.hs > +m.as ? 'is-win' : '', awayWin: hasScore && +m.as > +m.hs ? 'is-win' : '',
         open: () => this.setState({ matchId: m.id }),
+        openTon: () => { this.setState({ matchId: null }); if (window.CasaOuvrirTonMatch) window.CasaOuvrirTonMatch(m.id); },
         upcoming: m.status === 'up', opts: pronoOpts(m),
         rLabel: rem ? 'Rappel activé ✓' : 'Me le rappeler', rBg: rem ? 'var(--inv-bg)' : 'var(--surface)', rFg: rem ? 'var(--on-inv)' : 'var(--ink)',
         toggleRemind: () => this.toggleIn('reminders', m.id, 'Rappel activé', 'Rappel retiré'),
