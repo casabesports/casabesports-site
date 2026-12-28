@@ -5811,6 +5811,12 @@ img, video, canvas, svg { max-width: 100%; }
 }
 </style>
 <style>
+/* ===== « Ton match » : entrée depuis la fiche d'un match (la page elle-même : js/ton-match.js) ===== */
+.tm-entree { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: center; width: 100%; margin: 0 0 1.25rem; padding: 14px 16px; background: #10283a; color: #fff; border: 0; border-left: 4px solid #f2b33d; border-radius: 0; text-align: left; cursor: pointer; font-family: 'League Spartan', 'Arial Black', sans-serif; }
+.tm-entree-k { font-weight: 800; font-size: 16px; letter-spacing: .1em; text-transform: uppercase; color: #f2b33d; }
+.tm-entree-t { grid-column: 1; font-weight: 500; font-size: 13px; color: #cfdbe4; }
+.tm-entree-f { grid-column: 2; grid-row: 1 / span 2; font-size: 22px; color: #f2b33d; }
+.tm-entree:hover, .tm-entree:focus-visible { background: #0b1d2b; }
 /* ===== Club House › Discussions : le chat entre amis BE+ (js/discussions.js) — thème Marée ===== */
 .dc { display: block; }
 /* ===== Retrouver les personnes par leur nom (js/annuaire.js) ===== */
@@ -14608,6 +14614,7 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
           <div><div class="eb" style="font-size: 12px">Lieu</div>{{mx.venue}}</div>
           <div><div class="eb" style="font-size: 12px">Source</div>{{mx.vLabel}}</div>
         </div>
+        <button type="button" class="tm-entree" onClick="{{mx.openTon}}"><span class="tm-entree-k">Ton match</span><span class="tm-entree-t">Compo probable, chat du match, score en direct et joueur du match</span><span class="tm-entree-f" aria-hidden="true">→</span></button>
 
         <sc-if value="{{mx.hasFm}}" hint-placeholder-val="{{ false }}">
           <section class="fm" aria-label="Feuille de stats du match">
@@ -15549,7 +15556,7 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
 <script>
   /* Chargement à la demande : la 3D (réalité augmentée) et la carte de Normandie ne sont téléchargées
      que lorsqu'on ouvre ces fonctions, pour que le site s'affiche plus vite. */
-  window.CASA_LIBS = { analyse: ['js/analyse-video.js?v=__VERSION__', 'js/analyse-ia.js?v=__VERSION__'], teaser: ['js/teaser-analyse.js?v=__VERSION__'], ar: ['js/three.min.js', 'js/ar-main.js?v=__VERSION__', 'js/realite-augmentee.js?v=__VERSION__', 'js/match-be.js?v=__VERSION__', 'js/match-sports.js?v=__VERSION__', 'js/causeries-tableau.js?v=__VERSION__', 'js/banc-tactique.js?v=__VERSION__', 'contenus/postes.js?v=__VERSION__', 'js/postes.js?v=__VERSION__', 'js/je-fais-quoi.js?v=__VERSION__'], carte: ['js/leaflet.js?v=__VERSION__', 'js/carte-normandie.js?v=__VERSION__'], parcours: ['js/leaflet.js?v=__VERSION__', 'js/parcours.js?v=__VERSION__', 'js/carnet.js?v=__VERSION__'], lineup: ['contenus/droits.js?v=__VERSION__', 'js/lineup.js?v=__VERSION__'], studio: ['js/studio.js?v=__VERSION__'], causeries: ['js/causeries-tableau.js?v=__VERSION__', 'js/causeries.js?v=__VERSION__'], trajectoire: ['js/entrainements.js?v=__VERSION__', 'js/ecosysteme.js?v=__VERSION__', 'js/prestations.js?v=__VERSION__', 'js/trajectoire.js?v=__VERSION__'], eco: ['js/ecosysteme.js?v=__VERSION__', 'js/prestations.js?v=__VERSION__', 'js/kinsemi.js?v=__VERSION__', 'js/international.js?v=__VERSION__'], espaces: ['js/ecosysteme.js?v=__VERSION__', 'contenus/espaces-partenaires.js?v=__VERSION__', 'js/espaces-partenaires.js?v=__VERSION__', 'js/prestations.js?v=__VERSION__', 'js/kinsemi.js?v=__VERSION__'], network: ['js/ecosysteme.js?v=__VERSION__', 'js/network.js?v=__VERSION__'], detection: ['js/ecosysteme.js?v=__VERSION__', 'js/detection.js?v=__VERSION__'], intl: ['js/ecosysteme.js?v=__VERSION__', 'js/international.js?v=__VERSION__'], cloud: ['js/cloud.js?v=__VERSION__'], cloudAdmin: ['js/cloud.js?v=__VERSION__', 'js/cloud-admin.js?v=__VERSION__'], sponsors: ['js/sponsors.js?v=__VERSION__'], diapos: ['js/diapos.js?v=__VERSION__'], audience: ['js/audience-admin.js?v=__VERSION__'] };
+  window.CASA_LIBS = { analyse: ['js/analyse-video.js?v=__VERSION__', 'js/analyse-ia.js?v=__VERSION__'], teaser: ['js/teaser-analyse.js?v=__VERSION__'], ar: ['js/three.min.js', 'js/ar-main.js?v=__VERSION__', 'js/realite-augmentee.js?v=__VERSION__', 'js/match-be.js?v=__VERSION__', 'js/match-sports.js?v=__VERSION__', 'js/causeries-tableau.js?v=__VERSION__', 'js/banc-tactique.js?v=__VERSION__', 'contenus/postes.js?v=__VERSION__', 'js/postes.js?v=__VERSION__', 'js/je-fais-quoi.js?v=__VERSION__'], carte: ['js/leaflet.js?v=__VERSION__', 'js/carte-normandie.js?v=__VERSION__'], parcours: ['js/leaflet.js?v=__VERSION__', 'js/parcours.js?v=__VERSION__', 'js/carnet.js?v=__VERSION__'], lineup: ['contenus/droits.js?v=__VERSION__', 'js/lineup.js?v=__VERSION__'], studio: ['js/studio.js?v=__VERSION__'], causeries: ['js/causeries-tableau.js?v=__VERSION__', 'js/causeries.js?v=__VERSION__'], trajectoire: ['js/entrainements.js?v=__VERSION__', 'js/ecosysteme.js?v=__VERSION__', 'js/prestations.js?v=__VERSION__', 'js/trajectoire.js?v=__VERSION__'], eco: ['js/ecosysteme.js?v=__VERSION__', 'js/prestations.js?v=__VERSION__', 'js/kinsemi.js?v=__VERSION__', 'js/international.js?v=__VERSION__'], espaces: ['js/ecosysteme.js?v=__VERSION__', 'contenus/espaces-partenaires.js?v=__VERSION__', 'js/espaces-partenaires.js?v=__VERSION__', 'js/prestations.js?v=__VERSION__', 'js/kinsemi.js?v=__VERSION__'], network: ['js/ecosysteme.js?v=__VERSION__', 'js/network.js?v=__VERSION__'], detection: ['js/ecosysteme.js?v=__VERSION__', 'js/detection.js?v=__VERSION__'], intl: ['js/ecosysteme.js?v=__VERSION__', 'js/international.js?v=__VERSION__'], tonmatch: ['js/ton-match.js?v=__VERSION__'], cloud: ['js/cloud.js?v=__VERSION__'], cloudAdmin: ['js/cloud.js?v=__VERSION__', 'js/cloud-admin.js?v=__VERSION__'], sponsors: ['js/sponsors.js?v=__VERSION__'], diapos: ['js/diapos.js?v=__VERSION__'], audience: ['js/audience-admin.js?v=__VERSION__'] };
   window.CasaCharge = (function () {
     var done = {};
     function one(src) {
@@ -15603,6 +15610,21 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
       if (document.readyState === 'complete') setTimeout(go, 600); else window.addEventListener('load', function () { setTimeout(go, 900); });
     }
     detection(); window.addEventListener('hashchange', detection);
+  })();
+  /* « Ton match » (js/ton-match.js, supabase/ton-match.sql) : #/ton-match/<id du match> ouvre la page du match qui vit toute la semaine
+     (compo probable, chat du match, score en direct, vote du joueur du match). window.CasaOuvrirTonMatch(id) l'ouvre depuis le site. */
+  window.CasaOuvrirTonMatch = function (id) {
+    return window.CasaCharge(window.CASA_LIBS.tonmatch).then(function () { if (window.CasaTonMatch) window.CasaTonMatch.ouvrir(id); }).catch(function () {});
+  };
+  (function () {
+    function tonMatch() {
+      var m = String(location.hash || '').match(/^#\/ton-match\/([^?#\/]{1,200})/);
+      if (!m || document.getElementById('tm')) return;
+      var id = ''; try { id = decodeURIComponent(m[1]); } catch (e) { return; }
+      var go = function () { window.CasaOuvrirTonMatch(id); };
+      if (document.readyState === 'complete') setTimeout(go, 200); else window.addEventListener('load', function () { setTimeout(go, 700); });
+    }
+    tonMatch(); window.addEventListener('hashchange', tonMatch);
   })();
   /* BE+ International · Transfer Desk (js/international.js) : #/international (ou #/transfer-desk) ouvre l'espace réservé aux
      partenaires internationaux (transferts de joueurs et de dirigeants), en anglais d'office. Accès vérifié par la base. */
