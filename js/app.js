@@ -2683,9 +2683,8 @@ class Component extends DCLogic {
         jour: dm ? dm[1] : '', mois: dm ? dm[2].replace(/\.$/, '') : String(a.date || ''), hasImg: !!a.img, noImg: !a.img, auteur: a.author || 'La rédaction' });
     };
     const rubLay = (id) => ({ isMatch: id === 'match', isPortrait: id === 'portrait', isInterview: id === 'interview', isAnalyse: id === 'analyse', isCoulisses: id === 'coulisses', isHistoire: id === 'histoire', isMagazine: id === 'magazine', isTribune: id === 'tribune', isFil: id === 'fil', isRecits: id === 'recits' });
-    const rubMax = { magazine: 2, interview: 2, tribune: 2, coulisses: 2, portrait: 4, fil: 6 };
     const newsRubs = CB_ARTICLE_RUBRIQUES.map((R) => {
-      const all = newsArticles.filter((a) => rubOf(a) === R.id), max = rubSel ? all.length : (rubMax[R.id] || 3);
+      const all = newsArticles.filter((a) => rubOf(a) === R.id), max = all.length; // « Tous » : tous les articles de chaque rubrique, sans limite
       return Object.assign({ id: R.id, titre: R.label, accroche: R.accroche, n: all.length, items: all.slice(0, max).map(rubCard), hasVoir: !rubSel && all.length > max, voir: () => this.setState({ newsRub: R.id }), cls: 'nr-' + R.id }, rubLay(R.id));
     });
     const rubCount = (id) => newsArticles.filter((a) => rubOf(a) === id).length;
