@@ -757,11 +757,23 @@
       if (!/^image\/(jpeg|png|webp)$/.test(photo.type) || photo.size > 12*1024*1024) {
         status.textContent = 'Choisissez un JPEG, PNG ou WebP de 12 Mo maximum.'; return;
       }
-      appliquer(photo);
+      rogner(photo,true);
     }});
-    function action(label,fn) { return E('button',{type:'button',class:'cba-x',onclick:fn},label); }
+    // Rognage avant enregistrement : format de l'écran proposé par défaut, sortie nette pour un grand écran.
+    function rogner(source,nouvelle) {
+      if (pending || !dlg.open) return;
+      var ecran = ['Écran', Math.max(.3, Math.min(3, (window.innerWidth || 16) / (window.innerHeight || 9))), 'Cet écran'];
+      cropImage(source,{ratio:'Écran', extraRatio:ecran, maxW:2560, qualite:.92, file: nouvelle ? source : null, dans:dlg}).then(function (x) {
+        if (x) appliquer(x);
+      });
+    }
+    function action(label,fn,attrs) { return E('button',Object.assign({type:'button',class:'cba-x',onclick:fn},attrs||{}),label); }
+    var actuelle = urlFond && fondActif === key ? urlFond : '';
     add(dlg,[E('div',{class:'cba-row',style:'justify-content:space-between'},E('strong',{id:'be-fond-titre'},'Arrière-plan de tout l’espace admin'),action('Fermer',fermer)),
-      status, fichier, E('div',{class:'cba-row'},action('Importer ma photo',function () { fichier.click(); }),action('Sans photo',function () { appliquer(null); }))]);
+      status, fichier, E('p',{style:'font-size:.9rem'},'Après l’import, vous pouvez rogner la photo : format « Cet écran » ou un autre, glisser pour cadrer, zoomer, pivoter.'),
+      E('div',{class:'cba-row'},action('Importer ma photo',function () { fichier.click(); }),
+        actuelle ? action('Rogner la photo actuelle',function () { rogner(actuelle,false); }) : null,
+        action('Sans photo',function () { appliquer(null); }))]);
     root.appendChild(dlg); dlg.showModal();
   }
   CSS += `
@@ -782,6 +794,9 @@
 #cba .be-picker::backdrop{background:#041323b5;backdrop-filter:blur(6px)}
 #cba .be-picker strong{font-size:1.35rem}
 #cba .be-picker p{color:#d8e6f4;margin:12px 0}
+#cba .be-picker .cba-modal>div{color:var(--text,#10283a);text-align:left}
+#cba .be-picker .cba-modal strong{color:inherit}
+#cba .be-picker .cba-modal .cba-sub{color:var(--text-2,#555);margin:.3rem 0 0}
 #cba .be-inbox,#cba .be-inbox *,#cba .be-inbox *::before,#cba .be-inbox *::after,#cba #cb-test-prive,#cba #cb-test-prive *{border-radius:0!important}
 #cba :is(button,input,select,textarea,fieldset,details,summary,dialog,.cba-card,.cba-list,.cba-msg,.cba-fil-m,.cba-tag,.cba-note,.cba-how,.cba-ab,.cba-split>div,.cba-state,.cba-chip,.cba-badge,.cba-act,.cba-modal>div){border-radius:0!important}
 #cba .cba-top :is(.be-choose,.cba-recb,.cba-site){color:#ffcd71;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;min-width:44px;padding:0;border-radius:0!important}
@@ -4174,6 +4189,7 @@
       var url = typeof source === 'string' ? source : URL.createObjectURL(source);
       var name = (opts.file && opts.file.name) || (typeof source === 'string' ? decodeURIComponent(source.split('?')[0].split('/').pop() || 'image') : source.name || 'image');
       var im = new Image(); if (typeof source === 'string' && !/^(blob:|data:)/.test(url)) im.crossOrigin = 'anonymous';
+      var liste = opts.extraRatio ? [opts.extraRatio].concat(RATIOS) : RATIOS, maxOut = opts.maxW || 1600;
       var st = { rk: opts.ratio || lastRatio, rot: 0, zoom: 1, ox: 0, oy: 0, W: 0, H: 0 };
       var done = false;
       var finish = function (v) { if (done) return; done = true; m.remove(); if (typeof source !== 'string') URL.revokeObjectURL(url); window.removeEventListener('resize', layout); resolve(v); };
@@ -4193,8 +4209,8 @@
         E('div', { class: 'cba-row', style: 'margin-top:.8rem' }, okBtn,
           opts.file ? E('button', { type: 'button', class: 'cba-btn', onclick: function () { finish(opts.file); } }, 'Envoyer sans rogner') : null, info));
       var m = E('div', { class: 'cba-modal cba-keep', onclick: function (e) { if (e.target === m) finish(null); } }, box);
-      (root || document.body).appendChild(m);
-      function ratio() { var r = RATIOS.find(function (x) { return x[0] === st.rk; }); return r && r[1] ? r[1] : iw() / ih(); }
+      (opts.dans || root || document.body).appendChild(m);
+      function ratio() { var r = liste.find(function (x) { return x[0] === st.rk; }); return r && r[1] ? r[1] : iw() / ih(); }
       function iw() { return st.rot % 180 ? im.naturalHeight : im.naturalWidth; }
       function ih() { return st.rot % 180 ? im.naturalWidth : im.naturalHeight; }
       function scale() { return Math.max(st.W / iw(), st.H / ih()) * st.zoom; }
@@ -4212,7 +4228,7 @@
         // repères des tiers
         ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 1; ctx.beginPath();
         [1, 2].forEach(function (i) { ctx.moveTo(st.W * i / 3, 0); ctx.lineTo(st.W * i / 3, st.H); ctx.moveTo(0, st.H * i / 3); ctx.lineTo(st.W, st.H * i / 3); }); ctx.stroke();
-        var s = scale(), w = Math.round(Math.min(1600, st.W / s)), h = Math.round(w / ratio());
+        var s = scale(), w = Math.round(Math.min(maxOut, st.W / s)), h = Math.round(w / ratio());
         info.textContent = 'Résultat : ' + w + ' × ' + h + ' px' + (w < 800 ? ' · photo un peu petite, elle peut paraître floue' : '');
       }
       function layout() {
@@ -4229,10 +4245,10 @@
       }
       function chipsRender() {
         chips.textContent = '';
-        RATIOS.forEach(function (r) { add(chips, E('button', { type: 'button', class: 'cba-chip', 'aria-pressed': String(st.rk === r[0]), title: r[2], onclick: function () { st.rk = r[0]; lastRatio = r[0]; chipsRender(); reset(); } }, r[0] === 'orig' ? 'Original' : r[0], E('span', { class: 'cba-chip-sub' }, r[2]))); });
+        liste.forEach(function (r) { add(chips, E('button', { type: 'button', class: 'cba-chip', 'aria-pressed': String(st.rk === r[0]), title: r[2], onclick: function () { st.rk = r[0]; if (r !== opts.extraRatio) lastRatio = r[0]; chipsRender(); reset(); } }, r[0] === 'orig' ? 'Original' : r[0], E('span', { class: 'cba-chip-sub' }, r[2]))); });
       }
       function exportCrop() {
-        var s = scale(), sw = st.W / s, outW = Math.round(Math.min(1600, sw)), outH = Math.round(outW / ratio()), k = outW / st.W;
+        var s = scale(), sw = st.W / s, outW = Math.round(Math.min(maxOut, sw)), outH = Math.round(outW / ratio()), k = outW / st.W;
         var out = document.createElement('canvas'); out.width = outW; out.height = outH;
         var ctx = out.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, outW, outH);
         drawTo(ctx, outW, outH, s * k, st.ox * k, st.oy * k);
@@ -4241,7 +4257,7 @@
           out.toBlob(function (b) {
             if (!b) { okBtn.disabled = false; okBtn.textContent = 'Réessayer'; toast('Rognage impossible', true); return; }
             finish(new File([b], name.replace(/\.[^.]+$/, '') + '-rognee.jpg', { type: 'image/jpeg' }));
-          }, 'image/jpeg', 0.86);
+          }, 'image/jpeg', opts.qualite || 0.86);
         } catch (e) { finish(null); toast('Cette image vient d’un autre site et ne peut pas être rognée ici : enregistrez-la sur votre appareil, puis utilisez « Envoyer une photo ».', true); }
       }
       // glisser (souris, doigt) et molette
