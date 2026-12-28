@@ -42,3 +42,20 @@ Rien à faire de plus pour l'utiliser.
 
 - Chat : un message signalé trois fois est masqué tout seul ; l'équipe du match peut masquer ou remettre un message.
 - Photos : elles n'apparaissent qu'après validation par l'équipe du match. Six photos par personne et par match au plus.
+
+## Mettre « Ton match » dans La Gazette du Cotentin
+
+Réservé à l'administrateur. Dans l'onglet **Après** d'un match, le bloc **Pour la Gazette** permet de choisir :
+
+- les éléments : le score, la compo, le joueur du match (quand le vote est clos), le résumé, le mot du coach ;
+- jusqu'à 4 photos de supporters validées. La première devient la grande photo, les autres une bande de photos sous l'article. Chaque photo est signée « Photo : Prénom, supporter ».
+
+« Créer la page dans la Gazette » ouvre l'espace administrateur sur le chemin de fer. La page arrive **en brouillon** (rubrique « Ton match », section Le terrain) : vous la relisez, la déplacez si besoin, décochez « Brouillon », puis publiez.
+
+La Gazette garde ses 31 pages : quand les 29 pages intérieures sont prises, on vous demande le numéro de la page à remplacer.
+
+### L'accord des supporters
+
+Au moment d'envoyer sa photo, le supporter coche (ou non) « BE+ peut aussi reprendre ma photo dans La Gazette du Cotentin, avec mon nom ». La case est décochée par défaut. Une photo sans cet accord reste sur la page du match mais ne peut pas être choisie pour la Gazette. Le supporter peut donner ou retirer son accord plus tard (« Mes photos » sous les tribunes). Seul l'auteur décide de son accord et de son nom : la base l'empêche pour tout le monde d'autre.
+
+Base : `supabase/ton-match-gazette.sql` (à lancer une fois, après `supabase/ton-match.sql`).

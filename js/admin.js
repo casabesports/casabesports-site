@@ -147,6 +147,8 @@
   LABELS.affiche = 'Affiche de l’annonceur (image fournie par lui ; vide = annonce composée par BE+ avec son logo)';
   LABELS.annonces = 'Annonces de la page (pleine page : la première ; demi-page : une ou deux)';
   LABELS.format = 'Format de la publicité';
+  [['strip', 'Bande de photos sous l’article'], ['score', 'Score du match'], ['home', 'Équipe à domicile'], ['away', 'Équipe à l’extérieur'], ['hs', 'Score domicile'], ['as', 'Score extérieur'], ['cap', 'Légende'], ['src', 'Photo'], ['tonMatch', 'Venue de « Ton match » (identifiant du match)']]
+    .forEach(function (x) { if (!LABELS[x[0]]) LABELS[x[0]] = x[1]; });
   LABELS.partenaire = 'Partenaire (rempli depuis la section Partenaires : nom, logo, site)';
   var PUB_LABELS = { lien: 'Lien de l’annonce (vide = site du partenaire)', site: 'Site du sponsor (vide = site du partenaire)', img: 'Visuel (logo ou affiche ; vide = logo du partenaire)', nom: 'Nom affiché (vide = nom du partenaire)', texte: 'Une phrase (vide = avantage du partenaire)' };
   LABELS.ou = 'Où afficher cet encart';
@@ -1992,6 +1994,32 @@
     if (idx != null) S.openCards[k + '[' + idx + ']'] = true;
     S.gzSel = k === 'CASA_GAZETTE' ? idx : null;
     render(); var b = root && root.querySelector('.cba-body'); if (b) b.scrollTop = 0;
+  }
+  // Depuis « Ton match » (js/ton-match.js) : une page préparée arrive en brouillon dans le chemin de fer.
+  // La Gazette garde ses 31 pages : quand les pages intérieures sont toutes prises, on choisit celle à remplacer.
+  function ajouterPageGazette(page) {
+    if (!page || typeof page !== 'object') return false;
+    if (!S.open) open();
+    if (!S.open) return false;
+    if (S.key !== 'CASA_GAZETTE') editSection('CASA_GAZETTE', null);
+    if (S.key !== 'CASA_GAZETTE' || !Array.isArray(S.work)) return false;
+    var arr = S.work, m = gzModel(page.kind), p = Object.assign(clone(Object.assign({ id: '' }, m[3])), clone(page)), at;
+    p.id = '';
+    if (arr.length < GZ_INNER) at = arr.length;
+    else {
+      var rep = prompt('Les ' + GZ_INNER + ' pages intérieures sont prises (la Gazette garde ' + GZ_PAGES + ' pages).\nNuméro de la page à remplacer par « ' + (p.title || 'Ton match') + ' » (de 3 à ' + GZ_PAGES + ') :', '');
+      if (rep == null) return false;
+      var n = parseInt(rep, 10);
+      if (!(n >= 3 && n <= GZ_PAGES)) { alert('Numéro de page invalide : rien n’a été changé.'); return false; }
+      var old = arr[n - 3];
+      if (old && old.title && !confirm('Remplacer la page ' + n + ' « ' + old.title + ' » ? Elle sera supprimée quand vous publierez.')) return false;
+      at = n - 3;
+    }
+    if (at < arr.length) arr[at] = p; else arr.push(p);
+    S.gzSel = at; mark(); render();
+    var b = root && root.querySelector('#cba-gzpage'); if (b) b.scrollIntoView({ block: 'start' });
+    toast('Page ' + (at + 3) + ' ajoutée en brouillon : relisez-la, puis publiez');
+    return true;
   }
   // Depuis la liseuse : page 1-2 → la Une, page 3+ → la page intérieure correspondante
   function editGazette(pageIdx) {
@@ -6691,7 +6719,7 @@
   }
   var AIDE_TABS = { msg: 'Messagerie', content: 'Contenus du site', terrain: 'Mise à jour du Terrain', sport: 'Résultats', effectifs: 'Effectifs et staffs', direct: 'Direct BE+', img: 'Images', subs: 'Abonnés', carnet: 'Carnet de contacts', avis: 'Avis sur BE+', parts: 'Fiches partenaires', clics: 'Clics boutiques', stats: 'Statistiques', notif: 'Notifications', agents: 'Agents BE+', eco: 'Écosystème BE+', diapos: 'Diapos', valid: 'Demandes à valider', team: 'Équipe et accès' };
 
-  window.CasaAdmin = { importerArticles: importerDepuisSite, css: function () { return CSS; }, open: function () { open(); }, openTerrain: openTerrain, close: close, uploadFile: uploadFile, uploadVideo: uploadVideo, openVideoMontage: openVideoMontage, ensureCss: function () { if (!document.getElementById('cba-css')) document.head.appendChild(E('style', { id: 'cba-css', text: CSS })); }, editGazette: editGazette, editSection: function (k, i) { if (!S.open) open(); editSection(k, i == null ? null : i); }, wantOpen: wantOpen, cropImage: cropImage, isOpen: function () { return S.open; }, ouvrirOnglet: function (t) { if (!S.open) open(); setTab(t); },
+  window.CasaAdmin = { importerArticles: importerDepuisSite, css: function () { return CSS; }, open: function () { open(); }, openTerrain: openTerrain, close: close, uploadFile: uploadFile, uploadVideo: uploadVideo, openVideoMontage: openVideoMontage, ensureCss: function () { if (!document.getElementById('cba-css')) document.head.appendChild(E('style', { id: 'cba-css', text: CSS })); }, editGazette: editGazette, ajouterPageGazette: ajouterPageGazette, editSection: function (k, i) { if (!S.open) open(); editSection(k, i == null ? null : i); }, wantOpen: wantOpen, cropImage: cropImage, isOpen: function () { return S.open; }, ouvrirOnglet: function (t) { if (!S.open) open(); setTab(t); },
     // Outils prêtés à l'assistant IA de rédaction (js/redaction-ia.js)
     E: E, toast: toast, root: function () { return root || document.body; } };
 })();

@@ -370,7 +370,12 @@ var CasaTonMatch = (typeof window !== 'undefined' && window.CasaTonMatch) || (fu
     if (attente.length) photosCorps.push(el('div', { class: 'tm-attente' }, el('p', { class: 'tm-note' }, st.editeur ? 'À valider avant d’apparaître :' : 'Votre photo attend la validation :'),
       el('div', { class: 'tm-photos' }, attente.map(function (p) { return el('div', { class: 'tm-ph' }, el('img', { src: urlPhoto(p.chemin), alt: 'Photo en attente', loading: 'lazy' }),
         st.editeur ? el('div', { class: 'tm-valid' }, el('button', { type: 'button', onclick: function () { majPhoto(p, 'ok'); } }, 'Valider'), el('button', { type: 'button', onclick: function () { majPhoto(p, 'refuse'); } }, 'Refuser')) : null); }))));
-    photosCorps.push(el('p', { class: 'tm-note' }, 'Les photos passent par la validation avant d’apparaître.'));
+    if (moi()) photosCorps.push(el('label', { class: 'tm-case tm-accord' }, el('input', { type: 'checkbox', id: 'tm-accord-gz', checked: st.accordGz === true, onchange: function (e) { st.accordGz = e.target.checked; } }),
+      el('span', {}, 'BE+ peut aussi reprendre ma photo dans La Gazette du Cotentin, avec mon nom (« ' + nomChat() + ' »).')));
+    photosCorps.push(el('p', { class: 'tm-note' }, 'Les photos passent par la validation avant d’apparaître sur cette page. Sans la case cochée, une photo n’est jamais reprise dans la Gazette.'));
+    var miennes = st.photos.filter(function (p) { return p.user_id === moi() && p.statut !== 'refuse'; });
+    if (miennes.length) photosCorps.push(el('p', { class: 'tm-note' }, 'Mes photos : ' + miennes.length + ' · ' + miennes.filter(function (p) { return p.accord_gazette; }).length + ' avec accord pour la Gazette · ',
+      el('button', { type: 'button', class: 'tm-lien', onclick: function () { accordMiennes(miennes); } }, miennes.some(function (p) { return p.accord_gazette; }) ? 'Retirer mon accord' : 'Donner mon accord')));
 
     return [secTitre('Pendant', 'le match'), el('div', { class: 'tm-grille' },
       el('div', {}, bloc('Le fil du match', st.editeur ? 'vous tenez le direct' : 'mis à jour par l’équipe du match', filCorps)),
@@ -439,8 +444,15 @@ var CasaTonMatch = (typeof window !== 'undefined' && window.CasaTonMatch) || (fu
     say('Envoi de la photo…');
     reduire(f, 1280).then(function (blob) {
       var chemin = moi() + '/' + st.mid.slice(0, 100).replace(/[^a-z0-9-]/gi, '-') + '/' + Date.now().toString(36) + '.jpg';
-      return db(function (c) { return c.storage.from('ton-match').upload(chemin, blob, { contentType: 'image/jpeg', upsert: false }).then(function (r) { if (r.error) return r; return c.from('tm_photos').insert({ match_id: st.mid, user_id: moi(), chemin: chemin }); }); });
+      return db(function (c) { return c.storage.from('ton-match').upload(chemin, blob, { contentType: 'image/jpeg', upsert: false }).then(function (r) { if (r.error) return r; return c.from('tm_photos').insert({ match_id: st.mid, user_id: moi(), chemin: chemin, accord_gazette: st.accordGz === true, credit: st.accordGz === true ? nomChat().slice(0, 60) : null }); }); });
     }).then(function () { say('Merci ! Votre photo apparaîtra après validation.'); charger(true); }, function (e2) { say(msg(e2)); });
+  }
+  // Le supporter change d'avis sur la Gazette pour toutes ses photos de ce match
+  function accordMiennes(miennes) {
+    var oui = !miennes.some(function (p) { return p.accord_gazette; });
+    if (!confirm(oui ? 'Autoriser BE+ à reprendre vos photos de ce match dans La Gazette du Cotentin, avec le nom « ' + nomChat() + ' » ?' : 'Retirer votre accord ? Vos photos ne seront plus proposées pour la Gazette (une page déjà imprimée ne peut plus changer).')) return;
+    db(function (c) { return c.from('tm_photos').update({ accord_gazette: oui, credit: oui ? nomChat().slice(0, 60) : null }).eq('match_id', st.mid).eq('user_id', moi()); })
+      .then(function () { say(oui ? 'Merci, accord donné.' : 'Accord retiré.'); charger(true); }, function (e) { say(msg(e)); });
   }
   function majPhoto(p, s) { db(function (c) { return c.from('tm_photos').update({ statut: s }).eq('id', p.id); }).then(function () { say(s === 'ok' ? 'Photo validée' : 'Photo refusée'); charger(true); }, function (e) { say(msg(e)); }); }
   function reduire(fichier, max) {
@@ -480,7 +492,66 @@ var CasaTonMatch = (typeof window !== 'undefined' && window.CasaTonMatch) || (fu
         el('div', {}, el('h4', {}, 'L’après-match chez ' + d.parrain_nom), el('p', {}, d.offre)), el('button', { type: 'button', class: 'tm-btn', onclick: ouvrirPartenaire }, 'Voir l’offre')) : null,
       el('div', { class: 'tm-grille' },
         el('div', {}, bloc('Le joueur du match', ouvert ? 'vote ouvert 48 h' : 'un vote par compte BE+', voteCorps), bloc('Le résumé', 'l’essentiel du match', resumeCorps, btnEdit('resume', d.resume ? 'Modifier' : 'Écrire'))),
-        el('div', {}, bloc('Le visuel à partager', '', visuel(V, gagnant)))) ];
+        el('div', {}, bloc('Le visuel à partager', '', visuel(V, gagnant)), pourGazette() ? bloc('Pour la Gazette', 'La Gazette du Cotentin', gazette(V, gagnant, tot)) : null)) ];
+  }
+  // ---------------------------------------------------------------- POUR LA GAZETTE (administrateur)
+  // Une page « Article » de la Gazette, préparée avec ce que la page du match contient déjà.
+  // Elle part en brouillon dans le chemin de fer : l'administrateur relit, puis publie.
+  function pourGazette() { var S = site(); return !!(S && S.state && S.state.role === 'admin' && window.CasaAdmin && window.CasaAdmin.ajouterPageGazette); }
+  var GZ_EL = [['score', 'Le score'], ['compo', 'La compo'], ['joueur', 'Le joueur du match'], ['resume', 'Le résumé'], ['coach', 'Le mot du coach']];
+  var GZ_MAX = 4;
+  function gazette(V, gagnant, tot) {
+    var d = st.d || {}, g = st.gz || (st.gz = { el: {}, photos: [] });
+    var ok = st.photos.filter(function (p) { return p.statut === 'ok'; }), avecAccord = ok.filter(function (p) { return p.accord_gazette; });
+    g.photos = g.photos.filter(function (id) { return avecAccord.some(function (p) { return p.id === id; }); });
+    var dispo = { score: V.hs != null && V.as != null && V.statut !== 'avant', compo: !!(d.compo && (d.compo.titulaires || []).length), joueur: !!gagnant, resume: !!d.resume, coach: !!d.mot_coach };
+    var corps = [el('p', { class: 'tm-p' }, 'Choisissez ce qui part dans une page de la Gazette. La page arrive en brouillon dans le chemin de fer : vous la relisez, la placez, puis vous publiez.'),
+      el('div', { class: 'tm-gz-el' }, GZ_EL.map(function (x) {
+        var k = x[0], coche = dispo[k] && g.el[k] !== false;
+        return el('label', { class: 'tm-case' + (dispo[k] ? '' : ' is-off') }, el('input', { type: 'checkbox', id: 'tm-gz-' + k, checked: coche, disabled: !dispo[k], onchange: function (e) { g.el[k] = e.target.checked; } }),
+          x[1] + (dispo[k] ? '' : k === 'joueur' && tot ? ' (vote encore ouvert)' : ' (pas encore)'));
+      }))];
+    corps.push(el('p', { class: 'tm-note tm-gz-h' }, 'Photos des supporters · ' + g.photos.length + ' / ' + GZ_MAX + ' choisie' + (g.photos.length > 1 ? 's' : '') + (g.photos.length ? ' · la première est la grande photo' : '')));
+    if (!ok.length) corps.push(el('p', { class: 'tm-vide-t' }, 'Aucune photo validée pour ce match.'));
+    else corps.push(el('div', { class: 'tm-photos tm-gz-ph' }, ok.map(function (p) {
+      var i = g.photos.indexOf(p.id), libre = p.accord_gazette;
+      return el('button', { type: 'button', class: 'tm-ph' + (i >= 0 ? ' is-on' : '') + (libre ? '' : ' is-off'), disabled: !libre, 'aria-pressed': i >= 0 ? 'true' : 'false',
+        title: libre ? 'Photo de ' + (p.credit || 'un supporter') : 'Son auteur n’a pas donné son accord pour la Gazette',
+        onclick: function () { if (i >= 0) g.photos.splice(i, 1); else if (g.photos.length >= GZ_MAX) { say(GZ_MAX + ' photos au plus sur une page.'); return; } else g.photos.push(p.id); draw(); } },
+        el('img', { src: urlPhoto(p.chemin), alt: 'Photo de supporter', loading: 'lazy' }), i >= 0 ? el('span', { class: 'tm-gz-n' }, String(i + 1)) : null, libre ? null : el('span', { class: 'tm-gz-x' }, 'sans accord'));
+    })));
+    if (ok.length && !avecAccord.length) corps.push(el('p', { class: 'tm-note' }, 'Aucune de ces photos n’a l’accord de son auteur pour la Gazette.'));
+    corps.push(el('button', { type: 'button', class: 'tm-btn tm-or', onclick: function () { versGazette(V, gagnant); } }, 'Créer la page dans la Gazette'));
+    return corps;
+  }
+  function pageGazette(V, gagnant) {
+    var d = st.d || {}, g = st.gz || { el: {}, photos: [] }, c = d.compo || {};
+    var veut = function (k) { return g.el[k] !== false; };
+    var photos = g.photos.map(function (id) { return st.photos.find(function (p) { return p.id === id && p.statut === 'ok' && p.accord_gazette; }); }).filter(Boolean);
+    var cap = function (p) { return 'Photo : ' + (p.credit || 'un supporter') + ', supporter'; };
+    var quand = [V.date ? dateMatch(V.date) : '', V.heure ? hFr(V.heure) : ''].filter(Boolean).join(' · ');
+    var aScore = V.hs != null && V.as != null && V.statut !== 'avant' && veut('score');
+    var paras = veut('resume') && d.resume ? String(d.resume).split(/\n{2,}|\n/).map(function (t) { return t.trim(); }).filter(Boolean).map(function (t) { return { t: t }; }) : [];
+    var page = { sec: 'Le terrain', kind: 'article', brouillon: true, rubric: 'Ton match', title: V.dom + ' – ' + V.ext, script: [V.comp || V.sport, quand].filter(Boolean).join(' · '),
+      kicker: '', paras: paras.length ? paras : [{ t: '' }], img: '', imgCap: '', imgFormat: 'auto', mise: 'auto', colonnes: 'auto', quote: '', quoteBy: '',
+      tonMatch: st.mid };
+    if (aScore) page.score = { home: V.dom, away: V.ext, hs: String(V.hs), as: String(V.as), cap: [V.comp, V.lieu].filter(Boolean).join(' · ') };
+    if (photos[0]) { page.img = urlPhoto(photos[0].chemin); page.imgCap = cap(photos[0]); }
+    if (photos.length > 1) page.strip = photos.slice(1).map(function (p) { return { src: urlPhoto(p.chemin), cap: cap(p) }; });
+    if (veut('coach') && d.mot_coach) { page.quote = String(d.mot_coach).trim(); page.quoteBy = 'Le mot du coach'; }
+    if (veut('joueur') && gagnant) page.aside = { h: 'Le joueur du match', t: gagnant + ', élu par les supporters sur BE+.' };
+    if (veut('compo') && (c.titulaires || []).length) {
+      var noms = function (l) { return (l || []).map(function (j) { return (j.n ? j.n + ' ' : '') + j.nom; }).join(', '); };
+      page.cols3 = [{ h: 'La compo · ' + (c.equipe === 'ext' ? V.ext : V.dom) + (c.systeme ? ' (' + c.systeme + ')' : ''), t: noms(c.titulaires) }];
+      if ((c.remplacants || []).length) page.cols3.push({ h: 'Sur le banc', t: noms(c.remplacants) });
+    }
+    return page;
+  }
+  function versGazette(V, gagnant) {
+    var page = pageGazette(V, gagnant), A2 = window.CasaAdmin;
+    if (!A2 || !A2.ajouterPageGazette) { say('Ouvrez l’espace administrateur pour ajouter la page.'); return; }
+    fermer();
+    setTimeout(function () { A2.ajouterPageGazette(page); }, 0);
   }
   function visuel(V, gagnant) {
     var aScore = V.hs != null && V.as != null && V.statut !== 'avant';
@@ -568,7 +639,8 @@ var CasaTonMatch = (typeof window !== 'undefined' && window.CasaTonMatch) || (fu
       '.tm-places{background:none;border:0;font:700 12px "League Spartan",sans-serif;color:#0d7a3e;text-transform:uppercase;letter-spacing:.06em}.tm-complet{font:700 12px "League Spartan",sans-serif;color:#5b6670;text-transform:uppercase}',
       '.tm-form{display:grid;gap:10px;padding:12px;margin-bottom:14px;background:#faf8f3;border:1px dashed #b9b19f}.tm-champ{display:grid;gap:4px;font:600 12px "League Spartan",sans-serif;color:#5b6670}',
       '#tm input,#tm textarea,#tm select{font:400 15px "League Spartan",sans-serif;padding:9px 10px;border:1.5px solid #d9d3c4;background:#fff;color:#121c24;width:100%}#tm textarea{resize:vertical}',
-      '.tm-case{display:flex;gap:8px;align-items:center;font:500 13px "League Spartan",sans-serif}#tm .tm-case input{width:auto}.tm-sep{margin-top:6px;padding-top:12px;border-top:1px solid #d9d3c4;display:grid;gap:8px}',
+      '.tm-case{display:flex;gap:8px;align-items:center;font:500 13px "League Spartan",sans-serif}.tm-case.is-off{opacity:.5}.tm-accord{align-items:flex-start;margin:10px 0 2px}#tm .tm-accord input{margin-top:2px}.tm-gz-el{display:grid;gap:6px;margin:8px 0 12px}.tm-gz-h{margin:6px 0}#tm .tm-gz-ph button.tm-ph{padding:0;border:2px solid transparent;cursor:pointer;position:relative;background:none}#tm .tm-gz-ph button.is-on{border-color:#f2b33d}#tm .tm-gz-ph button.is-off{opacity:.45;cursor:not-allowed}.tm-gz-n{position:absolute;top:4px;left:4px;background:#f2b33d;color:#10283a;font:700 12px "League Spartan",sans-serif;padding:1px 6px}.tm-gz-x{position:absolute;left:0;right:0;bottom:0;background:rgba(16,40,58,.85);color:#fff;font:500 10px "League Spartan",sans-serif;padding:2px 4px}'+
+      '#tm .tm-case input{width:auto}.tm-sep{margin-top:6px;padding-top:12px;border-top:1px solid #d9d3c4;display:grid;gap:8px}',
       '.tm-regie{margin-bottom:14px;display:grid;gap:10px;padding:12px;background:#10283a;color:#fff}.tm-regie .tm-mini{background:transparent;color:#fff;border-color:rgba(255,255,255,.5)}.tm-regie .tm-mini.is-on{background:#f2b33d;color:#10283a;border-color:#f2b33d}',
       '.tm-score-r{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font:600 13px "League Spartan",sans-serif}.tm-score-r b{font:900 26px "League Spartan",sans-serif;min-width:28px;text-align:center}.tm-score-r i{color:#f2b33d;font-style:normal}',
       '.tm-ajout{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.25);margin:0}.tm-ligne-f{display:grid;grid-template-columns:1fr 110px;gap:8px}.tm-regie .tm-case{color:#fff}',
