@@ -6,7 +6,8 @@
    2. remplacez le chemin de la page ci-dessous, par exemple :
         accueil: ['assets/fonds/ma-photo.jpg', 'center 40%'],
       Le 2e réglage cadre la photo : 'center 20%' montre le haut, 'center 80%' le bas.
-   Pour qu'une page n'ait pas de photo : mettez null, par exemple  boutique: null,
+   Pour qu'une page n'ait pas de photo : laissez le chemin vide, par exemple  boutique: ['', 'center'],
+   (2026-12-28 : les images d'origine des fonds ont été retirées à la demande, aucune page n'a d'image par défaut)
 
    modeParDefaut = ce que voit un nouveau visiteur :
      'aucun'  fond uni (blanc ou noir)
@@ -26,25 +27,25 @@ window.CASA_FONDS = {
   photosEnCouleur: false,
   teinte: '',
   pages: {
-    accueil:      ['assets/img_51314cdd.jpg', 'center 35%'],
-    actualites:   ['assets/img_11c2b62b.jpg', 'center 40%'],
-    direct:       ['assets/a_photographe.jpg', 'center 30%'],
-    videos:       ['assets/img_fe51d409.jpg', 'center 40%'],
-    disciplines:  ['assets/a_bluesquad.jpg', 'center 30%'],
-    clubs:        ['assets/a_feminines.jpg', 'center 40%'],
-    joueurs:      ['assets/a_fceh.jpg', 'center 45%'],
-    boutique:     ['assets/v_digosville.jpg', 'center 35%'],
-    abonnements:  ['assets/img_4994dc60.jpg', 'center 50%'],
-    compte:       ['assets/img_4994dc60.jpg', 'center 50%'],
-    quotidien:    ['assets/a_fceh.jpg', 'center 45%'],
-    clubhouse:    ['assets/a_benevoles.jpg', 'center 40%'],
-    culture:      ['assets/hero.jpg', 'center 30%'],
-    meteo:        ['assets/img_51314cdd.jpg', 'center 35%'],
-    partenaires:  ['assets/img_11c2b62b.jpg', 'center 40%'],
-    apropos:      ['assets/img_11c2b62b.jpg', 'center 40%'],
-    contact:      ['assets/a_photographe.jpg', 'center 30%'],
-    mentions:     ['assets/img_4994dc60.jpg', 'center 50%'],
-    application:  ['assets/img_fe51d409.jpg', 'center 40%'],
-    redaction:    ['assets/a_photographe.jpg', 'center 30%']
+    accueil:      ['', 'center 35%'],
+    actualites:   ['', 'center 40%'],
+    direct:       ['', 'center 30%'],
+    videos:       ['', 'center 40%'],
+    disciplines:  ['', 'center 30%'],
+    clubs:        ['', 'center 40%'],
+    joueurs:      ['', 'center 45%'],
+    boutique:     ['', 'center 35%'],
+    abonnements:  ['', 'center 50%'],
+    compte:       ['', 'center 50%'],
+    quotidien:    ['', 'center 45%'],
+    clubhouse:    ['', 'center 40%'],
+    culture:      ['', 'center 30%'],
+    meteo:        ['', 'center 35%'],
+    partenaires:  ['', 'center 40%'],
+    apropos:      ['', 'center 40%'],
+    contact:      ['', 'center 30%'],
+    mentions:     ['', 'center 50%'],
+    application:  ['', 'center 40%'],
+    redaction:    ['', 'center 30%']
   }
 };
