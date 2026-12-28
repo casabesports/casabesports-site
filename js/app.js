@@ -3082,7 +3082,9 @@ class Component extends DCLogic {
       });
     };
     const creaProducts = X.products.filter((p) => p.line === 'atelier'); const hasCrea = creaProducts.length > 0; const shopLineEff = s.shopLine === 'Créations Casa' && !hasCrea ? 'Tout' : s.shopLine;
-    const shopLinesDefs = ['Tout', 'Collection Vikings', 'Casa Besports', 'Cherwood × Casa', 'Goodies'].concat(hasCrea ? ['Créations Casa'] : []);
+    const lineKey0 = { 'Collection Vikings': 'vikings', 'Casa Besports': 'casa', 'Cherwood × Casa': 'cherwood', 'Goodies': 'goodies' };
+    // Un filtre de collection n'apparaît que si la collection a au moins un article
+    const shopLinesDefs = ['Tout'].concat(Object.keys(lineKey0).filter((l) => l === s.shopLine || X.products.some((p) => p.line === lineKey0[l]))).concat(hasCrea ? ['Créations Casa'] : []);
     const shopLines = shopLinesDefs.map((l) => Object.assign(pill(l === shopLineEff), { label: l, pick: () => this.setState({ shopLine: l }) }));
     const lineKey = { 'Collection Vikings': 'vikings', 'Casa Besports': 'casa', 'Cherwood × Casa': 'cherwood', 'Goodies': 'goodies', 'Créations Casa': 'atelier' };
     const lpShop = this.loupe('boutique', 'Maillot, sweat, club…');
@@ -4879,7 +4881,7 @@ class Component extends DCLogic {
       matchOpen: !!mxRaw, mx, closeMatch: () => this.setState({ matchId: null }),
       // boutique
       proposerMaillot:()=>this.go('contact',{subject:'Devis club — maillots personnalisés',contactSent:false,formError:''}),
-      shopPosters, shopPres, showTrailer, trailer, crea, creaBanner, maillots, atl,
+      shopPosters, hasShopPosters: shopPosters.length > 0, shopPres, showTrailer, trailer, crea, creaBanner, maillots, atl,
       introOn: !!s.introOn, skipIntro: () => { clearTimeout(this._introT); this.setState({ introOn: false }); },
       goShopVikings: () => this.go('shop', { shopLine: 'Collection Vikings' }),
       freeShip: FREE + ' €', shopLines, shopSort: s.shopSort, onShopSort: (e) => this.setState({ shopSort: e.target.value }), showCherwoodBanner: s.shopLine === 'Cherwood × Casa' || s.shopLine === 'Tout',
