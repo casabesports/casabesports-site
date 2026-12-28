@@ -3266,11 +3266,10 @@ class Component extends DCLogic {
     const pageOfView = { handisport: 'clubs', home: 'accueil', news: 'actualites', article: 'actualites', live: 'direct', videos: 'videos', video: 'videos', disciplines: 'disciplines', discipline: 'disciplines', clubs: 'clubs', club: 'clubs', map: 'clubs', players: 'joueurs', player: 'joueurs',
       shop: 'boutique', product: 'boutique', order: 'boutique', checkout: 'boutique', offers: 'abonnements', account: 'compte', cv: 'compte', private: 'quotidien', clubhouse: 'clubhouse', culture: 'culture', meteo: 'meteo', partners: 'partenaires', olisto: 'partenaires',
       about: 'apropos', contact: 'contact', legal: 'mentions', app: 'application', studio: 'redaction' };
-    const fondOrig = (window.CasaAuth && CasaAuth.originalContent && (CasaAuth.originalContent('CASA_FONDS') || {}).pages) || {};
     let phEntry = FP[pageOfView[s.view]];
     const pageTeinte = Array.isArray(phEntry) ? phEntry[2] : null;
-    if (Array.isArray(phEntry) && !phEntry[0]) phEntry = fondOrig[pageOfView[s.view]] ? [fondOrig[pageOfView[s.view]][0], phEntry[1] || 'center'] : null;
-    if (phEntry === '') phEntry = fondOrig[pageOfView[s.view]] || null;
+    // Image retirée dans l'admin (case vide) : la page n'a pas d'image, on ne reprend plus l'image d'origine
+    if ((Array.isArray(phEntry) && !phEntry[0]) || phEntry === '') phEntry = null;
     const PH = { cur: Array.isArray(phEntry) ? phEntry : (typeof phEntry === 'string' ? [phEntry, 'center'] : null) };
     const bgMode = ['photo', 'lieux', 'aucun'].indexOf(s.bgMode) >= 0 ? s.bgMode : (['photo', 'lieux'].indexOf(FD.modeParDefaut) >= 0 ? FD.modeParDefaut : 'aucun');
     const phKey = PH.cur ? 'cur' : null;
@@ -3284,7 +3283,7 @@ class Component extends DCLogic {
     const teinteChoisie = s.bgTeinte === 'aucune' ? '' : hexOk(s.bgTeinte) ? s.bgTeinte : hexOk(pageTeinte) ? pageTeinte : hexOk(FD.teinte) ? FD.teinte : '';
     const MAREE_BLEU = '#2a6f97';
     const teinte = teinteChoisie || (bgMaree && bgMode !== 'aucun' ? MAREE_BLEU : '');
-    const bg = { isPhoto: usePhoto, isIllu: !usePhoto && bgMode !== 'aucun', img: usePhoto ? PH[phKey][0] : '', pos: usePhoto ? PH[phKey][1] : 'center', op: s.view === 'studio' ? '.35' : '1',
+    const bg = { isPhoto: usePhoto, isIllu: !usePhoto && (bgMode === 'lieux' || (bgMode === 'photo' && !!s.placeOverride)), img: usePhoto ? PH[phKey][0] : '', pos: usePhoto ? PH[phKey][1] : 'center', op: s.view === 'studio' ? '.35' : '1',
       colorCls: bgCouleur ? 'is-couleur' : bgMaree ? 'is-maree' : '', illuFilter: bgCouleur ? 'saturate(1.05)' : bgMaree ? 'grayscale(1)' : 'var(--place-filter)',
       hasTeinte: !!teinte, teinte: teinte || 'transparent', teinteBlend: usePhoto ? (bgCouleur ? 'soft-light' : 'color') : bgMaree && !teinteChoisie && bgMode === 'lieux' ? 'color' : 'normal', teinteOp: usePhoto ? (bgCouleur ? '.45' : bgMaree && !teinteChoisie ? '.72' : '.6') : bgMaree && !teinteChoisie && bgMode === 'lieux' ? '.55' : (s.view === 'studio' ? '.06' : '.2') };
     const bgModes = [['aucun', 'Fond uni', 'Blanc ou noir, ou la teinte choisie ci-dessous'], ['photo', 'Photos du terrain', 'Vraies images des clubs'], ['lieux', 'Lieux de légende', 'Illustrations du patrimoine']].map(([id, label, sub]) => ({ label, sub, checked: id === bgMode ? 'true' : 'false', border: id === bgMode ? 'var(--acc)' : 'var(--line)', pick: () => { this.setBg({ bgMode: id }); this.setState({ placeOverride: null }); } }));

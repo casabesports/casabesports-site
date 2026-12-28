@@ -2227,14 +2227,16 @@
       if (!Array.isArray(cur)) { cur = typeof cur === 'string' ? [cur, 'center'] : ['', 'center']; v.pages[id] = cur; }
       var def = Array.isArray(op[id]) ? op[id][0] : '';
       var pos = cur[1] || 'center'; var opts = FOND_POS.slice(); if (!opts.some(function (o) { return o[0] === pos; })) opts.unshift([pos, 'Réglage actuel (' + pos + ')']);
-      var thumb = E('div', { class: 'cba-fond-prev', style: 'background-image:url("' + String(cur[0] || def || '').replace(/"/g, '') + '");background-position:' + pos });
+      // Une image retirée (case vide) = pas d'image sur la page : l'aperçu reste vide, l'image d'origine n'est plus reprise
+      var thumb = E('div', { class: 'cba-fond-prev', style: 'background-image:' + (cur[0] ? 'url("' + String(cur[0]).replace(/"/g, '') + '")' : 'none') + ';background-position:' + pos });
       var sel = E('select', { class: 'cba-in', onchange: function (e) { cur[1] = e.target.value; thumb.style.backgroundPosition = e.target.value; mark(); } }, opts.map(function (o) { return E('option', { value: o[0], selected: o[0] === pos || null }, o[1]); }));
       var pTeinte = teinteField(function () { return cur[2]; }, function (c) { if (c) cur[2] = c; else cur.length = Math.min(cur.length, 2); }, 'Teinte du site');
       return E('div', { class: 'cba-card', style: 'margin:.6rem 0' },
         E('div', { class: 'cba-row', style: 'justify-content:space-between' }, E('strong', {}, pg[1]),
-          cur[0] ? null : E('span', { style: 'font-size:13px;color:var(--muted)' }, def ? 'Image d’origine utilisée' : 'Pas d’image')),
+          cur[0] ? null : E('span', { class: 'cba-row', style: 'font-size:13px;color:var(--muted);gap:.5rem;align-items:center' }, 'Pas d’image',
+            def ? E('button', { type: 'button', class: 'cba-btn sm', title: 'Remet l’image prévue au départ pour cette page', onclick: function () { cur[0] = def; mark(); render(); } }, 'Remettre l’image d’origine') : null)),
         E('div', { class: 'cba-row', style: 'align-items:flex-start;gap:1rem;margin-top:.4rem' }, thumb,
-          E('div', { style: 'flex:1 1 300px;min-width:0' }, imgField(cur, 0, 'orig', function (u) { thumb.style.backgroundImage = 'url("' + String(u || def || '').replace(/"/g, '') + '")'; }), E('label', { class: 'cba-lbl' }, 'Partie de la photo à montrer'), sel, E('label', { class: 'cba-lbl' }, 'Couleur de fond de cette page'), pTeinte)));
+          E('div', { style: 'flex:1 1 300px;min-width:0' }, imgField(cur, 0, 'orig', function (u) { if (!u) { render(); return; } thumb.style.backgroundImage = 'url("' + String(u).replace(/"/g, '') + '")'; }), E('label', { class: 'cba-lbl' }, 'Partie de la photo à montrer'), sel, E('label', { class: 'cba-lbl' }, 'Couleur de fond de cette page'), pTeinte)));
     });
     return E('div', {},
       E('div', { class: 'cba-card' }, E('label', { class: 'cba-lbl', style: 'margin-top:0' }, 'Ce que voit un nouveau visiteur'), modeSel,
@@ -2242,7 +2244,7 @@
         E('label', { class: 'cba-lbl' }, 'Photos de fond'), couleurSel,
         E('label', { class: 'cba-lbl' }, 'Couleur de fond de tout le site'), teinteField(function () { return v.teinte; }, function (c) { v.teinte = c; }, 'Aucune (blanc ou noir)'),
         E('p', { class: 'cba-sub', style: 'margin:.5rem 0 0' }, 'La couleur teinte le fond uni et les photos de fond. Une page peut avoir sa propre couleur (plus bas). Chaque abonné peut aussi choisir la sienne.')),
-      E('p', { class: 'cba-sub' }, 'Une image par page. Envoyez une photo, prenez-la dans la bibliothèque, puis choisissez la partie à montrer. Une case vide reprend l’image d’origine.'),
+      E('p', { class: 'cba-sub' }, 'Une image par page. Envoyez une photo, prenez-la dans la bibliothèque, puis choisissez la partie à montrer. « Retirer » enlève l’image de la page (fond uni à la place) ; « Remettre l’image d’origine » la fait revenir.'),
       cards);
   }
   // Champ générique : parent[k]
