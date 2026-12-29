@@ -149,15 +149,19 @@ var CasaTonMatch = (typeof window !== 'undefined' && window.CasaTonMatch) || (fu
   }
   function enregistrer(champs, ok) {
     if (!st || st.envoi) return Promise.resolve(); st.envoi = true; draw();
-    var ligne = Object.assign(st.d ? {} : base(), champs), mid = st.mid;
+    // Le match et la page sont fixés au moment du clic : si un autre match est ouvert pendant l'envoi,
+    // la réponse est ignorée et aucune alerte ne part (sinon elle irait aux supporters de l'autre match).
+    var ligne = Object.assign(st.d ? {} : base(), champs), mid = st.mid, root = st.root;
     var req = st.d ? db(function (c) { return c.from('tm_matchs').update(ligne).eq('match_id', mid).select().single(); })
       : db(function (c) { return c.from('tm_matchs').insert(ligne).select().single(); });
-    return req.then(function (d) { if (!st) return; st.envoi = false; st.d = d; if (ok) say(ok); redraw(); return d; },
-      function (e) { if (!st) return; st.envoi = false; say(msg(e)); draw(); throw e; });
+    var autre = function () { var e = new Error('Un autre match a été ouvert pendant l’enregistrement.'); e.autreMatch = true; return e; };
+    return req.then(function (d) { if (!st || st.root !== root || !d || d.match_id !== mid) throw autre(); st.envoi = false; st.d = d; if (ok) say(ok); redraw(); return d; },
+      function (e) { if (!st || st.root !== root) throw autre(); st.envoi = false; say(msg(e)); draw(); throw e; });
   }
-  function alerter(genre, titre, texte) {
-    var a = A(); if (!a) return;
-    a.db(function (c) { return c.functions.invoke('ton-match', { body: { match_id: st.mid, genre: genre, titre: titre, texte: texte || '' } }); }).then(function (r) {
+  // mid : le match qui vient d'être enregistré (jamais « le match affiché maintenant »)
+  function alerter(mid, genre, titre, texte) {
+    var a = A(); if (!a || !mid || !st || st.mid !== mid) return;
+    a.db(function (c) { return c.functions.invoke('ton-match', { body: { match_id: mid, genre: genre, titre: titre, texte: texte || '' } }); }).then(function (r) {
       if (r && r.envoyees) say('Alerte envoyée à ' + r.envoyees + ' appareil' + (r.envoyees > 1 ? 's' : '') + '.');
     }, function () {});
   }
@@ -233,8 +237,10 @@ var CasaTonMatch = (typeof window !== 'undefined' && window.CasaTonMatch) || (fu
     if (type === 'area') input.value = attrs.value;
     return el('label', { class: 'tm-champ' }, el('span', {}, label), input);
   }
-  function caseACocher(id, label) {
-    return el('label', { class: 'tm-case' }, el('input', { type: 'checkbox', id: 'tm-f-' + id, checked: st.f[id] !== false, onchange: function (e) { st.f[id] = e.target.checked; } }), label);
+  // parDefaut : coché si rien n'a encore été choisi (vrai sauf indication contraire)
+  function caseACocher(id, label, parDefaut) {
+    var coche = st.f[id] == null ? parDefaut !== false : st.f[id] === true;
+    return el('label', { class: 'tm-case' }, el('input', { type: 'checkbox', id: 'tm-f-' + id, checked: coche, onchange: function (e) { st.f[id] = e.target.checked; } }), label);
   }
 
   // ---------------------------------------------------------------- AVANT
@@ -243,7 +249,7 @@ var CasaTonMatch = (typeof window !== 'undefined' && window.CasaTonMatch) || (fu
     if (nom === 'compo') st.f = { equipe: c.equipe || 'dom', systeme: c.systeme || '', tit: ecrireJoueurs(c.titulaires), rem: ecrireJoueurs(c.remplacants), note: '', alerte: true };
     if (nom === 'infos') st.f = { mot: d.mot_coach || '', pid: d.parrain_lien || '', offre: d.offre || '', editeur: '' };
     if (nom === 'trajet') st.f = { depart: '', heure: '', places: '3', conducteur: nomChat() };
-    if (nom === 'resume') st.f = { resume: d.resume || '' };
+    if (nom === 'resume') st.f = { resume: d.resume || '', alerteResume: false };
   }
   function avant(V) {
     var d = st.d || {}, c = d.compo;
@@ -260,7 +266,7 @@ var CasaTonMatch = (typeof window !== 'undefined' && window.CasaTonMatch) || (fu
       if (vers.length) compoCorps.push(el('ul', { class: 'tm-evol' }, vers.slice().reverse().slice(0, 8).map(function (x) { return el('li', {}, el('b', {}, quandDe(x.quand)), x.note || 'Nouvelle version'); })));
       compoCorps.push(el('p', { class: 'tm-note' }, d.compo_officielle ? 'Compo officielle : elle ne change plus.' : 'Le coach la fait évoluer jusqu’au coup d’envoi. Chaque changement prévient les supporters qui suivent le match.'));
       if (st.editeur && !d.compo_officielle) compoCorps.push(el('button', { type: 'button', class: 'tm-btn tm-ligne', disabled: st.envoi, onclick: function () {
-        if (!confirm('Rendre la compo officielle ? Elle ne pourra plus changer.')) return; enregistrer({ compo_officielle: true }, 'Compo officielle').then(function () { alerter('compo', 'Compo officielle · ' + V.dom + ' – ' + V.ext, 'Le onze est connu.'); }, function () {}); } }, 'Rendre officielle'));
+        if (!confirm('Rendre la compo officielle ? Elle ne pourra plus changer.')) return; enregistrer({ compo_officielle: true }, 'Compo officielle').then(function (r) { alerter(r.match_id, 'compo', 'Compo officielle · ' + V.dom + ' – ' + V.ext, 'Le onze est connu.'); }, function () {}); } }, 'Rendre officielle'));
     } else if (st.edit !== 'compo') compoCorps.push(el('p', { class: 'tm-vide-t' }, st.editeur ? 'Aucune compo pour l’instant. Publiez la première compo probable : elle évoluera jusqu’au coup d’envoi.' : 'La compo probable arrive dans la semaine, après les entraînements.'));
     if (d.mot_coach) compoCorps.push(el('div', { class: 'tm-mot' }, el('q', {}, d.mot_coach), el('small', {}, 'Le mot du coach')));
 
@@ -314,8 +320,8 @@ var CasaTonMatch = (typeof window !== 'undefined' && window.CasaTonMatch) || (fu
       var vers = (d.compo_versions || []).slice(-59).concat([{ v: (d.compo_versions || []).length + 1, quand: new Date().toISOString(), note: String(st.f.note || '').trim().slice(0, 160) || ((d.compo_versions || []).length ? 'Nouvelle version' : 'Première compo probable') }]);
       var compo = { equipe: st.f.equipe === 'ext' ? 'ext' : 'dom', systeme: String(st.f.systeme || '').trim().slice(0, 12), titulaires: tit, remplacants: rem };
       var alerte = st.f.alerte !== false, note = vers[vers.length - 1].note;
-      enregistrer({ compo: compo, compo_versions: vers }, 'Compo publiée (version ' + vers.length + ')').then(function () { st.edit = null; draw();
-        if (alerte) alerter('compo', 'Compo probable · ' + V.dom + ' – ' + V.ext, note); }, function () {}); } },
+      enregistrer({ compo: compo, compo_versions: vers }, 'Compo publiée (version ' + vers.length + ')').then(function (r) { st.edit = null; draw();
+        if (alerte) alerter(r.match_id, 'compo', 'Compo probable · ' + V.dom + ' – ' + V.ext, note); }, function () {}); } },
       el('label', { class: 'tm-champ' }, el('span', {}, 'Équipe'), el('select', { id: 'tm-f-equipe', onchange: function (e) { st.f.equipe = e.target.value; } },
         el('option', { value: 'dom', selected: st.f.equipe !== 'ext' ? 'selected' : null }, V.dom), el('option', { value: 'ext', selected: st.f.equipe === 'ext' ? 'selected' : null }, V.ext))),
       champ('systeme', 'Système (facultatif, ex. 4-3-3)', { placeholder: '4-3-3', maxlength: 12 }),
@@ -389,7 +395,7 @@ var CasaTonMatch = (typeof window !== 'undefined' && window.CasaTonMatch) || (fu
       var ch = { statut: s }; if (s === 'direct' && d.score_dom == null) { ch.score_dom = 0; ch.score_ext = 0; }
       if (s === 'mitemps') ch.evenements = (d.evenements || []).concat([{ id: Date.now().toString(36), type: 'mt', texte: 'Mi-temps : ' + (d.score_dom || 0) + '-' + (d.score_ext || 0) + '.' }]);
       if (s === 'fini') ch.evenements = (d.evenements || []).concat([{ id: Date.now().toString(36), type: 'fin', texte: 'Fin du match : ' + (d.score_dom || 0) + '-' + (d.score_ext || 0) + '.' }]);
-      enregistrer(ch, txt).then(function (r) { if (genre) alerter(genre, (s === 'fini' ? 'Terminé · ' : s === 'mitemps' ? 'Mi-temps · ' : 'C’est parti · ') + V.dom + ' ' + (r.score_dom || 0) + '-' + (r.score_ext || 0) + ' ' + V.ext, s === 'fini' ? 'Votez pour le joueur du match.' : ''); }, function () {}); } }, txt); };
+      enregistrer(ch, txt).then(function (r) { if (genre) alerter(r.match_id, genre, (s === 'fini' ? 'Terminé · ' : s === 'mitemps' ? 'Mi-temps · ' : 'C’est parti · ') + V.dom + ' ' + (r.score_dom || 0) + '-' + (r.score_ext || 0) + ' ' + V.ext, s === 'fini' ? 'Votez pour le joueur du match.' : ''); }, function () {}); } }, txt); };
     var plus = function (cote, n) { return el('button', { type: 'button', class: 'tm-mini', disabled: st.envoi, onclick: function () { var k = cote === 'dom' ? 'score_dom' : 'score_ext', ch = {}; ch[k] = Math.max(0, (d[k] || 0) + n); enregistrer(ch, 'Score : ' + (cote === 'dom' ? ch[k] : d.score_dom || 0) + '-' + (cote === 'ext' ? ch[k] : d.score_ext || 0)).catch(function () {}); } }, n > 0 ? '+1' : '−1'); };
     return el('div', { class: 'tm-regie' },
       el('div', { class: 'tm-rang' }, statut('avant', 'Avant-match'), statut('direct', d.statut === 'mitemps' ? 'Reprise' : 'Coup d’envoi', d.statut === 'avant' || !st.d ? 'debut' : null), statut('mitemps', 'Mi-temps', 'mitemps'), statut('fini', 'Fin du match', 'fin')),
@@ -400,7 +406,7 @@ var CasaTonMatch = (typeof window !== 'undefined' && window.CasaTonMatch) || (fu
         var ch = { evenements: (d.evenements || []).concat([x]) }; if (min != null) ch.minute = min;
         if (f.type === 'but') { var k = x.equipe === 'ext' ? 'score_ext' : 'score_dom'; ch[k] = (d[k] || 0) + 1; }
         var alerte = f.alerte !== false && f.type === 'but';
-        enregistrer(ch, 'Ajouté au fil').then(function (r) { f.txt = ''; f.min = ''; draw(); if (alerte) alerter('but', 'But ' + (x.equipe === 'ext' ? V.ext : V.dom) + ' ! ' + V.dom + ' ' + r.score_dom + '-' + r.score_ext + ' ' + V.ext, x.texte); }, function () {}); } },
+        enregistrer(ch, 'Ajouté au fil').then(function (r) { f.txt = ''; f.min = ''; draw(); if (alerte) alerter(r.match_id, 'but', 'But ' + (x.equipe === 'ext' ? V.ext : V.dom) + ' ! ' + V.dom + ' ' + r.score_dom + '-' + r.score_ext + ' ' + V.ext, x.texte); }, function () {}); } },
         el('div', { class: 'tm-rang' }, TYPES.map(function (t) { return el('button', { type: 'button', class: 'tm-mini' + (f.type === t[0] ? ' is-on' : ''), onclick: function () { f.type = t[0]; draw(); } }, t[1]); })),
         el('div', { class: 'tm-ligne-f' }, el('select', { id: 'tm-f-eq', 'aria-label': 'Équipe', onchange: function (e) { f.eq = e.target.value; } }, el('option', { value: 'dom', selected: f.eq !== 'ext' ? 'selected' : null }, V.dom), el('option', { value: 'ext', selected: f.eq === 'ext' ? 'selected' : null }, V.ext)),
           el('input', { id: 'tm-f-min', type: 'number', min: 0, max: 200, placeholder: 'Minute', value: f.min, 'aria-label': 'Minute', oninput: function (e) { f.min = e.target.value; } })),
@@ -482,8 +488,8 @@ var CasaTonMatch = (typeof window !== 'undefined' && window.CasaTonMatch) || (fu
       el('p', { class: 'tm-note' }, tot + ' vote' + (tot > 1 ? 's' : '') + (ouvert ? ' · vote ouvert' : ' · vote clos')));
     else if (st.vote) voteCorps.push(el('p', { class: 'tm-note' }, 'Votre vote : ' + st.vote));
 
-    var resumeCorps = st.edit === 'resume' ? el('form', { class: 'tm-form', onsubmit: function (e) { e.preventDefault(); enregistrer({ resume: String(st.f.resume || '').trim().slice(0, 4000) || null }, 'Résumé enregistré').then(function () { st.edit = null; draw(); if (st.d.resume) alerter('resume', 'Le résumé · ' + V.dom + ' – ' + V.ext, st.d.resume.slice(0, 120)); }, function () {}); } },
-      champ('resume', 'Le résumé du match', { rows: 8, maxlength: 4000 }, 'area'), el('div', { class: 'tm-rang' }, el('button', { type: 'submit', class: 'tm-btn' }, 'Publier le résumé'), el('button', { type: 'button', class: 'tm-lien', onclick: function () { st.edit = null; draw(); } }, 'Annuler')))
+    var resumeCorps = st.edit === 'resume' ? el('form', { class: 'tm-form', onsubmit: function (e) { e.preventDefault(); var alerte = st.f.alerteResume === true; enregistrer({ resume: String(st.f.resume || '').trim().slice(0, 4000) || null }, 'Résumé enregistré').then(function (r) { st.edit = null; draw(); if (alerte && r.resume) alerter(r.match_id, 'resume', 'Le résumé · ' + V.dom + ' – ' + V.ext, r.resume.slice(0, 120)); }, function () {}); } },
+      champ('resume', 'Le résumé du match', { rows: 8, maxlength: 4000 }, 'area'), caseACocher('alerteResume', 'Prévenir les supporters qui suivent le match', false), el('div', { class: 'tm-rang' }, el('button', { type: 'submit', class: 'tm-btn' }, 'Publier le résumé'), el('button', { type: 'button', class: 'tm-lien', onclick: function () { st.edit = null; draw(); } }, 'Annuler')))
       : d.resume ? el('div', { class: 'tm-resume' }, d.resume.split(/\n{2,}|\n/).filter(Boolean).map(function (p) { return el('p', {}, p); })) : el('p', { class: 'tm-vide-t' }, 'Le résumé arrive après le match.');
 
     var gagnant = tot && !ouvert ? votes[0].joueur : '';
