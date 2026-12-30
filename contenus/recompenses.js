@@ -1,6 +1,6 @@
 /*
  * Casa Besports — les cadeaux BE+ des jeux (rubrique Jeux › onglet « Cadeaux », #/jeux).
- * Chaque point gagné au quiz du bus et à La Grille BE+ compte. À 10 000 points, l'abonné choisit un cadeau ici :
+ * Chaque point gagné au quiz du bus et à Devine le joueur compte. À 10 000 points, l'abonné choisit un cadeau ici :
  * carte cadeau chez un partenaire, offre commerciale, bon chez un commerçant, avantage BE+.
  *
  * titre : nom du cadeau · type : carte-cadeau, offre, commercant ou be-plus · partenaire : nom du partenaire ou du commerçant

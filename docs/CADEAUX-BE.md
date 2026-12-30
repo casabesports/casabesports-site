@@ -4,7 +4,7 @@ Rubrique Jeux › onglet **Cadeaux BE+** (`#/jeux`).
 
 ## Le principe
 
-- Chaque point gagné au **quiz du bus** et à **La Grille BE+** (seul ou à deux) compte, pour un compte **connecté**.
+- Chaque point gagné au **quiz du bus** et à **Devine le joueur** compte, pour un compte **connecté**.
 - Les points sont gardés **en ligne** (Supabase), pas seulement sur le téléphone : impossible de tricher en modifiant l'appareil. La base vérifie elle-même : **une seule fois par partie, 500 points au plus par jour**. Il faut donc au moins 20 jours de jeu pour un cadeau à 10 000 points.
 - Sans réseau (dans le bus), les points attendent sur le téléphone et partent tout seuls dès que la connexion revient.
 - À **10 000 points** (réglable cadeau par cadeau), l'abonné choisit un cadeau. Ses points baissent du prix du cadeau. Débloquer des cartes joueurs ne touche pas à ces points.

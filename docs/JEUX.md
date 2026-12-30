@@ -25,38 +25,30 @@ Il passe par les canaux temps réel de Supabase (déjà branché pour les compte
 - Le plus simple : **Admin › Contenus du site › Jeux : questions du quiz** (une bonne réponse, trois mauvaises, une explication). Elles forment le thème « Questions de la rédaction ».
 - La banque principale est dans `contenus/quiz-sports.js` (une ligne par question, le thème donne le sport). N'ajoutez que des faits vérifiés et qui ne bougent plus (palmarès passés, records établis), pas des effectifs ou des entraîneurs actuels.
 
-## 2. La Grille BE+ (remplace « Devine le joueur » depuis décembre 2026)
+## 2. Devine le joueur (remplace La Grille BE+ depuis le 30 décembre 2026)
 
-Le format de jeu de sport le plus partagé en ligne (grille du jour façon « Immaculate Grid ») :
+Le parcours d'un joueur sur une carte, aux couleurs BE+ (mer bleu nuit, pastilles or) :
 
-- Chaque jour, une grille 3 × 3, **la même pour tout le monde**. En ligne : 3 clubs. En colonne : des clubs, des pays ou un palmarès (champion du monde, Ligue des champions, Ballon d'or).
-- Pour chaque case, il faut un joueur qui coche **les deux** critères (ex. Real Madrid × Champion du monde → Zidane). On touche la case, on tape le nom (suggestions automatiques), on valide.
-- **9 essais** en tout, un joueur ne sert qu'une fois. « J'arrête ici » termine la grille.
-- À la fin : d'autres bonnes réponses s'affichent sous chaque case, et on peut **partager** sa grille (🟨⬛).
-- Une case n'est tirée que si au moins 2 joueurs de la liste y répondent.
-- Les joueurs et les critères sont dans `contenus/grille-joueurs.js` (176 joueurs, faits stables vérifiés : clubs en équipe première, pays, palmarès). Pour en ajouter, une ligne de plus au même format. N'écrivez pour un joueur que les clubs de la liste où il a joué.
-
-### La Grille BE+ à deux (décembre 2026)
-
-En haut de l'onglet, trois choix : **Seul** (la grille du jour), **À deux · un téléphone**, **À deux · chacun le sien**.
-
-- Une **grille neuve** à chaque partie (la grille du jour n'est pas dévoilée).
-- Chacun son tour : on touche une case libre et on donne un joueur. Bonne réponse : la case prend sa couleur (bleu pour le joueur 1, or pour le joueur 2). Raté, « Passer mon tour » ou fin du chrono de 30 secondes (facultatif) : la main passe. Un joueur ne sert qu'une fois dans la partie.
-- **Trois cases alignées** (ligne, colonne ou diagonale) : gagné. Grille pleine ou « Terminer la partie » : celui qui a le plus de cases gagne.
-- Points : 15 par case prise, 30 de bonus pour le gagnant. Sur un seul téléphone, « C'est moi » en fin de partie ; sur deux téléphones, chacun reçoit ses points.
-- « Chacun le sien » : même fonctionnement que le quiz (code à 4 caractères, canaux temps réel de Supabase, aucun SQL). L'organisateur lance la partie et la revanche.
+- La carte montre **les clubs du joueur**, chacun dans une pastille avec son sigle, **numérotés dans l'ordre de sa carrière** (1 = premier club pro), reliés par un pointillé or. Un club où il est revenu porte deux numéros (ex. « 4·7 »).
+- Deux clubs dans la même ville (Inter et Milan, Arsenal et Chelsea…) : les pastilles s'écartent, un trait blanc mène au vrai lieu.
+- Carrière surtout en Europe avec un club lointain (États-Unis, Chine, Qatar…) : la carte reste sur l'Europe, le club lointain se pose au bord, dans sa direction, avec sa ville (« → Los Angeles »).
+- Il faut trouver le joueur en **5 essais** (suggestions automatiques en tapant). Après chaque erreur, un indice : nationalité, poste, années de carrière, initiales. « Voir la réponse » arrête la partie sans points.
+- Deux façons : **Le joueur du jour** (le même pour tout le monde, jamais le même deux jours de suite, série de jours trouvés) et **Partie libre** (un joueur au hasard, puis « Joueur suivant »).
+- À la fin : le nom, la fiche, le parcours en toutes lettres, et **Partager mon résultat** (🟥🟨⬛).
+- Les parcours sont dans `contenus/devine-joueurs.js` (56 joueurs à la carrière terminée). Une ligne par joueur : nom, nationalité, poste, clubs dans l'ordre, années. Un club manquant s'ajoute dans `CASA_DEVINE_CLUBS` (nom, sigle, ville, latitude, longitude). Les prêts de moins de 4 mois ne sont pas comptés. Revérifier chaque parcours sur la fiche Wikipédia du joueur avant de l'ajouter.
+- Le fond de carte (`contenus/carte-monde.js`, Natural Earth, domaine public) n'est chargé qu'à l'ouverture du jeu. Il se régénère avec `node outils/carte-monde.js 50m 0.05 0.02 contenus/carte-monde.js` (fichiers du paquet npm world-atlas).
 
 ## 3. Mes cartes : les points des jeux débloquent les cartes joueurs
 
 Les points gagnés aux jeux vont dans une cagnotte, onglet **Mes cartes** :
 
 - Quiz du bus : les points de la partie (10 à 20 par bonne réponse). En solo et « chacun son téléphone », c'est automatique. Sur un téléphone qu'on se passe, la personne à qui appartient le téléphone touche **« C'est moi »** à côté de son prénom en fin de partie (une fois par partie).
-- La Grille BE+ : 15 points par case trouvée, plus 15 de bonus pour une grille parfaite (150 au maximum).
+- Devine le joueur : 50 points au premier essai, puis 40, 30, 20 et 10 (joueur du jour et partie libre).
 - **100 points = 1 carte**, au club de votre choix (les clubs suivis en premier). La carte d'un joueur pas encore collé est tirée au hasard et rejoint l'**album du club** (le même que la pochette du jour). L'album du club rappelle aussi qu'on peut gagner des cartes en jouant.
 - Limite : 500 points par jour, et une partie ne rapporte qu'une fois.
 - Les points et les cartes sont gardés sur le téléphone, pour le compte connecté (comme l'album). Aucun SQL.
 
-Pour changer le prix d'une carte ou la limite du jour : `PRIX_CARTE` et `MAX_JOUR` dans `js/jeux.js` (points de la grille : `POINTS_CASE` et `BONUS_GRILLE`).
+Pour changer le prix d'une carte ou la limite du jour : `PRIX_CARTE` et `MAX_JOUR` dans `js/jeux.js` (points de Devine le joueur : `DV_PTS`).
 
 ## 4. Cadeaux BE+ : un cadeau au choix tous les 10 000 points
 
@@ -66,7 +58,8 @@ Onglet « Cadeaux BE+ ». Pour un compte connecté, les points des jeux sont aus
 
 - `js/jeux.js` : les jeux.
 - `contenus/quiz-sports.js` : la banque de questions, les sports et les thèmes.
-- `contenus/grille-joueurs.js` : les joueurs et les critères de La Grille BE+.
+- `contenus/devine-joueurs.js` : les parcours et les clubs de Devine le joueur.
+- `contenus/carte-monde.js` : le fond de carte (généré par `outils/carte-monde.js`).
 - `contenus/quiz.js` : vos questions (aussi modifiables dans l'admin).
 
 Pour tester le jeu à plusieurs sur un seul ordinateur, sans Supabase : ouvrir `…/?jeux=local#/jeux` dans plusieurs onglets.

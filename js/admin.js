@@ -6679,7 +6679,7 @@
     { t: 'Demandes à valider', tab: 'valid', p: [
       'Les badges BE+ envoyés par les correspondants et les demandes de certification des CV. Ouvrez, vérifiez, puis validez ou refusez : rien n’est publié sans vous. Les badges validés apparaissent dans le Trombinoscope (lien en bas de chaque page).'] },
     { t: 'Cadeaux BE+ des jeux (10 000 points)', tab: 'content', sec: 'CASA_RECOMPENSES', btn: 'Ouvrir le catalogue des cadeaux', p: [
-      'Les points gagnés au quiz du bus et à La Grille BE+ (seul ou à deux) sont comptés en ligne pour chaque compte connecté : 500 points au plus par jour, une seule fois par partie. À 10 000 points, l’abonné choisit un cadeau dans Jeux › Cadeaux.',
+      'Les points gagnés au quiz du bus et à Devine le joueur sont comptés en ligne pour chaque compte connecté : 500 points au plus par jour, une seule fois par partie. À 10 000 points, l’abonné choisit un cadeau dans Jeux › Cadeaux.',
       'Le catalogue : Contenus du site › « Jeux : cadeaux BE+ ». Pour chaque cadeau : partenaire, valeur, conditions, points demandés et stock. Cochez « Proposé aux abonnés » seulement avec l’accord écrit du partenaire.',
       'Chaque demande arrive dans « Demandes à valider » (et dans la Messagerie) : écrivez le code de la carte cadeau ou le message, « Valider », puis « Marquer comme remis ». « Refuser » rend les points.',
       'À lancer une fois : supabase/recompenses.sql (docs/CADEAUX-BE.md).'] },
