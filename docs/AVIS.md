@@ -1,6 +1,7 @@
 # Vos avis sur BE+ (notes, commentaires, photo facultative)
 
-Page publique : menu **Plus › Avis** (pictogramme étoile), lien « Vos avis sur BE+ » en pied de page, adresse du site suivie de `#/avis`.
+Page publique : bouton **Vos avis sur BE+** (étoile) en bas de chaque page, sous « Devenir ambassadeur BE+ », ou adresse du site suivie de `#/avis`.
+Depuis le 30 décembre 2026, la place des avis dans le menu **Plus** est prise par l'icône ROCHER.
 
 ## Ce que voit un membre
 - Une note de 1 à 5 étoiles, un titre (facultatif), un commentaire, le nom affiché (prénom + initiale proposés), sa ville ou son club (facultatif).
