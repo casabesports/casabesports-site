@@ -13,7 +13,8 @@
 - Pour chaque compteur : jour, heure, appareil (téléphone, tablette, ordinateur, appli installée),
   profil (visiteur, membre connecté, abonné BE+) et provenance (accès direct, moteurs de recherche,
   réseaux sociaux, liens partagés, ambassadeurs, autres sites).
-- L'onglet reprend aussi les compteurs des partenaires (`bilans-partenaires.sql`) et les clics vers les
+- Partenaires (depuis le 30/12/2026) : chaque partenaire a son détail (vu, fiche, clics, appels, itinéraires, où, quel public, quel appareil, d’où) ; relancer `supabase/audience.sql` une fois pour l’activer.
+- L’onglet reprend aussi les compteurs des partenaires (`bilans-partenaires.sql`) et les clics vers les
   boutiques des clubs (`clics.sql`) s'ils sont installés.
 
 ## Vie privée

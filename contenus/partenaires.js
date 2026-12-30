@@ -74,5 +74,23 @@ window.CASA_PARTENAIRES = [
     "app": "",
     "desc": "VTC à Cherbourg, avec Boris Rachine. Partenaire Casa Besports.",
     "real": true
+  },
+  {
+    "id": "rocher",
+    "name": "Rocher",
+    "mono": "R",
+    "logo": "assets/partenaires/rocher.png",
+    "sector": "",
+    "city": "",
+    "tier": "Club",
+    "color": "#0a0c0e",
+    "since": 2026,
+    "perk": "",
+    "telephone": "",
+    "email": "",
+    "site": "",
+    "app": "",
+    "desc": "",
+    "real": true
   }
 ];

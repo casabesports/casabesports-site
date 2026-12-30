@@ -12,7 +12,7 @@
  */
 var CasaAudienceAdmin = (function () {
   'use strict';
-  var st = { periode: 30, charge: false, enCours: false, err: '', D: null, P: null, depuis: '', jusqua: '', majLe: null };
+  var st = { part: '', periode: 30, charge: false, enCours: false, err: '', D: null, P: null, depuis: '', jusqua: '', majLe: null };
   var PERIODES = [[7, '7 jours'], [30, '30 jours'], [90, '3 mois'], [365, '12 mois']];
   var JOURS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
   var JC = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
@@ -91,10 +91,11 @@ var CasaAudienceAdmin = (function () {
     var m = {}; (D.cibles || []).forEach(function (r) { if (r.t !== t) return; var o = m[r.c] || (m[r.c] = { id: r.c }); o[r.q] = (o[r.q] || 0) + r.n; });
     return Object.keys(m).map(function (k) { return m[k]; });
   }
-  function serieJours(D) {
+  function serieJours(D, rows, ajoute) {
     var out = [], idx = {}, d = jourDe(st.depuis), fin = jourDe(st.jusqua);
     while (d <= fin) { var s = iso(d); idx[s] = out.length; out.push({ j: s, v: 0, l: 0, p: 0 }); d.setDate(d.getDate() + 1); }
-    (D.jours || []).forEach(function (r) { var i = idx[r.j]; if (i == null) return; if (r.t === 'site') out[i].v += r.n; else if (r.t === 'article' && r.q === 'lecture') out[i].l += r.n; else if (r.t === 'produit' && r.q === 'panier') out[i].p += r.n; });
+    if (rows) rows.forEach(function (r) { var i = idx[r.j]; if (i != null) ajoute(out[i], r); });
+    else (D.jours || []).forEach(function (r) { var i = idx[r.j]; if (i == null) return; if (r.t === 'site') out[i].v += r.n; else if (r.t === 'article' && r.q === 'lecture') out[i].l += r.n; else if (r.t === 'produit' && r.q === 'panier') out[i].p += r.n; });
     // 12 mois : une valeur par semaine, plus lisible
     if (out.length > 120) {
       var sem = []; for (var i = 0; i < out.length; i += 7) { var b = out.slice(i, i + 7); sem.push({ j: b[0].j, fin: b[b.length - 1].j, v: b.reduce(function (n, x) { return n + x.v; }, 0), l: b.reduce(function (n, x) { return n + x.l; }, 0), p: b.reduce(function (n, x) { return n + x.p; }, 0) }); }
@@ -118,11 +119,11 @@ var CasaAudienceAdmin = (function () {
   // ---------- dessins SVG ----------
   function svgOuvre(W, H, label) { return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" height="' + H + '" role="img" aria-label="' + esc(label) + '" preserveAspectRatio="none" style="display:block;max-width:100%">'; }
   // Courbe : visiteurs (trait plein) et articles lus (2e série), moyenne de la période précédente en pointillés
-  function courbe(W, serie, moyAvant) {
+  function courbe(W, serie, moyAvant, tipDe, titre) {
     var H = W < 520 ? 220 : 270, L = 42, R = 14, T = 20, B = 30, n = serie.length;
     var max = joliMax(Math.max.apply(null, serie.map(function (d) { return Math.max(d.v, d.l); }).concat([moyAvant || 0, 1])));
     var x = function (i) { return L + (n > 1 ? i * (W - L - R) / (n - 1) : (W - L - R) / 2); }, y = function (v) { return T + (H - T - B) * (1 - v / max); };
-    var s = svgOuvre(W, H, 'Visiteurs et articles lus par ' + (serie[0] && serie[0].fin ? 'semaine' : 'jour'));
+    var s = svgOuvre(W, H, (titre || 'Visiteurs et articles lus') + ' par ' + (serie[0] && serie[0].fin ? 'semaine' : 'jour'));
     for (var g = 0; g <= 4; g++) { var v = max * g / 4, yy = y(v); s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + yy + '" y2="' + yy + '" class="' + (g ? 'au-grid' : 'au-axe') + '"/><text x="' + (L - 8) + '" y="' + (yy + 4) + '" text-anchor="end" class="au-tick">' + fr(Math.round(v)) + '</text>'; }
     var pas = Math.max(1, Math.ceil(n / (W < 520 ? 4 : 7)));
     serie.forEach(function (d, i) { if (i === 0 || i === n - 1 || (i % pas === 0 && n - 1 - i >= pas * 0.8)) s += '<text x="' + x(i) + '" y="' + (H - 9) + '" text-anchor="' + (i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle') + '" class="au-tick">' + esc(dateCourte(d.j)) + '</text>'; });
@@ -135,7 +136,7 @@ var CasaAudienceAdmin = (function () {
     s += '<line class="au-croix" x1="0" x2="0" y1="' + T + '" y2="' + (H - B) + '" style="display:none"/>';
     var lw = n > 1 ? (W - L - R) / (n - 1) : W - L - R;
     serie.forEach(function (d, i) {
-      var tip = '<b>' + esc(d.fin ? 'Semaine du ' + dateCourte(d.j) : Maj(dateLongue(d.j))) + '</b><br>' + fr(d.v) + ' visiteur' + (d.v > 1 ? 's' : '') + '<br>' + fr(d.l) + ' article' + (d.l > 1 ? 's' : '') + ' lu' + (d.l > 1 ? 's' : '') + '<br>' + fr(d.p) + ' ajout' + (d.p > 1 ? 's' : '') + ' au panier';
+      var tip = tipDe ? '<b>' + esc(d.fin ? 'Semaine du ' + dateCourte(d.j) : Maj(dateLongue(d.j))) + '</b><br>' + tipDe(d) : '<b>' + esc(d.fin ? 'Semaine du ' + dateCourte(d.j) : Maj(dateLongue(d.j))) + '</b><br>' + fr(d.v) + ' visiteur' + (d.v > 1 ? 's' : '') + '<br>' + fr(d.l) + ' article' + (d.l > 1 ? 's' : '') + ' lu' + (d.l > 1 ? 's' : '') + '<br>' + fr(d.p) + ' ajout' + (d.p > 1 ? 's' : '') + ' au panier';
       s += '<rect x="' + (x(i) - lw / 2) + '" y="' + T + '" width="' + lw + '" height="' + (H - T - B) + '" fill="transparent" data-tip="' + esc(tip) + '" data-cx="' + x(i) + '"/>';
     });
     return s + '</svg>';
@@ -143,10 +144,10 @@ var CasaAudienceAdmin = (function () {
   // Barres horizontales : [{nom, n, tip, sous}] ; une seule couleur (magnitude), valeur écrite au bout
   function barres(W, rows, cls) {
     if (!rows.length) return '<p class="au-vide">Pas encore de données sur la période.</p>';
-    var lab = W < 520 ? 124 : 200, R = 52, h = 26, gap = 8, H = rows.length * (h + gap) + 4, max = Math.max.apply(null, rows.map(function (r) { return r.n; }).concat([1]));
+    var lab = W < 420 ? 124 : 200, R = 52, h = 26, gap = 8, H = rows.length * (h + gap) + 4, max = Math.max.apply(null, rows.map(function (r) { return r.n; }).concat([1]));
     var s = svgOuvre(W, H, rows.map(function (r) { return r.nom + ' ' + r.n; }).join(', '));
     rows.forEach(function (r, i) {
-      var yy = i * (h + gap) + 2, w = Math.max(3, (W - lab - R) * r.n / max), nom = r.nom.length > (W < 520 ? 15 : 24) ? r.nom.slice(0, W < 520 ? 14 : 23).trim() + '…' : r.nom;
+      var yy = i * (h + gap) + 2, w = Math.max(3, (W - lab - R) * r.n / max), nom = r.nom.length > (W < 420 ? 15 : 24) ? r.nom.slice(0, W < 420 ? 14 : 23).trim() + '…' : r.nom;
       s += '<text x="' + (lab - 10) + '" y="' + (yy + h / 2 + 4) + '" text-anchor="end" class="au-lab">' + esc(nom) + '</text>';
       s += '<path d="M' + lab + ',' + yy + 'h' + (w - 4) + 'a4,4 0 0 1 4,4v' + (h - 8) + 'a4,4 0 0 1 -4,4h-' + (w - 4) + 'z" class="' + (cls || 'au-b1') + '" data-tip="' + esc(r.tip || ('<b>' + esc(r.nom) + '</b><br>' + fr(r.n))) + '"/>';
       s += '<text x="' + (lab + w + 6) + '" y="' + (yy + h / 2 + 4) + '" class="au-val">' + esc(r.lib || fr(r.n)) + '</text>';
@@ -244,6 +245,74 @@ var CasaAudienceAdmin = (function () {
     return out.sort(function (a, b) { return b.poids - a.poids; });
   }
 
+  // ---------- détail d'un partenaire : quoi, où, quand, et par quel public ----------
+  var PQ = [['vue', 'Logo vu'], ['fiche', 'Fiche ouverte'], ['site', 'Clic vers le site'], ['appli', 'Clic vers l’appli'], ['tel', 'Appel'], ['itineraire', 'Itinéraire'], ['email', 'E-mail'], ['offre', 'Offre vue'], ['offre-clic', 'Offre cliquée'], ['action', 'Bouton d’action'], ['demande', 'Demande envoyée'], ['presente', '« Présenté par » vu'], ['encart', 'Encart publicitaire vu']];
+  var PA = { vue: 'Logo vu', fiche: 'Fiche ouverte', clic: 'Clics (site, appli, offre, bouton)', appel: 'Appels', itineraire: 'Itinéraires', contact: 'E-mails et demandes', offre: 'Offres vues' };
+  function ouDe(src, cat) {
+    src = String(src || '');
+    if (!src) return 'Autre emplacement';
+    var m = src.match(/^club:(.+)$/); if (m) return 'Page du club ' + nomDe(cat, 'club', m[1]);
+    m = src.match(/^sport:(.+)$/); if (m) return 'Discipline ' + Maj(m[1]);
+    return ({ partenaires: 'Page Partenaires', tableau: 'Tableau des logos', complete: 'Fiche complète', article: 'Articles', gazette: 'La Gazette', direct: 'Le Direct', accueil: 'Accueil', annonce: 'Fenêtre d’annonce', boutique: 'Boutique' })[src] || Maj(src.replace(/[-_:]/g, ' '));
+  }
+  function listePart(D, cat) {
+    var m = {}; (window.CASA_PARTENAIRES || []).forEach(function (p) { if (p && p.id) m[p.id] = 0; });
+    (D.partenaires || []).forEach(function (r) { m[r.c] = (m[r.c] || 0) + r.n; });
+    return Object.keys(m).sort(function (a, b) { return (m[b] - m[a]) || nomDe(cat, 'partenaire', a).localeCompare(nomDe(cat, 'partenaire', b), 'fr'); });
+  }
+  function partDetail(D, cat) {
+    var ids = listePart(D, cat), out = { html: '', dessins: {} };
+    if (!ids.length) return out;
+    if (!st.part || ids.indexOf(st.part) < 0) st.part = ids[0];
+    var id = st.part, nom = nomDe(cat, 'partenaire', id);
+    var q = {}; (D.partenaires || []).forEach(function (r) { if (r.c === id) q[r.q] = (q[r.q] || 0) + r.n; });
+    var vus = (q.vue || 0) + (q.presente || 0) + (q.encart || 0), clics = (q.site || 0) + (q.appli || 0) + (q['offre-clic'] || 0) + (q.action || 0), contacts = (q.tel || 0) + (q.email || 0) + (q.itineraire || 0) + (q.demande || 0);
+    var prof = {}, profQ = {}; (D.partProfils || []).forEach(function (r) { if (r.c !== id) return; if (r.q === 'vue') prof[r.p] = (prof[r.p] || 0) + r.n; var o = profQ[r.q] || (profQ[r.q] = {}); o[r.p] = (o[r.p] || 0) + r.n; });
+    var app = {}; (D.partAppareils || []).forEach(function (r) { if (r.c === id) app[r.a] = (app[r.a] || 0) + r.n; });
+    var srcs = {}; (D.partSources || []).forEach(function (r) { if (r.c === id) srcs[r.s] = (srcs[r.s] || 0) + r.n; });
+    var ou = {}; (D.partOu || []).forEach(function (r) { if (r.c === id && (r.q === 'vue' || r.q === 'fiche' || r.q === 'presente' || r.q === 'encart')) { var l = ouDe(r.s, cat); ou[l] = (ou[l] || 0) + r.n; } });
+    var hres = {}; (D.partHeures || []).forEach(function (r) { if (r.c === id) hres[r.h] = (hres[r.h] || 0) + r.n; });
+    var serie = serieJours(D, (D.partJours || []).filter(function (r) { return r.c === id; }), function (o, r) { if (r.q === 'vue' || r.q === 'presente' || r.q === 'encart' || r.q === 'fiche') o.v += r.n; else if (r.q !== 'offre') o.l += r.n; });
+    var aPublic = Object.keys(prof).length > 0;
+    var h = '<div class="au-sec" id="au-part">Le détail d’un partenaire</div>';
+    h += '<div class="au-chips" role="group" aria-label="Choisir un partenaire">' + ids.map(function (p) { return '<button type="button" class="au-chip" data-part="' + esc(p) + '" aria-pressed="' + (p === id) + '">' + esc(nomDe(cat, 'partenaire', p)) + '</button>'; }).join('') + '</div>';
+    var kpi = function (l, n, d) { return '<div class="au-kpi"><div class="au-kpi-l">' + esc(l) + '</div><div class="au-kpi-n">' + fr(n) + '</div>' + (d ? '<div class="au-kpi-d">' + d + '</div>' : '') + '</div>'; };
+    h += '<div class="au-grille"><section class="au-carte au-large"><h2 class="au-t">' + esc(nom) + '</h2><p class="au-s">Ce que le public a vu et fait de ' + esc(nom) + ' du ' + esc(dateCourte(st.depuis)) + ' au ' + esc(dateCourte(st.jusqua)).replace(/\.$/, '') + '.</p>' +
+      '<div class="au-kpis">' + kpi('Vu', vus, 'logo, « présenté par », encarts') + kpi('Fiche ouverte', q.fiche || 0, pc(q.fiche || 0, vus) + ' % de ceux qui l’ont vu') + kpi('Clics', clics, 'site, appli, offres, boutons') + kpi('Contacts', contacts, fr(q.tel || 0) + ' appels · ' + fr(q.itineraire || 0) + ' itinéraires') + '</div>' +
+      '<div class="au-leg"><span><i style="background:var(--au-c1)"></i>Vu (logo, fiche, encart)</span><span><i style="background:var(--au-c2)"></i>Clics et contacts</span></div><div class="au-g" data-g="p-courbe"></div>' +
+      tableau('Ce qui a été fait', ['Action', 'Nombre', 'Visiteurs', 'Membres', 'Abonnés BE+'], PQ.filter(function (x) { return q[x[0]]; }).map(function (x) { var aq = { vue: 'vue', presente: 'vue', encart: 'vue', fiche: 'fiche', site: 'clic', appli: 'clic', 'offre-clic': 'clic', action: 'clic', tel: 'appel', itineraire: 'itineraire', email: 'contact', demande: 'contact', offre: 'offre' }[x[0]], o = profQ[aq] || {}; return [x[1], fr(q[x[0]]), fr(o.visiteur || 0), fr(o.membre || 0), fr(o.abonne || 0)]; })) +
+      '<div class="au-bar" style="margin:.7rem 0 0"><button type="button" class="cba-btn" data-act="csv-part">Exporter le détail de ' + esc(nom) + '</button></div></section>';
+    h += '<section class="au-carte"><h2 class="au-t">Où on l’a vu</h2><p class="au-s">Emplacements où son logo ou sa fiche ont été affichés.</p><div class="au-g" data-g="p-ou"></div></section>';
+    h += '<section class="au-carte"><h2 class="au-t">Qui l’a vu</h2><p class="au-s">Personnes qui ont vu son logo : visiteurs, membres connectés, abonnés BE+.</p>' + (aPublic ? '<div class="au-g" data-g="p-qui"></div>' + tableau('Qui a fait quoi', ['Action', 'Visiteurs', 'Membres', 'Abonnés BE+'], Object.keys(PA).filter(function (k) { return profQ[k]; }).map(function (k) { var o = profQ[k]; return [PA[k], fr(o.visiteur || 0), fr(o.membre || 0), fr(o.abonne || 0)]; })) : '<p class="au-vide">Le détail par public démarre dès que vous relancez supabase/audience.sql (mise à jour du 30 décembre), puis aux prochaines visites.</p>') + '</section>';
+    h += '<section class="au-carte"><h2 class="au-t">Sur quel appareil ?</h2><p class="au-s">Téléphone, ordinateur, appli installée ou tablette.</p>' + (aPublic ? '<div class="au-g" data-g="p-app"></div>' : '<p class="au-vide">Pas encore de données sur la période.</p>') + '</section>';
+    h += '<section class="au-carte"><h2 class="au-t">D’où venaient-ils ?</h2><p class="au-s">Provenance des personnes qui l’ont vu.</p>' + (aPublic ? '<div class="au-g" data-g="p-src"></div>' : '<p class="au-vide">Pas encore de données sur la période.</p>') + '</section>';
+    h += '</div><p class="au-priv">Le public est compté par profil (visiteur, membre connecté, abonné BE+), jamais par nom : on sait quel type de public a vu le partenaire, pas qui personnellement.</p>';
+    out.html = h;
+    out.dessins = {
+      'p-courbe': function (W) { return courbe(W, serie, 0, function (d) { return fr(d.v) + ' vu' + (d.v > 1 ? 's' : '') + '<br>' + fr(d.l) + ' clic' + (d.l > 1 ? 's' : '') + ' ou contact' + (d.l > 1 ? 's' : ''); }, 'Vues et clics de ' + nom); },
+      'p-ou': function (W) { return barres(W, Object.keys(ou).map(function (l) { return { nom: l, n: ou[l] }; }).sort(function (a, b) { return b.n - a.n; }).slice(0, 8)); },
+      'p-qui': function (W) { return anneau(W, [{ nom: 'Visiteurs', n: prof.visiteur || 0, cls: 'au-b1' }, { nom: 'Membres', n: prof.membre || 0, cls: 'au-b2' }, { nom: 'Abonnés BE+', n: prof.abonne || 0, cls: 'au-b3' }], 'Public de ' + nom); },
+      'p-app': function (W) { return anneau(W, [{ nom: 'Téléphone', n: app.mobile || 0, cls: 'au-b1' }, { nom: 'Ordinateur', n: app.ordinateur || 0, cls: 'au-b2' }, { nom: 'Appli installée', n: app.appli || 0, cls: 'au-b3' }, { nom: 'Tablette', n: app.tablette || 0, cls: 'au-b4' }], 'Appareils'); },
+      'p-src': function (W) { var tot = Object.keys(srcs).reduce(function (n, a) { return n + srcs[a]; }, 0); return barres(W, Object.keys(SRC).filter(function (a) { return srcs[a]; }).map(function (a) { return { nom: SRC[a], n: srcs[a], lib: pc(srcs[a], tot) + ' %' }; }).sort(function (a, b) { return b.n - a.n; })); }
+    };
+    return out;
+  }
+  function exporterPart() {
+    var D = st.D || {}, cat = catalogue(), id = st.part, lignes = [['partenaire', 'mesure', 'detail', 'nombre']];
+    (D.partenaires || []).forEach(function (r) { if (r.c === id) lignes.push([nomDe(cat, 'partenaire', id), QP[r.q] || r.q, 'total', r.n]); });
+    (D.partOu || []).forEach(function (r) { if (r.c === id) lignes.push([nomDe(cat, 'partenaire', id), QP[r.q] || r.q, ouDe(r.s, cat), r.n]); });
+    (D.partJours || []).forEach(function (r) { if (r.c === id) lignes.push([nomDe(cat, 'partenaire', id), QP[r.q] || r.q, r.j, r.n]); });
+    (D.partProfils || []).forEach(function (r) { if (r.c === id) lignes.push([nomDe(cat, 'partenaire', id), PA[r.q] || r.q, PROF[r.p] || r.p, r.n]); });
+    (D.partAppareils || []).forEach(function (r) { if (r.c === id) lignes.push([nomDe(cat, 'partenaire', id), 'appareil', APP[r.a] || r.a, r.n]); });
+    (D.partSources || []).forEach(function (r) { if (r.c === id) lignes.push([nomDe(cat, 'partenaire', id), 'provenance', SRC[r.s] || r.s, r.n]); });
+    telecharger(lignes, 'statistiques-' + id + '-' + st.depuis + '-au-' + st.jusqua + '.csv');
+  }
+  function telecharger(lignes, nom) {
+    var csv = '\ufeff' + lignes.map(function (l) { return l.map(function (v) { v = String(v == null ? '' : v); return /[;"\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(';'); }).join('\n');
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = nom;
+    document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+
   // ---------- export ----------
   function exporter() {
     var D = st.D || {}, cat = catalogue(), lignes = [['type', 'element', 'nom', 'mesure', 'nombre']];
@@ -302,6 +371,8 @@ var CasaAudienceAdmin = (function () {
     '#au .au-et{background:var(--au-surf);border:1px solid var(--line,rgba(255,255,255,.14));color:var(--text,#fff);padding:.75rem .8rem .7rem;position:relative}#au .au-et b{display:block;font-family:var(--cf,inherit);font-size:24px;font-weight:800;line-height:1.1;color:var(--au-ink)}#au .au-et span{font-size:12.5px;font-weight:700}#au .au-et em{display:block;font-style:normal;font-size:12px;margin-top:.3rem;color:var(--au-txt2)}' +
     '#au .au-et-b{display:block;height:8px;border-radius:4px;background:var(--au-grid);margin-top:.55rem;overflow:hidden}#au .au-et-b i{display:block;height:100%;border-radius:4px;background:var(--au-c1)}#au .au-ent{gap:.5rem}' +
     '@media (max-width:560px){#au .au-opt{display:none}}' +
+    '#au .au-chips{display:flex;flex-wrap:wrap;gap:.45rem;margin:0 0 .9rem}#au .au-chip{border:1.5px solid var(--line-2,rgba(255,255,255,.3));background:transparent;color:var(--au-ink);font-family:inherit;font-size:13.5px;font-weight:700;padding:.5rem .8rem;min-height:40px;cursor:pointer}#au .au-chip[aria-pressed=true]{background:var(--au-or);border-color:var(--au-or);color:#10283a}' +
+    '#au .au-tr-part{cursor:pointer}#au .au-tr-part:hover td{background:rgba(255,255,255,.05)}' +
     '#au .au-priv{font-size:12.5px;color:var(--au-txt2);margin:1.4rem 0 .4rem;line-height:1.5}' +
     '#au-tip{position:fixed;display:none;z-index:2147483600;pointer-events:none;background:#10283a;border:1px solid rgba(242,179,61,.55);color:#fff;font-size:12.5px;line-height:1.45;padding:7px 10px;border-radius:4px;box-shadow:0 4px 14px rgba(0,0,0,.25);max-width:260px}#au-tip b{color:#f2b33d}';
   function styles() { if (document.getElementById('au-css')) return; var s = document.createElement('style'); s.id = 'au-css'; s.textContent = CSS; document.head.appendChild(s); }
@@ -333,7 +404,7 @@ var CasaAudienceAdmin = (function () {
     if (!rows.length) return '<p class="au-vide">Pas encore de données sur la période.</p>';
     var max = Math.max.apply(null, rows.map(function (r) { return r.base || 0; }).concat([1]));
     return '<table class="au-top"><thead><tr>' + cols.map(function (c, i) { return '<th scope="col"' + (opt && i === opt ? ' class="au-opt"' : '') + '>' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>' + rows.map(function (r) {
-      return '<tr><td><span class="au-nom">' + esc(r.nom) + '</span>' + (r.sub ? '<span class="au-sub">' + esc(r.sub) + '</span>' : '') + '<span class="au-jauge" aria-hidden="true"><i style="width:' + Math.max(2, Math.round((r.base || 0) / max * 100)) + '%"></i></span></td>' + r.cells.map(function (c, i) { return '<td' + (i === r.cells.length - 1 ? ' class="au-pct"' : opt && i + 1 === opt ? ' class="au-opt"' : '') + '>' + esc(c) + '</td>'; }).join('') + '</tr>';
+      return '<tr' + (r.part ? ' class="au-tr-part" data-tr-part="' + esc(r.part) + '" title="Voir le détail"' : '') + '><td><span class="au-nom">' + esc(r.nom) + '</span>' + (r.sub ? '<span class="au-sub">' + esc(r.sub) + '</span>' : '') + '<span class="au-jauge" aria-hidden="true"><i style="width:' + Math.max(2, Math.round((r.base || 0) / max * 100)) + '%"></i></span></td>' + r.cells.map(function (c, i) { return '<td' + (i === r.cells.length - 1 ? ' class="au-pct"' : opt && i + 1 === opt ? ' class="au-opt"' : '') + '>' + esc(c) + '</td>'; }).join('') + '</tr>';
     }).join('') + '</tbody></table>';
   }
 
@@ -394,12 +465,14 @@ var CasaAudienceAdmin = (function () {
 
     // Partenaires
     var pa = {}; (D.partenaires || []).forEach(function (r) { var o = pa[r.c] || (pa[r.c] = { vue: 0, clic: 0 }); if (r.q === 'vue' || r.q === 'fiche') o.vue += r.n; else if (r.q !== 'presente' && r.q !== 'encart' && r.q !== 'offre') o.clic += r.n; });
-    var prow = Object.keys(pa).map(function (id) { return { nom: nomDe(cat, 'partenaire', id), base: pa[id].vue, cells: [fr(pa[id].vue), fr(pa[id].clic), pc(pa[id].clic, pa[id].vue) + ' %'] }; }).sort(function (a, b) { return b.base - a.base; }).slice(0, 10);
+    var prow = Object.keys(pa).map(function (id) { return { part: id, nom: nomDe(cat, 'partenaire', id), base: pa[id].vue, cells: [fr(pa[id].vue), fr(pa[id].clic), pc(pa[id].clic, pa[id].vue) + ' %'] }; }).sort(function (a, b) { return b.base - a.base; }).slice(0, 10);
     var bout = (D.boutiques || []).slice().sort(function (a, b) { return b.n - a.n; }).slice(0, 8).map(function (r) { return { nom: nomDe(cat, 'club', r.c), n: r.n }; });
     h += '<div class="au-sec">Partenaires et clubs</div><div class="au-grille">';
-    h += '<section class="au-carte"><h2 class="au-t">Visibilité des partenaires</h2><p class="au-s">Logos et fiches vus, clics vers le site, l’appel ou l’itinéraire.</p>' + topTable(prow, ['Partenaire', 'Vus', 'Clics', 'Clics/vus']) + '</section>';
+    h += '<section class="au-carte"><h2 class="au-t">Visibilité des partenaires</h2><p class="au-s">Logos et fiches vus, clics vers le site, l’appel ou l’itinéraire. Touchez un partenaire pour son détail.</p>' + topTable(prow, ['Partenaire', 'Vus', 'Clics', 'Clics/vus']) + '</section>';
     h += '<section class="au-carte"><h2 class="au-t">Boutiques des clubs</h2><p class="au-s">Visiteurs envoyés vers la boutique officielle de chaque club.</p><div class="au-g" data-g="boutiques"></div></section>';
     h += '</div>';
+    var PD = partDetail(D, cat);
+    h += PD.html;
     h += '<p class="au-priv">Comptage anonyme : aucun nom, e-mail ni adresse IP n’est enregistré, seulement des totaux par jour et par heure. Une même personne n’est comptée qu’une fois par jour et par élément. Vos propres visites d’administrateur ne sont pas comptées.</p>';
     root.innerHTML = h;
 
@@ -418,10 +491,15 @@ var CasaAudienceAdmin = (function () {
       fiches: function (W) { return barres(W, fiches.sort(function (a, b) { return b.n - a.n; }).slice(0, 8)); },
       boutiques: function (W) { return barres(W, bout); }
     };
+    Object.keys(PD.dessins).forEach(function (k2) { dessins[k2] = PD.dessins[k2]; });
     var dessiner = function () { root.querySelectorAll('[data-g]').forEach(function (g) { var f = dessins[g.getAttribute('data-g')]; if (f) g.innerHTML = f(Math.max(260, Math.round(g.clientWidth || 600))); }); };
     root._dessiner = dessiner;
     root.addEventListener('click', function (e) {
+      var tr = e.target.closest ? e.target.closest('[data-tr-part]') : null;
+      if (tr) { cache(); st.part = tr.getAttribute('data-tr-part'); ctx.render(); setTimeout(function () { var el = document.getElementById('au-part'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 120); return; }
       var b = e.target.closest ? e.target.closest('button') : null; if (!b) return;
+      if (b.hasAttribute('data-part')) { cache(); st.part = b.getAttribute('data-part'); ctx.render(); return; }
+      if (b.getAttribute('data-act') === 'csv-part') { exporterPart(); return; }
       if (b.hasAttribute('data-per')) { cache(); adCharger(ctx, +b.getAttribute('data-per')); ctx.render(); }
       else if (b.getAttribute('data-act') === 'maj') { adCharger(ctx); ctx.render(); }
       else if (b.getAttribute('data-act') === 'csv') exporter();

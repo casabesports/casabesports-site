@@ -13,6 +13,7 @@
  */
 var CasaBilan = (function () {
   'use strict';
+  var AUD = { vue: 'vue', presente: 'vue', encart: 'vue', fiche: 'fiche', site: 'clic', appli: 'clic', 'offre-clic': 'clic', action: 'clic', tel: 'appel', itineraire: 'itineraire', email: 'contact', demande: 'contact', offre: 'offre' };
   var QUOI = ['vue', 'fiche', 'site', 'appli', 'tel', 'itineraire', 'email', 'offre', 'offre-clic', 'presente', 'encart', 'action', 'demande'];
   var MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 
@@ -42,6 +43,8 @@ var CasaBilan = (function () {
     var a = C();
     if (!a || !pid || QUOI.indexOf(quoi) < 0 || estAdmin()) return;
     var src = String(source || '').toLowerCase().replace(/[^a-z0-9:_-]/g, '').slice(0, 80);
+    // Statistiques de l'admin (js/audience.js) : qui voit le partenaire (visiteur, membre, abonné), sur quel appareil, d'où il vient
+    try { if (window.CasaAudience) window.CasaAudience.compter('partenaire', pid, AUD[quoi] || 'vue'); } catch (e) {}
     var k = 'cbst:' + aujourdhui() + ':' + pid + ':' + quoi + ':' + src;
     if (!chaqueFois) {
       if (deja[k]) return; deja[k] = 1;
