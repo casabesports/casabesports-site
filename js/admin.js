@@ -5661,7 +5661,7 @@
   }
   function viewAvis() {
     var head = [E('h1', { class: 'cba-h' }, 'Avis sur BE+'),
-      E('p', { class: 'cba-sub' }, 'Les notes, commentaires et photos que les membres laissent sur la page « Vos avis » (menu Plus › Avis). Rien n’est en ligne avant que vous touchiez « ✓ Publier ». Vous pouvez répondre publiquement à chaque avis.')];
+      E('p', { class: 'cba-sub' }, 'Les notes, commentaires et photos que les membres laissent sur la page « Vos avis » (bouton en bas de chaque page). Rien n’est en ligne avant que vous touchiez « ✓ Publier ». Vous pouvez répondre publiquement à chaque avis.')];
     if (!S.loaded.avis) return head.concat(E('p', {}, 'Chargement…'));
     if (S.avisErr === 'sql') return head.concat(E('div', { class: 'cba-card' },
       E('strong', {}, 'Une étape à faire une seule fois (2 minutes)'),
@@ -6647,7 +6647,7 @@
       'Avantages : publiez uniquement les accès réellement prévus avec vos partenaires (ville ou national, places, palier minimum). Les demandes arrivent dans l’onglet Demandes : « ✓ Accorder » ou « Refuser ».',
       'À lancer une fois : supabase/ambassadeurs.sql (guide docs/AMBASSADEURS.md).'] },
     { t: 'Avis sur BE+', tab: 'avis', p: [
-      'Les avis des membres sur BE+ : une note de 1 à 5 étoiles, un titre, un commentaire et, si la personne le souhaite, sa photo. Un seul avis par compte. Page publique : menu Plus › Avis (adresse du site suivie de #/avis).',
+      'Les avis des membres sur BE+ : une note de 1 à 5 étoiles, un titre, un commentaire et, si la personne le souhaite, sa photo. Un seul avis par compte. Page publique : bouton « Vos avis sur BE+ » en bas de chaque page (adresse du site suivie de #/avis).',
       'Rien n’est en ligne sans vous : chaque avis arrive « À valider ». « ✓ Publier » le met en ligne, « Masquer » le retire de la page sans l’effacer, « Supprimer » l’efface pour de bon.',
       '« Répondre » ajoute une réponse publique signée « La rédaction BE+ » sous l’avis publié. Si l’auteur modifie son avis, il repasse « À valider ».',
       'Vous ne pouvez pas changer le texte ni la note d’un membre : seulement publier, masquer, répondre ou supprimer.',

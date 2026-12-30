@@ -193,6 +193,13 @@ function cbPartnerLink(url, id, kind) {
 // Publicités vendues (encarts sponsors, pages pub de la Gazette, « Présenté par ») : le partenaire choisi remplit les champs laissés vides
 function cbNormSport(x) { return String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z]/g, ''); }
 function cbMemeSport(a, b) { const x = cbNormSport(a), y = cbNormSport(b); return !!x && !!y && (x === y || x.indexOf(y) === 0 || y.indexOf(x) === 0); }
+// ROCHER, application partenaire : pictogramme du menu « Plus » et proposition d'installation en pied de page (2026-12-30).
+// Les adresses viennent de contenus/partenaires.js (fiche « rocher », champs site et app) ; à défaut, l'adresse ci-dessous.
+const CB_ROCHER = 'https://rocher.kader-allou-pro.workers.dev/';
+function cbRocherLien(appli) {
+  const p = cbPartenaire('rocher') || {}, l = cbPartnerLink(appli ? p.app || CB_ROCHER + 'app/' : p.site || CB_ROCHER, 'rocher', appli ? 'application' : 'menu');
+  return appli && l ? l.split('#')[0] + '#installer' : l;
+}
 function cbPartenaire(id) { return id ? (((typeof window !== 'undefined' && window.CASA_PARTENAIRES) || []).find((p) => p && p.id === id) || null) : null; }
 // Encarts sponsors (contenus/encarts.js) d'un emplacement ('articles' ou 'resultats') pour un sport : ceux réservés à ce sport d'abord, puis ceux « tous sports »
 function cbEncarts(ou, sport) {
@@ -2630,16 +2637,17 @@ class Component extends DCLogic {
     const nav = navDefs.map(([label, v, groupe], i) => ({ label, groupe, cls: i > 0 && navDefs[i - 1][2] !== groupe ? 'nav-sep' : '', color: activeSec === v ? 'var(--ink)' : 'var(--muted)', line: activeSec === v ? accent : 'transparent', go: () => this.go(v) }));
     // Menu « Plus » regroupé en trois familles (les mêmes rubriques alimentent l'accès direct de l'accueil)
     const goV = (v, extra) => () => this.go(v, extra || {});
-    const mapGo = (items) => items.map(([label, v, sub]) => ({ label, sub, cls: '', go: v === 'ar:lineup' || v === 'ar:banc' ? () => { this.setState({ moreOpen: false, menuOpen: false }); this.openAR(v.slice(3)); } : v.indexOf('badge:') === 0 ? () => { this.setState({ moreOpen: false, menuOpen: false }); if (window.CasaBadge) { if (v === 'badge:mon') window.CasaBadge.ouvrir(); else window.CasaBadge.trombinoscope(); } } : v === 'clubhouse:discussions' ? goV('clubhouse', { chTab: 'discussions' }) : goV(v) }));
+    const ouvrirRocher = () => { this.setState({ moreOpen: false, menuOpen: false }); try { if (window.CasaBilan) window.CasaBilan.compter('rocher', 'site', 'menu', true); } catch (e) {} window.open(cbRocherLien(false), '_blank', 'noopener'); };
+    const mapGo = (items) => items.map(([label, v, sub]) => ({ label, sub, cls: '', go: v === 'rocher' ? ouvrirRocher : v === 'ar:lineup' || v === 'ar:banc' ? () => { this.setState({ moreOpen: false, menuOpen: false }); this.openAR(v.slice(3)); } : v.indexOf('badge:') === 0 ? () => { this.setState({ moreOpen: false, menuOpen: false }); if (window.CasaBadge) { if (v === 'badge:mon') window.CasaBadge.ouvrir(); else window.CasaBadge.trombinoscope(); } } : v === 'clubhouse:discussions' ? goV('clubhouse', { chTab: 'discussions' }) : goV(v) }));
     // Menu « Plus » épuré (sans doublons) : seulement ce qu'on ne trouve nulle part ailleurs.
     // Retirés car accessibles ailleurs : Le Vestiaire (barre du haut et du bas), Discussions (Clubs › Club House),
     // Mon quotidien (Mon espace), Météo (Le Terrain), Espace administrateur et rédaction (boutons Admin / Rédaction, Mon espace),
     // Mon badge BE+ (Espace rédaction), Trombinoscope (Espace rédaction et pied de page)
     const menuGroups = [
       { titre: 'À voir, à lire, à jouer', cls: 'mn-main', items: mapGo([['Le podcast', 'podcast', 'Émissions et réactions d’après-match'], ['Banc Tactique', 'ar:banc', 'Le tableau blanc du coach : schémas animés et exportés en vidéo'], ['Les Échappées', 'culture', 'Sport, nature et patrimoine du Cotentin'], ['Bibliothèque', 'bibliotheque', 'Livres numériques gratuits ou à acheter'], ['Ma carte', 'carte', 'Carte membre, QR code et avantages partenaires'], ['Jeux', 'jeux', 'Le quiz du bus, La Grille BE+']]) },
-      { titre: 'Casa Besports', cls: 'mn-mini', items: mapGo([['Offres', 'offers', 'Les abonnements BE+'], ['Partenaires', 'partners', 'Commerces et marques partenaires'], ['Avis', 'avis', 'Notes et commentaires des membres'], ['À propos', 'about', 'Notre histoire'], ['Contact', 'contact', 'Écrire à la rédaction']])
-        // Pictogrammes des liens du bas (2026-12-21) : offre (étiquette), partenaires (boutique), avis (étoile, 2026-12-22), à propos (i), contact (enveloppe)
-        .map((n, i) => Object.assign(n, { hasIco: true, ico: ['M3 12V4h8l10 10-8 8z M7.5 8.5h.01', 'M3 9l1.5-5h15L21 9 M3 9h18v11H3z M3 9a3 3 0 0 0 6 0a3 3 0 0 0 6 0a3 3 0 0 0 6 0 M10 20v-5h4v5', 'M12 3l2.8 5.8 6.2.9-4.5 4.4 1.1 6.2L12 17.4l-5.6 2.9 1.1-6.2L3 9.7l6.2-.9z', 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z M12 11v6 M12 7.5v.01', 'M3 5h18v14H3z M3 6l9 7 9-7'][i] })) }
+      { titre: 'Casa Besports', cls: 'mn-mini', items: mapGo([['Offres', 'offers', 'Les abonnements BE+'], ['Partenaires', 'partners', 'Commerces et marques partenaires'], ['ROCHER', 'rocher', 'Suivre ses comptes et son épargne'], ['À propos', 'about', 'Notre histoire'], ['Contact', 'contact', 'Écrire à la rédaction']])
+        // Pictogrammes des liens du bas (2026-12-21) : offre (étiquette), partenaires (boutique), ROCHER (son logo, 2026-12-30 ; les avis sont passés en pied de page), à propos (i), contact (enveloppe)
+        .map((n, i) => Object.assign(n, { hasIco: i !== 2, hasRk: i === 2, ico: ['M3 12V4h8l10 10-8 8z M7.5 8.5h.01', 'M3 9l1.5-5h15L21 9 M3 9h18v11H3z M3 9a3 3 0 0 0 6 0a3 3 0 0 0 6 0a3 3 0 0 0 6 0 M10 20v-5h4v5', '', 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z M12 11v6 M12 7.5v.01', 'M3 5h18v14H3z M3 6l9 7 9-7'][i] })) }
     ];
     // « Toutes les rubriques » (bloc facultatif de l'accueil) reste le plan complet du site
     const planGroups = [
@@ -3865,8 +3873,8 @@ class Component extends DCLogic {
     const RSX = window.CASA_RESEAUX || {};
     const reseaux = [['instagram', 'Instagram'], ['youtube', 'YouTube'], ['tiktok', 'TikTok'], ['facebook', 'Facebook'], ['x', 'X'], ['linkedin', 'LinkedIn']]
       .filter(([k]) => /^https:\/\/\S+$/.test(String(RSX[k] || '').trim())).map(([k, label]) => ({ label, href: String(RSX[k]).trim() }));
-    // Pied de page : seulement les liens qu'on ne retrouve pas dans « Toutes les rubriques »
-    const footLinks = [['Casa PRO', 'work'], ['Contact', 'contact'], ['Vos avis sur BE+', 'avis'], ['FAQ BE+', 'diapos:faq'], ['Découvrir BE+ en diapos', 'diapos:presentation'], ['Bienvenue en 5 écrans', 'bienvenue'], ['Vérifier une carte membre', 'verifier'], ['Trombinoscope des correspondants', 'badge:trombi']].map(([label, v]) => ({ label, go: v === 'bienvenue' ? () => { if (window.CasaBienvenue) window.CasaBienvenue.ouvrir(0); } : v === 'badge:trombi' ? () => { if (window.CasaBadge) window.CasaBadge.trombinoscope(); } : /^diapos:/.test(v) ? () => this.openDiapos(v.slice(7)) : () => this.go(v) }));
+    // Pied de page : seulement les liens qu'on ne retrouve pas dans « Toutes les rubriques » (les avis ont leur bouton, sous « Devenir ambassadeur »)
+    const footLinks = [['Casa PRO', 'work'], ['Contact', 'contact'], ['FAQ BE+', 'diapos:faq'], ['Découvrir BE+ en diapos', 'diapos:presentation'], ['Bienvenue en 5 écrans', 'bienvenue'], ['Vérifier une carte membre', 'verifier'], ['Trombinoscope des correspondants', 'badge:trombi']].map(([label, v]) => ({ label, go: v === 'bienvenue' ? () => { if (window.CasaBienvenue) window.CasaBienvenue.ouvrir(0); } : v === 'badge:trombi' ? () => { if (window.CasaBadge) window.CasaBadge.trombinoscope(); } : /^diapos:/.test(v) ? () => this.openDiapos(v.slice(7)) : () => this.go(v) }));
 
     const progress = { handisport: 30, home: 8, news: 20, article: 45, video: 45, videos: 20, disciplines: 20, discipline: 40, clubs: 20, club: 45, players: 20, player: 60, map: 30, offers: 30, checkout: 30 + s.step * 17, partners: 40, about: 40, contact: 50, account: 50, live: 35, shop: 25, product: 55, order: 85, studio: 50, legal: 40, meteo: 30, private: 45, culture: 35, clubhouse: 40, olisto: 45, app: 30, cv: 60, verifier: 40 }[s.view] || 10;
 
@@ -5159,7 +5167,7 @@ class Component extends DCLogic {
       searchOpen: s.searchOpen, openSearch: () => this.setState({ searchOpen: true, sq: '', anFiche: null, anF: {}, menuOpen: false, moreOpen: false }), closeSearch: () => this.setState({ searchOpen: false, anFiche: null }),
       sq: s.sq, onSq: (e) => this.setState({ sq: e.target.value, anFiche: null }), noSq: !sq, sResults, sEmpty: !!sq && sResults.length === 0 && !(typeof CasaAnnuaire !== 'undefined' && CasaAnnuaire.attente(s.sq)), quick,
       an: AN, sPending: !!sq && typeof CasaAnnuaire !== 'undefined' && CasaAnnuaire.attente(s.sq), sPeopleHint: !!sq && sq.length >= 2 && !s.loggedIn, sLogin: () => this.setState({ searchOpen: false, loginOpen: true, linkSent: false }), noFiche: !AN.fiche.open,
-      footLinks, reseaux, hasToast: !!s.toast, toast: s.toast,
+      footLinks, reseaux, goAvis: () => this.go('avis'), rkPied: { installer: cbRocherLien(true) }, hasToast: !!s.toast, toast: s.toast,
       themeAttr: curTheme, themingClass: s.themeAnim ? 'cb-theming' : '', themes, themeName, themeCur: themes.find((t) => t.isOn) || themes[0], themeMenuOpen: s.themeMenuOpen, themeMenuExp: s.themeMenuOpen ? 'true' : 'false',
       toggleThemeMenu: () => this.setState({ themeMenuOpen: !s.themeMenuOpen, moreOpen: false }),
       openThemeFromFooter: () => { try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {} this.setState({ themeMenuOpen: true, hdrY: '0' }); },

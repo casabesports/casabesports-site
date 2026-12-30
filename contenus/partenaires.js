@@ -88,8 +88,8 @@ window.CASA_PARTENAIRES = [
     "perk": "",
     "telephone": "",
     "email": "",
-    "site": "",
-    "app": "",
+    "site": "https://rocher.kader-allou-pro.workers.dev/",
+    "app": "https://rocher.kader-allou-pro.workers.dev/app/",
     "desc": "",
     "real": true
   }
