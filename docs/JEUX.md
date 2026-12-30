@@ -35,7 +35,7 @@ Le parcours d'un joueur sur une carte, aux couleurs BE+ (mer bleu nuit, pastille
 - Il faut trouver le joueur en **5 essais** (suggestions automatiques en tapant). Après chaque erreur, un indice : nationalité, poste, années de carrière, initiales. « Voir la réponse » arrête la partie sans points.
 - Deux façons : **Le joueur du jour** (le même pour tout le monde, jamais le même deux jours de suite, série de jours trouvés) et **Partie libre** (un joueur au hasard, puis « Joueur suivant »).
 - À la fin : le nom, la fiche, le parcours en toutes lettres, et **Partager mon résultat** (🟥🟨⬛).
-- Les parcours sont dans `contenus/devine-joueurs.js` (56 joueurs à la carrière terminée). Une ligne par joueur : nom, nationalité, poste, clubs dans l'ordre, années. Un club manquant s'ajoute dans `CASA_DEVINE_CLUBS` (nom, sigle, ville, latitude, longitude). Les prêts de moins de 4 mois ne sont pas comptés. Revérifier chaque parcours sur la fiche Wikipédia du joueur avant de l'ajouter.
+- Les parcours sont dans `contenus/devine-joueurs.js` (55 joueurs à la carrière terminée, vérifiés sur Wikipédia le 30 décembre 2026). Une ligne par joueur : nom, nationalité, poste, clubs dans l'ordre, années. Un club manquant s'ajoute dans `CASA_DEVINE_CLUBS` (nom, sigle, ville, latitude, longitude). Les prêts de moins de 4 mois ne sont pas comptés. Revérifier chaque parcours sur la fiche Wikipédia du joueur avant de l'ajouter.
 - Le fond de carte (`contenus/carte-monde.js`, Natural Earth, domaine public) n'est chargé qu'à l'ouverture du jeu. Il se régénère avec `node outils/carte-monde.js 50m 0.05 0.02 contenus/carte-monde.js` (fichiers du paquet npm world-atlas).
 
 ## 3. Mes cartes : les points des jeux débloquent les cartes joueurs

@@ -10,8 +10,9 @@
  *           Les prêts de moins de 4 mois ne sont pas comptés.
  * Une ligne de CASA_DEVINE_CLUBS = id: [ nom affiché, sigle (3 ou 4 lettres, dans la pastille), ville, latitude, longitude ]
  *
- * Seulement des joueurs à la carrière terminée (ou qui ne bougera plus), pour que les parcours restent justes.
- * À revérifier sur la fiche Wikipédia du joueur avant d'en ajouter un. Pour ajouter un joueur : une ligne de plus,
+ * Seulement des joueurs à la carrière terminée, pour que les parcours restent justes.
+ * Les 55 parcours ont été vérifiés le 30 décembre 2026 sur l'encadré « Carrière senior » de leur fiche Wikipédia
+ * (clubs, ordre, années, prêts). À vérifier de la même façon avant d'ajouter un joueur. Pour ajouter un joueur : une ligne de plus,
  * au même format (et ses clubs manquants dans CASA_DEVINE_CLUBS).
  */
 window.CASA_DEVINE_CLUBS = {
@@ -23,7 +24,8 @@ window.CASA_DEVINE_CLUBS = {
   brest: ['Brest', 'SB29', 'Brest', 48.40, -4.46], metz: ['Metz', 'FCM', 'Metz', 49.11, 6.16], nice: ['Nice', 'OGCN', 'Nice', 43.71, 7.19],
   montpellier: ['Montpellier', 'MHSC', 'Montpellier', 43.62, 3.81], nimes: ['Nîmes', 'NO', 'Nîmes', 43.82, 4.36], saintetienne: ['Saint-Étienne', 'ASSE', 'Saint-Étienne', 45.46, 4.39],
   auxerre: ['Auxerre', 'AJA', 'Auxerre', 47.79, 3.59], grenoble: ['Grenoble', 'GF38', 'Grenoble', 45.19, 5.74], strasbourg: ['Strasbourg', 'RCSA', 'Strasbourg', 48.56, 7.75],
-  valenciennes: ['Valenciennes', 'VAFC', 'Valenciennes', 50.35, 3.53], rennes: ['Rennes', 'SRFC', 'Rennes', 48.11, -1.71],
+  valenciennes: ['Valenciennes', 'VAFC', 'Valenciennes', 50.35, 3.53], reims: ['Reims', 'SDR', 'Reims', 49.25, 4.03],
+  saintpierroise: ['JS Saint-Pierroise', 'JSSP', 'Saint-Pierre (La Réunion)', -21.34, 55.48], legecapferret: ['Lège-Cap-Ferret', 'USLCF', 'Lège-Cap-Ferret', 44.79, -1.15], rennes: ['Rennes', 'SRFC', 'Rennes', 48.11, -1.71],
   // Angleterre
   arsenal: ['Arsenal', 'ARS', 'Londres', 51.55, -0.11], chelsea: ['Chelsea', 'CHE', 'Londres', 51.48, -0.19], westham: ['West Ham', 'WHU', 'Londres', 51.54, 0.02],
   tottenham: ['Tottenham', 'TOT', 'Londres', 51.60, -0.07], mancity: ['Man City', 'MCI', 'Manchester', 53.48, -2.20], manutd: ['Man United', 'MUN', 'Manchester', 53.46, -2.29],
@@ -45,7 +47,7 @@ window.CASA_DEVINE_CLUBS = {
   // Allemagne
   bayern: ['Bayern', 'FCB', 'Munich', 48.22, 11.62], schalke: ['Schalke 04', 'S04', 'Gelsenkirchen', 51.55, 7.07], werder: ['Werder Brême', 'SVW', 'Brême', 53.07, 8.84],
   hambourg: ['Hambourg', 'HSV', 'Hambourg', 53.59, 9.90], kaiserslautern: ['Kaiserslautern', 'FCK', 'Kaiserslautern', 49.43, 7.78], leverkusen: ['Leverkusen', 'B04', 'Leverkusen', 51.04, 7.00],
-  stuttgart: ['Stuttgart', 'VFB', 'Stuttgart', 48.79, 9.23], chemnitz: ['Chemnitz', 'CFC', 'Chemnitz', 50.83, 12.92],
+  stuttgart: ['Stuttgart', 'VFB', 'Stuttgart', 48.79, 9.23], homburg: ['Homburg', 'FCH', 'Hombourg', 49.33, 7.33], chemnitz: ['Chemnitz', 'CFC', 'Chemnitz', 50.83, 12.92],
   // Pays-Bas, Belgique, Portugal
   ajax: ['Ajax', 'AJA', 'Amsterdam', 52.31, 4.94], psv: ['PSV', 'PSV', 'Eindhoven', 51.44, 5.47], feyenoord: ['Feyenoord', 'FEY', 'Rotterdam', 51.89, 4.52],
   groningue: ['Groningue', 'GRO', 'Groningue', 53.21, 6.56], denbosch: ['Den Bosch', 'DBO', 'Bois-le-Duc', 51.69, 5.30], heerenveen: ['Heerenveen', 'HEE', 'Heerenveen', 52.96, 5.94],
@@ -75,33 +77,32 @@ window.CASA_DEVINE_CLUBS = {
 };
 
 window.CASA_DEVINE_JOUEURS = [
-  ['Samir Nasri', 'France', 'Milieu', ['om', 'arsenal', 'mancity', 'seville', 'antalyaspor', 'westham', 'anderlecht'], '2004-2021'],
+  ['Samir Nasri', 'France', 'Milieu offensif', ['om', 'arsenal', 'mancity', 'seville', 'antalyaspor', 'westham', 'anderlecht'], '2004-2020'],
   ['Zinedine Zidane', 'France', 'Milieu', ['cannes', 'bordeaux', 'juve', 'real'], '1989-2006'],
   ['Thierry Henry', 'France', 'Attaquant', ['monaco', 'juve', 'arsenal', 'barca', 'nyrb'], '1994-2014'],
   ['Didier Drogba', 'Côte d’Ivoire', 'Attaquant', ['lemans', 'guingamp', 'om', 'chelsea', 'shanghai', 'galatasaray', 'chelsea', 'montreal', 'phoenix'], '1998-2018'],
   ['Franck Ribéry', 'France', 'Ailier', ['boulogne', 'ales', 'brest', 'metz', 'galatasaray', 'om', 'bayern', 'fiorentina', 'salernitana'], '2000-2022'],
   ['Patrick Vieira', 'France', 'Milieu', ['cannes', 'milan', 'arsenal', 'juve', 'inter', 'mancity'], '1993-2011'],
-  ['Claude Makélélé', 'France', 'Milieu', ['nantes', 'om', 'celta', 'real', 'chelsea', 'psg'], '1991-2011'],
-  ['Robert Pirès', 'France', 'Milieu', ['metz', 'om', 'arsenal', 'villarreal', 'astonvilla', 'goa'], '1993-2015'],
+  ['Claude Makélélé', 'France', 'Milieu défensif', ['nantes', 'om', 'celta', 'real', 'chelsea', 'psg'], '1991-2011'],
+  ['Robert Pirès', 'France', 'Ailier', ['reims', 'metz', 'om', 'arsenal', 'villarreal', 'astonvilla', 'goa'], '1991-2015'],
   ['Bixente Lizarazu', 'France', 'Défenseur', ['bordeaux', 'bilbao', 'bayern', 'om', 'bayern'], '1988-2006'],
   ['Lilian Thuram', 'France', 'Défenseur', ['monaco', 'parme', 'juve', 'barca'], '1991-2008'],
   ['Marcel Desailly', 'France', 'Défenseur', ['nantes', 'om', 'milan', 'chelsea', 'algharafa', 'qatarsc'], '1986-2006'],
   ['Laurent Blanc', 'France', 'Défenseur', ['montpellier', 'napoli', 'nimes', 'saintetienne', 'auxerre', 'barca', 'om', 'inter', 'manutd'], '1983-2003'],
   ['Youri Djorkaeff', 'France', 'Milieu offensif', ['grenoble', 'strasbourg', 'monaco', 'psg', 'inter', 'kaiserslautern', 'bolton', 'blackburn', 'metrostars'], '1984-2006'],
-  ['Jean-Pierre Papin', 'France', 'Attaquant', ['valenciennes', 'bruges', 'om', 'milan', 'bayern', 'bordeaux', 'guingamp'], '1984-1999'],
+  ['Jean-Pierre Papin', 'France', 'Attaquant', ['valenciennes', 'bruges', 'om', 'milan', 'bayern', 'bordeaux', 'guingamp', 'saintpierroise', 'legecapferret'], '1984-2004'],
   ['Zlatan Ibrahimović', 'Suède', 'Attaquant', ['malmo', 'ajax', 'juve', 'inter', 'barca', 'milan', 'psg', 'manutd', 'lagalaxy', 'milan'], '1999-2023'],
-  ['Ronaldinho', 'Brésil', 'Milieu offensif', ['gremio', 'psg', 'barca', 'milan', 'flamengo', 'atleticomg', 'queretaro', 'fluminense'], '1998-2015'],
   ['Ronaldo', 'Brésil', 'Attaquant', ['cruzeiro', 'psv', 'barca', 'inter', 'real', 'milan', 'corinthians'], '1993-2011'],
-  ['Kaká', 'Brésil', 'Milieu offensif', ['saopaulo', 'milan', 'real', 'milan', 'orlando'], '2001-2017'],
-  ['Juninho Pernambucano', 'Brésil', 'Milieu', ['sportrecife', 'vasco', 'lyon', 'algharafa', 'vasco', 'nyrb', 'vasco'], '1993-2013'],
+  ['Kaká', 'Brésil', 'Milieu offensif', ['saopaulo', 'milan', 'real', 'milan', 'orlando'], '2000-2017'],
+  ['Juninho Pernambucano', 'Brésil', 'Milieu offensif', ['sportrecife', 'vasco', 'lyon', 'algharafa', 'vasco', 'nyrb', 'vasco'], '1993-2013'],
   ['Wesley Sneijder', 'Pays-Bas', 'Milieu offensif', ['ajax', 'real', 'inter', 'galatasaray', 'nice', 'algharafa'], '2002-2019'],
   ['Arjen Robben', 'Pays-Bas', 'Ailier', ['groningue', 'psv', 'chelsea', 'real', 'bayern', 'groningue'], '2000-2021'],
   ['Dennis Bergkamp', 'Pays-Bas', 'Attaquant', ['ajax', 'inter', 'arsenal'], '1986-2006'],
   ['Ruud van Nistelrooy', 'Pays-Bas', 'Attaquant', ['denbosch', 'heerenveen', 'psv', 'manutd', 'real', 'hambourg', 'malaga'], '1993-2012'],
   ['Clarence Seedorf', 'Pays-Bas', 'Milieu', ['ajax', 'sampdoria', 'real', 'inter', 'milan', 'botafogo'], '1992-2014'],
   ['Robin van Persie', 'Pays-Bas', 'Attaquant', ['feyenoord', 'arsenal', 'manutd', 'fenerbahce', 'feyenoord'], '2001-2019'],
-  ['Andriy Shevchenko', 'Ukraine', 'Attaquant', ['dynamokiev', 'milan', 'chelsea', 'milan', 'dynamokiev'], '1994-2012'],
-  ['Andrea Pirlo', 'Italie', 'Milieu', ['brescia', 'inter', 'reggina', 'inter', 'milan', 'juve', 'nycfc'], '1995-2017'],
+  ['Andriy Shevchenko', 'Ukraine', 'Attaquant', ['dynamokiev', 'milan', 'chelsea', 'milan', 'dynamokiev'], '1993-2012'],
+  ['Andrea Pirlo', 'Italie', 'Milieu', ['brescia', 'inter', 'reggina', 'inter', 'brescia', 'milan', 'juve', 'nycfc'], '1995-2017'],
   ['Gianluigi Buffon', 'Italie', 'Gardien', ['parme', 'juve', 'psg', 'juve', 'parme'], '1995-2023'],
   ['Fabio Cannavaro', 'Italie', 'Défenseur', ['napoli', 'parme', 'inter', 'juve', 'real', 'juve', 'alahli'], '1992-2011'],
   ['Alessandro Del Piero', 'Italie', 'Attaquant', ['padoue', 'juve', 'sydney', 'delhi'], '1991-2014'],
@@ -118,7 +119,7 @@ window.CASA_DEVINE_JOUEURS = [
   ['Eden Hazard', 'Belgique', 'Ailier', ['lille', 'chelsea', 'real'], '2007-2023'],
   ['Mesut Özil', 'Allemagne', 'Milieu offensif', ['schalke', 'werder', 'real', 'arsenal', 'fenerbahce', 'basaksehir'], '2006-2023'],
   ['Michael Ballack', 'Allemagne', 'Milieu', ['chemnitz', 'kaiserslautern', 'leverkusen', 'bayern', 'chelsea', 'leverkusen'], '1995-2012'],
-  ['Miroslav Klose', 'Allemagne', 'Attaquant', ['kaiserslautern', 'werder', 'bayern', 'lazio'], '1999-2016'],
+  ['Miroslav Klose', 'Allemagne', 'Attaquant', ['homburg', 'kaiserslautern', 'werder', 'bayern', 'lazio'], '1998-2016'],
   ['Bastian Schweinsteiger', 'Allemagne', 'Milieu', ['bayern', 'manutd', 'chicago'], '2002-2019'],
   ['Philipp Lahm', 'Allemagne', 'Défenseur', ['bayern', 'stuttgart', 'bayern'], '2002-2017'],
   ['Petr Čech', 'République tchèque', 'Gardien', ['blsany', 'sparta', 'rennes', 'chelsea', 'arsenal'], '1999-2019'],
