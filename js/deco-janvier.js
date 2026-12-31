@@ -1,0 +1,298 @@
+/*
+ * Casa Besports — décoration de l'accueil pour janvier 2027 : « Que vos rêves se réalisent ».
+ * Deux scènes animées côte à côte (ordinateur) ou en alternance (téléphone) :
+ *   1. le hublot au coucher du soleil, avec ses panneaux de verre BE+ (l'inscription est dans le dernier panneau) ;
+ *   2. l'avion qui décolle au-dessus de la piste.
+ * - Apparaît toute seule du 1er au 31 janvier 2027 inclus (heure de Paris), puis disparaît sans rien toucher.
+ * - Essai avant la date : ajouter ?deco=janvier dans l'adresse (?deco=hublot ou ?deco=decollage pour une seule scène).
+ * - Le visiteur peut la masquer (croix) : elle ne revient plus sur cet appareil.
+ * - Images légères dans le dépôt (assets/deco/janvier-2027/), rien n'est lu chez Supabase.
+ * - Angles droits partout, thème BE+ bleu nuit et or, League Spartan et Cormorant Garamond italique.
+ */
+(function () {
+  'use strict';
+  var DEBUT = '2027-01-01', FIN = '2027-01-31';
+  var CLE = 'cb-deco-janvier-2027';
+  var DOSSIER = 'assets/deco/janvier-2027/';
+  var timer = null, alterne = null;
+
+  function jourParis() {
+    try { return new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' }); }
+    catch (e) { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  }
+  function essai() { try { return (new URLSearchParams(location.search).get('deco') || '').toLowerCase(); } catch (e) { return ''; } }
+  function masquee() { try { return localStorage.getItem(CLE) === 'masquee'; } catch (e) { return false; } }
+  function active() {
+    var e = essai();
+    if (/^(janvier|hublot|decollage)$/.test(e)) return true;
+    if (masquee()) return false;
+    var j = jourParis();
+    return j >= DEBUT && j <= FIN;
+  }
+
+  function aller(vue) {
+    try { if (window.CasaSite && window.CasaSite.go) { window.CasaSite.go(vue); return; } } catch (e) {}
+    location.hash = '#/' + vue;
+  }
+
+  var ICO = {
+    avion: '<path d="M21 15.5v-1.8L13.5 9V4a1.5 1.5 0 0 0-3 0v5L3 13.7v1.8l7.5-2.3V18l-2 1.5V21l3.5-1 3.5 1v-1.5l-2-1.5v-4.8z"/>',
+    bord: '<path d="M17 20v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M21 20v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
+    altitude: '<path d="M3 20l6-10 4 6 3-4 5 8z"/><path d="M14 6l2-2 2 2"/>',
+    cap: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
+    repere: '<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.4"/>',
+    vent: '<path d="M3 8h11a3 3 0 1 0-3-3M3 12h16a3 3 0 1 1-3 3M3 16h8"/>'
+  };
+  function svg(nom, cls) { return '<svg class="' + (cls || 'dj-i') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICO[nom] + '</svg>'; }
+  var AVION_PLEIN = '<svg class="dj-av" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 15.5v-1.8L13.5 9V4a1.5 1.5 0 0 0-3 0v5L3 13.7v1.8l7.5-2.3V18l-2 1.5V21l3.5-1 3.5 1v-1.5l-2-1.5v-4.8z"/></svg>';
+
+  function sceneHublot() {
+    return '<figure class="dj-scene dj-hub" data-scene="hublot">' +
+      '<img src="' + DOSSIER + 'hublot.jpg" alt="Vue d’un hublot d’avion au coucher du soleil, au-dessus des nuages" width="736" height="1104" decoding="async">' +
+      '<span class="dj-soleil" aria-hidden="true"></span><span class="dj-feu" aria-hidden="true"></span><span class="dj-reflet" aria-hidden="true"></span>' +
+      '<span class="dj-brume dj-brume-a" aria-hidden="true"></span><span class="dj-brume dj-brume-b" aria-hidden="true"></span>' +
+      // 1. le vol
+      '<div class="dj-p dj-vol" style="--d:.15s"><span class="dj-k">' + svg('avion') + 'Votre vol</span>' +
+        '<span class="dj-route"><b>2026</b><span class="dj-ligne">' + AVION_PLEIN + '</span><b>2027</b></span>' +
+        '<span class="dj-fin"><span><i>Départ</i>31 déc.</span><span><i>Arrivée</i>1<sup>er</sup> janv.</span></span></div>' +
+      // 2. les quatre petits panneaux
+      '<div class="dj-p dj-s dj-s1" style="--d:.35s">' + svg('avion') + '<span><i>Vol n°</i>BE 2027</span></div>' +
+      '<div class="dj-p dj-s dj-s2" style="--d:.45s">' + svg('bord') + '<span><i>À bord</i>La Manche</span></div>' +
+      '<div class="dj-p dj-s dj-s3" style="--d:.55s">' + svg('altitude') + '<span><i>Altitude</i>Vos ambitions</span></div>' +
+      '<div class="dj-p dj-s dj-s4" style="--d:.65s">' + svg('cap') + '<span><i>Destination</i>Vos rêves</span></div>' +
+      // 3. la carte du trajet
+      '<div class="dj-p dj-carte" style="--d:.25s" aria-hidden="true"><svg viewBox="0 0 100 92" preserveAspectRatio="none">' +
+        '<g class="dj-grille"><path d="M0 23H100M0 46H100M0 69H100M25 0V92M50 0V92M75 0V92"/></g>' +
+        '<path class="dj-trace" d="M28 78 C 36 52, 58 40, 72 16"/>' +
+        '</svg>' +
+        '<span class="dj-pin dj-pin-a">' + svg('repere', 'dj-i') + '<b>Cherbourg</b><i>Départ</i></span>' +
+        '<span class="dj-pin dj-pin-b">' + svg('repere', 'dj-i') + '<b>2027</b><i>Vos rêves</i></span>' +
+        '<span class="dj-mobile">' + AVION_PLEIN + '</span></div>' +
+      // 4. la météo de l'année
+      '<div class="dj-p dj-meteo" style="--d:.5s"><span class="dj-sol" aria-hidden="true"></span>' +
+        '<span class="dj-mt"><i>Ciel 2027</i><b>Dégagé</b><em>pour tous vos projets</em></span>' +
+        '<span class="dj-mv">' + svg('vent') + 'Vent dans le dos</span></div>' +
+      // 5. prochaine étape
+      '<button type="button" class="dj-p dj-etape" style="--d:.75s" data-aller="live"><span class="dj-k">' + svg('repere') + 'Prochaine étape</span>' +
+        '<b>Vos prochains matchs</b><span class="dj-lien">Voir Le Terrain →</span><span class="dj-barre"><span></span></span></button>' +
+      // 6. la frise du voyage
+      '<div class="dj-p dj-frise" style="--d:.85s"><span class="dj-rail"><span class="dj-pt"></span><span class="dj-suit">' + AVION_PLEIN + '</span><span class="dj-pt"></span></span>' +
+        '<span class="dj-fr"><span><b>2026</b><i>Décollé</i></span><span class="dj-mil"><b>En vol</b><i>365 jours devant vous</i></span><span><b>2027</b><i>À vous de jouer</i></span></span></div>' +
+      // 7. le lecteur
+      '<button type="button" class="dj-p dj-lect" style="--d:.95s" data-aller="podcast"><span class="dj-vign" aria-hidden="true"></span>' +
+        '<span class="dj-lt"><b>Le podcast BE+</b><i>Écouter</i><span class="dj-barre"><span></span></span></span><span class="dj-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M8 5v14l11-7z"/></svg></span></button>' +
+      // 8. l'inscription
+      '<div class="dj-p dj-cit" style="--d:1.1s"><span class="dj-g" aria-hidden="true">“</span><p>Que vos rêves se réalisent</p><span class="dj-sig">BE+ · 2027</span></div>' +
+      '</figure>';
+  }
+
+  function sceneDecollage() {
+    return '<figure class="dj-scene dj-dec" data-scene="decollage">' +
+      '<div class="dj-zoom"><img src="' + DOSSIER + 'decollage.jpg" alt="Un avion décolle au-dessus de la piste éclairée, au soleil couchant" width="720" height="1280" decoding="async">' +
+      '<span class="dj-phare dj-ph-n" aria-hidden="true"></span><span class="dj-phare dj-ph-g" aria-hidden="true"></span><span class="dj-phare dj-ph-d" aria-hidden="true"></span>' +
+      '<span class="dj-astre" aria-hidden="true"></span></div>' +
+      '<span class="dj-piste" aria-hidden="true"></span>' +
+      '<figcaption class="dj-leg"><span>Bonne année</span><b>2027</b></figcaption>' +
+      '</figure>';
+  }
+
+  function html(mode) {
+    var scenes = mode === 'hublot' ? sceneHublot() : mode === 'decollage' ? sceneDecollage() : sceneHublot() + sceneDecollage();
+    var deux = mode !== 'hublot' && mode !== 'decollage';
+    return '<section class="dj27' + (deux ? ' dj-deux' : ' dj-une') + '" aria-label="Bonne année 2027">' +
+      '<div class="dj-cadre">' + scenes + '</div>' +
+      '<div class="dj-mot">' +
+        '<button type="button" class="dj-x" aria-label="Masquer la décoration de janvier" title="Masquer">' +
+          '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
+        '<span class="dj-sur">Janvier 2027 · BE+</span>' +
+        '<h2>Cap sur 2027</h2>' +
+        '<p class="dj-voeu">Que vos rêves se réalisent.</p>' +
+        '<p class="dj-txt">Toute l’équipe BE+ vous souhaite une belle année de sport, sur le terrain, au bord du terrain et dans les tribunes.</p>' +
+        '<button type="button" class="dj-btn" data-aller="live">Voir les matchs à venir</button>' +
+        (deux ? '<span class="dj-pts" role="tablist" aria-label="Choisir la scène"><button type="button" role="tab" aria-selected="true" aria-label="Le hublot" data-i="0"></button><button type="button" role="tab" aria-selected="false" aria-label="Le décollage" data-i="1"></button></span>' : '') +
+      '</div>' +
+      '</section>';
+  }
+
+  var CSS = [
+    '.dj27-slot:empty{display:none}',
+    '.dj27{--nuit:#10283a;--or:#f2b33d;position:relative;display:grid;grid-template-columns:1fr;gap:0;margin:0 0 1.5rem;background:var(--nuit);color:#fff;overflow:hidden;border-radius:0;font-family:"League Spartan","Arial Black",sans-serif}',
+    '.dj27 *{box-sizing:border-box;border-radius:0}',
+    '.dj-cadre{position:relative;aspect-ratio:2/3;overflow:hidden;background:var(--nuit)}',
+    '.dj-scene{position:absolute;inset:0;margin:0;overflow:hidden;container-type:inline-size;transition:opacity 1.4s ease}',
+    '.dj-deux .dj-scene+.dj-scene{opacity:0}',
+    '.dj-deux[data-vue="1"] .dj-hub{opacity:0}.dj-deux[data-vue="1"] .dj-dec{opacity:1}',
+    '.dj-scene>img,.dj-zoom>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}',
+    /* — hublot — */
+    '.dj-hub>img{object-position:50% 50%}',
+    '.dj-soleil{position:absolute;left:75%;top:52%;width:46%;aspect-ratio:1;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(255,214,140,.55) 0,rgba(255,170,70,.18) 35%,transparent 68%);mix-blend-mode:screen;animation:djPulse 6s ease-in-out infinite}',
+    '.dj-feu{position:absolute;left:46.2%;top:42.1%;width:1.6%;aspect-ratio:1;transform:translate(-50%,-50%);background:#fff;box-shadow:0 0 6px 3px rgba(255,255,255,.9);opacity:0;animation:djStrobe 2.4s steps(1) infinite}',
+    '.dj-reflet{position:absolute;inset:-20%;background:linear-gradient(115deg,transparent 42%,rgba(255,255,255,.16) 49%,rgba(255,255,255,.05) 52%,transparent 58%);transform:translateX(-60%);animation:djReflet 9s ease-in-out infinite;pointer-events:none}',
+    '.dj-brume{position:absolute;height:9%;width:70%;background:radial-gradient(ellipse at center,rgba(255,236,214,.22),transparent 70%);filter:blur(6px);pointer-events:none}',
+    '.dj-brume-a{top:56%;left:-30%;animation:djNuage 26s linear infinite}',
+    '.dj-brume-b{top:64%;left:-50%;animation:djNuage 34s linear infinite 8s}',
+    '.dj-p{position:absolute;display:flex;flex-direction:column;justify-content:center;gap:.4cqw;padding:1.6cqw 2.2cqw;background:rgba(12,26,44,.58);border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(10px) saturate(1.2);-webkit-backdrop-filter:blur(10px) saturate(1.2);color:#fff;font:400 2.3cqw/1.2 "League Spartan","Arial Black",sans-serif;text-align:left;box-shadow:inset 0 1px 0 rgba(255,255,255,.12);opacity:0;transform:translateY(1.2cqw);animation:djEntre .9s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:var(--d,0s)}',
+    'button.dj-p{cursor:pointer;-webkit-appearance:none;appearance:none}',
+    'button.dj-p:hover,button.dj-p:focus-visible{border-color:var(--or);outline:none}',
+    '.dj-p i{font-style:normal;display:block;font-size:1.75cqw;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.66)}',
+    '.dj-i{width:3.2cqw;height:3.2cqw;flex:none}',
+    '.dj-k{display:flex;align-items:center;gap:1.2cqw;font-size:1.75cqw;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.8)}',
+    '.dj-k .dj-i{width:2.8cqw;height:2.8cqw;color:var(--or)}',
+    '.dj-vol{left:7.3%;top:4%;width:44%;height:16.5%;gap:1.1cqw}',
+    '.dj-route{display:flex;align-items:center;gap:2cqw}.dj-route b{font-weight:700;font-size:5.4cqw;letter-spacing:-.01em;line-height:1}',
+    '.dj-ligne{position:relative;flex:1;height:1px;background:linear-gradient(90deg,rgba(255,255,255,.2),rgba(255,255,255,.75),rgba(255,255,255,.2))}',
+    '.dj-ligne .dj-av{position:absolute;top:50%;left:0;width:3.4cqw;height:3.4cqw;color:#fff;transform:translate(-50%,-50%) rotate(90deg);animation:djTraverse 5s ease-in-out infinite}',
+    '.dj-fin{display:flex;gap:4cqw;border-top:1px solid rgba(255,255,255,.18);padding-top:1cqw;font-size:2.5cqw}',
+    '.dj-s{flex-direction:row;align-items:center;justify-content:flex-start;gap:2cqw;left:7.6%;width:28.8%;height:7.6%;font-size:2.4cqw}',
+    '.dj-s .dj-i{color:var(--or)}',
+    '.dj-s1{top:20.5%}.dj-s2{top:25.9%}.dj-s3{top:31.2%}.dj-s4{top:36.4%}',
+    '.dj-carte{left:54.1%;top:5%;width:40.9%;height:25.7%;padding:0;overflow:hidden}',
+    '.dj-carte>svg{position:absolute;inset:0;width:100%;height:100%}',
+    '.dj-grille path{stroke:rgba(255,255,255,.1);stroke-width:.4;fill:none}',
+    '.dj-trace{fill:none;stroke:rgba(255,255,255,.85);stroke-width:.7;stroke-dasharray:2.2 2.2;animation:djPointille 3s linear infinite}',
+    '.dj-pin{position:absolute;display:grid;grid-template-columns:auto auto;column-gap:1cqw;align-items:center;font-size:2.4cqw;line-height:1.05}',
+    '.dj-pin .dj-i{grid-row:span 2;color:var(--or);width:3.4cqw;height:3.4cqw}',
+    '.dj-pin b{font-weight:600}.dj-pin i{font-size:1.6cqw}',
+    '.dj-pin-a{left:22%;top:70%}.dj-pin-b{left:66%;top:8%}',
+    '.dj-mobile{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}',
+    '.dj-mobile .dj-av{position:absolute;width:4cqw;height:4cqw;color:#fff;filter:drop-shadow(0 0 4px rgba(120,190,255,.9));animation:djVol 6s ease-in-out infinite}',
+    '.dj-meteo{left:54.1%;top:31.6%;width:40.7%;height:10.4%;flex-direction:row;align-items:center;justify-content:space-between;gap:2cqw}',
+    '.dj-sol{flex:none;width:6.4cqw;height:6.4cqw;background:radial-gradient(circle,#ffd98a 0 34%,transparent 36%),repeating-conic-gradient(from 0deg,#ffd98a 0 6deg,transparent 6deg 30deg);-webkit-mask:radial-gradient(circle,#000 0 34%,transparent 35% 44%,#000 45% 70%,transparent 71%);mask:radial-gradient(circle,#000 0 34%,transparent 35% 44%,#000 45% 70%,transparent 71%);animation:djTourne 18s linear infinite}',
+    '.dj-mt{flex:1}.dj-mt b{display:block;font-weight:600;font-size:4cqw;line-height:1}.dj-mt em{display:block;font-style:normal;font-size:1.9cqw;color:rgba(255,255,255,.72)}',
+    '.dj-mv{display:flex;align-items:center;gap:1cqw;max-width:15cqw;font-size:1.8cqw;line-height:1.15;color:rgba(255,255,255,.8);border-left:1px solid rgba(255,255,255,.2);padding-left:1.8cqw}',
+    '.dj-mv .dj-i{width:2.8cqw;height:2.8cqw;flex:none}',
+    '.dj-etape{left:10.4%;top:69%;width:33.9%;height:11.8%;gap:.8cqw}',
+    '.dj-etape b{font-weight:600;font-size:3.3cqw;line-height:1.05}',
+    '.dj-lien{font-size:2cqw;color:var(--or)}',
+    '.dj-barre{display:block;height:.6cqw;background:rgba(255,255,255,.18);overflow:hidden}',
+    '.dj-barre>span{display:block;height:100%;width:0;background:linear-gradient(90deg,#6fb6ff,#cfe6ff);animation:djBarre 6s ease-in-out infinite}',
+    '.dj-frise{left:46.6%;top:72%;width:45.7%;height:10.5%;gap:1.4cqw;padding:1.6cqw 3cqw}',
+    '.dj-rail{position:relative;display:flex;align-items:center;justify-content:space-between;height:4cqw}',
+    '.dj-rail::before{content:"";position:absolute;left:1cqw;right:1cqw;top:50%;height:1px;background:rgba(255,255,255,.55)}',
+    '.dj-pt{position:relative;width:2.4cqw;height:2.4cqw;border:1px solid #fff;background:rgba(255,255,255,.35)}',
+    '.dj-suit{position:absolute;top:50%;left:0;width:4cqw;height:4cqw;transform:translate(-50%,-50%);animation:djFrise 8s ease-in-out infinite}',
+    '.dj-suit .dj-av{width:100%;height:100%;color:#fff;transform:rotate(90deg)}',
+    '.dj-fr{display:flex;justify-content:space-between;font-size:2.4cqw;line-height:1.1}.dj-fr>span:last-child{text-align:right}.dj-fr b{font-weight:600}.dj-mil{text-align:center}.dj-mil b{color:var(--or)}',
+    '.dj-lect{left:10.2%;top:83.3%;width:43.3%;height:8.7%;flex-direction:row;align-items:center;gap:2.2cqw}',
+    '.dj-vign{flex:none;width:8cqw;height:8cqw;background:linear-gradient(180deg,#f2b33d,#c8562a 70%,#10283a);position:relative}',
+    '.dj-vign::after{content:"BE+";position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:2.6cqw;color:#fff;letter-spacing:-.02em}',
+    '.dj-lt{flex:1;display:flex;flex-direction:column;gap:.6cqw}.dj-lt b{font-weight:600;font-size:2.7cqw}',
+    '.dj-play{flex:none;width:6cqw;height:6cqw;display:grid;place-items:center;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);animation:djBat 2.4s ease-in-out infinite}.dj-play svg{width:3.2cqw;height:3.2cqw}',
+    '.dj-cit{left:55.4%;top:83.1%;width:37%;height:8.5%;padding:1.4cqw 2.6cqw;gap:.2cqw;border-color:rgba(242,179,61,.75);background:rgba(16,40,58,.72)}',
+    '.dj-g{position:absolute;left:2cqw;top:.6cqw;font:italic 600 6cqw/1 "Cormorant Garamond",Georgia,serif;color:var(--or)}',
+    '.dj-cit p{margin:0;padding-left:3.6cqw;font:italic 600 4.1cqw/1.02 "Cormorant Garamond",Georgia,serif;background:linear-gradient(100deg,#fff 0 40%,#ffe2a3 48%,#fff 56% 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:djDore 5.5s ease-in-out infinite}',
+    '.dj-sig{padding-left:3.6cqw;font-size:1.6cqw;letter-spacing:.18em;color:var(--or)}',
+    /* — décollage — */
+    '.dj-zoom{position:absolute;inset:0;transform-origin:49% 34%;animation:djApproche 16s ease-in-out infinite alternate}',
+    '.dj-zoom>img{object-position:50% 0}',
+    '.dj-phare{position:absolute;width:7%;aspect-ratio:1;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(255,244,214,1) 0,rgba(255,190,90,.55) 30%,transparent 70%);mix-blend-mode:screen;animation:djPhare 1.8s ease-in-out infinite}',
+    '.dj-ph-n{left:49%;top:35%;width:10%}.dj-ph-g{left:36.4%;top:43%;animation-delay:.6s}.dj-ph-d{left:61.2%;top:43.2%;animation-delay:1.2s}',
+    '.dj-astre{position:absolute;left:44.4%;top:82%;width:40%;aspect-ratio:1;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(255,226,150,.5) 0,rgba(255,150,60,.15) 40%,transparent 70%);mix-blend-mode:screen;animation:djPulse 5s ease-in-out infinite}',
+    '.dj-piste{position:absolute;left:0;right:0;bottom:0;height:8.5%;clip-path:polygon(49.4% 0,50.6% 0,54% 100%,46% 100%);background:repeating-linear-gradient(180deg,transparent 0 22px,rgba(255,236,200,.95) 22px 30px);background-size:100% 64px;mix-blend-mode:screen;opacity:.7;filter:blur(1px);animation:djPiste .9s linear infinite;-webkit-mask:linear-gradient(180deg,transparent,#000 40%);mask:linear-gradient(180deg,transparent,#000 40%)}',
+    '.dj-leg{position:absolute;left:0;right:0;top:0;padding:4cqw 6cqw 10cqw;display:flex;flex-direction:column;align-items:center;background:linear-gradient(180deg,rgba(16,40,58,.55),transparent);text-align:center;opacity:0;animation:djEntre 1.2s ease forwards .4s}',
+    '.dj-leg span{font-size:3.4cqw;letter-spacing:.32em;text-transform:uppercase;font-weight:500}',
+    '.dj-leg b{font-weight:800;font-size:11.5cqw;line-height:.95;letter-spacing:-.03em;text-shadow:0 2px 18px rgba(80,20,0,.45)}',
+    /* — mot de BE+ — */
+    '.dj-mot{position:relative;padding:1.4rem 1.25rem 1.5rem;display:flex;flex-direction:column;align-items:flex-start;gap:.55rem;border-top:2px solid var(--or)}',
+    '.dj-sur{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--or);font-weight:600}',
+    '.dj-mot h2{margin:0;font:800 clamp(2rem,6vw,3.1rem)/.95 "League Spartan","Arial Black",sans-serif;text-transform:uppercase;letter-spacing:-.02em;color:#fff}',
+    '.dj-voeu{margin:0;font:italic 600 clamp(1.5rem,4.4vw,2.2rem)/1.05 "Cormorant Garamond",Georgia,serif;color:var(--or)}',
+    '.dj-txt{margin:.2rem 0 .4rem;font:400 15px/1.5 "League Spartan",system-ui,sans-serif;color:rgba(255,255,255,.82);max-width:34ch}',
+    '.dj-btn{min-height:44px;padding:.7rem 1.1rem;border:1px solid var(--or);background:var(--or);color:var(--nuit);font:600 15px/1 "League Spartan",system-ui,sans-serif;cursor:pointer}',
+    '.dj-btn:hover,.dj-btn:focus-visible{background:transparent;color:var(--or);outline:none}',
+    '.dj-pts{display:flex;gap:8px;margin-top:.5rem}.dj-pts button{width:28px;height:4px;padding:0;border:0;background:rgba(255,255,255,.3);cursor:pointer}.dj-pts button[aria-selected="true"]{background:var(--or)}',
+    '.dj-pts button::before{content:"";display:block;margin:-20px 0;height:44px}',
+    '.dj-x{position:absolute;top:12px;right:12px;z-index:5;width:36px;height:36px;display:grid;place-items:center;padding:0;border:1px solid rgba(255,255,255,.4);background:rgba(16,40,58,.6);color:#fff;cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}',
+    '.dj-x:hover,.dj-x:focus-visible{border-color:var(--or);color:var(--or);outline:none}',
+    /* petits hublots (téléphone) : on garde l'essentiel lisible */
+    '@container (max-width:420px){.dj-p i,.dj-k{font-size:2.3cqw}.dj-s i,.dj-fin,.dj-mv,.dj-pin i,.dj-sig,.dj-fr i,.dj-lt i,.dj-mt em{display:none}.dj-s{font-size:2.9cqw}.dj-fr{font-size:2.9cqw}.dj-mt b{font-size:4.6cqw}.dj-etape b{font-size:3.6cqw}.dj-lien{font-size:2.6cqw}.dj-lt b{font-size:3.1cqw}.dj-pin{font-size:2.9cqw}.dj-cit p{font-size:4.1cqw}.dj-vol{gap:1.6cqw}.dj-route b{font-size:6.2cqw}}',
+    /* ordinateur : triptyque hublot | mot | décollage */
+    '@media (min-width:900px){',
+    ' .dj27.dj-deux{grid-template-columns:minmax(0,1fr) minmax(280px,.9fr) minmax(0,1fr);align-items:stretch}',
+    ' .dj-deux .dj-cadre{display:contents}',
+    ' .dj-deux .dj-scene{position:relative;inset:auto;aspect-ratio:2/3;opacity:1!important}',
+    ' .dj-deux .dj-hub{grid-column:1;grid-row:1}.dj-deux .dj-dec{grid-column:3;grid-row:1}',
+    ' .dj-deux .dj-mot{grid-column:2;grid-row:1;justify-content:center;padding:2.5rem 2.25rem;border-top:0;border-left:2px solid var(--or);border-right:2px solid var(--or)}',
+    ' .dj-deux .dj-pts{display:none}',
+    ' .dj27.dj-une{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.dj-une .dj-mot{justify-content:center;padding:2.5rem;border-top:0;border-left:2px solid var(--or)}',
+    ' .dj-mot h2{font-size:clamp(2.4rem,3.6vw,3.6rem)}',
+    '}',
+    '@keyframes djEntre{to{opacity:1;transform:none}}',
+    '@keyframes djPulse{0%,100%{opacity:.75;transform:translate(-50%,-50%) scale(1)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}}',
+    '@keyframes djStrobe{0%,8%{opacity:1}9%,100%{opacity:0}}',
+    '@keyframes djReflet{0%,55%{transform:translateX(-60%)}85%,100%{transform:translateX(60%)}}',
+    '@keyframes djNuage{to{transform:translateX(230%)}}',
+    '@keyframes djTraverse{0%{left:0}50%{left:100%}50.01%{left:0;opacity:0}60%{opacity:1}100%{left:0}}',
+    '@keyframes djPointille{to{stroke-dashoffset:-8.8}}',
+    '@keyframes djVol{0%{left:26%;top:74%;transform:translate(-50%,-50%) rotate(30deg);opacity:0}10%{opacity:1}50%{left:50%;top:42%;transform:translate(-50%,-50%) rotate(36deg)}90%{opacity:1}100%{left:70%;top:18%;transform:translate(-50%,-50%) rotate(40deg);opacity:0}}',
+    '@keyframes djTourne{to{transform:rotate(360deg)}}',
+    '@keyframes djBarre{0%{width:4%}70%,100%{width:100%}}',
+    '@keyframes djFrise{0%{left:4%}100%{left:96%}}',
+    '@keyframes djBat{0%,100%{box-shadow:0 0 0 0 rgba(242,179,61,.0)}50%{box-shadow:0 0 0 .8cqw rgba(242,179,61,.25)}}',
+    '@keyframes djDore{0%,30%{background-position:100% 0}70%,100%{background-position:0 0}}',
+    '@keyframes djApproche{from{transform:scale(1) translateY(0)}to{transform:scale(1.09) translateY(-1.5%)}}',
+    '@keyframes djPhare{0%,100%{opacity:.55}50%{opacity:1}}',
+    '@keyframes djPiste{to{background-position:0 64px}}',
+    '@media (prefers-reduced-motion:reduce){.dj27 *,.dj27 *::before,.dj27 *::after{animation:none!important;transition:none!important}.dj-p,.dj-leg{opacity:1;transform:none}.dj-barre>span{width:60%}}'
+  ].join('\n');
+
+  function styles() {
+    if (document.getElementById('dj27-css')) return;
+    var s = document.createElement('style'); s.id = 'dj27-css'; s.textContent = CSS; document.head.appendChild(s);
+  }
+
+  function montrer(sec, i) {
+    sec.setAttribute('data-vue', String(i));
+    var b = sec.querySelectorAll('.dj-pts button');
+    for (var k = 0; k < b.length; k++) b[k].setAttribute('aria-selected', String(k === i));
+  }
+
+  function brancher(sec) {
+    sec.addEventListener('click', function (e) {
+      var t = e.target.closest ? e.target.closest('[data-aller],.dj-x,.dj-pts button') : null;
+      if (!t) return;
+      if (t.classList.contains('dj-x')) {
+        try { localStorage.setItem(CLE, 'masquee'); } catch (er) {}
+        var slot = sec.parentNode; if (slot) slot.innerHTML = ''; return;
+      }
+      if (t.hasAttribute('data-i')) { montrer(sec, Number(t.getAttribute('data-i'))); lancerAlternance(sec); return; }
+      aller(t.getAttribute('data-aller'));
+    });
+    if (sec.classList.contains('dj-deux')) { montrer(sec, 0); lancerAlternance(sec); }
+  }
+
+  // Téléphone : les deux scènes se relaient toutes les 9 secondes (sur ordinateur, elles sont côte à côte)
+  function lancerAlternance(sec) {
+    clearInterval(alterne);
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    alterne = setInterval(function () {
+      if (!sec.isConnected) { clearInterval(alterne); return; }
+      if (window.innerWidth >= 900 || document.hidden) return;
+      montrer(sec, sec.getAttribute('data-vue') === '1' ? 0 : 1);
+    }, 9000);
+  }
+
+  function remplir() {
+    var slots = document.querySelectorAll('.dj27-slot');
+    if (!slots.length) return;
+    var ok = active();
+    var e = essai(), mode = e === 'hublot' || e === 'decollage' ? e : 'deux';
+    for (var i = 0; i < slots.length; i++) {
+      var slot = slots[i];
+      if (!ok) { if (slot.firstChild) slot.innerHTML = ''; continue; }
+      if (slot.querySelector('.dj27')) continue;
+      styles();
+      slot.innerHTML = html(mode);
+      brancher(slot.querySelector('.dj27'));
+    }
+  }
+
+  try {
+    new MutationObserver(function () { clearTimeout(timer); timer = setTimeout(remplir, 40); })
+      .observe(document.documentElement, { childList: true, subtree: true });
+  } catch (e) {}
+  // à minuit pile le 1er janvier (et le 1er février), sans recharger la page
+  setInterval(remplir, 60000);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', remplir); else remplir();
+  window.CasaDecoJanvier = { remplir: remplir };
+})();
