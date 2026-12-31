@@ -1227,7 +1227,7 @@ class Component extends DCLogic {
       }
     }
     // navigation
-    const pagesMap = [['jeu|quiz|grille', 'jeux', 'les Jeux'], ['boutique|shop|magasin', 'shop', 'Boutique'], ['tableau de bord|dashboard', 'home', 'l’accueil'], ['terrain', 'live', 'Le Terrain'], ['actu|article|news', 'news', 'Actualités'], ['video', 'videos', 'Vidéos'], ['handi|fauteuil|sport adapte|paralymp|cecifoot', 'handisport', 'la rubrique Handisport'], ['club', 'clubs', 'Clubs'], ['joueur', 'players', 'Joueurs'], ['discipline|sport', 'clubs', 'Clubs et disciplines'], ['carte|territoire', 'map', 'Territoire'], ['abonnement|offre', 'offers', 'Abonnements'], ['partenaire|sponsor', 'partners', 'Partenaires'], ['contact|ecrire', 'contact', 'Contact'], ['propos|histoire de casa', 'about', 'À propos'], ['panier', 'cart', 'Panier'], ['espace|compte', 'account', 'Mon espace'], ['redaction|studio|relecture', 'studio', 'Rédaction'], ['club ?house|communaute', 'clubhouse', 'le Club House'], ['culture|musee|exposition|echappee|parcours|carnet de bord|randonn|trail', 'culture', 'Les Échappées'], ['biblioth|ebook|livres? numerique', 'bibliotheque', 'la Bibliothèque'], ['\\bavis\\b|temoignage', 'avis', 'les avis sur BE+'], ['meteo|temps', 'meteo', 'Météo'], ['quotidien|agenda|liste|victoire', 'private', 'Mon quotidien'], ['curriculum|mon cv|\\bcv\\b', 'cv', 'votre CV'], ['certificat|verifier', 'verifier', 'la vérification des certificats'], ['accueil|home', 'home', 'Accueil']];
+    const pagesMap = [['jeu|quiz|grille|devine', 'jeux', 'les Jeux'], ['boutique|shop|magasin', 'shop', 'Boutique'], ['tableau de bord|dashboard', 'home', 'l’accueil'], ['terrain', 'live', 'Le Terrain'], ['actu|article|news', 'news', 'Actualités'], ['video', 'videos', 'Vidéos'], ['handi|fauteuil|sport adapte|paralymp|cecifoot', 'handisport', 'la rubrique Handisport'], ['club', 'clubs', 'Clubs'], ['joueur', 'players', 'Joueurs'], ['discipline|sport', 'clubs', 'Clubs et disciplines'], ['carte|territoire', 'map', 'Territoire'], ['abonnement|offre', 'offers', 'Abonnements'], ['partenaire|sponsor', 'partners', 'Partenaires'], ['contact|ecrire', 'contact', 'Contact'], ['propos|histoire de casa', 'about', 'À propos'], ['panier', 'cart', 'Panier'], ['espace|compte', 'account', 'Mon espace'], ['redaction|studio|relecture', 'studio', 'Rédaction'], ['club ?house|communaute', 'clubhouse', 'le Club House'], ['culture|musee|exposition|echappee|parcours|carnet de bord|randonn|trail', 'culture', 'Les Échappées'], ['biblioth|ebook|livres? numerique', 'bibliotheque', 'la Bibliothèque'], ['\\bavis\\b|temoignage', 'avis', 'les avis sur BE+'], ['meteo|temps', 'meteo', 'Météo'], ['quotidien|agenda|liste|victoire', 'private', 'Mon quotidien'], ['curriculum|mon cv|\\bcv\\b', 'cv', 'votre CV'], ['certificat|verifier', 'verifier', 'la vérification des certificats'], ['accueil|home', 'home', 'Accueil']];
     if (has(/\b(ouvre|ouvrir|va |aller|emmene|montre|affiche|direction|navigue)/)) {
       if (has(/gazette|mag/)) { const pm = q.match(/page\s*(\d+)/); const pg = pm ? Math.min(this.gazette().pages.length, Math.max(1, +pm[1])) - 1 : 0; this.setState({ aiOpen: false }); this.gzGo(pg); return { text: 'J’ouvre La Gazette du Cotentin' + (pm ? ' à la page ' + (pg + 1) : '') + '.', actions: [] }; }
       const m = pagesMap.find(([re]) => new RegExp(re).test(q));
@@ -2917,7 +2917,7 @@ class Component extends DCLogic {
           ini: ok ? String(p.name || '').split(/\s+/).map((w) => w.charAt(0)).join('').slice(0, 2).toUpperCase() : '?', open: ok ? p.open : () => {}, neuve }; })
     };
     club.album.hasDerniere = !!club.album.derniere;
-    // Les points des jeux (quiz du bus, La Grille BE+) débloquent aussi des cartes de cet album
+    // Les points des jeux (quiz du bus, Devine le joueur) débloquent aussi des cartes de cet album
     const jxPts = typeof CasaJeux !== 'undefined' && CasaJeux._cagnotte ? CasaJeux._cagnotte().solde : 0, jxPrix = (typeof CasaJeux !== 'undefined' && CasaJeux.PRIX_CARTE) || 100;
     club.album.jeuxOk = club.players.length > 0 && albNew.length > 0;
     club.album.jeuxTxt = jxPrix + ' points = 1 carte. ' + (jxPts >= jxPrix ? 'Vous avez ' + jxPts + ' points : de quoi débloquer ' + Math.floor(jxPts / jxPrix) + ' carte' + (jxPts >= 2 * jxPrix ? 's' : '') + '.' : 'Vous avez ' + jxPts + ' point' + (jxPts > 1 ? 's' : '') + '.');
@@ -4671,7 +4671,7 @@ class Component extends DCLogic {
     const appUrl = (typeof window !== 'undefined' && window.CASA_APP_URL) || 'https://claude.ai/artifact/3Z1QbNeNwNDmCizUsTPHJ6';
     const inApp = typeof window !== 'undefined' && !!window.CASA_APP;
     const arModes = [['lineup', 'Réalité augmentée', 'Ma compo en AR', 'Neuf disciplines, votre équipe sur le vrai terrain, à son vrai emplacement (photos aériennes, bâtiments, soleil réel), avec le ballon et le règlement. Posez-le sur votre table et proposez la compo au Club House.'], ['banc', 'Tableau blanc', 'Banc Tactique', 'Expliquez vos schémas, déplacements et mouvements pour chaque discipline, puis animez-les et exportez-les en vidéo.']].map(([id, tag, title, text]) => ({ tag, title, text, open: () => this.openAR(id) }))
-      .concat([{ tag: 'Jeux', title: 'Le quiz du bus', text: 'Foot, basket, hand, volley et hockey : un quiz entre coéquipiers sur la route du match, sur un seul téléphone qu’on se passe ou chacun sur le sien en même temps, avec chrono et classement. Et chaque jour, La Grille BE+ : un joueur à trouver par case.', open: () => this.go('jeux') }]);
+      .concat([{ tag: 'Jeux', title: 'Le quiz du bus', text: 'Foot, basket, hand, volley et hockey : un quiz entre coéquipiers sur la route du match, sur un seul téléphone qu’on se passe ou chacun sur le sien en même temps, avec chrono et classement. Et chaque jour, Devine le joueur : son parcours sur la carte, ses clubs numérotés dans l’ordre.', open: () => this.go('jeux') }]);
     const PWA = typeof window !== 'undefined' && window.CasaPWA;
     const pwaIn = !!(PWA && PWA.installee());
     const installLabel = pwaIn ? 'Application installée' : 'Installer l’application';
@@ -4786,7 +4786,7 @@ class Component extends DCLogic {
     return {
       podcast, essentiel, isPodcast: V === 'podcast', goPodcast: () => this.go('podcast'),
       isTrophees: V === 'trophees' && (!!(window.CASA_TROPHEES || {}).public || s.role === 'admin'), isTropheesBientot: V === 'trophees' && !(window.CASA_TROPHEES || {}).public && s.role !== 'admin', tr: typeof CasaTrophees !== 'undefined' && V === 'trophees' ? CasaTrophees.vals(this) : { adm: {} }, goTrophees: () => this.go('trophees'),
-      // Jeux : le quiz du bus (tous sports) et La Grille BE+ (js/jeux.js)
+      // Jeux : le quiz du bus (tous sports) et Devine le joueur (js/jeux.js)
       shr: typeof CasaPartage !== 'undefined' && s.shr ? CasaPartage.vals(this, { libImgs }) : { open: false },
       // Bibliothèque : livres numériques gratuits ou payants (js/bibliotheque.js)
       // Avis sur BE+ : notes, commentaires et photo facultative (js/avis.js, supabase/avis.sql)
