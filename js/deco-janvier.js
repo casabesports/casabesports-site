@@ -7,7 +7,7 @@
  * - Deux variantes : « a » (triptyque, scènes en alternance sur téléphone) et « b » (affiche : le décollage et la vue du hublot
  *   visibles ensemble, aussi sur téléphone). La variante en ligne se choisit avec VARIANTE ci-dessous.
  *   Variante « c » : Grand Prix BE+ (3 scènes de Formule 1 habillées BE+ et partenaires, marques d'origine effacées).
- * - Essai avant la date : ?deco=janvier (variante choisie), ?deco=a, ?deco=b ou ?deco=c (?deco=hublot ou ?deco=decollage : une seule scène).
+ * - Essai avant la date : ?deco=janvier (variante choisie), ?deco=a, ?deco=b, ?deco=c ou ?deco=d (film ; ?deco=hublot ou ?deco=decollage : une seule scène).
  * - Reste visible tout le mois : pas de bouton pour la masquer.
  * - Images légères dans le dépôt (assets/deco/janvier-2027/), rien n'est lu chez Supabase.
  * - Angles droits partout, thème BE+ bleu nuit et or, League Spartan et Cormorant Garamond italique.
@@ -26,7 +26,7 @@
   function essai() { try { return (new URLSearchParams(location.search).get('deco') || '').toLowerCase(); } catch (e) { return ''; } }
   function active() {
     var e = essai();
-    if (/^(janvier|a|b|c|hublot|decollage)$/.test(e)) return true;
+    if (/^(janvier|a|b|c|d|film|hublot|decollage)$/.test(e)) return true;
     var j = jourParis();
     return j >= DEBUT && j <= FIN;
   }
@@ -213,6 +213,16 @@
         '<button type="button" class="dj-btn" data-aller="live">Voir les matchs à venir</button>' +
         '<span class="dj-pts" role="tablist" aria-label="Choisir la scène"><button type="button" role="tab" aria-selected="true" aria-label="Le cockpit" data-i="0"></button><button type="button" role="tab" aria-selected="false" aria-label="La fumée" data-i="1"></button><button type="button" role="tab" aria-selected="false" aria-label="L’arrêt au stand" data-i="2"></button></span>' +
       '</div></section>';
+  }
+  // Variante D : le film teaser (vidéo de 18 s en boucle, sans son ; format large sur ordinateur, vertical sur téléphone)
+  function htmlD() {
+    var large = window.innerWidth >= 700, f = DOSSIER + 'film-2027-' + (large ? 'ordinateur' : 'telephone');
+    var calme = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    return '<section class="dj27 djd' + (large ? '' : ' djd-v') + '" aria-label="Bonne année 2027 : que vos rêves se réalisent">' +
+      '<video class="djd-film" src="' + f + '.mp4" poster="' + f + '.jpg" muted loop playsinline preload="auto"' + (calme ? ' controls' : ' autoplay') +
+      ' aria-label="Film : orage vu du cockpit, pilote au-dessus des nuages, avion qui monte en flèche, avion au sol dans la lumière dorée. Que vos rêves se réalisent. Bonne année 2027."></video>' +
+      '<div class="djd-bas"><span class="dj-sur">Janvier 2027</span><span class="djd-mot">Que vos rêves se réalisent</span>' +
+      '<button type="button" class="dj-btn" data-aller="live">Voir les matchs à venir</button></div></section>';
   }
   // Chrono de l'arrêt au stand et vitesse du cockpit
   // Séquence de conduite : accélération rapport par rapport (LED de régime, passage de vitesse), freinage, virage
@@ -457,6 +467,9 @@
     '.djc-leg,.djc-chrono{z-index:5}',
     '.djc-mot h2{white-space:nowrap}',
     '@media (prefers-reduced-motion:reduce){.djc-bloom,.djc-rayons,.djc-grain,.djc-brille{animation:none}}',
+    '.djd-film{display:block;width:100%;height:auto;aspect-ratio:2.39/1;object-fit:cover;background:#000}.djd-v .djd-film{aspect-ratio:9/16;max-height:82vh}',
+    '.djd-bas{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1.4rem;padding:1rem 1.2rem;border-top:2px solid var(--or)}',
+    '.djd-mot{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:italic 600 clamp(1.3rem,3vw,2rem)/1.1 "Cormorant Garamond",Georgia,serif;color:var(--or)}',
     '.djc-num{display:block;width:84%;padding:.4cqw 0;background:#fff;color:#111!important;font-size:2.6cqw;text-align:center}.djc-be{font-size:2.4cqw}',
     '.djc-nuage{position:absolute;width:60%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(230,20,50,.55),rgba(200,10,40,.2) 45%,transparent 70%);filter:blur(10px);mix-blend-mode:screen;animation:djNuageMonte 11s cubic-bezier(.3,.1,.3,1) infinite;pointer-events:none}',
     '.djc-n1{left:2%;top:30%}.djc-n2{left:42%;top:14%;animation-delay:2.2s}.djc-n3{left:20%;top:44%;animation-delay:4.4s}.djc-n4{left:48%;top:36%;animation-delay:6.6s}.djc-n5{left:14%;top:6%;animation-delay:8.8s}',
@@ -563,14 +576,14 @@
     var slots = document.querySelectorAll('.dj27-slot');
     if (!slots.length) return;
     var ok = active();
-    var e = essai(), v = e === 'a' || e === 'b' || e === 'c' ? e : VARIANTE;
-    var mode = e === 'hublot' || e === 'decollage' ? e : v === 'b' ? 'affiche' : v === 'c' ? 'gp' : 'deux';
+    var e = essai(), v = e === 'film' ? 'd' : e === 'a' || e === 'b' || e === 'c' || e === 'd' ? e : VARIANTE;
+    var mode = e === 'hublot' || e === 'decollage' ? e : v === 'b' ? 'affiche' : v === 'c' ? 'gp' : v === 'd' ? 'film' : 'deux';
     for (var i = 0; i < slots.length; i++) {
       var slot = slots[i];
       if (!ok) { if (slot.firstChild) slot.innerHTML = ''; continue; }
       if (slot.querySelector('.dj27')) continue;
       styles();
-      slot.innerHTML = mode === 'affiche' ? htmlB() : mode === 'gp' ? htmlC() : html(mode);
+      slot.innerHTML = mode === 'affiche' ? htmlB() : mode === 'gp' ? htmlC() : mode === 'film' ? htmlD() : html(mode);
       brancher(slot.querySelector('.dj27'));
     }
   }
