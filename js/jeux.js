@@ -507,7 +507,7 @@ var CasaJeux = (function () {
     (Array.isArray(window.CASA_DEVINE_LOGOS) ? window.CASA_DEVINE_LOGOS : []).forEach(function (l) { if (l && l.club && l.img && l.actif !== false) m[String(l.club).trim()] = String(l.img); });
     return m;
   }
-  // Méridiens et parallèles tous les 10 degrés, comme sur une carte ancienne
+  // Méridiens et parallèles tous les 10 degrés, en fines lignes bleues
   function dvGrille(x0, y0, w, h) {
     var out = [], R = Math.PI / 180, f = function (v) { return Math.round(v * 10) / 10; };
     for (var lo = Math.ceil(x0 / 100) * 100; lo <= x0 + w; lo += 100) out.push('M' + f(lo) + ' ' + f(y0) + 'V' + f(y0 + h));
@@ -540,7 +540,7 @@ var CasaJeux = (function () {
     var PIN = r * 1.75;
     pts.forEach(function (p, i) {
       p.y = p.py - PIN; p.x += Math.cos(i * 2.4) * 0.01; p.y += Math.sin(i * 2.4) * 0.01;
-      p.hw = Math.max(r * 1.25, p.nom.length * r * 0.6 * 0.52 / 2 + r * 0.2); p.hh = r * (p.loin ? 2.45 : 2.1);
+      p.hw = Math.max(r * 1.25, p.nom.length * r * 0.19 + r * 0.2); p.hh = r * (p.loin ? 2.45 : 2.1);
     });
     var bx0 = cx - w / 2, by0 = cy - h / 2;
     pts.forEach(function (p) {
@@ -569,17 +569,21 @@ var CasaJeux = (function () {
     var parcours = j.clubs.map(function (k) { var p = pts.find(function (q) { return q.k === k; }); return f2(p.x) + ',' + f2(p.y + PIN); });
     var res = {
       vb: [x0, y0, w, h].map(f2).join(' '), x0: f2(x0), y0: f2(y0), w: f2(w), h: f2(h), pays: pays, route: parcours.join(' '),
-      sw: f2(r * 0.08), dash: f2(r * 0.32) + ' ' + f2(r * 0.22), grain: (0.55 * 720 / w).toFixed(4), taches: (0.035 * 720 / w).toFixed(4),
+      sw: f2(r * 0.07), dash: f2(r * 0.32) + ' ' + f2(r * 0.22), grain: (0.55 * 720 / w).toFixed(4), taches: (0.035 * 720 / w).toFixed(4),
+      // Style « carte de nuit » : un seul tracé des terres, des courbes de niveau le long des côtes (traits concentriques)
+      terre: pays.map(function (c) { return c.d; }).join(''),
+      anneaux: (function () { var st = w * 0.0065, lw = w * 0.0011, out = []; for (var k = 7; k >= 1; k--) { out.push({ sw: f2(2 * k * st), c: 'dv-an-l', o: (0.55 - k * 0.055).toFixed(2) }); out.push({ sw: f2(2 * k * st - lw * 2), c: 'dv-an-f', o: '1' }); } return out; })(),
+      topo: (0.012 * 720 / w).toFixed(4), lueur: f2(r * 0.22),
       grille: dvGrille(x0, y0, w, h).map(function (l) { return { d: l }; }),
       liens: pts.filter(function (p) { return !p.loin && Math.hypot(p.x - p.px, p.y + PIN - p.py) > r * 0.4; }).map(function (p) { return { x1: f2(p.px), y1: f2(p.py), x2: f2(p.x), y2: f2(p.y + PIN), rr: f2(r * 0.14) }; }),
       clubs: pts.map(function (p) {
         var num = p.n.join('·'), nw = r * (0.62 + 0.42 * num.length);
         var logo = LOGOS[p.k] || '';
         return { tr: 'translate(' + f2(p.x) + ' ' + f2(p.y) + ')', r: f2(r), sigle: p.sigle, fs: f2(r * (p.sigle.length > 3 ? 0.42 : 0.52)), sy: f2(r * 0.18),
-          logo: logo, lx: f2(-r * 1.25), ly0: f2(-r * 1.3), lw: f2(r * 2.5), boule: logo ? 'dv-boule is-cache' : 'dv-boule', br: f2(r * 0.8),
-          aig1: f2(r * (logo ? 1.05 : 0.7)), aig2: f2(PIN), aigw: f2(r * 0.09), ombx: f2(r * 0.32), omby: f2(PIN + r * 0.05), ombrx: f2(r * 0.5), ombry: f2(r * 0.14),
+          logo: logo, lx: f2(-r * 0.78), ly0: f2(-r * 0.78), lw: f2(r * 1.56), disque: logo ? 'dv-disque' : 'dv-disque is-cache', dr: f2(r * 1.0), pr: f2(r * 0.2), boule: logo ? 'dv-boule is-cache' : 'dv-boule', br: f2(r * 0.8),
+          aig1: f2(r * (logo ? 1.0 : 0.8)), aig2: f2(PIN), aigw: f2(r * 0.09), ombx: f2(r * 0.32), omby: f2(PIN + r * 0.05), ombrx: f2(r * 0.5), ombry: f2(r * 0.14),
           num: num, nx: f2(-r * 1.15 - nw / 2), ny: f2(-r * 1.3), nw: f2(nw), nh: f2(r * 0.85), ntx: f2(-r * 1.15), nty: f2(-r * 0.86), nfs: f2(r * 0.58),
-          nom: p.nom, ly: f2(PIN + r * 0.75), lfs: f2(r * 0.62), ville: p.loin ? '→ ' + p.ville : '', vy: f2(PIN + r * 1.35), vfs: f2(r * 0.48), cls: p.loin ? 'dv-club is-loin' : 'dv-club', aria: p.n.join(' et ') + ' : ' + p.nom + ' (' + p.ville + ')' };
+          nom: p.nom, ly: f2(PIN + r * 0.75), lfs: f2(r * 0.54), ville: p.loin ? '→ ' + p.ville : '', vy: f2(PIN + r * 1.35), vfs: f2(r * 0.48), cls: p.loin ? 'dv-club is-loin' : 'dv-club', aria: p.n.join(' et ') + ' : ' + p.nom + ' (' + p.ville + ')' };
       }),
       etapes: j.clubs.map(function (k, i) { return (i + 1) + '. ' + C[k][0]; }).join(' · ')
     };

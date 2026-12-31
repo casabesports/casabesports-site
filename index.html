@@ -5662,25 +5662,29 @@ img, video, canvas, svg { max-width: 100%; }
 /* ----- Devine le joueur : le parcours sur la carte, coloris BE+ (bleu nuit, or) ----- */
 .dv-tete { display: flex; align-items: baseline; justify-content: space-between; gap: .8rem; flex-wrap: wrap; max-width: 720px; }
 .dv-etapes { font: 800 12px/1 var(--bn-font, sans-serif); text-transform: uppercase; letter-spacing: .1em; color: var(--gold-text, #9a6c12); }
-.dv-carte { position: relative; margin: 0; max-width: 720px; aspect-ratio: 1.12; background: #dde5e6; border: 1px solid #3b2a1c; box-shadow: 0 18px 40px -22px rgba(27,18,10,.8); overflow: hidden; }
+.dv-carte { position: relative; margin: 0; max-width: 720px; aspect-ratio: 1.12; background: #071426; border: 0; box-shadow: 0 18px 40px -22px rgba(3,11,22,.9); overflow: hidden; }
 .dv-svg { display: block; width: 100%; height: 100%; }
-.dv-mer { fill: #dde5e6; }
-.dv-grille path { fill: none; stroke: #5a4632; stroke-opacity: .28; stroke-width: .7px; stroke-dasharray: 3 3; }
-.dv-terre path { fill: #a88d6e; stroke: #3a2919; stroke-width: .9px; stroke-linejoin: round; }
-.dv-papier { pointer-events: none; mix-blend-mode: multiply; }
+.dv-mer { fill: #071426; }
+.dv-grille path { fill: none; stroke: #2a4d7c; stroke-opacity: .35; stroke-width: .6px; }
+.dv-terre { fill: #12284a; }
+.dv-anneaux path { fill: none; stroke-linejoin: round; } .dv-an-l { stroke: #4f80c4; } .dv-an-f { stroke: #12284a; }
+.dv-topo { fill: #fff; opacity: .45; pointer-events: none; }
+.dv-cote { fill: none; stroke: #7fb0f0; stroke-width: 1px; stroke-opacity: .85; stroke-linejoin: round; }
 .dv-vig { fill: url(#dv-vignette); pointer-events: none; }
-.dv-route { fill: none; stroke: #8e2318; stroke-linecap: round; stroke-linejoin: round; opacity: .8; }
-.dv-lien line { stroke: #3e2c1d; stroke-width: 1.1px; stroke-dasharray: 2 2; } .dv-lien circle { fill: #8e2318; }
-.dv-omb { fill: #1b120a; opacity: .35; }
-.dv-aig { stroke: #9a9a9a; stroke-linecap: round; }
-.dv-boule.is-cache { display: none; }
-.dv-sig { fill: #fff; font-family: var(--bn-font, sans-serif); font-weight: 800; letter-spacing: .02em; }
-.dv-num { fill: #f6efe0; stroke: #8e2318; stroke-width: 1.2px; vector-effect: non-scaling-stroke; }
-.dv-numt { fill: #8e2318; font-family: var(--bn-font, sans-serif); font-weight: 800; dominant-baseline: middle; }
-.dv-nom { fill: #24170d; font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-weight: 700; letter-spacing: .01em; paint-order: stroke; stroke: #efe7d6; stroke-width: 3px; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-.dv-ville { fill: #8e2318; font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-weight: 700; paint-order: stroke; stroke: #efe7d6; stroke-width: 3px; vector-effect: non-scaling-stroke; }
-.dv-sceau { position: absolute; right: .7rem; bottom: .55rem; font: 800 18px/1 var(--bn-font, sans-serif); color: #10283a; opacity: .85; pointer-events: none; } .dv-sceau em { font-style: normal; color: #b8860b; }
-.dv-attente { position: absolute; inset: 0; display: grid; place-items: center; padding: 1.2rem; text-align: center; color: #3e2c1d; font-size: 14px; line-height: 1.5; }
+.dv-route { fill: none; stroke: #f5a24b; stroke-linecap: round; stroke-linejoin: round; }
+.dv-lien line { stroke: #f5c48a; stroke-width: 1px; stroke-opacity: .8; } .dv-lien circle { fill: #ffd29a; }
+.dv-point { fill: #ffd6a0; }
+.dv-aig { stroke: #f5a24b; stroke-linecap: round; stroke-opacity: .9; }
+.dv-boule circle { stroke: #f2b33d; stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
+.dv-boule.is-cache, .dv-disque.is-cache { display: none; }
+.dv-disque { fill: #f4f6fa; stroke: #f5a24b; stroke-width: 2px; vector-effect: non-scaling-stroke; }
+.dv-sig { fill: #f2b33d; font-family: var(--bn-font, sans-serif); font-weight: 800; letter-spacing: .02em; }
+.dv-num { fill: #f5a24b; stroke: #071426; stroke-width: 1.2px; vector-effect: non-scaling-stroke; }
+.dv-numt { fill: #071426; font-family: var(--bn-font, sans-serif); font-weight: 800; dominant-baseline: middle; }
+.dv-nom { fill: #eef3fb; font-family: var(--bn-font, 'League Spartan', sans-serif); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; paint-order: stroke; stroke: #071426; stroke-width: 3.5px; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.dv-ville { fill: #f5a24b; font-family: var(--bn-font, 'League Spartan', sans-serif); font-weight: 700; paint-order: stroke; stroke: #071426; stroke-width: 3px; vector-effect: non-scaling-stroke; }
+.dv-sceau { position: absolute; right: .7rem; bottom: .55rem; font: 800 18px/1 var(--bn-font, sans-serif); color: #fff; opacity: .85; pointer-events: none; } .dv-sceau em { font-style: normal; color: #f2b33d; }
+.dv-attente { position: absolute; inset: 0; display: grid; place-items: center; padding: 1.2rem; text-align: center; color: #cfe0f5; font-size: 14px; line-height: 1.5; }
 .dv-indices { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; max-width: 720px; margin: .6rem 0 0; padding: 0; }
 .dv-indices li { display: flex; flex-direction: column; gap: .25rem; min-width: 0; padding: .55rem .6rem; background: var(--surface-2); border-top: 3px solid var(--line-2); }
 .dv-indices small { font: 800 10.5px/1 var(--bn-font, sans-serif); text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
@@ -8935,26 +8939,28 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
               <sc-if value="{{jx.devine.hasCarte}}" hint-placeholder-val="{{ false }}">
                 <svg class="dv-svg" viewBox="{{jx.devine.carte.vb}}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="{{jx.devine.aria}}">
                   <defs>
-                    <filter id="dv-grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="{{jx.devine.carte.grain}}" numOctaves="2" seed="7"></feTurbulence><feColorMatrix type="matrix" values="0 0 0 0 .2  0 0 0 0 .15  0 0 0 0 .1  0 0 0 .55 -.12"></feColorMatrix></filter>
-                    <filter id="dv-taches" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="{{jx.devine.carte.taches}}" numOctaves="3" seed="3"></feTurbulence><feColorMatrix type="matrix" values="0 0 0 0 .42  0 0 0 0 .3  0 0 0 0 .18  0 0 0 .7 -.25"></feColorMatrix></filter>
-                    <radialGradient id="dv-vignette" cx="50%" cy="45%" r="75%"><stop offset="55%" stop-color="#1b120a" stop-opacity="0"></stop><stop offset="100%" stop-color="#1b120a" stop-opacity=".55"></stop></radialGradient>
-                    <radialGradient id="dv-bille" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#ff9a85"></stop><stop offset="45%" stop-color="#d9412b"></stop><stop offset="100%" stop-color="#7d1a0f"></stop></radialGradient>
-                    <filter id="dv-ombre" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="0.6" stdDeviation="0.9" flood-color="#1b120a" flood-opacity=".55"></feDropShadow></filter>
-                    <filter id="dv-flou"><feGaussianBlur stdDeviation="1.2"></feGaussianBlur></filter>
+                    <clipPath id="dv-clip-terre"><path d="{{jx.devine.carte.terre}}"></path></clipPath>
+                    <filter id="dv-topo" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="{{jx.devine.carte.topo}}" numOctaves="3" seed="11"></feTurbulence><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.4 0 0 0 -.2"></feColorMatrix><feComponentTransfer><feFuncA type="discrete" tableValues="0 .9 0 0 .9 0 0 .9 0 0 .9 0 0 .9 0 0 .9 0 0 .9 0 0 .9 0"></feFuncA></feComponentTransfer><feMorphology operator="erode" radius=".6"></feMorphology><feFlood flood-color="#5d8fd6"></feFlood><feComposite in2="SourceGraphic" operator="in"></feComposite></filter>
+                    <filter id="dv-lueur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="{{jx.devine.carte.lueur}}" result="b"></feGaussianBlur><feMerge><feMergeNode in="b"></feMergeNode><feMergeNode in="SourceGraphic"></feMergeNode></feMerge></filter>
+                    <radialGradient id="dv-vignette" cx="50%" cy="45%" r="75%"><stop offset="55%" stop-color="#030b16" stop-opacity="0"></stop><stop offset="100%" stop-color="#030b16" stop-opacity=".65"></stop></radialGradient>
+                    <radialGradient id="dv-bille" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#1f4470"></stop><stop offset="100%" stop-color="#0a1c33"></stop></radialGradient>
+                    <filter id="dv-ombre" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="0.5" stdDeviation="0.9" flood-color="#000" flood-opacity=".6"></feDropShadow></filter>
                   </defs>
                   <rect class="dv-mer" x="{{jx.devine.carte.x0}}" y="{{jx.devine.carte.y0}}" width="{{jx.devine.carte.w}}" height="{{jx.devine.carte.h}}"></rect>
                   <g class="dv-grille"><sc-for list="{{jx.devine.carte.grille}}" as="g" hint-placeholder-count="2"><path d="{{g.d}}" vector-effect="non-scaling-stroke"></path></sc-for></g>
-                  <g class="dv-terre"><sc-for list="{{jx.devine.carte.pays}}" as="p" hint-placeholder-count="3"><path d="{{p.d}}" vector-effect="non-scaling-stroke"></path></sc-for></g>
-                  <rect class="dv-papier" filter="url(#dv-taches)" x="{{jx.devine.carte.x0}}" y="{{jx.devine.carte.y0}}" width="{{jx.devine.carte.w}}" height="{{jx.devine.carte.h}}"></rect>
-                  <rect class="dv-papier" filter="url(#dv-grain)" x="{{jx.devine.carte.x0}}" y="{{jx.devine.carte.y0}}" width="{{jx.devine.carte.w}}" height="{{jx.devine.carte.h}}"></rect>
-                  <polyline class="dv-route" points="{{jx.devine.carte.route}}" stroke-width="{{jx.devine.carte.sw}}" stroke-dasharray="{{jx.devine.carte.dash}}"></polyline>
+                  <path class="dv-terre" d="{{jx.devine.carte.terre}}"></path>
+                  <g class="dv-anneaux" clip-path="url(#dv-clip-terre)"><sc-for list="{{jx.devine.carte.anneaux}}" as="a" hint-placeholder-count="2"><path class="{{a.c}}" d="{{jx.devine.carte.terre}}" stroke-width="{{a.sw}}" stroke-opacity="{{a.o}}"></path></sc-for></g>
+                  <rect class="dv-topo" clip-path="url(#dv-clip-terre)" filter="url(#dv-topo)" x="{{jx.devine.carte.x0}}" y="{{jx.devine.carte.y0}}" width="{{jx.devine.carte.w}}" height="{{jx.devine.carte.h}}"></rect>
+                  <path class="dv-cote" d="{{jx.devine.carte.terre}}" vector-effect="non-scaling-stroke"></path>
+                  <polyline class="dv-route" points="{{jx.devine.carte.route}}" stroke-width="{{jx.devine.carte.sw}}" filter="url(#dv-lueur)"></polyline>
                   <sc-for list="{{jx.devine.carte.liens}}" as="l" hint-placeholder-count="1"><g class="dv-lien"><line x1="{{l.x1}}" y1="{{l.y1}}" x2="{{l.x2}}" y2="{{l.y2}}" vector-effect="non-scaling-stroke"></line><circle cx="{{l.x1}}" cy="{{l.y1}}" r="{{l.rr}}"></circle></g></sc-for>
                   <sc-for list="{{jx.devine.carte.clubs}}" as="b" hint-placeholder-count="3">
                     <g class="{{b.cls}}" transform="{{b.tr}}" aria-label="{{b.aria}}">
-                      <ellipse class="dv-omb" cx="{{b.ombx}}" cy="{{b.omby}}" rx="{{b.ombrx}}" ry="{{b.ombry}}" filter="url(#dv-flou)"></ellipse>
+                      <circle class="dv-point" cx="0" cy="{{b.aig2}}" r="{{b.pr}}" filter="url(#dv-lueur)"></circle>
                       <line class="dv-aig" x1="0" y1="{{b.aig1}}" x2="0" y2="{{b.aig2}}" stroke-width="{{b.aigw}}"></line>
                       <g class="{{b.boule}}"><circle r="{{b.br}}" fill="url(#dv-bille)" filter="url(#dv-ombre)"></circle><text class="dv-sig" y="{{b.sy}}" font-size="{{b.fs}}" text-anchor="middle">{{b.sigle}}</text></g>
-                      <image class="dv-logo" href="{{b.logo}}" x="{{b.lx}}" y="{{b.ly0}}" width="{{b.lw}}" height="{{b.lw}}" preserveAspectRatio="xMidYMid meet" filter="url(#dv-ombre)"></image>
+                      <circle class="{{b.disque}}" r="{{b.dr}}" filter="url(#dv-ombre)"></circle>
+                      <image class="dv-logo" href="{{b.logo}}" x="{{b.lx}}" y="{{b.ly0}}" width="{{b.lw}}" height="{{b.lw}}" preserveAspectRatio="xMidYMid meet"></image>
                       <rect class="dv-num" x="{{b.nx}}" y="{{b.ny}}" width="{{b.nw}}" height="{{b.nh}}" rx="{{b.nh}}"></rect>
                       <text class="dv-numt" x="{{b.ntx}}" y="{{b.nty}}" font-size="{{b.nfs}}" text-anchor="middle">{{b.num}}</text>
                       <text class="dv-nom" y="{{b.ly}}" font-size="{{b.lfs}}" text-anchor="middle">{{b.nom}}</text>
