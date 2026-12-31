@@ -6,7 +6,8 @@
  * - Apparaît toute seule du 1er au 31 janvier 2027 inclus (heure de Paris), puis disparaît sans rien toucher.
  * - Deux variantes : « a » (triptyque, scènes en alternance sur téléphone) et « b » (affiche : le décollage et la vue du hublot
  *   visibles ensemble, aussi sur téléphone). La variante en ligne se choisit avec VARIANTE ci-dessous.
- * - Essai avant la date : ?deco=janvier (variante choisie), ?deco=a ou ?deco=b (?deco=hublot ou ?deco=decollage : une seule scène).
+ *   Variante « c » : Grand Prix BE+ (3 scènes de Formule 1 habillées BE+ et partenaires, marques d'origine effacées).
+ * - Essai avant la date : ?deco=janvier (variante choisie), ?deco=a, ?deco=b ou ?deco=c (?deco=hublot ou ?deco=decollage : une seule scène).
  * - Reste visible tout le mois : pas de bouton pour la masquer.
  * - Images légères dans le dépôt (assets/deco/janvier-2027/), rien n'est lu chez Supabase.
  * - Angles droits partout, thème BE+ bleu nuit et or, League Spartan et Cormorant Garamond italique.
@@ -25,7 +26,7 @@
   function essai() { try { return (new URLSearchParams(location.search).get('deco') || '').toLowerCase(); } catch (e) { return ''; } }
   function active() {
     var e = essai();
-    if (/^(janvier|a|b|hublot|decollage)$/.test(e)) return true;
+    if (/^(janvier|a|b|c|hublot|decollage)$/.test(e)) return true;
     var j = jourParis();
     return j >= DEBUT && j <= FIN;
   }
@@ -139,6 +140,63 @@
         '<button type="button" class="dj-btn" data-aller="live">Voir les matchs à venir</button>' +
       '</div>' +
     '</section>';
+  }
+
+  // Variante C « Grand Prix BE+ » : cockpit sous la pluie, monoplace dans la fumée, arrêt au stand
+  var SPONSORS = ['Rocher', 'BE+ Nachos', 'SAMSIC', 'Thearena'];
+  function bandeSponsors(cls) {
+    var t = SPONSORS.concat(['BE+']).map(function (n) { return '<span>' + n + '</span>'; }).join('<i>·</i>');
+    return '<span class="' + cls + '"><span class="djc-defile">' + t + '<i>·</i>' + t + '<i>·</i></span></span>';
+  }
+  function htmlC() {
+    var cockpit = '<figure class="djc-s djc-cockpit">' +
+      '<div class="djc-z"><img src="' + DOSSIER + 'f1-cockpit.jpg" alt="Vue depuis le cockpit d’une monoplace sous la pluie, derrière deux voitures" width="736" height="1308" decoding="async">' +
+      '<span class="djc-feu" style="left:24.2%;top:40.1%"></span><span class="djc-feu" style="left:61.1%;top:39.1%;animation-delay:.4s"></span>' +
+      '<span class="djc-o djc-halo">BE<b>+</b></span>' +
+      bandeSponsors('djc-o djc-portique') +
+      '<span class="djc-o djc-pano">BE<b>+</b></span>' +
+      bandeSponsors('djc-o djc-mur') +
+      '<span class="djc-o djc-aileron">Rocher</span>' +
+      '<span class="djc-nezfond" aria-hidden="true"></span><span class="djc-o djc-nez djc-nez-g">BE+</span><span class="djc-o djc-nez djc-nez-d">Nachos</span>' +
+      '<span class="djc-o djc-marque">BE+</span>' +
+      '<span class="djc-o djc-ecran"><span><i>Tour</i><b>01/12</b><em>Janvier</em></span><strong>27</strong><span><i>km/h</i><b class="djc-vit">218</b><em>Cap 2027</em></span></span>' +
+      '</div><span class="djc-pluie" aria-hidden="true"></span><span class="djc-pluie djc-pluie-2" aria-hidden="true"></span>' +
+      '<figcaption class="djc-leg">Sous la pluie<b>Tenir le cap</b></figcaption></figure>';
+    var fumee = '<figure class="djc-s djc-fumee">' +
+      '<div class="djc-z"><img src="' + DOSSIER + 'f1-fumee.jpg" alt="Une monoplace rouge vue du dessus, dans un nuage de fumée rouge" width="736" height="1302" decoding="async">' +
+      '<span class="djc-o djc-capot">BE<b>+</b></span>' +
+      '<span class="djc-o djc-pile"><b class="djc-num">27</b><b class="djc-be">BE+</b><span>Rocher</span><span>SAMSIC</span><span>Thearena</span><span>Nachos</span></span>' +
+      '</div><span class="djc-nuage djc-n1"></span><span class="djc-nuage djc-n2"></span><span class="djc-nuage djc-n3"></span>' +
+      '<figcaption class="djc-leg">Plein gaz<b>Que vos rêves se réalisent</b></figcaption></figure>';
+    var stand = '<figure class="djc-s djc-stand">' +
+      '<div class="djc-z"><img src="' + DOSSIER + 'f1-stand.jpg" alt="Arrêt au stand vu du dessus : la monoplace entourée de ses mécaniciens" width="720" height="1280" decoding="async">' +
+      '<span class="djc-box"></span>' +
+      '<span class="djc-o djc-aile">BE<b>+</b></span>' +
+      '<span class="djc-o djc-fleche">Rocher · SAMSIC</span>' +
+      '<span class="djc-o djc-cap">Thearena</span>' +
+      '<span class="djc-o djc-avant">BE+ Nachos</span>' +
+      '</div><span class="djc-chrono"><i>Arrêt au stand</i><b class="djc-t">0,00</b><em>secondes</em></span>' +
+      '<figcaption class="djc-leg">Toute l’équipe<b>Prête pour 2027</b></figcaption></figure>';
+    return '<section class="dj27 djc" aria-label="Bonne année 2027 : Grand Prix BE+">' +
+      '<div class="djc-scenes">' + cockpit + fumee + stand + '</div>' +
+      '<div class="djc-bas">' +
+        '<div class="djc-mot"><span class="dj-sur">Janvier 2027 · Grand Prix BE+</span><h2>Bonne année 2027</h2><p class="dj-voeu">Que vos rêves se réalisent.</p></div>' +
+        '<div class="djc-part"><span class="djc-pk">Avec nos partenaires</span>' + bandeSponsors('djc-ruban') + '</div>' +
+        '<button type="button" class="dj-btn" data-aller="live">Voir les matchs à venir</button>' +
+        '<span class="dj-pts" role="tablist" aria-label="Choisir la scène"><button type="button" role="tab" aria-selected="true" aria-label="Le cockpit" data-i="0"></button><button type="button" role="tab" aria-selected="false" aria-label="La fumée" data-i="1"></button><button type="button" role="tab" aria-selected="false" aria-label="L’arrêt au stand" data-i="2"></button></span>' +
+      '</div></section>';
+  }
+  // Chrono de l'arrêt au stand et vitesse du cockpit
+  function chronos(sec) {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { var t0 = sec.querySelector('.djc-t'); if (t0) t0.textContent = '1,98'; return; }
+    var t = sec.querySelector('.djc-t'), v = sec.querySelector('.djc-vit'), debut = performance.now();
+    (function boucle(now) {
+      if (!sec.isConnected) return;
+      var c = ((now - debut) / 1000) % 5; // 2 s de chrono, 3 s d'arrêt sur le temps
+      if (t) t.textContent = (Math.min(c, 1.98)).toFixed(2).replace('.', ',');
+      if (v) { var k = ((now - debut) / 1000) % 6; v.textContent = String(Math.round(k < 4 ? 118 + k * 47 : 306 - (k - 4) * 94)); }
+      requestAnimationFrame(boucle);
+    })(debut);
   }
 
   var CSS = [
@@ -274,6 +332,65 @@
     ' .djb-mot{padding-left:2.5rem}.djb .dj-btn{margin-left:2.5rem}',
     ' .djb-mot h2{font-size:clamp(2.4rem,3.4vw,3.4rem)}',
     '}',
+    /* — variante C : Grand Prix BE+ — */
+    '.djc{grid-template-columns:minmax(0,1fr)}.djc>*,.djc-part{min-width:0}',
+    '.djc-scenes{position:relative;aspect-ratio:9/16;overflow:hidden;background:#000}',
+    '.djc-s{position:absolute;inset:0;margin:0;overflow:hidden;container-type:inline-size;opacity:0;transition:opacity 1.2s ease}',
+    '.djc[data-vue="0"] .djc-cockpit,.djc[data-vue="1"] .djc-fumee,.djc[data-vue="2"] .djc-stand{opacity:1}',
+    '.djc-z{position:absolute;inset:0}.djc-z>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}',
+    '.djc-o{position:absolute;display:flex;align-items:center;justify-content:center;white-space:nowrap;font-weight:800;letter-spacing:.04em;text-transform:uppercase;line-height:1}',
+    '.djc-o b{color:var(--or);font-weight:800}',
+    '.djc-cockpit .djc-z{animation:djTremble .5s steps(2) infinite}',
+    '.djc-halo{left:39%;top:2.2%;width:21.5%;height:11%;font-size:7.4cqw;color:#fff;background:linear-gradient(180deg,#0b1016,#141b24);box-shadow:0 0 3cqw 1.5cqw #0b1016;text-shadow:0 0 1.2cqw rgba(255,255,255,.35)}',
+    '.djc-nezfond{position:absolute;left:23%;top:46.2%;width:52.6%;height:7.4%;background:linear-gradient(180deg,#151c2a,#0e1420);box-shadow:0 0 2.4cqw 1.2cqw #111827}',
+    '.djc-portique{left:23.4%;top:28.6%;width:48.6%;height:3.8%;background:#0c2033;border-top:2px solid var(--or);border-bottom:2px solid var(--or);overflow:hidden;justify-content:flex-start;font-size:2.2cqw;color:#ffd98a}',
+    '.djc-mur{left:66.8%;top:35.6%;width:33.2%;height:5.4%;background:#0c2033;border-top:2px solid var(--or);overflow:hidden;justify-content:flex-start;font-size:2.6cqw;color:#fff;transform:perspective(40cqw) rotateY(-28deg);transform-origin:0 50%}',
+    '.djc-defile{display:inline-flex;align-items:center;gap:2cqw;padding-left:2cqw;animation:djDefile 14s linear infinite}.djc-defile i{font-style:normal;color:var(--or)}',
+    '.djc-pano{left:82%;top:25.2%;width:14%;height:5.2%;background:#0c2033;border:1px solid var(--or);font-size:4.4cqw;color:#fff}',
+    '.djc-aileron{left:18.5%;top:36.6%;width:12.6%;height:1.8%;font-size:1.7cqw;color:#fff;letter-spacing:.12em;background:rgba(10,14,20,.85)}',
+    '.djc-nez{top:47.6%;height:4.4%;font-size:6.4cqw;letter-spacing:.1em;color:var(--or);opacity:.92;text-shadow:0 .3cqw 0 rgba(0,0,0,.4);transform:perspective(30cqw) rotateX(38deg)}',
+    '.djc-nez-g{left:24%;width:22%;justify-content:flex-end}.djc-nez-d{left:52%;width:24%;justify-content:flex-start;color:#fff}',
+    '.djc-marque{left:42%;top:57.8%;width:16%;height:1.9%;font-size:2.2cqw;letter-spacing:.3em;color:#fff}',
+    '.djc-ecran{left:35.6%;top:60.1%;width:28%;height:8.4%;background:#06121d;border:1px solid rgba(120,190,255,.35);justify-content:space-between;padding:0 1.2cqw;font-weight:600;text-transform:none;letter-spacing:0;color:#e8f4ff;box-shadow:0 0 2cqw rgba(80,160,255,.25)}',
+    '.djc-ecran>span{display:flex;flex-direction:column;gap:.4cqw;font-size:1.9cqw}.djc-ecran i{font-style:normal;font-size:1.3cqw;color:#8fb8d8;text-transform:uppercase}.djc-ecran em{font-style:normal;font-size:1.2cqw;color:#5fe08a}',
+    '.djc-ecran>span:last-child{text-align:right;align-items:flex-end}.djc-ecran strong{font-size:6cqw;font-weight:800;color:#fff}',
+    '.djc-feu{position:absolute;width:5%;aspect-ratio:1;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(255,80,60,1),rgba(255,40,30,.35) 35%,transparent 70%);mix-blend-mode:screen;animation:djFeuArr .8s ease-in-out infinite}',
+    '.djc-pluie{position:absolute;inset:-10%;background:repeating-linear-gradient(100deg,transparent 0 9px,rgba(220,235,255,.16) 9px 10px,transparent 10px 23px);background-size:120px 120px;animation:djPluie .45s linear infinite;pointer-events:none;mix-blend-mode:screen}',
+    '.djc-pluie-2{background:repeating-linear-gradient(104deg,transparent 0 15px,rgba(220,235,255,.1) 15px 16px,transparent 16px 37px);background-size:160px 160px;animation-duration:.7s}',
+    '.djc-fumee .djc-z{animation:djApproche 12s ease-in-out infinite alternate;transform-origin:51% 60%}',
+    '.djc-capot{left:48.6%;top:22.6%;width:6%;height:3.4%;font-size:2.6cqw;color:#fff}',
+    '.djc-pile{left:47%;top:66.4%;width:7.6%;height:14.8%;flex-direction:column;justify-content:flex-start;gap:.7cqw;padding-top:.3cqw;background:#c40f1f;font-size:1.25cqw;color:#fff;letter-spacing:.02em}',
+    '.djc-num{display:block;width:84%;padding:.4cqw 0;background:#fff;color:#111!important;font-size:2.6cqw;text-align:center}.djc-be{font-size:2.4cqw}',
+    '.djc-nuage{position:absolute;width:60%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(230,20,50,.55),rgba(200,10,40,.2) 45%,transparent 70%);filter:blur(10px);mix-blend-mode:screen;animation:djNuageMonte 9s ease-out infinite;pointer-events:none}',
+    '.djc-n1{left:5%;top:30%}.djc-n2{left:40%;top:18%;animation-delay:3s}.djc-n3{left:22%;top:42%;animation-delay:6s}',
+    '.djc-box{position:absolute;left:29.6%;top:30.4%;width:41%;height:45.6%;border:2px solid rgba(242,179,61,.9);box-shadow:0 0 2.4cqw rgba(242,179,61,.5);animation:djBox 2s ease-in-out infinite}',
+    '.djc-aile{left:35%;top:27.4%;width:30%;height:7%;font-size:8cqw;color:#fff;background:#0c2033}',
+    '.djc-fleche{left:47.6%;top:31.5%;width:5.4%;height:20.5%;writing-mode:vertical-rl;font-size:1.7cqw;color:var(--or);background:#0c2033;letter-spacing:.14em}',
+    '.djc-cap{left:46.6%;top:58%;width:7.4%;height:11.5%;writing-mode:vertical-rl;font-size:2cqw;color:#fff;background:#0c2033;letter-spacing:.12em}',
+    '.djc-avant{left:41%;top:75.4%;width:19%;height:3.2%;font-size:2.6cqw;color:#fff;background:#0c2033;border-bottom:2px solid var(--or)}',
+    '.djc-chrono{position:absolute;left:5cqw;top:5cqw;display:flex;flex-direction:column;padding:2cqw 3cqw;background:rgba(12,26,44,.72);border:1px solid rgba(242,179,61,.7);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}',
+    '.djc-chrono i{font-style:normal;font-size:2.6cqw;letter-spacing:.2em;text-transform:uppercase;color:var(--or)}.djc-chrono b{font-size:11cqw;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}.djc-chrono em{font-style:normal;font-size:2.4cqw;color:rgba(255,255,255,.7)}',
+    '.djc-leg{position:absolute;left:0;right:0;bottom:0;padding:16cqw 6cqw 6cqw;display:flex;flex-direction:column;background:linear-gradient(0deg,rgba(8,18,30,.85),transparent);font-size:3.2cqw;letter-spacing:.24em;text-transform:uppercase;color:var(--or);font-weight:600}',
+    '.djc-leg b{margin-top:1cqw;font:italic 600 8cqw/1.02 "Cormorant Garamond",Georgia,serif;letter-spacing:0;text-transform:none;color:#fff}',
+    '.djc-bas{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:.8rem;padding:1.3rem 1.2rem 1.4rem;border-top:2px solid var(--or)}',
+    '.djc-mot h2{margin:.3rem 0 0;font:800 clamp(1.9rem,6vw,3rem)/.95 "League Spartan","Arial Black",sans-serif;text-transform:uppercase;letter-spacing:-.02em;color:#fff}',
+    '.djc-part{width:100%;display:flex;flex-direction:column;gap:.35rem}.djc-pk{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:rgba(255,255,255,.65)}',
+    '.djc-ruban{display:block;width:100%;overflow:hidden;border-top:1px solid rgba(255,255,255,.18);border-bottom:1px solid rgba(255,255,255,.18);padding:.55rem 0;font:800 18px/1 "League Spartan","Arial Black",sans-serif;text-transform:uppercase;letter-spacing:.08em;white-space:nowrap}',
+    '.djc-ruban .djc-defile{gap:1.4rem;padding-left:1.4rem;animation-duration:22s}',
+    '@media (min-width:900px){',
+    ' .djc-scenes{aspect-ratio:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}',
+    ' .djc-s{position:relative;inset:auto;aspect-ratio:9/16;opacity:1!important}',
+    ' .djc-s+.djc-s{border-left:2px solid var(--nuit)}',
+    ' .djc-mot{max-width:24rem}',
+    ' .djc-bas{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr) auto;align-items:center;column-gap:2.5rem;padding:1.6rem 2.2rem}',
+    ' .djc .dj-pts{display:none}',
+    '}',
+    '@keyframes djDefile{to{transform:translateX(-50%)}}',
+    '@keyframes djTremble{0%{transform:translate(0,0)}50%{transform:translate(.15%,-.1%)}100%{transform:translate(-.1%,.12%)}}',
+    '@keyframes djFeuArr{0%,100%{opacity:.6}50%{opacity:1}}',
+    '@keyframes djPluie{to{background-position:-40px 120px}}',
+    '@keyframes djNuageMonte{0%{transform:translateY(10%) scale(.7);opacity:0}25%{opacity:.9}100%{transform:translateY(-40%) scale(1.3);opacity:0}}',
+    '@keyframes djBox{0%,100%{opacity:.55}50%{opacity:1}}',
     '@keyframes djDerive{from{transform:scale(1.04) translate(0,0)}to{transform:scale(1.1) translate(-2%,1%)}}',
     '@keyframes djMonte{from{opacity:0;transform:translate(-50%,2cqw)}to{opacity:1;transform:translate(-50%,0)}}',
     '@keyframes djEntre{to{opacity:1;transform:none}}',
@@ -292,7 +409,7 @@
     '@keyframes djApproche{from{transform:scale(1) translateY(0)}to{transform:scale(1.09) translateY(-1.5%)}}',
     '@keyframes djPhare{0%,100%{opacity:.55}50%{opacity:1}}',
     '@keyframes djPiste{to{background-position:0 64px}}',
-    '@media (prefers-reduced-motion:reduce){.dj27 *,.dj27 *::before,.dj27 *::after{animation:none!important;transition:none!important}.dj-p,.dj-leg,.djb-leg{opacity:1;transform:none}.djb-cit{opacity:1}.dj-barre>span{width:60%}}'
+    '@media (prefers-reduced-motion:reduce){.dj27 *,.dj27 *::before,.dj27 *::after{animation:none!important;transition:none!important}.dj-p,.dj-leg,.djb-leg{opacity:1;transform:none}.djc-pluie,.djc-nuage{display:none}.djb-cit{opacity:1}.dj-barre>span{width:60%}}'
   ].join('\n');
 
   function styles() {
@@ -313,7 +430,8 @@
       if (t.hasAttribute('data-i')) { montrer(sec, Number(t.getAttribute('data-i'))); lancerAlternance(sec); return; }
       aller(t.getAttribute('data-aller'));
     });
-    if (sec.classList.contains('dj-deux')) { montrer(sec, 0); lancerAlternance(sec); }
+    if (sec.classList.contains('dj-deux') || sec.classList.contains('djc')) { montrer(sec, 0); lancerAlternance(sec); }
+    if (sec.classList.contains('djc')) chronos(sec);
   }
 
   // Téléphone : les deux scènes se relaient toutes les 9 secondes (sur ordinateur, elles sont côte à côte)
@@ -323,22 +441,23 @@
     alterne = setInterval(function () {
       if (!sec.isConnected) { clearInterval(alterne); return; }
       if (window.innerWidth >= 900 || document.hidden) return;
-      montrer(sec, sec.getAttribute('data-vue') === '1' ? 0 : 1);
-    }, 9000);
+      var n = sec.querySelectorAll('.dj-pts button').length || 2;
+      montrer(sec, (Number(sec.getAttribute('data-vue')) + 1) % n);
+    }, sec.classList.contains('djc') ? 7000 : 9000);
   }
 
   function remplir() {
     var slots = document.querySelectorAll('.dj27-slot');
     if (!slots.length) return;
     var ok = active();
-    var e = essai(), v = e === 'a' || e === 'b' ? e : VARIANTE;
-    var mode = e === 'hublot' || e === 'decollage' ? e : v === 'b' ? 'affiche' : 'deux';
+    var e = essai(), v = e === 'a' || e === 'b' || e === 'c' ? e : VARIANTE;
+    var mode = e === 'hublot' || e === 'decollage' ? e : v === 'b' ? 'affiche' : v === 'c' ? 'gp' : 'deux';
     for (var i = 0; i < slots.length; i++) {
       var slot = slots[i];
       if (!ok) { if (slot.firstChild) slot.innerHTML = ''; continue; }
       if (slot.querySelector('.dj27')) continue;
       styles();
-      slot.innerHTML = mode === 'affiche' ? htmlB() : html(mode);
+      slot.innerHTML = mode === 'affiche' ? htmlB() : mode === 'gp' ? htmlC() : html(mode);
       brancher(slot.querySelector('.dj27'));
     }
   }
