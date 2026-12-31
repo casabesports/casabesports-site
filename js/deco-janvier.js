@@ -15,7 +15,7 @@
 (function () {
   'use strict';
   var DEBUT = '2027-01-01', FIN = '2027-01-31';
-  var VARIANTE = 'b';
+  var VARIANTE = 'd';
   var DOSSIER = 'assets/deco/janvier-2027/';
   var timer = null, alterne = null;
 
