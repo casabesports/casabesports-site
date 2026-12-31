@@ -2397,6 +2397,7 @@ class Component extends DCLogic {
     if (view === 'product' && !this.prodExists((extra || {}).productId)) { view = 'shop'; extra = {}; }
     // Le maillot patchwork se compose dans l’Atelier patchwork de la boutique (js/patchwork.js), pas sur une fiche produit
     if (view === 'product' && window.CasaPatchwork && (extra || {}).productId === window.CasaPatchwork.ID) { this.openPatchwork(); return; }
+    if (this.state.filOpen) { try { document.documentElement.classList.remove('fil-bloque'); } catch (e) {} }
     if (this.state.listening && !this.state.radioT) this.stopVoix();
     if (view === 'admin') {
       if (this.state.role === 'admin' && window.CasaAdmin) { window.CasaAdmin.open(); return; }
@@ -2409,7 +2410,7 @@ class Component extends DCLogic {
     try { const r = document.documentElement; r.classList.remove('cb-nav'); void r.offsetWidth; r.classList.add('cb-nav'); } catch (e) {}
     const s = this.state;
     const cur = { view: s.view, articleId: s.articleId, videoId: s.videoId, discId: s.discId, clubId: s.clubId, playerId: s.playerId, productId: s.productId };
-    this.setState(Object.assign({ view, hist: s.hist.concat([cur]).slice(-40), espNotifOpen: false, menuOpen: false, moreOpen: false, searchOpen: false, cartOpen: false, matchId: null, readerOpen: false, placeOpen: false, themeMenuOpen: false, customizeOpen: false, workIdx: null, partnerId: null, hdrY: '0', sq: '', lp: {}, summary: false, listening: false, playing: false, reaction: null, formError: '', prodError: '' }, extra || {}));
+    this.setState(Object.assign({ view, hist: s.hist.concat([cur]).slice(-40), espNotifOpen: false, menuOpen: false, moreOpen: false, searchOpen: false, cartOpen: false, filOpen: null, matchId: null, readerOpen: false, placeOpen: false, themeMenuOpen: false, customizeOpen: false, workIdx: null, partnerId: null, hdrY: '0', sq: '', lp: {}, summary: false, listening: false, playing: false, reaction: null, formError: '', prodError: '' }, extra || {}));
     try { window.scrollTo(0, 0); } catch (e) {}
     this.syncRoute(Object.assign({}, s, { view }, extra || {}), false);
   }
@@ -3139,8 +3140,13 @@ class Component extends DCLogic {
     const lpShop = this.loupe('boutique', 'Maillot, sweat, club…');
     let shopProducts = X.products.filter((p) => lpShop.active ? lpShop.match([p.name, p.title, p.club, p.line, p.cat, p.desc]) : shopLineEff === 'Tout' || p.line === lineKey[shopLineEff]);
     shopProducts = shopProducts.slice().sort((a, b) => s.shopSort === 'asc' ? a.price - b.price : s.shopSort === 'desc' ? b.price - a.price : s.shopSort === 'new' ? (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0) : a.pop - b.pop).map(prodV);
-    // « Sur le fil » : les vêtements exposés sur un cordage (js/fil-expo.js), même ordre et même collection que la grille
-    const filExpo = window.CasaFil && s.view === 'shop' ? window.CasaFil.vm(this, shopProducts, (id, done) => { this.go('product', { productId: id, color: 0, size: null, qty: 1, persoName: '', persoNum: '', sizeGuide: false, prodImg: 0 }); this.setState({}, done || null); }, (p) => (p.priceBySize ? 'dès ' : '') + eur0(p.price), !lpShop.active) : { show: false };
+    // « Sur le fil » : les vêtements exposés sur un câble (js/fil-expo.js, photos détourées dans contenus/fil-detoures.js), même ordre et même collection que la grille
+    const filExpo = window.CasaFil && s.view === 'shop' ? window.CasaFil.vm(this, shopProducts, {
+      actif: !lpShop.active, prix: (p) => (p.priceBySize ? 'dès ' : '') + eur0(p.price),
+      ouvrirFiche: (id) => this.go('product', { productId: id, color: 0, size: null, qty: 1, persoName: '', persoNum: '', sizeGuide: false, prodImg: 0 }),
+      ajouter: (p, taille) => { const src = X.products.find((x) => x.id === p.id) || p; this.addLine(src, 0, taille, 1, ''); },
+      collection: () => { this.setState({ shopLine: hasCrea ? 'Créations Casa' : 'Tout' }); setTimeout(() => { try { const g = document.querySelector('.grid4'); if (g) g.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} }, 60); }
+    }) : { show: false, open: false };
     const homeProducts = (['kit-runes', 'tee-viking', 'hoodie-roule', 'kit-nuit'].map((id) => X.products.find((p) => p.id === id)).filter(Boolean).concat(X.products)).filter((p, i, a) => a.indexOf(p) === i).slice(0, 4).map(prodV);
     // L’affiche du Cotentin : chaque collection a son affiche de voyage
     const AS = (id) => (typeof BLOB_FILES !== 'undefined' ? (window.ASSET_DATA[BLOB_FILES[id]] || ('assets/' + (BLOB_FILES[id] || id))) : '/_blob/' + id);
@@ -5579,6 +5585,8 @@ class Component extends DCLogic {
     if (this.state.view !== 'shop') this.go('shop', { shopLine: 'Tout', patch }); else this.setState({ patch, cartOpen: false });
     setTimeout(() => { try { const el = document.getElementById('atelier-patchwork'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} }, 400);
   }
+  filFermer(sansAnim) { if (window.CasaFil) window.CasaFil.fermer(this, sansAnim); }
+  filTourner() { if (window.CasaFil) window.CasaFil.tourner(this); }
   addLine(p, color, size, qty, perso, unit, extra) {
     if (p.disponibilite === 'rupture') {this.say('Ce produit est en rupture de stock.');return;}
     const u = unit ?? (p.priceBySize ? p.priceBySize[Math.max(0, p.sizes.indexOf(size))] : p.price);
