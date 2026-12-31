@@ -19,19 +19,24 @@ window.CasaFil = (function () {
   // Repère : (0, 0) = point où le crochet touche le câble ; la pièce pend dessous.
   function figure(m, K, L, devant, Kref) {
     var W = m.w * K, H = m.h * K, ax = m.nx * W; // ax : axe du crochet dans la pièce
-    var cyPx, hook, bar = '', neck = '', pinces = '', barW = 0;
+    var cyPx, hook, bar = '', neck = '', pinces = [], barW = 0, neckTop = null;
     // Le même cintre pour toutes les pièces : épaisseur fixée par l'échelle (K), pas par la largeur du vêtement
     var t = Math.max(2.2, (Kref || K) * 0.021);
     if (m.bas) {
       // Pantalon : barre de bois au-dessus de la ceinture, deux pinces métalliques sur la ceinture
-      var wy = m.wy * H, xl = m.wl * W, xr = m.wr * W, by = wy - Math.max(7, H * 0.045);
+      // Cintre à pinces : barre de bois juste au-dessus de la ceinture, deux pinces en métal qui mordent le haut de la ceinture
+      var KR = Kref || K, wy = m.wy * H, xl = m.wl * W, xr = m.wr * W, by = wy - KR * 0.036;
       cyPx = by - t / 2;
-      bar = 'M' + r1(xl - t) + ' ' + r1(by) + 'H' + r1(xr + t);
+      bar = 'M' + r1(xl - t * 0.6) + ' ' + r1(by) + 'H' + r1(xr + t * 0.6);
       barW = t;
-      var cw = Math.max(5, W * 0.05), ch = Math.max(9, H * 0.05), px1 = xl + (xr - xl) * 0.1, px2 = xr - (xr - xl) * 0.1;
+      var cw = KR * 0.03, ch = KR * 0.038, px1 = xl + (xr - xl) * 0.12, px2 = xr - (xr - xl) * 0.12;
       pinces = [px1, px2].map(function (x) {
-        return 'M' + r1(x) + ' ' + r1(by) + 'V' + r1(wy - 1) + 'M' + r1(x - cw / 2) + ' ' + r1(wy - 1) + 'h' + r1(cw) + 'v' + r1(ch) + 'h' + r1(-cw) + 'Z';
-      }).join('');
+        var y1 = wy - ch * 0.35; // la pince chevauche le bord de la ceinture
+        return { tige: 'M' + r1(x) + ' ' + r1(by + t * 0.3) + 'V' + r1(y1 + 0.5),
+          corps: 'M' + r1(x - cw / 2) + ' ' + r1(y1) + 'h' + r1(cw) + 'l' + r1(-cw * 0.08) + ' ' + r1(ch) + 'h' + r1(-cw * 0.84) + 'Z',
+          mors: 'M' + r1(x - cw * 0.44) + ' ' + r1(y1 + ch * 0.42) + 'h' + r1(cw * 0.88),
+          rivet: { x: r1(x), y: r1(y1 + ch * 0.2), r: r1(Math.max(0.6, cw * 0.09)) } };
+      });
     } else {
       // Haut : cintre en bois derrière le vêtement ; le centre dépasse de l'encolure quand le col est bas (pk)
       cyPx = m.cy * H;
@@ -41,14 +46,18 @@ window.CasaFil = (function () {
         'Q' + r1(ax + hw * 0.42) + ' ' + r1(y0 + dr * 0.12) + ' ' + r1(ax + hw) + ' ' + r1(y0 + dr);
       barW = t;
       // Tête du cintre : bloc de bois arrondi qui s'affine vers le haut, où entre le crochet
-      neck = 'M' + r1(ax - t * 1.05) + ' ' + r1(y0 + t * 0.55) + 'L' + r1(ax - t * 0.62) + ' ' + r1(y0 - t * 1.25) + 'Q' + r1(ax) + ' ' + r1(y0 - t * 1.75) + ' ' + r1(ax + t * 0.62) + ' ' + r1(y0 - t * 1.25) + 'L' + r1(ax + t * 1.05) + ' ' + r1(y0 + t * 0.55) + 'Z';
+      // Tête du cintre : bloc de bois arrondi. Il dépasse juste derrière le col (haut du col mesuré sur la photo : ty) ;
+      // sous une capuche, il reste caché et seul le crochet sort.
+      var capuche = !devant, nTop = capuche ? y0 - t * 1.4 : Math.min(y0 - t * 1.4, (m.ty || 0) * H - t * 1.05), nBas = Math.max(y0 + t * 0.55, nTop + t * 2.2);
+      neck = 'M' + r1(ax - t * 1.05) + ' ' + r1(nBas) + 'L' + r1(ax - t * 0.66) + ' ' + r1(nTop + t * 0.45) + 'Q' + r1(ax) + ' ' + r1(nTop - t * 0.05) + ' ' + r1(ax + t * 0.66) + ' ' + r1(nTop + t * 0.45) + 'L' + r1(ax + t * 1.05) + ' ' + r1(nBas) + 'Z';
+      neckTop = nTop;
     }
     // Crochet : tige qui monte de la tête du cintre, s'enroule sur le câble (y = cableY) et se termine en pointe
     // Le crochet sort toujours d'au moins L au-dessus du vêtement (sinon une capuche le cache entièrement)
     // Crochet en fil d'acier : la boucle repose SUR le câble (l'intérieur de la boucle touche le câble), pointe légèrement relevée
     var cableY = m.bas ? cyPx - L : -L, r = Math.max(3.6, L * 0.17), hk = Math.max(1.3, L * 0.055);
     var cyc = cableY - hk / 2 - 0.6 + r, x0 = ax - r; // centre de la boucle ; la tige monte à gauche du centre
-    var depart = cyPx - (m.bas ? 0 : t * 1.6);
+    var depart = m.bas ? cyPx : neckTop + t * 0.1;
     hook = 'M' + r1(ax) + ' ' + r1(depart) + 'V' + r1(cyc + r * 1.3) + 'Q' + r1(ax) + ' ' + r1(cyc + r * 0.6) + ' ' + r1(x0) + ' ' + r1(cyc + r * 0.25) +
       'L' + r1(x0 - r * 0) + ' ' + r1(cyc) + 'A' + r1(r) + ' ' + r1(r) + ' 0 0 1 ' + r1(x0 + 2 * r) + ' ' + r1(cyc) +
       'L' + r1(x0 + 2 * r) + ' ' + r1(cyc + r * 0.55) + 'Q' + r1(x0 + 2 * r) + ' ' + r1(cyc + r * 1.05) + ' ' + r1(x0 + r * 2.35) + ' ' + r1(cyc + r * 1.0);
@@ -57,7 +66,7 @@ window.CasaFil = (function () {
     var pad = Math.max(40, L + 20), top = -cableY, bw = W + 2 * pad, bh = H + 2 * pad + L;
     // Bois visible dans l'encolure : le centre du cintre et le départ des épaules passent devant l'intérieur du col
     var encol = '';
-    if (devant && !m.bas) {
+    if (false) {
       var nw = Math.max(t * 2.6, W * 0.11), y0b = cyPx + t / 2, dr2 = Math.max(m.dr * H, m.hw * W * 0.32);
       encol = 'clip-path:inset(' + r1(y0b - t * 1.4 + pad + L) + 'px ' + r1(bw - (ax + nw + pad)) + 'px ' + r1(bh - (y0b + dr2 * 0.2 + pad + L)) + 'px ' + r1(ax - nw + pad) + 'px)';
     }
@@ -67,7 +76,7 @@ window.CasaFil = (function () {
       encol: encol, hasEncol: !!encol,
       vb: r1(-pad) + ' ' + r1(-pad - L) + ' ' + r1(W + 2 * pad) + ' ' + r1(H + 2 * pad + L),
       svgBox: 'left:' + r1(-pad) + 'px;top:' + r1(-pad - L) + 'px;width:' + r1(W + 2 * pad) + 'px;height:' + r1(H + 2 * pad + L) + 'px',
-      hook: hook, hookW: r1(hk), bague: bague, hasBague: !!bague, ombreW: r1(t * 1.05), baseW: r1(t), midW: r1(t * 0.62), hiW2: r1(Math.max(0.6, t * 0.2)), bar: bar, barW: r1(barW), hiW: r1(Math.max(0.7, barW * 0.28)), neck: neck, hasNeck: !!neck, pinces: pinces, hasPinces: !!pinces,
+      hook: hook, hookW: r1(hk), bague: bague, hasBague: !!bague, ombreW: r1(t * 1.05), baseW: r1(t), midW: r1(t * 0.62), hiW2: r1(Math.max(0.6, t * 0.2)), bar: bar, barW: r1(barW), hiW: r1(Math.max(0.7, barW * 0.28)), neck: neck, hasNeck: !!neck, pinces: pinces, hasPinces: pinces.length > 0,
       src: m.src, mask: '-webkit-mask-image:url(' + m.src + ');mask-image:url(' + m.src + ')'
     };
   }
@@ -179,9 +188,12 @@ window.CasaFil = (function () {
       '<path d="M0 10 L20 4 L100 4 L80 10 Z" fill="url(#fsI)"/>' + // intérieur visible par l'ouverture
       '<path d="M20 4 L100 4 L100 6 L20 6 Z" fill="#e9e3d8"/>' + // ourlet de la face arrière
       corde(46, 74, 4, 30));
+    // La pièce tombe dans un cadre coupé net au bord avant de l'ouverture : elle disparaît exactement en entrant, rien ne dépasse
+    var cadre = document.createElement('div'); cadre.className = 'fil-sac-cadre'; cadre.setAttribute('aria-hidden', 'true');
+    cadre.style.height = Math.round(mouth) + 'px'; document.body.appendChild(cadre);
     var clone = img.cloneNode(true); clone.className = 'fil-sac-piece';
     clone.style.cssText = 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px';
-    document.body.appendChild(clone);
+    cadre.appendChild(clone);
     var front = mk('fil-sac', defs.replace(/fs([FGI])/g, 'fs$1b') +
       '<path d="M80 10 L90 18 L90 113 L80 116 Z" fill="#e2dbce"/><path d="M90 18 L100 4 L100 110 L90 113 Z" fill="url(#fsGb)"/>' + // soufflet plié en V
       '<path d="M80 10 L90 18 L100 4" fill="none" stroke="rgba(60,48,34,.18)" stroke-width=".5"/>' +
@@ -203,13 +215,13 @@ window.CasaFil = (function () {
     var chute = clone.animate([
       { transform: 'none' },
       { transform: 'translate(0,-16px) rotate(-1.5deg)', offset: 0.2 },
-      { transform: 'translate(' + r1(tx) + 'px,' + r1(mouth - r.height * sc * 0.6 - r.top) + 'px) scale(' + r1(sc * 100) / 100 + ') rotate(4deg)', offset: 0.72 },
-      { transform: 'translate(' + r1(tx) + 'px,' + r1(mouth + bh * 0.12 - r.top) + 'px) scale(' + r1(sc * 100) / 100 + ') rotate(1deg)' }
+      { transform: 'translate(' + r1(tx) + 'px,' + r1(mouth - r.height * sc * 1.05 - r.top) + 'px) scale(' + r1(sc * 100) / 100 + ') rotate(3deg)', offset: 0.55 },
+      { transform: 'translate(' + r1(tx) + 'px,' + r1(mouth + 4 - r.top) + 'px) scale(' + r1(sc * 100) / 100 + ') rotate(0deg)' }
     ], { duration: 1000, easing: 'cubic-bezier(.45,0,.55,1)', fill: 'forwards' });
     // Arrivée à l'ouverture du sac : la pièce passe derrière la face avant
-    setTimeout(function () { clone.style.zIndex = '52'; }, 700);
+
     chute.finished.then(function () {
-      clone.remove();
+      cadre.remove();
       front.animate([{ transform: 'none' }, { transform: 'scale(1.03,.95)' }, { transform: 'none' }], { duration: 260, easing: 'ease-out' });
       setTimeout(function () {
         var b = document.querySelector('.fil-det-haut .fil-det-b:last-child'), br = b && b.getBoundingClientRect();
@@ -220,7 +232,7 @@ window.CasaFil = (function () {
       }, 650);
     }, fini);
     function fini() {
-      [dosSac, front, clone].forEach(function (el) { if (el && el.parentNode) el.parentNode.removeChild(el); });
+      [dosSac, front, clone, cadre].forEach(function (el) { if (el && el.parentNode) el.parentNode.removeChild(el); });
       img.style.visibility = ''; for (var q2 = 0; q2 < bois.length; q2++) bois[q2].setAttribute('d', avant[q2]); if (enc) enc.style.visibility = '';
       if (img.animate) img.animate([{ opacity: 0, transform: 'translateY(-10px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' });
       enSac = false;
@@ -285,7 +297,7 @@ window.CasaFil = (function () {
           o.ajouter(cur, taille || null);
           // Cintre vide : toujours le même modèle (épaules arrondies, largeur réelle d'un cintre), quelle que soit la pièce
           var mm = app.state.filDos && m.dos ? m.dos : m.face, vide = null;
-          if (!mm.bas) { var std = {}; for (var k in mm) std[k] = mm[k]; std.hw = Math.min(0.46, (Kd * 0.23) / (mm.w * Kd)); std.dr = 0.075; vide = figure(std, Kd, Ld).bar; }
+          if (!mm.bas) { var std = {}; for (var k in mm) std[k] = mm[k]; std.hw = Math.min(0.46, (Kd * 0.23) / (mm.w * Kd)); std.dr = 0.075; std.cy = Math.max(mm.cy, (mm.ty || 0) + 0.012); vide = figure(std, Kd, Ld).bar; }
           dansLeSac(!!app.state.filDos, vide);
         },
         fiche: function () { app.filFermer(true); o.ouvrirFiche(cur.id); },
