@@ -87,9 +87,15 @@ function cbClubDouteux(n) {
 // Nom d'équipe lisible : « AS ISIGNY LE BUAT 1 » ou « as isigny le buat 1 » → « AS Isigny le Buat 1 » (sigles gardés en capitales)
 const CB_SIGLES = /^(AS|US|CS|JS|FC|SC|HB|HBC|BC|RC|CL|AL|ES|SM|ASPTT|ENT|USM|AJ|AC|OC|UL|ASC|CA|SU|AAJ|CHB|UST|VB|EC|SA|OM|PL|AG|ASL|USO|ESM|UC|SCO|CMS|SMV|GCO|CC)$/;
 const CB_NOM_MEMO = new Map();
-function cbNomEquipe(n) {
-  const k = String(n || ''); let r = CB_NOM_MEMO.get(k);
-  if (r === undefined) { r = cbNomEquipe0(k); if (CB_NOM_MEMO.size > 20000) CB_NOM_MEMO.clear(); CB_NOM_MEMO.set(k, r); }
+// Orthographe de la rubrique Clubs pour les équipes reconnues (js/clubs-correspondance.js, table remplie dans more()) :
+// « FC Flers » → « Flers FC », « FC ST LO MANCHE 2 » → « FC Saint-Lô Manche 2 ». sp : discipline de l'équipe (conseillé).
+let CB_NOMS_CLUBS = {};
+function cbNomEquipe(n, sp) {
+  const k = String(n || ''); const ck = (sp || '') + '|' + k; let r = CB_NOM_MEMO.get(ck);
+  if (r === undefined) {
+    const c = (sp && CB_NOMS_CLUBS[sp + '|' + k]) || CB_NOMS_CLUBS['|' + k];
+    r = c || cbNomEquipe0(k); if (CB_NOM_MEMO.size > 20000) CB_NOM_MEMO.clear(); CB_NOM_MEMO.set(ck, r);
+  }
   return r;
 }
 function cbNomEquipe0(n) {
@@ -518,12 +524,16 @@ class Component extends DCLogic {
     const allArts = extra.concat(articles);
     // Clubs supplémentaires : contenus/sport.js
     const SP = (typeof window !== 'undefined' && window.CASA_SPORT) || {};
-    (seulAdmin ? [] : (SP.clubs || [])).forEach((c) => { if (c && c.id && !(c.id in clubAlias) && !clubs.some((x) => x.id === c.id)) clubs.push(C(c.id, c.name, c.sport || 'Football', c.city || '', c.img || null)); });
+    // Correspondance automatique (js/clubs-correspondance.js) : un club importé dont le nom est sensiblement celui d'un club
+    // déjà présent (même discipline) n'est pas ajouté une deuxième fois ; il mène à la fiche existante (comme un alias).
+    const CM = (typeof window !== 'undefined' && window.CasaClubMatch) || null;
+    const dejaLa = (c, sp) => { const hit = CM && CM.trouver(c.name, sp, clubs, { sauf: c.id }); if (hit) { clubAlias[c.id] = hit.id; return true; } return false; };
+    (seulAdmin ? [] : (SP.clubs || [])).forEach((c) => { if (c && c.id && c.name && !(c.id in clubAlias) && !clubs.some((x) => x.id === c.id) && !dejaLa(c, c.sport || 'Football')) clubs.push(C(c.id, c.name, c.sport || 'Football', c.city || '', c.img || null)); });
     // Clubs lus sur les sites des fédérations : contenus/sport-federations.js (ajoutés s'ils ne sont pas déjà dans la liste)
     const AUTO = (typeof window !== 'undefined' && window.CASA_SPORT_AUTO) || {};
     const normN = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
     if (!seulAdmin) Object.keys(AUTO).forEach((sp) => ((AUTO[sp] || {}).clubs || []).forEach((c) => {
-      if (!c || !c.id || (c.id in clubAlias) || clubs.some((x) => x.id === c.id || (x.sport === (c.sport || sp) && normN(x.name) === normN(c.name)))) return;
+      if (!c || !c.id || (c.id in clubAlias) || clubs.some((x) => x.id === c.id || (x.sport === (c.sport || sp) && normN(x.name) === normN(c.name))) || dejaLa(c, c.sport || sp)) return;
       clubs.push(Object.assign(C(c.id, c.name, c.sport || sp, c.city || '', c.img || null), { logo: c.logo || '', niveau: c.niveau || '', fondation: c.fondation || '', stade: c.stade || '', zone: c.zone || '' }));
     }));
     this._d = { articles: allArts, videos, clubs, clubAlias, players, cities, sports };
@@ -611,6 +621,37 @@ class Component extends DCLogic {
     Object.keys(teamClub).forEach((t) => { if (teamClub[t] in clubAlias) { if (clubAlias[teamClub[t]]) teamClub[t] = clubAlias[teamClub[t]]; else delete teamClub[t]; } });
     // une équipe reliée à un club qui n'est plus affiché (supprimé ou caché) n'ouvre plus une fiche au hasard
     { const ids = {}; dClubs.forEach((c) => { ids[c.id] = 1; }); Object.keys(teamClub).forEach((t) => { if (!ids[teamClub[t]]) delete teamClub[t]; }); }
+    // Correspondance automatique des noms (js/clubs-correspondance.js) : chaque équipe des classements, résultats et calendriers
+    // reconnue comme un club de la rubrique Clubs (même discipline) est reliée à sa fiche et affichée avec son orthographe ;
+    // le numéro d'équipe ou la catégorie restent (« Agneaux FC 2 »). Dans le doute (entente, deux clubs possibles), rien ne change.
+    {
+      const CM = (typeof window !== 'undefined' && window.CasaClubMatch) || null, noms = {};
+      if (CM) {
+        const parId = {}; dClubs.forEach((c) => { parId[c.id] = c; });
+        const sd = (x) => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z]/g, '');
+        const compSport = {}; Object.keys(comps).forEach((sp) => (comps[sp] || []).forEach((c) => { if (c && c.id) compSport[c.id] = sp; }));
+        const vus = {};
+        const voir = (team, sp) => {
+          team = String(team || ''); if (!team || !sp || vus[sp + '|' + team]) return; vus[sp + '|' + team] = 1;
+          let c = parId[teamClub[team]];
+          if (!(c && sd(c.sport || 'Football') === sd(sp) && CM.semblables(team, c.name, true))) {
+            c = CM.trouver(team, sp, dClubs);
+            // pas de lien, ou lien vers un club d'une autre discipline (même nom, autre sport) : relié au club de cette discipline
+            if (c && (!teamClub[team] || (parId[teamClub[team]] && sd(parId[teamClub[team]].sport || 'Football') !== sd(sp)))) teamClub[team] = c.id;
+          }
+          if (!c) return;
+          const n = CM.nomAvecClub(team, c);
+          if (n === team) return;
+          noms[sp + '|' + team] = n;
+          // sans discipline connue : seulement si toutes les disciplines donnent le même nom
+          const k = '|' + team; noms[k] = (k in noms && noms[k] !== n) ? null : n;
+        };
+        Object.keys(tables).forEach((k) => { const sp = compSport[k]; if (sp) (tables[k] || []).forEach((r) => voir(r.team, sp)); });
+        matches.forEach((m) => { voir(m.home, m.sport); voir(m.away, m.sport); });
+        Object.keys(noms).forEach((k) => { if (!noms[k]) delete noms[k]; });
+      }
+      CB_NOMS_CLUBS = noms; CB_NOM_MEMO.clear();
+    }
     // Formules d'abonnement : contenus/abonnements.js (modifiable dans l'espace administrateur)
     const subPlans = {};
     // Ancien nom « Casa B+ » (copie publiée en ligne avant le renommage) → BE+
@@ -1247,7 +1288,7 @@ class Component extends DCLogic {
     // scores en direct
     if (has(/direct|live|en cours|score/) && !has(/classement/)) {
       const live = X.matches.filter((m) => m.status === 'live');
-      if (live.length) return { text: 'En direct :\n' + live.map((m) => '• ' + cbNomEquipe(m.home) + ' ' + score(m) + ' ' + cbNomEquipe(m.away) + ' — ' + compName(m)).join('\n'), actions: [act('Ouvrir le Terrain', () => this.go('live', { dTab: 'live' }))] };
+      if (live.length) return { text: 'En direct :\n' + live.map((m) => '• ' + cbNomEquipe(m.home, m.sport) + ' ' + score(m) + ' ' + cbNomEquipe(m.away, m.sport) + ' — ' + compName(m)).join('\n'), actions: [act('Ouvrir le Terrain', () => this.go('live', { dTab: 'live' }))] };
       return { text: 'Aucun match en direct pour le moment.', actions: [act('Voir l’agenda', () => this.go('live', { dTab: 'agenda' }))] };
     }
     // classement
@@ -1260,14 +1301,14 @@ class Component extends DCLogic {
     if (has(/resultat|dernier match|score final|gagne|perdu/)) {
       const sp = sportOf();
       const done = X.matches.filter((m) => m.sport === sp && m.status === 'done').sort((a, b) => (a.verified === b.verified ? (a.date > b.date ? -1 : 1) : a.verified ? -1 : 1)).slice(0, 4);
-      if (done.length) return { text: 'Derniers résultats ' + sp + ' :\n' + done.map((m) => '• ' + cbNomEquipe(m.home) + ' ' + score(m) + ' ' + cbNomEquipe(m.away) + '').join('\n'), actions: [act('Tous les résultats', () => this.go('live', { dSport: sp, dComp: (X.comps[sp] || [{}])[0].id, dTab: 'results' }))] };
+      if (done.length) return { text: 'Derniers résultats ' + sp + ' :\n' + done.map((m) => '• ' + cbNomEquipe(m.home, m.sport) + ' ' + score(m) + ' ' + cbNomEquipe(m.away, m.sport) + '').join('\n'), actions: [act('Tous les résultats', () => this.go('live', { dSport: sp, dComp: (X.comps[sp] || [{}])[0].id, dTab: 'results' }))] };
       if (has(/basket|water|polo|rugby|foot/)) return { text: 'Pas encore de résultat ' + sp.toLowerCase() + ' enregistré sur BE+. Les résultats arrivent automatiquement quand la fédération les publie, ou sont saisis par la rédaction.', actions: [act('Ouvrir Le Terrain', () => this.go('live'))] };
     }
     if (has(/prochain|agenda|quand|calendrier|programme|ce week/)) {
       if (has(/pointe|hague|avranches|coupe/)) return { text: 'ES Pointe-Hague – US Avranches, 4e tour de la Coupe de France, à Beaumont-Hague. La date et l’heure restent à confirmer.', actions: [act('Activer un rappel', () => { this.toggleIn('reminders', 'm-cfa-avranches', 'Rappel activé', 'Rappel retiré'); }), act('Pronostiquer', () => this.setState({ matchId: 'm-cfa-avranches', aiOpen: false }))] };
       const sp = sportOf();
       const up = X.matches.filter((m) => m.sport === sp && m.status === 'up' && m.date).sort((a, b) => a.date < b.date ? -1 : 1).slice(0, 4);
-      if (up.length) return { text: 'Prochains matchs ' + sp + ' :\n' + up.map((m) => '• ' + m.date.split('-').reverse().slice(0, 2).join('/') + ' à ' + m.time + ' : ' + cbNomEquipe(m.home) + ' – ' + cbNomEquipe(m.away)).join('\n'), actions: [act('Ouvrir l’agenda', () => this.go('live', { dSport: sp, dComp: (X.comps[sp] || [{}])[0].id, dTab: 'agenda' }))] };
+      if (up.length) return { text: 'Prochains matchs ' + sp + ' :\n' + up.map((m) => '• ' + m.date.split('-').reverse().slice(0, 2).join('/') + ' à ' + m.time + ' : ' + cbNomEquipe(m.home, m.sport) + ' – ' + cbNomEquipe(m.away, m.sport)).join('\n'), actions: [act('Ouvrir l’agenda', () => this.go('live', { dSport: sp, dComp: (X.comps[sp] || [{}])[0].id, dTab: 'agenda' }))] };
       if (has(/basket|water|polo|rugby|foot/)) return { text: 'Pas encore de match ' + sp.toLowerCase() + ' à venir enregistré sur BE+.', actions: [act('Ouvrir Le Terrain', () => this.go('live'))] };
     }
     const pl = D.players.find((p) => { const parts = n(p.name).split(' '); return parts.some((w) => w.length >= 5 && new RegExp('\\b' + w + '\\b').test(q)); });
@@ -2592,7 +2633,7 @@ class Component extends DCLogic {
     const openClubByTeam = (t) => () => { const id = X.teamClub[t]; if (id) this.go('club', { clubId: id, clubTab: 'matchs' }); else this.say('Club non référencé pour l’instant'); };
     const pronoOpts = (m) => {
       const mine = s.pronos[m.id];
-      return [['1', cbNomEquipe(m.home).split(' ').slice(-1)[0] + ' gagne'], ['N', 'Match nul'], ['2', cbNomEquipe(m.away).split(' ').slice(-1)[0] + ' gagne']].map(([v, label]) => Object.assign(pill(mine === v), { label,
+      return [['1', cbNomEquipe(m.home, m.sport).split(' ').slice(-1)[0] + ' gagne'], ['N', 'Match nul'], ['2', cbNomEquipe(m.away, m.sport).split(' ').slice(-1)[0] + ' gagne']].map(([v, label]) => Object.assign(pill(mine === v), { label,
         pick: () => { this.setState({ pronos: Object.assign({}, s.pronos, { [m.id]: v }) }); this.say('Prono enregistré'); } }));
     };
     const matchV = (m) => {
@@ -2610,7 +2651,7 @@ class Component extends DCLogic {
         progress: live ? Math.round(minute / (m.sport === 'Basketball' ? 40 : 90) * 100) + '%' : done ? '100%' : '0%',
         vLabel: m.verified ? 'Vérifié' : 'À confirmer', vColor: m.verified ? 'var(--success)' : 'var(--gold-text)',
         homeW: hasScore && m.hs > m.as ? '800' : '600', awayW: hasScore && m.as > m.hs ? '800' : '600',
-        homeN: cbNomEquipe(m.home), awayN: cbNomEquipe(m.away), homeWin: hasScore && +m.hs > +m.as ? 'is-win' : '', awayWin: hasScore && +m.as > +m.hs ? 'is-win' : '',
+        homeN: cbNomEquipe(m.home, m.sport), awayN: cbNomEquipe(m.away, m.sport), homeWin: hasScore && +m.hs > +m.as ? 'is-win' : '', awayWin: hasScore && +m.as > +m.hs ? 'is-win' : '',
         open: () => this.setState({ matchId: m.id }),
         openTon: () => { this.setState({ matchId: null }); if (window.CasaOuvrirTonMatch) window.CasaOuvrirTonMatch(m.id); },
         upcoming: m.status === 'up', opts: pronoOpts(m),
@@ -2624,7 +2665,7 @@ class Component extends DCLogic {
     // Le rendez-vous de l'accueil : le prochain match à venir (contenus/sport.js), sinon le bloc est masqué
     const todayIso = new Date().toISOString().slice(0, 10);
     const rdvM = allM.filter((m) => m.status === 'up' && (!m.date || m.date >= todayIso)).sort((a, b) => ((a.date || '') + (a.time || '') > (b.date || '') + (b.time || '') ? 1 : -1))[0];
-    const rdv = rdvM ? { has: true, home: cbNomEquipe(rdvM.home), away: cbNomEquipe(rdvM.away), comp: rdvM.compLabel || '', when: [rdvM.dateLabel, rdvM.time, rdvM.venue].filter(Boolean).join(' · '),
+    const rdv = rdvM ? { has: true, home: cbNomEquipe(rdvM.home, rdvM.sport), away: cbNomEquipe(rdvM.away, rdvM.sport), comp: rdvM.compLabel || '', when: [rdvM.dateLabel, rdvM.time, rdvM.venue].filter(Boolean).join(' · '),
       open: () => this.setState({ matchId: rdvM.id }) } : { has: false, home: '', away: '', comp: '', when: '', open: () => {} };
     const byDate = (a, b) => (a.date || '9999') < (b.date || '9999') ? -1 : 1;
 
@@ -3025,14 +3066,14 @@ class Component extends DCLogic {
       const BU = Object.assign({}, ((window.CASA_SPORT_AUTO || {})[s.dSport] || {}).buteurs || {}, (window.CASA_SPORT || {}).buteurs || {});
       const list = (BU[dCompId] || []).filter((b) => b && b.joueur && Number(b.buts) > 0).slice().sort((a, b) => Number(b.buts) - Number(a.buts) || String(a.joueur).localeCompare(String(b.joueur), 'fr'));
       let rk = 0, prev = null;
-      return list.slice(0, 10).map((b, i) => { if (Number(b.buts) !== prev) { rk = i + 1; prev = Number(b.buts); } return { rank: String(rk), joueur: b.joueur, team: b.team ? cbNomEquipe(b.team) : '', hasTeam: !!b.team, buts: String(b.buts), podium: rk <= 3 ? 'is-top' : '', open: b.team ? openClubByTeam(b.team) : () => {} }; });
+      return list.slice(0, 10).map((b, i) => { if (Number(b.buts) !== prev) { rk = i + 1; prev = Number(b.buts); } return { rank: String(rk), joueur: b.joueur, team: b.team ? cbNomEquipe(b.team, s.dSport) : '', hasTeam: !!b.team, buts: String(b.buts), podium: rk <= 3 ? 'is-top' : '', open: b.team ? openClubByTeam(b.team) : () => {} }; });
     })();
     const tableRows = (tbl || []).map((r, i) => {
       const cid = X.teamClub[r.team];
       const followed = cid && s.follows.indexOf(cid) >= 0;
       return Object.assign({}, r, { rank: String(i + 1), j: String(r.j), g: String(r.g), n: String(r.n), p: String(r.p), pts: String(r.pts), followed: !!followed,
         bg: followed ? 'var(--note-bg)' : 'var(--surface)', rankBg: i === 0 ? accent : i === tbl.length - 1 ? 'var(--danger-bg)' : 'var(--surface-2)', rankFg: i === 0 ? 'var(--on-acc)' : 'var(--ink)',
-        form: String(r.form || '').split('').map((l) => ({ l, bg: l === 'V' ? '#18705f' : l === 'N' ? '#8f9aa8' : 'var(--danger)' })), hasForm: !!r.form, teamN: cbNomEquipe(r.team), diffS: (Number(r.diff) > 0 ? '+' : '') + r.diff, podium: i < 3 ? 'is-top' : '', last: i === tbl.length - 1 && tbl.length > 3 ? 'is-last' : '', open: openClubByTeam(r.team) });
+        form: String(r.form || '').split('').map((l) => ({ l, bg: l === 'V' ? '#18705f' : l === 'N' ? '#8f9aa8' : 'var(--danger)' })), hasForm: !!r.form, teamN: cbNomEquipe(r.team, s.dSport), diffS: (Number(r.diff) > 0 ? '+' : '') + r.diff, podium: i < 3 ? 'is-top' : '', last: i === tbl.length - 1 && tbl.length > 3 ? 'is-last' : '', open: openClubByTeam(r.team) });
     });
     // calendrier complet de la compétition : chargé à la demande (contenus/calendriers/<id>.json)
     if (dCompId && typeof window !== 'undefined' && window.CasaCalendrier) window.CasaCalendrier.charger(dCompId, () => { this._m = null; this.setState({ calTick: Date.now() }); });
@@ -3763,7 +3804,7 @@ class Component extends DCLogic {
         .concat(mesConv.filter((g) => m((g.type === 'prive' ? g.autre_pseudo : g.nom) || '')).slice(0, 6).map((g) => ({ label: g.type === 'prive' ? (g.autre_pseudo || 'Conversation privée') : g.nom, sub: g.type === 'prive' ? 'Conversation privée' : 'Groupe de discussion · ' + g.membres + ' membre' + (g.membres > 1 ? 's' : ''), kind: 'Discussion', go: () => { this.setState({ searchOpen: false }); this.go('clubhouse', { chTab: 'discussions' }); CasaDiscussions.ouvrirLien(this, g.id); } })))
         .concat(ARTS.filter((a) => m(a.title + ' ' + a.dek + ' ' + a.tag)).map((a) => ({ label: a.title, sub: a.tag + ' · ' + a.date, kind: 'Article', go: () => this.go('article', { articleId: a.id }) })))
         .concat(X.products.filter((p) => m(p.name + ' ' + p.short + ' ' + lineName[p.line])).map((p) => ({ label: p.name, sub: lineName[p.line] + ' · ' + eur0(p.price), kind: 'Boutique', go: () => this.go('product', { productId: p.id, color: 0, size: null, qty: 1 }) })))
-        .concat(allM.filter((x) => m(x.home + ' ' + x.away)).map((x) => ({ label: cbNomEquipe(x.home) + ' – ' + cbNomEquipe(x.away), sub: x.compLabel + ' · ' + x.dateLabel + ' · ' + x.scoreMid, kind: 'Match', go: () => this.go('live', { dSport: x.sport, dComp: x.compId, dTab: x.status === 'up' ? 'agenda' : 'results', matchId: x.id }) })))
+        .concat(allM.filter((x) => m(x.home + ' ' + x.away)).map((x) => ({ label: cbNomEquipe(x.home, x.sport) + ' – ' + cbNomEquipe(x.away, x.sport), sub: x.compLabel + ' · ' + x.dateLabel + ' · ' + x.scoreMid, kind: 'Match', go: () => this.go('live', { dSport: x.sport, dComp: x.compId, dTab: x.status === 'up' ? 'agenda' : 'results', matchId: x.id }) })))
         .concat(D.videos.filter((v) => m(v.title + ' ' + v.dek)).map((v) => ({ label: v.title, sub: v.date, kind: 'Vidéo', go: () => this.go('video', { videoId: v.id }) })))
         .concat(D.clubs.filter((c) => m(c.name + ' ' + c.city + ' ' + c.sport)).map((c) => ({ label: c.name, sub: c.sport + ' · ' + c.city, kind: 'Club', go: () => this.go('club', { clubId: c.id, clubTab: 'articles' }) })))
         .concat(D.players.filter((p) => m(p.name + ' ' + p.role + ' ' + p.clubLabel)).map((p) => ({ label: p.name, sub: p.role + ' · ' + p.clubLabel, kind: 'Joueur', go: () => this.go('player', { playerId: p.id }) })))
@@ -4029,7 +4070,7 @@ class Component extends DCLogic {
     const wkTri = (a, b) => ((b.status === 'live') - (a.status === 'live')) || (wkNiv(a) - wkNiv(b)) || (zoneRang(a) - zoneRang(b)) || String(a.time || '').localeCompare(String(b.time || ''));
     const wkDuJour = wkPool.filter((m) => m.date === wkDay).sort(wkTri);
     const wkMax = resMax + 2;
-    const wkScoreTxt = (m) => cbNomEquipe(m.home) + (m.status === 'up' ? ' contre ' + cbNomEquipe(m.away) + (m.time ? ', à ' + m.time.replace(':', ' heures ') : '') : ' ' + m.hs + ', ' + cbNomEquipe(m.away) + ' ' + m.as);
+    const wkScoreTxt = (m) => cbNomEquipe(m.home, m.sport) + (m.status === 'up' ? ' contre ' + cbNomEquipe(m.away, m.sport) + (m.time ? ', à ' + m.time.replace(':', ' heures ') : '') : ' ' + m.hs + ', ' + cbNomEquipe(m.away, m.sport) + ' ' + m.as);
     const wkMatchIt = (m) => { const comp = m.compLabel && m.compLabel !== m.sport ? capFirst(m.compLabel) : ''; const v = wkVilleEq(m.home) || wkVilleEq(m.away);
       return Object.assign({}, m, { homeN: String(m.homeN || '').replace(/\.{2,}/g, '.'), awayN: String(m.awayN || '').replace(/\.{2,}/g, '.'), isMatch: true, isRecit: false, comp, hasComp: !!comp, isLiveM: m.status === 'live', isUp: m.status === 'up', notUp: m.status !== 'up',
         heure: m.status === 'live' ? 'Direct' : m.status === 'up' ? (m.time || 'À venir') : 'Final', heureCls: m.status === 'live' ? 'is-live' : m.status === 'up' ? 'is-up' : '', ville: v, hasVille: !!v,
@@ -4162,7 +4203,7 @@ class Component extends DCLogic {
     const nid = () => Math.random().toString(36).slice(2, 9);
     const CATS = { Sport: '#2e9e6b', Club: '#e8a830', Santé: '#d0473e', Famille: '#6aa6c8', Culture: '#b07acc', Travail: '#8e7cc3', Match: '#e03040' };
     const tIso = this.addDays(0);
-    const reminderEvents = s.reminders.map((id) => allM.find((m) => m.id === id)).filter((m) => m && m.date).map((m) => ({ id: 'r-' + m.id, title: cbNomEquipe(m.home) + ' – ' + cbNomEquipe(m.away), date: m.date, time: m.time, cat: 'Match', place: '', reminder: true }));
+    const reminderEvents = s.reminders.map((id) => allM.find((m) => m.id === id)).filter((m) => m && m.date).map((m) => ({ id: 'r-' + m.id, title: cbNomEquipe(m.home, m.sport) + ' – ' + cbNomEquipe(m.away, m.sport), date: m.date, time: m.time, cat: 'Match', place: '', reminder: true }));
     const allEvents = P0.events.concat(reminderEvents).sort((a, b) => (a.date + a.time < b.date + b.time ? -1 : 1));
     const evV = (e) => ({ title: e.title, time: e.time || '', cat: e.cat, place: e.place ? ' · ' + e.place : '', color: CATS[e.cat] || '#8f9aa8', canDelete: !e.reminder, remove: () => { this.setPriv({ events: P0.events.filter((x) => x.id !== e.id) }); this.say('Événement supprimé'); } });
     const upcoming = allEvents.filter((e) => e.date >= tIso);
@@ -4212,10 +4253,10 @@ class Component extends DCLogic {
       onNoteTitle: (e) => this.setPriv({ notes: P0.notes.map((n) => n.id === note.id ? Object.assign({}, n, { title: e.target.value }) : n) }),
       onNoteText: (e) => this.setPriv({ notes: P0.notes.map((n) => n.id === note.id ? Object.assign({}, n, { text: e.target.value }) : n) }),
       deleteNote: () => { const rest = P0.notes.filter((n) => n.id !== note.id); this.setPriv({ notes: rest, noteId: rest[0] ? rest[0].id : null }); this.say('Note supprimée'); },
-      rides: P0.rides.map((r) => { const m = allM.find((x) => x.id === r.matchId); return { match: m ? cbNomEquipe(m.home) + ' – ' + cbNomEquipe(m.away) : 'Match', when: m ? fmtDay(m.date) + ' · ' + m.time : '', from: r.from, driver: r.mine ? 'vous conduisez' : r.driver, seats: String(r.seats),
+      rides: P0.rides.map((r) => { const m = allM.find((x) => x.id === r.matchId); return { match: m ? cbNomEquipe(m.home, m.sport) + ' – ' + cbNomEquipe(m.away, m.sport) : 'Match', when: m ? fmtDay(m.date) + ' · ' + m.time : '', from: r.from, driver: r.mine ? 'vous conduisez' : r.driver, seats: String(r.seats),
         btnLabel: r.mine ? 'Retirer' : r.joined ? 'Inscrit ✓' : 'Réserver une place', btnBg: r.joined ? 'var(--inv-bg)' : 'var(--surface)', btnFg: r.joined ? 'var(--on-inv)' : 'var(--ink)',
         act: () => { if (r.mine) { this.setPriv({ rides: P0.rides.filter((x) => x.id !== r.id) }); return; } if (!r.joined && r.seats < 1) { this.say('Plus de place disponible'); return; } this.setPriv({ rides: P0.rides.map((x) => x.id === r.id ? Object.assign({}, x, { joined: !x.joined, seats: x.seats + (x.joined ? 1 : -1) }) : x) }); this.say(r.joined ? 'Réservation annulée' : 'Place réservée'); } }; }),
-      matchOpts: upMatches.map((m) => ({ v: m.id, l: fmtDay(m.date) + ' · ' + cbNomEquipe(m.home) + ' – ' + cbNomEquipe(m.away) })),
+      matchOpts: upMatches.map((m) => ({ v: m.id, l: fmtDay(m.date) + ' · ' + cbNomEquipe(m.home, m.sport) + ' – ' + cbNomEquipe(m.away, m.sport) })),
       addRide: () => { if (!pfm.rideFrom.trim()) { this.say('Indiquez un lieu de départ'); return; } this.setPriv({ rides: [{ id: nid(), matchId: pfm.rideMatch, from: pfm.rideFrom.trim(), driver: 'vous', seats: Math.max(1, +pfm.rideSeats || 1), mine: true, joined: false }].concat(P0.rides) }); this.setState({ pf: Object.assign({}, pfm, { rideFrom: '' }) }); this.say('Trajet publié'); },
       budget: P0.budget.slice().sort((a, b) => (a.date > b.date ? -1 : 1)).map((b) => ({ label: b.label, cat: b.cat, amount: eur2(b.amount), date: fmtDay(b.date).replace(/^\S+ /, ''), remove: () => this.setPriv({ budget: P0.budget.filter((x) => x.id !== b.id) }) })),
       budgetCats: bcats, yearTotal: eur2(yearTotal), yearLabel: yearPrefix,
@@ -4334,7 +4375,7 @@ class Component extends DCLogic {
     const mFilter = s.pvMember || 'all';
     pv.agendaDays = pv.agendaDays.map((d) => Object.assign({}, d)); // copie
     const evWho = (e) => e.who || 'me';
-    const upcoming2 = P1.events.concat(s.reminders.map((id) => allM.find((m) => m.id === id)).filter((m) => m && m.date).map((m) => ({ id: 'r-' + m.id, title: cbNomEquipe(m.home) + ' – ' + cbNomEquipe(m.away), date: m.date, time: m.time, cat: 'Match', reminder: true, who: 'me' })))
+    const upcoming2 = P1.events.concat(s.reminders.map((id) => allM.find((m) => m.id === id)).filter((m) => m && m.date).map((m) => ({ id: 'r-' + m.id, title: cbNomEquipe(m.home, m.sport) + ' – ' + cbNomEquipe(m.away, m.sport), date: m.date, time: m.time, cat: 'Match', reminder: true, who: 'me' })))
       .filter((e) => e.date >= tIso && (mFilter === 'all' || evWho(e) === mFilter)).sort((a, b) => (a.date + a.time < b.date + b.time ? -1 : 1));
     const byDay2 = {}; upcoming2.forEach((e) => { (byDay2[e.date] = byDay2[e.date] || []).push(e); });
     pv.agendaDays = Object.keys(byDay2).sort().slice(0, 14).map((d) => ({ label: d === tIso ? 'Aujourd’hui · ' + fmtDay(d) : d === this.addDays(1) ? 'Demain · ' + fmtDay(d) : fmtDay(d),
