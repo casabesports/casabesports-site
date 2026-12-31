@@ -5663,14 +5663,18 @@ img, video, canvas, svg { max-width: 100%; }
 .dv-tete { display: flex; align-items: baseline; justify-content: space-between; gap: .8rem; flex-wrap: wrap; max-width: 720px; }
 .dv-etapes { font: 800 12px/1 var(--bn-font, sans-serif); text-transform: uppercase; letter-spacing: .1em; color: var(--gold-text, #9a6c12); }
 .dv-carte { position: relative; margin: 0; max-width: 720px; aspect-ratio: 1.12; background: #071426; border: 0; box-shadow: 0 18px 40px -22px rgba(3,11,22,.9); overflow: hidden; }
-.dv-svg { display: block; width: 100%; height: 100%; }
+.dv-svg { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; } .dv-svg.is-glisse { cursor: grabbing; }
 .dv-mer { fill: #071426; }
 .dv-grille path { fill: none; stroke: #2a4d7c; stroke-opacity: .35; stroke-width: .6px; }
 .dv-terre { fill: #12284a; }
 .dv-anneaux path { fill: none; stroke-linejoin: round; } .dv-an-l { stroke: #4f80c4; } .dv-an-f { stroke: #12284a; }
 .dv-topo { fill: #fff; opacity: .45; pointer-events: none; }
 .dv-cote { fill: none; stroke: #7fb0f0; stroke-width: 1px; stroke-opacity: .85; stroke-linejoin: round; }
-.dv-vig { fill: url(#dv-vignette); pointer-events: none; }
+.dv-vig { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 75% 75% at 50% 45%, rgba(3,11,22,0) 55%, rgba(3,11,22,.65) 100%); }
+.dv-zoom { position: absolute; top: .6rem; right: .6rem; display: flex; flex-direction: column; gap: 4px; }
+.dv-zoom button { width: 38px; height: 38px; border: 1px solid rgba(127,176,240,.45); background: rgba(7,20,38,.85); color: #eef3fb; font: 700 20px/1 var(--bn-font, sans-serif); border-radius: 0; cursor: pointer; padding: 0; }
+.dv-zoom button:hover, .dv-zoom button:focus-visible { border-color: #f5a24b; color: #f5a24b; }
+.dv-aide { position: absolute; left: .7rem; bottom: .6rem; font: 600 11px/1.2 var(--bn-font, sans-serif); letter-spacing: .04em; color: rgba(207,224,245,.75); pointer-events: none; max-width: 70%; }
 .dv-route { fill: none; stroke: #f5a24b; stroke-linecap: round; stroke-linejoin: round; }
 .dv-lien line { stroke: #f5c48a; stroke-width: 1px; stroke-opacity: .8; } .dv-lien circle { fill: #ffd29a; }
 .dv-point { fill: #ffd6a0; }
@@ -8937,12 +8941,11 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
             <p class="jx-p" style="margin: 0 0 .8rem">Les clubs du joueur, numérotés dans l’ordre de sa carrière. Trouvez-le en 5 essais : après chaque erreur, un indice.</p>
             <figure class="dv-carte">
               <sc-if value="{{jx.devine.hasCarte}}" hint-placeholder-val="{{ false }}">
-                <svg class="dv-svg" viewBox="{{jx.devine.carte.vb}}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="{{jx.devine.aria}}">
+                <svg class="dv-svg" viewBox="{{jx.devine.carte.vb}}" data-vb="{{jx.devine.carte.vb}}" data-bornes="{{jx.devine.carte.bornes}}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="{{jx.devine.aria}}">
                   <defs>
                     <clipPath id="dv-clip-terre"><path d="{{jx.devine.carte.terre}}"></path></clipPath>
                     <filter id="dv-topo" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="{{jx.devine.carte.topo}}" numOctaves="3" seed="11"></feTurbulence><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.4 0 0 0 -.2"></feColorMatrix><feComponentTransfer><feFuncA type="discrete" tableValues="0 .9 0 0 .9 0 0 .9 0 0 .9 0 0 .9 0 0 .9 0 0 .9 0 0 .9 0"></feFuncA></feComponentTransfer><feMorphology operator="erode" radius=".6"></feMorphology><feFlood flood-color="#5d8fd6"></feFlood><feComposite in2="SourceGraphic" operator="in"></feComposite></filter>
                     <filter id="dv-lueur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="{{jx.devine.carte.lueur}}" result="b"></feGaussianBlur><feMerge><feMergeNode in="b"></feMergeNode><feMergeNode in="SourceGraphic"></feMergeNode></feMerge></filter>
-                    <radialGradient id="dv-vignette" cx="50%" cy="45%" r="75%"><stop offset="55%" stop-color="#030b16" stop-opacity="0"></stop><stop offset="100%" stop-color="#030b16" stop-opacity=".65"></stop></radialGradient>
                     <radialGradient id="dv-bille" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#1f4470"></stop><stop offset="100%" stop-color="#0a1c33"></stop></radialGradient>
                     <filter id="dv-ombre" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="0.5" stdDeviation="0.9" flood-color="#000" flood-opacity=".6"></feDropShadow></filter>
                   </defs>
@@ -8961,15 +8964,16 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
                       <g class="{{b.boule}}"><circle r="{{b.br}}" fill="url(#dv-bille)" filter="url(#dv-ombre)"></circle><text class="dv-sig" y="{{b.sy}}" font-size="{{b.fs}}" text-anchor="middle">{{b.sigle}}</text></g>
                       <circle class="{{b.disque}}" r="{{b.dr}}" filter="url(#dv-ombre)"></circle>
                       <image class="dv-logo" href="{{b.logo}}" x="{{b.lx}}" y="{{b.ly0}}" width="{{b.lw}}" height="{{b.lw}}" preserveAspectRatio="xMidYMid meet"></image>
-                      <rect class="dv-num" x="{{b.nx}}" y="{{b.ny}}" width="{{b.nw}}" height="{{b.nh}}" rx="{{b.nh}}"></rect>
-                      <text class="dv-numt" x="{{b.ntx}}" y="{{b.nty}}" font-size="{{b.nfs}}" text-anchor="middle">{{b.num}}</text>
+                      <sc-for list="{{b.nums}}" as="u" hint-placeholder-count="1"><circle class="dv-num" cx="{{u.cx}}" cy="{{u.cy}}" r="{{u.cr}}"></circle><text class="dv-numt" x="{{u.cx}}" y="{{u.cy}}" font-size="{{u.tfs}}" text-anchor="middle">{{u.t}}</text></sc-for>
                       <text class="dv-nom" y="{{b.ly}}" font-size="{{b.lfs}}" text-anchor="middle">{{b.nom}}</text>
                       <text class="dv-ville" y="{{b.vy}}" font-size="{{b.vfs}}" text-anchor="middle">{{b.ville}}</text>
                     </g>
                   </sc-for>
-                  <rect class="dv-vig" x="{{jx.devine.carte.x0}}" y="{{jx.devine.carte.y0}}" width="{{jx.devine.carte.w}}" height="{{jx.devine.carte.h}}"></rect>
                 </svg>
+                <span class="dv-vig" aria-hidden="true"></span>
                 <span class="dv-sceau" aria-hidden="true">BE<em>+</em></span>
+                <div class="dv-zoom" role="group" aria-label="Zoom de la carte"><button type="button" data-dv-zoom="+" aria-label="Zoomer">+</button><button type="button" data-dv-zoom="-" aria-label="Dézoomer">−</button><button type="button" data-dv-zoom="0" aria-label="Recentrer la carte">⟲</button></div>
+                <span class="dv-aide" aria-hidden="true">Glissez pour déplacer · pincez ou molette pour zoomer</span>
               </sc-if>
               <sc-if value="{{jx.devine.carteCharge}}" hint-placeholder-val="{{ true }}"><div class="dv-attente">La carte se charge…</div></sc-if>
               <sc-if value="{{jx.devine.carteErr}}" hint-placeholder-val="{{ false }}"><div class="dv-attente">La carte n’a pas pu se charger. Le parcours : {{jx.devine.etapes}}</div></sc-if>

@@ -565,16 +565,18 @@ var CasaJeux = (function () {
     }
     var x0 = cx - w / 2, y0 = cy - h / 2;
     var f2 = function (v) { return Math.round(v * 10) / 10; };
-    var pays = dvPaysCadres().filter(function (c) { return c.x1 >= x0 && c.x0 <= x0 + w && c.y1 >= y0 && c.y0 <= y0 + h; }).map(function (c) { return { d: c.d }; });
+    // La carte se déplace et se zoome : on dessine une zone plus large que le cadre de départ (bornes du déplacement)
+    var EX0 = x0 - w * 0.8, EY0 = y0 - h * 0.8, EW = w * 2.6, EH = h * 2.6;
+    var pays = dvPaysCadres().filter(function (c) { return c.x1 >= EX0 && c.x0 <= EX0 + EW && c.y1 >= EY0 && c.y0 <= EY0 + EH; }).map(function (c) { return { d: c.d }; });
     var parcours = j.clubs.map(function (k) { var p = pts.find(function (q) { return q.k === k; }); return f2(p.x) + ',' + f2(p.y + PIN); });
     var res = {
-      vb: [x0, y0, w, h].map(f2).join(' '), x0: f2(x0), y0: f2(y0), w: f2(w), h: f2(h), pays: pays, route: parcours.join(' '),
+      vb: [x0, y0, w, h].map(f2).join(' '), x0: f2(EX0), y0: f2(EY0), w: f2(EW), h: f2(EH), bornes: [EX0, EY0, EW, EH].map(f2).join(' '), pays: pays, route: parcours.join(' '),
       sw: f2(r * 0.07), dash: f2(r * 0.32) + ' ' + f2(r * 0.22), grain: (0.55 * 720 / w).toFixed(4), taches: (0.035 * 720 / w).toFixed(4),
       // Style « carte de nuit » : un seul tracé des terres, des courbes de niveau le long des côtes (traits concentriques)
       terre: pays.map(function (c) { return c.d; }).join(''),
       anneaux: (function () { var st = w * 0.0065, lw = w * 0.0011, out = []; for (var k = 7; k >= 1; k--) { out.push({ sw: f2(2 * k * st), c: 'dv-an-l', o: (0.55 - k * 0.055).toFixed(2) }); out.push({ sw: f2(2 * k * st - lw * 2), c: 'dv-an-f', o: '1' }); } return out; })(),
       topo: (0.012 * 720 / w).toFixed(4), lueur: f2(r * 0.22),
-      grille: dvGrille(x0, y0, w, h).map(function (l) { return { d: l }; }),
+      grille: dvGrille(EX0, EY0, EW, EH).map(function (l) { return { d: l }; }),
       liens: pts.filter(function (p) { return !p.loin && Math.hypot(p.x - p.px, p.y + PIN - p.py) > r * 0.4; }).map(function (p) { return { x1: f2(p.px), y1: f2(p.py), x2: f2(p.x), y2: f2(p.y + PIN), rr: f2(r * 0.14) }; }),
       clubs: pts.map(function (p) {
         var num = p.n.join('·'), nw = r * (0.62 + 0.42 * num.length);
@@ -582,7 +584,8 @@ var CasaJeux = (function () {
         return { tr: 'translate(' + f2(p.x) + ' ' + f2(p.y) + ')', r: f2(r), sigle: p.sigle, fs: f2(r * (p.sigle.length > 3 ? 0.42 : 0.52)), sy: f2(r * 0.18),
           logo: logo, lx: f2(-r * 0.78), ly0: f2(-r * 0.78), lw: f2(r * 1.56), disque: logo ? 'dv-disque' : 'dv-disque is-cache', dr: f2(r * 1.0), pr: f2(r * 0.2), boule: logo ? 'dv-boule is-cache' : 'dv-boule', br: f2(r * 0.8),
           aig1: f2(r * (logo ? 1.0 : 0.8)), aig2: f2(PIN), aigw: f2(r * 0.09), ombx: f2(r * 0.32), omby: f2(PIN + r * 0.05), ombrx: f2(r * 0.5), ombry: f2(r * 0.14),
-          num: num, nx: f2(-r * 1.15 - nw / 2), ny: f2(-r * 1.3), nw: f2(nw), nh: f2(r * 0.85), ntx: f2(-r * 1.15), nty: f2(-r * 0.86), nfs: f2(r * 0.58),
+          // Un cercle par passage au club (ex. 6 et 10), côte à côte en haut à gauche de la tête
+          nums: p.n.map(function (n, i) { var cr = r * (String(n).length > 1 ? 0.5 : 0.44), x = -r * 0.95 - (p.n.length - 1 - i) * r * 0.98; return { cx: f2(x), cy: f2(-r * 0.92), cr: f2(cr), t: String(n), tfs: f2(r * (String(n).length > 1 ? 0.5 : 0.58)) }; }),
           nom: p.nom, ly: f2(PIN + r * 0.75), lfs: f2(r * 0.54), ville: p.loin ? '→ ' + p.ville : '', vy: f2(PIN + r * 1.35), vfs: f2(r * 0.48), cls: p.loin ? 'dv-club is-loin' : 'dv-club', aria: p.n.join(' et ') + ' : ' + p.nom + ' (' + p.ville + ')' };
       }),
       etapes: j.clubs.map(function (k, i) { return (i + 1) + '. ' + C[k][0]; }).join(' · ')
@@ -590,9 +593,82 @@ var CasaJeux = (function () {
     dvCarteCache[cle] = res;
     return res;
   }
+  // Carte interactive : glisser pour déplacer, molette / pincement / double-clic / boutons pour zoomer.
+  // On change directement le viewBox du SVG (pas de nouveau rendu de la page à chaque mouvement).
+  function dvInteractions() {
+    if (typeof document === 'undefined' || document.__dvCarteOk) return;
+    document.__dvCarteOk = true;
+    var doigts = {}, geste = null;
+    var nb = function (t) { return String(t || '').split(/[\s,]+/).map(Number); };
+    var etat = function (svg) {
+      var base = svg.getAttribute('data-vb');
+      if (!svg.__dv || svg.__dv.base !== base) svg.__dv = { base: base, b: nb(base), lim: nb(svg.getAttribute('data-bornes')) };
+      return svg.__dv;
+    };
+    var vb = function (svg) { return nb(svg.getAttribute('viewBox')); };
+    var poser = function (svg, v) {
+      var e = etat(svg), b = e.b, L = e.lim;
+      var w = Math.max(b[2] / 4, Math.min(L[2] * 0.9, v[2])), h = w * b[3] / b[2];
+      var cx = v[0] + v[2] / 2, cy = v[1] + v[3] / 2;
+      cx = Math.max(L[0] + w / 2, Math.min(L[0] + L[2] - w / 2, cx)); cy = Math.max(L[1] + h / 2, Math.min(L[1] + L[3] - h / 2, cy));
+      svg.setAttribute('viewBox', [cx - w / 2, cy - h / 2, w, h].map(function (x) { return Math.round(x * 100) / 100; }).join(' '));
+    };
+    // unités de carte par pixel (preserveAspectRatio « slice »)
+    var ech = function (svg, v) { var r = svg.getBoundingClientRect(); return Math.min(v[2] / r.width, v[3] / r.height); };
+    var point = function (svg, v, X, Y) { var r = svg.getBoundingClientRect(), k = ech(svg, v); return [v[0] + v[2] / 2 + (X - r.left - r.width / 2) * k, v[1] + v[3] / 2 + (Y - r.top - r.height / 2) * k]; };
+    var zoomer = function (svg, f, X, Y) {
+      var v = vb(svg), r = svg.getBoundingClientRect();
+      if (X == null) { X = r.left + r.width / 2; Y = r.top + r.height / 2; }
+      var p = point(svg, v, X, Y), w = v[2] / f, h = v[3] / f;
+      var cx = p[0] - (p[0] - (v[0] + v[2] / 2)) / f, cy = p[1] - (p[1] - (v[1] + v[3] / 2)) / f;
+      poser(svg, [cx - w / 2, cy - h / 2, w, h]);
+    };
+    var svgDe = function (el) { return el && el.closest ? el.closest('.dv-svg') : null; };
+    document.addEventListener('pointerdown', function (e) {
+      var svg = svgDe(e.target); if (!svg) return;
+      etat(svg); doigts[e.pointerId] = [e.clientX, e.clientY];
+      try { svg.setPointerCapture(e.pointerId); } catch (x) {}
+      var ids = Object.keys(doigts);
+      if (ids.length === 1) geste = { svg: svg, x: e.clientX, y: e.clientY, v: vb(svg) };
+      else if (ids.length === 2) { var a = doigts[ids[0]], b = doigts[ids[1]]; geste = { svg: svg, pince: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1 }; }
+      svg.classList.add('is-glisse');
+    });
+    document.addEventListener('pointermove', function (e) {
+      if (!geste || !doigts[e.pointerId]) return;
+      doigts[e.pointerId] = [e.clientX, e.clientY];
+      var svg = geste.svg, ids = Object.keys(doigts);
+      if (ids.length >= 2 && geste.pince) {
+        var a = doigts[ids[0]], b = doigts[ids[1]], d = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1;
+        zoomer(svg, d / geste.pince, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); geste.pince = d;
+      } else if (geste.v) {
+        var v = geste.v, k = ech(svg, v);
+        poser(svg, [v[0] - (e.clientX - geste.x) * k, v[1] - (e.clientY - geste.y) * k, v[2], v[3]]);
+      }
+      e.preventDefault();
+    }, { passive: false });
+    var fin = function (e) {
+      if (!doigts[e.pointerId]) return;
+      delete doigts[e.pointerId];
+      var ids = Object.keys(doigts);
+      if (!ids.length) { if (geste) geste.svg.classList.remove('is-glisse'); geste = null; }
+      else if (geste) { var p = doigts[ids[0]]; geste = { svg: geste.svg, x: p[0], y: p[1], v: vb(geste.svg) }; }
+    };
+    document.addEventListener('pointerup', fin); document.addEventListener('pointercancel', fin);
+    document.addEventListener('wheel', function (e) {
+      var svg = svgDe(e.target); if (!svg) return;
+      e.preventDefault(); zoomer(svg, e.deltaY < 0 ? 1.18 : 1 / 1.18, e.clientX, e.clientY);
+    }, { passive: false });
+    document.addEventListener('dblclick', function (e) { var svg = svgDe(e.target); if (svg) { e.preventDefault(); zoomer(svg, 1.6, e.clientX, e.clientY); } });
+    document.addEventListener('click', function (e) {
+      var bt = e.target && e.target.closest ? e.target.closest('[data-dv-zoom]') : null; if (!bt) return;
+      var fig = bt.closest('.dv-carte'), svg = fig && fig.querySelector('.dv-svg'); if (!svg) return;
+      var z = bt.getAttribute('data-dv-zoom');
+      if (z === '0') svg.setAttribute('viewBox', etat(svg).base); else zoomer(svg, z === '+' ? 1.4 : 1 / 1.4);
+    });
+  }
   function dvEtatNeuf(j, id) { return { id: id, nom: j.nom, essais: [], fini: false, trouve: false, pts: 0 }; }
   function valsDevine(s) {
-    dvChargerCarte();
+    dvChargerCarte(); dvInteractions();
     var J = dvJoueurs(); if (!J.length) return { has: false, vide: true };
     var mode = reglages.devineMode === 'libre' ? 'libre' : 'jour', d = jour(), j, etat;
     if (!mem.devine || typeof mem.devine !== 'object') mem.devine = {};
