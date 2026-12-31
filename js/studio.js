@@ -122,7 +122,7 @@
     var f = fondDe(ep), bgImg = ep.fondPerso || fondUrl(f, paysage);
     var bg = el('div', { class: 'cbs-bg', style: 'background-image:url("' + String(bgImg).replace(/"/g, '%22') + '")' });
     root.appendChild(bg);
-    if (ep.fondVideo && !ep.video) { var bv = el('video', { class: 'cbs-bgv', muted: true, loop: true, playsinline: true, autoplay: true, src: ep.fondVideo, 'aria-hidden': 'true' }); bv.muted = true; bg.appendChild(bv); }
+    if (ep.fondVideo && !ep.video) { var bv = el('video', { class: 'cbs-bgv', muted: true, loop: true, playsinline: true, autoplay: true, src: (window.CasaMedia || String)(ep.fondVideo), 'aria-hidden': 'true' }); bv.muted = true; bg.appendChild(bv); }
     var credit = !ep.fondPerso && !ep.fondVideo ? 'Ambiance ' + FONDS[f][0] + ' · ' + (FONDS[f][2] || 'illustration Casa Besports') : '';
     root.appendChild(el('div', { class: 'cbs-top' }, el('div', { class: 'cbs-brand' }, el('img', { src: 'assets/logo-be.svg', alt: 'BE+' }), 'Casa Studio'),
       el('button', { type: 'button', class: 'cbs-ic', onclick: partager, 'aria-label': 'Partager' }, 'Partager'),

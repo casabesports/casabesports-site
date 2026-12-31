@@ -61,7 +61,7 @@ var CasaTonMatch = (typeof window !== 'undefined' && window.CasaTonMatch) || (fu
   function estSql(e) { return /tm_[a-z_]+|does not exist|PGRST20[25]|42P01|42883|schema cache/i.test(String((e && (e.message || e.code)) || e || '')); }
   function msg(e) { return String((e && e.message) || e || 'Une erreur est survenue.'); }
   function cfg() { return window.CASA_SUPABASE || {}; }
-  function urlPhoto(chemin) { return (cfg().url || '') + '/storage/v1/object/public/ton-match/' + String(chemin).split('/').map(encodeURIComponent).join('/'); }
+  function urlPhoto(chemin) { var u = (cfg().url || '') + '/storage/v1/object/public/ton-match/' + String(chemin).split('/').map(encodeURIComponent).join('/'); return window.CasaMedia ? window.CasaMedia(u) : u; }
   function heureDe(s) { var d = new Date(s); return isNaN(d) ? '' : d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); }
   function quandDe(s) { var d = new Date(s); return isNaN(d) ? '' : d.toLocaleString('fr-FR', { weekday: 'long', hour: '2-digit', minute: '2-digit' }).replace(':', ' h ').replace(/^./, function (c) { return c.toUpperCase(); }); }
   function dateMatch(iso) { if (!iso) return ''; var d = new Date(String(iso).slice(0, 10) + 'T12:00:00'); return isNaN(d) ? '' : d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^./, function (c) { return c.toUpperCase(); }); }

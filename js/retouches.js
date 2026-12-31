@@ -101,12 +101,13 @@
   // L'image reste en place (cachée) et sert d'affiche pendant le chargement ; « mouvement réduit » garde l'image.
   var calme = false; try { calme = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (x) {}
   function vid(el, url) {
+    if (url && window.CasaMedia) url = window.CasaMedia(url);   // lue via le site (copie Cloudflare), pas chez Supabase
     var v = el.__rtVid;
     if (!url || calme) { if (v) { v.remove(); el.__rtVid = null; if (el.style.display === 'none') el.style.display = el.__rtDisp || ''; } return; }
     if (!v) {
       v = document.createElement('video'); v.className = 'rt-vid'; v.__rtImg = el;
       v.muted = true; v.defaultMuted = true; v.loop = true; v.autoplay = true; v.playsInline = true;
-      v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', ''); v.setAttribute('aria-hidden', 'true'); v.setAttribute('preload', 'auto'); v.setAttribute('disablepictureinpicture', '');
+      v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', ''); v.setAttribute('aria-hidden', 'true'); v.setAttribute('preload', 'metadata'); v.setAttribute('disablepictureinpicture', '');
       el.__rtVid = v; el.__rtDisp = el.style.display;
     }
     if (v.getAttribute('src') !== url) { v.setAttribute('src', url); v.setAttribute('poster', el.getAttribute('src') || ''); }

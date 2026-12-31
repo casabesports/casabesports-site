@@ -45,10 +45,27 @@ self.addEventListener('message', (e) => {
   }))));
 });
 
+const SB_PUBLIC = 'https://kexofvitykxrjknnlyvf.supabase.co/storage/v1/object/public/';
+function versMedia(u) {
+  if (!u.startsWith(SB_PUBLIC)) return '';
+  const reste = u.slice(SB_PUBLIC.length).split(/[?#]/)[0];
+  return /^(site|ton-match)\/./.test(reste) ? '/media/' + reste : '';
+}
+function lireMedia(req, chemin) {
+  const range = req.headers.get('range');
+  return fetch(chemin, { headers: range ? { range } : {} })
+    .then((res) => (res.ok ? res : fetch(req)))
+    .catch(() => fetch(req));
+}
+
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  // Photos et vidéos publiques du stockage Supabase : lues via le site (/media/…, copie Cloudflare, functions/media/[[path]].js)
+  // pour ne plus consommer le quota de trafic Supabase. Si le relais échoue, on lit le fichier chez Supabase comme avant.
+  const media = versMedia(req.url);
+  if (media) { e.respondWith(lireMedia(req, media)); return; }
   if (url.origin !== self.location.origin) return;               // Supabase, Stripe, météo… : jamais en cache
   if (url.pathname === '/version.json' || url.pathname === '/sw.js') return;   // numéro de version : toujours lu en direct
   if (req.headers.has('range')) return;                           // vidéos lues par morceaux
