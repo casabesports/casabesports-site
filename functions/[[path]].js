@@ -138,6 +138,13 @@ function bodyHtml(body) {
   }).join('');
 }
 
+// Photos du stockage Supabase : les robots (Facebook, Google…) lisent og:image et les images de la page sans JavaScript.
+// On leur donne l'adresse /media/… du site (copie Cloudflare, functions/media/[[path]].js) pour ne pas consommer le quota Supabase.
+function viaMedia(html, origin) {
+  return html.split(SUPABASE_URL + '/storage/v1/object/public/site/').join(origin + '/media/site/')
+    .split(SUPABASE_URL + '/storage/v1/object/public/ton-match/').join(origin + '/media/ton-match/');
+}
+
 function render(html, meta) {
   const set = (re, val) => { html = html.replace(re, val); };
   const t = esc(meta.title);
@@ -210,7 +217,7 @@ export async function onRequest(ctx) {
 
   if (!m[2]) {
     html = render(html, { title: sec.t + ' · ' + SUFFIX, desc: sec.d, url: pageUrl, ld: [crumbs()] });
-    return new Response(html, { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=300' } });
+    return new Response(viaMedia(html, origin), { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=300' } });
   }
 
   const kind = DETAIL[m[1]];
@@ -274,8 +281,8 @@ export async function onRequest(ctx) {
     // Page introuvable (article supprimé ou adresse erronée) : code 404 pour que Google ne l'indexe pas
     html = render(html, { title: 'Page introuvable · ' + SUFFIX, desc: 'Cette page n’existe pas ou plus sur Casa Besports.', url: origin + '/' + m[1] });
     html = html.replace('</head>', '<meta name="robots" content="noindex"></head>');
-    return new Response(html, { status: 404, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+    return new Response(viaMedia(html, origin), { status: 404, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
   }
   html = render(html, meta);
-  return new Response(html, { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=120' } });
+  return new Response(viaMedia(html, origin), { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=120' } });
 }

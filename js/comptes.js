@@ -425,7 +425,8 @@
           var msg = r.error.message || 'Erreur', code = r.error.code || '';
           if (code === 'email_exists' || /already (been )?registered|email.*already.*(exists|use)/i.test(msg)) { var ex = new Error('Cette adresse e-mail a déjà un compte Casa Besports.'); ex.code = 'existe'; throw ex; }
           if (code === 'phone_exists' || /phone.*already.*(registered|exists|use)/i.test(msg)) { var ex2 = new Error('Ce numéro de mobile a déjà un compte Casa Besports.'); ex2.code = 'existe'; throw ex2; }
-          if (/rate limit|seconds/i.test(msg)) msg = 'Trop de demandes : patientez une minute puis réessayez.';
+          if (/exceed_[a-z_]*quota|service for this project is restricted|violations?:/i.test(msg)) msg = 'Le service en ligne est momentanément indisponible. Réessayez un peu plus tard.';
+          else if (/rate limit|seconds/i.test(msg)) msg = 'Trop de demandes : patientez une minute puis réessayez.';
           else if (/invalid|expired/i.test(msg) && /token|otp|link/i.test(msg)) msg = 'Code incorrect ou expiré. Vérifiez les chiffres, ou demandez un nouveau code.';
           else if (/phone.*(provider|disabled)|unsupported phone/i.test(msg)) msg = 'La connexion par SMS n’est pas encore activée.';
           else if (/supprimer_compte_doublon/i.test(msg)) msg = 'Suppression impossible pour l’instant : écrivez-nous depuis la page Contact.';

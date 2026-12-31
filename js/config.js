@@ -29,3 +29,19 @@ window.CASA_IA_CONNECTEE = false;
  * 'live' = actif ; supprimer la ligne pour masquer le panneau. Guide : docs/MATCH-EXPRESS-PRODUCTION.md
  */
 window.CASA_MATCH_EXPRESS_MODE = 'live';
+
+
+/*
+ * PHOTOS ET VIDÉOS DU STOCKAGE SUPABASE LUES VIA LE SITE (/media/…, copie Cloudflare : functions/media/[[path]].js).
+ * Le forfait gratuit Supabase ne compte que 5 Go de trafic de fichiers par mois ; au-delà, tout le service est coupé
+ * (erreur « exceed_cached_egress_quota »). Via /media/, Cloudflare sert les fichiers et Supabase n'est presque plus sollicité.
+ * Utilisé pour les vidéos en arrière-plan ; les images passent aussi par là grâce au service worker (sw.js).
+ * Seulement sur le site en ligne (casabesports.fr, *.pages.dev) : en local, l'adresse Supabase reste inchangée.
+ */
+window.CasaMedia = function (u) {
+  var base = 'https://kexofvitykxrjknnlyvf.supabase.co/storage/v1/object/public/';
+  if (typeof u !== 'string' || u.indexOf(base) !== 0) return u;
+  if (!/(^|\.)casabesports\.fr$|\.pages\.dev$/.test(location.hostname)) return u;
+  var reste = u.slice(base.length).split(/[?#]/)[0];
+  return /^(site|ton-match)\/./.test(reste) ? '/media/' + reste : u;
+};
