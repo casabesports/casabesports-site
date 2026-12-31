@@ -1295,31 +1295,39 @@ html.cb-app .tabbar.bn-scope { left: 0 !important; right: 0 !important; bottom: 
 .fil-piste::-webkit-scrollbar { display: none; }
 .fil-rail { position: relative; display: flex; align-items: flex-start; min-width: 100%; width: max-content; box-sizing: border-box; padding: 0 12vw; margin-top: clamp(1.6rem, 6vw, 2.6rem); }
 /* Le câble : fil d'acier gris clair, très fin, avec un reflet */
-.fil-rail::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 1.6px; background: linear-gradient(#cfcac2, #9e988f); box-shadow: 0 1px 1.5px rgba(80,66,50,.18); z-index: 0; }
+.fil-cable { position: absolute; left: 0; top: 0; width: 100%; height: 24px; overflow: visible; z-index: 0; pointer-events: none; }
+.fil-cable path { fill: none; stroke: #aaa49a; stroke-width: 1; vector-effect: non-scaling-stroke; }
 .fil-it { position: relative; flex: none; width: 74px; height: 100%; padding: 0; border: 0; border-radius: 0; background: none; cursor: pointer; scroll-snap-align: center; -webkit-tap-highlight-color: transparent; transition: width .55s cubic-bezier(.2,.8,.2,1); z-index: 1; }
 .fil-it.is-face { width: 158px; z-index: 3; }
 .fil-it:focus-visible { outline: 1px solid #2a2622; outline-offset: -4px; }
-.fil-pend { position: absolute; left: 50%; top: 0; width: 0; height: 0; filter: drop-shadow(10px 14px 10px rgba(74,56,36,.16)) drop-shadow(2px 3px 2px rgba(74,56,36,.12)); }
+.fil-pend { position: absolute; left: 50%; top: var(--sag, 0px); transform: rotate(calc(var(--bal, 0) * 1deg)); transition: transform 1.2s cubic-bezier(.25,1.9,.4,1); width: 0; height: 0; filter: drop-shadow(10px 14px 10px rgba(74,56,36,.16)) drop-shadow(2px 3px 2px rgba(74,56,36,.12)); }
 .fil-fig { position: absolute; display: block; }
-.fil-it .fil-fig { transform: perspective(620px) rotateY(-62deg); transition: transform .65s cubic-bezier(.2,.8,.2,1); }
-.fil-it.is-face .fil-fig { transform: perspective(620px) rotateY(0deg); }
+.fil-pend.is-balance { animation: fil-balance 1.25s ease-out; }
+@keyframes fil-balance { 0% { rotate: 0deg; } 18% { rotate: 3.4deg; } 42% { rotate: -2.2deg; } 66% { rotate: 1.1deg; } 85% { rotate: -.4deg; } 100% { rotate: 0deg; } }
+.fil-it .fil-fig { transform: perspective(1500px) rotateY(-50deg); transition: transform .65s cubic-bezier(.2,.8,.2,1); }
+.fil-it.is-face .fil-fig { transform: perspective(1500px) rotateY(0deg); }
 .fil-img { position: relative; display: block; width: 100%; height: 100%; user-select: none; -webkit-user-drag: none; }
 .fil-cintre { position: absolute; overflow: visible; pointer-events: none; max-width: none; max-height: none; }
 .fil-avant { z-index: 2; }
+.fil-encol { z-index: 1; }
+.fil-relief { z-index: 1; }
 .fil-crochet { fill: none; stroke: url(#fil-metal-g); stroke-linecap: round; stroke-linejoin: round; }
-.fil-bois { fill: none; stroke: #c9a06c; stroke-linecap: round; stroke-linejoin: round; }
-.fil-bois-hi { fill: none; stroke: rgba(255,246,228,.55); stroke-linecap: round; transform: translateY(-0.6px); }
-.fil-tete { fill: #c39c6c; }
+.fil-bois-b { fill: none; stroke: #9a6d40; stroke-linecap: round; stroke-linejoin: round; }
+.fil-bois { fill: none; stroke: #cfa36d; stroke-linecap: round; stroke-linejoin: round; }
+.fil-bague { fill: url(#fil-metal-g); }
+.fil-encol { filter: drop-shadow(0 1px 1px rgba(20,14,8,.35)); }
+.fil-bois-hi { fill: none; stroke: rgba(255,240,214,.7); stroke-linecap: round; transform: translateY(-0.5px); }
+.fil-tete { fill: url(#fil-bois-g); stroke: #9a6d40; stroke-width: .5; }
 .fil-pince { fill: #b9bcc1; stroke: #85888e; stroke-width: .8; }
 /* Ombre de profil : la face qui fuit est un peu plus sombre, comme sous un éclairage de boutique */
 .fil-relief { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(30,22,14,0) 10%, rgba(30,22,14,.42)); -webkit-mask-size: 100% 100%; mask-size: 100% 100%; pointer-events: none; transition: opacity .65s; }
 .fil-it.is-face .fil-relief { opacity: 0; }
 /* L'étiquette cartonnée, attachée par une ficelle */
-.fil-etiq { position: absolute; z-index: 4; display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 26px; padding: 9px 4px 4px; background: linear-gradient(#fbf6ea, #efe5d0); box-shadow: 0 1px 2px rgba(60,44,24,.22); transform: rotate(-4deg); transform-origin: 50% -16px; pointer-events: none; transition: opacity .3s; }
+.fil-etiq { position: absolute; z-index: 4; display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 22px; padding: 7px 3px 3px; background: linear-gradient(#fbf6ea, #efe5d0); box-shadow: 0 1px 2px rgba(60,44,24,.22); transform: translateX(-50%) rotate(-3deg); transform-origin: 50% -16px; pointer-events: none; transition: opacity .3s; }
 .fil-etiq::before { content: ''; position: absolute; top: 3px; left: 50%; width: 3px; height: 3px; margin-left: -1.5px; border-radius: 50%; background: #d9cdb4; box-shadow: inset 0 0 0 .6px #b8a988; }
 .fil-etiq::after { content: ''; position: absolute; bottom: 100%; left: 50%; width: .8px; height: 16px; margin-bottom: -6px; background: #b7aa92; }
-.fil-etiq i { font: 600 4.6px/1 'League Spartan', sans-serif; letter-spacing: .14em; color: #9b8f7a; font-style: normal; }
-.fil-etiq b { font: 600 10px/1.1 'Cormorant Garamond', serif; color: #3a332b; white-space: nowrap; }
+.fil-etiq i { font: 600 4px/1 'League Spartan', sans-serif; letter-spacing: .14em; color: #9b8f7a; font-style: normal; }
+.fil-etiq b { font: 600 8.5px/1.1 'Cormorant Garamond', serif; color: #3a332b; white-space: nowrap; }
 .fil-it.is-face .fil-etiq { opacity: 0; }
 .fil-pied { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; padding: .4rem clamp(1rem, 4vw, 2rem) clamp(1.2rem, 4vw, 1.8rem); }
 .fil-aide { margin: 0; max-width: 15rem; font: 400 11px/1.45 'League Spartan', sans-serif; color: #a8a093; }
@@ -1345,15 +1353,11 @@ html.cb-app .tabbar.bn-scope { left: 0 !important; right: 0 !important; bottom: 
 .fil-plat .fil-pied > div:first-child .fil-aide { max-width: 22rem; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; }
 /* Le sac BE+ dans lequel tombe la pièce ajoutée au panier */
 .fil-sac, .fil-sac-dos, .fil-sac-piece { position: fixed; pointer-events: none; }
-.fil-sac-dos { z-index: 51; background: linear-gradient(#e4ddd0, #d6cebf); }
+.fil-sac-dos { z-index: 51; }
 .fil-sac-piece { z-index: 53; transform-origin: 0 0; object-fit: contain; filter: drop-shadow(6px 10px 10px rgba(74,56,36,.2)); }
-.fil-sac { z-index: 54; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .35em; background: linear-gradient(170deg, #fffdf9, #f1ebe1); box-shadow: 0 22px 30px -16px rgba(60,44,24,.4), inset 0 0 0 1px rgba(42,38,34,.06); }
-.fil-sac::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 7%; background: linear-gradient(rgba(42,38,34,.07), rgba(42,38,34,0)); }
-.fil-sac b { font: 800 1em/1 'League Spartan', sans-serif; letter-spacing: -.04em; color: #1d1a17; }
-.fil-sac b span { color: #e7aa37; }
-.fil-sac i { font: 500 .19em/1 'League Spartan', sans-serif; font-style: normal; letter-spacing: .28em; text-transform: uppercase; color: #8e867a; }
+.fil-sac { z-index: 54; filter: drop-shadow(0 18px 14px rgba(60,44,24,.28)) drop-shadow(0 2px 2px rgba(60,44,24,.15)); }
 @media (min-width: 700px) { .fil-it { width: 96px; } .fil-it.is-face { width: 200px; } .fil-rail { padding: 0 6vw; } }
-@media (prefers-reduced-motion: reduce) { .fil-it, .fil-it .fil-fig, .fil-relief, .fil-carte { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .fil-it, .fil-it .fil-fig, .fil-relief, .fil-carte, .fil-pend { transition: none !important; animation: none !important; } }
 /* ----- La pièce en grand ----- */
 html.fil-bloque, html.fil-bloque body { overflow: hidden; }
 /* La vue en grand passe au-dessus de la barre du bas et des boutons flottants, mais sous le panier (55) et les messages (70) */
@@ -10282,14 +10286,15 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
         <p class="fil-sur">{{filExpo.titre}}</p>
         <div class="fil-piste">
           <div class="fil-rail" style="{{filExpo.railStyle}}">
+            <svg class="fil-cable" viewBox="0 0 1000 24" preserveAspectRatio="none" aria-hidden="true"><path d="{{filExpo.cable}}"></path></svg>
             <sc-for list="{{filExpo.items}}" as="fi" hint-placeholder-count="6">
               <button type="button" class="{{fi.cls}}" style="{{fi.st}}" onClick="{{fi.pick}}" aria-pressed="{{fi.pressed}}" aria-label="{{fi.aria}}">
                 <span class="fil-pend">
                 <span class="fil-fig" style="{{fi.fig.box}}">
-                  <svg class="fil-cintre" style="{{fi.fig.svgBox}}" viewBox="{{fi.fig.vb}}" aria-hidden="true"><path class="fil-crochet" d="{{fi.fig.hook}}" stroke-width="{{fi.fig.hookW}}"></path><path class="fil-bois" d="{{fi.fig.bar}}" stroke-width="{{fi.fig.barW}}"></path><path class="fil-bois-hi" d="{{fi.fig.bar}}" stroke-width="{{fi.fig.hiW}}"></path><sc-if value="{{fi.fig.hasNeck}}" hint-placeholder-val="{{ true }}"><path class="fil-tete" d="{{fi.fig.neck}}"></path></sc-if></svg>
-                  <img class="fil-img" src="{{fi.fig.src}}" alt="" decoding="async" draggable="false">
+                  <svg class="fil-cintre" style="{{fi.fig.svgBox}}" viewBox="{{fi.fig.vb}}" aria-hidden="true"><path class="fil-crochet" d="{{fi.fig.hook}}" stroke-width="{{fi.fig.hookW}}"></path><path class="fil-bois-b" d="{{fi.fig.bar}}" stroke-width="{{fi.fig.baseW}}"></path><path class="fil-bois" d="{{fi.fig.bar}}" stroke-width="{{fi.fig.midW}}"></path><path class="fil-bois-hi" d="{{fi.fig.bar}}" stroke-width="{{fi.fig.hiW2}}"></path><sc-if value="{{fi.fig.hasNeck}}" hint-placeholder-val="{{ true }}"><path class="fil-tete" d="{{fi.fig.neck}}"></path></sc-if><sc-if value="{{fi.fig.hasBague}}" hint-placeholder-val="{{ true }}"><path class="fil-bague" d="{{fi.fig.bague}}"></path></sc-if></svg>
+                  <img class="fil-img" src="{{fi.fig.src}}" alt="" decoding="async" draggable="false"><sc-if value="{{fi.fig.hasEncol}}" hint-placeholder-val="{{ false }}"><svg class="fil-cintre fil-encol" style="{{fi.fig.svgBox}};{{fi.fig.encol}}" viewBox="{{fi.fig.vb}}" aria-hidden="true"><path class="fil-bois-b" d="{{fi.fig.bar}}" stroke-width="{{fi.fig.baseW}}"></path><path class="fil-bois" d="{{fi.fig.bar}}" stroke-width="{{fi.fig.midW}}"></path><path class="fil-bois-hi" d="{{fi.fig.bar}}" stroke-width="{{fi.fig.hiW2}}"></path><path class="fil-tete" d="{{fi.fig.neck}}"></path></svg></sc-if>
                   <span class="fil-relief" style="{{fi.fig.mask}}"></span>
-                  <sc-if value="{{fi.fig.hasPinces}}" hint-placeholder-val="{{ false }}"><svg class="fil-cintre fil-avant" style="{{fi.fig.svgBox}}" viewBox="{{fi.fig.vb}}" aria-hidden="true"><path class="fil-bois" d="{{fi.fig.bar}}" stroke-width="{{fi.fig.barW}}"></path><path class="fil-bois-hi" d="{{fi.fig.bar}}" stroke-width="{{fi.fig.hiW}}"></path><path class="fil-pince" d="{{fi.fig.pinces}}"></path></svg></sc-if>
+                  <sc-if value="{{fi.fig.hasPinces}}" hint-placeholder-val="{{ false }}"><svg class="fil-cintre fil-avant" style="{{fi.fig.svgBox}}" viewBox="{{fi.fig.vb}}" aria-hidden="true"><path class="fil-bois-b" d="{{fi.fig.bar}}" stroke-width="{{fi.fig.baseW}}"></path><path class="fil-bois" d="{{fi.fig.bar}}" stroke-width="{{fi.fig.midW}}"></path><path class="fil-bois-hi" d="{{fi.fig.bar}}" stroke-width="{{fi.fig.hiW2}}"></path><path class="fil-pince" d="{{fi.fig.pinces}}"></path></svg></sc-if>
                 </span>
                 </span>
                 <span class="fil-etiq" style="{{fi.tag}}" aria-hidden="true"><i>BE+</i><b>{{fi.prix}}</b></span>
@@ -10312,14 +10317,14 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
             <svg class="fil-det-cable" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true"><path d="M-10 6 Q500 22 1010 6"></path></svg>
             <div class="fil-det-pt"><div class="{{filExpo.det.carteCls}}">
               <span class="fil-fig fil-recto" style="{{filExpo.det.face.box}}">
-                  <svg class="fil-cintre" style="{{filExpo.det.face.svgBox}}" viewBox="{{filExpo.det.face.vb}}" aria-hidden="true"><path class="fil-crochet" d="{{filExpo.det.face.hook}}" stroke-width="{{filExpo.det.face.hookW}}"></path><path class="fil-bois" d="{{filExpo.det.face.bar}}" stroke-width="{{filExpo.det.face.barW}}"></path><path class="fil-bois-hi" d="{{filExpo.det.face.bar}}" stroke-width="{{filExpo.det.face.hiW}}"></path><sc-if value="{{filExpo.det.face.hasNeck}}" hint-placeholder-val="{{ true }}"><path class="fil-tete" d="{{filExpo.det.face.neck}}"></path></sc-if></svg>
-                  <img class="fil-img" src="{{filExpo.det.face.src}}" alt="" decoding="async" draggable="false">
-                  <sc-if value="{{filExpo.det.face.hasPinces}}" hint-placeholder-val="{{ false }}"><svg class="fil-cintre fil-avant" style="{{filExpo.det.face.svgBox}}" viewBox="{{filExpo.det.face.vb}}" aria-hidden="true"><path class="fil-bois" d="{{filExpo.det.face.bar}}" stroke-width="{{filExpo.det.face.barW}}"></path><path class="fil-bois-hi" d="{{filExpo.det.face.bar}}" stroke-width="{{filExpo.det.face.hiW}}"></path><path class="fil-pince" d="{{filExpo.det.face.pinces}}"></path></svg></sc-if>
+                  <svg class="fil-cintre" style="{{filExpo.det.face.svgBox}}" viewBox="{{filExpo.det.face.vb}}" aria-hidden="true"><path class="fil-crochet" d="{{filExpo.det.face.hook}}" stroke-width="{{filExpo.det.face.hookW}}"></path><path class="fil-bois-b" d="{{filExpo.det.face.bar}}" stroke-width="{{filExpo.det.face.baseW}}"></path><path class="fil-bois" d="{{filExpo.det.face.bar}}" stroke-width="{{filExpo.det.face.midW}}"></path><path class="fil-bois-hi" d="{{filExpo.det.face.bar}}" stroke-width="{{filExpo.det.face.hiW2}}"></path><sc-if value="{{filExpo.det.face.hasNeck}}" hint-placeholder-val="{{ true }}"><path class="fil-tete" d="{{filExpo.det.face.neck}}"></path></sc-if><sc-if value="{{filExpo.det.face.hasBague}}" hint-placeholder-val="{{ true }}"><path class="fil-bague" d="{{filExpo.det.face.bague}}"></path></sc-if></svg>
+                  <img class="fil-img" src="{{filExpo.det.face.src}}" alt="" decoding="async" draggable="false"><sc-if value="{{filExpo.det.face.hasEncol}}" hint-placeholder-val="{{ false }}"><svg class="fil-cintre fil-encol" style="{{filExpo.det.face.svgBox}};{{filExpo.det.face.encol}}" viewBox="{{filExpo.det.face.vb}}" aria-hidden="true"><path class="fil-bois-b" d="{{filExpo.det.face.bar}}" stroke-width="{{filExpo.det.face.baseW}}"></path><path class="fil-bois" d="{{filExpo.det.face.bar}}" stroke-width="{{filExpo.det.face.midW}}"></path><path class="fil-bois-hi" d="{{filExpo.det.face.bar}}" stroke-width="{{filExpo.det.face.hiW2}}"></path><path class="fil-tete" d="{{filExpo.det.face.neck}}"></path></svg></sc-if>
+                  <sc-if value="{{filExpo.det.face.hasPinces}}" hint-placeholder-val="{{ false }}"><svg class="fil-cintre fil-avant" style="{{filExpo.det.face.svgBox}}" viewBox="{{filExpo.det.face.vb}}" aria-hidden="true"><path class="fil-bois-b" d="{{filExpo.det.face.bar}}" stroke-width="{{filExpo.det.face.baseW}}"></path><path class="fil-bois" d="{{filExpo.det.face.bar}}" stroke-width="{{filExpo.det.face.midW}}"></path><path class="fil-bois-hi" d="{{filExpo.det.face.bar}}" stroke-width="{{filExpo.det.face.hiW2}}"></path><path class="fil-pince" d="{{filExpo.det.face.pinces}}"></path></svg></sc-if>
                 </span>
               <sc-if value="{{filExpo.det.aDos}}" hint-placeholder-val="{{ false }}"><span class="fil-fig fil-verso" style="{{filExpo.det.dos.box}}">
-                  <svg class="fil-cintre" style="{{filExpo.det.dos.svgBox}}" viewBox="{{filExpo.det.dos.vb}}" aria-hidden="true"><path class="fil-crochet" d="{{filExpo.det.dos.hook}}" stroke-width="{{filExpo.det.dos.hookW}}"></path><path class="fil-bois" d="{{filExpo.det.dos.bar}}" stroke-width="{{filExpo.det.dos.barW}}"></path><path class="fil-bois-hi" d="{{filExpo.det.dos.bar}}" stroke-width="{{filExpo.det.dos.hiW}}"></path><sc-if value="{{filExpo.det.dos.hasNeck}}" hint-placeholder-val="{{ true }}"><path class="fil-tete" d="{{filExpo.det.dos.neck}}"></path></sc-if></svg>
+                  <svg class="fil-cintre" style="{{filExpo.det.dos.svgBox}}" viewBox="{{filExpo.det.dos.vb}}" aria-hidden="true"><path class="fil-crochet" d="{{filExpo.det.dos.hook}}" stroke-width="{{filExpo.det.dos.hookW}}"></path><path class="fil-bois-b" d="{{filExpo.det.dos.bar}}" stroke-width="{{filExpo.det.dos.baseW}}"></path><path class="fil-bois" d="{{filExpo.det.dos.bar}}" stroke-width="{{filExpo.det.dos.midW}}"></path><path class="fil-bois-hi" d="{{filExpo.det.dos.bar}}" stroke-width="{{filExpo.det.dos.hiW2}}"></path><sc-if value="{{filExpo.det.dos.hasNeck}}" hint-placeholder-val="{{ true }}"><path class="fil-tete" d="{{filExpo.det.dos.neck}}"></path></sc-if><sc-if value="{{filExpo.det.dos.hasBague}}" hint-placeholder-val="{{ true }}"><path class="fil-bague" d="{{filExpo.det.dos.bague}}"></path></sc-if></svg>
                   <img class="fil-img" src="{{filExpo.det.dos.src}}" alt="" decoding="async" draggable="false">
-                  <sc-if value="{{filExpo.det.dos.hasPinces}}" hint-placeholder-val="{{ false }}"><svg class="fil-cintre fil-avant" style="{{filExpo.det.dos.svgBox}}" viewBox="{{filExpo.det.dos.vb}}" aria-hidden="true"><path class="fil-bois" d="{{filExpo.det.dos.bar}}" stroke-width="{{filExpo.det.dos.barW}}"></path><path class="fil-bois-hi" d="{{filExpo.det.dos.bar}}" stroke-width="{{filExpo.det.dos.hiW}}"></path><path class="fil-pince" d="{{filExpo.det.dos.pinces}}"></path></svg></sc-if>
+                  <sc-if value="{{filExpo.det.dos.hasPinces}}" hint-placeholder-val="{{ false }}"><svg class="fil-cintre fil-avant" style="{{filExpo.det.dos.svgBox}}" viewBox="{{filExpo.det.dos.vb}}" aria-hidden="true"><path class="fil-bois-b" d="{{filExpo.det.dos.bar}}" stroke-width="{{filExpo.det.dos.baseW}}"></path><path class="fil-bois" d="{{filExpo.det.dos.bar}}" stroke-width="{{filExpo.det.dos.midW}}"></path><path class="fil-bois-hi" d="{{filExpo.det.dos.bar}}" stroke-width="{{filExpo.det.dos.hiW2}}"></path><path class="fil-pince" d="{{filExpo.det.dos.pinces}}"></path></svg></sc-if>
                 </span></sc-if>
             </div></div>
             <button type="button" class="fil-det-nav fil-det-prec" onClick="{{filExpo.det.prec}}" aria-label="Pièce précédente">‹</button>
