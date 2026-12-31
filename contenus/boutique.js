@@ -32,6 +32,7 @@ window.CASA_PRODUITS = [
  * collections[].ligne : clé des produits de cette collection (champ « line » des produits).
  */
 window.CASA_BOUTIQUE = {
+  filMasque: false, // true = « Sur le fil » (vêtements suspendus en haut de la boutique) est masqué
   atelierMasque: false, // true = l'atelier « Dessinez votre maillot de club idéal » est masqué dans la boutique
   surtitre: 'Casa Besports · la boutique officielle',
   titre: 'Portez le sport du Cotentin',

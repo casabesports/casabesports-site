@@ -1288,6 +1288,123 @@ html.cb-app .tabbar.bn-scope { left: 0 !important; right: 0 !important; bottom: 
 .bn-coll[aria-pressed="true"] .bn-coll-cta { border-bottom-color: transparent; }
 .mc { margin: 3rem 0 1rem; scroll-margin-top: 90px; }
 .mc-lead { font-size: 13px; color: var(--muted); }
+/* ===== « Sur le fil » (js/fil-expo.js) : mur crème, câble fin, cintres en bois, vêtements détourés vus de profil ; angles droits ===== */
+.fil { --fil-mur: #f3eee5; position: relative; margin: 0 0 1.75rem; background: radial-gradient(120% 90% at 50% 38%, #fbf8f2 0%, var(--fil-mur) 62%, #ebe4d8 100%); color: #2a2622; overflow: hidden; }
+.fil-sur { margin: 0; padding: clamp(1.4rem, 4vw, 2.2rem) 1rem 0; text-align: center; font: 500 9.5px/1.4 'League Spartan', sans-serif; letter-spacing: .24em; text-transform: uppercase; color: #a39a8d; }
+.fil-piste { overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; scrollbar-width: none; scroll-snap-type: x proximity; }
+.fil-piste::-webkit-scrollbar { display: none; }
+.fil-rail { position: relative; display: flex; align-items: flex-start; min-width: 100%; width: max-content; box-sizing: border-box; padding: 0 12vw; margin-top: clamp(1.6rem, 6vw, 2.6rem); }
+/* Le câble : fil d'acier gris clair, très fin, avec un reflet */
+.fil-cable { position: absolute; left: 0; top: 0; width: 100%; height: 24px; overflow: visible; z-index: 0; pointer-events: none; }
+.fil-cable path { fill: none; stroke: #aaa49a; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.fil-it { position: relative; flex: none; width: 74px; height: 100%; padding: 0; border: 0; border-radius: 0; background: none; cursor: pointer; scroll-snap-align: center; -webkit-tap-highlight-color: transparent; transition: width .55s cubic-bezier(.2,.8,.2,1); z-index: 1; }
+.fil-it.is-face { width: 158px; z-index: 3; }
+.fil-it:focus-visible { outline: 1px solid #2a2622; outline-offset: -4px; }
+.fil-pend { position: absolute; left: 50%; top: var(--sag, 0px); transform: rotate(calc(var(--bal, 0) * 1deg)); transition: transform 1.2s cubic-bezier(.25,1.9,.4,1); width: 0; height: 0; filter: drop-shadow(10px 14px 10px rgba(74,56,36,.16)) drop-shadow(2px 3px 2px rgba(74,56,36,.12)); }
+.fil-fig { position: absolute; display: block; }
+.fil-pend.is-balance { animation: fil-balance 1.25s ease-out; }
+@keyframes fil-balance { 0% { rotate: 0deg; } 18% { rotate: 3.4deg; } 42% { rotate: -2.2deg; } 66% { rotate: 1.1deg; } 85% { rotate: -.4deg; } 100% { rotate: 0deg; } }
+.fil-it .fil-fig { transform: perspective(1500px) rotateY(-50deg); transition: transform .65s cubic-bezier(.2,.8,.2,1); }
+.fil-it.is-face .fil-fig { transform: perspective(1500px) rotateY(0deg); }
+.fil-img { position: relative; display: block; width: 100%; height: 100%; user-select: none; -webkit-user-drag: none; }
+.fil-cintre { position: absolute; overflow: visible; pointer-events: none; max-width: none; max-height: none; }
+.fil-avant { z-index: 2; }
+.fil-encol { z-index: 1; }
+.fil-relief { z-index: 1; }
+.fil-crochet { fill: none; stroke: url(#fil-metal-g); stroke-linecap: round; stroke-linejoin: round; }
+.fil-bois-b { fill: none; stroke: #9a6d40; stroke-linecap: round; stroke-linejoin: round; }
+.fil-bois { fill: none; stroke: #cfa36d; stroke-linecap: round; stroke-linejoin: round; }
+.fil-bague { fill: url(#fil-metal-g); }
+.fil-encol { filter: drop-shadow(0 1px 1px rgba(20,14,8,.35)); }
+.fil-bois-hi { fill: none; stroke: rgba(255,240,214,.7); stroke-linecap: round; transform: translateY(-0.5px); }
+.fil-tete { fill: url(#fil-bois-g); stroke: #9a6d40; stroke-width: .5; }
+.fil-pince { fill: url(#fil-metal-v); stroke: #6f7379; stroke-width: .5; }
+.fil-tige { fill: none; stroke: url(#fil-metal-g); stroke-width: 1.3; stroke-linecap: round; }
+.fil-mors { fill: none; stroke: rgba(40,42,46,.55); stroke-width: .6; }
+.fil-rivet { fill: #e9eaec; stroke: #7b7f85; stroke-width: .4; }
+/* Ombre de profil : la face qui fuit est un peu plus sombre, comme sous un éclairage de boutique */
+.fil-relief { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(30,22,14,0) 10%, rgba(30,22,14,.42)); -webkit-mask-size: 100% 100%; mask-size: 100% 100%; pointer-events: none; transition: opacity .65s; }
+.fil-it.is-face .fil-relief { opacity: 0; }
+/* L'étiquette cartonnée, attachée par une ficelle */
+.fil-etiq { position: absolute; z-index: 4; display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 22px; padding: 7px 3px 3px; background: linear-gradient(#fbf6ea, #efe5d0); box-shadow: 0 1px 2px rgba(60,44,24,.22); transform: translateX(-50%) rotate(-3deg); transform-origin: 50% -16px; pointer-events: none; transition: opacity .3s; }
+.fil-etiq::before { content: ''; position: absolute; top: 3px; left: 50%; width: 3px; height: 3px; margin-left: -1.5px; border-radius: 50%; background: #d9cdb4; box-shadow: inset 0 0 0 .6px #b8a988; }
+.fil-etiq::after { content: ''; position: absolute; bottom: 100%; left: 50%; width: .8px; height: 16px; margin-bottom: -6px; background: #b7aa92; }
+.fil-etiq i { font: 600 4px/1 'League Spartan', sans-serif; letter-spacing: .14em; color: #9b8f7a; font-style: normal; }
+.fil-etiq b { font: 600 8.5px/1.1 'Cormorant Garamond', serif; color: #3a332b; white-space: nowrap; }
+.fil-it.is-face .fil-etiq { opacity: 0; }
+.fil-pied { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; padding: .4rem clamp(1rem, 4vw, 2rem) clamp(1.2rem, 4vw, 1.8rem); }
+.fil-aide { margin: 0; max-width: 15rem; font: 400 11px/1.45 'League Spartan', sans-serif; color: #a8a093; }
+.fil-pied-d { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: .5rem; }
+.fil-compte { display: flex; align-items: center; gap: .7rem; margin: .6rem 0 0; font: 400 10.5px/1 'League Spartan', sans-serif; color: #b1a99c; }
+.fil-compte span { width: 26px; height: 1px; background: #2a2622; }
+.fil-lien { padding: 0 0 3px; border: 0; border-bottom: 1px solid #2a2622; border-radius: 0; background: none; font: 500 12px/1.2 'League Spartan', sans-serif; color: #2a2622; cursor: pointer; }
+.fil-grand { display: none; }
+/* Ordinateur : le portant de face, pièces à l'échelle côte à côte, cintres visibles dans l'encolure ; grand titre en bas à gauche */
+.fil-plat .fil-it, .fil-plat .fil-it.is-face { width: calc(var(--w, 120px) + 22px); transition: none; }
+.fil-plat .fil-it .fil-fig { transform: none; transition: transform .45s cubic-bezier(.2,.8,.2,1); transform-origin: 50% 0; }
+.fil-plat .fil-it:hover .fil-fig { transform: rotate(-1.6deg); }
+.fil-plat .fil-relief { opacity: 0; }
+.fil-plat .fil-etiq { opacity: 0; }
+.fil-plat .fil-it:hover .fil-etiq, .fil-plat .fil-it:focus-visible .fil-etiq { opacity: 1; }
+.fil-plat .fil-rail { padding: 0 5vw; }
+.fil-plat .fil-sur { text-align: left; padding-left: 5vw; }
+.fil-plat .fil-piste { cursor: grab; scroll-snap-type: none; }
+.fil-plat .fil-piste.is-glisse { cursor: grabbing; }
+.fil-plat .fil-piste.is-glisse .fil-it { pointer-events: none; }
+.fil-plat .fil-pied { padding: .6rem 5vw 2.2rem; }
+.fil-plat .fil-grand { display: block; margin: 0 0 .6rem; font: 700 clamp(3rem, 6.4vw, 5.6rem)/.86 'League Spartan', sans-serif; letter-spacing: -.045em; color: #1d1a17; }
+.fil-plat .fil-pied > div:first-child .fil-aide { max-width: 22rem; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; }
+/* Le sac BE+ dans lequel tombe la pièce ajoutée au panier */
+.fil-sac, .fil-sac-dos, .fil-sac-piece { position: fixed; pointer-events: none; }
+.fil-sac-dos { z-index: 51; }
+.fil-sac-cadre { position: fixed; left: 0; top: 0; width: 100vw; z-index: 53; overflow: hidden; pointer-events: none; }
+.fil-sac-cadre .fil-sac-piece { position: absolute; }
+.fil-sac-piece { z-index: 53; transform-origin: 0 0; object-fit: contain; filter: drop-shadow(6px 10px 10px rgba(74,56,36,.2)); }
+.fil-sac { z-index: 54; filter: drop-shadow(0 18px 14px rgba(60,44,24,.28)) drop-shadow(0 2px 2px rgba(60,44,24,.15)); }
+@media (min-width: 700px) { .fil-it { width: 96px; } .fil-it.is-face { width: 200px; } .fil-rail { padding: 0 6vw; } }
+@media (prefers-reduced-motion: reduce) { .fil-it, .fil-it .fil-fig, .fil-relief, .fil-carte, .fil-pend { transition: none !important; animation: none !important; } }
+/* ----- La pièce en grand ----- */
+html.fil-bloque, html.fil-bloque body { overflow: hidden; }
+/* La vue en grand passe au-dessus de la barre du bas et des boutons flottants, mais sous le panier (55) et les messages (70) */
+html.fil-bloque main { z-index: 50 !important; }
+html.fil-bloque .fab, html.fil-bloque .tabbar, html.fil-bloque .rdo { visibility: hidden !important; }
+.fil-det { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; overflow-y: auto; -webkit-overflow-scrolling: touch; background: radial-gradient(120% 70% at 50% 30%, #fbf8f2, #f1ebe1 70%, #e9e2d6); color: #2a2622; padding-bottom: env(safe-area-inset-bottom, 0px); }
+.fil-det-haut { display: flex; justify-content: space-between; padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 0; }
+.fil-det-b { position: relative; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 0; background: rgba(255,255,255,.55); color: #2a2622; cursor: pointer; }
+.fil-det-b svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.fil-det-n { position: absolute; top: 6px; right: 5px; min-width: 15px; height: 15px; padding: 0 3px; background: #2a2622; color: #fff; font: 600 9px/15px 'League Spartan', sans-serif; }
+.fil-det-scene { position: relative; flex: none; margin-top: 6px; touch-action: pan-y; }
+.fil-det-cable { position: absolute; left: 0; top: 0; width: 100%; height: 40px; overflow: visible; }
+.fil-det-cable path { fill: none; stroke: #a9a399; stroke-width: 1.6; vector-effect: non-scaling-stroke; }
+.fil-det-pt { position: absolute; left: 50%; top: 14px; width: 0; height: 0; filter: drop-shadow(16px 22px 16px rgba(74,56,36,.17)) drop-shadow(3px 4px 3px rgba(74,56,36,.12)); }
+.fil-carte { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-style: preserve-3d; transition: transform .7s cubic-bezier(.2,.8,.2,1); animation: fil-arrive .8s cubic-bezier(.2,.8,.2,1); }
+.fil-carte.is-dos { transform: rotateY(180deg); }
+.fil-carte .fil-fig { -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.fil-carte .fil-verso { transform: rotateY(180deg); }
+@keyframes fil-arrive { from { transform: perspective(900px) rotateY(-38deg); } to { transform: perspective(900px) rotateY(0); } }
+.fil-det-nav { position: absolute; top: 45%; width: 40px; height: 56px; border: 0; border-radius: 0; background: none; color: #b0a796; font: 300 30px/1 'Cormorant Garamond', serif; cursor: pointer; }
+.fil-det-prec { left: 4px; } .fil-det-suiv { right: 4px; }
+.fil-det-info { width: 100%; max-width: 460px; margin: 0 auto; padding: 8px 22px 28px; box-sizing: border-box; text-align: center; }
+.fil-det-num { margin: 0; font: 400 10.5px/1 'League Spartan', sans-serif; letter-spacing: .3em; color: #9d9487; }
+.fil-det-nom { margin: .55rem 0 .25rem; font: 500 clamp(1.9rem, 8vw, 2.5rem)/1.05 'Cormorant Garamond', serif; letter-spacing: -.01em; color: #2a2622; }
+.fil-det-prix { margin: 0; font: 400 14px/1.2 'League Spartan', sans-serif; color: #8e867a; }
+.fil-det-dots { display: flex; justify-content: center; gap: 4px; margin: 1rem 0 .45rem; }
+.fil-det-dots i { width: 4px; height: 3px; background: #d3ccbf; } .fil-det-dots i[aria-pressed="true"] { width: 14px; background: #2a2622; }
+.fil-det-tour { display: inline-flex; align-items: center; gap: 6px; padding: 4px; border: 0; background: none; font: 400 11.5px/1 'League Spartan', sans-serif; color: #8e867a; cursor: pointer; }
+.fil-det-tour svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+.fil-det-t { display: flex; justify-content: space-between; margin: 1.3rem 0 .5rem; font: 500 10px/1 'League Spartan', sans-serif; letter-spacing: .22em; text-transform: uppercase; color: #8e867a; }
+.fil-det-tailles { display: grid; grid-template-columns: repeat(auto-fit, minmax(44px, 1fr)); border: 1px solid #e0d9cc; background: rgba(255,255,255,.4); }
+.fil-det-tailles button { min-height: 44px; border: 0; border-radius: 0; background: none; font: 500 13px/1 'League Spartan', sans-serif; color: #9d9487; cursor: pointer; }
+.fil-det-tailles button[aria-pressed="true"] { background: #1d1a17; color: #fff; }
+.fil-det-err { margin: .6rem 0 0; font: 500 12px/1.3 'League Spartan', sans-serif; color: #b3261e; }
+.fil-det-ajout { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 52px; margin-top: .9rem; border: 0; border-radius: 0; background: #1d1a17; color: #fff; font: 600 14px/1 'League Spartan', sans-serif; letter-spacing: .02em; cursor: pointer; }
+.fil-det-ajout svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; }
+.fil-det-desc { margin: 1.1rem 0 0; font: 400 12px/1.55 'League Spartan', sans-serif; color: #a8a093; }
+.fil-det-fiche { margin-top: 1rem; }
+/* La pièce glisse du fil jusqu'à la vue en grand */
+html.fil-vt .fil-det .fil-recto { view-transition-name: fil-piece; }
+::view-transition-group(fil-piece) { animation-duration: .6s; animation-timing-function: cubic-bezier(.2,.8,.2,1); }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .35s; }
 /* ===== Atelier maillot de club de la boutique (js/patchwork.js) : bleu nuit / or, angles droits ===== */
 .atl { scroll-margin-top:calc(110px + env(safe-area-inset-top,0px)); margin-bottom: 1.75rem; background: #10283a; color: #fff; }
 .atl-band { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 1.5rem 2.5rem; align-items: center; padding: clamp(1.4rem, 4vw, 2.6rem); }
@@ -10164,6 +10281,80 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
         <x-select class="field" value="{{shopSort}}" onChange="{{onShopSort}}" style="width: auto; min-height: 44px"><x-option value="pop">Meilleures ventes</x-option><x-option value="asc">Prix croissant</x-option><x-option value="desc">Prix décroissant</x-option><x-option value="new">Nouveautés</x-option></x-select>
       </label>
     </div>
+    <!-- « Sur le fil » : les vêtements détourés pendent à de vrais cintres sur un câble ; un toucher les retourne de face, un second les ouvre en grand (js/fil-expo.js, contenus/fil-detoures.js) -->
+    <sc-if value="{{filExpo.show}}" hint-placeholder-val="{{ false }}">
+      <section class="{{filExpo.cls}}" aria-label="Sur le fil : les vêtements de la collection">
+        <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+          <linearGradient id="fil-bois-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ecd3ab"></stop><stop offset=".55" stop-color="#d2ad7c"></stop><stop offset="1" stop-color="#a97f4f"></stop></linearGradient>
+          <linearGradient id="fil-metal-v" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef0f2"></stop><stop offset=".5" stop-color="#b8bcc2"></stop><stop offset="1" stop-color="#8a8e95"></stop></linearGradient><linearGradient id="fil-metal-g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8d9096"></stop><stop offset=".45" stop-color="#e6e7e9"></stop><stop offset="1" stop-color="#7c7f85"></stop></linearGradient>
+        </defs></svg>
+        <p class="fil-sur">{{filExpo.titre}}</p>
+        <div class="fil-piste">
+          <div class="fil-rail" style="{{filExpo.railStyle}}">
+            <svg class="fil-cable" viewBox="0 0 1000 24" preserveAspectRatio="none" aria-hidden="true"><path d="{{filExpo.cable}}"></path></svg>
+            <sc-for list="{{filExpo.items}}" as="fi" hint-placeholder-count="6">
+              <button type="button" class="{{fi.cls}}" style="{{fi.st}}" onClick="{{fi.pick}}" aria-pressed="{{fi.pressed}}" aria-label="{{fi.aria}}">
+                <span class="fil-pend">
+                <span class="fil-fig" style="{{fi.fig.box}}">
+                  <svg class="fil-cintre" style="{{fi.fig.svgBox}}" viewBox="{{fi.fig.vb}}" aria-hidden="true"><path class="fil-crochet" d="{{fi.fig.hook}}" stroke-width="{{fi.fig.hookW}}"></path><path class="fil-bois-b" d="{{fi.fig.bar}}" stroke-width="{{fi.fig.baseW}}"></path><path class="fil-bois" d="{{fi.fig.bar}}" stroke-width="{{fi.fig.midW}}"></path><path class="fil-bois-hi" d="{{fi.fig.bar}}" stroke-width="{{fi.fig.hiW2}}"></path><sc-if value="{{fi.fig.hasNeck}}" hint-placeholder-val="{{ true }}"><path class="fil-tete" d="{{fi.fig.neck}}"></path></sc-if><sc-if value="{{fi.fig.hasBague}}" hint-placeholder-val="{{ true }}"><path class="fil-bague" d="{{fi.fig.bague}}"></path></sc-if></svg>
+                  <img class="fil-img" src="{{fi.fig.src}}" alt="" decoding="async" draggable="false"><sc-if value="{{fi.fig.hasEncol}}" hint-placeholder-val="{{ false }}"><svg class="fil-cintre fil-encol" style="{{fi.fig.svgBox}};{{fi.fig.encol}}" viewBox="{{fi.fig.vb}}" aria-hidden="true"><path class="fil-bois-b" d="{{fi.fig.bar}}" stroke-width="{{fi.fig.baseW}}"></path><path class="fil-bois" d="{{fi.fig.bar}}" stroke-width="{{fi.fig.midW}}"></path><path class="fil-bois-hi" d="{{fi.fig.bar}}" stroke-width="{{fi.fig.hiW2}}"></path><path class="fil-tete" d="{{fi.fig.neck}}"></path></svg></sc-if>
+                  <span class="fil-relief" style="{{fi.fig.mask}}"></span>
+                  <sc-if value="{{fi.fig.hasPinces}}" hint-placeholder-val="{{ false }}"><svg class="fil-cintre fil-avant" style="{{fi.fig.svgBox}}" viewBox="{{fi.fig.vb}}" aria-hidden="true"><path class="fil-bois-b" d="{{fi.fig.bar}}" stroke-width="{{fi.fig.baseW}}"></path><path class="fil-bois" d="{{fi.fig.bar}}" stroke-width="{{fi.fig.midW}}"></path><path class="fil-bois-hi" d="{{fi.fig.bar}}" stroke-width="{{fi.fig.hiW2}}"></path><sc-for list="{{fi.fig.pinces}}" as="pc" hint-placeholder-count="2"><path class="fil-tige" d="{{pc.tige}}"></path><path class="fil-pince" d="{{pc.corps}}"></path><path class="fil-mors" d="{{pc.mors}}"></path><circle class="fil-rivet" cx="{{pc.rivet.x}}" cy="{{pc.rivet.y}}" r="{{pc.rivet.r}}"></circle></sc-for></svg></sc-if>
+                </span>
+                </span>
+                <span class="fil-etiq" style="{{fi.tag}}" aria-hidden="true"><i>BE+</i><b>{{fi.prix}}</b></span>
+              </button>
+            </sc-for>
+          </div>
+        </div>
+        <div class="fil-pied">
+          <div><p class="fil-grand">{{filExpo.grand}}</p><p class="fil-aide">{{filExpo.aide}}</p><p class="fil-compte"><span></span>{{filExpo.total}}</p></div>
+          <div class="fil-pied-d"><p class="fil-aide">{{filExpo.texte}}</p><button type="button" class="fil-lien" onClick="{{filExpo.collection}}">Voir toute la collection <span aria-hidden="true">→</span></button></div>
+        </div>
+      </section>
+      <sc-if value="{{filExpo.open}}" hint-placeholder-val="{{ false }}">
+        <div class="fil-det" role="dialog" aria-modal="true" aria-label="{{filExpo.det.nom}}">
+          <div class="fil-det-haut">
+            <button type="button" class="fil-det-b" onClick="{{filExpo.det.fermer}}" aria-label="Revenir au fil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+            <button type="button" class="fil-det-b" onClick="{{openShopCart}}" aria-label="{{cartAria}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l-1 12H7z M9 8a3 3 0 016 0"></path></svg><sc-if value="{{hasCart}}" hint-placeholder-val="{{ false }}"><span class="fil-det-n">{{cartCount}}</span></sc-if></button>
+          </div>
+          <div class="fil-det-scene" style="height:{{filExpo.det.sceneH}}px">
+            <svg class="fil-det-cable" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true"><path d="M-10 6 Q500 22 1010 6"></path></svg>
+            <div class="fil-det-pt"><div class="{{filExpo.det.carteCls}}">
+              <span class="fil-fig fil-recto" style="{{filExpo.det.face.box}}">
+                  <svg class="fil-cintre" style="{{filExpo.det.face.svgBox}}" viewBox="{{filExpo.det.face.vb}}" aria-hidden="true"><path class="fil-crochet" d="{{filExpo.det.face.hook}}" stroke-width="{{filExpo.det.face.hookW}}"></path><path class="fil-bois-b" d="{{filExpo.det.face.bar}}" stroke-width="{{filExpo.det.face.baseW}}"></path><path class="fil-bois" d="{{filExpo.det.face.bar}}" stroke-width="{{filExpo.det.face.midW}}"></path><path class="fil-bois-hi" d="{{filExpo.det.face.bar}}" stroke-width="{{filExpo.det.face.hiW2}}"></path><sc-if value="{{filExpo.det.face.hasNeck}}" hint-placeholder-val="{{ true }}"><path class="fil-tete" d="{{filExpo.det.face.neck}}"></path></sc-if><sc-if value="{{filExpo.det.face.hasBague}}" hint-placeholder-val="{{ true }}"><path class="fil-bague" d="{{filExpo.det.face.bague}}"></path></sc-if></svg>
+                  <img class="fil-img" src="{{filExpo.det.face.src}}" alt="" decoding="async" draggable="false"><sc-if value="{{filExpo.det.face.hasEncol}}" hint-placeholder-val="{{ false }}"><svg class="fil-cintre fil-encol" style="{{filExpo.det.face.svgBox}};{{filExpo.det.face.encol}}" viewBox="{{filExpo.det.face.vb}}" aria-hidden="true"><path class="fil-bois-b" d="{{filExpo.det.face.bar}}" stroke-width="{{filExpo.det.face.baseW}}"></path><path class="fil-bois" d="{{filExpo.det.face.bar}}" stroke-width="{{filExpo.det.face.midW}}"></path><path class="fil-bois-hi" d="{{filExpo.det.face.bar}}" stroke-width="{{filExpo.det.face.hiW2}}"></path><path class="fil-tete" d="{{filExpo.det.face.neck}}"></path></svg></sc-if>
+                  <sc-if value="{{filExpo.det.face.hasPinces}}" hint-placeholder-val="{{ false }}"><svg class="fil-cintre fil-avant" style="{{filExpo.det.face.svgBox}}" viewBox="{{filExpo.det.face.vb}}" aria-hidden="true"><path class="fil-bois-b" d="{{filExpo.det.face.bar}}" stroke-width="{{filExpo.det.face.baseW}}"></path><path class="fil-bois" d="{{filExpo.det.face.bar}}" stroke-width="{{filExpo.det.face.midW}}"></path><path class="fil-bois-hi" d="{{filExpo.det.face.bar}}" stroke-width="{{filExpo.det.face.hiW2}}"></path><sc-for list="{{filExpo.det.face.pinces}}" as="pc" hint-placeholder-count="2"><path class="fil-tige" d="{{pc.tige}}"></path><path class="fil-pince" d="{{pc.corps}}"></path><path class="fil-mors" d="{{pc.mors}}"></path><circle class="fil-rivet" cx="{{pc.rivet.x}}" cy="{{pc.rivet.y}}" r="{{pc.rivet.r}}"></circle></sc-for></svg></sc-if>
+                </span>
+              <sc-if value="{{filExpo.det.aDos}}" hint-placeholder-val="{{ false }}"><span class="fil-fig fil-verso" style="{{filExpo.det.dos.box}}">
+                  <svg class="fil-cintre" style="{{filExpo.det.dos.svgBox}}" viewBox="{{filExpo.det.dos.vb}}" aria-hidden="true"><path class="fil-crochet" d="{{filExpo.det.dos.hook}}" stroke-width="{{filExpo.det.dos.hookW}}"></path><path class="fil-bois-b" d="{{filExpo.det.dos.bar}}" stroke-width="{{filExpo.det.dos.baseW}}"></path><path class="fil-bois" d="{{filExpo.det.dos.bar}}" stroke-width="{{filExpo.det.dos.midW}}"></path><path class="fil-bois-hi" d="{{filExpo.det.dos.bar}}" stroke-width="{{filExpo.det.dos.hiW2}}"></path><sc-if value="{{filExpo.det.dos.hasNeck}}" hint-placeholder-val="{{ true }}"><path class="fil-tete" d="{{filExpo.det.dos.neck}}"></path></sc-if><sc-if value="{{filExpo.det.dos.hasBague}}" hint-placeholder-val="{{ true }}"><path class="fil-bague" d="{{filExpo.det.dos.bague}}"></path></sc-if></svg>
+                  <img class="fil-img" src="{{filExpo.det.dos.src}}" alt="" decoding="async" draggable="false">
+                  <sc-if value="{{filExpo.det.dos.hasPinces}}" hint-placeholder-val="{{ false }}"><svg class="fil-cintre fil-avant" style="{{filExpo.det.dos.svgBox}}" viewBox="{{filExpo.det.dos.vb}}" aria-hidden="true"><path class="fil-bois-b" d="{{filExpo.det.dos.bar}}" stroke-width="{{filExpo.det.dos.baseW}}"></path><path class="fil-bois" d="{{filExpo.det.dos.bar}}" stroke-width="{{filExpo.det.dos.midW}}"></path><path class="fil-bois-hi" d="{{filExpo.det.dos.bar}}" stroke-width="{{filExpo.det.dos.hiW2}}"></path><sc-for list="{{filExpo.det.dos.pinces}}" as="pc" hint-placeholder-count="2"><path class="fil-tige" d="{{pc.tige}}"></path><path class="fil-pince" d="{{pc.corps}}"></path><path class="fil-mors" d="{{pc.mors}}"></path><circle class="fil-rivet" cx="{{pc.rivet.x}}" cy="{{pc.rivet.y}}" r="{{pc.rivet.r}}"></circle></sc-for></svg></sc-if>
+                </span></sc-if>
+            </div></div>
+            <button type="button" class="fil-det-nav fil-det-prec" onClick="{{filExpo.det.prec}}" aria-label="Pièce précédente">‹</button>
+            <button type="button" class="fil-det-nav fil-det-suiv" onClick="{{filExpo.det.suiv}}" aria-label="Pièce suivante">›</button>
+          </div>
+          <div class="fil-det-info">
+            <p class="fil-det-num">{{filExpo.det.num}}</p>
+            <h3 class="fil-det-nom">{{filExpo.det.nom}}</h3>
+            <p class="fil-det-prix">{{filExpo.det.prix}}</p>
+            <sc-if value="{{filExpo.det.aDos}}" hint-placeholder-val="{{ false }}">
+              <div class="fil-det-dots" aria-hidden="true"><sc-for list="{{filExpo.det.dots}}" as="dt" hint-placeholder-count="2"><i aria-pressed="{{dt.on}}"></i></sc-for></div>
+              <button type="button" class="fil-det-tour" onClick="{{filExpo.det.tourner}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0114-5.3 M18 3v4h-4 M20 12a8 8 0 01-14 5.3 M6 21v-4h4"></path></svg>{{filExpo.det.vue}} · glissez pour tourner</button>
+            </sc-if>
+            <sc-if value="{{filExpo.det.hasSizes}}" hint-placeholder-val="{{ true }}">
+              <div class="fil-det-t"><span>Taille</span></div>
+              <div class="fil-det-tailles" role="group" aria-label="Taille"><sc-for list="{{filExpo.det.sizes}}" as="z" hint-placeholder-count="5"><button type="button" aria-pressed="{{z.on}}" onClick="{{z.pick}}">{{z.l}}</button></sc-for></div>
+            </sc-if>
+            <sc-if value="{{filExpo.det.hasErr}}" hint-placeholder-val="{{ false }}"><p class="fil-det-err" role="alert">{{filExpo.det.err}}</p></sc-if>
+            <button type="button" class="fil-det-ajout" onClick="{{filExpo.det.ajouter}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l-1 12H7z M9 8a3 3 0 016 0"></path></svg>Ajouter au panier</button>
+            <sc-if value="{{filExpo.det.hasDesc}}" hint-placeholder-val="{{ true }}"><p class="fil-det-desc">{{filExpo.det.desc}}</p></sc-if>
+            <button type="button" class="fil-lien fil-det-fiche" onClick="{{filExpo.det.fiche}}">Voir la fiche complète <span aria-hidden="true">→</span></button>
+          </div>
+        </div>
+      </sc-if>
+    </sc-if>
     <!-- L’édition limitée : un bloc noir -->
     <sc-if value="{{showTrailer}}" hint-placeholder-val="{{ true }}">
       <section class="bn-scope bn-noir bn-edition" aria-label="Édition limitée : {{trailer.name}}">
@@ -15784,6 +15975,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 <script src="js/offres.js?v=__VERSION__"></script>
 <script src="js/mur-partenaires.js?v=__VERSION__"></script>
 <script src="js/patchwork.js?v=__VERSION__"></script>
+<script src="contenus/fil-detoures.js?v=__VERSION__"></script>
+<script src="js/fil-expo.js?v=__VERSION__"></script>
 <script src="js/profil.js?v=__VERSION__"></script>
 <script src="js/visuels.js?v=__VERSION__"></script>
 <script src="js/config.js?v=__VERSION__"></script>
