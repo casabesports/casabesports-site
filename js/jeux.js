@@ -501,12 +501,25 @@ var CasaJeux = (function () {
   }
   function dvProj(lat, lon) { var R = Math.PI / 180, la = Math.max(-80, Math.min(84, lat)); return [lon * 10, -Math.log(Math.tan(Math.PI / 4 + la * R / 2)) / R * 10]; }
   var dvCarteCache = {};
+  // Logos des clubs : contenus/devine-logos.js, modifiables dans Admin › Contenus › « Jeux : logos des clubs »
+  function dvLogos() {
+    var m = {};
+    (Array.isArray(window.CASA_DEVINE_LOGOS) ? window.CASA_DEVINE_LOGOS : []).forEach(function (l) { if (l && l.club && l.img && l.actif !== false) m[String(l.club).trim()] = String(l.img); });
+    return m;
+  }
+  // Méridiens et parallèles tous les 10 degrés, comme sur une carte ancienne
+  function dvGrille(x0, y0, w, h) {
+    var out = [], R = Math.PI / 180, f = function (v) { return Math.round(v * 10) / 10; };
+    for (var lo = Math.ceil(x0 / 100) * 100; lo <= x0 + w; lo += 100) out.push('M' + f(lo) + ' ' + f(y0) + 'V' + f(y0 + h));
+    for (var la = -80; la <= 80; la += 10) { var y = -Math.log(Math.tan(Math.PI / 4 + la * R / 2)) / R * 10; if (y > y0 && y < y0 + h) out.push('M' + f(x0) + ' ' + f(y) + 'H' + f(x0 + w)); }
+    return out;
+  }
   // La carte d'un parcours : cadre ajusté aux clubs, pastilles écartées quand deux clubs sont dans la même ville
   function dvCarte(j) {
     var tel = typeof window !== 'undefined' && window.innerWidth < 640; // téléphone : carte plus haute, pastilles plus grandes
-    var cle = j.nom + (dvPays ? ':p' : '') + (tel ? ':t' : '');
+    var cle = j.nom + (dvPays ? ':p' : '') + (tel ? ':t' : '') + ':' + Object.keys(dvLogos()).join(',');
     if (dvCarteCache[cle]) return dvCarteCache[cle];
-    var C = window.CASA_DEVINE_CLUBS || {}, ordre = {}, liste = [];
+    var C = window.CASA_DEVINE_CLUBS || {}, ordre = {}, liste = [], LOGOS = dvLogos();
     j.clubs.forEach(function (k, i) { if (!ordre[k]) { ordre[k] = []; liste.push(k); } ordre[k].push(i + 1); });
     var pts = liste.map(function (k) { var c = C[k], p = dvProj(c[3], c[4]); return { k: k, nom: c[0], sigle: c[1], ville: c[2], px: p[0], py: p[1], x: p[0], y: p[1], n: ordre[k] }; });
     // Carrière surtout en Europe avec un ou deux clubs lointains : la carte reste sur l'Europe,
@@ -523,15 +536,17 @@ var CasaJeux = (function () {
     var r = w * (pts.length > 6 ? 0.034 : 0.038) * (tel ? 1.45 : 1);
     // On écarte les pastilles qui se touchent (même ville, villes voisines) : chaque club occupe un cadre (pastille + nom),
     // deux cadres ne se chevauchent pas. Un trait blanc mène alors au vrai lieu.
+    // Chaque club = une épingle : le logo en tête, la pointe plantée sur la ville (PIN plus bas que le centre du logo)
+    var PIN = r * 1.75;
     pts.forEach(function (p, i) {
-      p.x += Math.cos(i * 2.4) * 0.01; p.y += Math.sin(i * 2.4) * 0.01;
-      p.hw = Math.max(r * 1.3, p.nom.length * r * 0.56 * 0.68 / 2 + r * 0.2); p.hh = r * (p.loin ? 2.1 : 1.6);
+      p.y = p.py - PIN; p.x += Math.cos(i * 2.4) * 0.01; p.y += Math.sin(i * 2.4) * 0.01;
+      p.hw = Math.max(r * 1.25, p.nom.length * r * 0.6 * 0.52 / 2 + r * 0.2); p.hh = r * (p.loin ? 2.45 : 2.1);
     });
     var bx0 = cx - w / 2, by0 = cy - h / 2;
     pts.forEach(function (p) {
       if (!p.loin) return;
       var dx = p.px - cx, dy = p.py - cy, ax = (w / 2 - p.hw - r * 0.4) / (Math.abs(dx) || 1e-6), ay = (h / 2 - r * 2.6) / (Math.abs(dy) || 1e-6), t = Math.min(ax, ay);
-      p.x = cx + dx * t; p.y = cy + dy * t;
+      p.x = cx + dx * t; p.y = cy + dy * t - PIN * 0.5;
     });
     for (var it = 0; it < 200; it++) {
       var bouge = false;
@@ -545,23 +560,26 @@ var CasaJeux = (function () {
         }
       }
       // chaque pastille reste dans la carte
-      pts.forEach(function (p) { p.x = Math.max(bx0 + p.hw, Math.min(bx0 + w - p.hw, p.x)); p.y = Math.max(by0 + r * 1.5, Math.min(by0 + h - r * 2.6, p.y)); });
+      pts.forEach(function (p) { p.x = Math.max(bx0 + p.hw, Math.min(bx0 + w - p.hw, p.x)); p.y = Math.max(by0 + r * 1.35, Math.min(by0 + h - r * (p.loin ? 3.4 : 2.9), p.y)); });
       if (!bouge) break;
     }
     var x0 = cx - w / 2, y0 = cy - h / 2;
-    pts.forEach(function (p) { p.x = Math.max(x0 + p.hw, Math.min(x0 + w - p.hw, p.x)); p.y = Math.max(y0 + r * 1.5, Math.min(y0 + h - r * 2.3, p.y)); });
     var f2 = function (v) { return Math.round(v * 10) / 10; };
     var pays = dvPaysCadres().filter(function (c) { return c.x1 >= x0 && c.x0 <= x0 + w && c.y1 >= y0 && c.y0 <= y0 + h; }).map(function (c) { return { d: c.d }; });
-    var parcours = j.clubs.map(function (k) { var p = pts.find(function (q) { return q.k === k; }); return f2(p.x) + ',' + f2(p.y); });
+    var parcours = j.clubs.map(function (k) { var p = pts.find(function (q) { return q.k === k; }); return f2(p.x) + ',' + f2(p.y + PIN); });
     var res = {
       vb: [x0, y0, w, h].map(f2).join(' '), x0: f2(x0), y0: f2(y0), w: f2(w), h: f2(h), pays: pays, route: parcours.join(' '),
-      sw: f2(r * 0.09), dash: f2(r * 0.35) + ' ' + f2(r * 0.25),
-      liens: pts.filter(function (p) { return !p.loin && Math.hypot(p.x - p.px, p.y - p.py) > r * 0.5; }).map(function (p) { return { x1: f2(p.px), y1: f2(p.py), x2: f2(p.x), y2: f2(p.y), rr: f2(r * 0.16) }; }),
+      sw: f2(r * 0.08), dash: f2(r * 0.32) + ' ' + f2(r * 0.22), grain: (0.55 * 720 / w).toFixed(4), taches: (0.035 * 720 / w).toFixed(4),
+      grille: dvGrille(x0, y0, w, h).map(function (l) { return { d: l }; }),
+      liens: pts.filter(function (p) { return !p.loin && Math.hypot(p.x - p.px, p.y + PIN - p.py) > r * 0.4; }).map(function (p) { return { x1: f2(p.px), y1: f2(p.py), x2: f2(p.x), y2: f2(p.y + PIN), rr: f2(r * 0.14) }; }),
       clubs: pts.map(function (p) {
         var num = p.n.join('·'), nw = r * (0.62 + 0.42 * num.length);
-        return { tr: 'translate(' + f2(p.x) + ' ' + f2(p.y) + ')', r: f2(r), r2: f2(r * 0.8), sigle: p.sigle, fs: f2(r * (p.sigle.length > 3 ? 0.5 : 0.62)), sy: f2(r * 0.22),
-          num: num, nx: f2(-r * 0.95 - nw / 2), ny: f2(-r * 1.05), nw: f2(nw), nh: f2(r * 0.9), ntx: f2(-r * 0.95), nty: f2(-r * 0.6 + r * 0.02), nfs: f2(r * 0.6),
-          nom: p.nom.toUpperCase(), ly: f2(r * 1.75), lfs: f2(r * 0.56), ville: p.loin ? '→ ' + p.ville : '', vy: f2(r * 2.45), vfs: f2(r * 0.46), cls: p.loin ? 'dv-club is-loin' : 'dv-club', aria: p.n.join(' et ') + ' : ' + p.nom + ' (' + p.ville + ')' };
+        var logo = LOGOS[p.k] || '';
+        return { tr: 'translate(' + f2(p.x) + ' ' + f2(p.y) + ')', r: f2(r), sigle: p.sigle, fs: f2(r * (p.sigle.length > 3 ? 0.42 : 0.52)), sy: f2(r * 0.18),
+          logo: logo, lx: f2(-r * 1.25), ly0: f2(-r * 1.3), lw: f2(r * 2.5), boule: logo ? 'dv-boule is-cache' : 'dv-boule', br: f2(r * 0.8),
+          aig1: f2(r * (logo ? 1.05 : 0.7)), aig2: f2(PIN), aigw: f2(r * 0.09), ombx: f2(r * 0.32), omby: f2(PIN + r * 0.05), ombrx: f2(r * 0.5), ombry: f2(r * 0.14),
+          num: num, nx: f2(-r * 1.15 - nw / 2), ny: f2(-r * 1.3), nw: f2(nw), nh: f2(r * 0.85), ntx: f2(-r * 1.15), nty: f2(-r * 0.86), nfs: f2(r * 0.58),
+          nom: p.nom, ly: f2(PIN + r * 0.75), lfs: f2(r * 0.62), ville: p.loin ? '→ ' + p.ville : '', vy: f2(PIN + r * 1.35), vfs: f2(r * 0.48), cls: p.loin ? 'dv-club is-loin' : 'dv-club', aria: p.n.join(' et ') + ' : ' + p.nom + ' (' + p.ville + ')' };
       }),
       etapes: j.clubs.map(function (k, i) { return (i + 1) + '. ' + C[k][0]; }).join(' · ')
     };
