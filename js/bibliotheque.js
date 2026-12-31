@@ -178,7 +178,7 @@ var CasaBibliotheque = (function () {
         alerte: pb.length ? 'Aperçu seulement, pas encore visible par le public : ' + pb.join(' ; ') + '.' : '', hasAlerte: pb.length > 0,
         prix: prixLabel(l, id), prixCls: !payant ? 'is-free' : possede(id) ? 'is-mine' : 'is-paid',
         // Gratuit
-        gratuit: !payant && !!l.fichier, fichier: l.fichier || '',
+        gratuit: !payant && !!l.fichier, fichier: (window.CasaMedia || String)(l.fichier || ''),
         // Payant acheté (ou administrateur)
         mien: mien && ici, adminSeul: admin && !possede(id) && ici,
         lire: function () { lireProtege(l); }, telecharger: function () { telechargerProtege(l); },

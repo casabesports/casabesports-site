@@ -2289,7 +2289,7 @@ class Component extends DCLogic {
     let cors = false; try { const u = new URL(ep.audio, location.href); cors = u.origin === location.origin || /\.supabase\.co$/.test(u.hostname); } catch (e) {}
     if (A.__cbAn && !cors) { A.pause(); A = this._pod = new Audio(); } // un lecteur relié à l'analyse ne peut pas lire un fichier sans autorisation
     if (cors) A.crossOrigin = 'anonymous'; else A.removeAttribute('crossorigin');
-    A.src = ep.audio; A.preload = 'auto'; this._podP = 0;
+    A.src = (window.CasaMedia || String)(ep.audio); A.preload = 'metadata'; this._podP = 0;
     A.ontimeupdate = () => { const p = A.duration ? Math.round(A.currentTime / A.duration * 100) : 0; if (p !== this._podP) { this._podP = p; this.setState({ podPct: p + '%' }); } };
     A.onplay = () => this.setState({ podPlaying: true });
     A.onpause = () => this.setState({ podPlaying: false });
@@ -2767,7 +2767,7 @@ class Component extends DCLogic {
     } catch (_) {}
     artObj.hasVideo = !!videoUrl && (!curA.premium || subscribed);
     artObj.inlineVideo = inlineVideo && !curA.premium;
-    artObj.videoUrl = videoUrl;
+    artObj.videoUrl = (window.CasaMedia || String)(videoUrl);
     artObj.videoDur = curA.video ? curA.video.duree || '' : ''; artObj.hasVideoDur = !!artObj.videoDur;
     const linkedA = (curA.related || []).map((id) => allA.find((a) => a.id === id)).filter(Boolean);
     const related = linkedA.concat(allA.filter((a) => a.id !== curA.id && linkedA.indexOf(a) < 0 && (a.sport === curA.sport || a.clubs.some((c) => curA.clubs.indexOf(c) >= 0)))).slice(0, 3);
@@ -4859,7 +4859,7 @@ class Component extends DCLogic {
         try { navigator.clipboard.writeText(url).then(() => this.say('Lien copié'), () => this.say(url)); } catch (e) { this.say(url); }
       },
       vid: curV, otherVideos: videos.filter((v) => v.id !== curV.id), playing: s.playing, notPlaying: !s.playing, togglePlay: () => this.setState({ playing: !s.playing }),
-      vidEmbed: curVS.embed || '', vidIsEmbed: !!curVS.embed, vidIsFile: curVS.kind === 'fichier', vidIsLink: curVS.kind === 'lien', vidIsNone: curVS.kind === 'vide', vidOpenLabel: curVS.label, vidHasOpen: !!curVS.label,
+      vidFileUrl: (window.CasaMedia || String)((curV && curV.url) || ''), vidEmbed: curVS.embed || '', vidIsEmbed: !!curVS.embed, vidIsFile: curVS.kind === 'fichier', vidIsLink: curVS.kind === 'lien', vidIsNone: curVS.kind === 'vide', vidOpenLabel: curVS.label, vidHasOpen: !!curVS.label,
       playLabel: s.playing ? 'Pause' : 'Lire la vidéo', playState: s.playing ? 'Lecture en cours' : 'Prêt à lire', vidDim: s.playing ? 0.9 : 0.75,
       isHandisport: V === 'handisport', hs, goHandisport: () => this.go('handisport'),
       disciplines, disc, clubChips, clubFams: lpClubs.active ? [] : clubFams, clubFamSports, hasFamSports: clubFamSports.length > 0 && !lpClubs.active, clubList, lpClubs, clubDisc, goClubsAll: () => this.go('clubs', { clubSport: 'Tous' }), club, clubTabs, tabArticles: s.clubTab === 'articles', tabStaff: s.clubTab === 'staff', tabPlayers: s.clubTab === 'players', tabInfos: s.clubTab === 'infos', tabMatches: s.clubTab === 'matchs', tabAlbum: s.clubTab === 'album',
