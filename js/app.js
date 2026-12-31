@@ -3139,6 +3139,8 @@ class Component extends DCLogic {
     const lpShop = this.loupe('boutique', 'Maillot, sweat, club…');
     let shopProducts = X.products.filter((p) => lpShop.active ? lpShop.match([p.name, p.title, p.club, p.line, p.cat, p.desc]) : shopLineEff === 'Tout' || p.line === lineKey[shopLineEff]);
     shopProducts = shopProducts.slice().sort((a, b) => s.shopSort === 'asc' ? a.price - b.price : s.shopSort === 'desc' ? b.price - a.price : s.shopSort === 'new' ? (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0) : a.pop - b.pop).map(prodV);
+    // « Sur le fil » : les vêtements exposés sur un cordage (js/fil-expo.js), même ordre et même collection que la grille
+    const filExpo = window.CasaFil && s.view === 'shop' ? window.CasaFil.vm(this, shopProducts, (id, done) => { this.go('product', { productId: id, color: 0, size: null, qty: 1, persoName: '', persoNum: '', sizeGuide: false, prodImg: 0 }); this.setState({}, done || null); }, (p) => (p.priceBySize ? 'dès ' : '') + eur0(p.price), !lpShop.active) : { show: false };
     const homeProducts = (['kit-runes', 'tee-viking', 'hoodie-roule', 'kit-nuit'].map((id) => X.products.find((p) => p.id === id)).filter(Boolean).concat(X.products)).filter((p, i, a) => a.indexOf(p) === i).slice(0, 4).map(prodV);
     // L’affiche du Cotentin : chaque collection a son affiche de voyage
     const AS = (id) => (typeof BLOB_FILES !== 'undefined' ? (window.ASSET_DATA[BLOB_FILES[id]] || ('assets/' + (BLOB_FILES[id] || id))) : '/_blob/' + id);
@@ -4929,7 +4931,7 @@ class Component extends DCLogic {
       matchOpen: !!mxRaw, mx, closeMatch: () => this.setState({ matchId: null }),
       // boutique
       proposerMaillot:()=>this.go('contact',{subject:'Devis club — maillots personnalisés',contactSent:false,formError:''}),
-      shopPosters, hasShopPosters: shopPosters.length > 0, shopPres, showTrailer, trailer, crea, creaBanner, maillots, atl,
+      shopPosters, hasShopPosters: shopPosters.length > 0, shopPres, showTrailer, trailer, crea, creaBanner, maillots, atl, filExpo,
       introOn: !!s.introOn, skipIntro: () => { clearTimeout(this._introT); this.setState({ introOn: false }); },
       goShopVikings: () => this.go('shop', { shopLine: 'Collection Vikings' }),
       freeShip: FREE + ' €', shopLines, shopSort: s.shopSort, onShopSort: (e) => this.setState({ shopSort: e.target.value }), showCherwoodBanner: s.shopLine === 'Cherwood × Casa' || s.shopLine === 'Tout',

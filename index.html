@@ -1288,6 +1288,43 @@ html.cb-app .tabbar.bn-scope { left: 0 !important; right: 0 !important; bottom: 
 .bn-coll[aria-pressed="true"] .bn-coll-cta { border-bottom-color: transparent; }
 .mc { margin: 3rem 0 1rem; scroll-margin-top: 90px; }
 .mc-lead { font-size: 13px; color: var(--muted); }
+/* ===== « Sur le fil » : vêtements suspendus dans la boutique (js/fil-expo.js) : mur lin, cordage bleu nuit et or, angles droits ===== */
+.fil { --fil-mur: #e6d7c9; --fil-nuit: #10283a; --fil-or: #c99a3a; position: relative; margin: 0 0 1.75rem; background: var(--fil-mur); color: var(--fil-nuit); overflow: hidden; }
+.fil-tete { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; padding: clamp(1.1rem, 3.5vw, 2rem) clamp(1rem, 3.5vw, 2rem) .4rem; }
+.fil-k { font: 700 11px/1 'League Spartan', sans-serif; letter-spacing: .2em; text-transform: uppercase; color: #8a6420; }
+.fil-t { font: 800 clamp(2rem, 5.5vw, 3.6rem)/.92 'League Spartan', sans-serif; letter-spacing: -.04em; text-transform: uppercase; margin: .45rem 0 .35rem; color: var(--fil-nuit); }
+.fil-sub { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 1.12rem; line-height: 1.35; margin: 0; max-width: 32rem; color: #3a4a57; }
+.fil-nav { display: flex; gap: 6px; flex: none; }
+.fil-nav button { width: 44px; height: 44px; border: 1.5px solid var(--fil-nuit); border-radius: 0; background: transparent; color: var(--fil-nuit); font: 700 24px/1 'League Spartan', sans-serif; cursor: pointer; }
+.fil-nav button:hover, .fil-nav button:focus-visible { background: var(--fil-nuit); color: #fff; }
+.fil-piste { overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; scrollbar-width: none; outline: none; }
+.fil-piste::-webkit-scrollbar { display: none; }
+/* Le cordage : torsade bleu nuit et or, tendu sur toute la longueur du rail */
+.fil-rail { position: relative; display: inline-flex; align-items: flex-start; gap: clamp(.4rem, 2vw, 1.4rem); padding: 26px max(28vw, 1rem) 2.2rem; min-width: 100%; box-sizing: border-box; }
+.fil-rail::before { content: ''; position: absolute; left: 0; right: 0; top: 24px; height: 5px; background: repeating-linear-gradient(115deg, var(--fil-nuit) 0 5px, var(--fil-or) 5px 7px, #1d3d55 7px 12px); box-shadow: 0 3px 4px rgba(16,40,58,.22); }
+.fil-it { flex: none; scroll-snap-align: center; position: relative; width: clamp(150px, 42vw, 230px); padding: 0; border: 0; border-radius: 0; background: none; cursor: pointer; color: #6e5428; -webkit-tap-highlight-color: transparent; }
+.fil-balance { display: block; transform-origin: 50% 2px; animation: fil-sway 4.6s ease-in-out var(--fil-d, 0s) infinite; will-change: transform; }
+.fil-cintre { display: block; width: 46%; margin: -2px auto 0; position: relative; z-index: 1; color: #6e5428; }
+.fil-img { display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: cover; margin-top: -12%; transition: transform .45s cubic-bezier(.2,.8,.2,1), filter .45s; transform-origin: 50% 0;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 15%, #000 85%, transparent), linear-gradient(to bottom, transparent, #000 9%, #000 93%, transparent); -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent, #000 15%, #000 85%, transparent), linear-gradient(to bottom, transparent, #000 9%, #000 93%, transparent); mask-composite: intersect; }
+.fil-it .fil-img { transform: scale(.86); filter: saturate(.92); }
+.fil-it.is-on .fil-img, .fil-it:hover .fil-img, .fil-it:focus-visible .fil-img { transform: scale(1.06) translateY(4px); filter: none; }
+.fil-it:focus-visible { outline: 2px solid var(--fil-nuit); outline-offset: 4px; }
+.fil-it.fil-leve .fil-balance { animation: none; transform: translateY(-22px) scale(1.04); transition: transform .26s ease-out; }
+@keyframes fil-sway { 0%, 100% { transform: rotate(calc(var(--fil-a, 1.5deg) * -1)); } 50% { transform: rotate(var(--fil-a, 1.5deg)); } }
+/* La légende de la pièce au centre : numéro, nom, prix (comme une étiquette d'exposition) */
+.fil-cap { display: flex; align-items: baseline; gap: .8rem; padding: 0 clamp(1rem, 3.5vw, 2rem) clamp(1rem, 3vw, 1.6rem); min-height: 2.4rem; }
+.fil-cap-k { font: 600 12px/1 'League Spartan', sans-serif; letter-spacing: .12em; color: #8a6420; flex: none; }
+.fil-cap-n { font: 800 clamp(1.05rem, 2.6vw, 1.4rem)/1.1 'League Spartan', sans-serif; text-transform: uppercase; letter-spacing: -.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.fil-cap-p { margin-left: auto; font: 700 1.1rem/1 'League Spartan', sans-serif; color: var(--fil-nuit); border-bottom: 2px solid var(--fil-or); padding-bottom: 2px; flex: none; }
+@media (max-width: 640px) { .fil-nav { display: none; } .fil-rail { padding-left: 29vw; padding-right: 29vw; } .fil-cap { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .35rem .7rem; align-items: baseline; padding-right: 1rem; } .fil-cap-n { white-space: normal; } .fil-cap-p { grid-column: 2; margin-left: 0; justify-self: start; } }
+@media (hover: hover) { .fil-piste { scroll-snap-type: x proximity; } }
+@media (prefers-reduced-motion: reduce) { .fil-balance { animation: none; } .fil-img { transition: none; } }
+/* La pièce décrochée glisse jusqu'à la grande photo de sa fiche */
+html.fil-vt .bn-vitrine .be-photo img { view-transition-name: fil-piece; }
+::view-transition-group(fil-piece) { animation-duration: .55s; animation-timing-function: cubic-bezier(.2,.8,.2,1); }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .35s; }
 /* ===== Atelier maillot de club de la boutique (js/patchwork.js) : bleu nuit / or, angles droits ===== */
 .atl { scroll-margin-top:calc(110px + env(safe-area-inset-top,0px)); margin-bottom: 1.75rem; background: #10283a; color: #fff; }
 .atl-band { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 1.5rem 2.5rem; align-items: center; padding: clamp(1.4rem, 4vw, 2.6rem); }
@@ -10164,6 +10201,28 @@ body:has([role="dialog"][aria-modal="true"]) aside[aria-label="Notifications BE+
         <x-select class="field" value="{{shopSort}}" onChange="{{onShopSort}}" style="width: auto; min-height: 44px"><x-option value="pop">Meilleures ventes</x-option><x-option value="asc">Prix croissant</x-option><x-option value="desc">Prix décroissant</x-option><x-option value="new">Nouveautés</x-option></x-select>
       </label>
     </div>
+    <!-- « Sur le fil » : les vêtements suspendus à un cordage, défilement au doigt, la pièce touchée se décroche vers sa fiche (js/fil-expo.js) -->
+    <sc-if value="{{filExpo.show}}" hint-placeholder-val="{{ false }}">
+      <section class="fil" aria-label="{{filExpo.titre}} : les vêtements exposés">
+        <div class="fil-tete">
+          <div><span class="fil-k">BE+ · L’exposition</span><h2 class="fil-t">{{filExpo.titre}}</h2><p class="fil-sub">{{filExpo.texte}}</p></div>
+          <div class="fil-nav"><button type="button" onClick="{{filExpo.prec}}" aria-label="Pièces précédentes">‹</button><button type="button" onClick="{{filExpo.suiv}}" aria-label="Pièces suivantes">›</button></div>
+        </div>
+        <div class="fil-piste" tabindex="-1">
+          <div class="fil-rail">
+            <sc-for list="{{filExpo.items}}" as="fi" hint-placeholder-count="6">
+              <button type="button" class="{{fi.cls}}" style="{{fi.style}}" onClick="{{fi.open}}" aria-label="{{fi.aria}}" data-nom="{{fi.nom}}" data-prix="{{fi.prix}}" data-num="{{fi.num}}">
+                <span class="fil-balance">
+                  <svg class="fil-cintre" viewBox="0 0 120 64" aria-hidden="true"><path d="M60 26 C60 18 70 16 70 9 C70 3 65 0 60 0 C55 0 51 3 51 8" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"></path><path d="M60 26 L8 52 Q2 56 8 58 L112 58 Q118 56 112 52 Z" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linejoin="round"></path></svg>
+                  <img class="fil-img" src="{{fi.img}}" alt="" decoding="async" draggable="false">
+                </span>
+              </button>
+            </sc-for>
+          </div>
+        </div>
+        <div class="fil-cap" aria-live="polite"><span class="fil-cap-k">{{filExpo.capNum}}</span><span class="fil-cap-n">{{filExpo.capNom}}</span><span class="fil-cap-p">{{filExpo.capPrix}}</span></div>
+      </section>
+    </sc-if>
     <!-- L’édition limitée : un bloc noir -->
     <sc-if value="{{showTrailer}}" hint-placeholder-val="{{ true }}">
       <section class="bn-scope bn-noir bn-edition" aria-label="Édition limitée : {{trailer.name}}">
@@ -15784,6 +15843,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 <script src="js/offres.js?v=__VERSION__"></script>
 <script src="js/mur-partenaires.js?v=__VERSION__"></script>
 <script src="js/patchwork.js?v=__VERSION__"></script>
+<script src="js/fil-expo.js?v=__VERSION__"></script>
 <script src="js/profil.js?v=__VERSION__"></script>
 <script src="js/visuels.js?v=__VERSION__"></script>
 <script src="js/config.js?v=__VERSION__"></script>
