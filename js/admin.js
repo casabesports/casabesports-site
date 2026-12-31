@@ -6243,12 +6243,14 @@
     }
     // pour chaque équipe : club existant (même discipline) ou club à créer
     function clubsAbsents(teams) {
-      var clubs = clubsDuSport(), a_creer = {}, liens = {};
+      var clubs = clubsDuSport(), a_creer = {}, liens = {}, reconnus = [];
       teams.forEach(function (team) {
         team = String(team || '').trim(); if (!team || lienConnu(team)) return;
-        var base = IR.nomClub(team), k = cleClub(base);
-        var hit = clubs.find(function (c) { return cleClub(c.name) === k || cle(c.name) === cle(team); });
-        if (!hit && k) { var p = IR.rapprocher(base, clubs.map(function (c) { return c.name; })); if (p) hit = clubs.find(function (c) { return c.name === p; }); }
+        var base = IR.nomClub(team), CM = window.CasaClubMatch, k = CM ? CM.cle(base) : cleClub(base);
+        var hit = clubs.find(function (c) { return cleClub(c.name) === cleClub(base) || cle(c.name) === cle(team); });
+        // nom écrit autrement (« FC Flers » / « Flers FC », « ST » / « Saint », une lettre mal lue) : js/clubs-correspondance.js
+        if (!hit && CM) { hit = CM.trouver(base, '', clubs); if (hit) reconnus.push(team + ' → ' + hit.name); }
+        else if (!hit && k) { var p = IR.rapprocher(base, clubs.map(function (c) { return c.name; })); if (p) hit = clubs.find(function (c) { return c.name === p; }); }
         if (hit) { liens[team] = hit.id; return; }
         if (!k) return;
         var id = a_creer[k] ? a_creer[k].id : null;
@@ -6259,7 +6261,7 @@
         }
         a_creer[k].teams.push(team); liens[team] = id;
       });
-      return { nouveaux: Object.keys(a_creer).map(function (q) { return a_creer[q]; }), liens: liens };
+      return { nouveaux: Object.keys(a_creer).map(function (q) { return a_creer[q]; }), liens: liens, reconnus: reconnus };
     }
     // Clubs créés d'office qui ne servent plus (classement remplacé) ou au nom illisible (débris d'une capture mal lue) : retirés
     function nettoyerClubs() {
@@ -6281,12 +6283,14 @@
       return r.nouveaux.map(function (c) { return c.name; });
     }
     function blocClubs(teams) {
-      var r = clubsAbsents(teams); if (!r.nouveaux.length) return null;
-      return E('label', { class: 'cba-note', style: 'display:flex;gap:.6rem;align-items:flex-start;margin:.7rem 0 0;font-size:14px' },
+      var r = clubsAbsents(teams); if (!r.nouveaux.length && !r.reconnus.length) return null;
+      var reco = r.reconnus.length ? E('p', { class: 'cba-sub', style: 'margin:.7rem 0 0;font-size:13px' }, E('strong', {}, r.reconnus.length + ' équipe(s) reconnue(s) comme un club déjà enregistré (pas de doublon, Le Terrain affiche le nom de la rubrique Clubs) : '), r.reconnus.join(' · ')) : null;
+      if (!r.nouveaux.length) return reco;
+      return E('div', {}, reco, E('label', { class: 'cba-note', style: 'display:flex;gap:.6rem;align-items:flex-start;margin:.7rem 0 0;font-size:14px' },
         E('input', { type: 'checkbox', checked: st.creerClubs !== false || null, style: 'margin-top:.25rem', onchange: function (e) { st.creerClubs = e.target.checked; } }),
         E('span', {}, E('strong', {}, r.nouveaux.length + ' club(s) pas encore sur le site, créé(s) d’office : '),
           r.nouveaux.map(function (c) { return c.name + (c.teams.length && c.teams[0] !== c.name ? ' (' + c.teams.join(', ') + ')' : ''); }).join(' · '),
-          E('span', { class: 'cba-sub', style: 'display:block;font-size:12.5px;margin-top:.2rem' }, 'Ils apparaîtront dans Clubs (' + cur.sport + ') et seront reliés à leurs matchs après « Enregistrer et publier ». Ville, logo et infos se complètent ensuite dans Contenus du site › Clubs. Aucune donnée de joueur n’est créée.')));
+          E('span', { class: 'cba-sub', style: 'display:block;font-size:12.5px;margin-top:.2rem' }, 'Ils apparaîtront dans Clubs (' + cur.sport + ') et seront reliés à leurs matchs après « Enregistrer et publier ». Ville, logo et infos se complètent ensuite dans Contenus du site › Clubs. Aucune donnée de joueur n’est créée.'))));
     }
     function prog(t) { st.prog = t; var el = document.getElementById('cba-imp-prog'); if (el) el.textContent = t; }
     // Fichiers et captures : lus l'un après l'autre, le texte lu s'ajoute dans la zone de texte
