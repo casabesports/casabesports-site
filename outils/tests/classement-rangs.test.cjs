@@ -72,6 +72,9 @@ return async function(){
  setup();S.spImp.creerClubs=false;const file=find(last,e=>e.tag==='input'&&e.attrs.type==='file'&&e.attrs.accept);assert(file);
  file.attrs.onchange({target:{value:null,files:[{name:'classement.json',text:()=>Promise.resolve(JSON.stringify({classement:baseline.map(({rangSourceTotal,...r})=>r)}))}]}});
  await new Promise(resolve=>setTimeout(resolve,0));data=publish();assert.deepEqual(names(data.tables.test),expected);await Promise.resolve();
+ setup();S.spImp.creerClubs=false;const file2=find(last,e=>e.tag==='input'&&e.attrs.type==='file'&&e.attrs.accept);
+ file2.attrs.onchange({target:{value:null,files:[{name:'classement.json',text:()=>Promise.resolve(JSON.stringify({classement:baseline.slice(0,2)}))}]}});
+ await new Promise(resolve=>setTimeout(resolve,0));data=publish();noRanks(data.tables.test);await Promise.resolve();
  assert.deepEqual(errors,[]);
 };
 `)(IR,raw,expected,standard,assert,publicView);
