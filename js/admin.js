@@ -6052,6 +6052,44 @@
   function spAllComps() { var out = []; Object.keys(S.sp.comps || {}).forEach(function (sp) { (S.sp.comps[sp] || []).forEach(function (c) { out.push({ id: c.id, label: c.label, sport: sp }); }); }); return out; }
   function spCompOf(id) { return spAllComps().find(function (c) { return c.id === id; }) || null; }
   function spNum(v) { var n = parseInt(v, 10); return isNaN(n) ? 0 : n; }
+  // Rang lu dans une source : uniquement un tableau complet, rangs 1 à N,
+  // sans doublons, points décroissants. Les confrontations directes peuvent
+  // primer sur la différence de buts ; ne pas inventer ce départage.
+  function spRangsValides(rows, marques) {
+    if (!rows.length) return false;
+    var noms = new Set(), ord = rows.slice().sort(function (a, b) { return Number(a.rangSource) - Number(b.rangSource); });
+    return ord.every(function (r, i) {
+      var equipe = String(r.team || '').trim().toLowerCase(), pts = Number(r.pts);
+      if (!equipe || noms.has(equipe) || !/^\d+$/.test(String(r.rangSource)) || Number(r.rangSource) !== i + 1 ||
+          (marques && Number(r.rangSourceTotal) !== rows.length) || r.pts == null || r.pts === '' ||
+          !Number.isInteger(pts) || (i && pts > Number(ord[i - 1].pts))) return false;
+      noms.add(equipe); return true;
+    });
+  }
+  function spOublierRangs(rows) {
+    rows.forEach(function (r) { delete r.rangSource; delete r.rangSourceTotal; });
+  }
+  function spMarquerRangs(rows, complet) {
+    if (!complet || !spRangsValides(rows, false)) { spOublierRangs(rows); return false; }
+    rows.forEach(function (r) { r.rangSource = Number(r.rangSource); r.rangSourceTotal = rows.length; });
+    return true;
+  }
+  function spNormaliserClassement(rows) {
+    var remplies = (rows || []).filter(function (r) { return r && r.team && String(r.team).trim(); });
+    var garder = spRangsValides(remplies, true);
+    var propres = remplies.map(function (r) {
+      var o = { team: String(r.team).trim(), j: spNum(r.j), g: spNum(r.g), n: spNum(r.n), p: spNum(r.p), diff: spNum(r.diff), pts: spNum(r.pts), form: String(r.form || '').toUpperCase().replace(/[^VNDP]/g, '').replace(/P/g, 'D').slice(-5) };
+      if (r.rangSource != null) { o.rangSource = r.rangSource; o.rangSourceTotal = r.rangSourceTotal; }
+      return o;
+    });
+    if (garder) return propres.sort(function (a, b) { return a.rangSource - b.rangSource; });
+    spOublierRangs(propres);
+    return propres.sort(function (a, b) { return b.pts - a.pts || b.diff - a.diff; });
+  }
+  function spNormaliserClassements(v) {
+    Object.keys(v.tables || {}).forEach(function (k) { v.tables[k] = spNormaliserClassement(v.tables[k]); });
+    return v;
+  }
   function spClubs() { try { return (window.CasaSite && window.CasaSite.data && window.CasaSite.data().clubs) || []; } catch (e) { return []; } }
   function spTeams(onlyUsed) {
     var t = {}; Object.keys(S.sp.tables || {}).forEach(function (k) { (S.sp.tables[k] || []).forEach(function (r) { if (r.team) t[r.team] = 1; }); });
@@ -6070,11 +6108,7 @@
     if (bad) { toast(bad, true); return; }
     var ids = {}, dup = null; v.matches.forEach(function (m) { if (ids[m.id]) dup = m.home + ' – ' + m.away + ' (' + m.date + ')'; ids[m.id] = 1; });
     if (dup) { toast('Match en double : ' + dup, true); return; }
-    Object.keys(v.tables).forEach(function (k) {
-      v.tables[k] = (v.tables[k] || []).filter(function (r) { return r.team && String(r.team).trim(); }).map(function (r) {
-        return { team: String(r.team).trim(), j: spNum(r.j), g: spNum(r.g), n: spNum(r.n), p: spNum(r.p), diff: spNum(r.diff), pts: spNum(r.pts), form: String(r.form || '').toUpperCase().replace(/[^VNDP]/g, '').replace(/P/g, 'D').slice(-5) };
-      }).sort(function (a, b) { return b.pts - a.pts || b.diff - a.diff; });
-    });
+    spNormaliserClassements(v);
     Object.keys(v.buteurs || {}).forEach(function (k) {
       v.buteurs[k] = (v.buteurs[k] || []).filter(function (b) { return b.joueur && String(b.joueur).trim() && spNum(b.buts) > 0; })
         .map(function (b) { return { joueur: String(b.joueur).trim(), team: String(b.team || '').trim(), buts: spNum(b.buts) }; })
@@ -6092,7 +6126,7 @@
     opts = opts || {};
     return E('input', { class: 'cba-in', type: opts.type || 'text', value: obj[k] == null ? '' : String(obj[k]), placeholder: opts.ph || null, list: opts.list || null, style: opts.style || null,
       inputmode: opts.type === 'number' ? 'numeric' : null, 'aria-label': opts.label || k,
-      oninput: function (e) { obj[k] = e.target.value; spMark(); } });
+      oninput: function (e) { if (opts.invaliderRangs && String(obj[k]) !== e.target.value) opts.invaliderRangs(); obj[k] = e.target.value; spMark(); } });
   }
   function viewSport() {
     if (!S.sp) spLoad();
@@ -6100,7 +6134,7 @@
     var nc = { sport: 'Football', label: '' };
     var out = [actionBar({
         title: 'Résultats et classements',
-        preview: function () { startPreview('CASA_SPORT', S.sp); },
+        preview: function () { startPreview('CASA_SPORT', spNormaliserClassements(clone(S.sp)), cur ? { extra: { dSport: cur.sport, dComp: cur.id, dTab: 'table', matchId: null } } : null); },
         draft: function () { toast(draftPut('CASA_SPORT', S.sp) ? 'Brouillon enregistré sur cet appareil (non publié)' : 'Brouillon impossible : stockage du navigateur indisponible'); },
         save: spSave,
         cancel: function () { if ((S.dirty || draftGet('CASA_SPORT')) && !confirm('Abandonner les modifications et supprimer le brouillon ?')) return; draftDel('CASA_SPORT'); spLoad(); render(); },
@@ -6138,17 +6172,18 @@
           } }, 'Supprimer la compétition'))));
 
       // classement
-      var num = function (r, k, l) { return E('td', {}, spIn(r, k, { type: 'number', label: l, style: 'min-width:52px;padding:.4rem' })); };
+      var invaliderRangs = function () { spOublierRangs(rows); };
+      var num = function (r, k, l) { return E('td', {}, spIn(r, k, { type: 'number', label: l, style: 'min-width:52px;padding:.4rem', invaliderRangs: invaliderRangs })); };
       out.push(E('div', { class: 'cba-card' }, E('strong', {}, '2. Classement'),
-        E('p', { class: 'cba-sub', style: 'margin:.3rem 0 .6rem;font-size:14px' }, 'Une ligne par équipe. L’ordre se fait tout seul par points à la publication. Forme : les 5 derniers matchs, V (victoire), N (nul), D (défaite), ex. VVNDV.'),
-        E('button', { type: 'button', class: 'cba-btn cba-add', style: 'margin:0 0 .6rem', onclick: function () { rows.unshift({ team: '', j: 0, g: 0, n: 0, p: 0, diff: 0, pts: 0, form: '' }); spMark(); render(); } }, '+ Ajouter une équipe'),
+        E('p', { class: 'cba-sub', style: 'margin:.3rem 0 .6rem;font-size:14px' }, 'Une ligne par équipe. Un classement complet importé avec des rangs vérifiés conserve son ordre. Après une modification manuelle des équipes ou des chiffres, ou une mise à jour partielle, l’ordre est recalculé par points puis différence de buts. Forme : les 5 derniers matchs (V, N, D), ex. VVNDV.'),
+        E('button', { type: 'button', class: 'cba-btn cba-add', style: 'margin:0 0 .6rem', onclick: function () { invaliderRangs(); rows.unshift({ team: '', j: 0, g: 0, n: 0, p: 0, diff: 0, pts: 0, form: '' }); spMark(); render(); } }, '+ Ajouter une équipe'),
         E('div', { style: 'overflow-x:auto' }, E('table', { class: 'cba-tbl' },
           E('thead', {}, E('tr', {}, ['Équipe', 'J', 'G', 'N', 'P', 'Diff.', 'Pts', 'Forme', ''].map(function (h) { return E('th', {}, h); }))),
           E('tbody', {}, rows.map(function (r, i) {
-            return E('tr', pickAttrs({}, 'classement', r, r.team || 'Équipe ' + (i + 1), rows), E('td', {}, spIn(r, 'team', { list: 'cba-teams', label: 'Équipe', style: 'min-width:170px;padding:.4rem' })),
+            return E('tr', pickAttrs({}, 'classement', r, r.team || 'Équipe ' + (i + 1), rows), E('td', {}, spIn(r, 'team', { list: 'cba-teams', label: 'Équipe', style: 'min-width:170px;padding:.4rem', invaliderRangs: invaliderRangs })),
               num(r, 'j', 'Joués'), num(r, 'g', 'Gagnés'), num(r, 'n', 'Nuls'), num(r, 'p', 'Perdus'), num(r, 'diff', 'Différence'), num(r, 'pts', 'Points'),
               E('td', {}, spIn(r, 'form', { label: 'Forme', ph: 'VVNDV', style: 'min-width:80px;padding:.4rem' })),
-              E('td', {}, E('button', { type: 'button', class: 'cba-btn sm dan', 'aria-label': 'Retirer cette équipe', onclick: function () { rows.splice(i, 1); spMark(); render(); } }, '✕')));
+              E('td', {}, E('button', { type: 'button', class: 'cba-btn sm dan', 'aria-label': 'Retirer cette équipe', onclick: function () { invaliderRangs(); rows.splice(i, 1); spMark(); render(); } }, '✕')));
           }))))));
 
       // meilleurs buteurs (onglet Classement du Terrain)
@@ -6302,7 +6337,13 @@
         (o.comps[sp] || []).forEach(function (c) { if (!c || !c.id || !c.label || spCompOf(c.id)) return; (v.comps[sp] = v.comps[sp] || []).push({ id: String(c.id), label: String(c.label) }); nc++; });
       });
       var tables = o.tables || {}; if (Array.isArray(o.classement)) { tables = {}; tables[o.comp || cur.id] = o.classement; }
-      Object.keys(tables).forEach(function (id) { if (!spCompOf(id) || !Array.isArray(tables[id])) return; v.tables[id] = tables[id].filter(function (r) { return r && r.team; }); nt++; equipes = equipes.concat(v.tables[id].map(function (r) { return r.team; })); });
+      Object.keys(tables).forEach(function (id) {
+        if (!spCompOf(id) || !Array.isArray(tables[id])) return;
+        var avant = (v.tables[id] || []).length, lignes = tables[id].filter(function (r) { return r && r.team; });
+        // Un JSON peut fournir rangSource (1 à N). Sans ce champ, conserver le tri historique.
+        spMarquerRangs(lignes, lignes.length === tables[id].length && lignes.length >= avant);
+        v.tables[id] = lignes; nt++; equipes = equipes.concat(lignes.map(function (r) { return r.team; }));
+      });
       (o.matches || []).forEach(function (m) {
         if (!m || !m.date || !m.home || !m.away) return;
         var comp = m.comp && spCompOf(m.comp) ? m.comp : cur.id, c = spCompOf(comp);
@@ -6392,7 +6433,14 @@
       }
       render();
     }
-    function clCalc() { var c = st.res.cl; c.rows = c.lignes.map(function (l) { var o = IR.appliquer(l, c.colonnes); o.ok = true; o._lu = l._lu; return o; }); }
+    function clCalc() { var c = st.res.cl; c.rows = c.lignes.map(function (l) { var o = IR.appliquer(l, c.colonnes); o.ok = true; o._lu = l._lu; o.rangSource = l.rang; return o; }); }
+    function clRangsComplets() {
+      var c = st.res.cl;
+      return st.res.mode === 'remplacer' && !c.ignorees && c.colonnes.indexOf('pts') !== -1 &&
+        c.rows.length >= (v.tables[cur.id] || []).length &&
+        c.rows.every(function (r) { return r.ok && String(r.team || '').trim() && !r._trou; }) &&
+        spRangsValides(c.rows, false);
+    }
     // Après un ajout : message qui reste affiché, avec le bouton pour publier tout de suite
     function fini(t) { st.fait = String(t).replace(/\. Vérifiez avec.*$/, '.'); render(); toast(st.fait + ' Pensez à publier.'); var el = document.getElementById('cba-imp-fait'); if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
     function vider() { st.res = null; st.txt = ''; st.fichiers = []; st.estImage = false; st.erreurLien = ''; st.creerClubs = true; }
@@ -6412,11 +6460,14 @@
       fini(n + ' match(s) ajouté(s)' + (maj ? ', ' + maj + ' score(s) mis à jour' : '') + (cl.length ? ', ' + cl.length + ' club(s) créé(s)' : '') + '. Vérifiez avec « Aperçu sur le site », puis « Enregistrer et publier ».');
     }
     function ajouterClassement() {
+      var rangsComplets = clRangsComplets();
       var rows = st.res.cl.rows.filter(function (r) { return r.ok && String(r.team).trim(); }).map(function (r) {
-        return { team: String(r.team).trim(), j: spNum(r.j), g: spNum(r.g), n: spNum(r.n), p: spNum(r.p), diff: spNum(r.diff), pts: spNum(r.pts), form: r.form || '' };
+        return { team: String(r.team).trim(), j: spNum(r.j), g: spNum(r.g), n: spNum(r.n), p: spNum(r.p), diff: spNum(r.diff), pts: spNum(r.pts), form: r.form || '', rangSource: r.rangSource };
       });
       if (!rows.length) { toast('Aucune équipe cochée', true); return; }
       var t = v.tables[cur.id] = v.tables[cur.id] || [], nouv = 0;
+      var ordreConserve = spMarquerRangs(rows, rangsComplets);
+      if (st.res.mode !== 'remplacer') spOublierRangs(t);
       if (st.res.mode === 'remplacer') {
         // la forme saisie avant est gardée si la capture n'en donne pas
         rows.forEach(function (r) { var o = t.find(function (x) { return cle(x.team) === cle(r.team); }); if (o && !r.form) r.form = o.form || ''; });
@@ -6424,7 +6475,7 @@
       } else rows.forEach(function (r) { var o = t.find(function (x) { return cle(x.team) === cle(r.team); }); if (o) { if (!r.form) r.form = o.form || ''; Object.assign(o, r); } else { t.push(r); } nouv++; });
       var cl = appliquerClubs(rows.map(function (r) { return r.team; })); nettoyerClubs();
       vider(); spMark(); render();
-      fini(nouv + ' équipe(s) dans le classement' + (cl.length ? ', ' + cl.length + ' club(s) créé(s)' : '') + '. Vérifiez avec « Aperçu sur le site », puis « Enregistrer et publier ».');
+      fini(nouv + ' équipe(s) dans le classement' + (cl.length ? ', ' + cl.length + ' club(s) créé(s)' : '') + (ordreConserve ? ' · ordre de la source conservé' : ' · tri par points puis différence de buts') + '. Vérifiez avec « Aperçu sur le site », puis « Enregistrer et publier ».');
     }
     function ajouterStats() {
       var s = st.res.st, m = v.matches[s.match];
@@ -6524,11 +6575,12 @@
           })))));
         box.push(E('p', { class: 'cba-sub', style: 'margin:.8rem 0 .3rem;font-size:14px' }, 'Ce qui sera mis dans le classement (modifiable) :'));
         box.push(E('div', { style: 'overflow-x:auto' }, E('table', { class: 'cba-tbl cba-imp-tbl' },
-          E('thead', {}, E('tr', {}, ['', 'Équipe', 'J', 'G', 'N', 'P', 'Diff.', 'Pts', 'Forme', ''].map(function (h) { return E('th', {}, h); }))),
+          E('thead', {}, E('tr', {}, ['', 'Rang lu', 'Équipe', 'J', 'G', 'N', 'P', 'Diff.', 'Pts', 'Forme', ''].map(function (h) { return E('th', {}, h); }))),
           E('tbody', {}, c.rows.map(function (o) {
             var bad = spNum(o.j) !== spNum(o.g) + spNum(o.n) + spNum(o.p);
             return E('tr', { style: !o.ok ? 'opacity:.55' : null },
               E('td', {}, E('input', { type: 'checkbox', checked: o.ok || null, 'aria-label': 'Garder cette équipe', onchange: function (ev) { o.ok = ev.target.checked; render(); } })),
+              E('td', {}, o.rangSource == null ? '—' : String(o.rangSource)),
               E('td', {}, cell(o, 'team', { list: 'cba-teams', label: 'Équipe', w: 170 }), lu(o._lu)),
               ['j', 'g', 'n', 'p', 'diff', 'pts'].map(function (k) { return E('td', {}, cell(o, k, { type: 'number', label: k, w: 52 })); }),
               E('td', {}, cell(o, 'form', { label: 'Forme', ph: 'VVNDV', w: 70 })),
@@ -6536,8 +6588,9 @@
           })))));
         box.push(E('div', { class: 'cba-row', style: 'margin-top:.6rem;gap:1.2rem' },
           [['remplacer', 'Remplacer tout le classement'], ['completer', 'Mettre à jour seulement ces équipes']].map(function (o) {
-            return E('label', { style: 'display:flex;gap:.4rem;align-items:center;font-size:14px' }, E('input', { type: 'radio', name: 'cba-imp-mode', checked: res.mode === o[0] || null, onchange: function () { res.mode = o[0]; } }), o[1]);
+            return E('label', { style: 'display:flex;gap:.4rem;align-items:center;font-size:14px' }, E('input', { type: 'radio', name: 'cba-imp-mode', checked: res.mode === o[0] || null, onchange: function () { res.mode = o[0]; render(); } }), o[1]);
           })));
+        box.push(E('p', { class: 'cba-sub', style: 'margin:.5rem 0 0;font-size:13px' }, 'Si le classement entier contient les rangs 1 à N, sans ligne écartée, BE+ conserve le départage de la source. Une importation partielle ou sans rangs complets est triée par points puis différence de buts.'));
       } else box.push(E('p', { class: 'cba-note' }, 'Aucune ligne de classement reconnue. Il faut une équipe puis au moins 3 chiffres par ligne (ex. « 1 AS Cherbourg 25 11 8 1 2 »). Corrigez le texte et « Relire », ou choisissez « Matchs ».'));
       box.push(blocClubs(c.rows.filter(function (x) { return x.ok; }).map(function (x) { return x.team; })));
       box.push(E('div', { class: 'cba-row', style: 'margin-top:.6rem' },
