@@ -6070,7 +6070,7 @@
     rows.forEach(function (r) { delete r.rangSource; delete r.rangSourceTotal; });
   }
   function spMarquerRangs(rows, complet) {
-    if (!complet || !spRangsValides(rows, false)) { spOublierRangs(rows); return false; }
+    if (!complet || !spRangsValides(rows, false) || rows.some(function (r) { return r.rangSourceTotal != null && Number(r.rangSourceTotal) !== rows.length; })) { spOublierRangs(rows); return false; }
     rows.forEach(function (r) { r.rangSource = Number(r.rangSource); r.rangSourceTotal = rows.length; });
     return true;
   }
